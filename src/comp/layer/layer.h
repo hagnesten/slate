@@ -1,0 +1,56 @@
+#pragma once
+
+#include "comp/property/property.h"
+
+namespace comp {
+	enum class layer_kind : int32_t {
+		SOLID,
+		EMPTY,
+		ADJUSTMENT,
+		FOOTAGE,
+		TEXT,
+		SHAPE,
+		CAMERA,
+		LIGHT,
+		AUDIO,
+		NESTED,
+		COUNT
+	};
+
+	struct layer {
+		uint64_t id = 0;
+		base::text name;
+		layer_kind kind = layer_kind::SOLID;
+		uint64_t parent = 0;
+		uint64_t source = 0;
+		double start = 0.0;
+		double in_point = 0.0;
+		double out_point = 0.0;
+		bool shown = true;
+		bool solo = false;
+		bool locked = false;
+		bool deep = false;
+		int32_t blend = 0;
+		int32_t label = 0;
+		float width = 0.0f;
+		float height = 0.0f;
+		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		base::list < property > properties;
+	};
+
+	extern const char* const layer_kind_names [ static_cast < int32_t > ( layer_kind::COUNT ) ];
+
+	layer_kind layer_kind_from ( const char* name );
+
+	layer layer_make ( layer_kind kind, const char* name, float width, float height, double duration );
+
+	property* layer_property ( layer& in, const char* name );
+
+	const property* layer_property ( const layer& in, const char* name );
+
+	bool layer_live ( const layer& in, double time );
+
+	void layer_write ( const layer& from, base::json& out );
+
+	bool layer_read ( const base::json& from, layer& out );
+}

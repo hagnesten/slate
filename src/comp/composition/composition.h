@@ -1,0 +1,29 @@
+#pragma once
+
+#include "comp/layer/layer.h"
+
+namespace comp {
+	struct composition {
+		uint64_t id = 0;
+		base::text name;
+		int32_t width = 1920;
+		int32_t height = 1080;
+		double rate = 24.0;
+		double duration = 10.0;
+		double time = 0.0;
+		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		base::list < layer > layers;
+	};
+
+	layer* composition_layer ( composition& in, uint64_t id );
+
+	layer* composition_find ( composition& in, const char* key );
+
+	int32_t composition_index ( const composition& in, uint64_t id );
+
+	bool composition_move ( composition& in, uint64_t id, int32_t to );
+
+	void composition_write ( const composition& from, base::json& out );
+
+	bool composition_read ( const base::json& from, composition& out );
+}

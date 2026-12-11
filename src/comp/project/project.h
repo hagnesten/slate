@@ -1,0 +1,51 @@
+#pragma once
+
+#include "comp/composition/composition.h"
+
+namespace comp {
+	struct project {
+		base::list < composition > comps;
+		uint64_t next_id = 1;
+		uint64_t active = 0;
+		uint64_t selected = 0;
+		base::text path;
+		int64_t changes = 0;
+	};
+
+	struct history {
+		base::list < base::text > past;
+		base::list < base::text > labels;
+		base::list < base::text > future;
+		base::list < base::text > future_labels;
+	};
+
+	extern project project_now;
+
+	extern history history_now;
+
+	void project_reset ( );
+
+	uint64_t project_id ( );
+
+	composition& project_add ( const char* name, int32_t width, int32_t height, double rate, double duration );
+
+	composition* project_comp ( uint64_t id );
+
+	composition* project_find ( const char* key );
+
+	bool project_remove ( uint64_t id );
+
+	void project_write ( base::json& out );
+
+	bool project_read ( const base::json& from );
+
+	bool project_save ( const char* path );
+
+	bool project_load ( const char* path );
+
+	void history_mark ( const char* label );
+
+	bool history_undo ( );
+
+	bool history_redo ( );
+}

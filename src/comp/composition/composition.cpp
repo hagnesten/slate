@@ -1,0 +1,109 @@
+#include "comp/composition/composition.h"
+#include "base/strings/strings.h"
+
+comp::layer* comp::composition_layer ( composition& in, uint64_t id ) {
+	for ( layer& each : in.layers )
+		if ( each.id == id )
+			return &each;
+
+	return nullptr;
+}
+
+comp::layer* comp::composition_find ( composition& in, const char* key ) {
+	int64_t number = 0;
+
+	if ( !key || !key [ 0 ] )
+		return nullptr;
+
+	if ( base::starts ( key, "id:" ) && base::parse_whole ( key + 3, number ) )
+		return composition_layer ( in, static_cast < uint64_t > ( number ) );
+
+	for ( layer& each : in.layers )
+		if ( each.name.is ( key ) )
+			return &each;
+
+	if ( base::parse_whole ( key, number ) && number >= 1 && number <= in.layers.count ( ) )
+		return &in.layers [ static_cast < int32_t > ( number - 1 ) ];
+
+	return nullptr;
+}
+
+int32_t comp::composition_index ( const composition& in, uint64_t id ) {
+	for ( int32_t i = 0; i < in.layers.count ( ); i++ )
+		if ( in.layers [ i ].id == id )
+			return i;
+
+	return -1;
+}
+
+bool comp::composition_move ( composition& in, uint64_t id, int32_t to ) {
+	int32_t from = composition_index ( in, id );
+
+	if ( from < 0 || to < 0 || to >= in.layers.count ( ) )
+		return false;
+
+	layer moved = in.layers [ from ];
+	int32_t step = to > from ? 1 : -1;
+
+	for ( int32_t i = from; i != to; i += step )
+		in.layers [ i ] = in.layers [ i + step ];
+
+	in.layers [ to ] = moved;
+
+	return true;
+}
+
+void comp::composition_write ( const composition& from, base::json& out ) {
+	base::json_put ( out, "id", static_cast < double > ( from.id ) );
+	base::json_put ( out, "name", from.name.get ( ) );
+	base::json_put ( out, "width", static_cast < double > ( from.width ) );
+	base::json_put ( out, "height", static_cast < double > ( from.height ) );
+	base::json_put ( out, "rate", from.rate );
+	base::json_put ( out, "duration", from.duration );
+	base::json_put ( out, "time", from.time );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		base::json& part = base::json_add ( base::json_set ( out, "background" ) );
+
+		part.kind = base::json_kind::NUMBER;
+		part.number = from.background [ i ];
+	}
+
+	base::json& layers = base::json_set ( out, "layers" );
+
+	layers.kind = base::json_kind::ARRAY;
+
+	for ( const layer& each : from.layers )
+		layer_write ( each, base::json_add ( layers ) );
+}
+
+bool comp::composition_read ( const base::json& from, composition& out ) {
+	const base::json* background = base::json_find ( from, "background" );
+	const base::json* layers = base::json_find ( from, "layers" );
+
+	if ( !layers || layers->kind != base::json_kind::ARRAY )
+		return false;
+
+	out = composition { };
+	out.id = static_cast < uint64_t > ( base::json_number ( from, "id", 0.0 ) );
+	out.name = base::text ( base::json_text ( from, "name", "" ) );
+	out.width = static_cast < int32_t > ( base::json_number ( from, "width", 1920.0 ) );
+	out.height = static_cast < int32_t > ( base::json_number ( from, "height", 1080.0 ) );
+	out.rate = base::json_number ( from, "rate", 24.0 );
+	out.duration = base::json_number ( from, "duration", 10.0 );
+	out.time = base::json_number ( from, "time", 0.0 );
+
+	for ( int32_t i = 0; background && i < 4 && i < background->items.count ( ); i++ )
+		out.background [ i ] = static_cast < float > ( background->items [ i ].number );
+
+	for ( const base::json& each : layers->items ) {
+		layer made;
+
+		if ( !layer_read ( each, made ) )
+			return false;
+
+		out.layers.push ( made );
+	}
+
+	return out.id != 0 && out.width > 0 && out.height > 0 && out.rate > 0.0;
+}

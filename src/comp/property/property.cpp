@@ -1,0 +1,257 @@
+#include "comp/property/property.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+const char* comp::key_mode_name ( key_mode mode ) {
+	return mode == key_mode::BEZIER ? "bezier" : mode == key_mode::HOLD ? "hold" : "linear";
+}
+
+comp::key_mode comp::key_mode_from ( const char* name ) {
+	if ( base::equal_loose ( name, "bezier" ) || base::equal_loose ( name, "ease" ) )
+		return key_mode::BEZIER;
+
+	if ( base::equal_loose ( name, "hold" ) )
+		return key_mode::HOLD;
+
+	return key_mode::LINEAR;
+}
+
+comp::property comp::property_make ( const char* name, int32_t size, float a, float b, float c, float d ) {
+	property made;
+
+	made.name = base::text ( name );
+	made.size = base::clamp ( size, 1, 4 );
+	made.value [ 0 ] = a;
+	made.value [ 1 ] = b;
+	made.value [ 2 ] = c;
+	made.value [ 3 ] = d;
+
+	return made;
+}
+
+float comp::key_distance ( const keyframe& from, const keyframe& to, int32_t size ) {
+	float sum = 0.0f;
+
+	for ( int32_t i = 0; i < size; i++ )
+		sum += ( to.value [ i ] - from.value [ i ] ) * ( to.value [ i ] - from.value [ i ] );
+
+	return base::root ( sum );
+}
+
+float comp::key_progress ( const keyframe& from, const keyframe& to, int32_t size, float t ) {
+	if ( from.mode_out == key_mode::HOLD )
+		return 0.0f;
+
+	if ( from.mode_out == key_mode::LINEAR && to.mode_in == key_mode::LINEAR )
+		return t;
+
+	float span = static_cast < float > ( to.time - from.time );
+	float far = key_distance ( from, to, size );
+
+	if ( span <= 0.0f || far <= 0.0f )
+		return t;
+
+	float even = far / span;
+	float out_reach = from.mode_out == key_mode::BEZIER ? base::clamp ( from.influence_out, 0.1f, 100.0f ) / 100.0f : 1.0f / 3.0f;
+	float in_reach = to.mode_in == key_mode::BEZIER ? base::clamp ( to.influence_in, 0.1f, 100.0f ) / 100.0f : 1.0f / 3.0f;
+	float out_speed = from.mode_out == key_mode::BEZIER ? from.speed_out : even;
+	float in_speed = to.mode_in == key_mode::BEZIER ? to.speed_in : even;
+	float x1 = out_reach;
+	float y1 = out_speed * out_reach * span / far;
+	float x2 = 1.0f - in_reach;
+	float y2 = 1.0f - in_speed * in_reach * span / far;
+	float low = 0.0f;
+	float high = 1.0f;
+	float s = t;
+
+	if ( x1 > x2 ) {
+		float middle = ( x1 + x2 ) * 0.5f;
+
+		x1 = middle;
+		x2 = middle;
+	}
+
+	for ( int32_t i = 0; i < 24; i++ ) {
+		float inv = 1.0f - s;
+		float x = 3.0f * inv * inv * s * x1 + 3.0f * inv * s * s * x2 + s * s * s;
+
+		if ( x < t )
+			low = s;
+		else
+			high = s;
+
+		s = ( low + high ) * 0.5f;
+	}
+
+	float inv = 1.0f - s;
+
+	return 3.0f * inv * inv * s * y1 + 3.0f * inv * s * s * y2 + s * s * s;
+}
+
+void comp::property_at ( const property& from, double time, float* out ) {
+	int32_t count = from.keys.count ( );
+
+	for ( int32_t i = 0; i < from.size; i++ )
+		out [ i ] = from.value [ i ];
+
+	if ( count == 0 )
+		return;
+
+	int32_t after = 0;
+
+	while ( after < count && from.keys [ after ].time <= time )
+		after++;
+
+	const keyframe& first = from.keys [ after == 0 ? 0 : after - 1 ];
+
+	if ( after == 0 || after == count ) {
+		for ( int32_t i = 0; i < from.size; i++ )
+			out [ i ] = first.value [ i ];
+
+		return;
+	}
+
+	const keyframe& second = from.keys [ after ];
+	float t = static_cast < float > ( ( time - first.time ) / ( second.time - first.time ) );
+	float p = key_progress ( first, second, from.size, t );
+
+	for ( int32_t i = 0; i < from.size; i++ )
+		out [ i ] = first.value [ i ] + ( second.value [ i ] - first.value [ i ] ) * p;
+}
+
+int32_t comp::property_key_at ( const property& from, double time ) {
+	for ( int32_t i = 0; i < from.keys.count ( ); i++ )
+		if ( base::absolute ( static_cast < float > ( from.keys [ i ].time - time ) ) < 0.00001f )
+			return i;
+
+	return -1;
+}
+
+comp::keyframe& comp::property_set_key ( property& into, double time, const float* value ) {
+	int32_t found = property_key_at ( into, time );
+
+	if ( found < 0 ) {
+		int32_t at = 0;
+
+		while ( at < into.keys.count ( ) && into.keys [ at ].time < time )
+			at++;
+
+		into.keys.emplace ( );
+
+		for ( int32_t i = into.keys.count ( ) - 1; i > at; i-- )
+			into.keys [ i ] = into.keys [ i - 1 ];
+
+		into.keys [ at ] = keyframe { };
+		into.keys [ at ].time = time;
+		found = at;
+	}
+
+	for ( int32_t i = 0; i < into.size; i++ )
+		into.keys [ found ].value [ i ] = value [ i ];
+
+	return into.keys [ found ];
+}
+
+bool comp::property_remove_key ( property& into, double time ) {
+	int32_t found = property_key_at ( into, time );
+
+	if ( found < 0 )
+		return false;
+
+	if ( into.keys.count ( ) == 1 )
+		for ( int32_t i = 0; i < into.size; i++ )
+			into.value [ i ] = into.keys [ 0 ].value [ i ];
+
+	into.keys.remove_at ( found );
+
+	return true;
+}
+
+void comp::property_set ( property& into, const float* value ) {
+	for ( int32_t i = 0; i < into.size; i++ )
+		into.value [ i ] = value [ i ];
+}
+
+void comp::property_write ( const property& from, base::json& out ) {
+	base::json_put ( out, "name", from.name.get ( ) );
+
+	if ( !from.expression.empty ( ) )
+		base::json_put ( out, "expression", from.expression.get ( ) );
+
+	for ( int32_t i = 0; i < from.size; i++ ) {
+		base::json& part = base::json_add ( base::json_set ( out, "value" ) );
+
+		part.kind = base::json_kind::NUMBER;
+		part.number = from.value [ i ];
+	}
+
+	if ( from.keys.empty ( ) )
+		return;
+
+	base::json& keys = base::json_set ( out, "keys" );
+
+	for ( const keyframe& key : from.keys ) {
+		base::json& made = base::json_add ( keys );
+
+		base::json_put ( made, "time", key.time );
+
+		for ( int32_t i = 0; i < from.size; i++ ) {
+			base::json& part = base::json_add ( base::json_set ( made, "value" ) );
+
+			part.kind = base::json_kind::NUMBER;
+			part.number = key.value [ i ];
+		}
+
+		base::json_put ( made, "in", key_mode_name ( key.mode_in ) );
+		base::json_put ( made, "out", key_mode_name ( key.mode_out ) );
+
+		if ( key.mode_in == key_mode::BEZIER ) {
+			base::json_put ( made, "influence_in", static_cast < double > ( key.influence_in ) );
+			base::json_put ( made, "speed_in", static_cast < double > ( key.speed_in ) );
+		}
+
+		if ( key.mode_out == key_mode::BEZIER ) {
+			base::json_put ( made, "influence_out", static_cast < double > ( key.influence_out ) );
+			base::json_put ( made, "speed_out", static_cast < double > ( key.speed_out ) );
+		}
+	}
+}
+
+bool comp::property_read ( const base::json& from, property& out ) {
+	const base::json* value = base::json_find ( from, "value" );
+	const base::json* keys = base::json_find ( from, "keys" );
+
+	if ( !value || value->kind != base::json_kind::ARRAY || value->items.count ( ) < 1 || value->items.count ( ) > 4 )
+		return false;
+
+	out = property { };
+	out.name = base::text ( base::json_text ( from, "name", "" ) );
+	out.size = value->items.count ( );
+	out.expression = base::text ( base::json_text ( from, "expression", "" ) );
+
+	for ( int32_t i = 0; i < out.size; i++ )
+		out.value [ i ] = static_cast < float > ( value->items [ i ].number );
+
+	for ( int32_t k = 0; keys && k < keys->items.count ( ); k++ ) {
+		const base::json& made = keys->items [ k ];
+		const base::json* at = base::json_find ( made, "value" );
+		float parts [ 4 ] = { };
+
+		if ( !at || at->items.count ( ) != out.size )
+			return false;
+
+		for ( int32_t i = 0; i < out.size; i++ )
+			parts [ i ] = static_cast < float > ( at->items [ i ].number );
+
+		keyframe& key = property_set_key ( out, base::json_number ( made, "time", 0.0 ), parts );
+
+		key.mode_in = key_mode_from ( base::json_text ( made, "in", "linear" ) );
+		key.mode_out = key_mode_from ( base::json_text ( made, "out", "linear" ) );
+		key.influence_in = static_cast < float > ( base::json_number ( made, "influence_in", 33.333 ) );
+		key.influence_out = static_cast < float > ( base::json_number ( made, "influence_out", 33.333 ) );
+		key.speed_in = static_cast < float > ( base::json_number ( made, "speed_in", 0.0 ) );
+		key.speed_out = static_cast < float > ( base::json_number ( made, "speed_out", 0.0 ) );
+	}
+
+	return true;
+}

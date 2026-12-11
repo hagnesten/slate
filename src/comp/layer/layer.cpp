@@ -1,0 +1,122 @@
+#include "comp/layer/layer.h"
+#include "base/strings/strings.h"
+
+const char* const comp::layer_kind_names [ static_cast < int32_t > ( layer_kind::COUNT ) ] = { "solid", "null", "adjustment", "footage", "text", "shape", "camera", "light", "audio", "nested" };
+
+comp::layer_kind comp::layer_kind_from ( const char* name ) {
+	for ( int32_t i = 0; i < static_cast < int32_t > ( layer_kind::COUNT ); i++ )
+		if ( base::equal_loose ( name, layer_kind_names [ i ] ) )
+			return static_cast < layer_kind > ( i );
+
+	return layer_kind::SOLID;
+}
+
+comp::layer comp::layer_make ( layer_kind kind, const char* name, float width, float height, double duration ) {
+	layer made;
+
+	made.kind = kind;
+	made.name = base::text ( name );
+	made.width = width;
+	made.height = height;
+	made.out_point = duration;
+	made.properties.push ( property_make ( "anchor", 3, width * 0.5f, height * 0.5f, 0.0f ) );
+	made.properties.push ( property_make ( "position", 3, 0.0f, 0.0f, 0.0f ) );
+	made.properties.push ( property_make ( "scale", 3, 100.0f, 100.0f, 100.0f ) );
+	made.properties.push ( property_make ( "rotation", 1, 0.0f ) );
+	made.properties.push ( property_make ( "opacity", 1, 100.0f ) );
+
+	return made;
+}
+
+comp::property* comp::layer_property ( layer& in, const char* name ) {
+	for ( property& each : in.properties )
+		if ( base::equal_loose ( each.name.get ( ), name ) )
+			return &each;
+
+	return nullptr;
+}
+
+const comp::property* comp::layer_property ( const layer& in, const char* name ) {
+	for ( const property& each : in.properties )
+		if ( base::equal_loose ( each.name.get ( ), name ) )
+			return &each;
+
+	return nullptr;
+}
+
+bool comp::layer_live ( const layer& in, double time ) {
+	return in.shown && time >= in.in_point && time < in.out_point;
+}
+
+void comp::layer_write ( const layer& from, base::json& out ) {
+	base::json_put ( out, "id", static_cast < double > ( from.id ) );
+	base::json_put ( out, "name", from.name.get ( ) );
+	base::json_put ( out, "kind", layer_kind_names [ static_cast < int32_t > ( from.kind ) ] );
+	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
+	base::json_put ( out, "source", static_cast < double > ( from.source ) );
+	base::json_put ( out, "start", from.start );
+	base::json_put ( out, "in", from.in_point );
+	base::json_put ( out, "out", from.out_point );
+	base::json_put ( out, "shown", from.shown );
+	base::json_put ( out, "solo", from.solo );
+	base::json_put ( out, "locked", from.locked );
+	base::json_put ( out, "deep", from.deep );
+	base::json_put ( out, "blend", static_cast < double > ( from.blend ) );
+	base::json_put ( out, "label", static_cast < double > ( from.label ) );
+	base::json_put ( out, "width", static_cast < double > ( from.width ) );
+	base::json_put ( out, "height", static_cast < double > ( from.height ) );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		base::json& part = base::json_add ( base::json_set ( out, "color" ) );
+
+		part.kind = base::json_kind::NUMBER;
+		part.number = from.color [ i ];
+	}
+
+	base::json& properties = base::json_set ( out, "properties" );
+
+	properties.kind = base::json_kind::ARRAY;
+
+	for ( const property& each : from.properties )
+		property_write ( each, base::json_add ( properties ) );
+}
+
+bool comp::layer_read ( const base::json& from, layer& out ) {
+	const base::json* color = base::json_find ( from, "color" );
+	const base::json* properties = base::json_find ( from, "properties" );
+
+	if ( !properties || properties->kind != base::json_kind::ARRAY )
+		return false;
+
+	out = layer { };
+	out.id = static_cast < uint64_t > ( base::json_number ( from, "id", 0.0 ) );
+	out.name = base::text ( base::json_text ( from, "name", "" ) );
+	out.kind = layer_kind_from ( base::json_text ( from, "kind", "solid" ) );
+	out.parent = static_cast < uint64_t > ( base::json_number ( from, "parent", 0.0 ) );
+	out.source = static_cast < uint64_t > ( base::json_number ( from, "source", 0.0 ) );
+	out.start = base::json_number ( from, "start", 0.0 );
+	out.in_point = base::json_number ( from, "in", 0.0 );
+	out.out_point = base::json_number ( from, "out", 0.0 );
+	out.shown = base::json_flag ( from, "shown", true );
+	out.solo = base::json_flag ( from, "solo", false );
+	out.locked = base::json_flag ( from, "locked", false );
+	out.deep = base::json_flag ( from, "deep", false );
+	out.blend = static_cast < int32_t > ( base::json_number ( from, "blend", 0.0 ) );
+	out.label = static_cast < int32_t > ( base::json_number ( from, "label", 0.0 ) );
+	out.width = static_cast < float > ( base::json_number ( from, "width", 0.0 ) );
+	out.height = static_cast < float > ( base::json_number ( from, "height", 0.0 ) );
+
+	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )
+		out.color [ i ] = static_cast < float > ( color->items [ i ].number );
+
+	for ( const base::json& each : properties->items ) {
+		property made;
+
+		if ( !property_read ( each, made ) )
+			return false;
+
+		out.properties.push ( made );
+	}
+
+	return out.id != 0;
+}
