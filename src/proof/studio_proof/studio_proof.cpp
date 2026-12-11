@@ -1,6 +1,7 @@
 #include "proof/studio_proof/studio_proof.h"
 #include "studio/motion/motion.h"
 #include "studio/theme/theme.h"
+#include "studio/audit/audit.h"
 #include "draw/surface/surface.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -124,6 +125,12 @@ bool proof::theme_tones_keep_contrast ( ) {
 	studio::theme_set ( kept );
 
 	return good;
+}
+
+bool proof::spacing_audit_finds_nothing ( ) {
+	base::writer report;
+
+	return studio::audit_all ( report ) == 0;
 }
 
 bool proof::round_shapes_cover_whole_pixels ( ) {

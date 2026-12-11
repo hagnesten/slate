@@ -1,0 +1,10 @@
+Every picture in docs/media and the command that makes it. All are 1920x1080.
+
+edit.png        slate --capture docs/media/edit.png --workspace edit
+motion.png      slate --capture docs/media/motion.png --workspace motion
+color.png       slate --capture docs/media/color.png --workspace color
+audio.png       slate --capture docs/media/audio.png --workspace audio
+text.png        slate --capture docs/media/text.png --workspace text
+track.png       slate --capture docs/media/track.png --workspace track
+deliver.png     slate --capture docs/media/deliver.png --workspace deliver
+edit_light.png  slate --capture docs/media/edit_light.png --light

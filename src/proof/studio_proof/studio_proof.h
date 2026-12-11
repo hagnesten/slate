@@ -12,4 +12,6 @@ namespace proof {
 	bool theme_tones_keep_contrast ( );
 
 	bool round_shapes_cover_whole_pixels ( );
+
+	bool spacing_audit_finds_nothing ( );
 }

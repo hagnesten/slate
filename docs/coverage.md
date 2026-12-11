@@ -8,10 +8,11 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | --- | --- | --- |
 | Builds with no runtime or outside code on Windows and Linux | Done | `slate.vcxproj`, `Makefile` |
 | Window with its own title bar | Missing | |
-| Theme, dark and light | Missing | |
-| Interface motion with a pixel-exact landing test | Missing | |
-| Spacing audit on a 4 px grid | Missing | |
-| Self-test and capture modes | Missing | |
+| Theme, dark and light | Done | `src/studio/theme` |
+| Interface motion with a pixel-exact landing test | Partial | `src/studio/motion`; the full, reduced and off levels work, the setting has no control yet |
+| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch, most views are still empty |
+| Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
+| Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Missing | |
 | MCP server | Missing | |
 | Watch mode for agents | Missing | |

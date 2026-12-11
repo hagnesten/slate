@@ -32,6 +32,7 @@
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
@@ -46,10 +47,27 @@
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
+    <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp" />
     <ClCompile Include="src\studio\app\app.cpp" />
+    <ClCompile Include="src\studio\audit\audit.cpp" />
     <ClCompile Include="src\studio\capture\capture.cpp" />
+    <ClCompile Include="src\studio\frame\frame.cpp" />
+    <ClCompile Include="src\studio\layout\layout.cpp" />
     <ClCompile Include="src\studio\motion\motion.cpp" />
+    <ClCompile Include="src\studio\scale\scale.cpp" />
+    <ClCompile Include="src\studio\stage\stage.cpp" />
     <ClCompile Include="src\studio\theme\theme.cpp" />
+    <ClCompile Include="src\studio\widgets\button\button.cpp" />
+    <ClCompile Include="src\studio\widgets\label\label.cpp" />
+    <ClCompile Include="src\studio\widgets\pane\pane.cpp" />
+    <ClCompile Include="src\studio\widgets\tabs\tabs.cpp" />
+    <ClCompile Include="src\studio\workspaces\workspaces.cpp" />
+    <ClCompile Include="src\workbench\dock\dock.cpp" />
+    <ClCompile Include="src\workbench\timecode\timecode.cpp" />
+    <ClCompile Include="src\workbench\views\bin\bin.cpp" />
+    <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workbench\views\timeline\timeline.cpp" />
+    <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\base\list\list.h" />
@@ -59,6 +77,7 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\type\type.h" />
     <ClInclude Include="src\host\clock\clock.h" />
@@ -75,10 +94,27 @@
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
+    <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />
     <ClInclude Include="src\studio\app\app.h" />
+    <ClInclude Include="src\studio\audit\audit.h" />
     <ClInclude Include="src\studio\capture\capture.h" />
+    <ClInclude Include="src\studio\frame\frame.h" />
+    <ClInclude Include="src\studio\layout\layout.h" />
     <ClInclude Include="src\studio\motion\motion.h" />
+    <ClInclude Include="src\studio\scale\scale.h" />
+    <ClInclude Include="src\studio\stage\stage.h" />
     <ClInclude Include="src\studio\theme\theme.h" />
+    <ClInclude Include="src\studio\widgets\button\button.h" />
+    <ClInclude Include="src\studio\widgets\label\label.h" />
+    <ClInclude Include="src\studio\widgets\pane\pane.h" />
+    <ClInclude Include="src\studio\widgets\tabs\tabs.h" />
+    <ClInclude Include="src\studio\workspaces\workspaces.h" />
+    <ClInclude Include="src\workbench\dock\dock.h" />
+    <ClInclude Include="src\workbench\timecode\timecode.h" />
+    <ClInclude Include="src\workbench\views\bin\bin.h" />
+    <ClInclude Include="src\workbench\views\inspector\inspector.h" />
+    <ClInclude Include="src\workbench\views\timeline\timeline.h" />
+    <ClInclude Include="src\workbench\views\viewer\viewer.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

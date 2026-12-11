@@ -2,6 +2,7 @@
 #include "proof/base_proof/base_proof.h"
 #include "proof/media_proof/media_proof.h"
 #include "proof/studio_proof/studio_proof.h"
+#include "proof/workbench_proof/workbench_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -23,7 +24,14 @@ const proof::entry proof::entries [ ] = {
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },
 	{ "motion_levels_shorten_or_skip", motion_levels_shorten_or_skip },
 	{ "theme_tones_keep_contrast", theme_tones_keep_contrast },
-	{ "round_shapes_cover_whole_pixels", round_shapes_cover_whole_pixels }
+	{ "round_shapes_cover_whole_pixels", round_shapes_cover_whole_pixels },
+	{ "spacing_audit_finds_nothing", spacing_audit_finds_nothing },
+	{ "timecode_counts_frames", timecode_counts_frames },
+	{ "layout_cuts_stay_on_pixels", layout_cuts_stay_on_pixels },
+	{ "frame_draws_the_same_twice", frame_draws_the_same_twice },
+	{ "workspace_switch_lands_on_rest", workspace_switch_lands_on_rest },
+	{ "clicks_change_the_workspace", clicks_change_the_workspace },
+	{ "viewer_fits_inside_its_room", viewer_fits_inside_its_room }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

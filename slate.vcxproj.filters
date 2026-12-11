@@ -34,6 +34,9 @@
     <Filter Include="src\draw">
       <UniqueIdentifier>{84688416-ABC5-44FA-8E85-6EC795812C43}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\strokes">
+      <UniqueIdentifier>{833B5811-EF99-4D86-8D2C-0EA2127D9F52}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\surface">
       <UniqueIdentifier>{45DA6C24-1A48-47EC-AF54-0EC10927D073}</UniqueIdentifier>
     </Filter>
@@ -100,20 +103,80 @@
     <Filter Include="src\proof\studio_proof">
       <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\workbench_proof">
+      <UniqueIdentifier>{78053D9D-4153-4773-9574-BD767F3E0C89}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio">
       <UniqueIdentifier>{E919EE68-020F-45F3-95EF-65E50564C239}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\app">
       <UniqueIdentifier>{AA91CDEA-A882-4A6A-83A4-762B1CB5E7DC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\audit">
+      <UniqueIdentifier>{A2284990-FC5A-4405-B81C-196C56256BCD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\capture">
       <UniqueIdentifier>{9DFDCDC6-3E0D-4FD2-A772-F320283D51F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\frame">
+      <UniqueIdentifier>{CC7A91AC-42B6-4643-A7EE-9CAC9CAEBE4F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\layout">
+      <UniqueIdentifier>{25FF521F-43E7-4E77-8601-EBC7D946F42C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\motion">
       <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\scale">
+      <UniqueIdentifier>{E7A90C96-81D2-4CAB-85B8-960E4859915F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\stage">
+      <UniqueIdentifier>{9406BA7E-02FD-4DB0-9421-DF0799E84410}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\theme">
       <UniqueIdentifier>{C30F7641-7D2B-44E2-BD22-72E472C8DC44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets">
+      <UniqueIdentifier>{B7AEFC02-371C-4FD8-BDFB-24BE3A3B21E4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\button">
+      <UniqueIdentifier>{9E3D19A5-FAAD-47EC-851F-4F805B615E50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\label">
+      <UniqueIdentifier>{12B7C240-E6B3-4E68-8CE3-ED7E6986C2D4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\pane">
+      <UniqueIdentifier>{DEAB2B6F-1A13-4FDE-A63D-33A33A412EF2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\tabs">
+      <UniqueIdentifier>{370909C1-5375-48D8-9ED0-44B0725A2D9C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\workspaces">
+      <UniqueIdentifier>{1640B680-714C-499B-8E38-ABA6DD74A254}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench">
+      <UniqueIdentifier>{C2846C32-F8D7-4125-90A4-21C74658D77D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\dock">
+      <UniqueIdentifier>{40DCE792-051A-48BA-A8A3-1BBBE1AAB275}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\timecode">
+      <UniqueIdentifier>{4DE1EFB2-8C23-49B8-B0FE-079DA1FC57D1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views">
+      <UniqueIdentifier>{D65F5598-F259-448A-A48A-7C0390830061}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\bin">
+      <UniqueIdentifier>{9D0D6D8A-9C34-4DC3-88B1-DBDD5946B407}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\inspector">
+      <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\timeline">
+      <UniqueIdentifier>{A3E0B99E-B30D-45AB-BB98-10E0C0A8B968}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer">
+      <UniqueIdentifier>{22297595-6E69-4076-AAC8-9A29A0780E30}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -131,6 +194,9 @@
     </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\strokes\strokes.cpp">
+      <Filter>src\draw\strokes</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\surface\surface.cpp">
       <Filter>src\draw\surface</Filter>
@@ -174,17 +240,68 @@
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
       <Filter>src\proof\studio_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp">
+      <Filter>src\proof\workbench_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\app\app.cpp">
       <Filter>src\studio\app</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\audit\audit.cpp">
+      <Filter>src\studio\audit</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\capture\capture.cpp">
       <Filter>src\studio\capture</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\frame\frame.cpp">
+      <Filter>src\studio\frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\layout\layout.cpp">
+      <Filter>src\studio\layout</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\motion\motion.cpp">
       <Filter>src\studio\motion</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\scale\scale.cpp">
+      <Filter>src\studio\scale</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\stage\stage.cpp">
+      <Filter>src\studio\stage</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\theme\theme.cpp">
       <Filter>src\studio\theme</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\button\button.cpp">
+      <Filter>src\studio\widgets\button</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\label\label.cpp">
+      <Filter>src\studio\widgets\label</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\pane\pane.cpp">
+      <Filter>src\studio\widgets\pane</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\tabs\tabs.cpp">
+      <Filter>src\studio\widgets\tabs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\workspaces\workspaces.cpp">
+      <Filter>src\studio\workspaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\dock\dock.cpp">
+      <Filter>src\workbench\dock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\timecode\timecode.cpp">
+      <Filter>src\workbench\timecode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\bin\bin.cpp">
+      <Filter>src\workbench\views\bin</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
+      <Filter>src\workbench\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\timeline\timeline.cpp">
+      <Filter>src\workbench\views\timeline</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer\viewer.cpp">
+      <Filter>src\workbench\views\viewer</Filter>
     </ClCompile>
     <ClInclude Include="src\base\list\list.h">
       <Filter>src\base\list</Filter>
@@ -206,6 +323,9 @@
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\strokes\strokes.h">
+      <Filter>src\draw\strokes</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\surface\surface.h">
       <Filter>src\draw\surface</Filter>
@@ -255,17 +375,68 @@
     <ClInclude Include="src\proof\studio_proof\studio_proof.h">
       <Filter>src\proof\studio_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\workbench_proof\workbench_proof.h">
+      <Filter>src\proof\workbench_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\app\app.h">
       <Filter>src\studio\app</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\audit\audit.h">
+      <Filter>src\studio\audit</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\capture\capture.h">
       <Filter>src\studio\capture</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\frame\frame.h">
+      <Filter>src\studio\frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\layout\layout.h">
+      <Filter>src\studio\layout</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\motion\motion.h">
       <Filter>src\studio\motion</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\scale\scale.h">
+      <Filter>src\studio\scale</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\stage\stage.h">
+      <Filter>src\studio\stage</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\theme\theme.h">
       <Filter>src\studio\theme</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\button\button.h">
+      <Filter>src\studio\widgets\button</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\label\label.h">
+      <Filter>src\studio\widgets\label</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\pane\pane.h">
+      <Filter>src\studio\widgets\pane</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\tabs\tabs.h">
+      <Filter>src\studio\widgets\tabs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\workspaces\workspaces.h">
+      <Filter>src\studio\workspaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\dock\dock.h">
+      <Filter>src\workbench\dock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\timecode\timecode.h">
+      <Filter>src\workbench\timecode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\bin\bin.h">
+      <Filter>src\workbench\views\bin</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\inspector\inspector.h">
+      <Filter>src\workbench\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\timeline\timeline.h">
+      <Filter>src\workbench\views\timeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer\viewer.h">
+      <Filter>src\workbench\views\viewer</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

@@ -31,6 +31,7 @@ SOURCES = \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
 	src/draw/type/type.cpp \
 	src/host/clock/clock.cpp \
@@ -45,10 +46,27 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
+	src/proof/workbench_proof/workbench_proof.cpp \
 	src/studio/app/app.cpp \
+	src/studio/audit/audit.cpp \
 	src/studio/capture/capture.cpp \
+	src/studio/frame/frame.cpp \
+	src/studio/layout/layout.cpp \
 	src/studio/motion/motion.cpp \
-	src/studio/theme/theme.cpp
+	src/studio/scale/scale.cpp \
+	src/studio/stage/stage.cpp \
+	src/studio/theme/theme.cpp \
+	src/studio/widgets/button/button.cpp \
+	src/studio/widgets/label/label.cpp \
+	src/studio/widgets/pane/pane.cpp \
+	src/studio/widgets/tabs/tabs.cpp \
+	src/studio/workspaces/workspaces.cpp \
+	src/workbench/dock/dock.cpp \
+	src/workbench/timecode/timecode.cpp \
+	src/workbench/views/bin/bin.cpp \
+	src/workbench/views/inspector/inspector.cpp \
+	src/workbench/views/timeline/timeline.cpp \
+	src/workbench/views/viewer/viewer.cpp
 
 HEADERS = \
 	src/base/list/list.h \
@@ -58,6 +76,7 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
 	src/draw/type/type.h \
 	src/host/clock/clock.h \
@@ -74,10 +93,27 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \
+	src/proof/workbench_proof/workbench_proof.h \
 	src/studio/app/app.h \
+	src/studio/audit/audit.h \
 	src/studio/capture/capture.h \
+	src/studio/frame/frame.h \
+	src/studio/layout/layout.h \
 	src/studio/motion/motion.h \
-	src/studio/theme/theme.h
+	src/studio/scale/scale.h \
+	src/studio/stage/stage.h \
+	src/studio/theme/theme.h \
+	src/studio/widgets/button/button.h \
+	src/studio/widgets/label/label.h \
+	src/studio/widgets/pane/pane.h \
+	src/studio/widgets/tabs/tabs.h \
+	src/studio/workspaces/workspaces.h \
+	src/workbench/dock/dock.h \
+	src/workbench/timecode/timecode.h \
+	src/workbench/views/bin/bin.h \
+	src/workbench/views/inspector/inspector.h \
+	src/workbench/views/timeline/timeline.h \
+	src/workbench/views/viewer/viewer.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 
