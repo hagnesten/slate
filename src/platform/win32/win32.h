@@ -1,0 +1,46 @@
+#pragma once
+
+#include "base/types/types.h"
+
+#if defined ( _WIN32 )
+
+namespace win32 {
+	using handle = void*;
+
+	constexpr uint32_t generic_read = 0x80000000u;
+	constexpr uint32_t generic_write = 0x40000000u;
+	constexpr uint32_t share_read = 1;
+	constexpr uint32_t open_existing = 3;
+	constexpr uint32_t create_always = 2;
+	constexpr uint32_t attribute_normal = 0x80;
+	constexpr uint32_t no_attributes = 0xFFFFFFFFu;
+	constexpr uint32_t already_exists = 183;
+	constexpr uint32_t standard_output = 0xFFFFFFF5u;
+	constexpr uint32_t heap_zeroed = 8;
+
+	inline handle bad_handle ( ) { return reinterpret_cast < handle > ( static_cast < intptr_t > ( -1 ) ); }
+}
+
+extern "C" {
+	__declspec ( dllimport ) void* HeapAlloc ( void* heap, uint32_t flags, size_t bytes );
+	__declspec ( dllimport ) void* HeapReAlloc ( void* heap, uint32_t flags, void* block, size_t bytes );
+	__declspec ( dllimport ) int32_t HeapFree ( void* heap, uint32_t flags, void* block );
+	__declspec ( dllimport ) void* GetProcessHeap ( );
+	__declspec ( dllimport ) void* CreateFileW ( const wchar_t* path, uint32_t access, uint32_t share, void* security, uint32_t creation, uint32_t flags, void* pattern );
+	__declspec ( dllimport ) int32_t ReadFile ( void* file, void* data, uint32_t bytes, uint32_t* got, void* overlapped );
+	__declspec ( dllimport ) int32_t WriteFile ( void* file, const void* data, uint32_t bytes, uint32_t* put, void* overlapped );
+	__declspec ( dllimport ) int32_t CloseHandle ( void* object );
+	__declspec ( dllimport ) int32_t GetFileSizeEx ( void* file, int64_t* size );
+	__declspec ( dllimport ) uint32_t GetFileAttributesW ( const wchar_t* path );
+	__declspec ( dllimport ) int32_t DeleteFileW ( const wchar_t* path );
+	__declspec ( dllimport ) int32_t CreateDirectoryW ( const wchar_t* path, void* security );
+	__declspec ( dllimport ) uint32_t GetLastError ( );
+	__declspec ( dllimport ) void* GetStdHandle ( uint32_t which );
+	__declspec ( dllimport ) int32_t QueryPerformanceCounter ( int64_t* ticks );
+	__declspec ( dllimport ) int32_t QueryPerformanceFrequency ( int64_t* rate );
+	__declspec ( dllimport ) void Sleep ( uint32_t milliseconds );
+	__declspec ( dllimport ) __declspec ( noreturn ) void ExitProcess ( uint32_t code );
+	__declspec ( dllimport ) const wchar_t* GetCommandLineW ( );
+}
+
+#endif

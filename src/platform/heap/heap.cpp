@@ -1,5 +1,6 @@
 #include "platform/heap/heap.h"
 #include "platform/syscalls/syscalls.h"
+#include "platform/win32/win32.h"
 #include "base/memory/memory.h"
 
 volatile int64_t platform::heap_count = 0;
@@ -10,13 +11,11 @@ int64_t platform::heap_live ( ) {
 
 #if defined ( _WIN32 )
 
-#include <windows.h>
-
 void* platform::heap_take ( size_t bytes ) {
 	void* made = HeapAlloc ( GetProcessHeap ( ), 0, bytes );
 
 	if ( made )
-		InterlockedIncrement64 ( &heap_count );
+		__atomic_add_fetch ( &heap_count, 1, __ATOMIC_SEQ_CST );
 
 	return made;
 }
@@ -30,7 +29,7 @@ void* platform::heap_resize ( void* block, size_t bytes ) {
 
 void platform::heap_give ( void* block ) {
 	HeapFree ( GetProcessHeap ( ), 0, block );
-	InterlockedDecrement64 ( &heap_count );
+	__atomic_sub_fetch ( &heap_count, 1, __ATOMIC_SEQ_CST );
 }
 
 #else

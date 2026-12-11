@@ -1,22 +1,21 @@
 #include "platform/clock/clock.h"
 #include "platform/syscalls/syscalls.h"
+#include "platform/win32/win32.h"
 
 #if defined ( _WIN32 )
 
-#include <windows.h>
-
 double platform::seconds_now ( ) {
-	LARGE_INTEGER ticks = { };
-	LARGE_INTEGER rate = { };
+	int64_t ticks = 0;
+	int64_t rate = 0;
 
 	QueryPerformanceCounter ( &ticks );
 	QueryPerformanceFrequency ( &rate );
 
-	return static_cast < double > ( ticks.QuadPart ) / static_cast < double > ( rate.QuadPart ? rate.QuadPart : 1 );
+	return static_cast < double > ( ticks ) / static_cast < double > ( rate ? rate : 1 );
 }
 
 void platform::sleep_for ( double seconds ) {
-	Sleep ( seconds > 0.0 ? static_cast < DWORD > ( seconds * 1000.0 ) : 0 );
+	Sleep ( seconds > 0.0 ? static_cast < uint32_t > ( seconds * 1000.0 ) : 0 );
 }
 
 #else

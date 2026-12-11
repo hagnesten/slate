@@ -2,17 +2,16 @@
 #include "platform/syscalls/syscalls.h"
 #include "shell/app/app.h"
 #include "base/strings/strings.h"
+#include "platform/win32/win32.h"
 
 #if defined ( _WIN32 )
 
-#include <windows.h>
-
 void platform::leave ( int32_t code ) {
-	ExitProcess ( static_cast < UINT > ( code ) );
+	ExitProcess ( static_cast < uint32_t > ( code ) );
 }
 
 extern "C" void slate_begin ( long* stack ) {
-	platform::arguments* given = static_cast < platform::arguments* > ( HeapAlloc ( GetProcessHeap ( ), HEAP_ZERO_MEMORY, sizeof ( platform::arguments ) ) );
+	platform::arguments* given = static_cast < platform::arguments* > ( HeapAlloc ( GetProcessHeap ( ), win32::heap_zeroed, sizeof ( platform::arguments ) ) );
 	const wchar_t* line = GetCommandLineW ( );
 	int32_t used = 0;
 

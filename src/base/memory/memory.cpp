@@ -3,6 +3,16 @@
 
 extern "C" int _fltused = 1;
 
+extern "C" void* __dso_handle = nullptr;
+
+extern "C" int atexit ( void ( * ) ( ) ) {
+	return 0;
+}
+
+extern "C" int __cxa_atexit ( void ( * ) ( void* ), void*, void* ) {
+	return 0;
+}
+
 extern "C" __attribute__ ( ( no_builtin ) ) void* memcpy ( void* to, const void* from, size_t count ) {
 	uint8_t* out = reinterpret_cast < uint8_t* > ( to );
 	const uint8_t* in = reinterpret_cast < const uint8_t* > ( from );

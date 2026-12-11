@@ -2,10 +2,9 @@
 #include "platform/syscalls/syscalls.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+#include "platform/win32/win32.h"
 
 #if defined ( _WIN32 )
-
-#include <windows.h>
 
 bool platform::read_file ( const char* path, base::list < uint8_t >& out ) {
 	wchar_t wide [ 1024 ];
@@ -13,23 +12,23 @@ bool platform::read_file ( const char* path, base::list < uint8_t >& out ) {
 	out.clear ( );
 	base::widen ( path, wide, 1024 );
 
-	HANDLE file = CreateFileW ( wide, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+	win32::handle file = CreateFileW ( wide, win32::generic_read, win32::share_read, nullptr, win32::open_existing, win32::attribute_normal, nullptr );
 
-	if ( file == INVALID_HANDLE_VALUE )
+	if ( file == win32::bad_handle ( ) )
 		return false;
 
-	LARGE_INTEGER size = { };
-	bool fine = GetFileSizeEx ( file, &size ) && size.QuadPart < 0x7FFFFFFF;
+	int64_t size = 0;
+	bool fine = GetFileSizeEx ( file, &size ) && size < 0x7FFFFFFF;
 
 	if ( fine ) {
-		out.resize ( static_cast < int32_t > ( size.QuadPart ) );
+		out.resize ( static_cast < int32_t > ( size ) );
 
 		int64_t at = 0;
 
-		while ( fine && at < size.QuadPart ) {
-			DWORD got = 0;
+		while ( fine && at < size ) {
+			uint32_t got = 0;
 
-			fine = ReadFile ( file, out.data ( ) + at, static_cast < DWORD > ( base::least < int64_t > ( size.QuadPart - at, 1 << 24 ) ), &got, nullptr ) && got > 0;
+			fine = ReadFile ( file, out.data ( ) + at, static_cast < uint32_t > ( base::least < int64_t > ( size - at, 1 << 24 ) ), &got, nullptr ) && got > 0;
 			at += got;
 		}
 	}
@@ -44,18 +43,18 @@ bool platform::write_file ( const char* path, const void* data, int64_t size ) {
 
 	base::widen ( path, wide, 1024 );
 
-	HANDLE file = CreateFileW ( wide, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+	win32::handle file = CreateFileW ( wide, win32::generic_write, 0, nullptr, win32::create_always, win32::attribute_normal, nullptr );
 
-	if ( file == INVALID_HANDLE_VALUE )
+	if ( file == win32::bad_handle ( ) )
 		return false;
 
 	bool fine = true;
 	int64_t at = 0;
 
 	while ( fine && at < size ) {
-		DWORD put = 0;
+		uint32_t put = 0;
 
-		fine = WriteFile ( file, static_cast < const uint8_t* > ( data ) + at, static_cast < DWORD > ( base::least < int64_t > ( size - at, 1 << 24 ) ), &put, nullptr ) && put > 0;
+		fine = WriteFile ( file, static_cast < const uint8_t* > ( data ) + at, static_cast < uint32_t > ( base::least < int64_t > ( size - at, 1 << 24 ) ), &put, nullptr ) && put > 0;
 		at += put;
 	}
 
@@ -69,7 +68,7 @@ bool platform::file_exists ( const char* path ) {
 
 	base::widen ( path, wide, 1024 );
 
-	return GetFileAttributesW ( wide ) != INVALID_FILE_ATTRIBUTES;
+	return GetFileAttributesW ( wide ) != win32::no_attributes;
 }
 
 bool platform::remove_file ( const char* path ) {
@@ -85,15 +84,15 @@ bool platform::make_folder ( const char* path ) {
 
 	base::widen ( path, wide, 1024 );
 
-	return CreateDirectoryW ( wide, nullptr ) != 0 || GetLastError ( ) == ERROR_ALREADY_EXISTS;
+	return CreateDirectoryW ( wide, nullptr ) != 0 || GetLastError ( ) == win32::already_exists;
 }
 
 void platform::print ( const char* text ) {
-	HANDLE out = GetStdHandle ( STD_OUTPUT_HANDLE );
-	DWORD put = 0;
+	win32::handle out = GetStdHandle ( win32::standard_output );
+	uint32_t put = 0;
 
-	if ( out && out != INVALID_HANDLE_VALUE )
-		WriteFile ( out, text, static_cast < DWORD > ( base::length ( text ) ), &put, nullptr );
+	if ( out && out != win32::bad_handle ( ) )
+		WriteFile ( out, text, static_cast < uint32_t > ( base::length ( text ) ), &put, nullptr );
 }
 
 #else
