@@ -1,0 +1,105 @@
+# Coverage
+
+Every feature Slate aims to match from After Effects, its state, and where it lives in the app. States are Done, Partial or Missing. "Done" means it works, is reachable from a menu, the finder and an inspector panel, has its own `slate_` tool and script command, is tested on Windows and Linux, documented and shown in pictures.
+
+## Foundation
+
+| Item | State | Where |
+| --- | --- | --- |
+| Builds with no runtime or outside code on Windows and Linux | Done | `slate.vcxproj`, `Makefile` |
+| Window with its own title bar | Missing | |
+| Theme, dark and light | Missing | |
+| Interface motion with a pixel-exact landing test | Missing | |
+| Spacing audit on a 4 px grid | Missing | |
+| Self-test and capture modes | Missing | |
+| Finder, menus, shortcuts, inspector with "What can I do here?" | Missing | |
+| MCP server | Missing | |
+| Watch mode for agents | Missing | |
+
+## Compositions and layers
+
+| Item | State | Where |
+| --- | --- | --- |
+| Compositions, nesting, precompose, markers, work area | Missing | |
+| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Missing | |
+| Transform, parenting, switches, trims, slip, time stretch | Missing | |
+| Masks with feather, modes and animated paths | Missing | |
+| Track mattes and 38 blend modes | Missing | |
+| Shape layers with path operators | Missing | |
+| Text with animators and selectors | Missing | |
+| Cameras, lights, 3D layers, extrusion | Missing | |
+
+## Animation
+
+| Item | State | Where |
+| --- | --- | --- |
+| Keyframes: linear, Bezier, hold, roving, easy ease | Missing | |
+| Graph editor with value and speed graphs | Missing | |
+| Expressions with the After Effects vocabulary | Missing | |
+| Motion sketch, smoother, wiggler, keyframe assistants | Missing | |
+| Time remap, frame blending, optical-flow retiming, motion blur | Missing | |
+| Puppet pins | Missing | |
+
+## Effects
+
+| Item | State | Where |
+| --- | --- | --- |
+| Blur and sharpen | Missing | |
+| Color correction and grading | Missing | |
+| Distort | Missing | |
+| Generate | Missing | |
+| Keying and matte tools | Missing | |
+| Noise and grain | Missing | |
+| Perspective | Missing | |
+| Simulation and particles | Missing | |
+| Stylize | Missing | |
+| Time | Missing | |
+| Transitions | Missing | |
+| Audio effects | Missing | |
+
+## Tracking and roto
+
+| Item | State | Where |
+| --- | --- | --- |
+| Point and planar tracking | Missing | |
+| 3D camera tracking | Missing | |
+| Stabilizing | Missing | |
+| Roto brush and refine edge | Missing | |
+| Paint, clone, eraser | Missing | |
+| Object removal | Missing | |
+
+## Editing
+
+| Item | State | Where |
+| --- | --- | --- |
+| Track timeline: insert, overwrite, ripple, roll, slip, slide | Missing | |
+| Multicam, nested sequences, J and L cuts | Missing | |
+| Captions, silence removal, beat markers, auto-reframe | Missing | |
+
+## Color, audio and output
+
+| Item | State | Where |
+| --- | --- | --- |
+| 8, 16 and 32-bit float, linear working space, color transforms, LUTs | Missing | |
+| Scopes: waveform, vectorscope, histogram, parade | Missing | |
+| Audio mixer, levels, keyframed volume and pan | Missing | |
+| Cached real-time preview, proxies, region of interest | Missing | |
+| Render queue with output modules | Missing | |
+
+## Formats
+
+| Item | State | Where |
+| --- | --- | --- |
+| MP4, MOV, MKV, WebM, AVI, MXF containers | Missing | |
+| H.264, HEVC, VP9, AV1, ProRes, DNxHR video | Missing | |
+| AAC, MP3, Opus, FLAC, PCM audio | Missing | |
+| PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Missing | |
+| Fonts: TrueType and OpenType | Partial | `media/fonts/truetype` reads outlines and metrics; nothing draws with it yet |
+| .cube LUTs, .srt and .vtt captions | Missing | |
+
+## Templates
+
+| Item | State | Where |
+| --- | --- | --- |
+| Template format with exposed controls | Missing | |
+| Built-in templates in ten groups | Missing | |
