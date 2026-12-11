@@ -60,10 +60,15 @@ bool actions::script_parse ( const char* line, int32_t size, base::text& name, b
 		value.push ( 0 );
 
 		double number = 0.0;
+		bool numeric = value.count ( ) > 1;
+
+		for ( int32_t i = 0; i + 1 < value.count ( ); i++ )
+			if ( !( value [ i ] >= '0' && value [ i ] <= '9' ) && value [ i ] != '-' && value [ i ] != '+' && value [ i ] != '.' && value [ i ] != 'e' && value [ i ] != 'E' )
+				numeric = false;
 
 		if ( base::equal ( value.data ( ), "true" ) || base::equal ( value.data ( ), "false" ) )
 			base::json_put ( args, key.get ( ), base::equal ( value.data ( ), "true" ) );
-		else if ( value.count ( ) > 1 && base::parse_number ( value.data ( ), number ) )
+		else if ( numeric && base::parse_number ( value.data ( ), number ) )
 			base::json_put ( args, key.get ( ), number );
 		else
 			base::json_put ( args, key.get ( ), value.data ( ) );

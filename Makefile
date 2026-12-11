@@ -32,17 +32,22 @@ SOURCES = \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/registry/registry.cpp \
+	src/actions/render_actions/render_actions.cpp \
 	src/actions/script/script.cpp \
+	src/base/base64/base64.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/memory/memory.cpp \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/comp/compose/compose.cpp \
 	src/comp/composition/composition.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
+	src/draw/affine/affine.cpp \
+	src/draw/canvas/canvas.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
@@ -95,7 +100,9 @@ HEADERS = \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/registry/registry.h \
+	src/actions/render_actions/render_actions.h \
 	src/actions/script/script.h \
+	src/base/base64/base64.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
 	src/base/math/math.h \
@@ -104,10 +111,13 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/comp/compose/compose.h \
 	src/comp/composition/composition.h \
 	src/comp/layer/layer.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
+	src/draw/affine/affine.h \
+	src/draw/canvas/canvas.h \
 	src/draw/icons/icons.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
