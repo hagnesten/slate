@@ -3,6 +3,7 @@
 #include "proof/media_proof/media_proof.h"
 #include "proof/studio_proof/studio_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
+#include "proof/comp_proof/comp_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -31,7 +32,18 @@ const proof::entry proof::entries [ ] = {
 	{ "frame_draws_the_same_twice", frame_draws_the_same_twice },
 	{ "workspace_switch_lands_on_rest", workspace_switch_lands_on_rest },
 	{ "clicks_change_the_workspace", clicks_change_the_workspace },
-	{ "viewer_fits_inside_its_room", viewer_fits_inside_its_room }
+	{ "viewer_fits_inside_its_room", viewer_fits_inside_its_room },
+	{ "json_round_trips", json_round_trips },
+	{ "json_rejects_bad_text", json_rejects_bad_text },
+	{ "keyframes_interpolate", keyframes_interpolate },
+	{ "eased_keys_start_and_end_slow", eased_keys_start_and_end_slow },
+	{ "project_saves_and_loads", project_saves_and_loads },
+	{ "actions_build_a_composition", actions_build_a_composition },
+	{ "actions_report_clear_errors", actions_report_clear_errors },
+	{ "undo_restores_every_step", undo_restores_every_step },
+	{ "script_runs_lines", script_runs_lines },
+	{ "mcp_lists_and_calls_tools", mcp_lists_and_calls_tools },
+	{ "every_action_is_complete", every_action_is_complete }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

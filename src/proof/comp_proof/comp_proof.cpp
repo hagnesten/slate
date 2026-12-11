@@ -1,0 +1,351 @@
+#include "proof/comp_proof/comp_proof.h"
+#include "comp/project/project.h"
+#include "actions/registry/registry.h"
+#include "actions/script/script.h"
+#include "mcp/server/server.h"
+#include "base/json/json.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+bool proof::json_round_trips ( ) {
+	const char* text = "{\"name\":\"caf\\u00e9 \\ud83c\\udfac\",\"list\":[1,-2.5,true,null,\"a\\n\\\"b\\\"\"],\"deep\":{\"x\":1e3,\"empty\":[],\"none\":{}}}";
+	base::json value;
+	base::json again;
+	base::writer first;
+	base::writer second;
+
+	if ( !base::json_parse ( text, base::length ( text ), value ) )
+		return false;
+
+	base::json_write ( value, first );
+
+	if ( !base::json_parse ( first.get ( ), first.size ( ), again ) )
+		return false;
+
+	base::json_write ( again, second );
+
+	const base::json* deep = base::json_find ( value, "deep" );
+	const base::json* list = base::json_find ( value, "list" );
+
+	if ( !deep || !list || list->items.count ( ) != 5 || list->items [ 1 ].number != -2.5 || !list->items [ 2 ].flag )
+		return false;
+
+	return base::equal ( first.get ( ), second.get ( ) ) && base::json_number ( *deep, "x", 0.0 ) == 1000.0 && base::equal ( base::json_text ( value, "name", "" ), "caf\xC3\xA9 \xF0\x9F\x8E\xAC" );
+}
+
+bool proof::json_rejects_bad_text ( ) {
+	const char* bad [ 8 ] = { "", "{", "[1,]", "{\"a\":}", "{\"a\" 1}", "\"open", "[1] 2", "{\"a\":tru}" };
+	base::json value;
+	base::writer nested;
+
+	for ( int32_t i = 0; i < 8; i++ )
+		if ( base::json_parse ( bad [ i ], base::length ( bad [ i ] ), value ) )
+			return false;
+
+	for ( int32_t i = 0; i < 500; i++ )
+		nested.letter ( '[' );
+
+	return !base::json_parse ( nested.get ( ), nested.size ( ), value );
+}
+
+bool proof::keyframes_interpolate ( ) {
+	comp::property position = comp::property_make ( "position", 3, 5.0f, 5.0f, 0.0f );
+	float a [ 3 ] = { 0.0f, 100.0f, 0.0f };
+	float b [ 3 ] = { 200.0f, 300.0f, 0.0f };
+	float c [ 3 ] = { 50.0f, 50.0f, 0.0f };
+	float out [ 4 ] = { };
+
+	comp::property_at ( position, 3.0, out );
+
+	if ( out [ 0 ] != 5.0f )
+		return false;
+
+	comp::property_set_key ( position, 2.0, b );
+	comp::property_set_key ( position, 1.0, a );
+	comp::property_set_key ( position, 4.0, c ).mode_out = comp::key_mode::HOLD;
+	comp::property_set_key ( position, 6.0, a );
+	comp::property_at ( position, 0.0, out );
+
+	bool before = out [ 0 ] == 0.0f && out [ 1 ] == 100.0f;
+
+	comp::property_at ( position, 1.5, out );
+
+	bool middle = out [ 0 ] == 100.0f && out [ 1 ] == 200.0f;
+
+	comp::property_at ( position, 5.0, out );
+
+	bool held = out [ 0 ] == 50.0f;
+
+	comp::property_at ( position, 9.0, out );
+
+	bool after = out [ 0 ] == 0.0f && position.keys.count ( ) == 4 && position.keys [ 0 ].time == 1.0;
+
+	return before && middle && held && after && comp::property_remove_key ( position, 2.0 ) && !comp::property_remove_key ( position, 2.5 );
+}
+
+bool proof::eased_keys_start_and_end_slow ( ) {
+	comp::property opacity = comp::property_make ( "opacity", 1, 0.0f );
+	float low = 0.0f;
+	float high = 100.0f;
+	float early = 0.0f;
+	float half = 0.0f;
+	float late = 0.0f;
+	float last = -1.0f;
+	bool rising = true;
+
+	comp::keyframe& first = comp::property_set_key ( opacity, 0.0, &low );
+
+	first.mode_out = comp::key_mode::BEZIER;
+
+	comp::keyframe& second = comp::property_set_key ( opacity, 2.0, &high );
+
+	second.mode_in = comp::key_mode::BEZIER;
+	comp::property_at ( opacity, 0.2, &early );
+	comp::property_at ( opacity, 1.0, &half );
+	comp::property_at ( opacity, 1.8, &late );
+
+	for ( int32_t i = 0; i <= 100; i++ ) {
+		float now = 0.0f;
+
+		comp::property_at ( opacity, static_cast < double > ( i ) * 0.02, &now );
+
+		if ( now < last - 0.001f )
+			rising = false;
+
+		last = now;
+	}
+
+	return early < 6.0f && base::absolute ( half - 50.0f ) < 0.5f && late > 94.0f && rising && last == 100.0f;
+}
+
+bool proof::project_saves_and_loads ( ) {
+	base::json first;
+	base::json second;
+	base::writer before;
+	base::writer after;
+	base::json result;
+	base::json args;
+	base::writer error;
+
+	comp::project_reset ( );
+	base::json_put ( args, "name", "Main" );
+	actions::registry_call ( "comp_create", args, result, error );
+	args = base::json { };
+	base::json_put ( args, "color", "#e6c34a" );
+	base::json_put ( args, "name", "Card" );
+	actions::registry_call ( "layer_add_solid", args, result, error );
+	args = base::json { };
+	base::json_put ( args, "layer", "Card" );
+	base::json_put ( args, "property", "rotation" );
+	base::json_put ( args, "time", 1.0 );
+	base::json_put ( args, "value", "45" );
+	base::json_put ( args, "ease", "ease" );
+	actions::registry_call ( "key_add", args, result, error );
+	comp::project_write ( first );
+	base::json_write ( first, before );
+	comp::project_reset ( );
+
+	if ( !base::json_parse ( before.get ( ), before.size ( ), second ) || !comp::project_read ( second ) )
+		return false;
+
+	base::json again;
+
+	comp::project_write ( again );
+	base::json_write ( again, after );
+
+	comp::composition* main = comp::project_find ( "Main" );
+	bool kept = main && main->layers.count ( ) == 1 && comp::layer_property ( main->layers [ 0 ], "rotation" )->keys.count ( ) == 1 && main->layers [ 0 ].color [ 2 ] < 0.3f;
+
+	comp::project_reset ( );
+
+	return kept && base::equal ( before.get ( ), after.get ( ) );
+}
+
+bool proof::actions_build_a_composition ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Intro width=1280 height=720 rate=30 duration=5\nlayer_add_solid name=Back color=#101820\nlayer_add_solid name=Card color=#e6c34a width=400 height=200\nlayer_add_null name=Rig\nlayer_set layer=Card parent=Rig\nlayer_move layer=Rig to=3\nproperty_set layer=Card property=scale value=50\nkey_add layer=Card property=position time=0 value=100,360\nkey_add layer=Card property=position time=2 value=1180,360 ease=ease\ncomp_time time=1\nlayer_duplicate layer=Card", out );
+	comp::composition* intro = comp::project_find ( "Intro" );
+
+	if ( failed != 0 || !intro || intro->layers.count ( ) != 4 )
+		return false;
+
+	comp::layer* card = comp::composition_find ( *intro, "Card" );
+	comp::layer* rig = comp::composition_find ( *intro, "Rig" );
+	comp::layer* copy = comp::composition_find ( *intro, "Card 2" );
+	float where [ 4 ] = { };
+	float size [ 4 ] = { };
+
+	if ( !card || !rig || !copy || card->parent != rig->id || comp::composition_index ( *intro, rig->id ) != 3 )
+		return false;
+
+	comp::property_at ( *comp::layer_property ( *card, "position" ), 1.0, where );
+	comp::property_at ( *comp::layer_property ( *card, "scale" ), 1.0, size );
+
+	bool placed = where [ 0 ] > 640.0f && where [ 0 ] < 900.0f && where [ 1 ] == 360.0f && size [ 0 ] == 50.0f && size [ 1 ] == 50.0f;
+	bool copied = comp::layer_property ( *copy, "position" )->keys.count ( ) == 2 && copy->id != card->id && intro->rate == 30.0 && intro->time == 1.0;
+
+	comp::project_reset ( );
+
+	return placed && copied;
+}
+
+bool proof::actions_report_clear_errors ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "layer_add_solid name=A\ncomp_create name=One\ncomp_create name=One\nlayer_add_solid color=red\nlayer_remove layer=Missing\ncomp_create width=wide\nno_such_action\nlayer_add_solid nonsense=1\nkey_add layer=1 property=position", out );
+	bool counted = failed == 8 && comp::project_now.comps.count ( ) == 1 && comp::history_now.past.count ( ) == 1;
+	bool worded = base::find ( out.get ( ), "no composition is open" ) >= 0 && base::find ( out.get ( ), "already exists" ) >= 0 && base::find ( out.get ( ), "must be a number" ) >= 0 && base::find ( out.get ( ), "no action named" ) >= 0 && base::find ( out.get ( ), "unknown argument 'nonsense'" ) >= 0;
+
+	comp::project_reset ( );
+
+	return counted && worded;
+}
+
+bool proof::undo_restores_every_step ( ) {
+	base::writer out;
+	base::list < base::text > states;
+	bool same = true;
+
+	comp::project_reset ( );
+
+	const char* steps [ 6 ] = { "comp_create name=A", "layer_add_solid name=One", "layer_add_solid name=Two color=#ff0000", "key_add layer=One property=opacity time=1 value=20", "layer_move layer=Two to=2", "layer_remove layer=One" };
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+		base::json whole;
+		base::writer text;
+
+		comp::project_write ( whole );
+		base::json_write ( whole, text );
+		states.push ( base::text ( text.get ( ) ) );
+		actions::script_run ( steps [ i ], out );
+	}
+
+	base::json last;
+	base::writer final_text;
+
+	comp::project_write ( last );
+	base::json_write ( last, final_text );
+
+	for ( int32_t i = 5; i >= 0 && same; i-- ) {
+		base::json whole;
+		base::writer text;
+
+		same = actions::script_run ( "edit_undo", out ) == 0;
+		comp::project_write ( whole );
+		base::json_write ( whole, text );
+		same = same && states [ i ].is ( text.get ( ) );
+	}
+
+	bool empty = actions::script_run ( "edit_undo", out ) == 1;
+
+	for ( int32_t i = 0; i < 6 && same; i++ )
+		same = actions::script_run ( "edit_redo", out ) == 0;
+
+	base::json whole;
+	base::writer text;
+
+	comp::project_write ( whole );
+	base::json_write ( whole, text );
+	same = same && base::equal ( text.get ( ), final_text.get ( ) );
+	comp::project_reset ( );
+
+	return same && empty;
+}
+
+bool proof::script_runs_lines ( ) {
+	base::text name;
+	base::json args;
+	base::writer error;
+	const char* line = "layer_add_solid name=\"Lower third\" color=#ff8800 width=640 locked=true";
+
+	if ( !actions::script_parse ( line, base::length ( line ), name, args, error ) )
+		return false;
+
+	bool parsed = name.is ( "layer_add_solid" ) && base::equal ( base::json_text ( args, "name", "" ), "Lower third" ) && base::json_number ( args, "width", 0.0 ) == 640.0 && base::json_flag ( args, "locked", false ) && base::equal ( base::json_text ( args, "color", "" ), "#ff8800" );
+	base::writer out;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "# a comment\ncomp_create name=\"Two; words\" ; comp_list\n\n", out );
+	bool ran = failed == 0 && comp::project_find ( "Two; words" ) != nullptr;
+
+	comp::project_reset ( );
+
+	return parsed && ran && !actions::script_parse ( "comp_create name=\"open", 21, name, args, error );
+}
+
+bool proof::mcp_lists_and_calls_tools ( ) {
+	const char* hello = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"proof\",\"version\":\"1\"}}}";
+	const char* ready = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}";
+	const char* list = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}";
+	const char* make = "{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"method\":\"tools/call\",\"params\":{\"name\":\"slate_comp_create\",\"arguments\":{\"name\":\"From agent\",\"width\":640,\"height\":360}}}";
+	const char* wrong = "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"slate_layer_remove\",\"arguments\":{\"layer\":\"Nope\"}}}";
+	const char* unknown = "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"resources/list\"}";
+	base::writer reply;
+	base::json parsed;
+
+	comp::project_reset ( );
+
+	if ( !mcp::server_handle ( hello, base::length ( hello ), reply ) || base::find ( reply.get ( ), "\"serverInfo\"" ) < 0 || base::find ( reply.get ( ), "\"id\":1" ) < 0 )
+		return false;
+
+	reply.clear ( );
+
+	if ( mcp::server_handle ( ready, base::length ( ready ), reply ) )
+		return false;
+
+	mcp::server_handle ( list, base::length ( list ), reply );
+
+	if ( !base::json_parse ( reply.get ( ), reply.size ( ), parsed ) || base::find ( reply.get ( ), "\"slate_key_add\"" ) < 0 || base::find ( reply.get ( ), "\"inputSchema\"" ) < 0 )
+		return false;
+
+	reply.clear ( );
+	mcp::server_handle ( make, base::length ( make ), reply );
+
+	bool made = comp::project_find ( "From agent" ) != nullptr && base::find ( reply.get ( ), "\"isError\":false" ) >= 0 && base::find ( reply.get ( ), "\"id\":\"a\"" ) >= 0;
+
+	reply.clear ( );
+	mcp::server_handle ( wrong, base::length ( wrong ), reply );
+
+	bool refused = base::find ( reply.get ( ), "\"isError\":true" ) >= 0 && base::find ( reply.get ( ), "no layer 'Nope'" ) >= 0;
+
+	reply.clear ( );
+	mcp::server_handle ( unknown, base::length ( unknown ), reply );
+
+	bool missing = base::find ( reply.get ( ), "-32601" ) >= 0;
+
+	reply.clear ( );
+	mcp::server_handle ( "{oops", 5, reply );
+
+	bool broken = base::find ( reply.get ( ), "-32700" ) >= 0;
+
+	comp::project_reset ( );
+
+	return made && refused && missing && broken;
+}
+
+bool proof::every_action_is_complete ( ) {
+	actions::registry_fill ( );
+
+	for ( int32_t i = 0; i < actions::registry_now.count ( ); i++ ) {
+		const actions::action& each = actions::registry_now [ i ];
+
+		if ( !each.name || !each.title || !each.menu || !each.about || !each.run || base::length ( each.about ) < 20 )
+			return false;
+
+		for ( int32_t k = 0; k < each.arg_count; k++ )
+			if ( !each.args [ k ].name || !each.args [ k ].about )
+				return false;
+
+		for ( int32_t k = i + 1; k < actions::registry_now.count ( ); k++ )
+			if ( base::equal ( each.name, actions::registry_now [ k ].name ) )
+				return false;
+	}
+
+	return actions::registry_now.count ( ) >= 30;
+}

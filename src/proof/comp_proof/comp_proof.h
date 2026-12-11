@@ -1,0 +1,27 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace proof {
+	bool json_round_trips ( );
+
+	bool json_rejects_bad_text ( );
+
+	bool keyframes_interpolate ( );
+
+	bool eased_keys_start_and_end_slow ( );
+
+	bool project_saves_and_loads ( );
+
+	bool actions_build_a_composition ( );
+
+	bool actions_report_clear_errors ( );
+
+	bool undo_restores_every_step ( );
+
+	bool script_runs_lines ( );
+
+	bool mcp_lists_and_calls_tools ( );
+
+	bool every_action_is_complete ( );
+}

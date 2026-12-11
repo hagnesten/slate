@@ -26,11 +26,23 @@ endif
 EMULATION ?= elf_x86_64
 
 SOURCES = \
+	src/actions/args/args.cpp \
+	src/actions/comp_actions/comp_actions.cpp \
+	src/actions/layer_actions/layer_actions.cpp \
+	src/actions/project_actions/project_actions.cpp \
+	src/actions/property_actions/property_actions.cpp \
+	src/actions/registry/registry.cpp \
+	src/actions/script/script.cpp \
+	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/memory/memory.cpp \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/comp/composition/composition.cpp \
+	src/comp/layer/layer.cpp \
+	src/comp/project/project.cpp \
+	src/comp/property/property.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
@@ -42,11 +54,13 @@ SOURCES = \
 	src/host/heap/heap.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
+	src/mcp/server/server.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/proof/base_proof/base_proof.cpp \
+	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
@@ -75,6 +89,14 @@ SOURCES = \
 	src/workbench/views/viewer/viewer.cpp
 
 HEADERS = \
+	src/actions/args/args.h \
+	src/actions/comp_actions/comp_actions.h \
+	src/actions/layer_actions/layer_actions.h \
+	src/actions/project_actions/project_actions.h \
+	src/actions/property_actions/property_actions.h \
+	src/actions/registry/registry.h \
+	src/actions/script/script.h \
+	src/base/json/json.h \
 	src/base/list/list.h \
 	src/base/math/math.h \
 	src/base/memory/memory.h \
@@ -82,6 +104,10 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/comp/composition/composition.h \
+	src/comp/layer/layer.h \
+	src/comp/project/project.h \
+	src/comp/property/property.h \
 	src/draw/icons/icons.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
@@ -96,11 +122,13 @@ HEADERS = \
 	src/host/win32_desktop/win32_desktop.h \
 	src/host/window/window.h \
 	src/host/x11/x11.h \
+	src/mcp/server/server.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
 	src/proof/base_proof/base_proof.h \
+	src/proof/comp_proof/comp_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \

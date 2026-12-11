@@ -27,11 +27,23 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\slate.props" />
   <ItemGroup>
+    <ClCompile Include="src\actions\args\args.cpp" />
+    <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
+    <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
+    <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
+    <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
+    <ClCompile Include="src\actions\registry\registry.cpp" />
+    <ClCompile Include="src\actions\script\script.cpp" />
+    <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\comp\composition\composition.cpp" />
+    <ClCompile Include="src\comp\layer\layer.cpp" />
+    <ClCompile Include="src\comp\project\project.cpp" />
+    <ClCompile Include="src\comp\property\property.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
@@ -43,11 +55,13 @@
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\host\x11\x11.cpp" />
+    <ClCompile Include="src\mcp\server\server.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
     <ClCompile Include="src\media\images\png\png.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
+    <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
@@ -76,6 +90,14 @@
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\actions\args\args.h" />
+    <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
+    <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
+    <ClInclude Include="src\actions\project_actions\project_actions.h" />
+    <ClInclude Include="src\actions\property_actions\property_actions.h" />
+    <ClInclude Include="src\actions\registry\registry.h" />
+    <ClInclude Include="src\actions\script\script.h" />
+    <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\math\math.h" />
     <ClInclude Include="src\base\memory\memory.h" />
@@ -83,6 +105,10 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\comp\composition\composition.h" />
+    <ClInclude Include="src\comp\layer\layer.h" />
+    <ClInclude Include="src\comp\project\project.h" />
+    <ClInclude Include="src\comp\property\property.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
@@ -97,11 +123,13 @@
     <ClInclude Include="src\host\win32_desktop\win32_desktop.h" />
     <ClInclude Include="src\host\window\window.h" />
     <ClInclude Include="src\host\x11\x11.h" />
+    <ClInclude Include="src\mcp\server\server.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
     <ClInclude Include="src\media\images\png\png.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
+    <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />

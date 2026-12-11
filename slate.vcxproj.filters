@@ -7,8 +7,35 @@
     <Filter Include="src">
       <UniqueIdentifier>{D3EE55F6-9553-404E-B6BD-5D5373143910}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions">
+      <UniqueIdentifier>{73BE14C9-05C7-4FA9-B875-742742A438D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\args">
+      <UniqueIdentifier>{FBCCBB74-7060-4930-83CB-F350AB06F730}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\comp_actions">
+      <UniqueIdentifier>{844F82C8-E42E-4EB7-820F-307F33A6E92F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\layer_actions">
+      <UniqueIdentifier>{8641A80C-21A6-453B-ADB1-E5FA0B78C94D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\project_actions">
+      <UniqueIdentifier>{96A5622A-F138-4B2D-8CC5-6304E7DC86E4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\property_actions">
+      <UniqueIdentifier>{CE916E90-7B95-4052-B9C8-198FD6FC9561}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\registry">
+      <UniqueIdentifier>{984530BC-9DED-4CFE-A8A9-0A8E4AF98CBD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\actions\script">
+      <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base">
       <UniqueIdentifier>{D5B7E1E0-00D0-4119-9B3A-4735A877DACB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\json">
+      <UniqueIdentifier>{85F78C17-B774-4F20-B15A-CF167A0313BD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\list">
       <UniqueIdentifier>{9C7B9ACA-E446-4A81-9ED4-91792787EF2B}</UniqueIdentifier>
@@ -30,6 +57,21 @@
     </Filter>
     <Filter Include="src\base\writer">
       <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp">
+      <UniqueIdentifier>{BE20FF64-217A-4635-87D7-816FE3CE9DA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\composition">
+      <UniqueIdentifier>{CF11A8CF-B250-4FA5-B9F5-3603C543F7D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\layer">
+      <UniqueIdentifier>{045650C3-554F-4876-A262-5155EE277A5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\project">
+      <UniqueIdentifier>{51494754-77A2-412E-9DF7-AD893E70BB21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\property">
+      <UniqueIdentifier>{1FE71C7A-EDB1-48A4-8D64-92727326DCD9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw">
       <UniqueIdentifier>{84688416-ABC5-44FA-8E85-6EC795812C43}</UniqueIdentifier>
@@ -79,6 +121,12 @@
     <Filter Include="src\host\x11">
       <UniqueIdentifier>{FF20110B-B273-490C-A994-C5A321AE7C5C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\mcp">
+      <UniqueIdentifier>{F7EDC2D9-2964-47A9-BA4A-0E33B396C107}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\mcp\server">
+      <UniqueIdentifier>{D471FB76-8CDC-47A5-BE00-AA2FFCD54350}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media">
       <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
     </Filter>
@@ -108,6 +156,9 @@
     </Filter>
     <Filter Include="src\proof\base_proof">
       <UniqueIdentifier>{3C933A01-D6F2-4557-B613-0CEDA69FC9C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\comp_proof">
+      <UniqueIdentifier>{FD31E3F6-CF90-40DC-AA8F-265D815FE78C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
@@ -201,6 +252,30 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\actions\args\args.cpp">
+      <Filter>src\actions\args</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\comp_actions\comp_actions.cpp">
+      <Filter>src\actions\comp_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\layer_actions\layer_actions.cpp">
+      <Filter>src\actions\layer_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\project_actions\project_actions.cpp">
+      <Filter>src\actions\project_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\property_actions\property_actions.cpp">
+      <Filter>src\actions\property_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\registry\registry.cpp">
+      <Filter>src\actions\registry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\script\script.cpp">
+      <Filter>src\actions\script</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\json\json.cpp">
+      <Filter>src\base\json</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\math\math.cpp">
       <Filter>src\base\math</Filter>
     </ClCompile>
@@ -215,6 +290,18 @@
     </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\composition\composition.cpp">
+      <Filter>src\comp\composition</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\layer\layer.cpp">
+      <Filter>src\comp\layer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\project\project.cpp">
+      <Filter>src\comp\project</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\property\property.cpp">
+      <Filter>src\comp\property</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\icons\icons.cpp">
       <Filter>src\draw\icons</Filter>
@@ -249,6 +336,9 @@
     <ClCompile Include="src\host\x11\x11.cpp">
       <Filter>src\host\x11</Filter>
     </ClCompile>
+    <ClCompile Include="src\mcp\server\server.cpp">
+      <Filter>src\mcp\server</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClCompile>
@@ -263,6 +353,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\comp_proof\comp_proof.cpp">
+      <Filter>src\proof\comp_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
@@ -342,6 +435,30 @@
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp">
       <Filter>src\workbench\views\viewer</Filter>
     </ClCompile>
+    <ClInclude Include="src\actions\args\args.h">
+      <Filter>src\actions\args</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\comp_actions\comp_actions.h">
+      <Filter>src\actions\comp_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\layer_actions\layer_actions.h">
+      <Filter>src\actions\layer_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\project_actions\project_actions.h">
+      <Filter>src\actions\project_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\property_actions\property_actions.h">
+      <Filter>src\actions\property_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\registry\registry.h">
+      <Filter>src\actions\registry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\script\script.h">
+      <Filter>src\actions\script</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\json\json.h">
+      <Filter>src\base\json</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\list\list.h">
       <Filter>src\base\list</Filter>
     </ClInclude>
@@ -362,6 +479,18 @@
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\composition\composition.h">
+      <Filter>src\comp\composition</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\layer\layer.h">
+      <Filter>src\comp\layer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\project\project.h">
+      <Filter>src\comp\project</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\property\property.h">
+      <Filter>src\comp\property</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\icons\icons.h">
       <Filter>src\draw\icons</Filter>
@@ -405,6 +534,9 @@
     <ClInclude Include="src\host\x11\x11.h">
       <Filter>src\host\x11</Filter>
     </ClInclude>
+    <ClInclude Include="src\mcp\server\server.h">
+      <Filter>src\mcp\server</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClInclude>
@@ -419,6 +551,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\comp_proof\comp_proof.h">
+      <Filter>src\proof\comp_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
