@@ -384,6 +384,32 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 			found->color [ i ] = parts [ i ];
 	}
 
+	const char* matte = base::json_text ( args, "matte", "" );
+	const char* matte_mode = base::json_text ( args, "matte_mode", found->matte_mode.empty ( ) ? "alpha" : found->matte_mode.get ( ) );
+
+	if ( !base::equal ( matte_mode, "alpha" ) && !base::equal ( matte_mode, "alpha_inverted" ) && !base::equal ( matte_mode, "luma" ) && !base::equal ( matte_mode, "luma_inverted" ) ) {
+		error.add ( "matte_mode must be alpha, alpha_inverted, luma or luma_inverted" );
+
+		return false;
+	}
+
+	if ( base::json_find ( args, "matte" ) ) {
+		comp::layer* source = matte [ 0 ] ? comp::composition_find ( *in, matte ) : nullptr;
+
+		if ( matte [ 0 ] && ( !source || source == found ) ) {
+			error.add ( "no layer '" ).add ( matte ).add ( "' to use as a matte" );
+
+			return false;
+		}
+
+		found->matte = source ? source->id : 0;
+
+		if ( source )
+			source->shown = false;
+	}
+
+	found->matte_mode = base::text ( found->matte ? matte_mode : "" );
+
 	const char* blend = base::json_text ( args, "blend", "" );
 	const char* align = base::json_text ( args, "align", "" );
 	const char* form = base::json_text ( args, "shape", "" );
@@ -535,6 +561,8 @@ void actions::layer_actions_add ( ) {
 	with_text ( set, "parent", false, "Layer to follow; empty text removes the parent" );
 	with_text ( set, "color", false, "Solid color, for example #e6c34a" );
 	with_text ( set, "blend", false, "Blend mode, for example multiply or screen" );
+	with_text ( set, "matte", false, "Layer whose shape cuts this one out; it is hidden for you. Empty text removes the matte" );
+	with_text ( set, "matte_mode", false, "alpha, alpha_inverted, luma or luma_inverted" );
 	with_text ( set, "text", false, "New words for a text layer" );
 	with_text ( set, "align", false, "left, center or right, for a text layer" );
 	with_flag ( set, "bold", false, "Bold, for a text layer" );

@@ -1,0 +1,232 @@
+#include "actions/footage_actions/footage_actions.h"
+#include "actions/layer_actions/layer_actions.h"
+#include "actions/registry/registry.h"
+#include "actions/args/args.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+bool actions::footage_import ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* path = base::json_text ( args, "path", "" );
+	comp::footage* known = comp::project_find_footage ( path );
+	comp::footage made;
+
+	if ( !known && !comp::footage_load ( made, path ) ) {
+		error.add ( "could not read " ).add ( path ).add ( " as a picture; PNG files work so far" );
+
+		return false;
+	}
+
+	if ( !known ) {
+		made.id = comp::project_id ( );
+		comp::footage_name ( path, made.name );
+		comp::project_now.media.push ( made );
+		known = &comp::project_now.media.back ( );
+	}
+
+	base::json_put ( result, "id", static_cast < double > ( known->id ) );
+	base::json_put ( result, "name", known->name.get ( ) );
+	base::json_put ( result, "width", static_cast < double > ( known->pixels.width ) );
+	base::json_put ( result, "height", static_cast < double > ( known->pixels.height ) );
+
+	return true;
+}
+
+bool actions::footage_list ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json& list = base::json_set ( result, "footage" );
+
+	list.kind = base::json_kind::ARRAY;
+
+	for ( const comp::footage& each : comp::project_now.media ) {
+		base::json& made = base::json_add ( list );
+
+		base::json_put ( made, "id", static_cast < double > ( each.id ) );
+		base::json_put ( made, "name", each.name.get ( ) );
+		base::json_put ( made, "path", each.path.get ( ) );
+		base::json_put ( made, "width", static_cast < double > ( each.pixels.width ) );
+		base::json_put ( made, "height", static_cast < double > ( each.pixels.height ) );
+		base::json_put ( made, "missing", each.missing );
+	}
+
+	return true;
+}
+
+bool actions::layer_add_footage ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	const char* key = base::json_text ( args, "footage", "" );
+
+	if ( !in )
+		return false;
+
+	comp::footage* source = comp::project_find_footage ( key );
+
+	if ( !source ) {
+		error.add ( "no footage '" ).add ( key ).add ( "'; import it first with footage_import" );
+
+		return false;
+	}
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::FOOTAGE, base::json_text ( args, "name", source->name.get ( ) ), static_cast < float > ( source->pixels.width ), static_cast < float > ( source->pixels.height ), in->duration );
+
+	made.source = source->id;
+	describe_layer ( layer_put_top ( *in, made ), 0, result );
+
+	return true;
+}
+
+bool actions::layer_add_comp ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	const char* key = base::json_text ( args, "source", "" );
+
+	if ( !in )
+		return false;
+
+	comp::composition* source = comp::project_find ( key );
+
+	if ( !source || !key [ 0 ] ) {
+		error.add ( "no composition '" ).add ( key ).add ( "' to nest" );
+
+		return false;
+	}
+
+	if ( source == in ) {
+		error.add ( "a composition cannot contain itself" );
+
+		return false;
+	}
+
+	for ( const comp::layer& each : source->layers ) {
+		if ( each.kind == comp::layer_kind::NESTED && each.source == in->id ) {
+			error.add ( "'" ).add ( source->name.get ( ) ).add ( "' already contains '" ).add ( in->name.get ( ) ).add ( "'; that would loop" );
+
+			return false;
+		}
+	}
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::NESTED, base::json_text ( args, "name", source->name.get ( ) ), static_cast < float > ( source->width ), static_cast < float > ( source->height ), base::least ( in->duration, source->duration ) );
+	uint64_t source_id = source->id;
+	uint64_t in_id = in->id;
+
+	made.source = source_id;
+	describe_layer ( layer_put_top ( *in, made ), 0, result );
+	comp::project_now.active = in_id;
+
+	return true;
+}
+
+bool actions::layer_add_path ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	base::writer made_name;
+	float fill [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float stroke [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float none [ 3 ] = { 0.0f, 0.0f, 0.0f };
+	int32_t count = 0;
+	comp::bezier path;
+
+	if ( !in )
+		return false;
+
+	const char* name = base::json_text ( args, "name", "" );
+	bool closed = base::json_flag ( args, "closed", true );
+	bool filled = base::json_find ( args, "color" ) != nullptr || ( closed && !base::json_find ( args, "stroke" ) );
+	float line = static_cast < float > ( base::json_number ( args, "stroke_width", base::json_find ( args, "stroke" ) || !filled ? 4.0 : 0.0 ) );
+
+	if ( !comp::bezier_parse ( base::json_text ( args, "points", "" ), path ) ) {
+		error.add ( "'points' needs at least two points such as \"100,100 400,120 300,380\"; each is x,y or x,y,in_x,in_y,out_x,out_y in composition pixels" );
+
+		return false;
+	}
+
+	if ( !args_values ( base::json_text ( args, "color", "#ffffff" ), fill, count ) || count < 3 || !args_values ( base::json_text ( args, "stroke", "#ffffff" ), stroke, count ) || count < 3 || line < 0.0f ) {
+		error.add ( "color and stroke must look like #e6c34a, and stroke_width cannot be negative" );
+
+		return false;
+	}
+
+	if ( !name [ 0 ] ) {
+		made_name.add ( "Path " ).number ( in->layers.count ( ) + 1 );
+		name = made_name.get ( );
+	}
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::SHAPE, name, static_cast < float > ( in->width ), static_cast < float > ( in->height ), in->duration );
+
+	if ( !filled )
+		fill [ 3 ] = 0.0f;
+
+	path.closed = closed;
+	made.form = base::text ( "path" );
+	made.path = path;
+	comp::property_set ( *comp::layer_property ( made, "fill" ), fill );
+	comp::property_set ( *comp::layer_property ( made, "stroke" ), stroke );
+	comp::property_set ( *comp::layer_property ( made, "stroke_width" ), &line );
+
+	comp::layer& placed = layer_put_top ( *in, made );
+
+	comp::property_set ( *comp::layer_property ( placed, "position" ), none );
+	describe_layer ( placed, 0, result );
+	base::json_put ( result, "points", static_cast < double > ( comp::bezier_count ( placed.path ) ) );
+
+	return true;
+}
+
+bool actions::draw_stroke ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json forwarded = args;
+
+	base::json_put ( forwarded, "closed", false );
+
+	if ( !base::json_find ( args, "stroke" ) )
+		base::json_put ( forwarded, "stroke", base::json_text ( args, "color", "#ffffff" ) );
+
+	for ( int32_t i = 0; i < forwarded.keys.count ( ); i++ ) {
+		if ( forwarded.keys [ i ].is ( "color" ) ) {
+			forwarded.keys.remove_at ( i );
+			forwarded.items.remove_at ( i );
+
+			break;
+		}
+	}
+
+	for ( int32_t i = 0; i < forwarded.keys.count ( ); i++ ) {
+		if ( forwarded.keys [ i ].is ( "width" ) ) {
+			forwarded.keys [ i ] = base::text ( "stroke_width" );
+
+			break;
+		}
+	}
+
+	return layer_add_path ( forwarded, result, error );
+}
+
+void actions::footage_actions_add ( ) {
+	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture file into the project. PNG works so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
+	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
+
+	action& footage = registry_add ( "layer_add_footage", "New footage layer", "Layer", "Adds an imported file to the composition as a layer, centered at its own size.", layer_add_footage, true );
+
+	with_text ( footage, "comp", false, "Composition name; the open one when left out" );
+	with_text ( footage, "footage", true, "Footage name, path or id:<number>" );
+	with_text ( footage, "name", false, "Layer name" );
+
+	action& nest = registry_add ( "layer_add_comp", "Nest composition", "Layer", "Adds another composition as a layer.", layer_add_comp, true );
+
+	with_text ( nest, "comp", false, "Composition to add to; the open one when left out" );
+	with_text ( nest, "source", true, "Composition to nest" );
+	with_text ( nest, "name", false, "Layer name" );
+
+	action& path = registry_add ( "layer_add_path", "New path", "Layer", "Adds a shape layer drawn through the points you give, straight or curved, closed or open.", layer_add_path, true );
+
+	with_text ( path, "comp", false, "Composition name; the open one when left out" );
+	with_text ( path, "name", false, "Layer name" );
+	with_text ( path, "points", true, "\"x,y x,y ...\" in composition pixels; x,y,in_x,in_y,out_x,out_y makes a curved point" );
+	with_flag ( path, "closed", false, "Join the last point to the first; on by default" );
+	with_text ( path, "color", false, "Fill color" );
+	with_text ( path, "stroke", false, "Stroke color" );
+	with_number ( path, "stroke_width", false, "Stroke width in pixels" );
+
+	action& stroke = registry_add ( "draw_stroke", "Draw stroke", "Layer", "Draws a freehand stroke through the points you give, as its own layer. The simplest way to sketch or annotate.", draw_stroke, true );
+
+	with_text ( stroke, "comp", false, "Composition name; the open one when left out" );
+	with_text ( stroke, "name", false, "Layer name" );
+	with_text ( stroke, "points", true, "\"x,y x,y ...\" in composition pixels" );
+	with_text ( stroke, "color", false, "Stroke color, for example #e6c34a" );
+	with_number ( stroke, "width", false, "Stroke width in pixels" );
+}

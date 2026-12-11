@@ -4,6 +4,8 @@
 #include "actions/layer_actions/layer_actions.h"
 #include "actions/property_actions/property_actions.h"
 #include "actions/render_actions/render_actions.h"
+#include "actions/mask_actions/mask_actions.h"
+#include "actions/footage_actions/footage_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -60,6 +62,8 @@ void actions::registry_fill ( ) {
 	layer_actions_add ( );
 	property_actions_add ( );
 	render_actions_add ( );
+	mask_actions_add ( );
+	footage_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

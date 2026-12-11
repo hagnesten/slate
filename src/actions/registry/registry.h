@@ -9,7 +9,7 @@ namespace actions {
 		FLAG
 	};
 
-	constexpr int32_t arg_room = 16;
+	constexpr int32_t arg_room = 20;
 
 	using run_type = bool ( * ) ( const base::json& args, base::json& result, base::writer& error );
 
