@@ -43,9 +43,9 @@ void workbench::dock_draw ( studio::workspace active, draw::rect area ) {
 	studio::motion_value& right = studio::stage_motion ( studio::stage_id ( "right", id ), right_goal );
 	studio::motion_value& bottom = studio::stage_motion ( studio::stage_id ( "bottom", id ), bottom_goal );
 
-	studio::motion_aim ( left, left_goal, studio::motion_slow, studio::motion_ease::IN_OUT );
-	studio::motion_aim ( right, right_goal, studio::motion_slow, studio::motion_ease::IN_OUT );
-	studio::motion_aim ( bottom, bottom_goal, studio::motion_slow, studio::motion_ease::IN_OUT );
+	studio::motion_aim ( left, left_goal, dock_settle, studio::motion_ease::OUT );
+	studio::motion_aim ( right, right_goal, dock_settle, studio::motion_ease::OUT );
+	studio::motion_aim ( bottom, bottom_goal, dock_settle, studio::motion_ease::OUT );
 
 	draw::rect low = studio::cut_bottom ( area, base::round ( studio::motion_read ( bottom ) ) );
 	draw::rect west = studio::cut_left ( area, base::round ( studio::motion_read ( left ) ) );
