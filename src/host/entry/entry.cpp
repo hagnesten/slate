@@ -1,5 +1,6 @@
 #include "host/entry/entry.h"
 #include "host/syscalls/syscalls.h"
+#include "host/environment/environment.h"
 #include "studio/app/app.h"
 #include "base/strings/strings.h"
 #include "host/win32/win32.h"
@@ -62,6 +63,8 @@ void host::leave ( int32_t code ) {
 extern "C" void slate_begin ( long* stack ) {
 	host::arguments* given = new host::arguments;
 	long count = stack [ 0 ];
+
+	host::environment_list = reinterpret_cast < const char* const* > ( stack + 2 + count );
 
 	for ( long i = 0; i < count && given->count < host::argument_room; i++ )
 		given->items [ given->count++ ] = reinterpret_cast < const char* > ( stack [ 1 + i ] );

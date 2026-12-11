@@ -41,6 +41,7 @@ extern "C" {
 	__declspec ( dllimport ) void Sleep ( uint32_t milliseconds );
 	__declspec ( dllimport ) __declspec ( noreturn ) void ExitProcess ( uint32_t code );
 	__declspec ( dllimport ) const wchar_t* GetCommandLineW ( );
+	__declspec ( dllimport ) uint32_t GetEnvironmentVariableW ( const wchar_t* name, wchar_t* out, uint32_t room );
 }
 
 #endif
