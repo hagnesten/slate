@@ -64,6 +64,12 @@
     <Filter Include="src\host\win32">
       <UniqueIdentifier>{8E1D6BF7-F96E-493F-AEF1-842E6D2294D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\win32_desktop">
+      <UniqueIdentifier>{57F56BD2-E834-4D7D-B5C5-76A4ED9A701E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\window">
+      <UniqueIdentifier>{FA0F4331-7FAF-41F3-ACD4-A1C01CF9E3D0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media">
       <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
     </Filter>
@@ -129,6 +135,9 @@
     </Filter>
     <Filter Include="src\studio\scale">
       <UniqueIdentifier>{E7A90C96-81D2-4CAB-85B8-960E4859915F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\session">
+      <UniqueIdentifier>{5AD5A3BD-F53B-4011-9A31-49A6E8403CDD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\stage">
       <UniqueIdentifier>{9406BA7E-02FD-4DB0-9421-DF0799E84410}</UniqueIdentifier>
@@ -216,6 +225,9 @@
     <ClCompile Include="src\host\heap\heap.cpp">
       <Filter>src\host\heap</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\window\window.cpp">
+      <Filter>src\host\window</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClCompile>
@@ -263,6 +275,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\scale\scale.cpp">
       <Filter>src\studio\scale</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\session\session.cpp">
+      <Filter>src\studio\session</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\stage\stage.cpp">
       <Filter>src\studio\stage</Filter>
@@ -351,6 +366,12 @@
     <ClInclude Include="src\host\win32\win32.h">
       <Filter>src\host\win32</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\win32_desktop\win32_desktop.h">
+      <Filter>src\host\win32_desktop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\window\window.h">
+      <Filter>src\host\window</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClInclude>
@@ -398,6 +419,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\scale\scale.h">
       <Filter>src\studio\scale</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\session\session.h">
+      <Filter>src\studio\session</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\stage\stage.h">
       <Filter>src\studio\stage</Filter>

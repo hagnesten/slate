@@ -4,6 +4,7 @@
 #include "studio/frame/frame.h"
 #include "studio/capture/capture.h"
 #include "studio/audit/audit.h"
+#include "studio/session/session.h"
 #include "proof/runner/runner.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
@@ -72,5 +73,7 @@ int32_t studio::run ( const host::arguments& given ) {
 		return capture_frame ( capture, static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) ), static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) ) ) ? 0 : 1;
 	}
 
-	return 0;
+	theme_set ( !argument_has ( given, "--light" ) );
+
+	return session_run ( argument_has ( given, "--smoke-window" ) ? 30 : 0 );
 }

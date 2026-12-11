@@ -24,6 +24,7 @@ namespace studio {
 		pointer mouse;
 		uint64_t held = 0;
 		base::list < stage_slot > slots;
+		base::list < draw::rect > touched;
 	};
 
 	extern stage stage_now;

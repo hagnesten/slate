@@ -6,7 +6,7 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 ## State
 
-Early. The base library, the system layer, the font reader and text rasterizer, PNG, the theme, interface motion, the seven workspace layouts and the self-test runner are in place on Windows and Linux. The interface is drawn to pictures for now; the window comes next.
+Early. The base library, the system layer, the font reader and text rasterizer, PNG, the theme, interface motion, the seven workspace layouts and the self-test runner are in place on Windows and Linux. On Windows it opens in a window with its own title bar; on Linux the interface is drawn to pictures until the X11 window lands.
 
 ![Edit workspace](docs/media/edit.png) [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
 
@@ -32,7 +32,9 @@ The program is written to `build/release/linux/slate`. It is one static file tha
 
 | Command | Does |
 | --- | --- |
+| `slate` | Opens the studio. `--light` starts in the light theme. |
 | `slate --version` | Prints the version. |
+| `slate --smoke-window` | Opens the window, draws 30 frames and exits. |
 | `slate --self-test` | Runs every self-test and exits with 1 if any fails. `--only <part>` runs the tests whose name contains the part. |
 | `slate --capture <file.png>` | Draws the interface without opening a window and writes it as a PNG. Options: `--width`, `--height`, `--scale 1.25`, `--light`, `--workspace motion`. |
 | `slate --audit` | Lays out every workspace at 1920, 1440 and 1100 pixels wide, at 100, 125 and 150% scale, dark and light, and reports clipped, colliding or off-grid text and controls. |

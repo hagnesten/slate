@@ -41,6 +41,8 @@ bool studio::stage_over ( draw::rect area ) {
 bool studio::stage_pressed ( uint64_t id, draw::rect area ) {
 	bool over = stage_over ( area );
 
+	stage_now.touched.push ( area );
+
 	if ( over && stage_now.mouse.pressed && stage_now.held == 0 )
 		stage_now.held = id;
 
@@ -64,6 +66,7 @@ float studio::stage_glow ( uint64_t id, draw::rect area ) {
 void studio::stage_begin ( draw::surface& target, const pointer& mouse, double time ) {
 	stage_now.target = &target;
 	stage_now.mouse = mouse;
+	stage_now.touched.clear ( );
 	target.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
 	motion_begin ( time );
 }

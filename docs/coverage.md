@@ -7,7 +7,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Item | State | Where |
 | --- | --- | --- |
 | Builds with no runtime or outside code on Windows and Linux | Done | `slate.vcxproj`, `Makefile` |
-| Window with its own title bar | Missing | |
+| Window with its own title bar | Partial | `src/host/window`, `src/studio/session`; Windows done, Linux and macOS windows not yet |
 | Theme, dark and light | Done | `src/studio/theme` |
 | Interface motion with a pixel-exact landing test | Partial | `src/studio/motion`; the full, reduced and off levels work, the setting has no control yet |
 | Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch, most views are still empty |

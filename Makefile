@@ -38,6 +38,7 @@ SOURCES = \
 	src/host/entry/entry.cpp \
 	src/host/files/files.cpp \
 	src/host/heap/heap.cpp \
+	src/host/window/window.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/png/png.cpp \
@@ -54,6 +55,7 @@ SOURCES = \
 	src/studio/layout/layout.cpp \
 	src/studio/motion/motion.cpp \
 	src/studio/scale/scale.cpp \
+	src/studio/session/session.cpp \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
 	src/studio/widgets/button/button.cpp \
@@ -85,6 +87,8 @@ HEADERS = \
 	src/host/heap/heap.h \
 	src/host/syscalls/syscalls.h \
 	src/host/win32/win32.h \
+	src/host/win32_desktop/win32_desktop.h \
+	src/host/window/window.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/png/png.h \
@@ -101,6 +105,7 @@ HEADERS = \
 	src/studio/layout/layout.h \
 	src/studio/motion/motion.h \
 	src/studio/scale/scale.h \
+	src/studio/session/session.h \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
 	src/studio/widgets/button/button.h \
