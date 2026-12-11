@@ -319,6 +319,8 @@ bool host::x11_handshake ( int32_t display, bool with_cookie ) {
 	x11_now.id_base = x11_read32 ( body.data ( ) + 4 );
 	x11_now.id_next = 1;
 	x11_now.request_room = static_cast < int32_t > ( x11_read16 ( body.data ( ) + 18 ) ) * 4;
+	x11_now.key_first = body [ 26 ];
+	x11_now.key_last = body [ 27 ];
 	x11_now.root = x11_read32 ( body.data ( ) + screen );
 	x11_now.depth = body [ screen + 38 ];
 
@@ -384,6 +386,49 @@ void host::x11_property ( uint32_t property, uint32_t type, int32_t format, cons
 	x11_send ( ask.data ( ), ask.count ( ) );
 }
 
+void host::x11_keys ( ) {
+	base::list < uint8_t > ask;
+	base::list < uint8_t > answer;
+	int32_t count = x11_now.key_last - x11_now.key_first + 1;
+
+	x11_u8 ( ask, 101 );
+	x11_u8 ( ask, 0 );
+	x11_u16 ( ask, 2 );
+	x11_u8 ( ask, static_cast < uint32_t > ( x11_now.key_first ) );
+	x11_u8 ( ask, static_cast < uint32_t > ( count ) );
+	x11_u16 ( ask, 0 );
+
+	if ( count <= 0 || !x11_send ( ask.data ( ), ask.count ( ) ) || !x11_reply ( answer ) )
+		return;
+
+	x11_now.key_levels = answer [ 1 ];
+
+	int32_t names = ( answer.count ( ) - 32 ) / 4;
+
+	x11_now.key_names.resize ( names );
+
+	for ( int32_t i = 0; i < names; i++ )
+		x11_now.key_names [ i ] = x11_read32 ( answer.data ( ) + 32 + i * 4 );
+}
+
+uint32_t host::x11_key_name ( int32_t code, bool shifted ) {
+	int32_t at = ( code - x11_now.key_first ) * x11_now.key_levels;
+
+	if ( x11_now.key_levels <= 0 || code < x11_now.key_first || at + x11_now.key_levels > x11_now.key_names.count ( ) )
+		return 0;
+
+	uint32_t plain = x11_now.key_names [ at ];
+	uint32_t upper = x11_now.key_levels > 1 ? x11_now.key_names [ at + 1 ] : 0;
+
+	if ( shifted && upper )
+		return upper;
+
+	if ( shifted && plain >= 'a' && plain <= 'z' )
+		return plain - 32;
+
+	return plain;
+}
+
 float host::x11_scale ( ) {
 	base::list < uint8_t > ask;
 	base::list < uint8_t > answer;
@@ -419,6 +464,7 @@ bool host::x11_create ( const char* title, int32_t width, int32_t height ) {
 	int32_t title_size = base::length ( title );
 
 	x11_now.scale = x11_scale ( );
+	x11_keys ( );
 	x11_now.window = x11_now.id_base | x11_now.id_next++;
 	x11_now.pen = x11_now.id_base | x11_now.id_next++;
 	x11_u8 ( ask, 1 );

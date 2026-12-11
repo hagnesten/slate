@@ -44,6 +44,10 @@ namespace host {
 		float scale = 1.0f;
 		bool zoomed = false;
 		uint32_t last_press = 0;
+		int32_t key_first = 8;
+		int32_t key_last = 255;
+		int32_t key_levels = 0;
+		base::list < uint32_t > key_names;
 	};
 
 	constexpr uint8_t x11_key_press = 2;
@@ -89,6 +93,10 @@ namespace host {
 	uint32_t x11_name ( const char* text );
 
 	void x11_property ( uint32_t property, uint32_t type, int32_t format, const void* data, int32_t count );
+
+	void x11_keys ( );
+
+	uint32_t x11_key_name ( int32_t code, bool shifted );
 
 	float x11_scale ( );
 

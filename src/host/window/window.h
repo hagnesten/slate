@@ -12,7 +12,45 @@ namespace host {
 		int32_t h = 0;
 	};
 
+	constexpr int32_t window_key_room = 32;
+
+	enum class key : int32_t {
+		NONE = 0,
+		ENTER = 1,
+		ESCAPE = 2,
+		BACKSPACE = 3,
+		REMOVE = 4,
+		TAB = 5,
+		LEFT = 6,
+		RIGHT = 7,
+		UP = 8,
+		DOWN = 9,
+		HOME = 10,
+		END = 11,
+		SPACE = 32,
+		ZERO = 48,
+		A = 65,
+		D = 68,
+		F = 70,
+		N = 78,
+		T = 84,
+		Y = 89,
+		Z = 90,
+		F1 = 112
+	};
+
+	struct window_key {
+		key code = key::NONE;
+		uint32_t letter = 0;
+		bool ctrl = false;
+		bool shift = false;
+		bool alt = false;
+		bool used = false;
+	};
+
 	struct window_input {
+		window_key keys [ window_key_room ];
+		int32_t key_count = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 		float scale = 1.0f;
@@ -34,6 +72,7 @@ namespace host {
 		window_zone holes [ window_hole_room ];
 		int32_t hole_count = 0;
 		void ( *redraw ) ( ) = nullptr;
+		uint32_t pending_high = 0;
 		bool tracking = false;
 		bool drawing = false;
 	};
@@ -55,6 +94,8 @@ namespace host {
 	void window_zoom ( );
 
 	void window_close ( );
+
+	void window_push_key ( key code, uint32_t letter, bool ctrl, bool shift, bool alt );
 
 	bool window_matches ( const uint32_t* pixels, int32_t width, int32_t height );
 

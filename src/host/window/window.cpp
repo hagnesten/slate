@@ -20,6 +20,22 @@ void host::window_hole ( window_zone zone ) {
 		window_now.holes [ window_now.hole_count++ ] = zone;
 }
 
+void host::window_push_key ( key code, uint32_t letter, bool ctrl, bool shift, bool alt ) {
+	window_input& input = window_now.input;
+
+	if ( input.key_count >= window_key_room || ( code == key::NONE && letter == 0 ) )
+		return;
+
+	window_key& made = input.keys [ input.key_count++ ];
+
+	made = window_key { };
+	made.code = code;
+	made.letter = letter;
+	made.ctrl = ctrl;
+	made.shift = shift;
+	made.alt = alt;
+}
+
 #if defined ( _WIN32 )
 
 intptr_t host::window_message ( void* window, uint32_t message, uintptr_t wide, intptr_t extra ) {
@@ -172,6 +188,44 @@ intptr_t host::window_message ( void* window, uint32_t message, uintptr_t wide, 
 		return 0;
 	}
 
+	if ( message == win32::message_key_down || message == win32::message_system_key_down ) {
+		const uint32_t from [ 11 ] = { 0x0D, 0x1B, 0x08, 0x2E, 0x09, 0x25, 0x27, 0x26, 0x28, 0x24, 0x23 };
+		uint32_t virtual_key = static_cast < uint32_t > ( wide );
+		key code = key::NONE;
+
+		for ( int32_t i = 0; i < 11; i++ )
+			if ( virtual_key == from [ i ] )
+				code = static_cast < key > ( i + 1 );
+
+		if ( virtual_key == 0x20 || ( virtual_key >= '0' && virtual_key <= '9' ) || ( virtual_key >= 'A' && virtual_key <= 'Z' ) || ( virtual_key >= 0x70 && virtual_key <= 0x7B ) )
+			code = static_cast < key > ( virtual_key );
+
+		window_push_key ( code, 0, ( GetKeyState ( 0x11 ) & 0x8000 ) != 0, ( GetKeyState ( 0x10 ) & 0x8000 ) != 0, ( GetKeyState ( 0x12 ) & 0x8000 ) != 0 );
+
+		if ( message == win32::message_key_down )
+			return 0;
+	}
+
+	if ( message == win32::message_letter ) {
+		uint32_t unit = static_cast < uint32_t > ( wide );
+
+		if ( unit >= 0xD800 && unit < 0xDC00 ) {
+			window_now.pending_high = unit;
+
+			return 0;
+		}
+
+		if ( unit >= 0xDC00 && unit < 0xE000 && window_now.pending_high )
+			unit = 0x10000 + ( ( window_now.pending_high - 0xD800 ) << 10 ) + ( unit - 0xDC00 );
+
+		window_now.pending_high = 0;
+
+		if ( unit >= 32 && unit != 127 )
+			window_push_key ( key::NONE, unit, false, false, false );
+
+		return 0;
+	}
+
 	if ( message == win32::message_close ) {
 		input.closed = true;
 
@@ -248,6 +302,7 @@ bool host::window_read ( window_input& out, bool wait ) {
 	window_now.input.pressed = false;
 	window_now.input.released = false;
 	window_now.input.wheel = 0.0f;
+	window_now.input.key_count = 0;
 
 	return !out.closed;
 }
@@ -367,6 +422,49 @@ bool host::window_read ( window_input& out, bool wait ) {
 		if ( kind == x11_leave )
 			input.inside = false;
 
+		if ( kind == x11_key_press ) {
+			uint32_t state = x11_read16 ( event + 28 );
+			bool shift = ( state & 1 ) != 0;
+			bool caps = ( state & 2 ) != 0;
+			bool ctrl = ( state & 4 ) != 0;
+			bool alt = ( state & 8 ) != 0;
+			uint32_t plain = x11_key_name ( event [ 1 ], false );
+			uint32_t name = x11_key_name ( event [ 1 ], shift );
+			const uint32_t from [ 11 ] = { 0xFF0D, 0xFF1B, 0xFF08, 0xFFFF, 0xFF09, 0xFF51, 0xFF53, 0xFF52, 0xFF54, 0xFF50, 0xFF57 };
+			key code = key::NONE;
+			uint32_t letter = 0;
+
+			for ( int32_t i = 0; i < 11; i++ )
+				if ( plain == from [ i ] )
+					code = static_cast < key > ( i + 1 );
+
+			if ( plain == 0xFF8D )
+				code = key::ENTER;
+
+			if ( plain >= 'a' && plain <= 'z' )
+				code = static_cast < key > ( plain - 32 );
+
+			if ( plain == ' ' || ( plain >= '0' && plain <= '9' ) )
+				code = static_cast < key > ( plain );
+
+			if ( plain >= 0xFFBE && plain <= 0xFFC9 )
+				code = static_cast < key > ( 112 + plain - 0xFFBE );
+
+			if ( caps && name >= 'a' && name <= 'z' )
+				name -= 32;
+			else if ( caps && name >= 'A' && name <= 'Z' )
+				name += 32;
+
+			if ( !ctrl && !alt && ( ( name >= 0x20 && name <= 0x7E ) || ( name >= 0xA0 && name <= 0xFF ) ) )
+				letter = name;
+
+			if ( !ctrl && !alt && name >= 0x01000100 && name <= 0x0110FFFF )
+				letter = name - 0x01000000;
+
+			window_push_key ( code, 0, ctrl, shift, alt );
+			window_push_key ( key::NONE, letter, false, false, false );
+		}
+
 		if ( kind == x11_button_press && event [ 1 ] == 4 )
 			input.wheel += 1.0f;
 
@@ -419,6 +517,7 @@ bool host::window_read ( window_input& out, bool wait ) {
 	input.pressed = false;
 	input.released = false;
 	input.wheel = 0.0f;
+	input.key_count = 0;
 
 	return !out.closed;
 }

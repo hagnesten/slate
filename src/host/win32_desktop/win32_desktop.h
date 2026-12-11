@@ -108,6 +108,7 @@ namespace win32 {
 	constexpr uint32_t message_key_down = 0x0100;
 	constexpr uint32_t message_key_up = 0x0101;
 	constexpr uint32_t message_letter = 0x0102;
+	constexpr uint32_t message_system_key_down = 0x0104;
 	constexpr uint32_t message_move = 0x0200;
 	constexpr uint32_t message_left_down = 0x0201;
 	constexpr uint32_t message_left_up = 0x0202;
@@ -154,6 +155,7 @@ extern "C" {
 	__declspec ( dllimport ) void* MonitorFromWindow ( void* window, uint32_t flags );
 	__declspec ( dllimport ) int32_t GetMonitorInfoW ( void* monitor, win32::monitor_info* out );
 	__declspec ( dllimport ) uint32_t GetDpiForWindow ( void* window );
+	__declspec ( dllimport ) int16_t GetKeyState ( int32_t virtual_key );
 	__declspec ( dllimport ) int32_t TrackMouseEvent ( win32::mouse_track* track );
 	__declspec ( dllimport ) int32_t SetDIBitsToDevice ( void* context, int32_t x, int32_t y, uint32_t width, uint32_t height, int32_t from_x, int32_t from_y, uint32_t first_line, uint32_t lines, const void* pixels, const win32::bitmap_header* header, uint32_t usage );
 }
