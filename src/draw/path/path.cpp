@@ -6,6 +6,7 @@ void draw::outline_clear ( outline& out ) {
 	out.xs.clear ( );
 	out.ys.clear ( );
 	out.ends.clear ( );
+	out.open.clear ( );
 }
 
 void draw::outline_point ( outline& out, float x, float y ) {
@@ -38,10 +39,54 @@ void draw::outline_cubic ( outline& out, float ax, float ay, float bx, float by,
 }
 
 void draw::outline_close ( outline& out ) {
+	outline_end ( out, false );
+}
+
+void draw::outline_end ( outline& out, bool open ) {
 	int32_t begin = out.ends.empty ( ) ? 0 : out.ends.back ( );
 
-	if ( out.xs.count ( ) > begin )
-		out.ends.push ( out.xs.count ( ) );
+	if ( out.xs.count ( ) <= begin )
+		return;
+
+	out.ends.push ( out.xs.count ( ) );
+	out.open.push ( open );
+}
+
+void draw::blur_alpha ( base::list < float >& alpha, int32_t width, int32_t height, float radius ) {
+	base::list < float > spare;
+	int32_t reach = static_cast < int32_t > ( radius * 0.6f + 0.5f );
+
+	if ( reach < 1 || width < 1 || height < 1 )
+		return;
+
+	spare.resize ( width * height );
+
+	for ( int32_t pass = 0; pass < 3; pass++ ) {
+		for ( int32_t y = 0; y < height; y++ ) {
+			const float* row = alpha.data ( ) + y * width;
+			float sum = 0.0f;
+
+			for ( int32_t x = -reach; x <= reach; x++ )
+				sum += row [ base::clamp ( x, 0, width - 1 ) ];
+
+			for ( int32_t x = 0; x < width; x++ ) {
+				spare [ y * width + x ] = sum / static_cast < float > ( reach * 2 + 1 );
+				sum += row [ base::clamp ( x + reach + 1, 0, width - 1 ) ] - row [ base::clamp ( x - reach, 0, width - 1 ) ];
+			}
+		}
+
+		for ( int32_t x = 0; x < width; x++ ) {
+			float sum = 0.0f;
+
+			for ( int32_t y = -reach; y <= reach; y++ )
+				sum += spare [ base::clamp ( y, 0, height - 1 ) * width + x ];
+
+			for ( int32_t y = 0; y < height; y++ ) {
+				alpha [ y * width + x ] = sum / static_cast < float > ( reach * 2 + 1 );
+				sum += spare [ base::clamp ( y + reach + 1, 0, height - 1 ) * width + x ] - spare [ base::clamp ( y - reach, 0, height - 1 ) * width + x ];
+			}
+		}
+	}
 }
 
 void draw::outline_rect ( outline& out, float x, float y, float width, float height, float radius ) {
@@ -107,8 +152,10 @@ void draw::outline_join ( outline& into, const outline& from ) {
 	for ( int32_t i = 0; i < from.xs.count ( ); i++ )
 		outline_point ( into, from.xs [ i ], from.ys [ i ] );
 
-	for ( int32_t end : from.ends )
-		into.ends.push ( end + shift );
+	for ( int32_t i = 0; i < from.ends.count ( ); i++ ) {
+		into.ends.push ( from.ends [ i ] + shift );
+		into.open.push ( from.open [ i ] );
+	}
 }
 
 void draw::outline_stroke ( const outline& from, float width, outline& out ) {
@@ -119,7 +166,8 @@ void draw::outline_stroke ( const outline& from, float width, outline& out ) {
 	if ( half <= 0.0f )
 		return;
 
-	for ( int32_t end : from.ends ) {
+	for ( int32_t contour = 0; contour < from.ends.count ( ); contour++ ) {
+		int32_t end = from.ends [ contour ];
 		int32_t count = end - begin;
 
 		for ( int32_t i = 0; i < count; i++ ) {
@@ -129,7 +177,7 @@ void draw::outline_stroke ( const outline& from, float width, outline& out ) {
 			float y1 = from.ys [ begin + ( i + 1 ) % count ];
 			float dx = x1 - x0;
 			float dy = y1 - y0;
-			float span = base::root ( dx * dx + dy * dy );
+			float span = from.open [ contour ] && i + 1 == count ? 0.0f : base::root ( dx * dx + dy * dy );
 
 			for ( int32_t step = 0; step < round_steps; step++ ) {
 				float angle = -static_cast < float > ( step ) * 2.0f * base::pi / static_cast < float > ( round_steps );

@@ -8,6 +8,7 @@ namespace draw {
 		base::list < float > xs;
 		base::list < float > ys;
 		base::list < int32_t > ends;
+		base::list < bool > open;
 	};
 
 	struct cover {
@@ -27,6 +28,10 @@ namespace draw {
 	void outline_cubic ( outline& out, float ax, float ay, float bx, float by, float x, float y );
 
 	void outline_close ( outline& out );
+
+	void outline_end ( outline& out, bool open );
+
+	void blur_alpha ( base::list < float >& alpha, int32_t width, int32_t height, float radius );
 
 	void outline_rect ( outline& out, float x, float y, float width, float height, float radius );
 

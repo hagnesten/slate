@@ -29,6 +29,10 @@ namespace draw {
 
 	void canvas_quad ( canvas& target, const affine& place, float width, float height, const float* encoded_rgba, float opacity );
 
+	void canvas_sample ( const canvas& from, float x, float y, float* out );
+
+	void canvas_place ( canvas& target, const canvas& from, const affine& place );
+
 	uint32_t tone_byte ( float linear );
 
 	uint32_t canvas_pixel ( const canvas& from, int32_t x, int32_t y );

@@ -114,6 +114,100 @@ void draw::canvas_quad ( canvas& target, const affine& place, float width, float
 	}
 }
 
+void draw::canvas_sample ( const canvas& from, float x, float y, float* out ) {
+	float fx = x - 0.5f;
+	float fy = y - 0.5f;
+	float left = base::floor ( fx );
+	float top = base::floor ( fy );
+	float tx = fx - left;
+	float ty = fy - top;
+	int32_t x0 = static_cast < int32_t > ( left );
+	int32_t y0 = static_cast < int32_t > ( top );
+
+	out [ 0 ] = 0.0f;
+	out [ 1 ] = 0.0f;
+	out [ 2 ] = 0.0f;
+	out [ 3 ] = 0.0f;
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+		int32_t sx = x0 + ( corner & 1 );
+		int32_t sy = y0 + ( corner >> 1 );
+		float weight = ( corner & 1 ? tx : 1.0f - tx ) * ( corner >> 1 ? ty : 1.0f - ty );
+
+		if ( sx < 0 || sy < 0 || sx >= from.width || sy >= from.height || weight <= 0.0f )
+			continue;
+
+		const float* pixel = from.rgba.data ( ) + ( sy * from.width + sx ) * 4;
+
+		out [ 0 ] += pixel [ 0 ] * weight;
+		out [ 1 ] += pixel [ 1 ] * weight;
+		out [ 2 ] += pixel [ 2 ] * weight;
+		out [ 3 ] += pixel [ 3 ] * weight;
+	}
+}
+
+void draw::canvas_place ( canvas& target, const canvas& from, const affine& place ) {
+	affine inverse;
+	float low_x = 1.0e30f;
+	float low_y = 1.0e30f;
+	float high_x = -1.0e30f;
+	float high_y = -1.0e30f;
+
+	if ( from.width < 1 || from.height < 1 || !affine_invert ( place, inverse ) )
+		return;
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+		float x = 0.0f;
+		float y = 0.0f;
+
+		affine_apply ( place, corner & 1 ? static_cast < float > ( from.width ) : 0.0f, corner >> 1 ? static_cast < float > ( from.height ) : 0.0f, x, y );
+		low_x = base::least ( low_x, x );
+		low_y = base::least ( low_y, y );
+		high_x = base::most ( high_x, x );
+		high_y = base::most ( high_y, y );
+	}
+
+	float shrink = base::root ( base::absolute ( inverse.a * inverse.d - inverse.b * inverse.c ) );
+	int32_t taps = base::clamp ( static_cast < int32_t > ( base::ceil ( shrink ) ), 1, 4 );
+	int32_t x0 = base::most ( static_cast < int32_t > ( base::floor ( low_x ) ) - 1, 0 );
+	int32_t y0 = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ) - 1, 0 );
+	int32_t x1 = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ) + 1, target.width );
+	int32_t y1 = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ) + 1, target.height );
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+		for ( int32_t x = x0; x < x1; x++ ) {
+			float sum [ 4 ] = { };
+
+			for ( int32_t tap = 0; tap < taps * taps; tap++ ) {
+				float lx = 0.0f;
+				float ly = 0.0f;
+				float got [ 4 ] = { };
+
+				affine_apply ( inverse, static_cast < float > ( x ) + ( static_cast < float > ( tap % taps ) + 0.5f ) / static_cast < float > ( taps ), static_cast < float > ( y ) + ( static_cast < float > ( tap / taps ) + 0.5f ) / static_cast < float > ( taps ), lx, ly );
+				canvas_sample ( from, lx, ly, got );
+				sum [ 0 ] += got [ 0 ];
+				sum [ 1 ] += got [ 1 ];
+				sum [ 2 ] += got [ 2 ];
+				sum [ 3 ] += got [ 3 ];
+			}
+
+			float scale = 1.0f / static_cast < float > ( taps * taps );
+			float alpha = sum [ 3 ] * scale;
+
+			if ( alpha <= 0.0f )
+				continue;
+
+			float* pixel = target.rgba.data ( ) + ( y * target.width + x ) * 4;
+			float keep = 1.0f - alpha;
+
+			pixel [ 0 ] = sum [ 0 ] * scale + pixel [ 0 ] * keep;
+			pixel [ 1 ] = sum [ 1 ] * scale + pixel [ 1 ] * keep;
+			pixel [ 2 ] = sum [ 2 ] * scale + pixel [ 2 ] * keep;
+			pixel [ 3 ] = alpha + pixel [ 3 ] * keep;
+		}
+	}
+}
+
 uint32_t draw::tone_byte ( float linear ) {
 	if ( !tone_shared.ready ) {
 		for ( int32_t i = 0; i <= 4096; i++ )
