@@ -6,9 +6,12 @@ comp::project comp::project_now;
 
 comp::history comp::history_now;
 
+uint64_t comp::project_stamp = 1;
+
 void comp::project_reset ( ) {
 	project_now = project { };
 	history_now = history { };
+	project_stamp++;
 }
 
 uint64_t comp::project_id ( ) {
@@ -106,6 +109,7 @@ bool comp::project_read ( const base::json& from ) {
 	made.path = project_now.path;
 	made.changes = project_now.changes;
 	project_now = made;
+	project_stamp++;
 
 	return true;
 }
@@ -154,6 +158,7 @@ void comp::history_mark ( const char* label ) {
 	history_now.future.clear ( );
 	history_now.future_labels.clear ( );
 	project_now.changes++;
+	project_stamp++;
 }
 
 bool comp::history_undo ( ) {

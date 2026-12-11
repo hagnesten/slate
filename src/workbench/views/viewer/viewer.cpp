@@ -1,5 +1,7 @@
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/timecode/timecode.h"
+#include "comp/project/project.h"
+#include "comp/compose/compose.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
@@ -9,6 +11,8 @@
 #include "studio/theme/theme.h"
 #include "draw/strokes/strokes.h"
 #include "base/math/math.h"
+
+workbench::viewer_state workbench::viewer_now;
 
 draw::rect workbench::viewer_fit ( draw::rect area, float width, float height, float margin ) {
 	float room_w = area.w - margin * 2.0f;
@@ -31,7 +35,10 @@ void workbench::viewer_transport ( draw::rect bar ) {
 	draw::color mark = studio::ink ( studio::tone::INK_SOFT );
 	uint64_t id = studio::stage_id ( "viewer_transport" );
 
-	timecode_write ( time, 0, 24 );
+	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+	int32_t rate = open ? static_cast < int32_t > ( open->rate + 0.5 ) : 24;
+
+	timecode_write ( time, open ? static_cast < int64_t > ( open->time * open->rate + 0.5 ) : 0, rate );
 	studio::label ( words, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ) );
 	studio::label ( words, "Fit   Full", draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
 
@@ -64,16 +71,34 @@ void workbench::viewer_transport ( draw::rect bar ) {
 
 void workbench::viewer_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	draw::rect body = studio::pane ( area, "Viewer", "1920 x 1080   24 fps", draw::icon::VIEWER );
+	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+	base::writer note;
+
+	if ( open )
+		note.number ( open->width ).add ( " x " ).number ( open->height ).add ( "   " ).fixed ( open->rate, open->rate == static_cast < double > ( static_cast < int64_t > ( open->rate ) ) ? 0 : 2 ).add ( " fps" );
+
+	draw::rect body = studio::pane ( area, open ? open->name.get ( ) : "Viewer", open ? note.get ( ) : nullptr, draw::icon::VIEWER );
 	draw::rect bar = studio::cut_bottom ( body, studio::px ( 36.0f ) );
-	draw::rect canvas = viewer_fit ( body, 1920.0f, 1080.0f, studio::px ( 16.0f ) );
+	draw::rect canvas = viewer_fit ( body, open ? static_cast < float > ( open->width ) : 1920.0f, open ? static_cast < float > ( open->height ) : 1080.0f, studio::px ( 16.0f ) );
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
 
 	if ( canvas.w > 0.0f ) {
 		draw::fill ( target, canvas, draw::from_hex ( 0x000000 ) );
 		draw::outline_round ( target, draw::inset ( canvas, -1.0f ), 0.0f, 1.0f, studio::ink ( studio::tone::LINE ) );
-		studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
+
+		if ( open ) {
+			if ( viewer_now.shown != open->id || viewer_now.stamp != comp::project_stamp || viewer_now.time != open->time ) {
+				comp::compose_frame ( *open, open->time, viewer_now.frame );
+				viewer_now.shown = open->id;
+				viewer_now.stamp = comp::project_stamp;
+				viewer_now.time = open->time;
+			}
+
+			draw::canvas_show ( viewer_now.frame, target, canvas );
+		} else {
+			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
+		}
 	}
 
 	studio::divider_across ( bar.x, bar.y, bar.w );

@@ -61,7 +61,8 @@ int32_t studio::run ( const host::arguments& given ) {
 
 		host::print ( out.get ( ) );
 
-		return failed == 0 ? 0 : 1;
+		if ( failed != 0 || !argument_after ( given, "--capture" ) )
+			return failed == 0 ? 0 : 1;
 	}
 
 	if ( argument_has ( given, "--audit" ) ) {

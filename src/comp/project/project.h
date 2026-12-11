@@ -23,6 +23,8 @@ namespace comp {
 
 	extern history history_now;
 
+	extern uint64_t project_stamp;
+
 	void project_reset ( );
 
 	uint64_t project_id ( );
