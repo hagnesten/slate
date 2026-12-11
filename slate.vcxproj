@@ -86,6 +86,7 @@
     <ClCompile Include="src\studio\widgets\pane\pane.cpp" />
     <ClCompile Include="src\studio\widgets\rail\rail.cpp" />
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp" />
+    <ClCompile Include="src\studio\widgets\tool\tool.cpp" />
     <ClCompile Include="src\studio\workspaces\workspaces.cpp" />
     <ClCompile Include="src\workbench\dock\dock.cpp" />
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
@@ -159,6 +160,7 @@
     <ClInclude Include="src\studio\widgets\pane\pane.h" />
     <ClInclude Include="src\studio\widgets\rail\rail.h" />
     <ClInclude Include="src\studio\widgets\tabs\tabs.h" />
+    <ClInclude Include="src\studio\widgets\tool\tool.h" />
     <ClInclude Include="src\studio\workspaces\workspaces.h" />
     <ClInclude Include="src\workbench\dock\dock.h" />
     <ClInclude Include="src\workbench\timecode\timecode.h" />

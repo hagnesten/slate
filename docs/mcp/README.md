@@ -87,4 +87,11 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_list` | Lists keyframes. |
 | `slate_key_clear` | Removes every keyframe from a property. |
 
+### Rendering
+
+| Tool | Does |
+| --- | --- |
+| `slate_render_frame` | Renders one frame. With `path` it writes a PNG; without it the picture comes back to the caller as an image block. |
+| `slate_render_pixel` | Reads the color of one pixel of a rendered frame. |
+
 Every change made through a tool is one undo step, the same as when it is made by hand.

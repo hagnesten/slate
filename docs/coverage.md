@@ -14,16 +14,16 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Missing | |
-| MCP server | Missing | |
+| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 32 tools so far, each also a script command |
 | Watch mode for agents | Missing | |
 
 ## Compositions and layers
 
 | Item | State | Where |
 | --- | --- | --- |
-| Compositions, nesting, precompose, markers, work area | Missing | |
-| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Missing | |
-| Transform, parenting, switches, trims, slip, time stretch | Missing | |
+| Compositions, nesting, precompose, markers, work area | Partial | `src/comp/composition`; create, list, settings, open, remove; no nesting, markers or work area yet |
+| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, null and adjustment layers exist, only solids draw |
+| Transform, parenting, switches, trims, slip, time stretch | Partial | `src/comp/compose`; anchor, position, scale, rotation, opacity, parenting, shown, solo, in and out points |
 | Masks with feather, modes and animated paths | Missing | |
 | Track mattes and 38 blend modes | Missing | |
 | Shape layers with path operators | Missing | |
@@ -34,7 +34,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Keyframes: linear, Bezier, hold, roving, easy ease | Missing | |
+| Keyframes: linear, Bezier, hold, roving, easy ease | Partial | `src/comp/property`; linear, eased Bezier and hold work through tools; no roving, no interface yet |
 | Graph editor with value and speed graphs | Missing | |
 | Expressions with the After Effects vocabulary | Missing | |
 | Motion sketch, smoother, wiggler, keyframe assistants | Missing | |

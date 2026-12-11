@@ -85,6 +85,7 @@ SOURCES = \
 	src/studio/widgets/pane/pane.cpp \
 	src/studio/widgets/rail/rail.cpp \
 	src/studio/widgets/tabs/tabs.cpp \
+	src/studio/widgets/tool/tool.cpp \
 	src/studio/workspaces/workspaces.cpp \
 	src/workbench/dock/dock.cpp \
 	src/workbench/timecode/timecode.cpp \
@@ -158,6 +159,7 @@ HEADERS = \
 	src/studio/widgets/pane/pane.h \
 	src/studio/widgets/rail/rail.h \
 	src/studio/widgets/tabs/tabs.h \
+	src/studio/widgets/tool/tool.h \
 	src/studio/workspaces/workspaces.h \
 	src/workbench/dock/dock.h \
 	src/workbench/timecode/timecode.h \

@@ -1,0 +1,16 @@
+comp_create name=Intro width=1920 height=1080 rate=30 duration=5
+comp_set background=#14181d
+layer_add_solid name=Stripe color=#e6c34a width=1920 height=12
+property_set layer=Stripe property=position value=960,760
+layer_add_null name=Rig
+layer_add_solid name=Card color=#2c3136 width=720 height=360
+property_set layer=Card property=rotation value=-6
+layer_set layer=Card in=0.5 out=4
+layer_add_solid name=Dot color=#e5484d width=96 height=96
+key_add layer=Dot property=position time=0.5 value=640,400
+key_add layer=Dot property=position time=3 value=1280,400 ease=ease
+key_add layer=Dot property=opacity time=1 value=80
+layer_select layer=Dot
+comp_time time=1.5
+comp_create name=Outro width=1080 height=1920
+comp_open comp=Intro

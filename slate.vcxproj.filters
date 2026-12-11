@@ -238,6 +238,9 @@
     <Filter Include="src\studio\widgets\tabs">
       <UniqueIdentifier>{370909C1-5375-48D8-9ED0-44B0725A2D9C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\widgets\tool">
+      <UniqueIdentifier>{33E06C8E-0E25-4A59-B6ED-3D1A50090B69}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\workspaces">
       <UniqueIdentifier>{1640B680-714C-499B-8E38-ABA6DD74A254}</UniqueIdentifier>
     </Filter>
@@ -443,6 +446,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp">
       <Filter>src\studio\widgets\tabs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\tool\tool.cpp">
+      <Filter>src\studio\widgets\tool</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\workspaces\workspaces.cpp">
       <Filter>src\studio\workspaces</Filter>
@@ -656,6 +662,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\widgets\tabs\tabs.h">
       <Filter>src\studio\widgets\tabs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\tool\tool.h">
+      <Filter>src\studio\widgets\tool</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\workspaces\workspaces.h">
       <Filter>src\studio\workspaces</Filter>
