@@ -1,0 +1,194 @@
+#include "draw/canvas/canvas.h"
+#include "base/math/math.h"
+
+draw::tone_table draw::tone_shared;
+
+float draw::to_linear ( float encoded ) {
+	encoded = base::clamp ( encoded, 0.0f, 1.0f );
+
+	return encoded <= 0.04045f ? encoded / 12.92f : base::power ( ( encoded + 0.055f ) / 1.055f, 2.4f );
+}
+
+float draw::to_encoded ( float linear ) {
+	linear = base::clamp ( linear, 0.0f, 1.0f );
+
+	return linear <= 0.0031308f ? linear * 12.92f : 1.055f * base::power ( linear, 1.0f / 2.4f ) - 0.055f;
+}
+
+void draw::canvas_size ( canvas& target, int32_t width, int32_t height ) {
+	target.width = width;
+	target.height = height;
+	target.rgba.resize ( width * height * 4 );
+}
+
+void draw::canvas_clear ( canvas& target, const float* encoded_rgba ) {
+	float alpha = base::clamp ( encoded_rgba [ 3 ], 0.0f, 1.0f );
+	float r = to_linear ( encoded_rgba [ 0 ] ) * alpha;
+	float g = to_linear ( encoded_rgba [ 1 ] ) * alpha;
+	float b = to_linear ( encoded_rgba [ 2 ] ) * alpha;
+
+	for ( int32_t i = 0; i < target.width * target.height; i++ ) {
+		target.rgba [ i * 4 ] = r;
+		target.rgba [ i * 4 + 1 ] = g;
+		target.rgba [ i * 4 + 2 ] = b;
+		target.rgba [ i * 4 + 3 ] = alpha;
+	}
+}
+
+float draw::quad_cover ( const affine& inverse, float width, float height, int32_t px, int32_t py ) {
+	int32_t inside = 0;
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+		float lx = 0.0f;
+		float ly = 0.0f;
+
+		affine_apply ( inverse, static_cast < float > ( px + ( corner & 1 ) ), static_cast < float > ( py + ( corner >> 1 ) ), lx, ly );
+
+		if ( lx >= 0.0f && ly >= 0.0f && lx <= width && ly <= height )
+			inside++;
+	}
+
+	if ( inside == 4 )
+		return 1.0f;
+
+	int32_t hits = 0;
+
+	for ( int32_t sample = 0; sample < 64; sample++ ) {
+		float lx = 0.0f;
+		float ly = 0.0f;
+
+		affine_apply ( inverse, static_cast < float > ( px ) + ( static_cast < float > ( sample & 7 ) + 0.5f ) * 0.125f, static_cast < float > ( py ) + ( static_cast < float > ( sample >> 3 ) + 0.5f ) * 0.125f, lx, ly );
+
+		if ( lx >= 0.0f && ly >= 0.0f && lx < width && ly < height )
+			hits++;
+	}
+
+	return static_cast < float > ( hits ) / 64.0f;
+}
+
+void draw::canvas_quad ( canvas& target, const affine& place, float width, float height, const float* encoded_rgba, float opacity ) {
+	affine inverse;
+	float low_x = 1.0e30f;
+	float low_y = 1.0e30f;
+	float high_x = -1.0e30f;
+	float high_y = -1.0e30f;
+	float alpha = base::clamp ( encoded_rgba [ 3 ] * opacity, 0.0f, 1.0f );
+	float r = to_linear ( encoded_rgba [ 0 ] );
+	float g = to_linear ( encoded_rgba [ 1 ] );
+	float b = to_linear ( encoded_rgba [ 2 ] );
+
+	if ( alpha <= 0.0f || width <= 0.0f || height <= 0.0f || !affine_invert ( place, inverse ) )
+		return;
+
+	for ( int32_t corner = 0; corner < 4; corner++ ) {
+		float x = 0.0f;
+		float y = 0.0f;
+
+		affine_apply ( place, corner & 1 ? width : 0.0f, corner >> 1 ? height : 0.0f, x, y );
+		low_x = base::least ( low_x, x );
+		low_y = base::least ( low_y, y );
+		high_x = base::most ( high_x, x );
+		high_y = base::most ( high_y, y );
+	}
+
+	int32_t x0 = base::most ( static_cast < int32_t > ( base::floor ( low_x ) ), 0 );
+	int32_t y0 = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ), 0 );
+	int32_t x1 = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ), target.width );
+	int32_t y1 = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ), target.height );
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+		for ( int32_t x = x0; x < x1; x++ ) {
+			float cover = quad_cover ( inverse, width, height, x, y ) * alpha;
+
+			if ( cover <= 0.0f )
+				continue;
+
+			float* pixel = target.rgba.data ( ) + ( y * target.width + x ) * 4;
+			float keep = 1.0f - cover;
+
+			pixel [ 0 ] = r * cover + pixel [ 0 ] * keep;
+			pixel [ 1 ] = g * cover + pixel [ 1 ] * keep;
+			pixel [ 2 ] = b * cover + pixel [ 2 ] * keep;
+			pixel [ 3 ] = cover + pixel [ 3 ] * keep;
+		}
+	}
+}
+
+uint32_t draw::tone_byte ( float linear ) {
+	if ( !tone_shared.ready ) {
+		for ( int32_t i = 0; i <= 4096; i++ )
+			tone_shared.encode [ i ] = static_cast < uint8_t > ( to_encoded ( static_cast < float > ( i ) / 4096.0f ) * 255.0f + 0.5f );
+
+		tone_shared.ready = true;
+	}
+
+	return tone_shared.encode [ static_cast < int32_t > ( base::clamp ( linear, 0.0f, 1.0f ) * 4096.0f + 0.5f ) ];
+}
+
+uint32_t draw::canvas_pixel ( const canvas& from, int32_t x, int32_t y ) {
+	const float* pixel = from.rgba.data ( ) + ( y * from.width + x ) * 4;
+	uint32_t r = tone_byte ( pixel [ 0 ] );
+	uint32_t g = tone_byte ( pixel [ 1 ] );
+	uint32_t b = tone_byte ( pixel [ 2 ] );
+	uint32_t a = static_cast < uint32_t > ( base::clamp ( pixel [ 3 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
+
+	return ( a << 24 ) | ( r << 16 ) | ( g << 8 ) | b;
+}
+
+void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
+	rect seen = overlap ( area, target.clip );
+
+	if ( from.width <= 0 || from.height <= 0 || area.w <= 0.0f || area.h <= 0.0f )
+		return;
+
+	int32_t x0 = base::most ( static_cast < int32_t > ( seen.x ), 0 );
+	int32_t y0 = base::most ( static_cast < int32_t > ( seen.y ), 0 );
+	int32_t x1 = base::least ( static_cast < int32_t > ( seen.x + seen.w ), target.width );
+	int32_t y1 = base::least ( static_cast < int32_t > ( seen.y + seen.h ), target.height );
+	float step_x = static_cast < float > ( from.width ) / area.w;
+	float step_y = static_cast < float > ( from.height ) / area.h;
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+		int32_t from_y0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y ) - area.y ) * step_y ), 0, from.height - 1 );
+		int32_t from_y1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y + 1 ) - area.y ) * step_y ), from_y0 + 1, from.height );
+
+		for ( int32_t x = x0; x < x1; x++ ) {
+			int32_t from_x0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x ) - area.x ) * step_x ), 0, from.width - 1 );
+			int32_t from_x1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x + 1 ) - area.x ) * step_x ), from_x0 + 1, from.width );
+			float sum [ 4 ] = { };
+			int32_t count = 0;
+
+			for ( int32_t sy = from_y0; sy < from_y1; sy++ ) {
+				for ( int32_t sx = from_x0; sx < from_x1; sx++ ) {
+					const float* pixel = from.rgba.data ( ) + ( sy * from.width + sx ) * 4;
+
+					sum [ 0 ] += pixel [ 0 ];
+					sum [ 1 ] += pixel [ 1 ];
+					sum [ 2 ] += pixel [ 2 ];
+					sum [ 3 ] += pixel [ 3 ];
+					count++;
+				}
+			}
+
+			float inv = 1.0f / static_cast < float > ( count );
+
+			target.pixels [ y * target.width + x ] = 0xFF000000u | ( tone_byte ( sum [ 0 ] * inv ) << 16 ) | ( tone_byte ( sum [ 1 ] * inv ) << 8 ) | tone_byte ( sum [ 2 ] * inv );
+		}
+	}
+}
+
+void draw::canvas_pack ( const canvas& from, base::list < uint8_t >& rgba ) {
+	rgba.resize ( from.width * from.height * 4 );
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+		for ( int32_t x = 0; x < from.width; x++ ) {
+			uint32_t pixel = canvas_pixel ( from, x, y );
+			uint8_t* out = rgba.data ( ) + ( y * from.width + x ) * 4;
+
+			out [ 0 ] = static_cast < uint8_t > ( pixel >> 16 );
+			out [ 1 ] = static_cast < uint8_t > ( pixel >> 8 );
+			out [ 2 ] = static_cast < uint8_t > ( pixel );
+			out [ 3 ] = static_cast < uint8_t > ( pixel >> 24 );
+		}
+	}
+}

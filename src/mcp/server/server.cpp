@@ -53,17 +53,31 @@ void mcp::server_call ( const base::json& params, base::json& result ) {
 		args = *given;
 
 	bool fine = actions::registry_call ( base::json_text ( params, "name", "" ), args, made, error );
-	base::json& content = base::json_set ( result, "content" );
-	base::json& part = base::json_add ( content );
+	base::text picture ( base::json_text ( made, "image_png", "" ) );
+
+	if ( !picture.empty ( ) )
+		base::json_put ( made, "image_png", "attached as the next content block" );
 
 	if ( fine )
 		base::json_write ( made, text );
 	else
 		text.add ( error.get ( ) );
 
+	base::json_put ( result, "isError", !fine );
+
+	base::json& content = base::json_set ( result, "content" );
+	base::json& part = base::json_add ( content );
+
 	base::json_put ( part, "type", "text" );
 	base::json_put ( part, "text", text.get ( ) );
-	base::json_put ( result, "isError", !fine );
+
+	if ( !picture.empty ( ) ) {
+		base::json& image = base::json_add ( content );
+
+		base::json_put ( image, "type", "image" );
+		base::json_put ( image, "data", picture.get ( ) );
+		base::json_put ( image, "mimeType", "image/png" );
+	}
 }
 
 bool mcp::server_handle ( const char* line, int32_t size, base::writer& reply ) {

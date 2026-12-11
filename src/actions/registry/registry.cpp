@@ -3,6 +3,7 @@
 #include "actions/comp_actions/comp_actions.h"
 #include "actions/layer_actions/layer_actions.h"
 #include "actions/property_actions/property_actions.h"
+#include "actions/render_actions/render_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -56,6 +57,7 @@ void actions::registry_fill ( ) {
 	comp_actions_add ( );
 	layer_actions_add ( );
 	property_actions_add ( );
+	render_actions_add ( );
 }
 
 const actions::action* actions::registry_find ( const char* name ) {
