@@ -95,6 +95,16 @@ void host::print ( const char* text ) {
 		WriteFile ( out, text, static_cast < uint32_t > ( base::length ( text ) ), &put, nullptr );
 }
 
+int64_t host::read_input ( void* out, int64_t room ) {
+	win32::handle in = GetStdHandle ( win32::standard_input );
+	uint32_t got = 0;
+
+	if ( !in || in == win32::bad_handle ( ) || !ReadFile ( in, out, static_cast < uint32_t > ( room ), &got, nullptr ) )
+		return 0;
+
+	return got;
+}
+
 #else
 
 bool host::read_file ( const char* path, base::list < uint8_t >& out ) {
@@ -172,6 +182,12 @@ bool host::make_folder ( const char* path ) {
 
 void host::print ( const char* text ) {
 	system_call ( call_write, 1, reinterpret_cast < long > ( text ), base::length ( text ) );
+}
+
+int64_t host::read_input ( void* out, int64_t room ) {
+	long got = system_call ( call_read, 0, reinterpret_cast < long > ( out ), static_cast < long > ( room ) );
+
+	return got > 0 ? got : 0;
 }
 
 #endif
