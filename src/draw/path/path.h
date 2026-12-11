@@ -1,0 +1,52 @@
+#pragma once
+
+#include "draw/canvas/canvas.h"
+#include "draw/blend/blend.h"
+
+namespace draw {
+	struct outline {
+		base::list < float > xs;
+		base::list < float > ys;
+		base::list < int32_t > ends;
+	};
+
+	struct cover {
+		int32_t x = 0;
+		int32_t y = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		base::list < float > alpha;
+	};
+
+	void outline_clear ( outline& out );
+
+	void outline_point ( outline& out, float x, float y );
+
+	void outline_quad ( outline& out, float cx, float cy, float x, float y );
+
+	void outline_cubic ( outline& out, float ax, float ay, float bx, float by, float x, float y );
+
+	void outline_close ( outline& out );
+
+	void outline_rect ( outline& out, float x, float y, float width, float height, float radius );
+
+	void outline_ellipse ( outline& out, float cx, float cy, float rx, float ry );
+
+	void outline_star ( outline& out, float cx, float cy, int32_t points, float outer, float inner );
+
+	void outline_place ( outline& out, const affine& by );
+
+	void outline_join ( outline& into, const outline& from );
+
+	void outline_stroke ( const outline& from, float width, outline& out );
+
+	void outline_cover ( const outline& from, int32_t width, int32_t height, cover& out );
+
+	void cover_span ( float* row, int32_t width, float from, float to, float weight );
+
+	void outline_cover_union ( const outline& from, int32_t width, int32_t height, cover& out );
+
+	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed );
+
+	void canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed );
+}

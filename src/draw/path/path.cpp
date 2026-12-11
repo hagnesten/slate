@@ -1,0 +1,384 @@
+#include "draw/path/path.h"
+#include "media/fonts/glyphs/glyphs.h"
+#include "base/math/math.h"
+
+void draw::outline_clear ( outline& out ) {
+	out.xs.clear ( );
+	out.ys.clear ( );
+	out.ends.clear ( );
+}
+
+void draw::outline_point ( outline& out, float x, float y ) {
+	out.xs.push ( x );
+	out.ys.push ( y );
+}
+
+void draw::outline_quad ( outline& out, float cx, float cy, float x, float y ) {
+	float from_x = out.xs.back ( );
+	float from_y = out.ys.back ( );
+
+	for ( int32_t i = 1; i <= 12; i++ ) {
+		float t = static_cast < float > ( i ) / 12.0f;
+		float u = 1.0f - t;
+
+		outline_point ( out, u * u * from_x + 2.0f * u * t * cx + t * t * x, u * u * from_y + 2.0f * u * t * cy + t * t * y );
+	}
+}
+
+void draw::outline_cubic ( outline& out, float ax, float ay, float bx, float by, float x, float y ) {
+	float from_x = out.xs.back ( );
+	float from_y = out.ys.back ( );
+
+	for ( int32_t i = 1; i <= 20; i++ ) {
+		float t = static_cast < float > ( i ) / 20.0f;
+		float u = 1.0f - t;
+
+		outline_point ( out, u * u * u * from_x + 3.0f * u * u * t * ax + 3.0f * u * t * t * bx + t * t * t * x, u * u * u * from_y + 3.0f * u * u * t * ay + 3.0f * u * t * t * by + t * t * t * y );
+	}
+}
+
+void draw::outline_close ( outline& out ) {
+	int32_t begin = out.ends.empty ( ) ? 0 : out.ends.back ( );
+
+	if ( out.xs.count ( ) > begin )
+		out.ends.push ( out.xs.count ( ) );
+}
+
+void draw::outline_rect ( outline& out, float x, float y, float width, float height, float radius ) {
+	float r = base::clamp ( radius, 0.0f, base::least ( width, height ) * 0.5f );
+	float k = r * 0.5522847f;
+
+	if ( r <= 0.0f ) {
+		outline_point ( out, x, y );
+		outline_point ( out, x + width, y );
+		outline_point ( out, x + width, y + height );
+		outline_point ( out, x, y + height );
+		outline_close ( out );
+
+		return;
+	}
+
+	outline_point ( out, x + r, y );
+	outline_point ( out, x + width - r, y );
+	outline_cubic ( out, x + width - r + k, y, x + width, y + r - k, x + width, y + r );
+	outline_point ( out, x + width, y + height - r );
+	outline_cubic ( out, x + width, y + height - r + k, x + width - r + k, y + height, x + width - r, y + height );
+	outline_point ( out, x + r, y + height );
+	outline_cubic ( out, x + r - k, y + height, x, y + height - r + k, x, y + height - r );
+	outline_point ( out, x, y + r );
+	outline_cubic ( out, x, y + r - k, x + r - k, y, x + r, y );
+	outline_close ( out );
+}
+
+void draw::outline_ellipse ( outline& out, float cx, float cy, float rx, float ry ) {
+	float kx = rx * 0.5522847f;
+	float ky = ry * 0.5522847f;
+
+	outline_point ( out, cx + rx, cy );
+	outline_cubic ( out, cx + rx, cy + ky, cx + kx, cy + ry, cx, cy + ry );
+	outline_cubic ( out, cx - kx, cy + ry, cx - rx, cy + ky, cx - rx, cy );
+	outline_cubic ( out, cx - rx, cy - ky, cx - kx, cy - ry, cx, cy - ry );
+	outline_cubic ( out, cx + kx, cy - ry, cx + rx, cy - ky, cx + rx, cy );
+	outline_close ( out );
+}
+
+void draw::outline_star ( outline& out, float cx, float cy, int32_t points, float outer, float inner ) {
+	int32_t count = base::clamp ( points, 3, 128 );
+	int32_t steps = inner > 0.0f ? count * 2 : count;
+
+	for ( int32_t i = 0; i < steps; i++ ) {
+		float angle = -base::pi * 0.5f + static_cast < float > ( i ) * 2.0f * base::pi / static_cast < float > ( steps );
+		float reach = inner > 0.0f && i % 2 == 1 ? inner : outer;
+
+		outline_point ( out, cx + base::cosine ( angle ) * reach, cy + base::sine ( angle ) * reach );
+	}
+
+	outline_close ( out );
+}
+
+void draw::outline_place ( outline& out, const affine& by ) {
+	for ( int32_t i = 0; i < out.xs.count ( ); i++ )
+		affine_apply ( by, out.xs [ i ], out.ys [ i ], out.xs [ i ], out.ys [ i ] );
+}
+
+void draw::outline_join ( outline& into, const outline& from ) {
+	int32_t shift = into.xs.count ( );
+
+	for ( int32_t i = 0; i < from.xs.count ( ); i++ )
+		outline_point ( into, from.xs [ i ], from.ys [ i ] );
+
+	for ( int32_t end : from.ends )
+		into.ends.push ( end + shift );
+}
+
+void draw::outline_stroke ( const outline& from, float width, outline& out ) {
+	float half = width * 0.5f;
+	int32_t round_steps = base::clamp ( static_cast < int32_t > ( 6.0f + half ), 8, 48 );
+	int32_t begin = 0;
+
+	if ( half <= 0.0f )
+		return;
+
+	for ( int32_t end : from.ends ) {
+		int32_t count = end - begin;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			float x0 = from.xs [ begin + i ];
+			float y0 = from.ys [ begin + i ];
+			float x1 = from.xs [ begin + ( i + 1 ) % count ];
+			float y1 = from.ys [ begin + ( i + 1 ) % count ];
+			float dx = x1 - x0;
+			float dy = y1 - y0;
+			float span = base::root ( dx * dx + dy * dy );
+
+			for ( int32_t step = 0; step < round_steps; step++ ) {
+				float angle = -static_cast < float > ( step ) * 2.0f * base::pi / static_cast < float > ( round_steps );
+
+				outline_point ( out, x0 + base::cosine ( angle ) * half, y0 + base::sine ( angle ) * half );
+			}
+
+			outline_close ( out );
+
+			if ( span <= 0.0001f )
+				continue;
+
+			float nx = -dy / span * half;
+			float ny = dx / span * half;
+
+			outline_point ( out, x0 + nx, y0 + ny );
+			outline_point ( out, x1 + nx, y1 + ny );
+			outline_point ( out, x1 - nx, y1 - ny );
+			outline_point ( out, x0 - nx, y0 - ny );
+			outline_close ( out );
+		}
+
+		begin = end;
+	}
+}
+
+void draw::outline_cover ( const outline& from, int32_t width, int32_t height, cover& out ) {
+	media::glyph_edges edges;
+	float low_x = 1.0e30f;
+	float low_y = 1.0e30f;
+	float high_x = -1.0e30f;
+	float high_y = -1.0e30f;
+	int32_t begin = 0;
+
+	out = cover { };
+
+	for ( int32_t i = 0; i < from.xs.count ( ); i++ ) {
+		low_x = base::least ( low_x, from.xs [ i ] );
+		low_y = base::least ( low_y, from.ys [ i ] );
+		high_x = base::most ( high_x, from.xs [ i ] );
+		high_y = base::most ( high_y, from.ys [ i ] );
+	}
+
+	if ( from.xs.empty ( ) || high_x <= 0.0f || high_y <= 0.0f || low_x >= static_cast < float > ( width ) || low_y >= static_cast < float > ( height ) )
+		return;
+
+	out.x = base::most ( static_cast < int32_t > ( base::floor ( low_x ) ), 0 );
+	out.y = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ), 0 );
+	out.width = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ) + 1, width ) - out.x;
+	out.height = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ) + 1, height ) - out.y;
+
+	if ( out.width <= 0 || out.height <= 0 ) {
+		out = cover { };
+
+		return;
+	}
+
+	edges.width = out.width;
+	edges.height = out.height;
+	edges.sums.resize ( ( out.width + 2 ) * out.height );
+
+	for ( int32_t end : from.ends ) {
+		int32_t count = end - begin;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			int32_t next = begin + ( i + 1 ) % count;
+
+			media::glyph_line ( edges, from.xs [ begin + i ] - static_cast < float > ( out.x ), from.ys [ begin + i ] - static_cast < float > ( out.y ), from.xs [ next ] - static_cast < float > ( out.x ), from.ys [ next ] - static_cast < float > ( out.y ) );
+		}
+
+		begin = end;
+	}
+
+	out.alpha.resize ( out.width * out.height );
+
+	for ( int32_t y = 0; y < out.height; y++ ) {
+		const float* row = edges.sums.data ( ) + y * ( out.width + 2 );
+		float running = 0.0f;
+
+		for ( int32_t x = 0; x < out.width; x++ ) {
+			running += row [ x ];
+			out.alpha [ y * out.width + x ] = base::least ( base::absolute ( running ), 1.0f );
+		}
+	}
+}
+
+void draw::cover_span ( float* row, int32_t width, float from, float to, float weight ) {
+	from = base::clamp ( from, 0.0f, static_cast < float > ( width ) );
+	to = base::clamp ( to, 0.0f, static_cast < float > ( width ) );
+
+	if ( to <= from )
+		return;
+
+	int32_t first = static_cast < int32_t > ( from );
+	int32_t last = static_cast < int32_t > ( to );
+
+	if ( first == last ) {
+		row [ first ] += ( to - from ) * weight;
+
+		return;
+	}
+
+	row [ first ] += ( static_cast < float > ( first + 1 ) - from ) * weight;
+
+	for ( int32_t x = first + 1; x < last; x++ )
+		row [ x ] += weight;
+
+	if ( last < width )
+		row [ last ] += ( to - static_cast < float > ( last ) ) * weight;
+}
+
+void draw::outline_cover_union ( const outline& from, int32_t width, int32_t height, cover& out ) {
+	base::list < int32_t > starts;
+	base::list < int32_t > active;
+	base::list < float > cross_x;
+	base::list < int32_t > cross_way;
+	float low_x = 1.0e30f;
+	float low_y = 1.0e30f;
+	float high_x = -1.0e30f;
+	float high_y = -1.0e30f;
+	int32_t begin = 0;
+
+	out = cover { };
+
+	for ( int32_t i = 0; i < from.xs.count ( ); i++ ) {
+		low_x = base::least ( low_x, from.xs [ i ] );
+		low_y = base::least ( low_y, from.ys [ i ] );
+		high_x = base::most ( high_x, from.xs [ i ] );
+		high_y = base::most ( high_y, from.ys [ i ] );
+	}
+
+	if ( from.xs.empty ( ) || high_x <= 0.0f || high_y <= 0.0f || low_x >= static_cast < float > ( width ) || low_y >= static_cast < float > ( height ) )
+		return;
+
+	out.x = base::most ( static_cast < int32_t > ( base::floor ( low_x ) ), 0 );
+	out.y = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ), 0 );
+	out.width = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ) + 1, width ) - out.x;
+	out.height = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ) + 1, height ) - out.y;
+
+	if ( out.width <= 0 || out.height <= 0 ) {
+		out = cover { };
+
+		return;
+	}
+
+	starts.resize ( from.xs.count ( ) );
+
+	for ( int32_t end : from.ends ) {
+		for ( int32_t i = begin; i < end; i++ )
+			starts [ i ] = i + 1 < end ? i + 1 : begin;
+
+		begin = end;
+	}
+
+	out.alpha.resize ( out.width * out.height );
+
+	for ( int32_t y = 0; y < out.height; y++ ) {
+		float top = static_cast < float > ( out.y + y );
+		float* row = out.alpha.data ( ) + y * out.width;
+
+		active.clear ( );
+
+		for ( int32_t i = 0; i < from.xs.count ( ); i++ ) {
+			float a = from.ys [ i ];
+			float b = from.ys [ starts [ i ] ];
+
+			if ( a != b && base::least ( a, b ) < top + 1.0f && base::most ( a, b ) > top )
+				active.push ( i );
+		}
+
+		for ( int32_t part = 0; part < 16 && !active.empty ( ); part++ ) {
+			float sample = top + ( static_cast < float > ( part ) + 0.5f ) / 16.0f;
+
+			cross_x.clear ( );
+			cross_way.clear ( );
+
+			for ( int32_t index : active ) {
+				float x0 = from.xs [ index ];
+				float y0 = from.ys [ index ];
+				float x1 = from.xs [ starts [ index ] ];
+				float y1 = from.ys [ starts [ index ] ];
+
+				if ( !( ( y0 <= sample && sample < y1 ) || ( y1 <= sample && sample < y0 ) ) )
+					continue;
+
+				float x = x0 + ( sample - y0 ) * ( x1 - x0 ) / ( y1 - y0 ) - static_cast < float > ( out.x );
+				int32_t way = y1 > y0 ? 1 : -1;
+				int32_t at = cross_x.count ( );
+
+				cross_x.push ( x );
+				cross_way.push ( way );
+
+				while ( at > 0 && cross_x [ at - 1 ] > x ) {
+					cross_x [ at ] = cross_x [ at - 1 ];
+					cross_way [ at ] = cross_way [ at - 1 ];
+					at--;
+				}
+
+				cross_x [ at ] = x;
+				cross_way [ at ] = way;
+			}
+
+			int32_t winding = 0;
+			float opened = 0.0f;
+
+			for ( int32_t i = 0; i < cross_x.count ( ); i++ ) {
+				if ( winding == 0 )
+					opened = cross_x [ i ];
+
+				winding += cross_way [ i ];
+
+				if ( winding == 0 )
+					cover_span ( row, out.width, opened, cross_x [ i ], 1.0f / 16.0f );
+			}
+		}
+
+		for ( int32_t x = 0; x < out.width; x++ )
+			row [ x ] = base::least ( row [ x ], 1.0f );
+	}
+}
+
+void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed ) {
+	for ( int32_t y = 0; y < target.height && y < from.height; y++ ) {
+		for ( int32_t x = 0; x < target.width && x < from.width; x++ ) {
+			const float* over = from.rgba.data ( ) + ( y * from.width + x ) * 4;
+
+			if ( over [ 3 ] <= 0.0f )
+				continue;
+
+			float straight [ 3 ] = { over [ 0 ] / over [ 3 ], over [ 1 ] / over [ 3 ], over [ 2 ] / over [ 3 ] };
+
+			blend_over ( target.rgba.data ( ) + ( y * target.width + x ) * 4, straight, over [ 3 ] * opacity, mode, static_cast < uint32_t > ( x ), static_cast < uint32_t > ( y ), seed );
+		}
+	}
+}
+
+void draw::canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed ) {
+	float alpha = base::clamp ( encoded_rgba [ 3 ] * opacity, 0.0f, 1.0f );
+	float tint [ 3 ] = { to_linear ( encoded_rgba [ 0 ] ), to_linear ( encoded_rgba [ 1 ] ), to_linear ( encoded_rgba [ 2 ] ) };
+
+	if ( alpha <= 0.0f )
+		return;
+
+	for ( int32_t y = 0; y < from.height; y++ ) {
+		for ( int32_t x = 0; x < from.width; x++ ) {
+			float amount = from.alpha [ y * from.width + x ] * alpha;
+
+			if ( amount > 0.0f )
+				blend_over ( target.rgba.data ( ) + ( ( from.y + y ) * target.width + from.x + x ) * 4, tint, amount, mode, static_cast < uint32_t > ( from.x + x ), static_cast < uint32_t > ( from.y + y ), seed );
+		}
+	}
+}
