@@ -78,6 +78,25 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_select` | Selects a layer. |
 | `slate_layer_remove` | Deletes a layer. |
 
+### Masks, mattes, paths and footage
+
+| Tool | Does |
+| --- | --- |
+| `slate_mask_add` | Adds a rectangle, ellipse or path mask to a layer. |
+| `slate_mask_set` | Changes a mask's mode, feather, opacity, expansion, position, size or points. |
+| `slate_mask_list` | Lists a layer's masks. |
+| `slate_mask_remove` | Removes a mask. |
+| `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
+| `slate_draw_stroke` | Draws a freehand stroke through points as its own layer. |
+| `slate_footage_import` | Brings a PNG picture into the project. |
+| `slate_footage_list` | Lists imported files. |
+| `slate_layer_add_footage` | Adds an imported picture as a layer. |
+| `slate_layer_add_comp` | Nests one composition in another. |
+
+A track matte is set with `slate_layer_set`: `matte=<layer>` and `matte_mode=alpha`, `alpha_inverted`, `luma` or `luma_inverted`. Mask properties are animated like any other, named `mask1.feather`, `mask2.size` and so on.
+
+Points are written `"x,y x,y x,y"`. A curved point is `x,y,in_x,in_y,out_x,out_y`, where the last four are the handle offsets from the point.
+
 ### Properties and keyframes
 
 | Tool | Does |

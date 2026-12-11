@@ -21,12 +21,12 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Compositions, nesting, precompose, markers, work area | Partial | `src/comp/composition`; create, list, settings, open, remove; no nesting, markers or work area yet |
-| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, null and adjustment layers exist, only solids draw |
+| Compositions, nesting, precompose, markers, work area | Partial | `src/comp/composition`; create, list, settings, open, remove, and nesting one composition in another; no precompose, markers or work area yet |
+| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, shape, text, null, adjustment, nested and still-picture footage layers; pictures import from PNG only; no video, sequences, audio or guide layers yet |
 | Transform, parenting, switches, trims, slip, time stretch | Partial | `src/comp/compose`; anchor, position, scale, rotation, opacity, parenting, shown, solo, in and out points |
-| Masks with feather, modes and animated paths | Missing | |
-| Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; no track mattes yet |
-| Shape layers with path operators | Partial | `src/draw/path`, `src/comp/compose`; rectangle, ellipse, star and polygon with animatable size, roundness, points, fill and round-joined stroke; no pen paths, groups or path operators yet |
+| Masks with feather, modes and animated paths | Partial | `src/comp/mask`; rectangle, ellipse and path masks with seven modes, invert, feather, opacity and expansion, with position, size and the rest animatable; path points cannot be keyframed yet, no per-point feather, no mask controls in the inspector |
+| Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; alpha and luma track mattes, plain or inverted, through `layer_set matte=`; no matte or blend controls in the inspector yet |
+| Shape layers with path operators | Partial | `src/draw/path`, `src/comp/compose`; rectangle, ellipse, star and polygon with animatable size, roundness, points, fill and round-joined stroke; pen paths with straight and curved points, closed or open (`layer_add_path`, `draw_stroke`); no groups or path operators yet, and path points cannot be keyframed |
 | Text with animators and selectors | Partial | `src/comp/letters`; point text from font outlines with size, tracking, leading, alignment, bold, fill and stroke, all animatable; uses the system regular and bold faces; no paragraph boxes, animators or selectors yet |
 | Cameras, lights, 3D layers, extrusion | Missing | |
 

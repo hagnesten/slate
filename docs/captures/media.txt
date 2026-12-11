@@ -16,6 +16,8 @@ finder_command.png  slate --run "<demo>" --capture docs/media/finder_command.png
 
 title.png       slate --script docs/captures/title.txt --capture docs/media/title.png
 
+masks.png       slate --script docs/captures/masks.txt --capture docs/media/masks.png
+
 Clips, 1280x800:
 
 motion_workspaces.gif  slate --record workspaces --out docs/media/motion_workspaces.gif

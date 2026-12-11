@@ -1,0 +1,24 @@
+comp_create name=Card width=640 height=360 duration=5
+comp_set background=#2c3136
+layer_add_shape name=Ring shape=ellipse width=220 color=#e6c34a
+layer_add_text text=CARD size=120 bold=true color=#14181d
+property_set property=position value=320,222
+comp_create name=Masks width=1920 height=1080 rate=30 duration=5
+comp_set background=#14181d
+layer_add_solid name=Sky color=#3b6ea5
+mask_add shape=ellipse x=700 y=460 width=900 height=700 feather=60
+layer_add_solid name=Window color=#e5484d width=700 height=420
+property_set property=position value=1380,300
+mask_add shape=rectangle width=560 height=300 roundness=40
+mask_add shape=ellipse width=200 height=200 mode=subtract
+layer_add_comp source=Card name=Nested
+property_set property=position value=1400,760
+property_set property=rotation value=-8
+layer_add_text name=Cut text=MATTE size=260 bold=true
+property_set property=position value=640,560
+layer_add_solid name=Stripes color=#e6c34a width=1200 height=400
+property_set property=position value=640,470
+layer_set matte=Cut
+draw_stroke name=Scribble points="180,900 260,820 340,930 420,830 500,930 580,840 660,920" color=#4cb782 width=14
+layer_add_path name=Leaf points="1050,880,0,0,60,-120 1250,880,-60,-120,0,0" color=#4cb782 stroke=#ffffff stroke_width=6
+layer_select layer=Stripes
