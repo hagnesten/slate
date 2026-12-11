@@ -37,8 +37,23 @@
     <Filter Include="src\media\fonts">
       <UniqueIdentifier>{8CA326C7-29C9-4818-AA95-6DD12568D69F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\fonts\glyphs">
+      <UniqueIdentifier>{8A634E91-EA82-4F2B-B3B6-CC23B03D9AA2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\fonts\truetype">
       <UniqueIdentifier>{B35DBB21-9782-48EA-ACF3-B00C45EAAE68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\images">
+      <UniqueIdentifier>{F043CA7F-3808-4E53-9F3F-326D77B99799}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\images\png">
+      <UniqueIdentifier>{43DE8A57-982E-475B-891D-C719D1C606D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\pack">
+      <UniqueIdentifier>{75487AF9-1133-467E-BBFF-3B0AB3096DF0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\pack\deflate">
+      <UniqueIdentifier>{E22475FF-6BFD-4BB9-9591-2071AAE3FDC5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\platform">
       <UniqueIdentifier>{D5D467B8-75AB-4F62-9C02-F60FE59FE1F5}</UniqueIdentifier>
@@ -58,17 +73,29 @@
     <Filter Include="src\platform\syscalls">
       <UniqueIdentifier>{E17520B1-A415-44F0-A7B3-EE3E0E8F0E4C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\platform\win32">
+      <UniqueIdentifier>{694B8545-5376-4BAA-8D37-51BE40683B1C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\render">
       <UniqueIdentifier>{33538984-03B9-4FC7-814A-D2DE72D25912}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\render\surface">
       <UniqueIdentifier>{5CC8B787-EEFD-400C-9EFD-A99A62A665D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\render\type">
+      <UniqueIdentifier>{E5132900-FD08-4075-AF29-130CD42BC312}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\shell">
       <UniqueIdentifier>{5B7B317C-1E1A-4B85-AEBE-08CC3E1D0336}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\shell\app">
       <UniqueIdentifier>{8F4991B8-1DB4-40D6-825A-050EDA056567}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell\capture">
+      <UniqueIdentifier>{654BC39B-B562-47B3-85E3-46CD99DB26FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell\theme">
+      <UniqueIdentifier>{A682870F-8497-4EB4-8702-923CE229F34A}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -87,8 +114,17 @@
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
+      <Filter>src\media\fonts\glyphs</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp">
       <Filter>src\media\fonts\truetype</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\images\png\png.cpp">
+      <Filter>src\media\images\png</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\pack\deflate\deflate.cpp">
+      <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
     <ClCompile Include="src\platform\clock\clock.cpp">
       <Filter>src\platform\clock</Filter>
@@ -105,8 +141,17 @@
     <ClCompile Include="src\render\surface\surface.cpp">
       <Filter>src\render\surface</Filter>
     </ClCompile>
+    <ClCompile Include="src\render\type\type.cpp">
+      <Filter>src\render\type</Filter>
+    </ClCompile>
     <ClCompile Include="src\shell\app\app.cpp">
       <Filter>src\shell\app</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shell\capture\capture.cpp">
+      <Filter>src\shell\capture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shell\theme\theme.cpp">
+      <Filter>src\shell\theme</Filter>
     </ClCompile>
     <ClInclude Include="src\base\list\list.h">
       <Filter>src\base\list</Filter>
@@ -129,8 +174,17 @@
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
+      <Filter>src\media\fonts\glyphs</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\fonts\truetype\truetype.h">
       <Filter>src\media\fonts\truetype</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\images\png\png.h">
+      <Filter>src\media\images\png</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\pack\deflate\deflate.h">
+      <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
     <ClInclude Include="src\platform\clock\clock.h">
       <Filter>src\platform\clock</Filter>
@@ -147,11 +201,23 @@
     <ClInclude Include="src\platform\syscalls\syscalls.h">
       <Filter>src\platform\syscalls</Filter>
     </ClInclude>
+    <ClInclude Include="src\platform\win32\win32.h">
+      <Filter>src\platform\win32</Filter>
+    </ClInclude>
     <ClInclude Include="src\render\surface\surface.h">
       <Filter>src\render\surface</Filter>
     </ClInclude>
+    <ClInclude Include="src\render\type\type.h">
+      <Filter>src\render\type</Filter>
+    </ClInclude>
     <ClInclude Include="src\shell\app\app.h">
       <Filter>src\shell\app</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shell\capture\capture.h">
+      <Filter>src\shell\capture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shell\theme\theme.h">
+      <Filter>src\shell\theme</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>
