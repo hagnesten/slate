@@ -1,0 +1,83 @@
+#include "studio/stage/stage.h"
+
+studio::stage studio::stage_now;
+
+uint64_t studio::stage_id ( const char* name, uint64_t parent ) {
+	uint64_t hash = 14695981039346656037ull ^ parent;
+
+	for ( int32_t i = 0; name && name [ i ]; i++ )
+		hash = ( hash ^ static_cast < uint8_t > ( name [ i ] ) ) * 1099511628211ull;
+
+	return hash ? hash : 1;
+}
+
+uint64_t studio::stage_id ( int64_t index, uint64_t parent ) {
+	uint64_t hash = ( parent ^ static_cast < uint64_t > ( index + 1 ) * 11400714819323198485ull ) * 1099511628211ull;
+
+	return hash ? hash : 1;
+}
+
+studio::motion_value& studio::stage_motion ( uint64_t id, float start ) {
+	for ( stage_slot& slot : stage_now.slots )
+		if ( slot.id == id )
+			return slot.value;
+
+	stage_slot made;
+
+	made.id = id;
+	motion_snap ( made.value, start );
+	stage_now.slots.push ( made );
+
+	return stage_now.slots.back ( ).value;
+}
+
+bool studio::stage_over ( draw::rect area ) {
+	if ( !stage_now.mouse.inside || !stage_now.target )
+		return false;
+
+	return draw::inside ( draw::overlap ( area, stage_now.target->clip ), stage_now.mouse.x, stage_now.mouse.y );
+}
+
+bool studio::stage_pressed ( uint64_t id, draw::rect area ) {
+	bool over = stage_over ( area );
+
+	if ( over && stage_now.mouse.pressed && stage_now.held == 0 )
+		stage_now.held = id;
+
+	if ( stage_now.held != id || !stage_now.mouse.released )
+		return false;
+
+	return over;
+}
+
+float studio::stage_glow ( uint64_t id, draw::rect area ) {
+	motion_value& value = stage_motion ( id, 0.0f );
+
+	if ( stage_over ( area ) && ( stage_now.held == 0 || stage_now.held == id ) )
+		motion_snap ( value, 1.0f );
+	else
+		motion_aim ( value, 0.0f, motion_quick );
+
+	return motion_read ( value );
+}
+
+void studio::stage_begin ( draw::surface& target, const pointer& mouse, double time ) {
+	stage_now.target = &target;
+	stage_now.mouse = mouse;
+	target.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
+	motion_begin ( time );
+}
+
+void studio::stage_end ( ) {
+	if ( stage_now.mouse.released || !stage_now.mouse.down )
+		stage_now.held = 0;
+
+	stage_now.mouse.pressed = false;
+	stage_now.mouse.released = false;
+	stage_now.mouse.wheel = 0.0f;
+}
+
+void studio::stage_forget ( ) {
+	stage_now.slots.clear ( );
+	stage_now.held = 0;
+}
