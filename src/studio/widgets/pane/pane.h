@@ -1,13 +1,13 @@
 #pragma once
 
-#include "draw/surface/surface.h"
+#include "draw/icons/icons.h"
 
 namespace studio {
 	void divider_across ( float x, float y, float width );
 
 	void divider_down ( float x, float y, float height );
 
-	draw::rect pane ( draw::rect area, const char* title, const char* note = nullptr );
+	draw::rect pane ( draw::rect area, const char* title, const char* note = nullptr, draw::icon mark = draw::icon::NONE );
 
 	void pane_hint ( draw::rect area, const char* title, const char* detail );
 

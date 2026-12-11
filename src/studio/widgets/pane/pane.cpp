@@ -16,7 +16,7 @@ void studio::divider_down ( float x, float y, float height ) {
 		draw::fill ( *stage_now.target, draw::rect { x, y, 1.0f, height }, ink ( tone::LINE ) );
 }
 
-draw::rect studio::pane ( draw::rect area, const char* title, const char* note ) {
+draw::rect studio::pane ( draw::rect area, const char* title, const char* note, draw::icon mark ) {
 	if ( !stage_now.target )
 		return area;
 
@@ -26,6 +26,13 @@ draw::rect studio::pane ( draw::rect area, const char* title, const char* note )
 
 	audit_box ( head );
 	draw::fill ( *stage_now.target, area, ink ( tone::PANEL ) );
+
+	if ( mark != draw::icon::NONE ) {
+		draw::icon_draw ( *stage_now.target, mark, words.x, head.y + ( head.h - px ( 16.0f ) ) * 0.5f, px ( 16.0f ), ink ( tone::INK_FAINT ) );
+		words.x += px ( 24.0f );
+		words.w -= px ( 24.0f );
+	}
+
 	label ( words, title, draw::type_role::CAPTION, ink ( tone::INK_SOFT ) );
 
 	if ( note )

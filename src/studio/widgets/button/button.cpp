@@ -4,12 +4,30 @@
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/theme/theme.h"
+#include "base/math/math.h"
 
-float studio::button_width ( const char* text ) {
-	return label_width ( text, draw::type_role::BODY ) + px ( 24.0f );
+float studio::button_width ( const char* text, draw::icon mark ) {
+	return label_width ( text, draw::type_role::BODY ) + px ( 24.0f ) + ( mark != draw::icon::NONE ? px ( 24.0f ) : 0.0f );
 }
 
-bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kind kind ) {
+void studio::button_face ( draw::rect area, const char* text, draw::icon mark, draw::type_role role, draw::color tint ) {
+	if ( mark == draw::icon::NONE ) {
+		label ( area, text, role, tint, align::CENTER );
+
+		return;
+	}
+
+	float art = px ( 16.0f );
+	float words = text && text [ 0 ] ? label_width ( text, role ) + px ( 8.0f ) : 0.0f;
+	float left = area.x + base::floor ( ( area.w - art - words ) * 0.5f );
+
+	draw::icon_draw ( *stage_now.target, mark, left, area.y + base::floor ( ( area.h - art ) * 0.5f ), art, tint );
+
+	if ( words > 0.0f )
+		label ( draw::rect { left + art + px ( 8.0f ), area.y, words - px ( 8.0f ), area.h }, text, role, tint );
+}
+
+bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kind kind, draw::icon mark ) {
 	if ( !stage_now.target )
 		return false;
 
@@ -24,7 +42,7 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 	if ( kind == button_kind::PRIMARY ) {
 		draw::fill_round ( target, area, radius, ink ( tone::ACCENT ) );
 		draw::fill_round ( target, area, radius, ink ( sunk ? tone::ACCENT_INK : tone::INK, sunk ? 0.16f : glow * 0.12f ) );
-		label ( area, text, draw::type_role::STRONG, ink ( tone::ACCENT_INK ), align::CENTER );
+		button_face ( area, text, mark, draw::type_role::STRONG, ink ( tone::ACCENT_INK ) );
 
 		return clicked;
 	}
@@ -37,7 +55,7 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 	if ( kind == button_kind::PLAIN )
 		draw::outline_round ( target, area, radius, 1.0f, ink ( tone::LINE ) );
 
-	label ( area, text, draw::type_role::BODY, ink ( tone::INK ), align::CENTER );
+	button_face ( area, text, mark, draw::type_role::BODY, ink ( tone::INK ) );
 
 	return clicked;
 }
