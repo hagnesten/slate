@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="assets">
+      <UniqueIdentifier>{95822C3E-4FE3-4488-A901-5607DD19A987}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{D3EE55F6-9553-404E-B6BD-5D5373143910}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base">
+      <UniqueIdentifier>{D5B7E1E0-00D0-4119-9B3A-4735A877DACB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\list">
+      <UniqueIdentifier>{9C7B9ACA-E446-4A81-9ED4-91792787EF2B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\math">
+      <UniqueIdentifier>{8C6B1EDE-F95B-437D-B7F0-744DAB53B880}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\memory">
+      <UniqueIdentifier>{E3EAF6EA-9D56-4657-93B1-B9D4A4A144EA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\strings">
+      <UniqueIdentifier>{D0F46EDE-763E-4D5D-B454-1565C3514A48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\text">
+      <UniqueIdentifier>{060DA550-C1A8-4080-80AE-60D00C8A0D96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\types">
+      <UniqueIdentifier>{6CE3B67F-B360-4DCE-964D-621F94613559}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\writer">
+      <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media">
+      <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\fonts">
+      <UniqueIdentifier>{8CA326C7-29C9-4818-AA95-6DD12568D69F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\fonts\truetype">
+      <UniqueIdentifier>{B35DBB21-9782-48EA-ACF3-B00C45EAAE68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform">
+      <UniqueIdentifier>{D5D467B8-75AB-4F62-9C02-F60FE59FE1F5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\clock">
+      <UniqueIdentifier>{9670438C-6BA2-4FC7-A110-D2DBDB059249}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\entry">
+      <UniqueIdentifier>{38B72F72-6596-409F-A714-EACA6F122DB4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\files">
+      <UniqueIdentifier>{DC4D1CE6-573A-4526-9A54-E5A43EF1E9CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\heap">
+      <UniqueIdentifier>{C3D50D0F-3385-49FA-BD9B-5B680A786819}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\platform\syscalls">
+      <UniqueIdentifier>{E17520B1-A415-44F0-A7B3-EE3E0E8F0E4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render">
+      <UniqueIdentifier>{33538984-03B9-4FC7-814A-D2DE72D25912}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\render\surface">
+      <UniqueIdentifier>{5CC8B787-EEFD-400C-9EFD-A99A62A665D5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell">
+      <UniqueIdentifier>{5B7B317C-1E1A-4B85-AEBE-08CC3E1D0336}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\shell\app">
+      <UniqueIdentifier>{8F4991B8-1DB4-40D6-825A-050EDA056567}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\base\math\math.cpp">
+      <Filter>src\base\math</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\memory\memory.cpp">
+      <Filter>src\base\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\strings\strings.cpp">
+      <Filter>src\base\strings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\text\text.cpp">
+      <Filter>src\base\text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\writer\writer.cpp">
+      <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\fonts\truetype\truetype.cpp">
+      <Filter>src\media\fonts\truetype</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\clock\clock.cpp">
+      <Filter>src\platform\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\entry\entry.cpp">
+      <Filter>src\platform\entry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\files\files.cpp">
+      <Filter>src\platform\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\heap\heap.cpp">
+      <Filter>src\platform\heap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\render\surface\surface.cpp">
+      <Filter>src\render\surface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\shell\app\app.cpp">
+      <Filter>src\shell\app</Filter>
+    </ClCompile>
+    <ClInclude Include="src\base\list\list.h">
+      <Filter>src\base\list</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\math\math.h">
+      <Filter>src\base\math</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\memory\memory.h">
+      <Filter>src\base\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\strings\strings.h">
+      <Filter>src\base\strings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\text\text.h">
+      <Filter>src\base\text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\types\types.h">
+      <Filter>src\base\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\writer\writer.h">
+      <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\fonts\truetype\truetype.h">
+      <Filter>src\media\fonts\truetype</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\clock\clock.h">
+      <Filter>src\platform\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\entry\entry.h">
+      <Filter>src\platform\entry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\files\files.h">
+      <Filter>src\platform\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\heap\heap.h">
+      <Filter>src\platform\heap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\syscalls\syscalls.h">
+      <Filter>src\platform\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\render\surface\surface.h">
+      <Filter>src\render\surface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shell\app\app.h">
+      <Filter>src\shell\app</Filter>
+    </ClInclude>
+    <ResourceCompile Include="assets\slate.rc">
+      <Filter>assets</Filter>
+    </ResourceCompile>
+    <None Include="assets\slate.manifest">
+      <Filter>assets</Filter>
+    </None>
+  </ItemGroup>
+</Project>

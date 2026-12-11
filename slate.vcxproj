@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{3B7E91C4-5D02-4A6F-9E18-C4A07D2F6B51}</ProjectGuid>
+    <RootNamespace>slate</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="props\slate.props" />
+  <ItemGroup>
+    <ClCompile Include="src\base\math\math.cpp" />
+    <ClCompile Include="src\base\memory\memory.cpp" />
+    <ClCompile Include="src\base\strings\strings.cpp" />
+    <ClCompile Include="src\base\text\text.cpp" />
+    <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
+    <ClCompile Include="src\platform\clock\clock.cpp" />
+    <ClCompile Include="src\platform\entry\entry.cpp" />
+    <ClCompile Include="src\platform\files\files.cpp" />
+    <ClCompile Include="src\platform\heap\heap.cpp" />
+    <ClCompile Include="src\render\surface\surface.cpp" />
+    <ClCompile Include="src\shell\app\app.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\base\list\list.h" />
+    <ClInclude Include="src\base\math\math.h" />
+    <ClInclude Include="src\base\memory\memory.h" />
+    <ClInclude Include="src\base\strings\strings.h" />
+    <ClInclude Include="src\base\text\text.h" />
+    <ClInclude Include="src\base\types\types.h" />
+    <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\media\fonts\truetype\truetype.h" />
+    <ClInclude Include="src\platform\clock\clock.h" />
+    <ClInclude Include="src\platform\entry\entry.h" />
+    <ClInclude Include="src\platform\files\files.h" />
+    <ClInclude Include="src\platform\heap\heap.h" />
+    <ClInclude Include="src\platform\syscalls\syscalls.h" />
+    <ClInclude Include="src\render\surface\surface.h" />
+    <ClInclude Include="src\shell\app\app.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="assets\slate.rc" />
+    <None Include="assets\slate.manifest" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
