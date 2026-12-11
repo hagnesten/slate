@@ -33,6 +33,7 @@ namespace draw {
 		COMP,
 		SOLID,
 		EMPTY,
+		SHAPE,
 		COUNT
 	};
 

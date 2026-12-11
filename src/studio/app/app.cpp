@@ -62,6 +62,16 @@ int32_t studio::run ( const host::arguments& given ) {
 		return mcp::server_run ( );
 
 	const char* script = argument_after ( given, "--run" );
+	const char* script_file = argument_after ( given, "--script" );
+	base::list < uint8_t > script_text;
+
+	if ( script_file && !host::read_file ( script_file, script_text ) )
+		return 1;
+
+	if ( script_file ) {
+		script_text.push ( 0 );
+		script = reinterpret_cast < const char* > ( script_text.data ( ) );
+	}
 
 	if ( script ) {
 		base::writer out;

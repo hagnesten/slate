@@ -260,6 +260,11 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 		icon_line ( pen, 5.5f, 8.0f, 10.5f, 8.0f );
 	}
 
+	if ( which == icon::SHAPE ) {
+		icon_ring ( pen, 6.0f, 6.0f, 4.0f );
+		icon_box ( pen, 7.5f, 7.5f, 14.0f, 14.0f );
+	}
+
 	if ( which == icon::PLUS ) {
 		icon_line ( pen, 8.0f, 3.0f, 8.0f, 13.0f );
 		icon_line ( pen, 3.0f, 8.0f, 13.0f, 8.0f );

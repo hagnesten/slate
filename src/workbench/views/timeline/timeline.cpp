@@ -67,6 +67,9 @@ draw::icon workbench::timeline_icon ( comp::layer_kind kind ) {
 	if ( kind == comp::layer_kind::TEXT )
 		return draw::icon::TEXT;
 
+	if ( kind == comp::layer_kind::SHAPE )
+		return draw::icon::SHAPE;
+
 	if ( kind == comp::layer_kind::AUDIO )
 		return draw::icon::AUDIO;
 

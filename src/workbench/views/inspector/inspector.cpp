@@ -10,6 +10,7 @@
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
+#include "base/strings/strings.h"
 #include "base/math/math.h"
 
 workbench::inspector_state workbench::inspector_now;
@@ -39,7 +40,10 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	base::writer title;
 
 	comp::property_at ( which, in.time, now );
-	title.letter ( static_cast < char > ( which.name.get ( ) [ 0 ] - 32 ) ).add ( which.name.get ( ) + 1 );
+	title.letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
+
+	for ( int32_t i = 1; which.name.get ( ) [ i ]; i++ )
+		title.letter ( which.name.get ( ) [ i ] == '_' ? ' ' : which.name.get ( ) [ i ] );
 	key.x += studio::px ( 4.0f );
 	key.w -= studio::px ( 4.0f );
 
@@ -58,6 +62,19 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	}
 
 	studio::cut_right ( cells, studio::px ( 12.0f ) );
+
+	if ( which.size == 4 ) {
+		draw::rect cell = studio::cut_right ( cells, wide * 2.0f + gap );
+		draw::rect box { cell.x, cell.y + studio::px ( 2.0f ), cell.w, cell.h - studio::px ( 4.0f ) };
+		draw::rect chip { box.x + studio::px ( 4.0f ), box.y + studio::px ( 4.0f ), studio::px ( 16.0f ), box.h - studio::px ( 8.0f ) };
+		base::writer hex;
+
+		hex.add ( "#" ).hex ( draw::pack ( draw::color { now [ 0 ], now [ 1 ], now [ 2 ], 1.0f } ) & 0xFFFFFFu, 6 );
+		inspector_value ( box, "" );
+		draw::fill_round ( target, chip, studio::px ( 2.0f ), draw::color { now [ 0 ], now [ 1 ], now [ 2 ], 1.0f } );
+		studio::label ( draw::rect { chip.x + chip.w + studio::px ( 8.0f ), box.y, box.w - chip.w - studio::px ( 16.0f ), box.h }, hex.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ) );
+		shown = 0;
+	}
 
 	for ( int32_t part = shown - 1; part >= 0; part-- ) {
 		draw::rect cell = studio::cut_right ( cells, wide );
