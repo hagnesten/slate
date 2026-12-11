@@ -10,7 +10,8 @@ namespace draw {
 		BODY,
 		STRONG,
 		CAPTION,
-		NUMBERS
+		NUMBERS,
+		SMALL
 	};
 
 	struct type_state {

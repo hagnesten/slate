@@ -38,7 +38,7 @@ int32_t draw::type_face_of ( type_role role ) {
 }
 
 float draw::type_size_of ( type_role role ) {
-	return role == type_role::CAPTION ? 11.0f : role == type_role::STRONG ? 13.0f : 12.0f;
+	return role == type_role::CAPTION || role == type_role::SMALL ? 11.0f : role == type_role::STRONG ? 13.0f : 12.0f;
 }
 
 uint32_t draw::type_code_of ( type_role role, uint32_t code ) {
