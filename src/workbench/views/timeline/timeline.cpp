@@ -1,13 +1,17 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/timecode/timecode.h"
+#include "actions/registry/registry.h"
+#include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
+#include "studio/widgets/tool/tool.h"
 #include "studio/audit/audit.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
 #include "draw/strokes/strokes.h"
+#include "draw/icons/icons.h"
 #include "base/math/math.h"
 
 void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate ) {
@@ -50,24 +54,133 @@ void workbench::timeline_playhead ( draw::rect ruler, draw::rect lanes, float x 
 	draw::fill ( target, draw::rect { x, top + studio::px ( 6.0f ), 1.0f, lanes.y + lanes.h - top - studio::px ( 6.0f ) }, red );
 }
 
+draw::icon workbench::timeline_icon ( comp::layer_kind kind ) {
+	if ( kind == comp::layer_kind::SOLID )
+		return draw::icon::SOLID;
+
+	if ( kind == comp::layer_kind::EMPTY )
+		return draw::icon::EMPTY;
+
+	if ( kind == comp::layer_kind::ADJUSTMENT )
+		return draw::icon::EFFECTS;
+
+	if ( kind == comp::layer_kind::TEXT )
+		return draw::icon::TEXT;
+
+	if ( kind == comp::layer_kind::AUDIO )
+		return draw::icon::AUDIO;
+
+	return draw::icon::COMP;
+}
+
+void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect lane, float pixels_per_second ) {
+	draw::surface& target = *studio::stage_now.target;
+	comp::layer& each = in.layers [ index ];
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "timeline_row" ) );
+	bool chosen = comp::project_now.selected == each.id;
+	draw::rect whole { names.x, names.y, names.w + lane.w, names.h };
+	draw::rect cells = names;
+	draw::rect eye = studio::cut_left ( cells, studio::px ( 32.0f ) );
+	draw::rect kind = studio::cut_left ( cells, studio::px ( 24.0f ) );
+	draw::rect number = studio::cut_left ( cells, studio::px ( 24.0f ) );
+	draw::color tint = studio::label_color ( each.label ? each.label : static_cast < int32_t > ( each.kind ) + 5 );
+	base::writer count;
+	float glow = studio::stage_glow ( id, whole );
+
+	draw::fill ( target, whole, studio::ink ( chosen ? studio::tone::RAISED : studio::tone::HOVER, chosen ? 1.0f : glow * 0.6f ) );
+
+	if ( chosen )
+		draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT ) );
+
+	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, each.shown ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+		base::json args;
+		base::json result;
+		base::writer error;
+		base::writer key;
+
+		key.add ( "id:" ).number ( static_cast < int64_t > ( each.id ) );
+		base::json_put ( args, "layer", key.get ( ) );
+		base::json_put ( args, "shown", !each.shown );
+		actions::registry_call ( "layer_set", args, result, error );
+
+		return;
+	}
+
+	draw::icon_draw ( target, timeline_icon ( each.kind ), kind.x, kind.y + base::floor ( ( kind.h - studio::px ( 16.0f ) ) * 0.5f ), studio::px ( 16.0f ), tint );
+	count.number ( index + 1 );
+	studio::label ( number, count.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ) );
+	studio::label ( draw::rect { cells.x, cells.y, cells.w - studio::px ( 12.0f ), cells.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( each.shown ? studio::tone::INK : studio::tone::INK_FAINT ) );
+
+	if ( studio::stage_pressed ( id, whole ) )
+		comp::project_now.selected = each.id;
+
+	draw::rect kept = target.clip;
+	float left = base::round ( lane.x + static_cast < float > ( each.in_point ) * pixels_per_second );
+	float right = base::round ( lane.x + static_cast < float > ( each.out_point ) * pixels_per_second );
+	draw::rect bar { left, lane.y + studio::px ( 4.0f ), base::most ( right - left, studio::px ( 4.0f ) ), lane.h - studio::px ( 8.0f ) };
+
+	target.clip = draw::overlap ( kept, lane );
+	tint.a = each.shown ? 0.85f : 0.35f;
+	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
+
+	for ( const comp::property& property : each.properties ) {
+		for ( const comp::keyframe& key : property.keys ) {
+			float x = base::round ( lane.x + static_cast < float > ( key.time ) * pixels_per_second ) + 0.5f;
+			float y = lane.y + lane.h * 0.5f;
+			float r = studio::px ( 4.0f );
+
+			draw::triangle ( target, x - r, y, x + r, y, x, y - r, studio::ink ( studio::tone::INK ) );
+			draw::triangle ( target, x - r, y, x + r, y, x, y + r, studio::ink ( studio::tone::INK ) );
+		}
+	}
+
+	target.clip = kept;
+}
+
 void workbench::timeline_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	draw::rect body = studio::pane ( area, "Timeline", "No sequence", draw::icon::TIMELINE );
-	draw::rect names = studio::cut_left ( body, studio::px ( 240.0f ) );
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+	base::writer note;
+	base::writer time;
+	base::writer rate_text;
+	int32_t rate = open ? static_cast < int32_t > ( open->rate + 0.5 ) : 24;
+
+	if ( open )
+		note.number ( open->layers.count ( ) ).add ( open->layers.count ( ) == 1 ? " layer" : " layers" );
+
+	draw::rect body = studio::pane ( area, "Timeline", open ? note.get ( ) : "No composition", draw::icon::TIMELINE );
+	draw::rect names = studio::cut_left ( body, studio::px ( 304.0f ) );
 	draw::rect clock = studio::cut_top ( names, studio::px ( 28.0f ) );
 	draw::rect ruler = studio::cut_top ( body, studio::px ( 28.0f ) );
-	base::writer time;
+	float pixels_per_second = open ? base::most ( ( body.w - studio::px ( 24.0f ) ) / static_cast < float > ( open->duration ), 1.0f ) : studio::px ( 96.0f );
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
 	draw::fill ( target, ruler, studio::ink ( studio::tone::PANEL ) );
-	timecode_write ( time, 0, 24 );
+	timecode_write ( time, open ? static_cast < int64_t > ( open->time * open->rate + 0.5 ) : 0, rate );
+	rate_text.number ( rate ).add ( " fps" );
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::ACCENT ) );
-	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, "24 fps", draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	timeline_ruler ( ruler, pixels_per_second, rate );
+
+	if ( open && studio::stage_drag ( studio::stage_id ( "timeline_scrub" ), ruler ) )
+		open->time = base::clamp ( static_cast < double > ( ( studio::stage_now.mouse.x - ruler.x ) / pixels_per_second ), 0.0, open->duration );
+
+	if ( !open || open->layers.empty ( ) ) {
+		studio::pane_hint ( names, open ? "No layers yet" : "No tracks", open ? "Add one from the Layer menu" : "Tracks appear with a sequence" );
+		studio::pane_hint ( body, open ? "This composition is empty" : "Nothing on the timeline yet", open ? "Add a solid, text or footage layer" : "Drop clips here or press N for a new sequence" );
+	}
+
+	draw::rect kept = target.clip;
+	float tall = studio::px ( 28.0f );
+
+	target.clip = draw::overlap ( kept, draw::rect { names.x, names.y, names.w + body.w, names.h } );
+
+	for ( int32_t i = 0; open && i < open->layers.count ( ) && static_cast < float > ( i ) * tall < names.h; i++ )
+		timeline_row ( *open, i, draw::rect { names.x, names.y + tall * static_cast < float > ( i ), names.w, tall }, draw::rect { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall }, pixels_per_second );
+
+	target.clip = kept;
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );
 	studio::divider_across ( ruler.x, ruler.y + ruler.h - 1.0f, ruler.w );
 	studio::divider_down ( names.x + names.w - 1.0f, clock.y, clock.h + names.h );
-	timeline_ruler ( ruler, studio::px ( 96.0f ), 24 );
-	studio::pane_hint ( names, "No tracks", "Tracks appear with a sequence" );
-	studio::pane_hint ( body, "Nothing on the timeline yet", "Drop clips here or press N for a new sequence" );
-	timeline_playhead ( ruler, body, ruler.x );
+	timeline_playhead ( ruler, body, ruler.x + ( open ? static_cast < float > ( open->time ) * pixels_per_second : 0.0f ) );
 }

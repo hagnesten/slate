@@ -1,11 +1,16 @@
 #pragma once
 
-#include "draw/surface/surface.h"
+#include "draw/icons/icons.h"
+#include "comp/composition/composition.h"
 
 namespace workbench {
 	void timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate );
 
 	void timeline_playhead ( draw::rect ruler, draw::rect lanes, float x );
+
+	draw::icon timeline_icon ( comp::layer_kind kind );
+
+	void timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect lane, float pixels_per_second );
 
 	void timeline_view ( draw::rect area );
 }
