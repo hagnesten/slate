@@ -44,11 +44,14 @@ SOURCES = \
 	src/comp/compose/compose.cpp \
 	src/comp/composition/composition.cpp \
 	src/comp/layer/layer.cpp \
+	src/comp/letters/letters.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
 	src/draw/affine/affine.cpp \
+	src/draw/blend/blend.cpp \
 	src/draw/canvas/canvas.cpp \
 	src/draw/icons/icons.cpp \
+	src/draw/path/path.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
 	src/draw/type/type.cpp \
@@ -67,6 +70,7 @@ SOURCES = \
 	src/media/pack/deflate/deflate.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
+	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
@@ -122,11 +126,14 @@ HEADERS = \
 	src/comp/compose/compose.h \
 	src/comp/composition/composition.h \
 	src/comp/layer/layer.h \
+	src/comp/letters/letters.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
 	src/draw/affine/affine.h \
+	src/draw/blend/blend.h \
 	src/draw/canvas/canvas.h \
 	src/draw/icons/icons.h \
+	src/draw/path/path.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
 	src/draw/type/type.h \
@@ -148,6 +155,7 @@ HEADERS = \
 	src/media/pack/deflate/deflate.h \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
+	src/proof/draw_proof/draw_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \

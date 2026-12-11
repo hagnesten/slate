@@ -1,0 +1,307 @@
+#include "proof/draw_proof/draw_proof.h"
+#include "comp/project/project.h"
+#include "comp/compose/compose.h"
+#include "comp/letters/letters.h"
+#include "actions/script/script.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+float proof::cover_sum ( const draw::cover& from ) {
+	float sum = 0.0f;
+
+	for ( float each : from.alpha )
+		sum += each;
+
+	return sum;
+}
+
+bool proof::blend_modes_match_their_formulas ( ) {
+	float under [ 3 ] = { 0.5f, 0.25f, 0.8f };
+	float over [ 3 ] = { 0.5f, 0.6f, 0.1f };
+	float out [ 3 ] = { };
+	float pixel [ 4 ] = { 0.5f, 0.25f, 0.8f, 1.0f };
+	float hole [ 4 ] = { 0.4f, 0.4f, 0.4f, 0.8f };
+	float white [ 3 ] = { 1.0f, 1.0f, 1.0f };
+
+	for ( int32_t i = 0; i < draw::blend_count; i++ ) {
+		if ( draw::blend_from ( draw::blend_names [ i ] ) != i )
+			return false;
+
+		for ( int32_t k = i + 1; k < draw::blend_count; k++ )
+			if ( base::equal ( draw::blend_names [ i ], draw::blend_names [ k ] ) )
+				return false;
+	}
+
+	draw::blend_color ( draw::blend_mode::MULTIPLY, under, over, out );
+
+	bool multiplied = base::absolute ( out [ 0 ] - 0.25f ) < 0.0001f && base::absolute ( out [ 1 ] - 0.15f ) < 0.0001f;
+
+	draw::blend_color ( draw::blend_mode::SCREEN, under, over, out );
+
+	bool screened = base::absolute ( out [ 0 ] - 0.75f ) < 0.0001f && base::absolute ( out [ 2 ] - 0.82f ) < 0.0001f;
+
+	draw::blend_color ( draw::blend_mode::DIFFERENCE, under, over, out );
+
+	bool differed = base::absolute ( out [ 1 ] - 0.35f ) < 0.0001f && base::absolute ( out [ 2 ] - 0.7f ) < 0.0001f;
+
+	draw::blend_color ( draw::blend_mode::LUMINOSITY, under, over, out );
+
+	bool lit = base::absolute ( draw::blend_luma ( out ) - draw::blend_luma ( over ) ) < 0.001f;
+
+	draw::blend_color ( draw::blend_mode::COLOR, under, over, out );
+
+	bool colored = base::absolute ( draw::blend_luma ( out ) - draw::blend_luma ( under ) ) < 0.001f;
+
+	draw::blend_over ( pixel, over, 0.5f, draw::blend_mode::ADD, 0, 0, 0 );
+
+	bool added = base::absolute ( pixel [ 0 ] - 0.75f ) < 0.0001f && base::absolute ( pixel [ 1 ] - 0.55f ) < 0.0001f && pixel [ 3 ] == 1.0f;
+
+	draw::blend_over ( hole, white, 0.5f, draw::blend_mode::SILHOUETTE_ALPHA, 0, 0, 0 );
+
+	bool cut = base::absolute ( hole [ 3 ] - 0.4f ) < 0.0001f && base::absolute ( hole [ 0 ] - 0.2f ) < 0.0001f;
+	int32_t kept = 0;
+
+	for ( uint32_t i = 0; i < 4000; i++ ) {
+		float spot [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+		draw::blend_over ( spot, white, 0.25f, draw::blend_mode::DISSOLVE, i % 80, i / 80, 3 );
+
+		if ( spot [ 0 ] == 1.0f )
+			kept++;
+		else if ( spot [ 0 ] != 0.0f )
+			return false;
+	}
+
+	return multiplied && screened && differed && lit && colored && added && cut && kept > 850 && kept < 1150;
+}
+
+bool proof::paths_cover_the_right_area ( ) {
+	draw::outline shape;
+	draw::cover made;
+
+	draw::outline_rect ( shape, 10.25f, 20.5f, 100.0f, 50.0f, 0.0f );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	bool boxed = base::absolute ( cover_sum ( made ) - 5000.0f ) < 0.5f && made.x == 10 && made.y == 20;
+
+	draw::outline_clear ( shape );
+	draw::outline_ellipse ( shape, 200.0f, 150.0f, 120.0f, 60.0f );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	bool round = base::absolute ( cover_sum ( made ) - base::pi * 120.0f * 60.0f ) < 0.004f * base::pi * 120.0f * 60.0f;
+
+	draw::outline_clear ( shape );
+	draw::outline_rect ( shape, -50.0f, -50.0f, 100.0f, 100.0f, 0.0f );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	bool clipped = base::absolute ( cover_sum ( made ) - 2500.0f ) < 0.5f && made.x == 0 && made.y == 0;
+
+	draw::outline_clear ( shape );
+	draw::outline_rect ( shape, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f );
+	draw::outline_point ( shape, 125.0f, 125.0f );
+	draw::outline_point ( shape, 125.0f, 175.0f );
+	draw::outline_point ( shape, 175.0f, 175.0f );
+	draw::outline_point ( shape, 175.0f, 125.0f );
+	draw::outline_close ( shape );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	bool holed = base::absolute ( cover_sum ( made ) - 7500.0f ) < 0.5f;
+
+	draw::outline_clear ( shape );
+	draw::outline_rect ( shape, 0.0f, 0.0f, 80.0f, 80.0f, 20.0f );
+	draw::outline_place ( shape, draw::affine_join ( draw::affine_move ( 200.0f, 150.0f ), draw::affine_turn ( 33.0f ) ) );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	float rounded_area = 6400.0f - ( 4.0f - base::pi ) * 400.0f;
+	bool turned = base::absolute ( cover_sum ( made ) - rounded_area ) < 0.004f * rounded_area;
+
+	draw::outline_clear ( shape );
+	draw::outline_rect ( shape, 500.0f, 500.0f, 10.0f, 10.0f, 0.0f );
+	draw::outline_cover ( shape, 400, 300, made );
+
+	return boxed && round && clipped && holed && turned && made.alpha.empty ( );
+}
+
+bool proof::strokes_have_their_width ( ) {
+	draw::outline line;
+	draw::outline edge;
+	draw::cover made;
+
+	draw::outline_point ( line, 50.0f, 100.0f );
+	draw::outline_point ( line, 250.0f, 100.0f );
+	draw::outline_close ( line );
+	draw::outline_stroke ( line, 10.0f, edge );
+	draw::outline_cover_union ( edge, 400, 300, made );
+
+	float expected = 200.0f * 10.0f + base::pi * 25.0f;
+	bool straight = base::absolute ( cover_sum ( made ) - expected ) < 0.01f * expected;
+
+	draw::outline_clear ( line );
+	draw::outline_clear ( edge );
+	draw::outline_ellipse ( line, 200.0f, 150.0f, 80.0f, 80.0f );
+	draw::outline_stroke ( line, 6.0f, edge );
+	draw::outline_cover_union ( edge, 400, 300, made );
+
+	float ring = 2.0f * base::pi * 80.0f * 6.0f;
+
+	return straight && base::absolute ( cover_sum ( made ) - ring ) < 0.01f * ring;
+}
+
+bool proof::shape_layers_draw_and_animate ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Shapes width=400 height=300\nlayer_add_shape name=Disc shape=ellipse width=100 color=#ff0000\nlayer_add_shape name=Box width=60 height=40 color=#0000ff stroke=#00ff00 stroke_width=8\nproperty_set layer=Box property=position value=320,60\nkey_add layer=Disc property=size time=0 value=100,100\nkey_add layer=Disc property=size time=2 value=300,100\nlayer_add_shape name=Star shape=star points=5 width=80 color=#ffffff\nproperty_set layer=Star property=position value=60,240", out );
+	comp::composition* shapes = comp::project_find ( "Shapes" );
+
+	if ( failed != 0 || !shapes )
+		return false;
+
+	comp::compose_frame ( *shapes, 0.0, frame );
+
+	bool drawn = draw::canvas_pixel ( frame, 200, 150 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 280, 150 ) == 0xFF000000u && draw::canvas_pixel ( frame, 320, 60 ) == 0xFF0000FFu && draw::canvas_pixel ( frame, 320, 37 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 320, 30 ) == 0xFF000000u && draw::canvas_pixel ( frame, 60, 240 ) == 0xFFFFFFFFu && draw::canvas_pixel ( frame, 60, 205 ) == 0xFFFFFFFFu && draw::canvas_pixel ( frame, 85, 205 ) == 0xFF000000u;
+
+	comp::compose_frame ( *shapes, 2.0, frame );
+
+	bool grown = draw::canvas_pixel ( frame, 280, 150 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 200, 210 ) == 0xFF000000u;
+
+	failed = actions::script_run ( "layer_set layer=Box shape=ellipse\nlayer_add_shape shape=blob\nlayer_set layer=Disc text=hello", out );
+	comp::project_reset ( );
+
+	return drawn && grown && failed == 2;
+}
+
+bool proof::text_layers_draw_words ( ) {
+	base::writer out;
+	draw::canvas frame;
+	comp::letters_style style;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Words width=600 height=300\nlayer_add_text text=HELLO size=100 bold=true color=#ffffff", out );
+	comp::composition* words = comp::project_find ( "Words" );
+
+	if ( failed != 0 || !words )
+		return false;
+
+	comp::compose_frame ( *words, 0.0, frame );
+
+	int32_t lit = 0;
+	int32_t left = 600;
+	int32_t right = 0;
+	int32_t top = 300;
+	int32_t bottom = 0;
+
+	for ( int32_t y = 0; y < 300; y++ ) {
+		for ( int32_t x = 0; x < 600; x++ ) {
+			if ( ( draw::canvas_pixel ( frame, x, y ) & 0xFF ) < 128 )
+				continue;
+
+			lit++;
+			left = base::least ( left, x );
+			right = base::most ( right, x );
+			top = base::least ( top, y );
+			bottom = base::most ( bottom, y );
+		}
+	}
+
+	style.size = 100.0f;
+	style.bold = true;
+
+	float wide = comp::letters_width ( "HELLO", style );
+	bool placed = base::absolute ( static_cast < float > ( left + right ) * 0.5f - 300.0f ) < 10.0f && bottom <= 153 && bottom >= 147 && top > 60 && top < 90 && base::absolute ( static_cast < float > ( right - left ) - wide ) < 32.0f;
+	bool inked = lit > 6000 && lit < 32000;
+
+	failed = actions::script_run ( "layer_set text=\"A\\nB\" align=left\nproperty_set property=font_size value=40", out );
+	comp::compose_frame ( *words, 0.0, frame );
+
+	int32_t first_line = 0;
+	int32_t second_line = 0;
+
+	for ( int32_t y = 0; y < 300; y++ ) {
+		for ( int32_t x = 300; x < 340; x++ ) {
+			if ( ( draw::canvas_pixel ( frame, x, y ) & 0xFF ) < 128 )
+				continue;
+
+			if ( y <= 150 )
+				first_line++;
+			else
+				second_line++;
+		}
+	}
+
+	bool lines = failed == 0 && first_line > 80 && second_line > 80 && words->layers [ 0 ].words.size == 3;
+
+	failed = actions::script_run ( "layer_add_text text=\"\"\nlayer_add_text text=x align=middle", out );
+	comp::project_reset ( );
+
+	return placed && inked && lines && failed == 2;
+}
+
+bool proof::blend_modes_change_the_frame ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Blend width=200 height=100\ncomp_set background=#808080\nlayer_add_solid name=Top color=#808080 width=100 height=100\nproperty_set property=position value=50,50\nlayer_set blend=multiply", out );
+	comp::composition* blend = comp::project_find ( "Blend" );
+
+	if ( failed != 0 || !blend )
+		return false;
+
+	comp::compose_frame ( *blend, 0.0, frame );
+
+	uint32_t plain = draw::canvas_pixel ( frame, 150, 50 ) & 0xFF;
+	uint32_t darker = draw::canvas_pixel ( frame, 50, 50 ) & 0xFF;
+
+	failed = actions::script_run ( "layer_set blend=screen", out );
+	comp::compose_frame ( *blend, 0.0, frame );
+
+	uint32_t lighter = draw::canvas_pixel ( frame, 50, 50 ) & 0xFF;
+
+	failed += actions::script_run ( "layer_set blend=difference", out );
+	comp::compose_frame ( *blend, 0.0, frame );
+
+	uint32_t none = draw::canvas_pixel ( frame, 50, 50 ) & 0xFF;
+
+	failed += actions::script_run ( "layer_set blend=stencil_alpha\nproperty_set property=opacity value=50", out );
+	comp::compose_frame ( *blend, 0.0, frame );
+
+	uint32_t cut = draw::canvas_pixel ( frame, 50, 50 ) >> 24;
+	int32_t refused = actions::script_run ( "layer_set blend=sparkle", out );
+
+	comp::project_reset ( );
+
+	return failed == 0 && plain == 128 && darker >= 60 && darker <= 64 && lighter >= 165 && lighter <= 169 && none == 0 && cut >= 126 && cut <= 129 && refused == 1;
+}
+
+bool proof::shapes_and_text_survive_saving ( ) {
+	base::writer out;
+	base::json first;
+	base::json second;
+	base::json again;
+	base::writer before;
+	base::writer after;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=Keep\nlayer_add_shape name=Star shape=star points=7 color=#e6c34a stroke=#ffffff\nlayer_set blend=overlay\nlayer_add_text text=\"Two\\nlines\" size=64 align=right bold=true", out );
+	comp::project_write ( first );
+	base::json_write ( first, before );
+	comp::project_reset ( );
+
+	if ( !base::json_parse ( before.get ( ), before.size ( ), second ) || !comp::project_read ( second ) )
+		return false;
+
+	comp::project_write ( again );
+	base::json_write ( again, after );
+
+	comp::composition* keep = comp::project_find ( "Keep" );
+	bool kept = keep && keep->layers.count ( ) == 2 && keep->layers [ 0 ].words.is ( "Two\nlines" ) && keep->layers [ 0 ].align.is ( "right" ) && keep->layers [ 0 ].bold && keep->layers [ 1 ].form.is ( "star" ) && keep->layers [ 1 ].blend == static_cast < int32_t > ( draw::blend_mode::OVERLAY );
+
+	comp::project_reset ( );
+
+	return kept && base::equal ( before.get ( ), after.get ( ) );
+}

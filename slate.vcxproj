@@ -45,11 +45,14 @@
     <ClCompile Include="src\comp\compose\compose.cpp" />
     <ClCompile Include="src\comp\composition\composition.cpp" />
     <ClCompile Include="src\comp\layer\layer.cpp" />
+    <ClCompile Include="src\comp\letters\letters.cpp" />
     <ClCompile Include="src\comp\project\project.cpp" />
     <ClCompile Include="src\comp\property\property.cpp" />
     <ClCompile Include="src\draw\affine\affine.cpp" />
+    <ClCompile Include="src\draw\blend\blend.cpp" />
     <ClCompile Include="src\draw\canvas\canvas.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
+    <ClCompile Include="src\draw\path\path.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
@@ -68,6 +71,7 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
+    <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
@@ -123,11 +127,14 @@
     <ClInclude Include="src\comp\compose\compose.h" />
     <ClInclude Include="src\comp\composition\composition.h" />
     <ClInclude Include="src\comp\layer\layer.h" />
+    <ClInclude Include="src\comp\letters\letters.h" />
     <ClInclude Include="src\comp\project\project.h" />
     <ClInclude Include="src\comp\property\property.h" />
     <ClInclude Include="src\draw\affine\affine.h" />
+    <ClInclude Include="src\draw\blend\blend.h" />
     <ClInclude Include="src\draw\canvas\canvas.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
+    <ClInclude Include="src\draw\path\path.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\type\type.h" />
@@ -149,6 +156,7 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
+    <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />

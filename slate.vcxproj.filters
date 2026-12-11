@@ -76,6 +76,9 @@
     <Filter Include="src\comp\layer">
       <UniqueIdentifier>{045650C3-554F-4876-A262-5155EE277A5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\comp\letters">
+      <UniqueIdentifier>{530AB0A5-470F-4D4B-9E17-226C38314923}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\comp\project">
       <UniqueIdentifier>{51494754-77A2-412E-9DF7-AD893E70BB21}</UniqueIdentifier>
     </Filter>
@@ -88,11 +91,17 @@
     <Filter Include="src\draw\affine">
       <UniqueIdentifier>{D2C8E9F4-119B-4A6D-9EC2-0D492B830D31}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\blend">
+      <UniqueIdentifier>{DD79B59E-3A78-4F0E-AD84-89F5EB04008E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\canvas">
       <UniqueIdentifier>{D87B16FE-BEA0-42A4-AF42-7B5281B06AF9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\icons">
       <UniqueIdentifier>{86C79D8C-7ECA-44A8-BE55-F56ED4CD1C8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\path">
+      <UniqueIdentifier>{CAAC32B2-0768-4228-8A32-5651996D0885}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\strokes">
       <UniqueIdentifier>{833B5811-EF99-4D86-8D2C-0EA2127D9F52}</UniqueIdentifier>
@@ -177,6 +186,9 @@
     </Filter>
     <Filter Include="src\proof\comp_proof">
       <UniqueIdentifier>{FD31E3F6-CF90-40DC-AA8F-265D815FE78C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\draw_proof">
+      <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
@@ -345,6 +357,9 @@
     <ClCompile Include="src\comp\layer\layer.cpp">
       <Filter>src\comp\layer</Filter>
     </ClCompile>
+    <ClCompile Include="src\comp\letters\letters.cpp">
+      <Filter>src\comp\letters</Filter>
+    </ClCompile>
     <ClCompile Include="src\comp\project\project.cpp">
       <Filter>src\comp\project</Filter>
     </ClCompile>
@@ -354,11 +369,17 @@
     <ClCompile Include="src\draw\affine\affine.cpp">
       <Filter>src\draw\affine</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\blend\blend.cpp">
+      <Filter>src\draw\blend</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\canvas\canvas.cpp">
       <Filter>src\draw\canvas</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\icons\icons.cpp">
       <Filter>src\draw\icons</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\path\path.cpp">
+      <Filter>src\draw\path</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\strokes\strokes.cpp">
       <Filter>src\draw\strokes</Filter>
@@ -413,6 +434,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp">
       <Filter>src\proof\comp_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
+      <Filter>src\proof\draw_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
@@ -573,6 +597,9 @@
     <ClInclude Include="src\comp\layer\layer.h">
       <Filter>src\comp\layer</Filter>
     </ClInclude>
+    <ClInclude Include="src\comp\letters\letters.h">
+      <Filter>src\comp\letters</Filter>
+    </ClInclude>
     <ClInclude Include="src\comp\project\project.h">
       <Filter>src\comp\project</Filter>
     </ClInclude>
@@ -582,11 +609,17 @@
     <ClInclude Include="src\draw\affine\affine.h">
       <Filter>src\draw\affine</Filter>
     </ClInclude>
+    <ClInclude Include="src\draw\blend\blend.h">
+      <Filter>src\draw\blend</Filter>
+    </ClInclude>
     <ClInclude Include="src\draw\canvas\canvas.h">
       <Filter>src\draw\canvas</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\icons\icons.h">
       <Filter>src\draw\icons</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\path\path.h">
+      <Filter>src\draw\path</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\strokes\strokes.h">
       <Filter>src\draw\strokes</Filter>
@@ -650,6 +683,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\comp_proof\comp_proof.h">
       <Filter>src\proof\comp_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\draw_proof\draw_proof.h">
+      <Filter>src\proof\draw_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
