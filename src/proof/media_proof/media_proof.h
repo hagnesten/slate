@@ -12,4 +12,6 @@ namespace proof {
 	bool png_round_trips ( );
 
 	bool fonts_load_and_rasterize ( );
+
+	bool gif_frames_parse_back ( );
 }

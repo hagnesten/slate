@@ -29,7 +29,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | Argument | Accepts |
 | --- | --- |
 | `comp` | A composition name or `id:<number>`. Left out, it means the open composition. |
-| `layer` | A layer name, its number from the top (1 is the top), or `id:<number>`. |
+| `layer` | A layer name, its number from the top (1 is the top), or `id:<number>`. Left out, it means the selected layer. |
 | `property` | `anchor`, `position`, `scale`, `rotation`, `opacity`. |
 | `value` | Numbers separated by commas, such as `960,540`. One number for `scale` sets every axis. |
 | colors | `#rrggbb` or `#rrggbbaa`. |
@@ -86,6 +86,16 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_remove` | Removes the keyframe at a time. |
 | `slate_key_list` | Lists keyframes. |
 | `slate_key_clear` | Removes every keyframe from a property. |
+
+### Interface
+
+| Tool | Does |
+| --- | --- |
+| `slate_view_theme` | Switches between dark and light, or sets the one named. |
+| `slate_view_motion` | Sets interface motion to full, reduced or off. |
+| `slate_view_workspace` | Shows a workspace. |
+| `slate_view_finder` | Opens the finder. |
+| `slate_view_state` | Reports workspace, theme, motion level and whether the finder is open. |
 
 ### Rendering
 

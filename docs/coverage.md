@@ -9,11 +9,11 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Builds with no runtime or outside code on Windows and Linux | Done | `slate.vcxproj`, `Makefile` |
 | Window with its own title bar | Partial | `src/host/window`, `src/studio/session`; Windows done, Linux and macOS windows not yet |
 | Theme, dark and light | Done | `src/studio/theme` |
-| Interface motion with a pixel-exact landing test | Partial | `src/studio/motion`; the full, reduced and off levels work, the setting has no control yet |
+| Interface motion with a pixel-exact landing test | Done | `src/studio/motion`; View > Interface motion sets full, reduced or off; clips in `docs/media/motion_*.gif` |
 | Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch, most views are still empty |
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
-| Finder, menus, shortcuts, inspector with "What can I do here?" | Missing | |
+| Finder, menus, shortcuts, inspector with "What can I do here?" | Partial | `src/studio/finder`, `src/studio/menus`, `src/studio/command`; menus, finder and shortcuts run every action; the "What can I do here?" button does nothing yet |
 | MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 32 tools so far, each also a script command |
 | Watch mode for agents | Missing | |
 

@@ -20,6 +20,7 @@ const proof::entry proof::entries [ ] = {
 	{ "deflate_round_trips", deflate_round_trips },
 	{ "inflate_rejects_damage", inflate_rejects_damage },
 	{ "png_round_trips", png_round_trips },
+	{ "gif_frames_parse_back", gif_frames_parse_back },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
 	{ "motion_lands_exactly", motion_lands_exactly },
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },

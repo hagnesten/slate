@@ -1,6 +1,7 @@
 #include "proof/media_proof/media_proof.h"
 #include "media/pack/deflate/deflate.h"
 #include "media/images/png/png.h"
+#include "media/images/gif/gif.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
 
@@ -89,6 +90,65 @@ bool proof::png_round_trips ( ) {
 	file [ 0 ] = 0;
 
 	return !media::png_read ( file.data ( ), file.count ( ), read );
+}
+
+bool proof::gif_frames_parse_back ( ) {
+	media::gif_writer film;
+	base::list < uint32_t > pixels;
+	int32_t pictures = 0;
+	int32_t second_wide = 0;
+	int32_t second_tall = 0;
+
+	pixels.resize ( 64 * 48 );
+	media::gif_begin ( film, 64, 48 );
+
+	for ( int32_t frame = 0; frame < 3; frame++ ) {
+		for ( int32_t i = 0; i < 64 * 48; i++ )
+			pixels [ i ] = 0xFF000000u | static_cast < uint32_t > ( ( i % 64 ) * 4 ) << 16 | static_cast < uint32_t > ( ( i / 64 ) * 5 ) << 8;
+
+		for ( int32_t y = 10; y < 20 && frame > 0; y++ )
+			for ( int32_t x = 20 + frame; x < 30 + frame; x++ )
+				pixels [ y * 64 + x ] = 0xFFE6C34Au;
+
+		media::gif_frame ( film, pixels.data ( ), 3 );
+	}
+
+	media::gif_end ( film );
+
+	const base::list < uint8_t >& file = film.file;
+	int32_t at = 13;
+
+	if ( file.count ( ) < 40 || file [ 0 ] != 'G' || file [ 4 ] != '9' || file [ 6 ] != 64 || file [ 8 ] != 48 || file [ file.count ( ) - 1 ] != 0x3B )
+		return false;
+
+	while ( at < file.count ( ) - 1 ) {
+		if ( file [ at ] == 0x21 ) {
+			at += 2;
+
+			while ( at < file.count ( ) && file [ at ] != 0 )
+				at += file [ at ] + 1;
+
+			at++;
+		} else if ( file [ at ] == 0x2C ) {
+			pictures++;
+
+			if ( pictures == 2 ) {
+				second_wide = file [ at + 5 ] | ( file [ at + 6 ] << 8 );
+				second_tall = file [ at + 7 ] | ( file [ at + 8 ] << 8 );
+			}
+
+			at += 10 + 768 + 1;
+
+			while ( at < file.count ( ) && file [ at ] != 0 )
+				at += file [ at ] + 1;
+
+			at++;
+		} else {
+			return false;
+		}
+	}
+
+	return pictures == 3 && at == file.count ( ) - 1 && second_wide == 10 && second_tall == 10;
 }
 
 bool proof::fonts_load_and_rasterize ( ) {

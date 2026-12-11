@@ -8,7 +8,13 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, null and adjustment layers, transforms, parenting and eased keyframes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. Footage, text, shapes, effects, audio and export are not there yet.
 
-![Edit workspace](docs/media/edit.png) [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
+![Edit workspace](docs/media/edit.png)
+
+Every action is reachable from the menus, from the finder (Ctrl+F), from its shortcut, from a script command and from an MCP tool.
+
+![Finder](docs/media/finder.png)
+
+![Workspace switching](docs/media/motion_workspaces.gif) [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
 
 ## Building
 
@@ -36,9 +42,10 @@ The program is written to `build/release/linux/slate`. It is one static file tha
 | `slate --version` | Prints the version. |
 | `slate --smoke-window` | Opens the window, draws 30 frames and exits. |
 | `slate --self-test` | Runs every self-test and exits with 1 if any fails. `--only <part>` runs the tests whose name contains the part. |
-| `slate --capture <file.png>` | Draws the interface without opening a window and writes it as a PNG. Options: `--width`, `--height`, `--scale 1.25`, `--light`, `--workspace motion`. |
+| `slate --capture <file.png>` | Draws the interface without opening a window and writes it as a PNG. Options: `--width`, `--height`, `--scale 1.25`, `--light`, `--workspace motion`, `--menu layer`, `--finder "text"`. |
 | `slate --mcp` | Runs as an MCP server on standard input and output. See [docs/mcp](docs/mcp/README.md). |
 | `slate --run "<commands>"` | Runs script commands, the same actions the MCP tools call. Add `--capture` to picture the result. |
+| `slate --record <clip> --out <file.gif>` | Drives the interface with a scripted pointer and keyboard and writes the result as an animated GIF. Clips: `workspaces`, `menus`, `timeline`. |
 | `slate --audit` | Lays out every workspace at 1920, 1440 and 1100 pixels wide, at 100, 125 and 150% scale, dark and light, and reports clipped, colliding or off-grid text and controls. |
 
 The self-tests, audit and captures never read or write user settings.
