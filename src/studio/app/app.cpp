@@ -5,6 +5,11 @@
 #include "studio/capture/capture.h"
 #include "studio/audit/audit.h"
 #include "studio/session/session.h"
+#include "studio/view_actions/view_actions.h"
+#include "studio/menus/menus.h"
+#include "studio/finder/finder.h"
+#include "studio/stage/stage.h"
+#include "actions/registry/registry.h"
 #include "proof/runner/runner.h"
 #include "mcp/server/server.h"
 #include "actions/script/script.h"
@@ -39,6 +44,8 @@ double studio::argument_number ( const host::arguments& given, const char* name,
 }
 
 int32_t studio::run ( const host::arguments& given ) {
+	actions::registry_more = view_actions_add;
+
 	if ( argument_has ( given, "--version" ) ) {
 		base::writer line;
 
@@ -86,6 +93,21 @@ int32_t studio::run ( const host::arguments& given ) {
 		for ( int32_t i = 0; wanted && i < workspace_count; i++ )
 			if ( base::equal_loose ( wanted, workspace_names [ i ] ) )
 				frame_now.active = static_cast < workspace > ( i );
+
+		const char* menu = argument_after ( given, "--menu" );
+		const char* find = argument_after ( given, "--finder" );
+
+		stage_forget ( );
+		menus_gather ( );
+
+		for ( int32_t i = 0; menu && i < menus_now.count; i++ )
+			if ( base::equal_loose ( menu, menus_now.names [ i ] ) )
+				menus_now.open = i;
+
+		if ( find ) {
+			finder_open ( );
+			field_set ( finder_now.text, find );
+		}
 
 		return capture_frame ( capture, static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) ), static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) ) ) ? 0 : 1;
 	}

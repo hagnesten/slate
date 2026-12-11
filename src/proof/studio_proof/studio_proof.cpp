@@ -2,6 +2,16 @@
 #include "studio/motion/motion.h"
 #include "studio/theme/theme.h"
 #include "studio/audit/audit.h"
+#include "studio/stage/stage.h"
+#include "studio/frame/frame.h"
+#include "studio/finder/finder.h"
+#include "studio/menus/menus.h"
+#include "studio/command/command.h"
+#include "studio/widgets/field/field.h"
+#include "proof/workbench_proof/workbench_proof.h"
+#include "comp/project/project.h"
+#include "actions/script/script.h"
+#include "base/strings/strings.h"
 #include "draw/surface/surface.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -131,6 +141,189 @@ bool proof::spacing_audit_finds_nothing ( ) {
 	base::writer report;
 
 	return studio::audit_all ( report ) == 0;
+}
+
+void proof::key_frame ( draw::surface& page, host::key code, uint32_t letter, bool ctrl, bool shift, double time ) {
+	studio::pointer nowhere;
+
+	studio::stage_feed ( code, letter, ctrl, shift );
+	studio::stage_begin ( page, nowhere, time );
+	studio::frame_draw ( );
+	studio::stage_end ( );
+}
+
+bool proof::fields_edit_text ( ) {
+	studio::field_text text;
+
+	studio::stage_forget ( );
+	studio::field_set ( text, "caf\xC3\xA9" );
+	studio::stage_feed ( host::key::NONE, '!' );
+	studio::stage_feed ( host::key::LEFT, 0 );
+	studio::stage_feed ( host::key::LEFT, 0 );
+	studio::stage_feed ( host::key::BACKSPACE, 0 );
+	studio::field_type ( text );
+
+	bool cut = base::equal ( studio::field_get ( text ), "ca\xC3\xA9!" ) && text.caret == 2;
+
+	studio::stage_feed ( host::key::NONE, 0x20AC );
+	studio::stage_feed ( host::key::END, 0 );
+	studio::stage_feed ( host::key::BACKSPACE, 0 );
+	studio::stage_feed ( host::key::HOME, 0 );
+	studio::stage_feed ( host::key::REMOVE, 0 );
+	studio::field_type ( text );
+
+	bool edited = base::equal ( studio::field_get ( text ), "a\xE2\x82\xAC\xC3\xA9" ) && text.caret == 0;
+
+	studio::stage_forget ( );
+
+	return cut && edited;
+}
+
+bool proof::finder_finds_and_runs ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	const char* typed = "solid";
+	const char* line = "comp_create name=Typed width=320 height=200";
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Main", out );
+	key_frame ( page, host::key::F, 0, true, false, 0.0 );
+
+	bool opened = studio::finder_now.open;
+
+	for ( int32_t i = 0; typed [ i ]; i++ )
+		key_frame ( page, host::key::NONE, static_cast < uint32_t > ( typed [ i ] ), false, false, 0.1 + i * 0.01 );
+
+	pointer_click ( page, 200.0f, 502.0f, 0.3 );
+
+	bool blocked = comp::project_now.comps.count ( ) == 1 && !studio::finder_now.open;
+
+	key_frame ( page, host::key::F, 0, true, false, 0.31 );
+
+	for ( int32_t i = 0; typed [ i ]; i++ )
+		key_frame ( page, host::key::NONE, static_cast < uint32_t > ( typed [ i ] ), false, false, 0.32 + i * 0.01 );
+
+	key_frame ( page, host::key::ENTER, 0, false, false, 0.4 );
+
+	comp::composition* main = comp::project_find ( "Main" );
+	bool ran = main && main->layers.count ( ) == 1 && !studio::finder_now.open && studio::command_now.message.is ( "New solid" );
+
+	key_frame ( page, host::key::F, 0, true, false, 0.5 );
+
+	for ( int32_t i = 0; line [ i ]; i++ )
+		key_frame ( page, host::key::NONE, static_cast < uint32_t > ( line [ i ] ), false, false, 0.6 + i * 0.001 );
+
+	key_frame ( page, host::key::ENTER, 0, false, false, 0.7 );
+
+	comp::composition* made = comp::project_find ( "Typed" );
+	bool commanded = made && made->width == 320 && !studio::finder_now.open;
+
+	key_frame ( page, host::key::F, 0, true, false, 0.8 );
+	key_frame ( page, host::key::NONE, 'z', false, false, 0.81 );
+	key_frame ( page, host::key::NONE, 'q', false, false, 0.82 );
+	key_frame ( page, host::key::ENTER, 0, false, false, 0.83 );
+
+	bool nothing = studio::finder_now.open;
+
+	key_frame ( page, host::key::ESCAPE, 0, false, false, 0.9 );
+
+	bool closed = !studio::finder_now.open;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return opened && blocked && ran && commanded && nothing && closed;
+}
+
+bool proof::menus_run_actions ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	draw::surface_size ( page, 1440, 900 );
+	pointer_frame ( page, 700.0f, 700.0f, false, false, false, 0.0 );
+	pointer_click ( page, 176.0f, 20.0f, 0.1 );
+
+	bool opened = studio::menus_now.open >= 0 && base::equal ( studio::menus_now.names [ studio::menus_now.open ], "Composition" );
+
+	pointer_frame ( page, 240.0f, 20.0f, false, false, false, 0.2 );
+
+	bool followed = studio::menus_now.open >= 0 && base::equal ( studio::menus_now.names [ studio::menus_now.open ], "Layer" );
+
+	pointer_frame ( page, 176.0f, 20.0f, false, false, false, 0.3 );
+	pointer_frame ( page, 200.0f, 56.0f, false, false, false, 0.5 );
+	pointer_click ( page, 200.0f, 56.0f, 0.6 );
+
+	bool created = comp::project_now.comps.count ( ) == 1 && studio::menus_now.open < 0;
+
+	pointer_click ( page, 176.0f, 20.0f, 0.7 );
+	pointer_click ( page, 900.0f, 700.0f, 0.8 );
+
+	bool dismissed = studio::menus_now.open < 0 && comp::project_now.comps.count ( ) == 1;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return opened && followed && created && dismissed;
+}
+
+bool proof::shortcuts_reach_actions ( ) {
+	studio::frame_state kept = studio::frame_now;
+	bool dark = studio::theme_now.dark;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	draw::surface_size ( page, 1440, 900 );
+	key_frame ( page, host::key::N, 0, true, false, 0.0 );
+	key_frame ( page, host::key::Y, 0, true, false, 0.1 );
+	key_frame ( page, host::key::D, 0, true, false, 0.2 );
+
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+	bool built = open && open->layers.count ( ) == 2;
+
+	key_frame ( page, host::key::REMOVE, 0, false, false, 0.3 );
+
+	bool removed = open && open->layers.count ( ) == 1;
+
+	key_frame ( page, host::key::Z, 0, true, false, 0.4 );
+	open = comp::project_comp ( comp::project_now.active );
+
+	bool undone = open && open->layers.count ( ) == 2;
+
+	key_frame ( page, host::key::Z, 0, true, true, 0.5 );
+	open = comp::project_comp ( comp::project_now.active );
+
+	bool redone = open && open->layers.count ( ) == 1;
+
+	key_frame ( page, host::key::T, 0, true, false, 0.6 );
+
+	bool themed = studio::theme_now.dark != dark;
+	studio::shortcut parsed = studio::shortcut_parse ( "Ctrl+Shift+Z" );
+	bool read = parsed.known && parsed.ctrl && parsed.shift && parsed.code == host::key::Z && !studio::shortcut_parse ( "Hyper+Q" ).known && studio::shortcut_parse ( "Delete" ).code == host::key::REMOVE;
+
+	studio::theme_set ( dark );
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return built && removed && undone && redone && themed && read;
 }
 
 bool proof::round_shapes_cover_whole_pixels ( ) {

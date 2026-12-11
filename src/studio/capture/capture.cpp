@@ -37,8 +37,9 @@ void studio::capture_draw ( draw::surface& frame, int32_t width, int32_t height,
 bool studio::capture_frame ( const char* path, int32_t width, int32_t height ) {
 	draw::surface frame;
 
-	stage_forget ( );
 	capture_draw ( frame, width, height, 0.0 );
+	capture_draw ( frame, width, height, 1.0 );
+	capture_draw ( frame, width, height, 2.0 );
 
 	return save_surface ( frame, path );
 }

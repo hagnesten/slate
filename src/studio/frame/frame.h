@@ -19,8 +19,6 @@ namespace studio {
 
 	extern frame_state frame_now;
 
-	extern const char* const menu_names [ 9 ];
-
 	void frame_mark ( draw::rect area );
 
 	frame_ask frame_keys ( draw::rect area );

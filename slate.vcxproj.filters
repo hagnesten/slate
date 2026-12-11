@@ -199,11 +199,20 @@
     <Filter Include="src\studio\capture">
       <UniqueIdentifier>{9DFDCDC6-3E0D-4FD2-A772-F320283D51F0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\command">
+      <UniqueIdentifier>{51FA74EF-92E2-459E-8DA1-4286979F0FB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\finder">
+      <UniqueIdentifier>{68514424-D192-40F2-B1AE-D25C88765CD9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\frame">
       <UniqueIdentifier>{CC7A91AC-42B6-4643-A7EE-9CAC9CAEBE4F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\layout">
       <UniqueIdentifier>{25FF521F-43E7-4E77-8601-EBC7D946F42C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\menus">
+      <UniqueIdentifier>{8C4F1BD6-1052-437A-98E4-A89938892D8D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\motion">
       <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
@@ -220,11 +229,17 @@
     <Filter Include="src\studio\theme">
       <UniqueIdentifier>{C30F7641-7D2B-44E2-BD22-72E472C8DC44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\view_actions">
+      <UniqueIdentifier>{2D1C67F6-A79E-4206-8C39-03F8DD9D936A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\widgets">
       <UniqueIdentifier>{B7AEFC02-371C-4FD8-BDFB-24BE3A3B21E4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\widgets\button">
       <UniqueIdentifier>{9E3D19A5-FAAD-47EC-851F-4F805B615E50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\field">
+      <UniqueIdentifier>{969C3536-2A58-4725-B27F-EE771E441D46}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\widgets\label">
       <UniqueIdentifier>{12B7C240-E6B3-4E68-8CE3-ED7E6986C2D4}</UniqueIdentifier>
@@ -411,11 +426,20 @@
     <ClCompile Include="src\studio\capture\capture.cpp">
       <Filter>src\studio\capture</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\command\command.cpp">
+      <Filter>src\studio\command</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\finder\finder.cpp">
+      <Filter>src\studio\finder</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\frame\frame.cpp">
       <Filter>src\studio\frame</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\layout\layout.cpp">
       <Filter>src\studio\layout</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\menus\menus.cpp">
+      <Filter>src\studio\menus</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\motion\motion.cpp">
       <Filter>src\studio\motion</Filter>
@@ -432,8 +456,14 @@
     <ClCompile Include="src\studio\theme\theme.cpp">
       <Filter>src\studio\theme</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\view_actions\view_actions.cpp">
+      <Filter>src\studio\view_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\widgets\button\button.cpp">
       <Filter>src\studio\widgets\button</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\field\field.cpp">
+      <Filter>src\studio\widgets\field</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\widgets\label\label.cpp">
       <Filter>src\studio\widgets\label</Filter>
@@ -627,11 +657,20 @@
     <ClInclude Include="src\studio\capture\capture.h">
       <Filter>src\studio\capture</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\command\command.h">
+      <Filter>src\studio\command</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\finder\finder.h">
+      <Filter>src\studio\finder</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\frame\frame.h">
       <Filter>src\studio\frame</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\layout\layout.h">
       <Filter>src\studio\layout</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\menus\menus.h">
+      <Filter>src\studio\menus</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\motion\motion.h">
       <Filter>src\studio\motion</Filter>
@@ -648,8 +687,14 @@
     <ClInclude Include="src\studio\theme\theme.h">
       <Filter>src\studio\theme</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\view_actions\view_actions.h">
+      <Filter>src\studio\view_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\widgets\button\button.h">
       <Filter>src\studio\widgets\button</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\field\field.h">
+      <Filter>src\studio\widgets\field</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\label\label.h">
       <Filter>src\studio\widgets\label</Filter>

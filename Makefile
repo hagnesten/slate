@@ -73,14 +73,19 @@ SOURCES = \
 	src/studio/app/app.cpp \
 	src/studio/audit/audit.cpp \
 	src/studio/capture/capture.cpp \
+	src/studio/command/command.cpp \
+	src/studio/finder/finder.cpp \
 	src/studio/frame/frame.cpp \
 	src/studio/layout/layout.cpp \
+	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
 	src/studio/scale/scale.cpp \
 	src/studio/session/session.cpp \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
+	src/studio/view_actions/view_actions.cpp \
 	src/studio/widgets/button/button.cpp \
+	src/studio/widgets/field/field.cpp \
 	src/studio/widgets/label/label.cpp \
 	src/studio/widgets/pane/pane.cpp \
 	src/studio/widgets/rail/rail.cpp \
@@ -147,14 +152,19 @@ HEADERS = \
 	src/studio/app/app.h \
 	src/studio/audit/audit.h \
 	src/studio/capture/capture.h \
+	src/studio/command/command.h \
+	src/studio/finder/finder.h \
 	src/studio/frame/frame.h \
 	src/studio/layout/layout.h \
+	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
 	src/studio/scale/scale.h \
 	src/studio/session/session.h \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
+	src/studio/view_actions/view_actions.h \
 	src/studio/widgets/button/button.h \
+	src/studio/widgets/field/field.h \
 	src/studio/widgets/label/label.h \
 	src/studio/widgets/pane/pane.h \
 	src/studio/widgets/rail/rail.h \

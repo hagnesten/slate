@@ -3,6 +3,10 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/rail/rail.h"
+#include "studio/menus/menus.h"
+#include "studio/finder/finder.h"
+#include "studio/command/command.h"
+#include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -14,8 +18,6 @@
 #include "base/math/math.h"
 
 studio::frame_state studio::frame_now;
-
-const char* const studio::menu_names [ 9 ] = { "File", "Edit", "Composition", "Layer", "Effect", "Animation", "View", "Window", "Help" };
 
 void studio::frame_mark ( draw::rect area ) {
 	draw::surface& target = *stage_now.target;
@@ -71,30 +73,38 @@ void studio::frame_title ( draw::rect bar ) {
 	draw::rect keys = cut_right ( room, px ( 138.0f ) );
 	draw::rect mark = cut_left ( room, px ( rail_width ) );
 	uint64_t id = stage_id ( "frame_title" );
-	float menus_wide = 0.0f;
+	float find_least = px ( 160.0f );
+	bool folded = menus_width ( ) + find_least + px ( 48.0f ) > room.w;
 
 	draw::fill ( target, bar, ink ( tone::WINDOW ) );
 	frame_mark ( mark );
 
-	for ( int32_t i = 0; i < 9; i++ )
-		menus_wide += label_width ( menu_names [ i ], draw::type_role::BODY ) + px ( 16.0f );
+	if ( folded ) {
+		draw::rect cell = cut_left ( room, label_width ( "Menu", draw::type_role::BODY ) + px ( 16.0f ) );
 
-	bool folded = menus_wide + px ( 48.0f ) > room.w;
-	int32_t shown = folded ? 1 : 9;
+		menus_now.open = -1;
 
-	for ( int32_t i = 0; i < shown; i++ ) {
-		const char* name = folded ? "Menu" : menu_names [ i ];
-		float wide = label_width ( name, draw::type_role::BODY ) + px ( 16.0f );
-		draw::rect cell = cut_left ( room, wide );
-
-		button ( stage_id ( i, id ), draw::rect { cell.x, cell.y + px ( 6.0f ), cell.w, cell.h - px ( 12.0f ) }, name, button_kind::QUIET );
+		if ( button ( stage_id ( "menu", id ), draw::rect { cell.x, cell.y + px ( 6.0f ), cell.w, cell.h - px ( 12.0f ) }, "Menu", button_kind::QUIET ) )
+			finder_open ( );
+	} else {
+		menus_bar ( room );
 	}
 
-	float name_wide = label_width ( "Untitled project", draw::type_role::BODY );
-	float name_x = base::round ( bar.x + ( bar.w - name_wide ) * 0.5f );
+	float find_wide = base::least ( px ( 320.0f ), room.w - px ( 48.0f ) );
+	float find_x = base::clamp ( base::round ( bar.x + ( bar.w - find_wide ) * 0.5f ), room.x + px ( 24.0f ), base::most ( room.x + room.w - px ( 24.0f ) - find_wide, room.x + px ( 24.0f ) ) );
+	draw::rect find { find_x, bar.y + px ( 6.0f ), find_wide, bar.h - px ( 12.0f ) };
+	draw::rect find_words { find.x + px ( 32.0f ), find.y, find.w - px ( 40.0f ), find.h };
+	uint64_t find_id = stage_id ( "find", id );
 
-	if ( name_x >= room.x + px ( 24.0f ) && name_x + name_wide <= room.x + room.w - px ( 24.0f ) )
-		label ( draw::rect { name_x, bar.y, name_wide, bar.h - 1.0f }, "Untitled project", draw::type_role::BODY, ink ( tone::INK_SOFT ) );
+	draw::fill_round ( target, find, px ( radius_control ), ink ( tone::SUNKEN ) );
+	draw::fill_round ( target, find, px ( radius_control ), ink ( tone::HOVER, stage_glow ( find_id, find ) * 0.6f ) );
+	draw::outline_round ( target, find, px ( radius_control ), 1.0f, ink ( tone::LINE ) );
+	draw::icon_draw ( target, draw::icon::SEARCH, find.x + px ( 8.0f ), find.y + base::floor ( ( find.h - px ( 16.0f ) ) * 0.5f ), px ( 16.0f ), ink ( tone::INK_FAINT ) );
+	label ( draw::rect { find_words.x, find_words.y, find_words.w - label_width ( "Ctrl+F", draw::type_role::BODY ) - px ( 12.0f ), find_words.h }, "Find anything", draw::type_role::BODY, ink ( tone::INK_FAINT ) );
+	label ( find_words, "Ctrl+F", draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
+
+	if ( stage_pressed ( find_id, find ) )
+		finder_open ( );
 
 	frame_now.drag = draw::rect { room.x, bar.y, room.w, bar.h };
 	frame_now.asked = frame_keys ( keys );
@@ -108,8 +118,11 @@ void studio::frame_status ( draw::rect bar ) {
 
 	draw::fill ( target, bar, ink ( tone::WINDOW ) );
 	divider_across ( bar.x, bar.y, bar.w );
-	label ( words, "Ready", draw::type_role::BODY, ink ( tone::INK_SOFT ) );
-	right.add ( workspace_names [ static_cast < int32_t > ( frame_now.active ) ] ).add ( " workspace     Slate " ).add ( version );
+	right.add ( comp::project_now.path.empty ( ) ? "Untitled project" : comp::project_now.path.get ( ) ).add ( comp::project_now.changes > 0 ? " (edited)" : "" ).add ( "     " ).add ( workspace_names [ static_cast < int32_t > ( frame_now.active ) ] ).add ( " workspace     Slate " ).add ( version );
+
+	float right_wide = label_width ( right.get ( ), draw::type_role::BODY );
+
+	label ( draw::rect { words.x, words.y, words.w - right_wide - px ( 24.0f ), words.h }, command_now.message.empty ( ) ? "Ready" : command_now.message.get ( ), draw::type_role::BODY, ink ( command_now.failed ? tone::WARN : tone::INK_SOFT ) );
 	label ( words, right.get ( ), draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
 }
 
@@ -122,12 +135,32 @@ void studio::frame_draw ( ) {
 	draw::rect title = cut_top ( area, px ( bar_title ) );
 	draw::rect status = cut_bottom ( area, px ( bar_status ) );
 
+	draw::rect window { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
 	draw::rect side = cut_left ( area, px ( rail_width ) );
+	pointer real = stage_now.mouse;
+
+	menus_gather ( );
+
+	if ( menus_now.open >= 0 || finder_now.open ) {
+		stage_now.mouse.inside = false;
+		stage_now.mouse.pressed = false;
+		stage_now.mouse.released = false;
+	}
 
 	draw::clear ( target, ink ( tone::WINDOW ) );
 	workbench::dock_draw ( frame_now.active, area );
 	frame_now.active = static_cast < workspace > ( rail ( stage_id ( "workspaces" ), side, workspace_names, workspace_icons, workspace_count, static_cast < int32_t > ( frame_now.active ) ) );
 	divider_down ( side.x + side.w - 1.0f, side.y, side.h );
+
+	if ( !finder_now.open )
+		stage_now.mouse = real;
+
 	frame_title ( title );
 	frame_status ( status );
+	stage_now.mouse = real;
+	menus_draw ( window );
+	finder_draw ( window );
+
+	if ( !finder_now.open )
+		shortcuts_run ( );
 }
