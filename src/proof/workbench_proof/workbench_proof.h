@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/types/types.h"
+#include "draw/surface/surface.h"
 
 namespace proof {
 	bool timecode_counts_frames ( );
@@ -14,4 +14,10 @@ namespace proof {
 	bool clicks_change_the_workspace ( );
 
 	bool viewer_fits_inside_its_room ( );
+
+	void pointer_frame ( draw::surface& page, float x, float y, bool down, bool pressed, bool released, double time );
+
+	void pointer_click ( draw::surface& page, float x, float y, double time );
+
+	bool views_edit_the_project ( );
 }

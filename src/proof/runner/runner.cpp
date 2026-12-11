@@ -33,6 +33,7 @@ const proof::entry proof::entries [ ] = {
 	{ "workspace_switch_lands_on_rest", workspace_switch_lands_on_rest },
 	{ "clicks_change_the_workspace", clicks_change_the_workspace },
 	{ "viewer_fits_inside_its_room", viewer_fits_inside_its_room },
+	{ "views_edit_the_project", views_edit_the_project },
 	{ "json_round_trips", json_round_trips },
 	{ "json_rejects_bad_text", json_rejects_bad_text },
 	{ "keyframes_interpolate", keyframes_interpolate },
@@ -43,7 +44,10 @@ const proof::entry proof::entries [ ] = {
 	{ "undo_restores_every_step", undo_restores_every_step },
 	{ "script_runs_lines", script_runs_lines },
 	{ "mcp_lists_and_calls_tools", mcp_lists_and_calls_tools },
-	{ "every_action_is_complete", every_action_is_complete }
+	{ "every_action_is_complete", every_action_is_complete },
+	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
+	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
+	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

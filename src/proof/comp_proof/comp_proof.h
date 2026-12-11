@@ -24,4 +24,10 @@ namespace proof {
 	bool mcp_lists_and_calls_tools ( );
 
 	bool every_action_is_complete ( );
+
+	bool frames_composite_in_linear_light ( );
+
+	bool transforms_and_parents_place_layers ( );
+
+	bool render_tool_returns_a_picture ( );
 }

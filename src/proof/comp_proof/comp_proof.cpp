@@ -1,5 +1,8 @@
 #include "proof/comp_proof/comp_proof.h"
 #include "comp/project/project.h"
+#include "comp/compose/compose.h"
+#include "media/images/png/png.h"
+#include "base/base64/base64.h"
 #include "actions/registry/registry.h"
 #include "actions/script/script.h"
 #include "mcp/server/server.h"
@@ -327,6 +330,111 @@ bool proof::mcp_lists_and_calls_tools ( ) {
 	comp::project_reset ( );
 
 	return made && refused && missing && broken;
+}
+
+bool proof::frames_composite_in_linear_light ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Mix width=200 height=100\nlayer_add_solid name=White color=#ffffff width=100 height=50\nproperty_set layer=White property=opacity value=50\nlayer_add_solid name=Red color=#ff0000 width=20 height=20\nproperty_set layer=Red property=position value=10,10", out );
+	comp::composition* mix = comp::project_find ( "Mix" );
+
+	if ( failed != 0 || !mix )
+		return false;
+
+	comp::compose_frame ( *mix, 0.0, frame );
+
+	uint32_t middle = draw::canvas_pixel ( frame, 100, 50 );
+	uint32_t corner = draw::canvas_pixel ( frame, 199, 99 );
+	uint32_t red = draw::canvas_pixel ( frame, 10, 10 );
+	uint32_t edge = draw::canvas_pixel ( frame, 49, 50 );
+	bool blended = ( middle & 0xFF ) >= 186 && ( middle & 0xFF ) <= 189 && ( ( middle >> 8 ) & 0xFF ) == ( middle & 0xFF );
+
+	comp::project_reset ( );
+
+	return blended && corner == 0xFF000000u && red == 0xFFFF0000u && edge == 0xFF000000u;
+}
+
+bool proof::transforms_and_parents_place_layers ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Rig width=400 height=400\nlayer_add_solid name=Bar color=#00ff00 width=200 height=20\nproperty_set layer=Bar property=rotation value=90\nlayer_add_null name=Hand\nproperty_set layer=Hand property=position value=0,0\nproperty_set layer=Hand property=anchor value=0,0", out );
+	comp::composition* rig = comp::project_find ( "Rig" );
+
+	if ( failed != 0 || !rig )
+		return false;
+
+	comp::compose_frame ( *rig, 0.0, frame );
+
+	bool turned = draw::canvas_pixel ( frame, 200, 110 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 200, 290 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 110, 200 ) == 0xFF000000u;
+
+	failed = actions::script_run ( "layer_set layer=Bar parent=Hand\nproperty_set layer=Hand property=position value=100,0\nproperty_set layer=Hand property=scale value=50", out );
+	comp::compose_frame ( *rig, 0.0, frame );
+
+	bool followed = failed == 0 && draw::canvas_pixel ( frame, 200, 100 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 200, 60 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 200, 160 ) == 0xFF000000u && draw::canvas_pixel ( frame, 200, 200 ) == 0xFF000000u;
+
+	failed = actions::script_run ( "layer_set layer=Bar solo=false shown=false", out );
+	comp::compose_frame ( *rig, 0.0, frame );
+
+	bool hidden = failed == 0 && draw::canvas_pixel ( frame, 200, 100 ) == 0xFF000000u;
+
+	comp::project_reset ( );
+
+	return turned && followed && hidden;
+}
+
+bool proof::render_tool_returns_a_picture ( ) {
+	const char* make = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"slate_comp_create\",\"arguments\":{\"name\":\"Tiny\",\"width\":16,\"height\":8}}}";
+	const char* fill = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"slate_layer_add_solid\",\"arguments\":{\"color\":\"#e6c34a\"}}}";
+	const char* render = "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"slate_render_frame\",\"arguments\":{}}}";
+	const char* pixel = "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"slate_render_pixel\",\"arguments\":{\"x\":3,\"y\":3}}}";
+	base::writer reply;
+	base::json parsed;
+	base::list < uint8_t > file;
+	media::picture read;
+	const uint8_t sample [ 5 ] = { 0, 255, 16, 99, 7 };
+	base::writer packed;
+	base::list < uint8_t > back;
+
+	base::base64_write ( sample, 5, packed );
+
+	if ( !base::equal ( packed.get ( ), "AP8QYwc=" ) || !base::base64_read ( packed.get ( ), back ) || back.count ( ) != 5 || back [ 3 ] != 99 )
+		return false;
+
+	comp::project_reset ( );
+	mcp::server_handle ( make, base::length ( make ), reply );
+	reply.clear ( );
+	mcp::server_handle ( fill, base::length ( fill ), reply );
+	reply.clear ( );
+	mcp::server_handle ( render, base::length ( render ), reply );
+
+	if ( !base::json_parse ( reply.get ( ), reply.size ( ), parsed ) )
+		return false;
+
+	const base::json* result = base::json_find ( parsed, "result" );
+	const base::json* content = result ? base::json_find ( *result, "content" ) : nullptr;
+
+	if ( !content || content->items.count ( ) != 2 || !base::equal ( base::json_text ( content->items [ 1 ], "mimeType", "" ), "image/png" ) )
+		return false;
+
+	if ( !base::base64_read ( base::json_text ( content->items [ 1 ], "data", "" ), file ) || !media::png_read ( file.data ( ), file.count ( ), read ) )
+		return false;
+
+	bool pictured = read.width == 16 && read.height == 8 && read.rgba [ 0 ] == 0xE6 && read.rgba [ 1 ] == 0xC3 && read.rgba [ 2 ] == 0x4A && read.rgba [ 3 ] == 255;
+
+	reply.clear ( );
+	mcp::server_handle ( pixel, base::length ( pixel ), reply );
+
+	bool read_back = base::find ( reply.get ( ), "#e6c34a" ) >= 0;
+
+	comp::project_reset ( );
+
+	return pictured && read_back;
 }
 
 bool proof::every_action_is_complete ( ) {

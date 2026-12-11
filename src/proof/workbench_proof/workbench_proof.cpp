@@ -2,6 +2,8 @@
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/viewer/viewer.h"
 #include "studio/capture/capture.h"
+#include "comp/project/project.h"
+#include "actions/script/script.h"
 #include "studio/frame/frame.h"
 #include "studio/stage/stage.h"
 #include "studio/layout/layout.h"
@@ -151,6 +153,88 @@ bool proof::clicks_change_the_workspace ( ) {
 	studio::frame_now = kept;
 
 	return waited && switched && closing;
+}
+
+void proof::pointer_frame ( draw::surface& page, float x, float y, bool down, bool pressed, bool released, double time ) {
+	studio::pointer mouse;
+
+	mouse.inside = true;
+	mouse.x = x;
+	mouse.y = y;
+	mouse.down = down;
+	mouse.pressed = pressed;
+	mouse.released = released;
+	studio::stage_begin ( page, mouse, time );
+	studio::frame_draw ( );
+	studio::stage_end ( );
+}
+
+void proof::pointer_click ( draw::surface& page, float x, float y, double time ) {
+	pointer_frame ( page, x, y, true, true, false, time );
+	pointer_frame ( page, x, y, false, false, true, time + 0.01 );
+}
+
+bool proof::views_edit_the_project ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	float where [ 4 ] = { };
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+
+	if ( actions::script_run ( "comp_create name=Intro width=1920 height=1080 rate=30 duration=5\nlayer_add_solid name=Stripe\nlayer_add_solid name=Card\nlayer_add_solid name=Dot\nproperty_set layer=Dot property=position value=900,400\ncomp_create name=Outro\ncomp_open comp=Intro", out ) != 0 )
+		return false;
+
+	comp::composition* intro = comp::project_find ( "Intro" );
+	int32_t steps = comp::history_now.past.count ( );
+
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, 0.0 );
+	pointer_click ( page, 200.0f, 626.0f, 0.1 );
+
+	bool selected = intro->layers [ 1 ].name.is ( "Card" ) && comp::project_now.selected == intro->layers [ 1 ].id;
+
+	pointer_click ( page, 80.0f, 598.0f, 0.2 );
+
+	bool hidden = !intro->layers [ 0 ].shown && comp::history_now.past.count ( ) == steps + 1;
+
+	actions::script_run ( "edit_undo", out );
+	intro = comp::project_find ( "Intro" );
+
+	bool shown_again = intro->layers [ 0 ].shown;
+
+	pointer_frame ( page, 1000.0f, 570.0f, true, true, false, 0.3 );
+	pointer_frame ( page, 1000.0f, 570.0f, true, false, false, 0.31 );
+	pointer_frame ( page, 1000.0f, 570.0f, false, false, true, 0.32 );
+
+	bool scrubbed = intro->time > 2.9 && intro->time < 3.1;
+
+	pointer_click ( page, 200.0f, 598.0f, 0.4 );
+	steps = comp::history_now.past.count ( );
+	pointer_frame ( page, 1327.0f, 182.0f, true, true, false, 0.5 );
+	pointer_frame ( page, 1347.0f, 182.0f, true, false, false, 0.51 );
+	pointer_frame ( page, 1357.0f, 182.0f, true, false, false, 0.52 );
+	pointer_frame ( page, 1357.0f, 182.0f, false, false, true, 0.53 );
+	intro = comp::project_find ( "Intro" );
+	comp::property_at ( *comp::layer_property ( intro->layers [ 0 ], "position" ), intro->time, where );
+
+	bool dragged = where [ 0 ] == 930.0f && where [ 1 ] == 400.0f && comp::history_now.past.count ( ) == steps + 1;
+
+	pointer_click ( page, 200.0f, 158.0f, 0.6 );
+
+	bool opened = comp::project_comp ( comp::project_now.active )->name.is ( "Outro" );
+
+	pointer_click ( page, 200.0f, 502.0f, 0.7 );
+
+	bool created = comp::project_now.comps.count ( ) == 3;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+
+	return selected && hidden && shown_again && scrubbed && dragged && opened && created;
 }
 
 bool proof::viewer_fits_inside_its_room ( ) {
