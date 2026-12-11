@@ -92,7 +92,9 @@ int32_t studio::session_run ( int64_t frame_limit ) {
 			host::sleep_for ( 1.0 / 120.0 - spent );
 	}
 
+	bool shown = frame_limit == 0 || host::window_matches ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );
+
 	host::window_close ( );
 
-	return 0;
+	return shown ? 0 : 4;
 }

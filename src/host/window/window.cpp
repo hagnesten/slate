@@ -1,6 +1,7 @@
 #include "host/window/window.h"
 #include "host/win32/win32.h"
 #include "host/win32_desktop/win32_desktop.h"
+#include "host/x11/x11.h"
 #include "base/strings/strings.h"
 
 host::window_state host::window_now;
@@ -286,28 +287,185 @@ void host::window_close ( ) {
 	window_now.input.closed = true;
 }
 
+bool host::window_matches ( const uint32_t* pixels, int32_t width, int32_t height ) {
+	return window_now.handle != nullptr;
+}
+
 #else
 
+int32_t host::window_edge ( int32_t x, int32_t y ) {
+	const window_input& input = window_now.input;
+	int32_t edge = static_cast < int32_t > ( 6.0f * input.scale );
+	bool left = x < edge;
+	bool right = x >= input.width - edge;
+	bool top = y < edge;
+	bool bottom = y >= input.height - edge;
+
+	if ( input.zoomed )
+		return -1;
+
+	if ( top && left )
+		return 0;
+
+	if ( top && right )
+		return 2;
+
+	if ( bottom && right )
+		return 4;
+
+	if ( bottom && left )
+		return 6;
+
+	if ( top )
+		return 1;
+
+	if ( right )
+		return 3;
+
+	if ( bottom )
+		return 5;
+
+	if ( left )
+		return 7;
+
+	return -1;
+}
+
 bool host::window_open ( const char* title, int32_t width, int32_t height ) {
-	return false;
+	if ( !x11_connect ( ) || !x11_create ( title, width, height ) )
+		return false;
+
+	window_now.handle = &x11_now;
+	window_now.input.scale = x11_now.scale;
+	window_now.input.width = static_cast < int32_t > ( static_cast < float > ( width ) * x11_now.scale );
+	window_now.input.height = static_cast < int32_t > ( static_cast < float > ( height ) * x11_now.scale );
+
+	return true;
 }
 
 bool host::window_read ( window_input& out, bool wait ) {
-	out = window_now.input;
+	window_input& input = window_now.input;
+	uint8_t event [ 32 ];
 
-	return false;
+	if ( !window_now.handle )
+		return false;
+
+	if ( !x11_pull ( wait && x11_now.events.empty ( ) ) )
+		input.closed = true;
+
+	while ( x11_event ( event ) ) {
+		uint8_t kind = event [ 0 ] & 0x7F;
+		int32_t x = static_cast < int16_t > ( x11_read16 ( event + 24 ) );
+		int32_t y = static_cast < int16_t > ( x11_read16 ( event + 26 ) );
+
+		if ( kind == x11_motion || kind == x11_enter ) {
+			input.x = static_cast < float > ( x );
+			input.y = static_cast < float > ( y );
+			input.inside = true;
+		}
+
+		if ( kind == x11_leave )
+			input.inside = false;
+
+		if ( kind == x11_button_press && event [ 1 ] == 4 )
+			input.wheel += 1.0f;
+
+		if ( kind == x11_button_press && event [ 1 ] == 5 )
+			input.wheel -= 1.0f;
+
+		if ( kind == x11_button_press && event [ 1 ] == 1 ) {
+			int32_t root_x = static_cast < int16_t > ( x11_read16 ( event + 20 ) );
+			int32_t root_y = static_cast < int16_t > ( x11_read16 ( event + 22 ) );
+			uint32_t time = x11_read32 ( event + 4 );
+			int32_t edge = window_edge ( x, y );
+			bool caption = window_in ( window_now.drag, x, y );
+
+			for ( int32_t i = 0; caption && i < window_now.hole_count; i++ )
+				if ( window_in ( window_now.holes [ i ], x, y ) )
+					caption = false;
+
+			input.x = static_cast < float > ( x );
+			input.y = static_cast < float > ( y );
+
+			if ( edge >= 0 ) {
+				x11_move_resize ( root_x, root_y, edge );
+			} else if ( caption && time - x11_now.last_press < 400 ) {
+				window_zoom ( );
+				x11_now.last_press = 0;
+			} else if ( caption ) {
+				x11_now.last_press = time;
+				x11_move_resize ( root_x, root_y, 8 );
+			} else {
+				input.down = true;
+				input.pressed = true;
+			}
+		}
+
+		if ( kind == x11_button_release && event [ 1 ] == 1 && input.down ) {
+			input.down = false;
+			input.released = true;
+		}
+
+		if ( kind == x11_configure ) {
+			input.width = static_cast < int32_t > ( x11_read16 ( event + 20 ) );
+			input.height = static_cast < int32_t > ( x11_read16 ( event + 22 ) );
+		}
+
+		if ( kind == x11_client_message && x11_read32 ( event + 12 ) == x11_now.names.delete_window )
+			input.closed = true;
+	}
+
+	out = input;
+	input.pressed = false;
+	input.released = false;
+	input.wheel = 0.0f;
+
+	return !out.closed;
 }
 
 void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height ) {
+	if ( window_now.handle && pixels && width > 0 && height > 0 )
+		x11_put ( pixels, width, height );
 }
 
 void host::window_minimize ( ) {
+	if ( window_now.handle )
+		x11_message ( x11_now.names.change_state, 3, 0, 0, 0, 0 );
 }
 
 void host::window_zoom ( ) {
+	if ( !window_now.handle )
+		return;
+
+	x11_message ( x11_now.names.state, 2, x11_now.names.tall, x11_now.names.wide, 1, 0 );
+	window_now.input.zoomed = !window_now.input.zoomed;
 }
 
 void host::window_close ( ) {
+	if ( window_now.handle )
+		x11_close ( );
+
+	window_now.handle = nullptr;
+	window_now.input.closed = true;
+}
+
+bool host::window_matches ( const uint32_t* pixels, int32_t width, int32_t height ) {
+	const int32_t spots [ 5 ] [ 2 ] = { { 20, 20 }, { width / 2, height / 2 }, { width - 30, 20 }, { 40, height - 12 }, { width / 3, height / 4 } };
+
+	if ( !window_now.handle )
+		return false;
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+		uint32_t seen = 0;
+
+		if ( !x11_peek ( spots [ i ] [ 0 ], spots [ i ] [ 1 ], seen ) )
+			return false;
+
+		if ( ( seen & 0xFFFFFFu ) != ( pixels [ spots [ i ] [ 1 ] * width + spots [ i ] [ 0 ] ] & 0xFFFFFFu ) )
+			return false;
+	}
+
+	return true;
 }
 
 #endif

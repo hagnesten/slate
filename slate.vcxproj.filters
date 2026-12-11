@@ -52,6 +52,9 @@
     <Filter Include="src\host\entry">
       <UniqueIdentifier>{28E744CA-124B-4943-A917-DAA62E380C55}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\environment">
+      <UniqueIdentifier>{A1F2C126-D5B8-4774-82CE-C63847F99530}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\files">
       <UniqueIdentifier>{9D96454B-1177-4B72-8216-057E77F6F598}</UniqueIdentifier>
     </Filter>
@@ -69,6 +72,9 @@
     </Filter>
     <Filter Include="src\host\window">
       <UniqueIdentifier>{FA0F4331-7FAF-41F3-ACD4-A1C01CF9E3D0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\x11">
+      <UniqueIdentifier>{FF20110B-B273-490C-A994-C5A321AE7C5C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media">
       <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
@@ -219,6 +225,9 @@
     <ClCompile Include="src\host\entry\entry.cpp">
       <Filter>src\host\entry</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\environment\environment.cpp">
+      <Filter>src\host\environment</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\files\files.cpp">
       <Filter>src\host\files</Filter>
     </ClCompile>
@@ -227,6 +236,9 @@
     </ClCompile>
     <ClCompile Include="src\host\window\window.cpp">
       <Filter>src\host\window</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\x11\x11.cpp">
+      <Filter>src\host\x11</Filter>
     </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
@@ -354,6 +366,9 @@
     <ClInclude Include="src\host\entry\entry.h">
       <Filter>src\host\entry</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\environment\environment.h">
+      <Filter>src\host\environment</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\files\files.h">
       <Filter>src\host\files</Filter>
     </ClInclude>
@@ -371,6 +386,9 @@
     </ClInclude>
     <ClInclude Include="src\host\window\window.h">
       <Filter>src\host\window</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\x11\x11.h">
+      <Filter>src\host\x11</Filter>
     </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>

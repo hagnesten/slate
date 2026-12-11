@@ -56,6 +56,10 @@ namespace host {
 
 	void window_close ( );
 
+	bool window_matches ( const uint32_t* pixels, int32_t width, int32_t height );
+
+	int32_t window_edge ( int32_t x, int32_t y );
+
 	bool window_in ( const window_zone& zone, int32_t x, int32_t y );
 
 	intptr_t window_message ( void* window, uint32_t message, uintptr_t wide, intptr_t extra );

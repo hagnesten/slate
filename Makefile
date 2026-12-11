@@ -36,9 +36,11 @@ SOURCES = \
 	src/draw/type/type.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
+	src/host/environment/environment.cpp \
 	src/host/files/files.cpp \
 	src/host/heap/heap.cpp \
 	src/host/window/window.cpp \
+	src/host/x11/x11.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/png/png.cpp \
@@ -83,12 +85,14 @@ HEADERS = \
 	src/draw/type/type.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \
+	src/host/environment/environment.h \
 	src/host/files/files.h \
 	src/host/heap/heap.h \
 	src/host/syscalls/syscalls.h \
 	src/host/win32/win32.h \
 	src/host/win32_desktop/win32_desktop.h \
 	src/host/window/window.h \
+	src/host/x11/x11.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/png/png.h \
