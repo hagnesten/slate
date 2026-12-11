@@ -7,6 +7,10 @@ namespace base {
 
 	bool equal ( const char* a, const char* b );
 
+	char lower ( char letter );
+
+	bool equal_loose ( const char* a, const char* b );
+
 	bool starts ( const char* text, const char* head );
 
 	int32_t find ( const char* text, const char* part );

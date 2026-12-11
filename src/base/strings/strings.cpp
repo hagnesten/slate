@@ -21,6 +21,22 @@ bool base::equal ( const char* a, const char* b ) {
 	return *a == *b;
 }
 
+char base::lower ( char letter ) {
+	return letter >= 'A' && letter <= 'Z' ? static_cast < char > ( letter + 32 ) : letter;
+}
+
+bool base::equal_loose ( const char* a, const char* b ) {
+	if ( !a || !b )
+		return a == b;
+
+	while ( *a && lower ( *a ) == lower ( *b ) ) {
+		a++;
+		b++;
+	}
+
+	return lower ( *a ) == lower ( *b );
+}
+
 bool base::starts ( const char* text, const char* head ) {
 	if ( !text || !head )
 		return false;

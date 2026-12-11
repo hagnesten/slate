@@ -1,6 +1,9 @@
 #include "studio/capture/capture.h"
+#include "studio/frame/frame.h"
+#include "studio/stage/stage.h"
 #include "media/images/png/png.h"
 #include "host/files/files.h"
+#include "base/math/math.h"
 
 bool studio::save_surface ( const draw::surface& from, const char* path ) {
 	media::picture image;
@@ -20,4 +23,22 @@ bool studio::save_surface ( const draw::surface& from, const char* path ) {
 	}
 
 	return media::png_write ( image, false, file ) && host::write_file ( path, file.data ( ), file.count ( ) );
+}
+
+void studio::capture_draw ( draw::surface& frame, int32_t width, int32_t height, double time ) {
+	pointer nowhere;
+
+	draw::surface_size ( frame, base::clamp ( width, 320, 16384 ), base::clamp ( height, 240, 16384 ) );
+	stage_begin ( frame, nowhere, time );
+	frame_draw ( );
+	stage_end ( );
+}
+
+bool studio::capture_frame ( const char* path, int32_t width, int32_t height ) {
+	draw::surface frame;
+
+	stage_forget ( );
+	capture_draw ( frame, width, height, 0.0 );
+
+	return save_surface ( frame, path );
 }

@@ -9,5 +9,7 @@ namespace studio {
 
 	bool argument_has ( const host::arguments& given, const char* name );
 
+	double argument_number ( const host::arguments& given, const char* name, double otherwise );
+
 	int32_t run ( const host::arguments& given );
 }

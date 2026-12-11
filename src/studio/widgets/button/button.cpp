@@ -1,5 +1,6 @@
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/label/label.h"
+#include "studio/audit/audit.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/theme/theme.h"
@@ -17,6 +18,8 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 	bool sunk = stage_now.held == id && stage_over ( area );
 	bool clicked = stage_pressed ( id, area );
 	float radius = px ( radius_control );
+
+	audit_box ( area );
 
 	if ( kind == button_kind::PRIMARY ) {
 		draw::fill_round ( target, area, radius, ink ( tone::ACCENT ) );

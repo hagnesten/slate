@@ -1,5 +1,6 @@
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
+#include "studio/audit/audit.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -23,6 +24,7 @@ draw::rect studio::pane ( draw::rect area, const char* title, const char* note )
 	draw::rect head = cut_top ( body, px ( bar_panel ) );
 	draw::rect words { head.x + px ( 12.0f ), head.y, head.w - px ( 24.0f ), head.h };
 
+	audit_box ( head );
 	draw::fill ( *stage_now.target, area, ink ( tone::PANEL ) );
 	label ( words, title, draw::type_role::CAPTION, ink ( tone::INK_SOFT ) );
 
@@ -40,9 +42,17 @@ void studio::pane_hint ( draw::rect area, const char* title, const char* detail 
 
 void studio::pane_hint_in ( draw::rect area, const char* title, const char* detail, draw::color strong, draw::color soft ) {
 	float line = px ( 20.0f );
-	draw::rect block = center_in ( area, area.w - px ( 32.0f ), line * 2.0f );
+	float room = area.w - px ( 32.0f );
+	bool both = label_width ( detail, draw::type_role::BODY ) <= room && area.h >= line * 3.0f;
+
+	if ( label_width ( title, draw::type_role::BODY ) > room || area.h < line * 2.0f )
+		return;
+
+	draw::rect block = center_in ( area, room, both ? line * 2.0f : line );
 	draw::rect first = cut_top ( block, line );
 
 	label ( first, title, draw::type_role::BODY, strong, align::CENTER );
-	label ( block, detail, draw::type_role::BODY, soft, align::CENTER );
+
+	if ( both )
+		label ( block, detail, draw::type_role::BODY, soft, align::CENTER );
 }
