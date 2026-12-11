@@ -10,6 +10,7 @@ using int64_t = long long;
 using uint64_t = unsigned long long;
 using size_t = decltype ( sizeof ( 0 ) );
 using intptr_t = decltype ( static_cast < char* > ( nullptr ) - static_cast < char* > ( nullptr ) );
+using uintptr_t = size_t;
 
 namespace base {
 	constexpr int32_t no_index = -1;
