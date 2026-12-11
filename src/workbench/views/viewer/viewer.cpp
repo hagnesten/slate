@@ -64,7 +64,7 @@ void workbench::viewer_transport ( draw::rect bar ) {
 
 void workbench::viewer_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	draw::rect body = studio::pane ( area, "Viewer", "1920 x 1080   24 fps" );
+	draw::rect body = studio::pane ( area, "Viewer", "1920 x 1080   24 fps", draw::icon::VIEWER );
 	draw::rect bar = studio::cut_bottom ( body, studio::px ( 36.0f ) );
 	draw::rect canvas = viewer_fit ( body, 1920.0f, 1080.0f, studio::px ( 16.0f ) );
 

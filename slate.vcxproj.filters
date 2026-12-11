@@ -34,6 +34,9 @@
     <Filter Include="src\draw">
       <UniqueIdentifier>{84688416-ABC5-44FA-8E85-6EC795812C43}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\icons">
+      <UniqueIdentifier>{86C79D8C-7ECA-44A8-BE55-F56ED4CD1C8C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\strokes">
       <UniqueIdentifier>{833B5811-EF99-4D86-8D2C-0EA2127D9F52}</UniqueIdentifier>
     </Filter>
@@ -163,6 +166,9 @@
     <Filter Include="src\studio\widgets\pane">
       <UniqueIdentifier>{DEAB2B6F-1A13-4FDE-A63D-33A33A412EF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\widgets\rail">
+      <UniqueIdentifier>{5F67AC7A-9867-45DF-8A49-3019D431F965}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\widgets\tabs">
       <UniqueIdentifier>{370909C1-5375-48D8-9ED0-44B0725A2D9C}</UniqueIdentifier>
     </Filter>
@@ -209,6 +215,9 @@
     </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\icons\icons.cpp">
+      <Filter>src\draw\icons</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\strokes\strokes.cpp">
       <Filter>src\draw\strokes</Filter>
@@ -306,6 +315,9 @@
     <ClCompile Include="src\studio\widgets\pane\pane.cpp">
       <Filter>src\studio\widgets\pane</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\widgets\rail\rail.cpp">
+      <Filter>src\studio\widgets\rail</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp">
       <Filter>src\studio\widgets\tabs</Filter>
     </ClCompile>
@@ -350,6 +362,9 @@
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\icons\icons.h">
+      <Filter>src\draw\icons</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\strokes\strokes.h">
       <Filter>src\draw\strokes</Filter>
@@ -455,6 +470,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\widgets\pane\pane.h">
       <Filter>src\studio\widgets\pane</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\rail\rail.h">
+      <Filter>src\studio\widgets\rail</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\tabs\tabs.h">
       <Filter>src\studio\widgets\tabs</Filter>

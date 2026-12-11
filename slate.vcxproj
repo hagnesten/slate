@@ -32,6 +32,7 @@
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
@@ -64,6 +65,7 @@
     <ClCompile Include="src\studio\widgets\button\button.cpp" />
     <ClCompile Include="src\studio\widgets\label\label.cpp" />
     <ClCompile Include="src\studio\widgets\pane\pane.cpp" />
+    <ClCompile Include="src\studio\widgets\rail\rail.cpp" />
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp" />
     <ClCompile Include="src\studio\workspaces\workspaces.cpp" />
     <ClCompile Include="src\workbench\dock\dock.cpp" />
@@ -81,6 +83,7 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\type\type.h" />
@@ -116,6 +119,7 @@
     <ClInclude Include="src\studio\widgets\button\button.h" />
     <ClInclude Include="src\studio\widgets\label\label.h" />
     <ClInclude Include="src\studio\widgets\pane\pane.h" />
+    <ClInclude Include="src\studio\widgets\rail\rail.h" />
     <ClInclude Include="src\studio\widgets\tabs\tabs.h" />
     <ClInclude Include="src\studio\workspaces\workspaces.h" />
     <ClInclude Include="src\workbench\dock\dock.h" />

@@ -31,6 +31,7 @@ SOURCES = \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/draw/icons/icons.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
 	src/draw/type/type.cpp \
@@ -63,6 +64,7 @@ SOURCES = \
 	src/studio/widgets/button/button.cpp \
 	src/studio/widgets/label/label.cpp \
 	src/studio/widgets/pane/pane.cpp \
+	src/studio/widgets/rail/rail.cpp \
 	src/studio/widgets/tabs/tabs.cpp \
 	src/studio/workspaces/workspaces.cpp \
 	src/workbench/dock/dock.cpp \
@@ -80,6 +82,7 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/draw/icons/icons.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
 	src/draw/type/type.h \
@@ -115,6 +118,7 @@ HEADERS = \
 	src/studio/widgets/button/button.h \
 	src/studio/widgets/label/label.h \
 	src/studio/widgets/pane/pane.h \
+	src/studio/widgets/rail/rail.h \
 	src/studio/widgets/tabs/tabs.h \
 	src/studio/workspaces/workspaces.h \
 	src/workbench/dock/dock.h \

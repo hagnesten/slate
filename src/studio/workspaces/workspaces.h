@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/types/types.h"
+#include "draw/icons/icons.h"
 
 namespace studio {
 	enum class workspace : int32_t {
@@ -44,5 +44,9 @@ namespace studio {
 
 	extern const workspace_plan workspace_plans [ workspace_count ];
 
+	extern const draw::icon workspace_icons [ workspace_count ];
+
 	const char* view_title ( view_kind kind );
+
+	draw::icon view_icon ( view_kind kind );
 }

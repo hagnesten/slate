@@ -2,7 +2,7 @@
 #include "studio/app/app.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
-#include "studio/widgets/tabs/tabs.h"
+#include "studio/widgets/rail/rail.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -19,11 +19,16 @@ const char* const studio::menu_names [ 9 ] = { "File", "Edit", "Composition", "L
 
 void studio::frame_mark ( draw::rect area ) {
 	draw::surface& target = *stage_now.target;
-	draw::rect board = center_in ( area, px ( 16.0f ), px ( 12.0f ) );
+	draw::rect board = center_in ( area, px ( 16.0f ), px ( 16.0f ) );
 
-	draw::fill_round ( target, board, px ( 2.0f ), ink ( tone::ACCENT ) );
-	draw::fill ( target, draw::rect { board.x + px ( 3.0f ), board.y + px ( 3.0f ), px ( 10.0f ), px ( 1.0f ) }, ink ( tone::ACCENT_INK ) );
-	draw::fill ( target, draw::rect { board.x + px ( 3.0f ), board.y + px ( 6.0f ), px ( 6.0f ), px ( 1.0f ) }, ink ( tone::ACCENT_INK ) );
+	float stem = board.x + px ( 7.0f );
+	float head = px ( 3.0f );
+
+	draw::fill_round ( target, draw::rect { board.x, board.y + px ( 6.0f ), px ( 9.0f ), px ( 3.0f ) }, px ( 1.0f ), ink ( tone::INK_FAINT, 0.6f ) );
+	draw::fill_round ( target, draw::rect { board.x + px ( 4.0f ), board.y + px ( 11.0f ), px ( 12.0f ), px ( 3.0f ) }, px ( 1.0f ), ink ( tone::INK_FAINT ) );
+	draw::fill ( target, draw::rect { stem, board.y + px ( 2.0f ), px ( 2.0f ), px ( 14.0f ) }, ink ( tone::ACCENT ) );
+	draw::fill ( target, draw::rect { stem - head + px ( 1.0f ), board.y, head * 2.0f, px ( 3.0f ) }, ink ( tone::ACCENT ) );
+	draw::triangle ( target, stem - head + px ( 1.0f ), board.y + px ( 3.0f ), stem + head + px ( 1.0f ), board.y + px ( 3.0f ), stem + px ( 1.0f ), board.y + px ( 6.0f ), ink ( tone::ACCENT ) );
 }
 
 studio::frame_ask studio::frame_keys ( draw::rect area ) {
@@ -64,9 +69,8 @@ void studio::frame_title ( draw::rect bar ) {
 	draw::surface& target = *stage_now.target;
 	draw::rect room = bar;
 	draw::rect keys = cut_right ( room, px ( 138.0f ) );
-	draw::rect mark = cut_left ( room, px ( 40.0f ) );
+	draw::rect mark = cut_left ( room, px ( rail_width ) );
 	uint64_t id = stage_id ( "frame_title" );
-	float tabs_wide = tabs_width ( workspace_names, workspace_count );
 	float menus_wide = 0.0f;
 
 	draw::fill ( target, bar, ink ( tone::WINDOW ) );
@@ -75,7 +79,7 @@ void studio::frame_title ( draw::rect bar ) {
 	for ( int32_t i = 0; i < 9; i++ )
 		menus_wide += label_width ( menu_names [ i ], draw::type_role::BODY ) + px ( 16.0f );
 
-	bool folded = menus_wide + tabs_wide + px ( 48.0f ) > room.w;
+	bool folded = menus_wide + px ( 48.0f ) > room.w;
 	int32_t shown = folded ? 1 : 9;
 
 	for ( int32_t i = 0; i < shown; i++ ) {
@@ -86,17 +90,12 @@ void studio::frame_title ( draw::rect bar ) {
 		button ( stage_id ( i, id ), draw::rect { cell.x, cell.y + px ( 6.0f ), cell.w, cell.h - px ( 12.0f ) }, name, button_kind::QUIET );
 	}
 
-	float tabs_x = base::round ( bar.x + ( bar.w - tabs_wide ) * 0.5f );
+	float name_wide = label_width ( "Untitled project", draw::type_role::BODY );
+	float name_x = base::round ( bar.x + ( bar.w - name_wide ) * 0.5f );
 
-	if ( tabs_x < room.x + px ( 24.0f ) )
-		tabs_x = room.x + px ( 24.0f );
+	if ( name_x >= room.x + px ( 24.0f ) && name_x + name_wide <= room.x + room.w - px ( 24.0f ) )
+		label ( draw::rect { name_x, bar.y, name_wide, bar.h - 1.0f }, "Untitled project", draw::type_role::BODY, ink ( tone::INK_SOFT ) );
 
-	if ( tabs_x + tabs_wide > room.x + room.w - px ( 24.0f ) )
-		tabs_x = base::round ( room.x + room.w - px ( 24.0f ) - tabs_wide );
-
-	draw::rect strip { tabs_x, bar.y, tabs_wide, bar.h - 1.0f };
-
-	frame_now.active = static_cast < workspace > ( tabs ( stage_id ( "workspaces", id ), strip, workspace_names, workspace_count, static_cast < int32_t > ( frame_now.active ) ) );
 	frame_now.drag = draw::rect { room.x, bar.y, room.w, bar.h };
 	frame_now.asked = frame_keys ( keys );
 	divider_across ( bar.x, bar.y + bar.h - 1.0f, bar.w );
@@ -123,8 +122,12 @@ void studio::frame_draw ( ) {
 	draw::rect title = cut_top ( area, px ( bar_title ) );
 	draw::rect status = cut_bottom ( area, px ( bar_status ) );
 
+	draw::rect side = cut_left ( area, px ( rail_width ) );
+
 	draw::clear ( target, ink ( tone::WINDOW ) );
 	workbench::dock_draw ( frame_now.active, area );
+	frame_now.active = static_cast < workspace > ( rail ( stage_id ( "workspaces" ), side, workspace_names, workspace_icons, workspace_count, static_cast < int32_t > ( frame_now.active ) ) );
+	divider_down ( side.x + side.w - 1.0f, side.y, side.h );
 	frame_title ( title );
 	frame_status ( status );
 }

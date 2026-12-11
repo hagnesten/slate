@@ -111,8 +111,8 @@ bool proof::clicks_change_the_workspace ( ) {
 	studio::frame_now.active = studio::workspace::EDIT;
 	draw::surface_size ( page, 1920, 1080 );
 	mouse.inside = true;
-	mouse.x = 1118.0f;
-	mouse.y = 20.0f;
+	mouse.x = 32.0f;
+	mouse.y = 412.0f;
 	mouse.down = true;
 	mouse.pressed = true;
 	studio::stage_begin ( page, mouse, 0.0 );
@@ -131,6 +131,7 @@ bool proof::clicks_change_the_workspace ( ) {
 	bool switched = studio::frame_now.active == studio::workspace::DELIVER;
 
 	mouse.x = 1896.0f;
+	mouse.y = 20.0f;
 	mouse.released = false;
 	mouse.down = true;
 	mouse.pressed = true;

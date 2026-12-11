@@ -52,7 +52,7 @@ void workbench::timeline_playhead ( draw::rect ruler, draw::rect lanes, float x 
 
 void workbench::timeline_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	draw::rect body = studio::pane ( area, "Timeline", "No sequence" );
+	draw::rect body = studio::pane ( area, "Timeline", "No sequence", draw::icon::TIMELINE );
 	draw::rect names = studio::cut_left ( body, studio::px ( 240.0f ) );
 	draw::rect clock = studio::cut_top ( names, studio::px ( 28.0f ) );
 	draw::rect ruler = studio::cut_top ( body, studio::px ( 28.0f ) );

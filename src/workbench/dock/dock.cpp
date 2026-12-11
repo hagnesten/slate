@@ -27,7 +27,7 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 	else if ( kind == studio::view_kind::INSPECTOR )
 		inspector_view ( area );
 	else
-		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
+		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 
 	target.clip = kept;
 }
