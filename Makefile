@@ -62,6 +62,7 @@ SOURCES = \
 	src/mcp/server/server.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
+	src/media/images/gif/gif.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/proof/base_proof/base_proof.cpp \
@@ -79,6 +80,7 @@ SOURCES = \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
+	src/studio/record/record.cpp \
 	src/studio/scale/scale.cpp \
 	src/studio/session/session.cpp \
 	src/studio/stage/stage.cpp \
@@ -141,6 +143,7 @@ HEADERS = \
 	src/mcp/server/server.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
+	src/media/images/gif/gif.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
 	src/proof/base_proof/base_proof.h \
@@ -158,6 +161,7 @@ HEADERS = \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
+	src/studio/record/record.h \
 	src/studio/scale/scale.h \
 	src/studio/session/session.h \
 	src/studio/stage/stage.h \

@@ -7,6 +7,7 @@
 #include "studio/session/session.h"
 #include "studio/view_actions/view_actions.h"
 #include "studio/menus/menus.h"
+#include "studio/record/record.h"
 #include "studio/finder/finder.h"
 #include "studio/stage/stage.h"
 #include "actions/registry/registry.h"
@@ -71,6 +72,9 @@ int32_t studio::run ( const host::arguments& given ) {
 		if ( failed != 0 || !argument_after ( given, "--capture" ) )
 			return failed == 0 ? 0 : 1;
 	}
+
+	if ( argument_after ( given, "--record" ) )
+		return argument_after ( given, "--out" ) && record_demo ( argument_after ( given, "--record" ), argument_after ( given, "--out" ) ) ? 0 : 1;
 
 	if ( argument_has ( given, "--audit" ) ) {
 		base::writer report;

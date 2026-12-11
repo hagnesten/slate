@@ -157,6 +157,9 @@
     <Filter Include="src\media\images">
       <UniqueIdentifier>{F043CA7F-3808-4E53-9F3F-326D77B99799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\gif">
+      <UniqueIdentifier>{66C9AB86-D977-4F85-A05C-47D7A5AAA698}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\images\png">
       <UniqueIdentifier>{43DE8A57-982E-475B-891D-C719D1C606D8}</UniqueIdentifier>
     </Filter>
@@ -216,6 +219,9 @@
     </Filter>
     <Filter Include="src\studio\motion">
       <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\record">
+      <UniqueIdentifier>{24519F2B-8819-42D4-A642-D15F1BFEC4A4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\scale">
       <UniqueIdentifier>{E7A90C96-81D2-4CAB-85B8-960E4859915F}</UniqueIdentifier>
@@ -393,6 +399,9 @@
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp">
       <Filter>src\media\fonts\truetype</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\gif\gif.cpp">
+      <Filter>src\media\images\gif</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\images\png\png.cpp">
       <Filter>src\media\images\png</Filter>
     </ClCompile>
@@ -443,6 +452,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\motion\motion.cpp">
       <Filter>src\studio\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\record\record.cpp">
+      <Filter>src\studio\record</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\scale\scale.cpp">
       <Filter>src\studio\scale</Filter>
@@ -624,6 +636,9 @@
     <ClInclude Include="src\media\fonts\truetype\truetype.h">
       <Filter>src\media\fonts\truetype</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\images\gif\gif.h">
+      <Filter>src\media\images\gif</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\images\png\png.h">
       <Filter>src\media\images\png</Filter>
     </ClInclude>
@@ -674,6 +689,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\motion\motion.h">
       <Filter>src\studio\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\record\record.h">
+      <Filter>src\studio\record</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\scale\scale.h">
       <Filter>src\studio\scale</Filter>

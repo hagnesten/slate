@@ -63,6 +63,7 @@
     <ClCompile Include="src\mcp\server\server.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
+    <ClCompile Include="src\media\images\gif\gif.cpp" />
     <ClCompile Include="src\media\images\png\png.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
@@ -80,6 +81,7 @@
     <ClCompile Include="src\studio\layout\layout.cpp" />
     <ClCompile Include="src\studio\menus\menus.cpp" />
     <ClCompile Include="src\studio\motion\motion.cpp" />
+    <ClCompile Include="src\studio\record\record.cpp" />
     <ClCompile Include="src\studio\scale\scale.cpp" />
     <ClCompile Include="src\studio\session\session.cpp" />
     <ClCompile Include="src\studio\stage\stage.cpp" />
@@ -142,6 +144,7 @@
     <ClInclude Include="src\mcp\server\server.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
+    <ClInclude Include="src\media\images\gif\gif.h" />
     <ClInclude Include="src\media\images\png\png.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
@@ -159,6 +162,7 @@
     <ClInclude Include="src\studio\layout\layout.h" />
     <ClInclude Include="src\studio\menus\menus.h" />
     <ClInclude Include="src\studio\motion\motion.h" />
+    <ClInclude Include="src\studio\record\record.h" />
     <ClInclude Include="src\studio\scale\scale.h" />
     <ClInclude Include="src\studio\session\session.h" />
     <ClInclude Include="src\studio\stage\stage.h" />
