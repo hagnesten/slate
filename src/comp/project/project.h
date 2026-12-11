@@ -1,10 +1,12 @@
 #pragma once
 
 #include "comp/composition/composition.h"
+#include "comp/footage/footage.h"
 
 namespace comp {
 	struct project {
 		base::list < composition > comps;
+		base::list < footage > media;
 		uint64_t next_id = 1;
 		uint64_t active = 0;
 		uint64_t selected = 0;
@@ -36,6 +38,10 @@ namespace comp {
 	composition* project_find ( const char* key );
 
 	bool project_remove ( uint64_t id );
+
+	footage* project_footage ( uint64_t id );
+
+	footage* project_find_footage ( const char* key );
 
 	void project_write ( base::json& out );
 

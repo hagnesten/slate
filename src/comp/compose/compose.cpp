@@ -1,5 +1,6 @@
 #include "comp/compose/compose.h"
 #include "comp/letters/letters.h"
+#include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -79,7 +80,9 @@ bool comp::layer_outline ( const layer& which, double time, draw::outline& out )
 		if ( size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
 			return false;
 
-		if ( which.form.is ( "ellipse" ) )
+		if ( which.form.is ( "path" ) )
+			bezier_outline ( which.path, out );
+		else if ( which.form.is ( "ellipse" ) )
 			draw::outline_ellipse ( out, 0.0f, 0.0f, size [ 0 ] * 0.5f, size [ 1 ] * 0.5f );
 		else if ( which.form.is ( "star" ) || which.form.is ( "polygon" ) )
 			draw::outline_star ( out, 0.0f, 0.0f, static_cast < int32_t > ( points [ 0 ] + 0.5f ), size [ 0 ] * 0.5f, which.form.is ( "star" ) ? size [ 0 ] * 0.5f * base::clamp ( inner [ 0 ], 1.0f, 100.0f ) / 100.0f : 0.0f );
@@ -111,58 +114,210 @@ bool comp::layer_outline ( const layer& which, double time, draw::outline& out )
 	return false;
 }
 
-void comp::compose_layer_onto ( const composition& in, const layer& which, double time, draw::canvas& out, draw::canvas& spare ) {
-	draw::outline shape;
-	draw::outline edge;
-	draw::cover covered;
-	draw::affine place = layer_place ( in, which, time );
-	draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( which.blend, 0, draw::blend_count - 1 ) );
-	float opacity = layer_opacity ( which, time );
-	float fill [ 4 ] = { which.color [ 0 ], which.color [ 1 ], which.color [ 2 ], which.color [ 3 ] };
-	float stroke [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
-	float stroke_width [ 4 ] = { };
-	uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 977u;
-
-	if ( opacity <= 0.0f || !layer_outline ( which, time, shape ) )
-		return;
-
-	layer_value ( which, "fill", time, fill );
-	layer_value ( which, "stroke", time, stroke );
-	layer_value ( which, "stroke_width", time, stroke_width );
-
-	bool lined = stroke_width [ 0 ] > 0.0f && stroke [ 3 ] > 0.0f;
-
-	if ( lined )
-		draw::outline_stroke ( shape, stroke_width [ 0 ], edge );
-
-	draw::outline_place ( shape, place );
-	draw::outline_place ( edge, place );
-
-	if ( !lined ) {
-		draw::outline_cover ( shape, out.width, out.height, covered );
-		draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
-
-		return;
-	}
-
-	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
-
-	draw::canvas_size ( spare, out.width, out.height );
-	draw::canvas_clear ( spare, clear );
-	draw::outline_cover ( shape, out.width, out.height, covered );
-	draw::canvas_cover ( spare, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
-	draw::outline_cover_union ( edge, out.width, out.height, covered );
-	draw::canvas_cover ( spare, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
-	draw::canvas_merge ( out, spare, opacity, mode, seed );
+bool comp::layer_vector ( const layer& which ) {
+	return which.kind == layer_kind::SOLID || which.kind == layer_kind::SHAPE || which.kind == layer_kind::TEXT;
 }
 
-void comp::compose_frame ( const composition& in, double time, draw::canvas& out ) {
-	draw::canvas spare;
+void comp::layer_masks ( const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
+	base::list < float > total;
+	base::list < float > one;
+	int32_t count = picture.width * picture.height;
+	bool first = true;
+
+	for ( const mask& each : which.masks ) {
+		draw::outline shape;
+		draw::outline edge;
+		draw::cover covered;
+		float expansion = mask_value ( each, "expansion", time );
+		float feather = mask_value ( each, "feather", time );
+		float strength = base::clamp ( mask_value ( each, "opacity", time ) / 100.0f, 0.0f, 1.0f );
+
+		if ( each.mode.is ( "none" ) )
+			continue;
+
+		mask_outline ( each, time, shape );
+
+		if ( expansion != 0.0f )
+			draw::outline_stroke ( shape, base::absolute ( expansion ) * 2.0f, edge );
+
+		draw::outline_place ( shape, place );
+		draw::outline_place ( edge, place );
+		draw::outline_cover ( shape, picture.width, picture.height, covered );
+		one.clear ( );
+		one.resize ( count );
+
+		for ( int32_t y = 0; y < covered.height; y++ )
+			for ( int32_t x = 0; x < covered.width; x++ )
+				one [ ( covered.y + y ) * picture.width + covered.x + x ] = covered.alpha [ y * covered.width + x ];
+
+		if ( expansion != 0.0f ) {
+			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+
+			for ( int32_t y = 0; y < covered.height; y++ ) {
+				for ( int32_t x = 0; x < covered.width; x++ ) {
+					float& spot = one [ ( covered.y + y ) * picture.width + covered.x + x ];
+					float band = covered.alpha [ y * covered.width + x ];
+
+					spot = expansion > 0.0f ? base::most ( spot, band ) : spot * ( 1.0f - band );
+				}
+			}
+		}
+
+		if ( feather > 0.0f )
+			draw::blur_alpha ( one, picture.width, picture.height, feather );
+
+		if ( first ) {
+			float start = each.mode.is ( "subtract" ) || each.mode.is ( "intersect" ) || each.mode.is ( "darken" ) ? 1.0f : 0.0f;
+
+			total.resize ( count );
+
+			for ( int32_t i = 0; i < count; i++ )
+				total [ i ] = start;
+
+			first = false;
+		}
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			float now = ( each.inverted ? 1.0f - one [ i ] : one [ i ] ) * strength;
+
+			total [ i ] = mask_combine ( each.mode.get ( ), total [ i ], now );
+		}
+	}
+
+	if ( first )
+		return;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		float keep = base::clamp ( total [ i ], 0.0f, 1.0f );
+		float* pixel = picture.rgba.data ( ) + i * 4;
+
+		pixel [ 0 ] *= keep;
+		pixel [ 1 ] *= keep;
+		pixel [ 2 ] *= keep;
+		pixel [ 3 ] *= keep;
+	}
+}
+
+void comp::layer_matte ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth ) {
+	const layer* source = compose_layer ( in, which.matte );
+	draw::canvas shape;
+	bool luma = which.matte_mode.is ( "luma" ) || which.matte_mode.is ( "luma_inverted" );
+	bool inverted = which.matte_mode.is ( "alpha_inverted" ) || which.matte_mode.is ( "luma_inverted" );
+
+	if ( !source || source == &which || depth >= compose_depth )
+		return;
+
+	layer_picture ( in, *source, time, shape, depth + 1 );
+
+	float strength = layer_opacity ( *source, time );
+
+	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
+		const float* from = shape.rgba.data ( ) + i * 4;
+		float* pixel = picture.rgba.data ( ) + i * 4;
+		float amount = ( luma ? draw::blend_luma ( from ) : from [ 3 ] ) * strength;
+		float keep = base::clamp ( inverted ? 1.0f - amount : amount, 0.0f, 1.0f );
+
+		pixel [ 0 ] *= keep;
+		pixel [ 1 ] *= keep;
+		pixel [ 2 ] *= keep;
+		pixel [ 3 ] *= keep;
+	}
+}
+
+void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth ) {
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	draw::affine place = layer_place ( in, which, time );
+	uint32_t seed = static_cast < uint32_t > ( which.id );
+
+	draw::canvas_size ( picture, in.width, in.height );
+	draw::canvas_clear ( picture, clear );
+
+	if ( layer_vector ( which ) ) {
+		draw::outline shape;
+		draw::outline edge;
+		draw::cover covered;
+		float fill [ 4 ] = { which.color [ 0 ], which.color [ 1 ], which.color [ 2 ], which.color [ 3 ] };
+		float stroke [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float stroke_width [ 4 ] = { };
+
+		if ( !layer_outline ( which, time, shape ) )
+			return;
+
+		layer_value ( which, "fill", time, fill );
+		layer_value ( which, "stroke", time, stroke );
+		layer_value ( which, "stroke_width", time, stroke_width );
+
+		if ( stroke_width [ 0 ] > 0.0f && stroke [ 3 ] > 0.0f )
+			draw::outline_stroke ( shape, stroke_width [ 0 ], edge );
+
+		draw::outline_place ( shape, place );
+		draw::outline_place ( edge, place );
+		draw::outline_cover ( shape, picture.width, picture.height, covered );
+		draw::canvas_cover ( picture, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
+		draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+		draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+	}
+
+	if ( which.kind == layer_kind::FOOTAGE ) {
+		const footage* source = project_footage ( which.source );
+
+		if ( source && !source->missing )
+			draw::canvas_place ( picture, source->pixels, place );
+	}
+
+	if ( which.kind == layer_kind::NESTED ) {
+		const composition* inner = project_comp ( which.source );
+		draw::canvas frame;
+
+		if ( inner && inner != &in && depth < compose_depth ) {
+			compose_frame ( *inner, base::clamp ( time - which.start, 0.0, inner->duration ), frame, depth + 1, false );
+			draw::canvas_place ( picture, frame, place );
+		}
+	}
+
+	if ( !which.masks.empty ( ) )
+		layer_masks ( which, time, place, picture );
+
+	if ( which.matte )
+		layer_matte ( in, which, time, picture, depth );
+}
+
+void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	draw::canvas picture;
 
 	draw::canvas_size ( out, in.width, in.height );
-	draw::canvas_clear ( out, in.background );
+	draw::canvas_clear ( out, backdrop ? in.background : clear );
 
-	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- )
-		if ( layer_drawn ( in, in.layers [ i ], time ) )
-			compose_layer_onto ( in, in.layers [ i ], time, out, spare );
+	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- ) {
+		const layer& each = in.layers [ i ];
+		draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( each.blend, 0, draw::blend_count - 1 ) );
+		float opacity = layer_opacity ( each, time );
+		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
+		float stroke_width [ 4 ] = { };
+
+		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f )
+			continue;
+
+		layer_value ( each, "stroke_width", time, stroke_width );
+
+		if ( layer_vector ( each ) && each.masks.empty ( ) && !each.matte && stroke_width [ 0 ] <= 0.0f ) {
+			draw::outline shape;
+			draw::cover covered;
+			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
+
+			if ( !layer_outline ( each, time, shape ) )
+				continue;
+
+			layer_value ( each, "fill", time, fill );
+			draw::outline_place ( shape, layer_place ( in, each, time ) );
+			draw::outline_cover ( shape, out.width, out.height, covered );
+			draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
+
+			continue;
+		}
+
+		layer_picture ( in, each, time, picture, depth );
+		draw::canvas_merge ( out, picture, opacity, mode, seed );
+	}
 }

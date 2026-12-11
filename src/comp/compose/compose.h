@@ -5,6 +5,8 @@
 #include "draw/path/path.h"
 
 namespace comp {
+	constexpr int32_t compose_depth = 12;
+
 	const layer* compose_layer ( const composition& in, uint64_t id );
 
 	void layer_value ( const layer& which, const char* name, double time, float* out );
@@ -17,7 +19,13 @@ namespace comp {
 
 	bool layer_outline ( const layer& which, double time, draw::outline& out );
 
-	void compose_layer_onto ( const composition& in, const layer& which, double time, draw::canvas& out, draw::canvas& spare );
+	bool layer_vector ( const layer& which );
 
-	void compose_frame ( const composition& in, double time, draw::canvas& out );
+	void layer_masks ( const layer& which, double time, const draw::affine& place, draw::canvas& picture );
+
+	void layer_matte ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth );
+
+	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth );
+
+	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
 }

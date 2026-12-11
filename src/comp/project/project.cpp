@@ -72,11 +72,35 @@ bool comp::project_remove ( uint64_t id ) {
 	return false;
 }
 
+comp::footage* comp::project_footage ( uint64_t id ) {
+	for ( footage& each : project_now.media )
+		if ( each.id == id )
+			return &each;
+
+	return nullptr;
+}
+
+comp::footage* comp::project_find_footage ( const char* key ) {
+	int64_t number = 0;
+
+	if ( key && base::starts ( key, "id:" ) && base::parse_whole ( key + 3, number ) )
+		return project_footage ( static_cast < uint64_t > ( number ) );
+
+	for ( footage& each : project_now.media )
+		if ( each.name.is ( key ) || each.path.is ( key ) )
+			return &each;
+
+	return nullptr;
+}
+
 void comp::project_write ( base::json& out ) {
 	base::json_put ( out, "slate", 1.0 );
 	base::json_put ( out, "next_id", static_cast < double > ( project_now.next_id ) );
 	base::json_put ( out, "active", static_cast < double > ( project_now.active ) );
 	base::json_put ( out, "selected", static_cast < double > ( project_now.selected ) );
+
+	for ( const footage& each : project_now.media )
+		footage_write ( each, base::json_add ( base::json_set ( out, "media" ) ) );
 
 	base::json& comps = base::json_set ( out, "compositions" );
 
@@ -104,6 +128,21 @@ bool comp::project_read ( const base::json& from ) {
 			return false;
 
 		made.comps.push ( read );
+	}
+
+	const base::json* media = base::json_find ( from, "media" );
+
+	for ( int32_t i = 0; media && i < media->items.count ( ); i++ ) {
+		uint64_t id = static_cast < uint64_t > ( base::json_number ( media->items [ i ], "id", 0.0 ) );
+		footage* held = project_footage ( id );
+
+		if ( held && held->path.is ( base::json_text ( media->items [ i ], "path", "" ) ) ) {
+			made.media.push ( *held );
+
+			continue;
+		}
+
+		footage_read ( media->items [ i ], made.media.emplace ( ) );
 	}
 
 	made.path = project_now.path;

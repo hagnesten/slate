@@ -52,6 +52,20 @@ comp::layer comp::layer_make ( layer_kind kind, const char* name, float width, f
 }
 
 comp::property* comp::layer_property ( layer& in, const char* name ) {
+	if ( name && base::starts ( name, "mask" ) ) {
+		int32_t dot = base::find ( name, "." );
+		int64_t number = 0;
+		char digits [ 16 ] = { };
+
+		for ( int32_t i = 4; i < dot && i < 19; i++ )
+			digits [ i - 4 ] = name [ i ];
+
+		if ( dot > 4 && base::parse_whole ( digits, number ) && number >= 1 && number <= in.masks.count ( ) )
+			return mask_property ( in.masks [ static_cast < int32_t > ( number - 1 ) ], name + dot + 1 );
+
+		return nullptr;
+	}
+
 	for ( property& each : in.properties )
 		if ( base::equal_loose ( each.name.get ( ), name ) )
 			return &each;
@@ -91,6 +105,17 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 
 	if ( !from.form.empty ( ) )
 		base::json_put ( out, "form", from.form.get ( ) );
+
+	if ( from.matte ) {
+		base::json_put ( out, "matte", static_cast < double > ( from.matte ) );
+		base::json_put ( out, "matte_mode", from.matte_mode.get ( ) );
+	}
+
+	if ( bezier_count ( from.path ) > 0 )
+		bezier_write ( from.path, base::json_set ( out, "path" ) );
+
+	for ( const mask& each : from.masks )
+		mask_write ( each, base::json_add ( base::json_set ( out, "masks" ) ) );
 
 	if ( from.kind == layer_kind::TEXT ) {
 		base::json_put ( out, "words", from.words.get ( ) );
@@ -141,6 +166,23 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.words = base::text ( base::json_text ( from, "words", "" ) );
 	out.align = base::text ( base::json_text ( from, "align", "" ) );
 	out.bold = base::json_flag ( from, "bold", false );
+	out.matte = static_cast < uint64_t > ( base::json_number ( from, "matte", 0.0 ) );
+	out.matte_mode = base::text ( base::json_text ( from, "matte_mode", "" ) );
+
+	const base::json* path = base::json_find ( from, "path" );
+	const base::json* masks = base::json_find ( from, "masks" );
+
+	if ( path )
+		bezier_read ( *path, out.path );
+
+	for ( int32_t i = 0; masks && i < masks->items.count ( ); i++ ) {
+		mask made;
+
+		if ( !mask_read ( masks->items [ i ], made ) )
+			return false;
+
+		out.masks.push ( made );
+	}
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )
 		out.color [ i ] = static_cast < float > ( color->items [ i ].number );
