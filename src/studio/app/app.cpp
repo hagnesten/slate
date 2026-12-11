@@ -6,6 +6,8 @@
 #include "studio/audit/audit.h"
 #include "studio/session/session.h"
 #include "proof/runner/runner.h"
+#include "mcp/server/server.h"
+#include "actions/script/script.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -47,6 +49,20 @@ int32_t studio::run ( const host::arguments& given ) {
 
 	if ( argument_has ( given, "--self-test" ) )
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
+
+	if ( argument_has ( given, "--mcp" ) )
+		return mcp::server_run ( );
+
+	const char* script = argument_after ( given, "--run" );
+
+	if ( script ) {
+		base::writer out;
+		int32_t failed = actions::script_run ( script, out );
+
+		host::print ( out.get ( ) );
+
+		return failed == 0 ? 0 : 1;
+	}
 
 	if ( argument_has ( given, "--audit" ) ) {
 		base::writer report;

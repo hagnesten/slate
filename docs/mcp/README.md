@@ -1,0 +1,90 @@
+# Slate MCP server
+
+Slate is its own MCP server. Every action in the program is one definition that becomes a menu entry, a finder entry, a script command and an MCP tool, so the tool list always matches what the interface can do.
+
+## Connecting
+
+Start Slate with `--mcp`. It speaks JSON-RPC 2.0 over standard input and output, one message per line.
+
+```json
+{
+  "mcpServers": {
+    "slate": { "command": "C:/path/to/Slate.exe", "args": [ "--mcp" ] }
+  }
+}
+```
+
+Tools are named `slate_<area>_<verb>`. A call returns one text block holding a JSON object. When a call fails, `isError` is true and the text says what was wrong in plain words, for example `no layer 'Title' in Intro`. A failed call changes nothing.
+
+## Script form
+
+The same actions run from the command line without the `slate_` prefix. Arguments are `key=value`; use quotes for values with spaces, and separate commands with `;` or new lines.
+
+```
+slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=Card color=#e6c34a; key_add layer=Card property=opacity time=1 value=0"
+```
+
+## Addressing things
+
+| Argument | Accepts |
+| --- | --- |
+| `comp` | A composition name or `id:<number>`. Left out, it means the open composition. |
+| `layer` | A layer name, its number from the top (1 is the top), or `id:<number>`. |
+| `property` | `anchor`, `position`, `scale`, `rotation`, `opacity`. |
+| `value` | Numbers separated by commas, such as `960,540`. One number for `scale` sets every axis. |
+| colors | `#rrggbb` or `#rrggbbaa`. |
+| times | Seconds. |
+
+## Tools
+
+### Project and editing
+
+| Tool | Does |
+| --- | --- |
+| `slate_project_new` | Starts an empty project. |
+| `slate_project_open` | Opens a `.slate` file. |
+| `slate_project_save` | Saves the project. |
+| `slate_project_info` | Lists compositions, unsaved changes and undo steps. |
+| `slate_edit_undo` | Takes back the last change. |
+| `slate_edit_redo` | Reapplies the last undone change. |
+| `slate_edit_history` | Lists the changes that can be undone. |
+| `slate_action_list` | Lists every action with its menu and description. |
+
+### Compositions
+
+| Tool | Does |
+| --- | --- |
+| `slate_comp_create` | Creates and opens a composition. |
+| `slate_comp_list` | Lists compositions. |
+| `slate_comp_set` | Changes name, size, rate, duration or background. |
+| `slate_comp_open` | Shows a composition in the viewer and timeline. |
+| `slate_comp_time` | Moves the playhead by seconds or frame. |
+| `slate_comp_remove` | Deletes a composition. |
+
+### Layers
+
+| Tool | Does |
+| --- | --- |
+| `slate_layer_add_solid` | Adds a solid color layer. |
+| `slate_layer_add_null` | Adds an invisible layer to parent to. |
+| `slate_layer_add_adjustment` | Adds an adjustment layer. |
+| `slate_layer_list` | Lists layers from top to bottom. |
+| `slate_layer_set` | Changes name, in and out points, switches, parent or color. |
+| `slate_layer_move` | Reorders a layer. |
+| `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_layer_select` | Selects a layer. |
+| `slate_layer_remove` | Deletes a layer. |
+
+### Properties and keyframes
+
+| Tool | Does |
+| --- | --- |
+| `slate_property_list` | Lists a layer's properties at the playhead. |
+| `slate_property_get` | Reads a property at a time. |
+| `slate_property_set` | Sets a property, keying it if it is animated. |
+| `slate_key_add` | Adds or changes a keyframe, with `ease` of `linear`, `ease` or `hold`. |
+| `slate_key_remove` | Removes the keyframe at a time. |
+| `slate_key_list` | Lists keyframes. |
+| `slate_key_clear` | Removes every keyframe from a property. |
+
+Every change made through a tool is one undo step, the same as when it is made by hand.
