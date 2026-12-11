@@ -1,0 +1,27 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace base {
+	int32_t length ( const char* text );
+
+	bool equal ( const char* a, const char* b );
+
+	bool starts ( const char* text, const char* head );
+
+	int32_t find ( const char* text, const char* part );
+
+	bool parse_number ( const char* text, double& out );
+
+	bool parse_whole ( const char* text, int64_t& out );
+
+	const char* skip_blank ( const char* text );
+
+	int32_t next_code ( const char* text, uint32_t& code );
+
+	int32_t put_code ( uint32_t code, char* out );
+
+	int32_t widen ( const char* text, wchar_t* out, int32_t room );
+
+	int32_t narrow ( const wchar_t* text, char* out, int32_t room );
+}

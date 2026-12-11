@@ -1,0 +1,237 @@
+#include "base/strings/strings.h"
+
+int32_t base::length ( const char* text ) {
+	int32_t n = 0;
+
+	while ( text && text [ n ] )
+		n++;
+
+	return n;
+}
+
+bool base::equal ( const char* a, const char* b ) {
+	if ( !a || !b )
+		return a == b;
+
+	while ( *a && *a == *b ) {
+		a++;
+		b++;
+	}
+
+	return *a == *b;
+}
+
+bool base::starts ( const char* text, const char* head ) {
+	if ( !text || !head )
+		return false;
+
+	while ( *head )
+		if ( *text++ != *head++ )
+			return false;
+
+	return true;
+}
+
+int32_t base::find ( const char* text, const char* part ) {
+	if ( !text || !part )
+		return no_index;
+
+	for ( int32_t i = 0; text [ i ]; i++ )
+		if ( starts ( text + i, part ) )
+			return i;
+
+	return no_index;
+}
+
+const char* base::skip_blank ( const char* text ) {
+	while ( text && ( *text == ' ' || *text == '\t' || *text == '\r' || *text == '\n' ) )
+		text++;
+
+	return text;
+}
+
+bool base::parse_whole ( const char* text, int64_t& out ) {
+	text = skip_blank ( text );
+
+	if ( !text )
+		return false;
+
+	bool minus = *text == '-';
+
+	if ( *text == '-' || *text == '+' )
+		text++;
+
+	if ( *text < '0' || *text > '9' )
+		return false;
+
+	int64_t value = 0;
+
+	while ( *text >= '0' && *text <= '9' )
+		value = value * 10 + ( *text++ - '0' );
+
+	out = minus ? -value : value;
+
+	return true;
+}
+
+bool base::parse_number ( const char* text, double& out ) {
+	text = skip_blank ( text );
+
+	if ( !text )
+		return false;
+
+	bool minus = *text == '-';
+
+	if ( *text == '-' || *text == '+' )
+		text++;
+
+	bool any = false;
+	double value = 0.0;
+
+	while ( *text >= '0' && *text <= '9' ) {
+		value = value * 10.0 + ( *text++ - '0' );
+		any = true;
+	}
+
+	if ( *text == '.' ) {
+		double place = 0.1;
+
+		text++;
+
+		while ( *text >= '0' && *text <= '9' ) {
+			value += ( *text++ - '0' ) * place;
+			place *= 0.1;
+			any = true;
+		}
+	}
+
+	if ( any && ( *text == 'e' || *text == 'E' ) ) {
+		int64_t power = 0;
+
+		if ( parse_whole ( text + 1, power ) ) {
+			double scale = 1.0;
+
+			for ( int64_t i = 0; i < ( power < 0 ? -power : power ) && i < 400; i++ )
+				scale *= 10.0;
+
+			value = power < 0 ? value / scale : value * scale;
+		}
+	}
+
+	if ( !any )
+		return false;
+
+	out = minus ? -value : value;
+
+	return true;
+}
+
+int32_t base::next_code ( const char* text, uint32_t& code ) {
+	const uint8_t* at = reinterpret_cast < const uint8_t* > ( text );
+
+	code = 0;
+
+	if ( !at || !at [ 0 ] )
+		return 0;
+
+	if ( at [ 0 ] < 0x80 ) {
+		code = at [ 0 ];
+
+		return 1;
+	}
+
+	int32_t more = at [ 0 ] >= 0xF0 ? 3 : at [ 0 ] >= 0xE0 ? 2 : at [ 0 ] >= 0xC0 ? 1 : 0;
+
+	if ( more == 0 ) {
+		code = 0xFFFD;
+
+		return 1;
+	}
+
+	code = at [ 0 ] & ( 0x3F >> more );
+
+	for ( int32_t i = 1; i <= more; i++ ) {
+		if ( ( at [ i ] & 0xC0 ) != 0x80 ) {
+			code = 0xFFFD;
+
+			return i;
+		}
+
+		code = ( code << 6 ) | ( at [ i ] & 0x3F );
+	}
+
+	return more + 1;
+}
+
+int32_t base::put_code ( uint32_t code, char* out ) {
+	if ( code < 0x80 ) {
+		out [ 0 ] = static_cast < char > ( code );
+
+		return 1;
+	}
+
+	if ( code < 0x800 ) {
+		out [ 0 ] = static_cast < char > ( 0xC0 | ( code >> 6 ) );
+		out [ 1 ] = static_cast < char > ( 0x80 | ( code & 0x3F ) );
+
+		return 2;
+	}
+
+	if ( code < 0x10000 ) {
+		out [ 0 ] = static_cast < char > ( 0xE0 | ( code >> 12 ) );
+		out [ 1 ] = static_cast < char > ( 0x80 | ( ( code >> 6 ) & 0x3F ) );
+		out [ 2 ] = static_cast < char > ( 0x80 | ( code & 0x3F ) );
+
+		return 3;
+	}
+
+	out [ 0 ] = static_cast < char > ( 0xF0 | ( code >> 18 ) );
+	out [ 1 ] = static_cast < char > ( 0x80 | ( ( code >> 12 ) & 0x3F ) );
+	out [ 2 ] = static_cast < char > ( 0x80 | ( ( code >> 6 ) & 0x3F ) );
+	out [ 3 ] = static_cast < char > ( 0x80 | ( code & 0x3F ) );
+
+	return 4;
+}
+
+int32_t base::widen ( const char* text, wchar_t* out, int32_t room ) {
+	int32_t n = 0;
+
+	while ( text && *text && n + 2 < room ) {
+		uint32_t code = 0;
+
+		text += next_code ( text, code );
+
+		if ( code >= 0x10000 && sizeof ( wchar_t ) == 2 ) {
+			code -= 0x10000;
+			out [ n++ ] = static_cast < wchar_t > ( 0xD800 + ( code >> 10 ) );
+			out [ n++ ] = static_cast < wchar_t > ( 0xDC00 + ( code & 0x3FF ) );
+		} else
+			out [ n++ ] = static_cast < wchar_t > ( code );
+	}
+
+	if ( room > 0 )
+		out [ n ] = 0;
+
+	return n;
+}
+
+int32_t base::narrow ( const wchar_t* text, char* out, int32_t room ) {
+	int32_t n = 0;
+
+	while ( text && *text && n + 5 < room ) {
+		uint32_t code = static_cast < uint32_t > ( *text++ ) & 0xFFFF;
+
+		if ( code >= 0xD800 && code < 0xDC00 && *text ) {
+			uint32_t low = static_cast < uint32_t > ( *text++ ) & 0xFFFF;
+
+			code = 0x10000 + ( ( code - 0xD800 ) << 10 ) + ( low - 0xDC00 );
+		}
+
+		n += put_code ( code, out + n );
+	}
+
+	if ( room > 0 )
+		out [ n ] = 0;
+
+	return n;
+}

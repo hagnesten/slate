@@ -1,0 +1,40 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace base {
+	constexpr float pi = 3.14159265358979f;
+
+	template < typename type >
+	constexpr type least ( type a, type b ) { return a < b ? a : b; }
+
+	template < typename type >
+	constexpr type most ( type a, type b ) { return a > b ? a : b; }
+
+	template < typename type >
+	constexpr type clamp ( type value, type low, type high ) { return value < low ? low : value > high ? high : value; }
+
+	constexpr float mix ( float a, float b, float t ) { return a + ( b - a ) * t; }
+
+	float floor ( float value );
+
+	float ceil ( float value );
+
+	float round ( float value );
+
+	float absolute ( float value );
+
+	float root ( float value );
+
+	float sine ( float turns_in_radians );
+
+	float cosine ( float turns_in_radians );
+
+	float power ( float value, float exponent );
+
+	float exponent ( float value );
+
+	float logarithm ( float value );
+
+	bool finite ( float value );
+}
