@@ -1,4 +1,6 @@
 #include "workbench/views/bin/bin.h"
+#include "actions/registry/registry.h"
+#include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
@@ -7,13 +9,44 @@
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
 
+void workbench::bin_row ( const comp::composition& each, draw::rect row ) {
+	draw::surface& target = *studio::stage_now.target;
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "bin_row" ) );
+	bool open = comp::project_now.active == each.id;
+	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
+	base::writer size;
+
+	draw::fill ( target, row, studio::ink ( open ? studio::tone::RAISED : studio::tone::HOVER, open ? 1.0f : studio::stage_glow ( id, row ) * 0.6f ) );
+
+	if ( open )
+		draw::fill ( target, draw::rect { row.x, row.y, studio::px ( 2.0f ), row.h }, studio::ink ( studio::tone::ACCENT ) );
+
+	size.number ( each.width ).add ( " x " ).number ( each.height );
+	draw::icon_draw ( target, draw::icon::COMP, row.x + studio::px ( 12.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( open ? studio::tone::ACCENT : studio::tone::INK_SOFT ) );
+
+	float note = studio::label_width ( size.get ( ), draw::type_role::NUMBERS );
+
+	studio::label ( draw::rect { words.x, words.y, words.w - note - studio::px ( 12.0f ), words.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
+	studio::label ( words, size.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+
+	if ( studio::stage_pressed ( id, row ) )
+		comp::project_now.active = each.id;
+}
+
 void workbench::bin_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	draw::rect body = studio::pane ( area, "Bin", "0 items", draw::icon::BIN );
+	int32_t count = comp::project_now.comps.count ( );
+	base::writer note;
+
+	note.number ( count ).add ( count == 1 ? " item" : " items" );
+
+	draw::rect body = studio::pane ( area, "Bin", note.get ( ), draw::icon::BIN );
 	draw::rect tools = studio::cut_top ( body, studio::px ( 44.0f ) );
+	draw::rect foot = studio::cut_bottom ( body, studio::px ( 44.0f ) );
 	draw::rect row = draw::inset ( tools, studio::px ( 8.0f ) );
 	draw::rect add = studio::cut_right ( row, studio::button_width ( "Import", draw::icon::IMPORT ) );
 	uint64_t id = studio::stage_id ( "bin" );
+	float tall = studio::px ( 28.0f );
 
 	studio::cut_right ( row, studio::px ( 8.0f ) );
 	draw::fill_round ( target, row, studio::px ( studio::radius_control ), studio::ink ( studio::tone::SUNKEN ) );
@@ -22,5 +55,20 @@ void workbench::bin_view ( draw::rect area ) {
 	studio::label ( draw::rect { row.x + studio::px ( 32.0f ), row.y, row.w - studio::px ( 40.0f ), row.h }, "Search", draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ) );
 	studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT );
 	studio::divider_across ( tools.x, tools.y + tools.h - 1.0f, tools.w );
-	studio::pane_hint ( body, "No media yet", "Import files or drop them here" );
+
+	if ( count == 0 )
+		studio::pane_hint ( body, "No media yet", "Import files or make a composition" );
+
+	for ( int32_t i = 0; i < count && static_cast < float > ( i + 1 ) * tall <= body.h; i++ )
+		bin_row ( comp::project_now.comps [ i ], draw::rect { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall } );
+
+	studio::divider_across ( foot.x, foot.y, foot.w );
+
+	if ( studio::button ( studio::stage_id ( "new_comp", id ), draw::inset ( foot, studio::px ( 8.0f ) ), "New composition", studio::button_kind::PLAIN, draw::icon::PLUS ) ) {
+		base::json args;
+		base::json result;
+		base::writer error;
+
+		actions::registry_call ( "comp_create", args, result, error );
+	}
 }
