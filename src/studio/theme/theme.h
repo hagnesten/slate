@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/surface/surface.h"
+#include "studio/motion/motion.h"
 
 namespace studio {
 	enum class tone : int32_t {
@@ -20,6 +21,8 @@ namespace studio {
 		WARN,
 		COUNT
 	};
+
+	constexpr int32_t tone_count = static_cast < int32_t > ( tone::COUNT );
 
 	constexpr float unit = 4.0f;
 
@@ -41,12 +44,22 @@ namespace studio {
 
 	struct theme {
 		bool dark = true;
-		draw::color tones [ static_cast < int32_t > ( tone::COUNT ) ];
+		draw::color tones [ tone_count ];
+		draw::color from [ tone_count ];
+		draw::color to [ tone_count ];
+		motion_value blend;
+		bool fading = false;
 	};
 
 	extern theme theme_now;
 
+	void theme_fill ( bool dark, draw::color* out );
+
 	void theme_set ( bool dark );
+
+	void theme_fade ( bool dark );
+
+	void theme_step ( );
 
 	draw::color ink ( tone which, float alpha = 1.0f );
 

@@ -121,8 +121,16 @@ void studio::frame_status ( draw::rect bar ) {
 	right.add ( comp::project_now.path.empty ( ) ? "Untitled project" : comp::project_now.path.get ( ) ).add ( comp::project_now.changes > 0 ? " (edited)" : "" ).add ( "     " ).add ( workspace_names [ static_cast < int32_t > ( frame_now.active ) ] ).add ( " workspace     Slate " ).add ( version );
 
 	float right_wide = label_width ( right.get ( ), draw::type_role::BODY );
+	int32_t known = stage_now.slots.count ( );
+	motion_value& said = stage_motion ( stage_id ( "status_said" ), 1.0f );
 
-	label ( draw::rect { words.x, words.y, words.w - right_wide - px ( 24.0f ), words.h }, command_now.message.empty ( ) ? "Ready" : command_now.message.get ( ), draw::type_role::BODY, ink ( command_now.failed ? tone::WARN : tone::INK_SOFT ) );
+	if ( frame_now.said != command_now.count && stage_now.slots.count ( ) == known )
+		motion_snap ( said, 0.0f );
+
+	frame_now.said = command_now.count;
+
+	motion_aim ( said, 1.0f, motion_normal );
+	label ( draw::rect { words.x, words.y, words.w - right_wide - px ( 24.0f ), words.h }, command_now.message.empty ( ) ? "Ready" : command_now.message.get ( ), draw::type_role::BODY, ink ( command_now.failed ? tone::WARN : tone::INK_SOFT, motion_read ( said ) ) );
 	label ( words, right.get ( ), draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
 }
 
@@ -139,6 +147,7 @@ void studio::frame_draw ( ) {
 	draw::rect side = cut_left ( area, px ( rail_width ) );
 	pointer real = stage_now.mouse;
 
+	theme_step ( );
 	menus_gather ( );
 
 	if ( menus_now.open >= 0 || finder_now.open ) {

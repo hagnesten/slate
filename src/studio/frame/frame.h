@@ -15,6 +15,7 @@ namespace studio {
 		workspace active = workspace::EDIT;
 		draw::rect drag;
 		frame_ask asked = frame_ask::NONE;
+		int64_t said = 0;
 	};
 
 	extern frame_state frame_now;

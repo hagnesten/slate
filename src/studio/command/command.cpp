@@ -10,7 +10,7 @@ studio::command_state studio::command_now;
 void studio::command_say ( const char* text, bool failed ) {
 	command_now.message = base::text ( text );
 	command_now.failed = failed;
-	command_now.said = motion_shared.time;
+	command_now.count++;
 }
 
 bool studio::command_needs_input ( const actions::action& which ) {

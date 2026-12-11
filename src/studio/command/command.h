@@ -8,7 +8,7 @@ namespace studio {
 	struct command_state {
 		base::text message;
 		bool failed = false;
-		double said = 0.0;
+		int64_t count = 0;
 	};
 
 	struct shortcut {

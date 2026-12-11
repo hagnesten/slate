@@ -15,7 +15,7 @@ bool studio::view_theme ( const base::json& args, base::json& result, base::writ
 		return false;
 	}
 
-	theme_set ( wanted [ 0 ] ? base::equal_loose ( wanted, "dark" ) : !theme_now.dark );
+	theme_fade ( wanted [ 0 ] ? base::equal_loose ( wanted, "dark" ) : !theme_now.dark );
 	base::json_put ( result, "theme", theme_now.dark ? "dark" : "light" );
 
 	return true;

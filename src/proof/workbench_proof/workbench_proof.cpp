@@ -4,6 +4,8 @@
 #include "studio/capture/capture.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
+#include "studio/command/command.h"
+#include "studio/motion/motion.h"
 #include "studio/frame/frame.h"
 #include "studio/stage/stage.h"
 #include "studio/layout/layout.h"
@@ -235,6 +237,64 @@ bool proof::views_edit_the_project ( ) {
 	studio::frame_now = kept;
 
 	return selected && hidden && shown_again && scrubbed && dragged && opened && created;
+}
+
+bool proof::state_changes_land_on_rest ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface moved;
+	draw::surface rest;
+	draw::surface middle;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::theme_set ( true );
+	studio::motion_shared.level = studio::motion_level::FULL;
+	studio::frame_now.active = studio::workspace::EDIT;
+
+	if ( actions::script_run ( "comp_create name=One\nlayer_add_solid name=A color=#e6c34a\nlayer_add_solid name=B color=#e5484d width=300 height=300\ncomp_create name=Two\ncomp_open comp=One\nlayer_select layer=A", out ) != 0 )
+		return false;
+
+	comp::composition* one = comp::project_find ( "One" );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		studio::capture_draw ( moved, 1440, 900, static_cast < double > ( i ) );
+
+	comp::project_now.selected = one->layers [ 0 ].id;
+	one->layers [ 1 ].shown = false;
+	comp::project_stamp++;
+	comp::project_now.active = comp::project_find ( "Two" )->id;
+	comp::project_now.active = one->id;
+	studio::theme_fade ( false );
+	studio::command_say ( "Changed", false );
+
+	for ( int32_t frame = 1; frame <= 60; frame++ ) {
+		studio::capture_draw ( moved, 1440, 900, 2.0 + frame / 120.0 );
+
+		if ( frame == 6 )
+			middle.pixels = moved.pixels;
+	}
+
+	bool settled = !studio::motion_busy ( ) && !studio::theme_now.fading && !studio::theme_now.dark;
+
+	studio::stage_forget ( );
+	studio::theme_set ( false );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		studio::capture_draw ( rest, 1440, 900, static_cast < double > ( i ) );
+
+	bool same = base::same ( moved.pixels.data ( ), rest.pixels.data ( ), 1440 * 900 * 4 );
+	bool differed = !base::same ( middle.pixels.data ( ), rest.pixels.data ( ), 1440 * 900 * 4 );
+
+	studio::theme_set ( true );
+	studio::command_now = studio::command_state { };
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return settled && same && differed;
 }
 
 bool proof::viewer_fits_inside_its_room ( ) {

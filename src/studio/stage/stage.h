@@ -52,6 +52,10 @@ namespace studio {
 
 	float stage_glow ( uint64_t id, draw::rect area );
 
+	float stage_fade ( uint64_t id, bool on, float seconds = motion_quick );
+
+	float stage_arrive ( uint64_t id, float seconds = motion_normal );
+
 	void stage_begin ( draw::surface& target, const pointer& mouse, double time );
 
 	void stage_end ( );

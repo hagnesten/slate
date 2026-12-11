@@ -16,18 +16,20 @@ void workbench::bin_row ( const comp::composition& each, draw::rect row ) {
 	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
 	base::writer size;
 
-	draw::fill ( target, row, studio::ink ( open ? studio::tone::RAISED : studio::tone::HOVER, open ? 1.0f : studio::stage_glow ( id, row ) * 0.6f ) );
+	float picked = studio::stage_fade ( studio::stage_id ( "picked", id ), open );
+	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
 
-	if ( open )
-		draw::fill ( target, draw::rect { row.x, row.y, studio::px ( 2.0f ), row.h }, studio::ink ( studio::tone::ACCENT ) );
+	draw::fill ( target, row, studio::ink ( studio::tone::HOVER, studio::stage_glow ( id, row ) * 0.6f * ( 1.0f - picked ) ) );
+	draw::fill ( target, row, studio::ink ( studio::tone::RAISED, picked ) );
+	draw::fill ( target, draw::rect { row.x, row.y, studio::px ( 2.0f ), row.h }, studio::ink ( studio::tone::ACCENT, picked ) );
 
 	size.number ( each.width ).add ( " x " ).number ( each.height );
 	draw::icon_draw ( target, draw::icon::COMP, row.x + studio::px ( 12.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( open ? studio::tone::ACCENT : studio::tone::INK_SOFT ) );
 
 	float note = studio::label_width ( size.get ( ), draw::type_role::NUMBERS );
 
-	studio::label ( draw::rect { words.x, words.y, words.w - note - studio::px ( 12.0f ), words.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
-	studio::label ( words, size.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	studio::label ( draw::rect { words.x, words.y, words.w - note - studio::px ( 12.0f ), words.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK, born ) );
+	studio::label ( words, size.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT, born ), studio::align::RIGHT );
 
 	if ( studio::stage_pressed ( id, row ) )
 		comp::project_now.active = each.id;

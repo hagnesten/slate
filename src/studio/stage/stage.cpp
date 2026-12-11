@@ -108,6 +108,22 @@ float studio::stage_glow ( uint64_t id, draw::rect area ) {
 	return motion_read ( value );
 }
 
+float studio::stage_fade ( uint64_t id, bool on, float seconds ) {
+	motion_value& value = stage_motion ( id, on ? 1.0f : 0.0f );
+
+	motion_aim ( value, on ? 1.0f : 0.0f, seconds );
+
+	return motion_read ( value );
+}
+
+float studio::stage_arrive ( uint64_t id, float seconds ) {
+	motion_value& value = stage_motion ( id, 0.0f );
+
+	motion_aim ( value, 1.0f, seconds );
+
+	return motion_read ( value );
+}
+
 void studio::stage_begin ( draw::surface& target, const pointer& mouse, double time ) {
 	stage_now.target = &target;
 	stage_now.mouse = mouse;

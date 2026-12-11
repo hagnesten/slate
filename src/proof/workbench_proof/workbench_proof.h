@@ -20,4 +20,6 @@ namespace proof {
 	void pointer_click ( draw::surface& page, float x, float y, double time );
 
 	bool views_edit_the_project ( );
+
+	bool state_changes_land_on_rest ( );
 }

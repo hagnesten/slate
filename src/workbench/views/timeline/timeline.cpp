@@ -86,11 +86,13 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	draw::color tint = studio::label_color ( each.label ? each.label : static_cast < int32_t > ( each.kind ) + 5 );
 	base::writer count;
 	float glow = studio::stage_glow ( id, whole );
+	float picked = studio::stage_fade ( studio::stage_id ( "picked", id ), chosen );
+	float seen = studio::stage_fade ( studio::stage_id ( "seen", id ), each.shown, studio::motion_normal );
+	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
 
-	draw::fill ( target, whole, studio::ink ( chosen ? studio::tone::RAISED : studio::tone::HOVER, chosen ? 1.0f : glow * 0.6f ) );
-
-	if ( chosen )
-		draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT ) );
+	draw::fill ( target, whole, studio::ink ( studio::tone::HOVER, glow * 0.6f * ( 1.0f - picked ) ) );
+	draw::fill ( target, whole, studio::ink ( studio::tone::RAISED, picked ) );
+	draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT, picked ) );
 
 	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, each.shown ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
 		base::json args;
@@ -109,7 +111,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	draw::icon_draw ( target, timeline_icon ( each.kind ), kind.x, kind.y + base::floor ( ( kind.h - studio::px ( 16.0f ) ) * 0.5f ), studio::px ( 16.0f ), tint );
 	count.number ( index + 1 );
 	studio::label ( number, count.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ) );
-	studio::label ( draw::rect { cells.x, cells.y, cells.w - studio::px ( 12.0f ), cells.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( each.shown ? studio::tone::INK : studio::tone::INK_FAINT ) );
+	studio::label ( draw::rect { cells.x, cells.y, cells.w - studio::px ( 12.0f ), cells.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK, ( 0.45f + 0.55f * seen ) * born ) );
 
 	if ( studio::stage_pressed ( id, whole ) )
 		comp::project_now.selected = each.id;
@@ -120,7 +122,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	draw::rect bar { left, lane.y + studio::px ( 4.0f ), base::most ( right - left, studio::px ( 4.0f ) ), lane.h - studio::px ( 8.0f ) };
 
 	target.clip = draw::overlap ( kept, lane );
-	tint.a = each.shown ? 0.85f : 0.35f;
+	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
 
 	for ( const comp::property& property : each.properties ) {
@@ -129,8 +131,8 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 			float y = lane.y + lane.h * 0.5f;
 			float r = studio::px ( 4.0f );
 
-			draw::triangle ( target, x - r, y, x + r, y, x, y - r, studio::ink ( studio::tone::INK ) );
-			draw::triangle ( target, x - r, y, x + r, y, x, y + r, studio::ink ( studio::tone::INK ) );
+			draw::triangle ( target, x - r, y, x + r, y, x, y - r, studio::ink ( studio::tone::INK, born ) );
+			draw::triangle ( target, x - r, y, x + r, y, x, y + r, studio::ink ( studio::tone::INK, born ) );
 		}
 	}
 

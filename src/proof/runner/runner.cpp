@@ -38,6 +38,7 @@ const proof::entry proof::entries [ ] = {
 	{ "clicks_change_the_workspace", clicks_change_the_workspace },
 	{ "viewer_fits_inside_its_room", viewer_fits_inside_its_room },
 	{ "views_edit_the_project", views_edit_the_project },
+	{ "state_changes_land_on_rest", state_changes_land_on_rest },
 	{ "json_round_trips", json_round_trips },
 	{ "json_rejects_bad_text", json_rejects_bad_text },
 	{ "keyframes_interpolate", keyframes_interpolate },
