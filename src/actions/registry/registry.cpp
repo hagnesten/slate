@@ -1,0 +1,187 @@
+#include "actions/registry/registry.h"
+#include "actions/project_actions/project_actions.h"
+#include "actions/comp_actions/comp_actions.h"
+#include "actions/layer_actions/layer_actions.h"
+#include "actions/property_actions/property_actions.h"
+#include "comp/project/project.h"
+#include "base/strings/strings.h"
+
+base::list < actions::action > actions::registry_now;
+
+actions::action& actions::registry_add ( const char* name, const char* title, const char* menu, const char* about, run_type run, bool changes ) {
+	action& made = registry_now.emplace ( );
+
+	made.name = name;
+	made.title = title;
+	made.menu = menu;
+	made.about = about;
+	made.run = run;
+	made.changes = changes;
+
+	return made;
+}
+
+actions::action& actions::with_text ( action& on, const char* name, bool required, const char* about ) {
+	if ( on.arg_count < arg_room )
+		on.args [ on.arg_count++ ] = arg { name, arg_kind::TEXT, required, about };
+
+	return on;
+}
+
+actions::action& actions::with_number ( action& on, const char* name, bool required, const char* about ) {
+	if ( on.arg_count < arg_room )
+		on.args [ on.arg_count++ ] = arg { name, arg_kind::NUMBER, required, about };
+
+	return on;
+}
+
+actions::action& actions::with_flag ( action& on, const char* name, bool required, const char* about ) {
+	if ( on.arg_count < arg_room )
+		on.args [ on.arg_count++ ] = arg { name, arg_kind::FLAG, required, about };
+
+	return on;
+}
+
+actions::action& actions::with_keys ( action& on, const char* keys ) {
+	on.keys = keys;
+
+	return on;
+}
+
+void actions::registry_fill ( ) {
+	if ( !registry_now.empty ( ) )
+		return;
+
+	project_actions_add ( );
+	comp_actions_add ( );
+	layer_actions_add ( );
+	property_actions_add ( );
+}
+
+const actions::action* actions::registry_find ( const char* name ) {
+	registry_fill ( );
+
+	if ( name && base::starts ( name, "slate_" ) )
+		name += 6;
+
+	for ( const action& each : registry_now )
+		if ( base::equal ( each.name, name ) )
+			return &each;
+
+	return nullptr;
+}
+
+bool actions::registry_fit ( const action& on, base::json& args, base::writer& error ) {
+	if ( args.kind != base::json_kind::OBJECT ) {
+		args = base::json { };
+		args.kind = base::json_kind::OBJECT;
+	}
+
+	for ( int32_t k = 0; k < args.keys.count ( ); k++ ) {
+		bool known = false;
+
+		for ( int32_t i = 0; i < on.arg_count; i++ )
+			if ( args.keys [ k ].is ( on.args [ i ].name ) )
+				known = true;
+
+		if ( !known ) {
+			error.add ( "unknown argument '" ).add ( args.keys [ k ].get ( ) ).add ( "' for " ).add ( on.name );
+
+			return false;
+		}
+	}
+
+	for ( int32_t i = 0; i < on.arg_count; i++ ) {
+		const arg& wanted = on.args [ i ];
+		base::json* given = nullptr;
+
+		for ( int32_t k = 0; k < args.keys.count ( ); k++ )
+			if ( args.keys [ k ].is ( wanted.name ) )
+				given = &args.items [ k ];
+
+		if ( !given || given->kind == base::json_kind::NOTHING ) {
+			if ( wanted.required ) {
+				error.add ( "missing argument '" ).add ( wanted.name ).add ( "' for " ).add ( on.name );
+
+				return false;
+			}
+
+			continue;
+		}
+
+		if ( wanted.kind == arg_kind::NUMBER && given->kind == base::json_kind::STRING ) {
+			double number = 0.0;
+
+			if ( base::parse_number ( given->string.get ( ), number ) ) {
+				*given = base::json { };
+				given->kind = base::json_kind::NUMBER;
+				given->number = number;
+			}
+		}
+
+		if ( wanted.kind == arg_kind::TEXT && given->kind == base::json_kind::NUMBER ) {
+			base::writer text;
+
+			base::json_write ( *given, text );
+			*given = base::json { };
+			given->kind = base::json_kind::STRING;
+			given->string = base::text ( text.get ( ) );
+		}
+
+		if ( wanted.kind == arg_kind::FLAG && given->kind == base::json_kind::STRING ) {
+			bool flag = given->string.is ( "true" ) || given->string.is ( "yes" ) || given->string.is ( "on" ) || given->string.is ( "1" );
+
+			*given = base::json { };
+			given->kind = base::json_kind::FLAG;
+			given->flag = flag;
+		}
+
+		if ( wanted.kind == arg_kind::FLAG && given->kind == base::json_kind::NUMBER ) {
+			given->kind = base::json_kind::FLAG;
+			given->flag = given->number != 0.0;
+		}
+
+		base::json_kind needed = wanted.kind == arg_kind::NUMBER ? base::json_kind::NUMBER : wanted.kind == arg_kind::FLAG ? base::json_kind::FLAG : base::json_kind::STRING;
+
+		if ( given->kind != needed ) {
+			error.add ( "argument '" ).add ( wanted.name ).add ( "' of " ).add ( on.name ).add ( wanted.kind == arg_kind::NUMBER ? " must be a number" : wanted.kind == arg_kind::FLAG ? " must be true or false" : " must be text" );
+
+			return false;
+		}
+	}
+
+	return true;
+}
+
+bool actions::registry_call ( const char* name, const base::json& args, base::json& result, base::writer& error ) {
+	const action* found = registry_find ( name );
+	base::json fitted = args;
+
+	result = base::json { };
+	result.kind = base::json_kind::OBJECT;
+
+	if ( !found ) {
+		error.add ( "no action named '" ).add ( name ? name : "" ).add ( "'" );
+
+		return false;
+	}
+
+	if ( !registry_fit ( *found, fitted, error ) )
+		return false;
+
+	if ( found->changes )
+		comp::history_mark ( found->title );
+
+	if ( found->run ( fitted, result, error ) )
+		return true;
+
+	if ( found->changes )
+		comp::history_undo ( );
+
+	if ( found->changes && !comp::history_now.future.empty ( ) ) {
+		comp::history_now.future.pop ( );
+		comp::history_now.future_labels.pop ( );
+	}
+
+	return false;
+}

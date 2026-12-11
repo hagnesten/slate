@@ -1,0 +1,25 @@
+#pragma once
+
+#include "base/json/json.h"
+
+namespace actions {
+	bool layer_add_solid ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_add_null ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_add_adjustment ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_list ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_remove ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_duplicate ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_move ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_set ( const base::json& args, base::json& result, base::writer& error );
+
+	bool layer_select ( const base::json& args, base::json& result, base::writer& error );
+
+	void layer_actions_add ( );
+}
