@@ -11,6 +11,8 @@ namespace actions {
 
 	void args_put_values ( base::json& into, const char* key, const float* values, int32_t count );
 
+	base::text args_lines ( const char* text );
+
 	void describe_comp ( const comp::composition& from, base::json& out );
 
 	void describe_layer ( const comp::layer& from, int32_t index, base::json& out );

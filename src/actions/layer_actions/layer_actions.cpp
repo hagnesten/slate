@@ -2,6 +2,8 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "comp/project/project.h"
+#include "draw/blend/blend.h"
+#include "base/strings/strings.h"
 #include "base/math/math.h"
 
 bool actions::layer_add_solid ( const base::json& args, base::json& result, base::writer& error ) {
@@ -52,6 +54,134 @@ bool actions::layer_add_solid ( const base::json& args, base::json& result, base
 	in->layers [ 0 ] = made;
 	comp::project_now.selected = made.id;
 	describe_layer ( in->layers [ 0 ], 0, result );
+
+	return true;
+}
+
+comp::layer& actions::layer_put_top ( comp::composition& in, comp::layer& made ) {
+	float middle [ 3 ] = { static_cast < float > ( in.width ) * 0.5f, static_cast < float > ( in.height ) * 0.5f, 0.0f };
+
+	made.id = comp::project_id ( );
+	comp::property_set ( *comp::layer_property ( made, "position" ), middle );
+	in.layers.emplace ( );
+
+	for ( int32_t i = in.layers.count ( ) - 1; i > 0; i-- )
+		in.layers [ i ] = in.layers [ i - 1 ];
+
+	in.layers [ 0 ] = made;
+	comp::project_now.selected = made.id;
+
+	return in.layers [ 0 ];
+}
+
+bool actions::layer_add_shape ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	base::writer made_name;
+	float fill [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float stroke [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+	int32_t count = 0;
+
+	if ( !in )
+		return false;
+
+	const char* form = base::json_text ( args, "shape", "rectangle" );
+	const char* name = base::json_text ( args, "name", "" );
+	float width = static_cast < float > ( base::json_number ( args, "width", 300.0 ) );
+	float height = static_cast < float > ( base::json_number ( args, "height", width ) );
+	float line = static_cast < float > ( base::json_number ( args, "stroke_width", base::json_find ( args, "stroke" ) ? 4.0 : 0.0 ) );
+
+	if ( !base::equal ( form, "rectangle" ) && !base::equal ( form, "ellipse" ) && !base::equal ( form, "star" ) && !base::equal ( form, "polygon" ) ) {
+		error.add ( "shape must be rectangle, ellipse, star or polygon" );
+
+		return false;
+	}
+
+	if ( !args_values ( base::json_text ( args, "color", "#ffffff" ), fill, count ) || count < 3 || !args_values ( base::json_text ( args, "stroke", "#000000" ), stroke, count ) || count < 3 ) {
+		error.add ( "color and stroke must look like #e6c34a" );
+
+		return false;
+	}
+
+	if ( width <= 0.0f || height <= 0.0f || width > 30000.0f || height > 30000.0f || line < 0.0f ) {
+		error.add ( "width and height must be between 1 and 30000, and stroke_width cannot be negative" );
+
+		return false;
+	}
+
+	if ( !name [ 0 ] ) {
+		made_name.letter ( base::upper ( form [ 0 ] ) ).add ( form + 1 ).add ( " " ).number ( in->layers.count ( ) + 1 );
+		name = made_name.get ( );
+	}
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::SHAPE, name, width, height, in->duration );
+	float roundness = static_cast < float > ( base::json_number ( args, "roundness", 0.0 ) );
+	float points = static_cast < float > ( base::clamp ( base::json_number ( args, "points", 5.0 ), 3.0, 128.0 ) );
+
+	made.form = base::text ( form );
+	comp::property_set ( *comp::layer_property ( made, "fill" ), fill );
+	comp::property_set ( *comp::layer_property ( made, "stroke" ), stroke );
+	comp::property_set ( *comp::layer_property ( made, "stroke_width" ), &line );
+	comp::property_set ( *comp::layer_property ( made, "roundness" ), &roundness );
+	comp::property_set ( *comp::layer_property ( made, "points" ), &points );
+	describe_layer ( layer_put_top ( *in, made ), 0, result );
+
+	return true;
+}
+
+bool actions::layer_add_text ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	float fill [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	int32_t count = 0;
+
+	if ( !in )
+		return false;
+
+	const char* words = base::json_text ( args, "text", "" );
+	const char* name = base::json_text ( args, "name", words );
+	const char* align = base::json_text ( args, "align", "center" );
+	float size = static_cast < float > ( base::json_number ( args, "size", 72.0 ) );
+
+	if ( !words [ 0 ] ) {
+		error.add ( "text cannot be empty" );
+
+		return false;
+	}
+
+	if ( !base::equal ( align, "left" ) && !base::equal ( align, "center" ) && !base::equal ( align, "right" ) ) {
+		error.add ( "align must be left, center or right" );
+
+		return false;
+	}
+
+	if ( !args_values ( base::json_text ( args, "color", "#ffffff" ), fill, count ) || count < 3 || size <= 0.0f || size > 4000.0f ) {
+		error.add ( "color must look like #e6c34a and size must be between 1 and 4000" );
+
+		return false;
+	}
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::TEXT, name, 0.0f, 0.0f, in->duration );
+
+	made.words = args_lines ( words );
+	made.align = base::text ( align );
+	made.bold = base::json_flag ( args, "bold", false );
+	comp::property_set ( *comp::layer_property ( made, "fill" ), fill );
+	comp::property_set ( *comp::layer_property ( made, "font_size" ), &size );
+	describe_layer ( layer_put_top ( *in, made ), 0, result );
+
+	return true;
+}
+
+bool actions::blend_list ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json& modes = base::json_set ( result, "modes" );
+
+	modes.kind = base::json_kind::ARRAY;
+
+	for ( int32_t i = 0; i < draw::blend_count; i++ ) {
+		base::json& made = base::json_add ( modes );
+
+		made.kind = base::json_kind::STRING;
+		made.string = base::text ( draw::blend_names [ i ] );
+	}
 
 	return true;
 }
@@ -254,6 +384,50 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 			found->color [ i ] = parts [ i ];
 	}
 
+	const char* blend = base::json_text ( args, "blend", "" );
+	const char* align = base::json_text ( args, "align", "" );
+	const char* form = base::json_text ( args, "shape", "" );
+
+	if ( blend [ 0 ] ) {
+		int32_t mode = draw::blend_from ( blend );
+
+		if ( mode < 0 ) {
+			error.add ( "no blend mode '" ).add ( blend ).add ( "'; blend_list names them all" );
+
+			return false;
+		}
+
+		found->blend = mode;
+	}
+
+	if ( ( base::json_find ( args, "text" ) || align [ 0 ] || base::json_find ( args, "bold" ) ) && found->kind != comp::layer_kind::TEXT ) {
+		error.add ( "text, align and bold only apply to text layers" );
+
+		return false;
+	}
+
+	if ( form [ 0 ] && ( found->kind != comp::layer_kind::SHAPE || ( !base::equal ( form, "rectangle" ) && !base::equal ( form, "ellipse" ) && !base::equal ( form, "star" ) && !base::equal ( form, "polygon" ) ) ) ) {
+		error.add ( "shape applies to shape layers and must be rectangle, ellipse, star or polygon" );
+
+		return false;
+	}
+
+	if ( align [ 0 ] && !base::equal ( align, "left" ) && !base::equal ( align, "center" ) && !base::equal ( align, "right" ) ) {
+		error.add ( "align must be left, center or right" );
+
+		return false;
+	}
+
+	if ( base::json_find ( args, "text" ) )
+		found->words = args_lines ( base::json_text ( args, "text", "" ) );
+
+	if ( align [ 0 ] )
+		found->align = base::text ( align );
+
+	if ( form [ 0 ] )
+		found->form = base::text ( form );
+
+	found->bold = base::json_flag ( args, "bold", found->bold );
 	found->in_point = base::json_number ( args, "in", found->in_point );
 	found->out_point = base::json_number ( args, "out", found->out_point );
 	found->shown = base::json_flag ( args, "shown", found->shown );
@@ -293,6 +467,31 @@ void actions::layer_actions_add ( ) {
 	with_number ( solid, "width", false, "Width in pixels; the composition width when left out" );
 	with_number ( solid, "height", false, "Height in pixels; the composition height when left out" );
 	with_keys ( solid, "Ctrl+Y" );
+
+	action& shape = registry_add ( "layer_add_shape", "New shape", "Layer", "Adds a shape layer: a rectangle, ellipse, star or polygon with a fill and an optional stroke.", layer_add_shape, true );
+
+	with_text ( shape, "comp", false, "Composition name; the open one when left out" );
+	with_text ( shape, "name", false, "Layer name" );
+	with_text ( shape, "shape", false, "rectangle, ellipse, star or polygon" );
+	with_number ( shape, "width", false, "Width in pixels; the outer diameter for stars and polygons" );
+	with_number ( shape, "height", false, "Height in pixels; the width when left out" );
+	with_text ( shape, "color", false, "Fill color, for example #e6c34a" );
+	with_text ( shape, "stroke", false, "Stroke color; giving one turns the stroke on" );
+	with_number ( shape, "stroke_width", false, "Stroke width in pixels" );
+	with_number ( shape, "roundness", false, "Corner radius for rectangles" );
+	with_number ( shape, "points", false, "Number of points for stars and sides for polygons" );
+
+	action& text = registry_add ( "layer_add_text", "New text", "Layer", "Adds a text layer, centered. Use \\n in the text for a new line.", layer_add_text, true );
+
+	with_text ( text, "comp", false, "Composition name; the open one when left out" );
+	with_text ( text, "text", true, "The words" );
+	with_text ( text, "name", false, "Layer name; the words when left out" );
+	with_number ( text, "size", false, "Font size in pixels" );
+	with_text ( text, "color", false, "Fill color, for example #ffffff" );
+	with_text ( text, "align", false, "left, center or right" );
+	with_flag ( text, "bold", false, "Use the bold face" );
+	with_keys ( text, "Ctrl+Shift+T" );
+	registry_add ( "blend_list", "List blend modes", "Layer", "Lists the names of all 38 blend modes.", blend_list, false );
 
 	action& empty = registry_add ( "layer_add_null", "New null", "Layer", "Adds an invisible layer to parent other layers to.", layer_add_null, true );
 
@@ -335,6 +534,11 @@ void actions::layer_actions_add ( ) {
 	with_flag ( set, "locked", false, "Protect the layer from edits in the interface" );
 	with_text ( set, "parent", false, "Layer to follow; empty text removes the parent" );
 	with_text ( set, "color", false, "Solid color, for example #e6c34a" );
+	with_text ( set, "blend", false, "Blend mode, for example multiply or screen" );
+	with_text ( set, "text", false, "New words for a text layer" );
+	with_text ( set, "align", false, "left, center or right, for a text layer" );
+	with_flag ( set, "bold", false, "Bold, for a text layer" );
+	with_text ( set, "shape", false, "rectangle, ellipse, star or polygon, for a shape layer" );
 
 	action& select = registry_add ( "layer_select", "Select layer", "Layer", "Selects a layer so the inspector shows it.", layer_select, false );
 

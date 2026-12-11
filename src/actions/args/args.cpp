@@ -1,5 +1,7 @@
 #include "actions/args/args.h"
+#include "draw/blend/blend.h"
 #include "base/strings/strings.h"
+#include "base/math/math.h"
 
 comp::composition* actions::args_comp ( const base::json& args, base::writer& error ) {
 	const char* key = base::json_text ( args, "comp", "" );
@@ -92,6 +94,21 @@ void actions::args_put_values ( base::json& into, const char* key, const float* 
 	}
 }
 
+base::text actions::args_lines ( const char* text ) {
+	base::list < char > made;
+
+	for ( int32_t i = 0; text && text [ i ]; i++ ) {
+		if ( text [ i ] == '\\' && text [ i + 1 ] == 'n' ) {
+			made.push ( '\n' );
+			i++;
+		} else {
+			made.push ( text [ i ] );
+		}
+	}
+
+	return base::text ( made.data ( ), made.count ( ) );
+}
+
 void actions::describe_comp ( const comp::composition& from, base::json& out ) {
 	base::json_put ( out, "id", static_cast < double > ( from.id ) );
 	base::json_put ( out, "name", from.name.get ( ) );
@@ -115,4 +132,11 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 	base::json_put ( out, "solo", from.solo );
 	base::json_put ( out, "locked", from.locked );
 	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
+	base::json_put ( out, "blend", draw::blend_names [ base::clamp ( from.blend, 0, draw::blend_count - 1 ) ] );
+
+	if ( from.kind == comp::layer_kind::TEXT )
+		base::json_put ( out, "text", from.words.get ( ) );
+
+	if ( from.kind == comp::layer_kind::SHAPE )
+		base::json_put ( out, "shape", from.form.get ( ) );
 }
