@@ -6,7 +6,7 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 ## State
 
-Early. The base library, the platform layer and the build are in place on Windows and Linux. [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
+Early. The base library, the system layer, the font reader and text rasterizer, PNG, the theme, interface motion and the self-test runner are in place on Windows and Linux. [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
 
 ## Building
 
@@ -31,3 +31,7 @@ The program is written to `build/release/linux/slate`. It is one static file tha
 | Command | Does |
 | --- | --- |
 | `slate --version` | Prints the version. |
+| `slate --self-test` | Runs every self-test and exits with 1 if any fails. `--only <part>` runs the tests whose name contains the part. |
+| `slate --capture <file.png>` | Draws a frame without opening a window and writes it as a PNG. `--light` uses the light theme. |
+
+The self-tests and captures never read or write user settings.

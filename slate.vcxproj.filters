@@ -85,6 +85,21 @@
     <Filter Include="src\media\pack\deflate">
       <UniqueIdentifier>{E22475FF-6BFD-4BB9-9591-2071AAE3FDC5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof">
+      <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\base_proof">
+      <UniqueIdentifier>{3C933A01-D6F2-4557-B613-0CEDA69FC9C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\media_proof">
+      <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\runner">
+      <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\studio_proof">
+      <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio">
       <UniqueIdentifier>{E919EE68-020F-45F3-95EF-65E50564C239}</UniqueIdentifier>
     </Filter>
@@ -93,6 +108,9 @@
     </Filter>
     <Filter Include="src\studio\capture">
       <UniqueIdentifier>{9DFDCDC6-3E0D-4FD2-A772-F320283D51F0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\motion">
+      <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\theme">
       <UniqueIdentifier>{C30F7641-7D2B-44E2-BD22-72E472C8DC44}</UniqueIdentifier>
@@ -144,11 +162,26 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\base_proof\base_proof.cpp">
+      <Filter>src\proof\base_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\media_proof\media_proof.cpp">
+      <Filter>src\proof\media_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\runner\runner.cpp">
+      <Filter>src\proof\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
+      <Filter>src\proof\studio_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\app\app.cpp">
       <Filter>src\studio\app</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\capture\capture.cpp">
       <Filter>src\studio\capture</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\motion\motion.cpp">
+      <Filter>src\studio\motion</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\theme\theme.cpp">
       <Filter>src\studio\theme</Filter>
@@ -210,11 +243,26 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\base_proof\base_proof.h">
+      <Filter>src\proof\base_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\media_proof\media_proof.h">
+      <Filter>src\proof\media_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\runner\runner.h">
+      <Filter>src\proof\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\studio_proof\studio_proof.h">
+      <Filter>src\proof\studio_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\app\app.h">
       <Filter>src\studio\app</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\capture\capture.h">
       <Filter>src\studio\capture</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\motion\motion.h">
+      <Filter>src\studio\motion</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\theme\theme.h">
       <Filter>src\studio\theme</Filter>

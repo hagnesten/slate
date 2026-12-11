@@ -41,8 +41,13 @@ SOURCES = \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
+	src/proof/base_proof/base_proof.cpp \
+	src/proof/media_proof/media_proof.cpp \
+	src/proof/runner/runner.cpp \
+	src/proof/studio_proof/studio_proof.cpp \
 	src/studio/app/app.cpp \
 	src/studio/capture/capture.cpp \
+	src/studio/motion/motion.cpp \
 	src/studio/theme/theme.cpp
 
 HEADERS = \
@@ -65,8 +70,13 @@ HEADERS = \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
+	src/proof/base_proof/base_proof.h \
+	src/proof/media_proof/media_proof.h \
+	src/proof/runner/runner.h \
+	src/proof/studio_proof/studio_proof.h \
 	src/studio/app/app.h \
 	src/studio/capture/capture.h \
+	src/studio/motion/motion.h \
 	src/studio/theme/theme.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)

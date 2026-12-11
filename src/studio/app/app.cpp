@@ -1,6 +1,7 @@
 #include "studio/app/app.h"
 #include "studio/theme/theme.h"
 #include "studio/capture/capture.h"
+#include "proof/runner/runner.h"
 #include "draw/type/type.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
@@ -30,6 +31,9 @@ int32_t studio::run ( const host::arguments& given ) {
 
 		return 0;
 	}
+
+	if ( argument_has ( given, "--self-test" ) )
+		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
 
 	const char* capture = argument_after ( given, "--capture" );
 

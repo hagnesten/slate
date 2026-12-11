@@ -1,0 +1,57 @@
+#include "proof/runner/runner.h"
+#include "proof/base_proof/base_proof.h"
+#include "proof/media_proof/media_proof.h"
+#include "proof/studio_proof/studio_proof.h"
+#include "host/files/files.h"
+#include "host/clock/clock.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+const proof::entry proof::entries [ ] = {
+	{ "list_grows_and_removes", list_grows_and_removes },
+	{ "text_copies_and_moves", text_copies_and_moves },
+	{ "writer_formats_numbers", writer_formats_numbers },
+	{ "strings_parse_and_convert", strings_parse_and_convert },
+	{ "math_matches_known_values", math_matches_known_values },
+	{ "memory_returns_every_block", memory_returns_every_block },
+	{ "checksums_match_published_values", checksums_match_published_values },
+	{ "deflate_round_trips", deflate_round_trips },
+	{ "inflate_rejects_damage", inflate_rejects_damage },
+	{ "png_round_trips", png_round_trips },
+	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
+	{ "motion_lands_exactly", motion_lands_exactly },
+	{ "motion_can_be_interrupted", motion_can_be_interrupted },
+	{ "motion_levels_shorten_or_skip", motion_levels_shorten_or_skip },
+	{ "theme_tones_keep_contrast", theme_tones_keep_contrast },
+	{ "round_shapes_cover_whole_pixels", round_shapes_cover_whole_pixels }
+};
+
+const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );
+
+int32_t proof::run_all ( const char* only ) {
+	int32_t ran = 0;
+	int32_t failed = 0;
+	double began = host::seconds_now ( );
+
+	for ( int32_t i = 0; i < entry_count; i++ ) {
+		if ( only && base::find ( entries [ i ].name, only ) < 0 )
+			continue;
+
+		base::writer line;
+		bool passed = entries [ i ].run ( );
+
+		ran++;
+
+		if ( !passed )
+			failed++;
+
+		host::print ( line.add ( passed ? "ok    " : "FAIL  " ).add ( entries [ i ].name ).add ( "\n" ).get ( ) );
+	}
+
+	base::writer total;
+
+	total.number ( ran - failed ).add ( " of " ).number ( ran ).add ( " passed in " ).fixed ( host::seconds_now ( ) - began, 2 ).add ( " s\n" );
+	host::print ( total.get ( ) );
+
+	return failed;
+}
