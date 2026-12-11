@@ -207,26 +207,26 @@ void actions::property_actions_add ( ) {
 	action& list = registry_add ( "property_list", "List properties", "Animation", "Lists a layer's properties with their values at the playhead.", property_list, false );
 
 	with_text ( list, "comp", false, "Composition name; the open one when left out" );
-	with_text ( list, "layer", true, "Layer name or its number from the top" );
+	with_text ( list, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 
 	action& get = registry_add ( "property_get", "Read property", "Animation", "Reads a property's value at a time.", property_get, false );
 
 	with_text ( get, "comp", false, "Composition name; the open one when left out" );
-	with_text ( get, "layer", true, "Layer name or its number from the top" );
+	with_text ( get, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( get, "property", true, "anchor, position, scale, rotation or opacity" );
 	with_number ( get, "time", false, "Time in seconds; the playhead when left out" );
 
 	action& set = registry_add ( "property_set", "Set property", "Animation", "Sets a property. If it has keyframes, this adds or changes the keyframe at the playhead.", property_set, true );
 
 	with_text ( set, "comp", false, "Composition name; the open one when left out" );
-	with_text ( set, "layer", true, "Layer name or its number from the top" );
+	with_text ( set, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( set, "property", true, "anchor, position, scale, rotation or opacity" );
 	with_text ( set, "value", true, "Numbers separated by commas, for example 960,540" );
 
 	action& add = registry_add ( "key_add", "Add keyframe", "Animation", "Adds or changes a keyframe. Without a value it keys the current value.", key_add, true );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "layer", true, "Layer name or its number from the top" );
+	with_text ( add, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( add, "property", true, "anchor, position, scale, rotation or opacity" );
 	with_number ( add, "time", false, "Time in seconds; the playhead when left out" );
 	with_text ( add, "value", false, "Numbers separated by commas" );
@@ -235,19 +235,19 @@ void actions::property_actions_add ( ) {
 	action& remove = registry_add ( "key_remove", "Remove keyframe", "Animation", "Removes the keyframe at a time.", key_remove, true );
 
 	with_text ( remove, "comp", false, "Composition name; the open one when left out" );
-	with_text ( remove, "layer", true, "Layer name or its number from the top" );
+	with_text ( remove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( remove, "property", true, "Property name" );
 	with_number ( remove, "time", false, "Time in seconds; the playhead when left out" );
 
 	action& keys = registry_add ( "key_list", "List keyframes", "Animation", "Lists a property's keyframes in time order.", key_list, false );
 
 	with_text ( keys, "comp", false, "Composition name; the open one when left out" );
-	with_text ( keys, "layer", true, "Layer name or its number from the top" );
+	with_text ( keys, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( keys, "property", true, "Property name" );
 
 	action& clear = registry_add ( "key_clear", "Remove all keyframes", "Animation", "Removes every keyframe from a property and keeps the value at the playhead.", key_clear, true );
 
 	with_text ( clear, "comp", false, "Composition name; the open one when left out" );
-	with_text ( clear, "layer", true, "Layer name or its number from the top" );
+	with_text ( clear, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( clear, "property", true, "Property name" );
 }

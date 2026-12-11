@@ -308,25 +308,25 @@ void actions::layer_actions_add ( ) {
 	action& remove = registry_add ( "layer_remove", "Delete layer", "Layer", "Deletes a layer. Layers parented to it are unparented.", layer_remove, true );
 
 	with_text ( remove, "comp", false, "Composition name; the open one when left out" );
-	with_text ( remove, "layer", true, "Layer name or its number from the top" );
+	with_text ( remove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_keys ( remove, "Delete" );
 
 	action& duplicate = registry_add ( "layer_duplicate", "Duplicate layer", "Layer", "Copies a layer with its keyframes and puts the copy above it.", layer_duplicate, true );
 
 	with_text ( duplicate, "comp", false, "Composition name; the open one when left out" );
-	with_text ( duplicate, "layer", true, "Layer name or its number from the top" );
+	with_text ( duplicate, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_keys ( duplicate, "Ctrl+D" );
 
 	action& move = registry_add ( "layer_move", "Reorder layer", "Layer", "Moves a layer to another place in the stack.", layer_move, true );
 
 	with_text ( move, "comp", false, "Composition name; the open one when left out" );
-	with_text ( move, "layer", true, "Layer name or its number from the top" );
+	with_text ( move, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_number ( move, "to", true, "New place, 1 is the top" );
 
 	action& set = registry_add ( "layer_set", "Layer settings", "Layer", "Changes a layer's name, in and out points, switches, parent or color.", layer_set, true );
 
 	with_text ( set, "comp", false, "Composition name; the open one when left out" );
-	with_text ( set, "layer", true, "Layer name or its number from the top" );
+	with_text ( set, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( set, "name", false, "New name" );
 	with_number ( set, "in", false, "In point in seconds" );
 	with_number ( set, "out", false, "Out point in seconds" );
@@ -339,5 +339,5 @@ void actions::layer_actions_add ( ) {
 	action& select = registry_add ( "layer_select", "Select layer", "Layer", "Selects a layer so the inspector shows it.", layer_select, false );
 
 	with_text ( select, "comp", false, "Composition name; the open one when left out" );
-	with_text ( select, "layer", true, "Layer name or its number from the top" );
+	with_text ( select, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 }

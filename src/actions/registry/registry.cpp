@@ -9,6 +9,8 @@
 
 base::list < actions::action > actions::registry_now;
 
+void ( *actions::registry_more ) ( ) = nullptr;
+
 actions::action& actions::registry_add ( const char* name, const char* title, const char* menu, const char* about, run_type run, bool changes ) {
 	action& made = registry_now.emplace ( );
 
@@ -58,6 +60,9 @@ void actions::registry_fill ( ) {
 	layer_actions_add ( );
 	property_actions_add ( );
 	render_actions_add ( );
+
+	if ( registry_more )
+		registry_more ( );
 }
 
 const actions::action* actions::registry_find ( const char* name ) {

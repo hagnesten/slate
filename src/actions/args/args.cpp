@@ -13,9 +13,11 @@ comp::composition* actions::args_comp ( const base::json& args, base::writer& er
 
 comp::layer* actions::args_layer ( comp::composition& in, const base::json& args, base::writer& error ) {
 	const char* key = base::json_text ( args, "layer", "" );
-	comp::layer* found = comp::composition_find ( in, key );
+	comp::layer* found = key [ 0 ] ? comp::composition_find ( in, key ) : comp::composition_layer ( in, comp::project_now.selected );
 
-	if ( !found )
+	if ( !found && !key [ 0 ] )
+		error.add ( "no layer is selected; select one or pass 'layer'" );
+	else if ( !found )
 		error.add ( "no layer '" ).add ( key ).add ( "' in " ).add ( in.name.get ( ) );
 
 	return found;

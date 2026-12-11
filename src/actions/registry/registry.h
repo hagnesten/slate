@@ -34,6 +34,8 @@ namespace actions {
 
 	extern base::list < action > registry_now;
 
+	extern void ( *registry_more ) ( );
+
 	action& registry_add ( const char* name, const char* title, const char* menu, const char* about, run_type run, bool changes );
 
 	action& with_text ( action& on, const char* name, bool required, const char* about );
