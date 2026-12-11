@@ -29,7 +29,9 @@
   <ItemGroup>
     <ClCompile Include="src\actions\args\args.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
+    <ClCompile Include="src\actions\footage_actions\footage_actions.cpp" />
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
+    <ClCompile Include="src\actions\mask_actions\mask_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
     <ClCompile Include="src\actions\registry\registry.cpp" />
@@ -42,10 +44,13 @@
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\comp\bezier\bezier.cpp" />
     <ClCompile Include="src\comp\compose\compose.cpp" />
     <ClCompile Include="src\comp\composition\composition.cpp" />
+    <ClCompile Include="src\comp\footage\footage.cpp" />
     <ClCompile Include="src\comp\layer\layer.cpp" />
     <ClCompile Include="src\comp\letters\letters.cpp" />
+    <ClCompile Include="src\comp\mask\mask.cpp" />
     <ClCompile Include="src\comp\project\project.cpp" />
     <ClCompile Include="src\comp\property\property.cpp" />
     <ClCompile Include="src\draw\affine\affine.cpp" />
@@ -72,6 +77,7 @@
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
+    <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
@@ -109,7 +115,9 @@
   <ItemGroup>
     <ClInclude Include="src\actions\args\args.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
+    <ClInclude Include="src\actions\footage_actions\footage_actions.h" />
     <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
+    <ClInclude Include="src\actions\mask_actions\mask_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
     <ClInclude Include="src\actions\registry\registry.h" />
@@ -124,10 +132,13 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\comp\bezier\bezier.h" />
     <ClInclude Include="src\comp\compose\compose.h" />
     <ClInclude Include="src\comp\composition\composition.h" />
+    <ClInclude Include="src\comp\footage\footage.h" />
     <ClInclude Include="src\comp\layer\layer.h" />
     <ClInclude Include="src\comp\letters\letters.h" />
+    <ClInclude Include="src\comp\mask\mask.h" />
     <ClInclude Include="src\comp\project\project.h" />
     <ClInclude Include="src\comp\property\property.h" />
     <ClInclude Include="src\draw\affine\affine.h" />
@@ -157,6 +168,7 @@
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
+    <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />

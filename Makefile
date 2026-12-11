@@ -28,7 +28,9 @@ EMULATION ?= elf_x86_64
 SOURCES = \
 	src/actions/args/args.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
+	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
+	src/actions/mask_actions/mask_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/registry/registry.cpp \
@@ -41,10 +43,13 @@ SOURCES = \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/comp/bezier/bezier.cpp \
 	src/comp/compose/compose.cpp \
 	src/comp/composition/composition.cpp \
+	src/comp/footage/footage.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
+	src/comp/mask/mask.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
 	src/draw/affine/affine.cpp \
@@ -71,6 +76,7 @@ SOURCES = \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
@@ -108,7 +114,9 @@ SOURCES = \
 HEADERS = \
 	src/actions/args/args.h \
 	src/actions/comp_actions/comp_actions.h \
+	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
+	src/actions/mask_actions/mask_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/registry/registry.h \
@@ -123,10 +131,13 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/comp/bezier/bezier.h \
 	src/comp/compose/compose.h \
 	src/comp/composition/composition.h \
+	src/comp/footage/footage.h \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
+	src/comp/mask/mask.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
 	src/draw/affine/affine.h \
@@ -156,6 +167,7 @@ HEADERS = \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \

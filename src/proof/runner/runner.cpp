@@ -5,6 +5,7 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "proof/comp_proof/comp_proof.h"
 #include "proof/draw_proof/draw_proof.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -59,6 +60,12 @@ const proof::entry proof::entries [ ] = {
 	{ "text_layers_draw_words", text_layers_draw_words },
 	{ "blend_modes_change_the_frame", blend_modes_change_the_frame },
 	{ "shapes_and_text_survive_saving", shapes_and_text_survive_saving },
+	{ "masks_cut_layers", masks_cut_layers },
+	{ "masks_feather_expand_and_animate", masks_feather_expand_and_animate },
+	{ "track_mattes_cut_layers", track_mattes_cut_layers },
+	{ "paths_and_strokes_draw", paths_and_strokes_draw },
+	{ "compositions_nest", compositions_nest },
+	{ "footage_imports_and_draws", footage_imports_and_draws },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }
