@@ -35,6 +35,10 @@ namespace comp {
 		float width = 0.0f;
 		float height = 0.0f;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+		base::text form;
+		base::text words;
+		base::text align;
+		bool bold = false;
 		base::list < property > properties;
 	};
 

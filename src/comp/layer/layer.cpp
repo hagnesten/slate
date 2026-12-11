@@ -19,11 +19,34 @@ comp::layer comp::layer_make ( layer_kind kind, const char* name, float width, f
 	made.width = width;
 	made.height = height;
 	made.out_point = duration;
-	made.properties.push ( property_make ( "anchor", 3, width * 0.5f, height * 0.5f, 0.0f ) );
+	bool centered = kind == layer_kind::SHAPE || kind == layer_kind::TEXT;
+
+	made.properties.push ( property_make ( "anchor", 3, centered ? 0.0f : width * 0.5f, centered ? 0.0f : height * 0.5f, 0.0f ) );
 	made.properties.push ( property_make ( "position", 3, 0.0f, 0.0f, 0.0f ) );
 	made.properties.push ( property_make ( "scale", 3, 100.0f, 100.0f, 100.0f ) );
 	made.properties.push ( property_make ( "rotation", 1, 0.0f ) );
 	made.properties.push ( property_make ( "opacity", 1, 100.0f ) );
+
+	if ( kind == layer_kind::SHAPE ) {
+		made.form = base::text ( "rectangle" );
+		made.properties.push ( property_make ( "size", 2, width, height ) );
+		made.properties.push ( property_make ( "roundness", 1, 0.0f ) );
+		made.properties.push ( property_make ( "points", 1, 5.0f ) );
+		made.properties.push ( property_make ( "inner", 1, 50.0f ) );
+	}
+
+	if ( kind == layer_kind::TEXT ) {
+		made.align = base::text ( "center" );
+		made.properties.push ( property_make ( "font_size", 1, 72.0f ) );
+		made.properties.push ( property_make ( "tracking", 1, 0.0f ) );
+		made.properties.push ( property_make ( "leading", 1, 120.0f ) );
+	}
+
+	if ( centered ) {
+		made.properties.push ( property_make ( "fill", 4, 1.0f, 1.0f, 1.0f, 1.0f ) );
+		made.properties.push ( property_make ( "stroke", 4, 0.0f, 0.0f, 0.0f, 1.0f ) );
+		made.properties.push ( property_make ( "stroke_width", 1, 0.0f ) );
+	}
 
 	return made;
 }
@@ -66,6 +89,15 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	base::json_put ( out, "width", static_cast < double > ( from.width ) );
 	base::json_put ( out, "height", static_cast < double > ( from.height ) );
 
+	if ( !from.form.empty ( ) )
+		base::json_put ( out, "form", from.form.get ( ) );
+
+	if ( from.kind == layer_kind::TEXT ) {
+		base::json_put ( out, "words", from.words.get ( ) );
+		base::json_put ( out, "align", from.align.get ( ) );
+		base::json_put ( out, "bold", from.bold );
+	}
+
 	for ( int32_t i = 0; i < 4; i++ ) {
 		base::json& part = base::json_add ( base::json_set ( out, "color" ) );
 
@@ -105,6 +137,10 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.label = static_cast < int32_t > ( base::json_number ( from, "label", 0.0 ) );
 	out.width = static_cast < float > ( base::json_number ( from, "width", 0.0 ) );
 	out.height = static_cast < float > ( base::json_number ( from, "height", 0.0 ) );
+	out.form = base::text ( base::json_text ( from, "form", "" ) );
+	out.words = base::text ( base::json_text ( from, "words", "" ) );
+	out.align = base::text ( base::json_text ( from, "align", "" ) );
+	out.bold = base::json_flag ( from, "bold", false );
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )
 		out.color [ i ] = static_cast < float > ( color->items [ i ].number );
