@@ -1,0 +1,48 @@
+#include "studio/widgets/pane/pane.h"
+#include "studio/widgets/label/label.h"
+#include "studio/stage/stage.h"
+#include "studio/scale/scale.h"
+#include "studio/layout/layout.h"
+#include "studio/theme/theme.h"
+
+void studio::divider_across ( float x, float y, float width ) {
+	if ( stage_now.target )
+		draw::fill ( *stage_now.target, draw::rect { x, y, width, 1.0f }, ink ( tone::LINE ) );
+}
+
+void studio::divider_down ( float x, float y, float height ) {
+	if ( stage_now.target )
+		draw::fill ( *stage_now.target, draw::rect { x, y, 1.0f, height }, ink ( tone::LINE ) );
+}
+
+draw::rect studio::pane ( draw::rect area, const char* title, const char* note ) {
+	if ( !stage_now.target )
+		return area;
+
+	draw::rect body = area;
+	draw::rect head = cut_top ( body, px ( bar_panel ) );
+	draw::rect words { head.x + px ( 12.0f ), head.y, head.w - px ( 24.0f ), head.h };
+
+	draw::fill ( *stage_now.target, area, ink ( tone::PANEL ) );
+	label ( words, title, draw::type_role::CAPTION, ink ( tone::INK_SOFT ) );
+
+	if ( note )
+		label ( words, note, draw::type_role::NUMBERS, ink ( tone::INK_FAINT ), align::RIGHT );
+
+	divider_across ( head.x, head.y + head.h - 1.0f, head.w );
+
+	return body;
+}
+
+void studio::pane_hint ( draw::rect area, const char* title, const char* detail ) {
+	pane_hint_in ( area, title, detail, ink ( tone::INK_SOFT ), ink ( tone::INK_FAINT ) );
+}
+
+void studio::pane_hint_in ( draw::rect area, const char* title, const char* detail, draw::color strong, draw::color soft ) {
+	float line = px ( 20.0f );
+	draw::rect block = center_in ( area, area.w - px ( 32.0f ), line * 2.0f );
+	draw::rect first = cut_top ( block, line );
+
+	label ( first, title, draw::type_role::BODY, strong, align::CENTER );
+	label ( block, detail, draw::type_role::BODY, soft, align::CENTER );
+}
