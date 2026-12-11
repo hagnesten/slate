@@ -26,6 +26,13 @@ namespace draw {
 		QUEUE,
 		INFO,
 		PLUS,
+		EYE,
+		EYE_OFF,
+		LOCK,
+		KEY,
+		COMP,
+		SOLID,
+		EMPTY,
 		COUNT
 	};
 
@@ -39,6 +46,10 @@ namespace draw {
 	};
 
 	void icon_line ( const icon_pen& pen, float x0, float y0, float x1, float y1 );
+
+	void icon_curve ( const icon_pen& pen, float x0, float y0, float cx, float cy, float x1, float y1 );
+
+	void icon_box ( const icon_pen& pen, float x0, float y0, float x1, float y1 );
 
 	void icon_ring ( const icon_pen& pen, float x, float y, float radius );
 

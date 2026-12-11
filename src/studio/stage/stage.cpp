@@ -52,6 +52,15 @@ bool studio::stage_pressed ( uint64_t id, draw::rect area ) {
 	return over;
 }
 
+bool studio::stage_drag ( uint64_t id, draw::rect area ) {
+	stage_now.touched.push ( area );
+
+	if ( stage_over ( area ) && stage_now.mouse.pressed && stage_now.held == 0 )
+		stage_now.held = id;
+
+	return stage_now.held == id && stage_now.mouse.down;
+}
+
 float studio::stage_glow ( uint64_t id, draw::rect area ) {
 	motion_value& value = stage_motion ( id, 0.0f );
 

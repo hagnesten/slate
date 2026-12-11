@@ -6,6 +6,29 @@ void draw::icon_line ( const icon_pen& pen, float x0, float y0, float x1, float 
 	line ( *pen.target, pen.x + x0 * pen.unit, pen.y + y0 * pen.unit, pen.x + x1 * pen.unit, pen.y + y1 * pen.unit, pen.width, pen.tint );
 }
 
+void draw::icon_curve ( const icon_pen& pen, float x0, float y0, float cx, float cy, float x1, float y1 ) {
+	float last_x = x0;
+	float last_y = y0;
+
+	for ( int32_t i = 1; i <= 10; i++ ) {
+		float t = static_cast < float > ( i ) / 10.0f;
+		float inv = 1.0f - t;
+		float next_x = inv * inv * x0 + 2.0f * inv * t * cx + t * t * x1;
+		float next_y = inv * inv * y0 + 2.0f * inv * t * cy + t * t * y1;
+
+		icon_line ( pen, last_x, last_y, next_x, next_y );
+		last_x = next_x;
+		last_y = next_y;
+	}
+}
+
+void draw::icon_box ( const icon_pen& pen, float x0, float y0, float x1, float y1 ) {
+	icon_line ( pen, x0, y0, x1, y0 );
+	icon_line ( pen, x1, y0, x1, y1 );
+	icon_line ( pen, x1, y1, x0, y1 );
+	icon_line ( pen, x0, y1, x0, y0 );
+}
+
 void draw::icon_ring ( const icon_pen& pen, float x, float y, float radius ) {
 	ring ( *pen.target, pen.x + x * pen.unit, pen.y + y * pen.unit, radius * pen.unit, pen.width, pen.tint );
 }
@@ -200,6 +223,41 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 		icon_ring ( pen, 8.0f, 8.0f, 6.0f );
 		icon_line ( pen, 8.0f, 7.5f, 8.0f, 11.5f );
 		icon_dot ( pen, 8.0f, 4.75f, 1.0f );
+	}
+
+	if ( which == icon::EYE || which == icon::EYE_OFF ) {
+		icon_curve ( pen, 1.5f, 8.0f, 8.0f, 1.5f, 14.5f, 8.0f );
+		icon_curve ( pen, 1.5f, 8.0f, 8.0f, 14.5f, 14.5f, 8.0f );
+
+		if ( which == icon::EYE )
+			icon_dot ( pen, 8.0f, 8.0f, 2.0f );
+		else
+			icon_line ( pen, 3.0f, 13.5f, 13.0f, 2.5f );
+	}
+
+	if ( which == icon::LOCK ) {
+		icon_box ( pen, 3.5f, 7.5f, 12.5f, 13.5f );
+		icon_line ( pen, 5.5f, 7.5f, 5.5f, 5.0f );
+		icon_line ( pen, 10.5f, 7.5f, 10.5f, 5.0f );
+		icon_curve ( pen, 5.5f, 5.0f, 8.0f, 0.5f, 10.5f, 5.0f );
+	}
+
+	if ( which == icon::KEY )
+		icon_diamond ( pen, 8.0f, 8.0f, 4.0f );
+
+	if ( which == icon::COMP ) {
+		icon_box ( pen, 2.0f, 3.0f, 14.0f, 13.0f );
+		icon_line ( pen, 5.0f, 3.0f, 5.0f, 13.0f );
+		icon_line ( pen, 11.0f, 3.0f, 11.0f, 13.0f );
+	}
+
+	if ( which == icon::SOLID )
+		icon_bar ( pen, 3.0f, 3.0f, 10.0f, 10.0f );
+
+	if ( which == icon::EMPTY ) {
+		icon_box ( pen, 3.0f, 3.0f, 13.0f, 13.0f );
+		icon_line ( pen, 8.0f, 5.5f, 8.0f, 10.5f );
+		icon_line ( pen, 5.5f, 8.0f, 10.5f, 8.0f );
 	}
 
 	if ( which == icon::PLUS ) {

@@ -39,6 +39,8 @@ namespace studio {
 
 	bool stage_pressed ( uint64_t id, draw::rect area );
 
+	bool stage_drag ( uint64_t id, draw::rect area );
+
 	float stage_glow ( uint64_t id, draw::rect area );
 
 	void stage_begin ( draw::surface& target, const pointer& mouse, double time );
