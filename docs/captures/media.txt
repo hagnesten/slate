@@ -14,6 +14,8 @@ menu.png        slate --run "<demo>" --capture docs/media/menu.png --menu layer
 finder.png      slate --run "<demo>" --capture docs/media/finder.png --finder key
 finder_command.png  slate --run "<demo>" --capture docs/media/finder_command.png --light --finder "key_add "
 
+title.png       slate --script docs/captures/title.txt --capture docs/media/title.png
+
 Clips, 1280x800:
 
 motion_workspaces.gif  slate --record workspaces --out docs/media/motion_workspaces.gif

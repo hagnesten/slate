@@ -1,0 +1,18 @@
+comp_create name=Title width=1920 height=1080 rate=30 duration=5
+comp_set background=#14181d
+layer_add_shape name=Sun shape=ellipse width=520 color=#e6c34a
+property_set property=position value=1380,420
+layer_add_shape name=Badge shape=star width=420 points=8 color=#e5484d stroke=#ffffff stroke_width=10
+property_set property=position value=1500,560
+layer_set blend=screen
+layer_add_shape name=Plate shape=rectangle width=900 height=260 roundness=36 color=#2c3136 stroke=#6b737c stroke_width=3
+property_set property=position value=620,560
+layer_add_shape name=Hex shape=polygon points=6 width=200 color=#4cb782
+property_set property=position value=300,260
+property_set property=rotation value=15
+property_set property=opacity value=70
+layer_add_text text=Slate size=150 bold=true color=#ffffff
+property_set property=position value=620,612
+layer_add_text name=Sub text="motion and editing\nin one window" size=44 color=#a3aab2 align=left
+property_set property=position value=190,800
+layer_select layer=Slate

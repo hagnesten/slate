@@ -30,7 +30,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | --- | --- |
 | `comp` | A composition name or `id:<number>`. Left out, it means the open composition. |
 | `layer` | A layer name, its number from the top (1 is the top), or `id:<number>`. Left out, it means the selected layer. |
-| `property` | `anchor`, `position`, `scale`, `rotation`, `opacity`. |
+| `property` | Every layer has `anchor`, `position`, `scale`, `rotation`, `opacity`. Shape layers add `size`, `roundness`, `points`, `inner`, `fill`, `stroke`, `stroke_width`. Text layers add `font_size`, `tracking`, `leading`, `fill`, `stroke`, `stroke_width`. `slate_property_list` shows what a layer has. |
 | `value` | Numbers separated by commas, such as `960,540`. One number for `scale` sets every axis. |
 | colors | `#rrggbb` or `#rrggbbaa`. |
 | times | Seconds. |
@@ -66,10 +66,13 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | Tool | Does |
 | --- | --- |
 | `slate_layer_add_solid` | Adds a solid color layer. |
+| `slate_layer_add_shape` | Adds a rectangle, ellipse, star or polygon with a fill and an optional stroke. |
+| `slate_layer_add_text` | Adds a text layer; `\n` starts a new line. |
+| `slate_blend_list` | Lists the 38 blend mode names. |
 | `slate_layer_add_null` | Adds an invisible layer to parent to. |
 | `slate_layer_add_adjustment` | Adds an adjustment layer. |
 | `slate_layer_list` | Lists layers from top to bottom. |
-| `slate_layer_set` | Changes name, in and out points, switches, parent or color. |
+| `slate_layer_set` | Changes name, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
 | `slate_layer_select` | Selects a layer. |

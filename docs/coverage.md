@@ -25,9 +25,9 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, null and adjustment layers exist, only solids draw |
 | Transform, parenting, switches, trims, slip, time stretch | Partial | `src/comp/compose`; anchor, position, scale, rotation, opacity, parenting, shown, solo, in and out points |
 | Masks with feather, modes and animated paths | Missing | |
-| Track mattes and 38 blend modes | Missing | |
-| Shape layers with path operators | Missing | |
-| Text with animators and selectors | Missing | |
+| Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; no track mattes yet |
+| Shape layers with path operators | Partial | `src/draw/path`, `src/comp/compose`; rectangle, ellipse, star and polygon with animatable size, roundness, points, fill and round-joined stroke; no pen paths, groups or path operators yet |
+| Text with animators and selectors | Partial | `src/comp/letters`; point text from font outlines with size, tracking, leading, alignment, bold, fill and stroke, all animatable; uses the system regular and bold faces; no paragraph boxes, animators or selectors yet |
 | Cameras, lights, 3D layers, extrusion | Missing | |
 
 ## Animation
