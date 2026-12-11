@@ -1,5 +1,5 @@
 #include "base/memory/memory.h"
-#include "platform/heap/heap.h"
+#include "host/heap/heap.h"
 
 extern "C" int _fltused = 1;
 
@@ -71,16 +71,16 @@ void operator delete ( void* block, size_t ) noexcept { base::release ( block );
 void operator delete [ ] ( void* block, size_t ) noexcept { base::release ( block ); }
 
 void* base::allocate ( size_t bytes ) {
-	return platform::heap_take ( bytes ? bytes : 1 );
+	return host::heap_take ( bytes ? bytes : 1 );
 }
 
 void* base::reallocate ( void* block, size_t bytes ) {
-	return platform::heap_resize ( block, bytes ? bytes : 1 );
+	return host::heap_resize ( block, bytes ? bytes : 1 );
 }
 
 void base::release ( void* block ) {
 	if ( block )
-		platform::heap_give ( block );
+		host::heap_give ( block );
 }
 
 void base::copy ( void* to, const void* from, size_t bytes ) {
@@ -96,5 +96,5 @@ bool base::same ( const void* a, const void* b, size_t bytes ) {
 }
 
 int64_t base::live_blocks ( ) {
-	return platform::heap_live ( );
+	return host::heap_live ( );
 }

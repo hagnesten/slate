@@ -32,19 +32,19 @@
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
+    <ClCompile Include="src\draw\surface\surface.cpp" />
+    <ClCompile Include="src\draw\type\type.cpp" />
+    <ClCompile Include="src\host\clock\clock.cpp" />
+    <ClCompile Include="src\host\entry\entry.cpp" />
+    <ClCompile Include="src\host\files\files.cpp" />
+    <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
     <ClCompile Include="src\media\images\png\png.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
-    <ClCompile Include="src\platform\clock\clock.cpp" />
-    <ClCompile Include="src\platform\entry\entry.cpp" />
-    <ClCompile Include="src\platform\files\files.cpp" />
-    <ClCompile Include="src\platform\heap\heap.cpp" />
-    <ClCompile Include="src\render\surface\surface.cpp" />
-    <ClCompile Include="src\render\type\type.cpp" />
-    <ClCompile Include="src\shell\app\app.cpp" />
-    <ClCompile Include="src\shell\capture\capture.cpp" />
-    <ClCompile Include="src\shell\theme\theme.cpp" />
+    <ClCompile Include="src\studio\app\app.cpp" />
+    <ClCompile Include="src\studio\capture\capture.cpp" />
+    <ClCompile Include="src\studio\theme\theme.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\base\list\list.h" />
@@ -54,21 +54,21 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
+    <ClInclude Include="src\draw\surface\surface.h" />
+    <ClInclude Include="src\draw\type\type.h" />
+    <ClInclude Include="src\host\clock\clock.h" />
+    <ClInclude Include="src\host\entry\entry.h" />
+    <ClInclude Include="src\host\files\files.h" />
+    <ClInclude Include="src\host\heap\heap.h" />
+    <ClInclude Include="src\host\syscalls\syscalls.h" />
+    <ClInclude Include="src\host\win32\win32.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
     <ClInclude Include="src\media\images\png\png.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
-    <ClInclude Include="src\platform\clock\clock.h" />
-    <ClInclude Include="src\platform\entry\entry.h" />
-    <ClInclude Include="src\platform\files\files.h" />
-    <ClInclude Include="src\platform\heap\heap.h" />
-    <ClInclude Include="src\platform\syscalls\syscalls.h" />
-    <ClInclude Include="src\platform\win32\win32.h" />
-    <ClInclude Include="src\render\surface\surface.h" />
-    <ClInclude Include="src\render\type\type.h" />
-    <ClInclude Include="src\shell\app\app.h" />
-    <ClInclude Include="src\shell\capture\capture.h" />
-    <ClInclude Include="src\shell\theme\theme.h" />
+    <ClInclude Include="src\studio\app\app.h" />
+    <ClInclude Include="src\studio\capture\capture.h" />
+    <ClInclude Include="src\studio\theme\theme.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

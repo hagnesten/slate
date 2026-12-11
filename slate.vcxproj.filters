@@ -31,6 +31,36 @@
     <Filter Include="src\base\writer">
       <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw">
+      <UniqueIdentifier>{84688416-ABC5-44FA-8E85-6EC795812C43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\surface">
+      <UniqueIdentifier>{45DA6C24-1A48-47EC-AF54-0EC10927D073}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\type">
+      <UniqueIdentifier>{35755BED-842F-4E27-96EC-8CFF4E4813AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host">
+      <UniqueIdentifier>{B58417C9-21EF-4D58-929B-7C3DA9EC0833}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\clock">
+      <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\entry">
+      <UniqueIdentifier>{28E744CA-124B-4943-A917-DAA62E380C55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\files">
+      <UniqueIdentifier>{9D96454B-1177-4B72-8216-057E77F6F598}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\heap">
+      <UniqueIdentifier>{E784B0AB-0DAB-469D-8F95-09313B526F57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\syscalls">
+      <UniqueIdentifier>{E10C7EB3-03F5-455A-84A7-493C4AD8F284}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\win32">
+      <UniqueIdentifier>{8E1D6BF7-F96E-493F-AEF1-842E6D2294D5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media">
       <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
     </Filter>
@@ -55,47 +85,17 @@
     <Filter Include="src\media\pack\deflate">
       <UniqueIdentifier>{E22475FF-6BFD-4BB9-9591-2071AAE3FDC5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform">
-      <UniqueIdentifier>{D5D467B8-75AB-4F62-9C02-F60FE59FE1F5}</UniqueIdentifier>
+    <Filter Include="src\studio">
+      <UniqueIdentifier>{E919EE68-020F-45F3-95EF-65E50564C239}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform\clock">
-      <UniqueIdentifier>{9670438C-6BA2-4FC7-A110-D2DBDB059249}</UniqueIdentifier>
+    <Filter Include="src\studio\app">
+      <UniqueIdentifier>{AA91CDEA-A882-4A6A-83A4-762B1CB5E7DC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform\entry">
-      <UniqueIdentifier>{38B72F72-6596-409F-A714-EACA6F122DB4}</UniqueIdentifier>
+    <Filter Include="src\studio\capture">
+      <UniqueIdentifier>{9DFDCDC6-3E0D-4FD2-A772-F320283D51F0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform\files">
-      <UniqueIdentifier>{DC4D1CE6-573A-4526-9A54-E5A43EF1E9CD}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\platform\heap">
-      <UniqueIdentifier>{C3D50D0F-3385-49FA-BD9B-5B680A786819}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\platform\syscalls">
-      <UniqueIdentifier>{E17520B1-A415-44F0-A7B3-EE3E0E8F0E4C}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\platform\win32">
-      <UniqueIdentifier>{694B8545-5376-4BAA-8D37-51BE40683B1C}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\render">
-      <UniqueIdentifier>{33538984-03B9-4FC7-814A-D2DE72D25912}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\render\surface">
-      <UniqueIdentifier>{5CC8B787-EEFD-400C-9EFD-A99A62A665D5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\render\type">
-      <UniqueIdentifier>{E5132900-FD08-4075-AF29-130CD42BC312}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\shell">
-      <UniqueIdentifier>{5B7B317C-1E1A-4B85-AEBE-08CC3E1D0336}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\shell\app">
-      <UniqueIdentifier>{8F4991B8-1DB4-40D6-825A-050EDA056567}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\shell\capture">
-      <UniqueIdentifier>{654BC39B-B562-47B3-85E3-46CD99DB26FA}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\shell\theme">
-      <UniqueIdentifier>{A682870F-8497-4EB4-8702-923CE229F34A}</UniqueIdentifier>
+    <Filter Include="src\studio\theme">
+      <UniqueIdentifier>{C30F7641-7D2B-44E2-BD22-72E472C8DC44}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -114,6 +114,24 @@
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\surface\surface.cpp">
+      <Filter>src\draw\surface</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\type\type.cpp">
+      <Filter>src\draw\type</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\clock\clock.cpp">
+      <Filter>src\host\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\entry\entry.cpp">
+      <Filter>src\host\entry</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\files\files.cpp">
+      <Filter>src\host\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\heap\heap.cpp">
+      <Filter>src\host\heap</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClCompile>
@@ -126,32 +144,14 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\clock\clock.cpp">
-      <Filter>src\platform\clock</Filter>
+    <ClCompile Include="src\studio\app\app.cpp">
+      <Filter>src\studio\app</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\entry\entry.cpp">
-      <Filter>src\platform\entry</Filter>
+    <ClCompile Include="src\studio\capture\capture.cpp">
+      <Filter>src\studio\capture</Filter>
     </ClCompile>
-    <ClCompile Include="src\platform\files\files.cpp">
-      <Filter>src\platform\files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\heap\heap.cpp">
-      <Filter>src\platform\heap</Filter>
-    </ClCompile>
-    <ClCompile Include="src\render\surface\surface.cpp">
-      <Filter>src\render\surface</Filter>
-    </ClCompile>
-    <ClCompile Include="src\render\type\type.cpp">
-      <Filter>src\render\type</Filter>
-    </ClCompile>
-    <ClCompile Include="src\shell\app\app.cpp">
-      <Filter>src\shell\app</Filter>
-    </ClCompile>
-    <ClCompile Include="src\shell\capture\capture.cpp">
-      <Filter>src\shell\capture</Filter>
-    </ClCompile>
-    <ClCompile Include="src\shell\theme\theme.cpp">
-      <Filter>src\shell\theme</Filter>
+    <ClCompile Include="src\studio\theme\theme.cpp">
+      <Filter>src\studio\theme</Filter>
     </ClCompile>
     <ClInclude Include="src\base\list\list.h">
       <Filter>src\base\list</Filter>
@@ -174,6 +174,30 @@
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
     </ClInclude>
+    <ClInclude Include="src\draw\surface\surface.h">
+      <Filter>src\draw\surface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\type\type.h">
+      <Filter>src\draw\type</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\clock\clock.h">
+      <Filter>src\host\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\entry\entry.h">
+      <Filter>src\host\entry</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\files\files.h">
+      <Filter>src\host\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\heap\heap.h">
+      <Filter>src\host\heap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\syscalls\syscalls.h">
+      <Filter>src\host\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\win32\win32.h">
+      <Filter>src\host\win32</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>
     </ClInclude>
@@ -186,38 +210,14 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
-    <ClInclude Include="src\platform\clock\clock.h">
-      <Filter>src\platform\clock</Filter>
+    <ClInclude Include="src\studio\app\app.h">
+      <Filter>src\studio\app</Filter>
     </ClInclude>
-    <ClInclude Include="src\platform\entry\entry.h">
-      <Filter>src\platform\entry</Filter>
+    <ClInclude Include="src\studio\capture\capture.h">
+      <Filter>src\studio\capture</Filter>
     </ClInclude>
-    <ClInclude Include="src\platform\files\files.h">
-      <Filter>src\platform\files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\heap\heap.h">
-      <Filter>src\platform\heap</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\syscalls\syscalls.h">
-      <Filter>src\platform\syscalls</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\win32\win32.h">
-      <Filter>src\platform\win32</Filter>
-    </ClInclude>
-    <ClInclude Include="src\render\surface\surface.h">
-      <Filter>src\render\surface</Filter>
-    </ClInclude>
-    <ClInclude Include="src\render\type\type.h">
-      <Filter>src\render\type</Filter>
-    </ClInclude>
-    <ClInclude Include="src\shell\app\app.h">
-      <Filter>src\shell\app</Filter>
-    </ClInclude>
-    <ClInclude Include="src\shell\capture\capture.h">
-      <Filter>src\shell\capture</Filter>
-    </ClInclude>
-    <ClInclude Include="src\shell\theme\theme.h">
-      <Filter>src\shell\theme</Filter>
+    <ClInclude Include="src\studio\theme\theme.h">
+      <Filter>src\studio\theme</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

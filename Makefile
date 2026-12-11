@@ -31,19 +31,19 @@ SOURCES = \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
+	src/draw/surface/surface.cpp \
+	src/draw/type/type.cpp \
+	src/host/clock/clock.cpp \
+	src/host/entry/entry.cpp \
+	src/host/files/files.cpp \
+	src/host/heap/heap.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
-	src/platform/clock/clock.cpp \
-	src/platform/entry/entry.cpp \
-	src/platform/files/files.cpp \
-	src/platform/heap/heap.cpp \
-	src/render/surface/surface.cpp \
-	src/render/type/type.cpp \
-	src/shell/app/app.cpp \
-	src/shell/capture/capture.cpp \
-	src/shell/theme/theme.cpp
+	src/studio/app/app.cpp \
+	src/studio/capture/capture.cpp \
+	src/studio/theme/theme.cpp
 
 HEADERS = \
 	src/base/list/list.h \
@@ -53,21 +53,21 @@ HEADERS = \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
+	src/draw/surface/surface.h \
+	src/draw/type/type.h \
+	src/host/clock/clock.h \
+	src/host/entry/entry.h \
+	src/host/files/files.h \
+	src/host/heap/heap.h \
+	src/host/syscalls/syscalls.h \
+	src/host/win32/win32.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
-	src/platform/clock/clock.h \
-	src/platform/entry/entry.h \
-	src/platform/files/files.h \
-	src/platform/heap/heap.h \
-	src/platform/syscalls/syscalls.h \
-	src/platform/win32/win32.h \
-	src/render/surface/surface.h \
-	src/render/type/type.h \
-	src/shell/app/app.h \
-	src/shell/capture/capture.h \
-	src/shell/theme/theme.h
+	src/studio/app/app.h \
+	src/studio/capture/capture.h \
+	src/studio/theme/theme.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 
