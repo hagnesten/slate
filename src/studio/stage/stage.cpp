@@ -52,6 +52,42 @@ bool studio::stage_pressed ( uint64_t id, draw::rect area ) {
 	return over;
 }
 
+void studio::stage_feed ( host::key code, uint32_t letter, bool ctrl, bool shift ) {
+	host::window_key made;
+
+	made.code = code;
+	made.letter = letter;
+	made.ctrl = ctrl;
+	made.shift = shift;
+	stage_now.keys.push ( made );
+}
+
+bool studio::stage_key ( host::key code, bool ctrl, bool shift ) {
+	for ( host::window_key& each : stage_now.keys ) {
+		if ( each.used || each.code != code || each.ctrl != ctrl || each.shift != shift || each.alt )
+			continue;
+
+		each.used = true;
+
+		return true;
+	}
+
+	return false;
+}
+
+uint32_t studio::stage_letter ( ) {
+	for ( host::window_key& each : stage_now.keys ) {
+		if ( each.used || each.letter == 0 )
+			continue;
+
+		each.used = true;
+
+		return each.letter;
+	}
+
+	return 0;
+}
+
 bool studio::stage_drag ( uint64_t id, draw::rect area ) {
 	stage_now.touched.push ( area );
 
@@ -87,9 +123,12 @@ void studio::stage_end ( ) {
 	stage_now.mouse.pressed = false;
 	stage_now.mouse.released = false;
 	stage_now.mouse.wheel = 0.0f;
+	stage_now.keys.clear ( );
 }
 
 void studio::stage_forget ( ) {
 	stage_now.slots.clear ( );
+	stage_now.keys.clear ( );
+	stage_now.focus = 0;
 	stage_now.held = 0;
 }

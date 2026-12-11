@@ -2,6 +2,7 @@
 
 #include "draw/surface/surface.h"
 #include "studio/motion/motion.h"
+#include "host/window/window.h"
 
 namespace studio {
 	struct pointer {
@@ -25,6 +26,8 @@ namespace studio {
 		uint64_t held = 0;
 		base::list < stage_slot > slots;
 		base::list < draw::rect > touched;
+		base::list < host::window_key > keys;
+		uint64_t focus = 0;
 	};
 
 	extern stage stage_now;
@@ -38,6 +41,12 @@ namespace studio {
 	bool stage_over ( draw::rect area );
 
 	bool stage_pressed ( uint64_t id, draw::rect area );
+
+	void stage_feed ( host::key code, uint32_t letter, bool ctrl = false, bool shift = false );
+
+	bool stage_key ( host::key code, bool ctrl = false, bool shift = false );
+
+	uint32_t stage_letter ( );
 
 	bool stage_drag ( uint64_t id, draw::rect area );
 

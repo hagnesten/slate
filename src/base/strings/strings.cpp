@@ -25,6 +25,10 @@ char base::lower ( char letter ) {
 	return letter >= 'A' && letter <= 'Z' ? static_cast < char > ( letter + 32 ) : letter;
 }
 
+char base::upper ( char letter ) {
+	return letter >= 'a' && letter <= 'z' ? static_cast < char > ( letter - 32 ) : letter;
+}
+
 bool base::equal_loose ( const char* a, const char* b ) {
 	if ( !a || !b )
 		return a == b;

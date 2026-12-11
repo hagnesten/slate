@@ -9,6 +9,8 @@ namespace base {
 
 	char lower ( char letter );
 
+	char upper ( char letter );
+
 	bool equal_loose ( const char* a, const char* b );
 
 	bool starts ( const char* text, const char* head );
