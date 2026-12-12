@@ -25,6 +25,9 @@
     <Filter Include="src\actions\comp_actions">
       <UniqueIdentifier>{844F82C8-E42E-4EB7-820F-307F33A6E92F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\depth_actions">
+      <UniqueIdentifier>{457B324B-DBF1-4F7B-807C-6EDB7A9FADED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\effect_actions">
       <UniqueIdentifier>{AEE226AD-D735-44C5-8441-D3DCD9809892}</UniqueIdentifier>
     </Filter>
@@ -510,6 +513,9 @@
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp">
       <Filter>src\actions\comp_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\depth_actions\depth_actions.cpp">
+      <Filter>src\actions\depth_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp">
       <Filter>src\actions\effect_actions</Filter>
     </ClCompile>
@@ -905,6 +911,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\comp_actions\comp_actions.h">
       <Filter>src\actions\comp_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\depth_actions\depth_actions.h">
+      <Filter>src\actions\depth_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\effect_actions\effect_actions.h">
       <Filter>src\actions\effect_actions</Filter>

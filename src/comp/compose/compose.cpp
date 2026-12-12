@@ -344,6 +344,70 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );
+
+	if ( which.deep )
+		layer_depth ( in, which, time, picture );
+}
+
+void comp::layer_depth ( const composition& in, const layer& which, double time, draw::canvas& picture ) {
+	float pivot [ 4 ] = { };
+	float tilt [ 4 ] = { };
+	float swing [ 4 ] = { };
+	float eye [ 4 ] = { static_cast < float > ( in.width ) * 0.5f, static_cast < float > ( in.height ) * 0.5f, -static_cast < float > ( in.width ) * 1.3889f, 0.0f };
+	float zoom [ 4 ] = { static_cast < float > ( in.width ) * 1.3889f, 0.0f, 0.0f, 0.0f };
+	draw::canvas flat;
+
+	layer_value ( in, which, "position", time, pivot );
+	layer_value ( in, which, "rotation_x", time, tilt );
+	layer_value ( in, which, "rotation_y", time, swing );
+
+	for ( const layer& each : in.layers ) {
+		if ( each.kind != layer_kind::CAMERA || !layer_live ( each, time ) )
+			continue;
+
+		layer_value ( in, each, "position", time, eye );
+		layer_value ( in, each, "zoom", time, zoom );
+
+		break;
+	}
+
+	if ( pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
+		return;
+
+	float cos_x = base::cosine ( tilt [ 0 ] * base::pi / 180.0f );
+	float sin_x = base::sine ( tilt [ 0 ] * base::pi / 180.0f );
+	float cos_y = base::cosine ( swing [ 0 ] * base::pi / 180.0f );
+	float sin_y = base::sine ( swing [ 0 ] * base::pi / 180.0f );
+	float across [ 3 ] = { cos_y, 0.0f, -sin_y };
+	float down [ 3 ] = { sin_x * sin_y, cos_x, sin_x * cos_y };
+	float facing [ 3 ] = { cos_x * sin_y, -sin_x, cos_x * cos_y };
+	float reach = facing [ 0 ] * ( pivot [ 0 ] - eye [ 0 ] ) + facing [ 1 ] * ( pivot [ 1 ] - eye [ 1 ] ) + facing [ 2 ] * ( pivot [ 2 ] - eye [ 2 ] );
+	float focal = base::most ( zoom [ 0 ], 1.0f );
+
+	flat.width = picture.width;
+	flat.height = picture.height;
+	flat.rgba = picture.rgba;
+
+	for ( int32_t y = 0; y < picture.height; y++ ) {
+		for ( int32_t x = 0; x < picture.width; x++ ) {
+			float* pixel = picture.rgba.data ( ) + ( y * picture.width + x ) * 4;
+			float ray [ 3 ] = { static_cast < float > ( x ) + 0.5f - static_cast < float > ( in.width ) * 0.5f, static_cast < float > ( y ) + 0.5f - static_cast < float > ( in.height ) * 0.5f, focal };
+			float toward = facing [ 0 ] * ray [ 0 ] + facing [ 1 ] * ray [ 1 ] + facing [ 2 ] * ray [ 2 ];
+			float along = base::absolute ( toward ) > 0.00001f ? reach / toward : -1.0f;
+
+			pixel [ 0 ] = 0.0f;
+			pixel [ 1 ] = 0.0f;
+			pixel [ 2 ] = 0.0f;
+			pixel [ 3 ] = 0.0f;
+
+			if ( along <= 0.0f )
+				continue;
+
+			float hit [ 3 ] = { eye [ 0 ] + ray [ 0 ] * along - pivot [ 0 ], eye [ 1 ] + ray [ 1 ] * along - pivot [ 1 ], eye [ 2 ] + ray [ 2 ] * along - pivot [ 2 ] };
+
+			draw::canvas_sample ( flat, pivot [ 0 ] + hit [ 0 ] * across [ 0 ] + hit [ 1 ] * across [ 1 ] + hit [ 2 ] * across [ 2 ], pivot [ 1 ] + hit [ 0 ] * down [ 0 ] + hit [ 1 ] * down [ 1 ] + hit [ 2 ] * down [ 2 ], pixel );
+		}
+	}
 }
 
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
@@ -360,7 +424,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
 		float stroke_width [ 4 ] = { };
 
-		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO )
+		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO || each.kind == layer_kind::CAMERA )
 			continue;
 
 		layer_value ( in, each,"stroke_width", time, stroke_width );
@@ -412,7 +476,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			continue;
 		}
 
-		if ( layer_vector ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && stroke_width [ 0 ] <= 0.0f ) {
+		if ( layer_vector ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
 			draw::outline shape;
 			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
