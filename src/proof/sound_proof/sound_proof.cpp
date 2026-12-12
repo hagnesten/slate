@@ -274,7 +274,7 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 
 bool proof::every_template_builds_and_draws ( ) {
 	base::writer out;
-	bool fine = templates::design_count >= 12;
+	bool fine = templates::design_count >= 30;
 
 	comp::project_reset ( );
 
@@ -298,11 +298,13 @@ bool proof::every_template_builds_and_draws ( ) {
 			break;
 		}
 
-		comp::compose_frame ( *made, made->duration * 0.6, frame );
+		for ( int32_t moment = 1; moment <= 2; moment++ ) {
+			comp::compose_frame ( *made, made->duration * 0.3 * static_cast < double > ( moment ), frame, 0, false );
 
-		for ( int32_t p = 0; p < frame.width * frame.height; p += 7 )
-			if ( base::absolute ( frame.rgba [ p * 4 ] - frame.rgba [ 0 ] ) > 0.02f || base::absolute ( frame.rgba [ p * 4 + 1 ] - frame.rgba [ 1 ] ) > 0.02f )
-				changed++;
+			for ( int32_t p = 0; p < frame.width * frame.height; p += 7 )
+				if ( frame.rgba [ p * 4 + 3 ] > 0.02f )
+					changed++;
+		}
 
 		fine = changed > 200;
 	}
