@@ -14,6 +14,8 @@
 #include "studio/command/command.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
+#include "media/images/tiff/tiff.h"
+#include "media/images/exr/exr.h"
 #include "media/sound/wav/wav.h"
 #include "proof/sound_proof/sound_proof.h"
 #include "comp/compose/compose.h"
@@ -285,6 +287,48 @@ bool proof::queue_writes_jpeg_frames ( ) {
 	output::queue_reset ( );
 
 	return finished && frames && still && refused == 2;
+}
+
+bool proof::queue_writes_float_frames ( ) {
+	base::writer out;
+	base::writer bright;
+	base::writer plain;
+	base::writer script;
+	base::list < uint8_t > file;
+	base::list < float > read;
+	media::picture flat;
+	int32_t width = 0;
+	int32_t height = 0;
+	bool frames = true;
+
+	temp_path ( "slate_proof_deep_##.exr", bright );
+	temp_path ( "slate_proof_deep_##.tif", plain );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Out width=120 height=80 rate=10 duration=1\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=40 height=40\nrender_add path=\"" ).add ( bright.get ( ) ).add ( "\" from=0 to=0.2\nrender_add path=\"" ).add ( plain.get ( ) ).add ( "\" from=0 to=0.2\nrender_start" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 || output::queue_now.jobs.count ( ) != 2 )
+		return false;
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].format.is ( "exr" ) && output::queue_now.jobs [ 1 ].state == output::job_state::DONE && output::queue_now.jobs [ 1 ].format.is ( "tif" );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+		base::writer name;
+		base::writer other;
+
+		output::frame_path ( bright.get ( ), i, name );
+		output::frame_path ( plain.get ( ), i, other );
+		frames = frames && host::read_file ( name.get ( ), file ) && media::exr_read ( file.data ( ), file.count ( ), width, height, read ) && width == 120 && height == 80;
+		frames = frames && read [ ( 40 * 120 + 60 ) * 4 ] > 0.99f && read [ ( 40 * 120 + 60 ) * 4 + 1 ] < 0.01f && read [ ( 5 * 120 + 5 ) * 4 + 2 ] > 0.02f && read [ ( 5 * 120 + 5 ) * 4 + 2 ] < 0.04f;
+		frames = frames && host::read_file ( other.get ( ), file ) && media::tiff_read ( file.data ( ), file.count ( ), flat ) && flat.width == 120 && flat.rgba [ ( 40 * 120 + 60 ) * 4 ] > 250 && flat.rgba [ ( 5 * 120 + 5 ) * 4 + 2 ] == 0x30;
+		host::remove_file ( name.get ( ) );
+		host::remove_file ( other.get ( ) );
+	}
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return finished && frames;
 }
 
 bool proof::movies_export_and_import_back ( ) {

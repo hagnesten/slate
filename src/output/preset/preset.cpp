@@ -11,7 +11,9 @@ const output::preset_kind output::preset_kinds [ preset_count ] = {
 	{ "avi", "AVI JPEG", "avi", "jpeg", ".avi", "" },
 	{ "gif", "Animated GIF", "gif", "jpeg", ".gif", "256 colors" },
 	{ "png", "PNG sequence", "png", "jpeg", "_####.png", "Lossless" },
-	{ "jpg", "JPEG sequence", "jpg", "jpeg", "_####.jpg", "" }
+	{ "jpg", "JPEG sequence", "jpg", "jpeg", "_####.jpg", "" },
+	{ "exr", "OpenEXR sequence", "exr", "jpeg", "_####.exr", "Linear half float" },
+	{ "tif", "TIFF sequence", "tif", "jpeg", "_####.tif", "Lossless" }
 };
 
 int32_t output::preset_find ( const char* key ) {

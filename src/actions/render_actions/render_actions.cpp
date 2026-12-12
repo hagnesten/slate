@@ -166,20 +166,22 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_mov = size > 4 && base::equal_loose ( path + size - 4, ".mov" );
 	bool as_mp4 = size > 4 && base::equal_loose ( path + size - 4, ".mp4" );
 	bool as_mkv = size > 4 && base::equal_loose ( path + size - 4, ".mkv" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : "png" );
+	bool as_exr = size > 4 && base::equal_loose ( path + size - 4, ".exr" );
+	bool as_tif = size > 4 && base::equal_loose ( path + size - 4, ".tif" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : "png" );
 	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : "jpeg" );
 	double from = base::json_number ( args, "from", 0.0 );
 	double to = base::json_number ( args, "to", in->duration );
 	double scale = base::json_number ( args, "scale", preset ? static_cast < double > ( output::preset_now.scale ) : 100.0 );
 	double quality = base::json_number ( args, "quality", preset ? static_cast < double > ( output::preset_now.quality ) : 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) ) {
-		error.add ( "format must be mp4, mov, mkv or avi (a movie with sound), gif, or png or jpg (a numbered picture sequence); other video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) ) {
+		error.add ( "format must be mp4, mov, mkv or avi (a movie with sound), gif, or png, jpg, tif or exr (a numbered picture sequence); other video formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) ) {
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -221,7 +223,7 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	int32_t kind = output::preset_find ( format );
 
 	if ( kind < 0 || quality < 1.0 || quality > 100.0 || scale < 5.0 || scale > 100.0 ) {
-		error.add ( "format must be mp4, mov_h264, mkv, mov_jpeg, avi, gif, png or jpg, quality 1 to 100 and scale 5 to 100" );
+		error.add ( "format must be mp4, mov_h264, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100 and scale 5 to 100" );
 
 		return false;
 	}
@@ -319,7 +321,7 @@ void actions::render_actions_add ( ) {
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
 	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
-	with_text ( add, "format", false, "mp4, mov, mkv, avi, gif, png or jpg; taken from the path when left out" );
+	with_text ( add, "format", false, "mp4, mov, mkv, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
 	with_text ( add, "codec", false, "Picture coding for movies: jpeg or h264; h264 for mp4 and mkv, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
@@ -330,7 +332,7 @@ void actions::render_actions_add ( ) {
 
 	action& preset = registry_add ( "render_preset", "Output settings", "Composition", "Sets or reads the output settings the render queue uses when a job is added without a path: format, quality, size and folder.", render_preset, false );
 
-	with_text ( preset, "format", false, "mp4, mov_h264, mkv, mov_jpeg, avi, gif, png or jpg" );
+	with_text ( preset, "format", false, "mp4, mov_h264, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif" );
 	with_number ( preset, "quality", false, "Picture quality, 1 to 100" );
 	with_number ( preset, "scale", false, "Output size in percent, 5 to 100" );
 	with_text ( preset, "folder", false, "Folder the files are written to; empty writes beside the saved project" );

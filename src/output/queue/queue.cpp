@@ -3,6 +3,8 @@
 #include "comp/mix/mix.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
+#include "media/images/tiff/tiff.h"
+#include "media/images/exr/exr.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -199,7 +201,9 @@ bool output::queue_frame ( job& which ) {
 		choice.half_color = which.quality < 90;
 		choice.progressive = which.progressive;
 
-		if ( !( which.format.is ( "jpg" ) ? media::jpeg_write ( image, choice, file ) : media::png_write ( image, true, file ) ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) ) {
+		bool made = which.format.is ( "exr" ) ? media::exr_write ( frame.rgba.data ( ), frame.width, frame.height, false, file ) : which.format.is ( "tif" ) ? media::tiff_write ( image, file ) : which.format.is ( "jpg" ) ? media::jpeg_write ( image, choice, file ) : media::png_write ( image, true, file );
+
+		if ( !made || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) ) {
 			queue_fail ( which, "Could not write the frame file" );
 
 			return false;
