@@ -10,7 +10,19 @@ namespace comp {
 		float leading = 120.0f;
 		int32_t align = 1;
 		bool bold = false;
+		bool lively = false;
+		float range_start = 0.0f;
+		float range_end = 100.0f;
+		float range_soft = 0.0f;
+		float shift_x = 0.0f;
+		float shift_y = 0.0f;
+		float grow = 100.0f;
+		float turn = 0.0f;
 	};
+
+	int32_t letters_count ( const char* words );
+
+	float letters_weight ( const letters_style& style, int32_t index, int32_t count );
 
 	const media::font_face* letters_face ( bool bold );
 

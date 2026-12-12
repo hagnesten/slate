@@ -81,12 +81,36 @@ float comp::letters_line_width ( const media::font_face& face, const char* words
 	return wide;
 }
 
+int32_t comp::letters_count ( const char* words ) {
+	int32_t count = 0;
+	int32_t at = 0;
+	int32_t total = base::length ( words );
+
+	while ( at < total ) {
+		uint32_t code = 0;
+
+		at += base::next_code ( words + at, code );
+		count += code != '\n' ? 1 : 0;
+	}
+
+	return count;
+}
+
+float comp::letters_weight ( const letters_style& style, int32_t index, int32_t count ) {
+	float place = ( static_cast < float > ( index ) + 0.5f ) / static_cast < float > ( base::most ( count, 1 ) ) * 100.0f;
+	float soft = base::most ( style.range_soft, 0.001f );
+
+	return base::clamp ( ( place - style.range_start ) / soft + 0.5f, 0.0f, 1.0f ) * base::clamp ( ( style.range_end - place ) / soft + 0.5f, 0.0f, 1.0f );
+}
+
 void comp::letters_outline ( const char* words, const letters_style& style, draw::outline& out ) {
 	const media::font_face* face = letters_face ( style.bold );
 	base::list < media::font_point > points;
 	float pen_y = 0.0f;
 	int32_t begin = 0;
 	int32_t total = base::length ( words );
+	int32_t letters = style.lively ? letters_count ( words ) : 0;
+	int32_t letter = 0;
 
 	if ( !face || style.size <= 0.0f )
 		return;
@@ -110,6 +134,8 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 
 			int32_t glyph = media::font_glyph ( *face, code );
 			int32_t ring = 0;
+			int32_t before = out.xs.count ( );
+			float advance = media::font_advance ( *face, glyph ) * scale;
 
 			points.clear ( );
 
@@ -123,7 +149,27 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 				}
 			}
 
-			pen_x += media::font_advance ( *face, glyph ) * scale + style.tracking * style.size / 1000.0f;
+			float weight = style.lively ? letters_weight ( style, letter, letters ) : 0.0f;
+
+			if ( weight > 0.0f ) {
+				float middle_x = pen_x + advance * 0.5f;
+				float middle_y = pen_y - style.size * 0.35f;
+				float size = 1.0f + ( style.grow / 100.0f - 1.0f ) * weight;
+				float angle = style.turn * weight * base::pi / 180.0f;
+				float turn_x = base::cosine ( angle ) * size;
+				float turn_y = base::sine ( angle ) * size;
+
+				for ( int32_t i = before; i < out.xs.count ( ); i++ ) {
+					float dx = out.xs [ i ] - middle_x;
+					float dy = out.ys [ i ] - middle_y;
+
+					out.xs [ i ] = middle_x + dx * turn_x - dy * turn_y + style.shift_x * weight;
+					out.ys [ i ] = middle_y + dx * turn_y + dy * turn_x + style.shift_y * weight;
+				}
+			}
+
+			letter++;
+			pen_x += advance + style.tracking * style.size / 1000.0f;
 		}
 
 		pen_y += style.size * style.leading / 100.0f;

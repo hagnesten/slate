@@ -15,6 +15,7 @@
 #include "actions/caption_actions/caption_actions.h"
 #include "actions/track_actions/track_actions.h"
 #include "actions/depth_actions/depth_actions.h"
+#include "actions/text_actions/text_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -84,6 +85,7 @@ void actions::registry_fill ( ) {
 	caption_actions_add ( );
 	track_actions_add ( );
 	depth_actions_add ( );
+	text_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

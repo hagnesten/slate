@@ -139,6 +139,31 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 		style.leading = leading [ 0 ];
 		style.align = which.align.is ( "left" ) ? 0 : which.align.is ( "right" ) ? 2 : 1;
 		style.bold = which.bold;
+
+		if ( layer_property ( which, "range_start" ) ) {
+			float start [ 4 ] = { };
+			float end [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+			float soft [ 4 ] = { };
+			float shift [ 4 ] = { };
+			float grow [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+			float turn [ 4 ] = { };
+
+			layer_value ( in, which, "range_start", time, start );
+			layer_value ( in, which, "range_end", time, end );
+			layer_value ( in, which, "range_soft", time, soft );
+			layer_value ( in, which, "char_offset", time, shift );
+			layer_value ( in, which, "char_scale", time, grow );
+			layer_value ( in, which, "char_rotation", time, turn );
+			style.lively = true;
+			style.range_start = start [ 0 ];
+			style.range_end = end [ 0 ];
+			style.range_soft = soft [ 0 ];
+			style.shift_x = shift [ 0 ];
+			style.shift_y = shift [ 1 ];
+			style.grow = base::most ( grow [ 0 ], 0.0f );
+			style.turn = turn [ 0 ];
+		}
+
 		letters_outline ( which.words.get ( ), style, out );
 
 		return !out.ends.empty ( );

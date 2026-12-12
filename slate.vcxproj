@@ -44,6 +44,7 @@
     <ClCompile Include="src\actions\render_actions\render_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
+    <ClCompile Include="src\actions\text_actions\text_actions.cpp" />
     <ClCompile Include="src\actions\time_actions\time_actions.cpp" />
     <ClCompile Include="src\actions\track_actions\track_actions.cpp" />
     <ClCompile Include="src\anim\expressions\lexer\lexer.cpp" />
@@ -184,6 +185,7 @@
     <ClInclude Include="src\actions\render_actions\render_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
+    <ClInclude Include="src\actions\text_actions\text_actions.h" />
     <ClInclude Include="src\actions\time_actions\time_actions.h" />
     <ClInclude Include="src\actions\track_actions\track_actions.h" />
     <ClInclude Include="src\anim\expressions\lexer\lexer.h" />
