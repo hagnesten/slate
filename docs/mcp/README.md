@@ -88,7 +88,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
 | `slate_draw_stroke` | Draws a freehand stroke through points as its own layer. |
-| `slate_footage_import` | Brings a PNG picture into the project. |
+| `slate_footage_import` | Brings a PNG or JPEG picture into the project. JPEG may be baseline or progressive, and its EXIF orientation is applied. |
 | `slate_footage_list` | Lists imported files. |
 | `slate_layer_add_footage` | Adds an imported picture as a layer. |
 | `slate_layer_add_comp` | Nests one composition in another. |
@@ -158,9 +158,9 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 
 | Tool | Does |
 | --- | --- |
-| `slate_render_frame` | Renders one frame. With `path` it writes a PNG; without it the picture comes back to the caller as an image block. |
+| `slate_render_frame` | Renders one frame. With `path` it writes a PNG, or a JPEG when the path ends in `.jpg` (`quality`, `progressive`); without it the picture comes back to the caller as an image block. |
 | `slate_render_pixel` | Reads the color of one pixel of a rendered frame. |
-| `slate_render_add` | Queues a composition for export: `movie.gif`, or `shot_####.png` for a numbered sequence, with optional `from`, `to` and `scale`. |
+| `slate_render_add` | Queues a composition for export: `movie.gif`, or `shot_####.png` or `shot_####.jpg` for a numbered sequence, with optional `from`, `to`, `scale`, and for JPEG `quality` and `progressive`. |
 | `slate_render_start` | Renders every waiting job. It returns when they are done unless `wait=false`. |
 | `slate_render_list` | Lists jobs with state and progress. |
 | `slate_render_remove` | Removes one job, or all of them. |
