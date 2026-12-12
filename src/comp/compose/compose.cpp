@@ -1,5 +1,6 @@
 #include "comp/compose/compose.h"
 #include "draw/gpu_blend/gpu_blend.h"
+#include "draw/gpu_place/gpu_place.h"
 #include "fx/shading/shading.h"
 #include "comp/letters/letters.h"
 #include "comp/project/project.h"
@@ -393,9 +394,13 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			for ( int32_t i = 0; i < mixed.rgba.count ( ) && i < second.rgba.count ( ); i++ )
 				mixed.rgba [ i ] = base::mix ( mixed.rgba [ i ], second.rgba [ i ], part );
 
-			draw::canvas_place ( picture, mixed, place );
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, mixed, place ) )
+				draw::canvas_place ( picture, mixed, place );
 		} else if ( source && !source->missing ) {
-			draw::canvas_place ( picture, footage_frame ( *source, at ), place );
+			const draw::canvas& frame = footage_frame ( *source, at );
+
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, frame, place ) )
+				draw::canvas_place ( picture, frame, place );
 		}
 	}
 
@@ -409,7 +414,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			layer_guides_now = false;
 			compose_frame ( *inner, base::clamp ( layer_time ( in, which, time ), 0.0, inner->duration ), frame, depth + 1, false );
 			layer_guides_now = guides;
-			draw::canvas_place ( picture, frame, place );
+
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, frame, place ) )
+				draw::canvas_place ( picture, frame, place );
 		}
 	}
 

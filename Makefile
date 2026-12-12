@@ -78,6 +78,7 @@ SOURCES = \
 	src/draw/gpu_blend/gpu_blend.cpp \
 	src/draw/gpu_compose/gpu_compose.cpp \
 	src/draw/gpu_kernels/gpu_kernels.cpp \
+	src/draw/gpu_place/gpu_place.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
 	src/draw/shader_tree/shader_tree.cpp \
@@ -274,6 +275,7 @@ HEADERS = \
 	src/draw/gpu_blend/gpu_blend.h \
 	src/draw/gpu_compose/gpu_compose.h \
 	src/draw/gpu_kernels/gpu_kernels.h \
+	src/draw/gpu_place/gpu_place.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
 	src/draw/shader_tree/shader_tree.h \

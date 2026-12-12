@@ -187,6 +187,9 @@
     <Filter Include="src\draw\gpu_kernels">
       <UniqueIdentifier>{1C13EBF1-E004-4D53-B365-1D7A11F12723}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_place">
+      <UniqueIdentifier>{0FEDA1EF-423F-4759-BC52-54BD959F110C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\icons">
       <UniqueIdentifier>{86C79D8C-7ECA-44A8-BE55-F56ED4CD1C8C}</UniqueIdentifier>
     </Filter>
@@ -834,6 +837,9 @@
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp">
       <Filter>src\draw\gpu_kernels</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_place\gpu_place.cpp">
+      <Filter>src\draw\gpu_place</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\icons\icons.cpp">
       <Filter>src\draw\icons</Filter>
     </ClCompile>
@@ -1415,6 +1421,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h">
       <Filter>src\draw\gpu_kernels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\gpu_place\gpu_place.h">
+      <Filter>src\draw\gpu_place</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\icons\icons.h">
       <Filter>src\draw\icons</Filter>

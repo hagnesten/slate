@@ -1,6 +1,7 @@
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_kernels/gpu_kernels.h"
 #include "draw/gpu_blend/gpu_blend.h"
+#include "draw/gpu_place/gpu_place.h"
 
 draw::gpu_kernels_state draw::gpu_kernels_now;
 
@@ -24,6 +25,7 @@ bool draw::gpu_ready ( bool software ) {
 
 void draw::gpu_forget ( ) {
 	gpu_blend_forget ( );
+	gpu_place_forget ( );
 	host::gpu_release ( gpu_kernels_now.over );
 	gpu_kernels_now = gpu_kernels_state { };
 	host::gpu_close ( );

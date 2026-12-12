@@ -3,6 +3,7 @@
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_kernels/gpu_kernels.h"
 #include "draw/gpu_blend/gpu_blend.h"
+#include "draw/gpu_place/gpu_place.h"
 #include "draw/shader_tree/shader_tree.h"
 #include "base/digest/digest.h"
 #include "base/memory/memory.h"
@@ -186,6 +187,33 @@ bool proof::gpu_blends_match_the_processor ( ) {
 			fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.002f;
 
 		tested += fine ? 1 : 0;
+	}
+
+	draw::canvas source;
+	const float turns [ 4 ] = { 0.0f, 17.0f, -40.0f, 90.0f };
+	const float scales [ 4 ] = { 1.0f, 0.3f, 2.5f, 0.6f };
+
+	draw::canvas_size ( source, 23, 17 );
+
+	for ( int32_t i = 0; i < 23 * 17 * 4; i++ ) {
+		seed = seed * 1664525u + 1013904223u;
+		source.rgba [ i ] = static_cast < float > ( seed >> 24 ) / 255.0f;
+	}
+
+	for ( int32_t i = 0; i < 23 * 17; i++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			source.rgba [ i * 4 + c ] *= source.rgba [ i * 4 + 3 ];
+
+	for ( int32_t k = 0; k < 4 && fine; k++ ) {
+		draw::canvas processor = under;
+		draw::canvas graphics = under;
+		draw::affine place = draw::affine_join ( draw::affine_move ( 14.5f, 8.25f ), draw::affine_join ( draw::affine_turn ( turns [ k ] ), draw::affine_scale ( scales [ k ], scales [ k ] * 1.1f ) ) );
+
+		draw::canvas_place ( processor, source, place );
+		fine = draw::gpu_place ( graphics, source, place );
+
+		for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ )
+			fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.002f;
 	}
 
 	draw::gpu_forget ( );
