@@ -160,6 +160,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | More keying | `hue_key`, `extract` |
 | More stylize | `vhs`, `crt`, `light_leak`, `spotlight`, `edge_fade`, `scatter`, `engrave`, `color_vignette` |
 | More distort | `shear`, `mirror_four`, `block_displace`, `crop` |
+| Transition | `linear_wipe`, `radial_wipe`, `iris_wipe`, `blinds`, `checker_wipe`, `dissolve`, `gradient_wipe`, `slide`, `barn_doors`; `slate_transition_add kind=<one> at=in seconds=0.5` keyframes it at a layer's start or end |
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
 | Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut` |
