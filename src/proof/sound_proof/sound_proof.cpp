@@ -340,13 +340,21 @@ bool proof::speech_and_beats_are_found ( ) {
 	actions::script_run ( "comp_open comp=Talk\ncaption_detect", out );
 
 	bool plain = said && comp::composition_find ( *comp::project_find ( "Talk" ), "Caption 6" ) && comp::composition_find ( *comp::project_find ( "Talk" ), "Caption 6" )->words.is ( "Caption 2" );
-	int32_t refused = actions::script_run ( "comp_create name=Mute width=64 height=64\nspeech_find\ncaption_detect\nbeat_markers\ncomp_open comp=Talk\nbeat_markers sensitivity=200", out );
+	out.clear ( );
+
+	bool cut = actions::script_run ( "silence_remove layer=slate_proof_talk.wav padding=0", out ) == 0 && base::find ( out.get ( ), "\"pieces\":2" ) > 0;
+	const comp::layer* head = comp::composition_find ( *comp::project_find ( "Talk" ), "slate_proof_talk.wav" );
+	const comp::layer* tail = comp::composition_find ( *comp::project_find ( "Talk" ), "slate_proof_talk.wav 2" );
+
+	cut = cut && head && tail && head->in_point == 0.0 && base::absolute ( static_cast < float > ( head->out_point - 1.08 ) ) < 0.1f && tail->in_point == head->out_point && base::absolute ( static_cast < float > ( tail->out_point - 2.2 ) ) < 0.2f && base::absolute ( static_cast < float > ( head->start + 0.47 ) ) < 0.08f && base::absolute ( sound_heard ( "Talk", 0.3, 0 ) ) > 0.02f && sound_heard ( "Talk", 3.0, 0 ) == 0.0f;
+
+	int32_t refused = actions::script_run ( "comp_create name=Mute width=64 height=64\nspeech_find\ncaption_detect\nbeat_markers\ncomp_open comp=Talk\nbeat_markers sensitivity=200\nsilence_remove layer=nothing", out );
 
 	host::remove_file ( talk_path.get ( ) );
 	host::remove_file ( drum_path.get ( ) );
 	comp::project_reset ( );
 
-	return heard && timed && spans.count ( ) <= 7 && placed && plain && refused == 4;
+	return heard && timed && spans.count ( ) <= 7 && placed && plain && cut && refused == 5;
 }
 
 bool proof::own_templates_save_and_return ( ) {

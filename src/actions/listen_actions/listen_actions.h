@@ -14,5 +14,7 @@ namespace actions {
 
 	bool beat_markers ( const base::json& args, base::json& result, base::writer& error );
 
+	bool silence_remove ( const base::json& args, base::json& result, base::writer& error );
+
 	void listen_actions_add ( );
 }

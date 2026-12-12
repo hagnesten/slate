@@ -218,7 +218,95 @@ bool actions::beat_markers ( const base::json& args, base::json& result, base::w
 	return true;
 }
 
+bool actions::silence_remove ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = nullptr;
+	base::list < media::span > spans;
+	base::list < comp::layer > rebuilt;
+	double pad = base::json_number ( args, "padding", 0.05 );
+	double cursor = 0.0;
+	int32_t pieces = 0;
+
+	if ( !listen_spans ( args, in, spans, error ) )
+		return false;
+
+	comp::layer* which = args_layer ( *in, args, error );
+
+	if ( !which )
+		return false;
+
+	if ( which->stretch != 100.0 || which->reversed || comp::layer_property ( *which, "time_remap" ) || pad < 0.0 || pad > 5.0 ) {
+		error.add ( "the layer must play at normal speed, forward and without time remapping, and padding must be 0 to 5 seconds" );
+
+		return false;
+	}
+
+	if ( spans.empty ( ) ) {
+		error.add ( "no speech was found in '" ).add ( in->name.get ( ) ).add ( "', so nothing was cut" );
+
+		return false;
+	}
+
+	uint64_t target = which->id;
+	double before = which->out_point - which->in_point;
+
+	for ( const comp::layer& each : in->layers ) {
+		if ( each.id != target ) {
+			rebuilt.push ( each );
+
+			continue;
+		}
+
+		cursor = each.in_point;
+
+		for ( const media::span& said : spans ) {
+			double from = base::most ( said.from - pad, each.in_point );
+			double to = base::least ( said.to + pad, each.out_point );
+
+			if ( to - from < 1.0 / in->rate )
+				continue;
+
+			comp::layer& piece = rebuilt.push ( each );
+
+			if ( pieces > 0 ) {
+				base::writer name;
+
+				name.add ( each.name.get ( ) ).add ( " " ).number ( pieces + 1 );
+				piece.id = comp::project_id ( );
+				piece.name = base::text ( name.get ( ) );
+			}
+
+			piece.start = each.start - ( from - cursor );
+			piece.in_point = cursor;
+			piece.out_point = cursor + ( to - from );
+			cursor = piece.out_point;
+			pieces++;
+		}
+	}
+
+	if ( pieces == 0 ) {
+		error.add ( "the layer does not overlap any speech, so nothing was cut" );
+
+		return false;
+	}
+
+	in->layers = rebuilt;
+	base::json_put ( result, "comp", in->name.get ( ) );
+	base::json_put ( result, "pieces", static_cast < double > ( pieces ) );
+	base::json_put ( result, "removed_seconds", base::most ( before - ( cursor - comp::composition_layer ( *in, target )->in_point ), 0.0 ) );
+	base::json_put ( result, "ends_at", cursor );
+
+	return true;
+}
+
 void actions::listen_actions_add ( ) {
+	action& quiet = registry_add ( "silence_remove", "Remove silence", "Layer", "Cuts the quiet stretches out of a layer and closes the gaps, leaving one piece for each stretch of speech.", silence_remove, true );
+
+	with_text ( quiet, "comp", false, "Composition name; the open one when left out" );
+	with_text ( quiet, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_number ( quiet, "padding", false, "Seconds kept before and after each stretch of speech; 0.05 when left out" );
+	with_number ( quiet, "gap", false, "Pauses shorter than this are kept, in seconds; 0.35 when left out" );
+	with_number ( quiet, "shortest", false, "Sounds shorter than this are treated as silence, in seconds; 0.25 when left out" );
+
 	action& find = registry_add ( "speech_find", "Find speech", "Composition", "Listens to the composition and reports where someone is talking and where it is quiet.", speech_find, false );
 
 	with_text ( find, "comp", false, "Composition name; the open one when left out" );
