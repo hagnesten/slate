@@ -85,6 +85,7 @@
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\crafts\crafts.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
+    <ClCompile Include="src\fx\extras\extras.cpp" />
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
@@ -248,6 +249,7 @@
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\crafts\crafts.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
+    <ClInclude Include="src\fx\extras\extras.h" />
     <ClInclude Include="src\fx\finishes\finishes.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\grades\grades.h" />

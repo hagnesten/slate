@@ -19,6 +19,7 @@
 #include "fx/voices/voices.h"
 #include "fx/wipes/wipes.h"
 #include "fx/keying/keying.h"
+#include "fx/extras/extras.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -105,6 +106,7 @@ void fx::catalog_fill ( ) {
 	voices_add ( );
 	wipes_add ( );
 	keying_add ( );
+	extras_add ( );
 	channels_add ( );
 	scenes_add ( );
 	transitions_add ( );

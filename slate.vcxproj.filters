@@ -208,6 +208,9 @@
     <Filter Include="src\fx\distort">
       <UniqueIdentifier>{B9ADEA47-2367-4AEF-80AF-3FBBE7588381}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\extras">
+      <UniqueIdentifier>{815EE038-9617-4DA3-B1EC-1AEF0770F140}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\finishes">
       <UniqueIdentifier>{2D6747F1-F099-482E-8040-5E60FB78B0D9}</UniqueIdentifier>
     </Filter>
@@ -750,6 +753,9 @@
     <ClCompile Include="src\fx\distort\distort.cpp">
       <Filter>src\fx\distort</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\extras\extras.cpp">
+      <Filter>src\fx\extras</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\finishes\finishes.cpp">
       <Filter>src\fx\finishes</Filter>
     </ClCompile>
@@ -1232,6 +1238,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\distort\distort.h">
       <Filter>src\fx\distort</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\extras\extras.h">
+      <Filter>src\fx\extras</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\finishes\finishes.h">
       <Filter>src\fx\finishes</Filter>
