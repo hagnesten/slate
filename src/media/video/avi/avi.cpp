@@ -380,7 +380,7 @@ bool media::film_picture ( const film& from, int32_t index, picture& out ) {
 			pixel [ 0 ] = row [ x * parts + 2 ];
 			pixel [ 1 ] = row [ x * parts + 1 ];
 			pixel [ 2 ] = row [ x * parts ];
-			pixel [ 3 ] = 255;
+			pixel [ 3 ] = from.clear && parts == 4 ? row [ x * parts + 3 ] : 255;
 		}
 	}
 
