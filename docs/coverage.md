@@ -10,7 +10,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Window with its own title bar | Partial | `src/host/window`, `src/studio/session`; Windows done, Linux and macOS windows not yet |
 | Theme, dark and light | Done | `src/studio/theme` |
 | Interface motion with a pixel-exact landing test | Done | `src/studio/motion`; View > Interface motion sets full, reduced or off; clips in `docs/media/motion_*.gif` |
-| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch. Bin, viewer, timeline, inspector, render queue, and the Effects and Templates panels (`src/workbench/views/shelf`, click to add) are live; Scopes, Mixer, Character and Tracker panels are still empty |
+| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch. Bin, viewer, timeline, inspector, render queue, the Effects and Templates panels (`src/workbench/views/shelf`, click to add), Scopes (histogram, luma waveform and level readouts, `scope_read`) and Mixer (output and per-layer meters, mute) are live; Character and Tracker panels are still empty |
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
