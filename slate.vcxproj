@@ -36,6 +36,7 @@
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp" />
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
+    <ClCompile Include="src\actions\listen_actions\listen_actions.cpp" />
     <ClCompile Include="src\actions\look_actions\look_actions.cpp" />
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
@@ -114,6 +115,7 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\media\sound\clip\clip.cpp" />
     <ClCompile Include="src\media\sound\flac\flac.cpp" />
+    <ClCompile Include="src\media\sound\listen\listen.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
     <ClCompile Include="src\media\text\captions\captions.cpp" />
     <ClCompile Include="src\media\video\avi\avi.cpp" />
@@ -188,6 +190,7 @@
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
     <ClInclude Include="src\actions\footage_actions\footage_actions.h" />
     <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
+    <ClInclude Include="src\actions\listen_actions\listen_actions.h" />
     <ClInclude Include="src\actions\look_actions\look_actions.h" />
     <ClInclude Include="src\actions\mask_actions\mask_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
@@ -272,6 +275,7 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\media\sound\clip\clip.h" />
     <ClInclude Include="src\media\sound\flac\flac.h" />
+    <ClInclude Include="src\media\sound\listen\listen.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
     <ClInclude Include="src\media\text\captions\captions.h" />
     <ClInclude Include="src\media\video\avi\avi.h" />

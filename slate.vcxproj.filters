@@ -37,6 +37,9 @@
     <Filter Include="src\actions\layer_actions">
       <UniqueIdentifier>{8641A80C-21A6-453B-ADB1-E5FA0B78C94D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\listen_actions">
+      <UniqueIdentifier>{1F75E365-D12A-450D-9E6E-D9F9424714B6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\look_actions">
       <UniqueIdentifier>{D2C2F72B-0078-4A32-9E84-FF3A4DE358E2}</UniqueIdentifier>
     </Filter>
@@ -331,6 +334,9 @@
     <Filter Include="src\media\sound\flac">
       <UniqueIdentifier>{426AF51A-13D4-46DC-ABD5-76AEE0B880A7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\listen">
+      <UniqueIdentifier>{80D1F06D-3A4A-4D43-8494-B1D8CDA0BEA7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
@@ -576,6 +582,9 @@
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp">
       <Filter>src\actions\layer_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\listen_actions\listen_actions.cpp">
+      <Filter>src\actions\listen_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\look_actions\look_actions.cpp">
       <Filter>src\actions\look_actions</Filter>
     </ClCompile>
@@ -810,6 +819,9 @@
     <ClCompile Include="src\media\sound\flac\flac.cpp">
       <Filter>src\media\sound\flac</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\listen\listen.cpp">
+      <Filter>src\media\sound\listen</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
@@ -1025,6 +1037,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\layer_actions\layer_actions.h">
       <Filter>src\actions\layer_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\listen_actions\listen_actions.h">
+      <Filter>src\actions\listen_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\look_actions\look_actions.h">
       <Filter>src\actions\look_actions</Filter>
@@ -1277,6 +1292,9 @@
     </ClInclude>
     <ClInclude Include="src\media\sound\flac\flac.h">
       <Filter>src\media\sound\flac</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\listen\listen.h">
+      <Filter>src\media\sound\listen</Filter>
     </ClInclude>
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>

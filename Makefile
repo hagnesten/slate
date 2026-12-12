@@ -35,6 +35,7 @@ SOURCES = \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
+	src/actions/listen_actions/listen_actions.cpp \
 	src/actions/look_actions/look_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
@@ -113,6 +114,7 @@ SOURCES = \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
+	src/media/sound/listen/listen.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/text/captions/captions.cpp \
 	src/media/video/avi/avi.cpp \
@@ -187,6 +189,7 @@ HEADERS = \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
+	src/actions/listen_actions/listen_actions.h \
 	src/actions/look_actions/look_actions.h \
 	src/actions/mask_actions/mask_actions.h \
 	src/actions/project_actions/project_actions.h \
@@ -271,6 +274,7 @@ HEADERS = \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \
+	src/media/sound/listen/listen.h \
 	src/media/sound/wav/wav.h \
 	src/media/text/captions/captions.h \
 	src/media/video/avi/avi.h \
