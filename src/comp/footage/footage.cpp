@@ -2,6 +2,7 @@
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
+#include "media/sound/flac/flac.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "host/files/files.h"
@@ -59,10 +60,12 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	if ( !host::read_file ( path, file ) )
 		return false;
 
-	if ( media::wav_is ( file.data ( ), file.count ( ) ) ) {
+	bool lossless = media::flac_is ( file.data ( ), file.count ( ) );
+
+	if ( lossless || media::wav_is ( file.data ( ), file.count ( ) ) ) {
 		media::sound read;
 
-		if ( !media::wav_read ( file.data ( ), file.count ( ), read ) || read.samples.empty ( ) )
+		if ( !( lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read ) ) || read.samples.empty ( ) )
 			return false;
 
 		footage_hear ( into, read );

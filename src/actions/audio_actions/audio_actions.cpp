@@ -3,6 +3,7 @@
 #include "actions/args/args.h"
 #include "comp/mix/mix.h"
 #include "media/sound/wav/wav.h"
+#include "media/sound/flac/flac.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -40,14 +41,16 @@ bool actions::audio_export ( const base::json& args, base::json& result, base::w
 	if ( !audio_range ( args, in, from, to, error ) )
 		return false;
 
-	if ( size < 5 || !base::equal_loose ( path + size - 4, ".wav" ) ) {
-		error.add ( "path must end in .wav; other sound formats are not built yet" );
+	bool lossless = size > 5 && base::equal_loose ( path + size - 5, ".flac" );
+
+	if ( !lossless && ( size < 5 || !base::equal_loose ( path + size - 4, ".wav" ) ) ) {
+		error.add ( "path must end in .wav or .flac; other sound formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( bits != 16 && bits != 24 && bits != 32 ) || rate < 8000 || rate > 192000 ) {
-		error.add ( "bits must be 16, 24 or 32 (32 is floating point), and rate 8000 to 192000" );
+	if ( ( bits != 16 && bits != 24 && bits != 32 ) || ( lossless && bits == 32 ) || rate < 8000 || rate > 192000 ) {
+		error.add ( "bits must be 16, 24 or 32 (32 is floating point, for .wav only), and rate 8000 to 192000" );
 
 		return false;
 	}
@@ -57,7 +60,7 @@ bool actions::audio_export ( const base::json& args, base::json& result, base::w
 
 	media::sound_level level = media::sound_measure ( paced, 0, media::sound_frames ( paced ) );
 
-	if ( !media::wav_write ( paced, bits, file ) || !host::write_file ( path, file.data ( ), file.count ( ) ) ) {
+	if ( !( lossless ? media::flac_write ( paced, bits, file ) : media::wav_write ( paced, bits, file ) ) || !host::write_file ( path, file.data ( ), file.count ( ) ) ) {
 		error.add ( "could not write " ).add ( path );
 
 		return false;
@@ -102,10 +105,10 @@ bool actions::audio_level ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::audio_actions_add ( ) {
-	action& save = registry_add ( "audio_export", "Export audio", "Composition", "Mixes the sound of a composition and writes it as a WAV file.", audio_export, false );
+	action& save = registry_add ( "audio_export", "Export audio", "Composition", "Mixes the sound of a composition and writes it as a WAV or FLAC file.", audio_export, false );
 
 	with_text ( save, "comp", false, "Composition name; the open one when left out" );
-	with_text ( save, "path", true, "File to write, ending in .wav" );
+	with_text ( save, "path", true, "File to write, ending in .wav or .flac" );
 	with_number ( save, "from", false, "Start time in seconds" );
 	with_number ( save, "to", false, "End time in seconds" );
 	with_number ( save, "bits", false, "16, 24 or 32 (floating point); 24 when left out" );
