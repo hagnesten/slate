@@ -15,7 +15,15 @@ namespace draw {
 		uint32_t spare [ 2 ] = { };
 	};
 
+	struct shade_settings {
+		uint32_t count = 0;
+		uint32_t spare [ 3 ] = { };
+		float params [ 60 ] = { };
+	};
+
 	extern gpu_kernels_state gpu_kernels_now;
+
+	bool gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs, int32_t input_count, const float* params, int32_t param_count );
 
 	bool gpu_ready ( bool software );
 

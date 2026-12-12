@@ -27,6 +27,41 @@ void draw::gpu_forget ( ) {
 	host::gpu_close ( );
 }
 
+bool draw::gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs, int32_t input_count, const float* params, int32_t param_count ) {
+	host::gpu_buffer under;
+	host::gpu_buffer reads [ 8 ];
+	host::gpu_buffer settings;
+	shade_settings values;
+	int32_t count = target.width * target.height;
+	bool fine = kernel && count > 0 && input_count >= 0 && input_count <= 8 && param_count >= 0 && param_count <= 60;
+
+	for ( int32_t i = 0; fine && i < input_count; i++ )
+		fine = inputs [ i ]->width == target.width && inputs [ i ]->height == target.height;
+
+	if ( !fine )
+		return false;
+
+	values.count = static_cast < uint32_t > ( count );
+
+	for ( int32_t i = 0; i < param_count; i++ )
+		values.params [ i ] = params [ i ];
+
+	fine = host::gpu_make ( under, target.rgba.data ( ), count, 16, true ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
+
+	for ( int32_t i = 0; fine && i < input_count; i++ )
+		fine = host::gpu_make ( reads [ i ], inputs [ i ]->rgba.data ( ), count, 16, false );
+
+	fine = fine && host::gpu_run ( kernel, settings, reads, input_count, under, ( count + kernel_group - 1 ) / kernel_group );
+	fine = fine && host::gpu_fetch ( under, target.rgba.data ( ), count * 16 );
+	host::gpu_free ( under );
+	host::gpu_free ( settings );
+
+	for ( host::gpu_buffer& each : reads )
+		host::gpu_free ( each );
+
+	return fine;
+}
+
 bool draw::gpu_over ( canvas& target, const canvas& layer, float opacity ) {
 	host::gpu_buffer under;
 	host::gpu_buffer over;

@@ -2,6 +2,7 @@
 #include "draw/svg/svg.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_kernels/gpu_kernels.h"
+#include "draw/shader_tree/shader_tree.h"
 #include "base/digest/digest.h"
 #include "base/memory/memory.h"
 #include "host/files/files.h"
@@ -90,14 +91,57 @@ bool proof::gpu_matches_the_processor ( ) {
 	expected = under;
 	draw::canvas_merge ( expected, over, 0.6f, draw::blend_mode::NORMAL, 0 );
 
+	draw::canvas original = under;
+
 	bool ran = draw::gpu_over ( under, over, 0.6f );
 
 	for ( int32_t i = 0; ran && i < under.rgba.count ( ); i++ )
 		worst = base::most ( worst, base::absolute ( under.rgba [ i ] - expected.rgba [ i ] ) );
 
+	base::list < uint8_t > program;
+	base::writer error;
+	const char* blend = "// over, written in the shader language\nfade = p0.x;\nout = in0 * fade + under * (1 - in0.w * fade);\n";
+	const char* busy = "c = in0;\ngray = dot3(c, vec(0.2126, 0.7152, 0.0722, 0));\nout = vec(mix(c.x, gray.x, p0.y), sqrt(abs(c.y - 0.5)), clamp(c.z * 2 - 0.3, 0, 1), step(0.5, c.w) + pow(c.w + 0.25, 2) - fract(c.x * 3.5) + floor(-c.y * 2) / max(p0.z, 1));\n";
+	const float params [ 4 ] = { 0.6f, 0.35f, 4.0f, 0.0f };
+	float busy_worst = 0.0f;
+	bool compiled = draw::shader_compile ( blend, program, error );
+	void* kernel = compiled ? host::gpu_kernel ( program.data ( ), program.count ( ) ) : nullptr;
+	const draw::canvas* inputs [ 1 ] = { &over };
+	draw::canvas again = original;
+	bool shaded_fine = kernel && draw::gpu_shade ( kernel, again, inputs, 1, params, 4 );
+
+	host::gpu_release ( kernel );
+	kernel = nullptr;
+
+	draw::canvas source = over;
+	draw::canvas busy_out = over;
+
+	compiled = compiled && draw::shader_compile ( busy, program, error );
+	kernel = compiled ? host::gpu_kernel ( program.data ( ), program.count ( ) ) : nullptr;
+	inputs [ 0 ] = &source;
+	shaded_fine = shaded_fine && kernel && draw::gpu_shade ( kernel, busy_out, inputs, 1, params, 4 );
+	host::gpu_release ( kernel );
+
+	for ( int32_t i = 0; shaded_fine && i < 37 * 19; i++ ) {
+		const float* c = source.rgba.data ( ) + i * 4;
+		float gray = c [ 0 ] * 0.2126f + c [ 1 ] * 0.7152f + c [ 2 ] * 0.0722f;
+		float lit = c [ 3 ] + 0.25f;
+		float spread = c [ 0 ] * 3.5f;
+		float want [ 4 ] = { c [ 0 ] + ( gray - c [ 0 ] ) * 0.35f, base::root ( base::absolute ( c [ 1 ] - 0.5f ) ), base::clamp ( c [ 2 ] * 2.0f - 0.3f, 0.0f, 1.0f ), ( c [ 3 ] >= 0.5f ? 1.0f : 0.0f ) + lit * lit - ( spread - base::floor ( spread ) ) + base::floor ( -c [ 1 ] * 2.0f ) / 4.0f };
+
+		for ( int32_t part = 0; part < 4; part++ )
+			busy_worst = base::most ( busy_worst, base::absolute ( busy_out.rgba [ i * 4 + part ] - want [ part ] ) );
+	}
+
+	bool refused = !draw::shader_compile ( "out = wobble(1);", program, error ) && !draw::shader_compile ( "x = 1;", program, error ) && !draw::shader_compile ( "out = in0 +;", program, error ) && !draw::shader_compile ( "p1 = 2; out = p1;", program, error );
+	float blend_worst = 0.0f;
+
+	for ( int32_t i = 0; shaded_fine && i < again.rgba.count ( ); i++ )
+		blend_worst = base::most ( blend_worst, base::absolute ( again.rgba [ i ] - expected.rgba [ i ] ) );
+
 	draw::gpu_forget ( );
 
-	return hashed && packed && ran && worst < 1.0e-5f;
+	return hashed && packed && ran && worst < 1.0e-5f && shaded_fine && blend_worst < 1.0e-5f && busy_worst < 2.0e-4f && refused;
 }
 
 float proof::cover_sum ( const draw::cover& from ) {
