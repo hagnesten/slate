@@ -8,6 +8,9 @@
 #include "actions/comp_actions/comp_actions.h"
 #include "workbench/playback/playback.h"
 #include "workbench/views/inspector/inspector.h"
+#include "workbench/views/scopes/scopes.h"
+#include "comp/compose/compose.h"
+#include "base/math/math.h"
 #include "comp/project/project.h"
 #include "comp/mix/mix.h"
 #include "host/speaker/speaker.h"
@@ -113,6 +116,33 @@ bool studio::play_sound ( const base::json& args, base::json& result, base::writ
 	return true;
 }
 
+bool studio::scope_read ( const base::json& args, base::json& result, base::writer& error ) {
+	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+	draw::canvas frame;
+
+	if ( !open ) {
+		error.add ( "no composition is open" );
+
+		return false;
+	}
+
+	double time = base::clamp ( base::json_number ( args, "time", open->time ), 0.0, open->duration );
+	workbench::scope_reading* reading = new ( base::allocate ( sizeof ( workbench::scope_reading ) ) ) workbench::scope_reading ( );
+
+	comp::compose_frame ( *open, time, frame );
+	workbench::scope_measure ( frame, *reading );
+	base::json_put ( result, "comp", open->name.get ( ) );
+	base::json_put ( result, "time", time );
+	base::json_put ( result, "average", static_cast < double > ( reading->average ) );
+	base::json_put ( result, "darkest", static_cast < double > ( reading->darkest ) );
+	base::json_put ( result, "brightest", static_cast < double > ( reading->brightest ) );
+	base::json_put ( result, "black_share", static_cast < double > ( reading->crushed ) );
+	base::json_put ( result, "clipped_share", static_cast < double > ( reading->clipped ) );
+	base::release ( reading );
+
+	return true;
+}
+
 bool studio::play_back ( const base::json& args, base::json& result, base::writer& error ) {
 	base::json step;
 
@@ -194,6 +224,7 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "view_motion", "Interface motion", "View", "Sets how much the interface animates: full, reduced or off. Steps to the next level when none is named.", view_motion, false ), "level", false, "full, reduced or off" );
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );
 	actions::with_keys ( actions::registry_add ( "play_toggle", "Play or pause", "Composition", "Starts playback of the open composition from the playhead, or pauses it.", play_toggle, false ), "Space" );
+	actions::with_number ( actions::registry_add ( "scope_read", "Read scopes", "Composition", "Measures a frame the way the scopes do: average, darkest and brightest level, and how much is pure black or clipped.", scope_read, false ), "time", false, "Time in seconds; the playhead when left out" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );
 	actions::with_keys ( actions::registry_add ( "play_back", "Step back", "Composition", "Moves the playhead one frame back.", play_back, false ), "Ctrl+Left" );

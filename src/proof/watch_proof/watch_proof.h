@@ -18,4 +18,6 @@ namespace proof {
 	bool watch_controls_belong_to_the_person ( );
 
 	bool shelves_add_effects_and_templates ( );
+
+	bool scopes_and_mixer_read_the_frame ( );
 }

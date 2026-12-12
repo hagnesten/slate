@@ -1,6 +1,8 @@
 #include "proof/watch_proof/watch_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
 #include "studio/watch/watch.h"
+#include "workbench/views/scopes/scopes.h"
+#include "base/memory/memory.h"
 #include "studio/frame/frame.h"
 #include "studio/stage/stage.h"
 #include "studio/menus/menus.h"
@@ -261,6 +263,44 @@ bool proof::shelves_add_effects_and_templates ( ) {
 	studio::frame_now = kept;
 
 	return added && built;
+}
+
+bool proof::scopes_and_mixer_read_the_frame ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	draw::surface again;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	actions::script_run ( "comp_create name=Half width=200 height=100\ncomp_set background=#000000\nlayer_add_solid name=White color=#ffffff width=100 height=100\nproperty_set property=position value=50,50\nscope_read", out );
+
+	bool told = base::find ( out.get ( ), "\"average\":0.5" ) >= 0 && base::find ( out.get ( ), "\"brightest\":1" ) >= 0 && base::find ( out.get ( ), "\"black_share\":0.5" ) >= 0 && base::find ( out.get ( ), "\"clipped_share\":0.5" ) >= 0;
+
+	studio::frame_now.active = studio::workspace::COLOR;
+	draw::surface_size ( page, 1440, 900 );
+	watch_frames ( page, 0.0, 1.0 );
+
+	const workbench::scope_reading& seen = workbench::scopes_now.reading;
+	bool measured = seen.samples > 1000 && base::absolute ( seen.average - 0.5f ) < 0.02f && seen.red [ workbench::scope_bins - 1 ] > seen.samples / 3 && seen.blue [ 0 ] > seen.samples / 3 && seen.wave [ workbench::scope_levels - 1 ] > 0 && seen.wave [ ( workbench::scope_columns - 1 ) * workbench::scope_levels ] > 0;
+
+	studio::frame_now.active = studio::workspace::AUDIO;
+	watch_frames ( page, 1.1, 2.0 );
+	draw::surface_size ( again, 1440, 900 );
+	again.pixels = page.pixels;
+	watch_frames ( page, 2.1, 2.2 );
+
+	bool steady = base::same ( page.pixels.data ( ), again.pixels.data ( ), 1440 * 900 * 4 );
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return told && measured && steady;
 }
 
 bool proof::watch_controls_belong_to_the_person ( ) {
