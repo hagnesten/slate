@@ -55,5 +55,25 @@ namespace media {
 
 	bool webp_read ( const uint8_t* data, int64_t size, picture& out );
 
+	constexpr int32_t webp_block_bits = 4;
+
+	constexpr int32_t webp_run_limit = 4096;
+
+	constexpr int32_t webp_run_least = 3;
+
+	extern const uint8_t webp_tried_modes [ 6 ];
+
+	uint32_t webp_sub ( uint32_t a, uint32_t b );
+
+	int32_t webp_weight ( uint32_t rest );
+
+	void webp_lengths ( const uint32_t* counts, int32_t size, int32_t limit, uint8_t* lengths );
+
+	void webp_codes ( const uint8_t* lengths, int32_t size, uint16_t* codes );
+
+	void webp_put_code ( bit_writer& to, const uint32_t* counts, int32_t size, uint8_t* lengths, uint16_t* codes );
+
+	void webp_put_image ( bit_writer& to, const uint32_t* pixels, int32_t count, bool top );
+
 	bool webp_write ( const picture& from, base::list < uint8_t >& out );
 }

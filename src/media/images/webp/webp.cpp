@@ -518,45 +518,321 @@ bool media::webp_read ( const uint8_t* data, int64_t size, picture& out ) {
 	return true;
 }
 
+const uint8_t media::webp_tried_modes [ 6 ] = { 1, 2, 5, 11, 12, 13 };
+
+uint32_t media::webp_sub ( uint32_t a, uint32_t b ) {
+	return ( ( ( a | 0x00FF00FFu ) - ( b & 0xFF00FF00u ) ) & 0xFF00FF00u ) | ( ( ( a | 0xFF00FF00u ) - ( b & 0x00FF00FFu ) ) & 0x00FF00FFu );
+}
+
+int32_t media::webp_weight ( uint32_t rest ) {
+	int32_t sum = 0;
+
+	for ( int32_t shift = 0; shift < 32; shift += 8 ) {
+		int32_t value = static_cast < int32_t > ( ( rest >> shift ) & 255 );
+
+		sum += value < 128 ? value : 256 - value;
+	}
+
+	return sum;
+}
+
+void media::webp_lengths ( const uint32_t* counts, int32_t size, int32_t limit, uint8_t* lengths ) {
+	base::list < uint64_t > weights;
+	base::list < int32_t > parents;
+	base::list < uint8_t > open;
+	int32_t used = 0;
+	int32_t only = 0;
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		lengths [ i ] = 0;
+
+		if ( counts [ i ] ) {
+			used++;
+			only = i;
+		}
+	}
+
+	if ( used == 1 )
+		lengths [ only ] = 1;
+
+	if ( used < 2 )
+		return;
+
+	for ( uint64_t floor = 1; ; floor *= 2 ) {
+		int32_t deepest = 0;
+
+		weights.clear ( );
+		parents.clear ( );
+		open.clear ( );
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			weights.push ( counts [ i ] ? base::most ( static_cast < uint64_t > ( counts [ i ] ), floor ) : 0 );
+			parents.push ( -1 );
+			open.push ( counts [ i ] ? 1 : 0 );
+		}
+
+		for ( int32_t left = used; left > 1; left-- ) {
+			int32_t first = -1;
+			int32_t second = -1;
+
+			for ( int32_t i = 0; i < weights.count ( ); i++ ) {
+				if ( !open [ i ] )
+					continue;
+
+				if ( first < 0 || weights [ i ] < weights [ first ] ) {
+					second = first;
+					first = i;
+				} else if ( second < 0 || weights [ i ] < weights [ second ] ) {
+					second = i;
+				}
+			}
+
+			open [ first ] = 0;
+			open [ second ] = 0;
+			parents [ first ] = weights.count ( );
+			parents [ second ] = weights.count ( );
+			weights.push ( weights [ first ] + weights [ second ] );
+			parents.push ( -1 );
+			open.push ( 1 );
+		}
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			int32_t depth = 0;
+
+			for ( int32_t at = i; counts [ i ] && parents [ at ] >= 0; at = parents [ at ] )
+				depth++;
+
+			lengths [ i ] = static_cast < uint8_t > ( base::least ( depth, 255 ) );
+			deepest = base::most ( deepest, depth );
+		}
+
+		if ( deepest <= limit )
+			return;
+	}
+}
+
+void media::webp_codes ( const uint8_t* lengths, int32_t size, uint16_t* codes ) {
+	int32_t counts [ 17 ] = { };
+	int32_t next [ 17 ] = { };
+
+	for ( int32_t i = 0; i < size; i++ )
+		counts [ lengths [ i ] ]++;
+
+	counts [ 0 ] = 0;
+
+	for ( int32_t i = 1; i < 17; i++ )
+		next [ i ] = ( next [ i - 1 ] + counts [ i - 1 ] ) << 1;
+
+	for ( int32_t i = 0; i < size; i++ )
+		codes [ i ] = lengths [ i ] ? static_cast < uint16_t > ( next [ lengths [ i ] ]++ ) : 0;
+}
+
+void media::webp_put_code ( bit_writer& to, const uint32_t* counts, int32_t size, uint8_t* lengths, uint16_t* codes ) {
+	uint32_t seen [ 19 ] = { };
+	uint8_t short_lengths [ 19 ] = { };
+	uint16_t short_codes [ 19 ] = { };
+	int32_t used = 0;
+	int32_t only = 0;
+	int32_t kinds = 0;
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		if ( counts [ i ] ) {
+			used++;
+			only = i;
+		}
+	}
+
+	if ( used < 2 && only < 256 ) {
+		for ( int32_t i = 0; i < size; i++ )
+			lengths [ i ] = 0;
+
+		bits_put ( to, 1, 2 );
+		bits_put ( to, only > 1 ? 1 : 0, 1 );
+		bits_put ( to, static_cast < uint32_t > ( only ), only > 1 ? 8 : 1 );
+
+		return;
+	}
+
+	webp_lengths ( counts, size, 15, lengths );
+	webp_codes ( lengths, size, codes );
+
+	for ( int32_t i = 0; i < size; i++ )
+		seen [ lengths [ i ] ]++;
+
+	for ( int32_t i = 0; i < 16; i++ )
+		kinds += seen [ i ] ? 1 : 0;
+
+	if ( kinds < 2 )
+		seen [ seen [ 0 ] ? 1 : 0 ] = 1;
+
+	webp_lengths ( seen, 19, 7, short_lengths );
+	webp_codes ( short_lengths, 19, short_codes );
+	bits_put ( to, 0, 1 );
+	bits_put ( to, 15, 4 );
+
+	for ( int32_t i = 0; i < 19; i++ )
+		bits_put ( to, short_lengths [ webp_length_order [ i ] ], 3 );
+
+	bits_put ( to, 0, 1 );
+
+	for ( int32_t i = 0; i < size; i++ )
+		bits_code ( to, short_codes [ lengths [ i ] ], short_lengths [ lengths [ i ] ] );
+}
+
+void media::webp_put_image ( bit_writer& to, const uint32_t* pixels, int32_t count, bool top ) {
+	base::list < uint32_t > counts;
+	uint8_t lengths [ 4 ] [ 280 ];
+	uint16_t codes [ 4 ] [ 280 ];
+	const int32_t shifts [ 4 ] = { 8, 16, 0, 24 };
+
+	counts.resize ( 4 * 280 );
+
+	for ( uint32_t& each : counts )
+		each = 0;
+
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
+		if ( pass ) {
+			bits_put ( to, 0, top ? 2 : 1 );
+
+			for ( int32_t part = 0; part < 4; part++ )
+				webp_put_code ( to, counts.data ( ) + part * 280, part ? 256 : 280, lengths [ part ], codes [ part ] );
+
+			bits_put ( to, 9, 4 );
+		}
+
+		for ( int32_t i = 0; i < count; ) {
+			int32_t run = 0;
+
+			while ( i > 0 && run < webp_run_limit && i + run < count && pixels [ i + run ] == pixels [ i - 1 ] )
+				run++;
+
+			if ( run >= webp_run_least ) {
+				int32_t symbol = run - 1;
+				int32_t extra = 0;
+				int32_t spare = 0;
+
+				if ( run > 4 ) {
+					int32_t high = 0;
+
+					while ( ( ( run - 1 ) >> ( high + 1 ) ) > 0 )
+						high++;
+
+					extra = high - 1;
+					spare = ( run - 1 ) & ( ( 1 << extra ) - 1 );
+					symbol = 2 * high + ( ( ( run - 1 ) >> extra ) & 1 );
+				}
+
+				if ( !pass )
+					counts [ 256 + symbol ]++;
+				else if ( lengths [ 0 ] [ 256 + symbol ] )
+					bits_code ( to, codes [ 0 ] [ 256 + symbol ], lengths [ 0 ] [ 256 + symbol ] );
+
+				if ( pass )
+					bits_put ( to, static_cast < uint32_t > ( spare ), extra );
+
+				i += run;
+
+				continue;
+			}
+
+			for ( int32_t part = 0; part < 4; part++ ) {
+				int32_t value = static_cast < int32_t > ( ( pixels [ i ] >> shifts [ part ] ) & 255 );
+
+				if ( !pass )
+					counts [ part * 280 + value ]++;
+				else if ( lengths [ part ] [ value ] )
+					bits_code ( to, codes [ part ] [ value ], lengths [ part ] [ value ] );
+			}
+
+			i++;
+		}
+	}
+}
+
 bool media::webp_write ( const picture& from, base::list < uint8_t >& out ) {
 	base::list < uint8_t > body;
+	base::list < uint32_t > plain;
+	base::list < uint32_t > rest;
+	base::list < uint32_t > modes;
 	bit_writer to;
 
 	if ( from.width < 1 || from.height < 1 || from.width > webp_side_limit || from.height > webp_side_limit || from.rgba.count ( ) < from.width * from.height * 4 )
 		return false;
 
+	int32_t width = from.width;
+	int32_t height = from.height;
+	int32_t side = 1 << webp_block_bits;
+	int32_t across = ( width + side - 1 ) >> webp_block_bits;
+	int32_t down = ( height + side - 1 ) >> webp_block_bits;
+
+	plain.resize ( width * height );
+	rest.resize ( width * height );
+	modes.resize ( across * down );
+
+	for ( int32_t i = 0; i < width * height; i++ ) {
+		const uint8_t* pixel = from.rgba.data ( ) + i * 4;
+		uint32_t green = pixel [ 1 ];
+
+		plain [ i ] = ( static_cast < uint32_t > ( pixel [ 3 ] ) << 24 ) | ( ( ( pixel [ 0 ] - green ) & 255 ) << 16 ) | ( green << 8 ) | ( ( pixel [ 2 ] - green ) & 255 );
+	}
+
+	for ( int32_t block_y = 0; block_y < down; block_y++ ) {
+		for ( int32_t block_x = 0; block_x < across; block_x++ ) {
+			int32_t best = 0;
+			int64_t least = -1;
+
+			for ( int32_t tried = 0; tried < 6; tried++ ) {
+				int64_t cost = 0;
+
+				for ( int32_t y = block_y * side; y < base::least ( height, ( block_y + 1 ) * side ); y++ ) {
+					for ( int32_t x = block_x * side; x < base::least ( width, ( block_x + 1 ) * side ); x++ ) {
+						int32_t at = y * width + x;
+
+						if ( y > 0 && x > 0 )
+							cost += webp_weight ( webp_sub ( plain [ at ], webp_predict ( webp_tried_modes [ tried ], plain [ at - 1 ], plain [ at - width ], plain [ at - width - 1 ], plain [ at - width + 1 ] ) ) );
+					}
+				}
+
+				if ( least < 0 || cost < least ) {
+					least = cost;
+					best = webp_tried_modes [ tried ];
+				}
+			}
+
+			modes [ block_y * across + block_x ] = 0xFF000000u | ( static_cast < uint32_t > ( best ) << 8 );
+		}
+	}
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			int32_t at = y * width + x;
+			uint32_t guess = 0xFF000000u;
+
+			if ( y == 0 && x > 0 )
+				guess = plain [ at - 1 ];
+			else if ( y > 0 && x == 0 )
+				guess = plain [ at - width ];
+			else if ( y > 0 )
+				guess = webp_predict ( static_cast < int32_t > ( ( modes [ ( y >> webp_block_bits ) * across + ( x >> webp_block_bits ) ] >> 8 ) & 15 ), plain [ at - 1 ], plain [ at - width ], plain [ at - width - 1 ], plain [ at - width + 1 ] );
+
+			rest [ at ] = webp_sub ( plain [ at ], guess );
+		}
+	}
+
 	body.push ( 0x2F );
 	to.out = &body;
-	bits_put ( to, static_cast < uint32_t > ( from.width - 1 ), 14 );
-	bits_put ( to, static_cast < uint32_t > ( from.height - 1 ), 14 );
+	bits_put ( to, static_cast < uint32_t > ( width - 1 ), 14 );
+	bits_put ( to, static_cast < uint32_t > ( height - 1 ), 14 );
 	bits_put ( to, 1, 1 );
 	bits_put ( to, 0, 3 );
-	bits_put ( to, 0, 3 );
-
-	for ( int32_t part = 0; part < 4; part++ ) {
-		bits_put ( to, 0, 1 );
-		bits_put ( to, 8, 4 );
-
-		for ( int32_t i = 0; i < 12; i++ )
-			bits_put ( to, i == 2 || i == 11 ? 1 : 0, 3 );
-
-		bits_put ( to, 0, 1 );
-
-		for ( int32_t i = 0; i < ( part ? 256 : 280 ); i++ )
-			bits_put ( to, i < 256 ? 1 : 0, 1 );
-	}
-
-	bits_put ( to, 1, 4 );
-
-	for ( int32_t i = 0; i < from.width * from.height; i++ ) {
-		const uint8_t* pixel = from.rgba.data ( ) + i * 4;
-
-		bits_code ( to, pixel [ 1 ], 8 );
-		bits_code ( to, pixel [ 0 ], 8 );
-		bits_code ( to, pixel [ 2 ], 8 );
-		bits_code ( to, pixel [ 3 ], 8 );
-	}
-
+	bits_put ( to, 1, 1 );
+	bits_put ( to, 2, 2 );
+	bits_put ( to, 1, 1 );
+	bits_put ( to, 0, 2 );
+	bits_put ( to, webp_block_bits - 2, 3 );
+	webp_put_image ( to, modes.data ( ), modes.count ( ), false );
+	bits_put ( to, 0, 1 );
+	webp_put_image ( to, rest.data ( ), rest.count ( ), true );
 	bits_flush ( to );
 
 	uint32_t bytes = static_cast < uint32_t > ( body.count ( ) );
