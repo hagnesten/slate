@@ -109,6 +109,7 @@
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\perspective\perspective.cpp" />
+    <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\shading\shading.cpp" />
     <ClCompile Include="src\fx\sounds\sounds.cpp" />
@@ -297,6 +298,7 @@
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\perspective\perspective.h" />
+    <ClInclude Include="src\fx\scene_shaders\scene_shaders.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\shading\shading.h" />
     <ClInclude Include="src\fx\sounds\sounds.h" />

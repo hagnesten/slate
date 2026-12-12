@@ -108,6 +108,7 @@ SOURCES = \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
+	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
 	src/fx/sounds/sounds.cpp \
@@ -296,6 +297,7 @@ HEADERS = \
 	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
+	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \
 	src/fx/sounds/sounds.h \

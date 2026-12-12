@@ -280,6 +280,9 @@
     <Filter Include="src\fx\perspective">
       <UniqueIdentifier>{C151EB6D-1ED9-4BF0-B119-134E6ADC0492}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\scene_shaders">
+      <UniqueIdentifier>{1401B945-394C-4132-82FB-CD4CBCCA4B80}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\scenes">
       <UniqueIdentifier>{B5C903B1-6932-432B-A658-D26F4F38D93C}</UniqueIdentifier>
     </Filter>
@@ -900,6 +903,9 @@
     <ClCompile Include="src\fx\perspective\perspective.cpp">
       <Filter>src\fx\perspective</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp">
+      <Filter>src\fx\scene_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\scenes\scenes.cpp">
       <Filter>src\fx\scenes</Filter>
     </ClCompile>
@@ -1457,6 +1463,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\perspective\perspective.h">
       <Filter>src\fx\perspective</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\scene_shaders\scene_shaders.h">
+      <Filter>src\fx\scene_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\scenes\scenes.h">
       <Filter>src\fx\scenes</Filter>
