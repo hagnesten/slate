@@ -46,7 +46,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Item | State | Where |
 | --- | --- | --- |
 | Effect system | Partial | `src/fx/catalog`, `src/comp/effect`; every effect is one catalog entry that becomes a tool, a menu item, a finder entry and an inspector section with keyframable settings; adjustment layers apply effects to what is below. Effects run on the processor, not the GPU, and after the layer's transform |
-| Blur and sharpen | Partial | `src/fx/blurs`; Gaussian, box, directional, sharpen. No radial, lens, bilateral or channel blurs yet |
+| Blur and sharpen | Partial | `src/fx/blurs`, `src/fx/finishes`; Gaussian, box, directional, zoom, spin, tilt shift, median, sharpen, unsharp mask, high pass. No lens, bilateral or channel blurs yet |
 | Color correction and grading | Partial | `src/fx/colors`, `src/fx/grades`; brightness and contrast, hue and saturation, levels, exposure, invert, tint, tritone, fill, posterize, threshold, black and white, color balance, vibrance, temperature, sepia, solarize, gamma, channel mixer, shadows and highlights, lift-gamma-gain, replace color, leave color, bleach bypass, S-curve, fade, auto levels, equalize. No point curves, LUTs or scopes yet |
 | Distort | Partial | `src/fx/distort`, `src/fx/warps`; offset, flip, mirror, wave, bulge, twirl, ripple, polar coordinates, kaleidoscope, tile, lens distortion, chromatic aberration, RGB split, glitch, turbulent displace, transform. Effects work in composition space, so centers are measured on the frame. No mesh warp, corner pin or map-driven displacement yet |
 | Generate | Partial | `src/fx/generate`, `src/fx/patterns`; gradient, radial gradient, four-color gradient, checkerboard, grid, stripes, dots, cells, circle, fractal noise. No lens flare, stroke or audio spectrum yet |
@@ -54,7 +54,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Noise and grain | Partial | `src/fx/stylize`; noise with gray or colored, still or moving grain. No denoise or matched grain yet |
 | Perspective | Missing | |
 | Simulation and particles | Missing | |
-| Stylize | Partial | `src/fx/stylize`; mosaic, vignette, glow, drop shadow, outline, emboss, find edges, scanlines, halftone. No cartoon, roughen edges or strobe yet |
+| Stylize | Partial | `src/fx/stylize`, `src/fx/finishes`; mosaic, vignette, glow, drop shadow, inner shadow, long shadow, bevel, outline, emboss, find edges, scanlines, halftone, dither, cartoon, strobe, roughen edges. No brush strokes, scatter or texturize yet |
 | Time | Missing | |
 | Transitions | Missing | |
 | Audio effects | Missing | |

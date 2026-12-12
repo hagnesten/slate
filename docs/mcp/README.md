@@ -119,10 +119,10 @@ Every effect has its own tool named `slate_fx_<effect>`, which adds it to a laye
 
 | Group | Effects |
 | --- | --- |
-| Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen` |
+| Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
 | Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize` |
 | Keying | `luma_key`, `color_key`, `alpha_levels`, `invert_alpha`, `unmultiply`, `spill_suppress`, `matte_choke` |
-| Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone` |
+| Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone`, `dither`, `long_shadow`, `inner_shadow`, `bevel`, `cartoon`, `strobe`, `roughen_edges` |
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform` |
 | Generate | `gradient`, `radial_gradient`, `checkerboard`, `grid`, `fractal_noise`, `stripes`, `dots`, `cells`, `circle`, `four_color` |
 
