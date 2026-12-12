@@ -18,4 +18,6 @@ namespace proof {
 	bool dot_at ( const char* name, double time, int32_t x );
 
 	bool layers_stretch_reverse_and_remap ( );
+
+	bool every_template_builds_and_draws ( );
 }

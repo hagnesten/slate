@@ -2,6 +2,7 @@
 #include "proof/matte_proof/matte_proof.h"
 #include "media/sound/wav/wav.h"
 #include "comp/mix/mix.h"
+#include "templates/library/library.h"
 #include "workbench/playback/playback.h"
 #include "host/speaker/speaker.h"
 #include "comp/compose/compose.h"
@@ -269,6 +270,50 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 	comp::project_reset ( );
 
 	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
+}
+
+bool proof::every_template_builds_and_draws ( ) {
+	base::writer out;
+	bool fine = templates::design_count >= 12;
+
+	comp::project_reset ( );
+
+	for ( int32_t i = 0; i < templates::design_count && fine; i++ ) {
+		const templates::design& each = templates::designs [ i ];
+		base::writer line;
+		draw::canvas frame;
+		int32_t changed = 0;
+
+		for ( int32_t k = i + 1; k < templates::design_count; k++ )
+			fine = fine && !base::equal ( each.name, templates::designs [ k ].name );
+
+		line.add ( "template_apply name=" ).add ( each.name ).add ( " title=\"Slate rocks\" subtitle=\"Made here\"" );
+		fine = fine && each.title && each.group && base::length ( each.about ) > 20 && actions::script_run ( line.get ( ), out ) == 0;
+
+		const comp::composition* made = fine ? comp::project_comp ( comp::project_now.active ) : nullptr;
+
+		if ( !made || !made->name.is ( each.title ) || made->layers.empty ( ) ) {
+			fine = false;
+
+			break;
+		}
+
+		comp::compose_frame ( *made, made->duration * 0.6, frame );
+
+		for ( int32_t p = 0; p < frame.width * frame.height; p += 7 )
+			if ( base::absolute ( frame.rgba [ p * 4 ] - frame.rgba [ 0 ] ) > 0.02f || base::absolute ( frame.rgba [ p * 4 + 1 ] - frame.rgba [ 1 ] ) > 0.02f )
+				changed++;
+
+		fine = changed > 200;
+	}
+
+	int32_t before = comp::project_now.comps.count ( );
+	bool again = actions::script_run ( "template_apply name=lower_third\ntemplate_list group=Titles", out ) == 0 && comp::project_now.comps.count ( ) == before + 1 && comp::project_find ( "Lower third 2" ) != nullptr && base::find ( out.get ( ), "\"name\":\"quote_card\"" ) >= 0;
+	int32_t refused = actions::script_run ( "template_apply name=nothing", out );
+
+	comp::project_reset ( );
+
+	return fine && again && refused == 1;
 }
 
 bool proof::audio_survives_saving_and_export ( ) {
