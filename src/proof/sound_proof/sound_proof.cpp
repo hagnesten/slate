@@ -391,6 +391,62 @@ bool proof::more_audio_effects_shape_sound ( ) {
 	return sound_ok && tuned && gated && held && raised && boosted && stepped;
 }
 
+bool proof::tidy_tools_arrange_and_key ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Tidy width=400 height=200 rate=10 duration=10\nlayer_add_solid name=A width=40 height=20\nproperty_set property=position value=50,50\nlayer_add_solid name=B width=40 height=20\nproperty_set property=position value=90,120\nlayer_add_solid name=C width=40 height=20\nproperty_set property=position value=350,60", out ) == 0;
+	comp::composition* tidy = comp::project_find ( "Tidy" );
+
+	if ( !built || !tidy )
+		return false;
+
+	actions::script_run ( "layer_distribute\nlayer_align layer=A edge=left\nlayer_align layer=A edge=bottom\nlayer_rename layer=C name=Last\nlayer_flip layer=Last\nlayer_solo_only layer=B", out );
+
+	comp::layer* a = comp::composition_find ( *tidy, "A" );
+	comp::layer* b = comp::composition_find ( *tidy, "B" );
+	comp::layer* last = comp::composition_find ( *tidy, "Last" );
+	bool arranged = a && b && last && comp::layer_property ( *b, "position" )->value [ 0 ] == 200.0f && comp::layer_property ( *b, "position" )->value [ 1 ] == 120.0f && comp::layer_property ( *a, "position" )->value [ 0 ] == 20.0f && comp::layer_property ( *a, "position" )->value [ 1 ] == 190.0f && comp::layer_property ( *last, "scale" )->value [ 0 ] == -100.0f && b->solo && !a->solo;
+
+	actions::script_run ( "layer_solo_only layer=B\nlayer_set layer=A locked=true\nlayer_unlock_all\nlayer_select layer=A\nlayer_select_step to=previous", out );
+
+	bool stepped = !b->solo && !a->locked && comp::project_now.selected == b->id;
+
+	actions::script_run ( "key_add layer=B property=position time=1.03 value=0,0\nkey_add layer=B property=position time=2 value=100,0\nkey_snap layer=B\nkey_copy layer=B property=position\nkey_paste layer=A property=position time=5\nkey_repeat layer=B property=position times=2\nkey_wiggle layer=Last property=opacity amount=10 per_second=2 from=0 to=2 seed=3", out );
+
+	const comp::property* a_place = comp::layer_property ( *a, "position" );
+	const comp::property* b_place = comp::layer_property ( *b, "position" );
+	const comp::property* fade = comp::layer_property ( *last, "opacity" );
+	bool keyed = b_place->keys.count ( ) == 4 && b_place->keys [ 0 ].time == 1.0 && b_place->keys [ 3 ].time == 4.0 && b_place->keys [ 3 ].value [ 0 ] == 100.0f && a_place->keys.count ( ) == 2 && a_place->keys [ 0 ].time == 5.0 && a_place->keys [ 1 ].time == 6.0 && a_place->keys [ 1 ].value [ 0 ] == 100.0f && fade->keys.count ( ) == 5 && fade->keys [ 1 ].value [ 0 ] != fade->keys [ 2 ].value [ 0 ] && base::absolute ( fade->keys [ 1 ].value [ 0 ] - 100.0f ) <= 10.0f;
+
+	actions::script_run ( "expression_set layer=Last property=rotation expression=\"time * 10\"\nlayer_set layer=Last in=0 out=1\nexpression_bake layer=Last property=rotation\nmarker_add time=3 text=Here\nmarker_add time=1\nmarker_move from=3 to=0.5", out );
+
+	const comp::property* turn = comp::layer_property ( *last, "rotation" );
+	bool baked = turn && turn->expression.empty ( ) && turn->keys.count ( ) == 11 && base::absolute ( turn->keys [ 5 ].value [ 0 ] - 5.0f ) < 0.001f && tidy->markers.count ( ) == 2 && tidy->markers [ 0 ].time == 0.5 && tidy->markers [ 0 ].words.is ( "Here" );
+
+	actions::script_run ( "layer_reset layer=A\nlayer_fill_time layer=Last\ncomp_resize width=600 height=200\nlayer_reverse_order", out );
+	a = comp::composition_find ( *tidy, "A" );
+	b = comp::composition_find ( *tidy, "B" );
+	last = comp::composition_find ( *tidy, "Last" );
+
+	bool reset = a && comp::layer_property ( *a, "position" )->keys.empty ( ) && comp::layer_property ( *a, "position" )->value [ 0 ] == 300.0f && last->out_point == 10.0 && tidy->width == 600 && comp::layer_property ( *b, "position" )->keys [ 0 ].value [ 0 ] == 100.0f && tidy->layers [ 0 ].name.is ( "A" );
+
+	actions::script_run ( "layer_set layer=B in=2 out=6\nlayer_set layer=A in=0 out=1\nlayer_set layer=Last in=7 out=8\ncomp_trim from=1.5 to=6.5", out );
+	b = comp::composition_find ( *tidy, "B" );
+
+	bool trimmed = tidy->duration == 5.0 && tidy->layers.count ( ) == 1 && b && b->in_point == 0.5 && b->out_point == 4.5 && comp::layer_property ( *b, "position" )->keys [ 1 ].time == 0.5 && tidy->markers.empty ( );
+
+	actions::script_run ( "comp_fit", out );
+
+	bool fitted = tidy->duration == 4.5;
+	int32_t refused = actions::script_run ( "layer_align edge=sideways\nlayer_distribute\nlayer_rename name=\"\"\nkey_copy property=scale\nkey_paste property=opacity\nexpression_bake property=opacity\nmarker_move from=9 to=1\ncomp_trim from=3 to=2\nkey_repeat property=opacity", out );
+
+	comp::project_reset ( );
+
+	return arranged && stepped && keyed && baked && reset && trimmed && fitted && refused == 9;
+}
+
 bool proof::timeline_edits_keep_cuts_closed ( ) {
 	base::writer out;
 

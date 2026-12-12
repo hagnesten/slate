@@ -25,6 +25,8 @@ namespace proof {
 
 	bool more_audio_effects_shape_sound ( );
 
+	bool tidy_tools_arrange_and_key ( );
+
 	bool timeline_edits_keep_cuts_closed ( );
 
 	bool speech_and_beats_are_found ( );

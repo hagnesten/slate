@@ -46,6 +46,7 @@ SOURCES = \
 	src/actions/script/script.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/text_actions/text_actions.cpp \
+	src/actions/tidy_actions/tidy_actions.cpp \
 	src/actions/time_actions/time_actions.cpp \
 	src/actions/track_actions/track_actions.cpp \
 	src/anim/expressions/lexer/lexer.cpp \
@@ -206,6 +207,7 @@ HEADERS = \
 	src/actions/script/script.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/text_actions/text_actions.h \
+	src/actions/tidy_actions/tidy_actions.h \
 	src/actions/time_actions/time_actions.h \
 	src/actions/track_actions/track_actions.h \
 	src/anim/expressions/lexer/lexer.h \

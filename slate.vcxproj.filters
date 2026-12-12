@@ -70,6 +70,9 @@
     <Filter Include="src\actions\text_actions">
       <UniqueIdentifier>{D13A807B-CBD2-466E-A5D4-A945ABD6F1D5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\tidy_actions">
+      <UniqueIdentifier>{19B6DEB1-15D7-46E5-94A3-C7D049BD6473}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\time_actions">
       <UniqueIdentifier>{8F84A41E-401F-4CA0-84EB-99973AC16DDA}</UniqueIdentifier>
     </Filter>
@@ -633,6 +636,9 @@
     <ClCompile Include="src\actions\text_actions\text_actions.cpp">
       <Filter>src\actions\text_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\tidy_actions\tidy_actions.cpp">
+      <Filter>src\actions\tidy_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\time_actions\time_actions.cpp">
       <Filter>src\actions\time_actions</Filter>
     </ClCompile>
@@ -1106,6 +1112,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\text_actions\text_actions.h">
       <Filter>src\actions\text_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\tidy_actions\tidy_actions.h">
+      <Filter>src\actions\tidy_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\time_actions\time_actions.h">
       <Filter>src\actions\time_actions</Filter>
