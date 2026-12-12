@@ -2,6 +2,8 @@
 #include "media/pack/deflate/deflate.h"
 #include "media/images/png/png.h"
 #include "media/images/gif/gif.h"
+#include "media/video/avi/avi.h"
+#include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
 
@@ -284,6 +286,60 @@ bool proof::jpeg_progressive_matches_baseline ( ) {
 	}
 
 	return same;
+}
+
+bool proof::avi_round_trips ( ) {
+	media::avi_writer made;
+	media::film read;
+	media::picture frame;
+	media::picture back;
+	base::list < uint8_t > packed;
+	base::list < float > tone;
+	bool wrote = true;
+
+	media::avi_begin ( made, 48, 32, 12.5, 8000 );
+	tone.resize ( 640 * 2 );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+		jpeg_scene ( frame, 48, 32 );
+
+		for ( int32_t p = 0; p < 48 * 32; p++ )
+			frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( i * 50 );
+
+		wrote = wrote && media::jpeg_write ( frame, media::jpeg_choice { }, packed );
+		media::avi_frame ( made, packed.data ( ), packed.count ( ) );
+
+		for ( int32_t s = 0; s < 640; s++ ) {
+			tone [ s * 2 ] = static_cast < float > ( i ) * 0.125f;
+			tone [ s * 2 + 1 ] = -0.25f;
+		}
+
+		media::avi_sound ( made, tone.data ( ), 640 );
+	}
+
+	media::avi_end ( made );
+	read.file = made.file;
+
+	bool parsed = wrote && media::avi_is ( read.file.data ( ), read.file.count ( ) ) && media::avi_read ( read ) && read.width == 48 && read.height == 32 && read.frames.count ( ) == 5 && read.rate == 12.5 && !read.raw;
+	bool sized = parsed && media::avi_number ( read.file.data ( ) + 4, 4 ) == static_cast < uint32_t > ( read.file.count ( ) - 8 ) && media::avi_number ( read.file.data ( ) + 48, 4 ) == 5 && media::avi_number ( read.file.data ( ) + 264, 4 ) == 3200;
+	bool seen = parsed && media::film_picture ( read, 3, back ) && back.width == 48 && base::absolute ( static_cast < float > ( back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] ) - 150.0f ) < 8.0f && media::film_picture ( read, 0, back ) && back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] < 8;
+	bool heard = parsed && read.audio.rate == 8000 && read.audio.channels == 2 && read.audio.samples.count ( ) == 6400 && base::absolute ( read.audio.samples [ 2 * 1280 + 100 ] - 0.25f ) < 0.001f && base::absolute ( read.audio.samples [ 2 * 1280 + 101 ] + 0.25f ) < 0.001f;
+
+	media::film cut;
+	media::film junk;
+
+	cut.file = made.file;
+	cut.file.resize ( 300 );
+	junk.file.resize ( 64 );
+
+	bool refused = !media::avi_read ( cut ) && !media::avi_read ( junk );
+
+	cut.file = made.file;
+	cut.file.resize ( made.file.count ( ) / 2 );
+
+	bool partial = media::avi_read ( cut ) && cut.frames.count ( ) >= 2 && cut.frames.count ( ) < 5;
+
+	return parsed && sized && seen && heard && refused && partial;
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

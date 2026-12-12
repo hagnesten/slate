@@ -13,6 +13,8 @@ namespace proof {
 
 	bool queue_writes_jpeg_frames ( );
 
+	bool movies_export_and_import_back ( );
+
 	bool queue_renders_while_the_interface_runs ( );
 
 	bool help_panel_lists_and_runs_actions ( );

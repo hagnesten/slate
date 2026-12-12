@@ -24,4 +24,6 @@ namespace proof {
 	bool jpeg_progressive_matches_baseline ( );
 
 	bool jpeg_turns_and_rejects ( );
+
+	bool avi_round_trips ( );
 }

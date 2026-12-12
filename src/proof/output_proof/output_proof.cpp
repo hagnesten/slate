@@ -14,6 +14,9 @@
 #include "studio/command/command.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
+#include "media/sound/wav/wav.h"
+#include "proof/sound_proof/sound_proof.h"
+#include "comp/compose/compose.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -231,6 +234,58 @@ bool proof::queue_writes_jpeg_frames ( ) {
 	output::queue_reset ( );
 
 	return finished && frames && still && refused == 2;
+}
+
+bool proof::movies_export_and_import_back ( ) {
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer tone;
+	base::writer movie;
+	base::writer script;
+	base::writer out;
+	draw::canvas early;
+	draw::canvas late;
+
+	temp_path ( "slate_proof_hum.wav", tone );
+	temp_path ( "slate_proof_movie.avi", movie );
+	sound_tone ( made, 48000, 2, 0.0f, 1.0f, 0.5f );
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	if ( !media::wav_write ( made, 16, file ) || !host::write_file ( tone.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Out width=96 height=64 rate=10 duration=1\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nkey_add property=position time=0 value=10,32\nkey_add property=position time=1 value=86,32\nfootage_import path=\"" ).add ( tone.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_hum.wav\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"\nrender_start\ncomp_create name=Back width=96 height=64 rate=10 duration=1\nfootage_import path=\"" ).add ( movie.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_movie.avi" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].format.is ( "avi" );
+	bool described = base::find ( out.get ( ), "\"kind\":\"video\"" ) >= 0 && base::find ( out.get ( ), "\"frames\":10" ) >= 0 && base::find ( out.get ( ), "\"sound\":true" ) >= 0;
+	comp::composition* back = comp::project_find ( "Back" );
+
+	host::remove_file ( tone.get ( ) );
+	host::remove_file ( movie.get ( ) );
+
+	if ( !ran || !back || back->layers.count ( ) != 1 )
+		return false;
+
+	const comp::layer& clip = back->layers [ 0 ];
+	bool placed = clip.kind == comp::layer_kind::FOOTAGE && clip.out_point == 1.0 && comp::layer_property ( clip, "volume" ) && clip.width == 96.0f;
+
+	comp::compose_frame ( *back, 0.05, early );
+	comp::compose_frame ( *back, 0.85, late );
+
+	uint32_t before = draw::canvas_pixel ( early, 70, 32 );
+	uint32_t after = draw::canvas_pixel ( late, 70, 32 );
+	bool moved = ( ( before >> 16 ) & 255 ) < 60 && ( before & 255 ) > 30 && ( ( after >> 16 ) & 255 ) > 200 && ( ( after >> 8 ) & 255 ) < 60;
+	bool heard = base::absolute ( sound_heard ( "Back", 0.5, 0 ) - 0.5f ) < 0.001f && base::absolute ( sound_heard ( "Back", 0.5, 1 ) - 0.25f ) < 0.001f;
+
+	actions::script_run ( "property_set property=volume value=-120", out );
+
+	bool silenced = sound_heard ( "Back", 0.5, 0 ) == 0.0f;
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return described && placed && moved && heard && silenced;
 }
 
 bool proof::queue_renders_while_the_interface_runs ( ) {
