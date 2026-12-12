@@ -80,6 +80,26 @@ void mcp::server_call ( const base::json& params, base::json& result ) {
 	}
 }
 
+bool mcp::server_refuse ( const char* line, int32_t size, const char* why, base::writer& reply ) {
+	base::json request;
+	base::json answer;
+
+	if ( !base::json_parse ( line, size, request ) || !base::json_find ( request, "id" ) )
+		return false;
+
+	base::json_put ( answer, "jsonrpc", "2.0" );
+	base::json_set ( answer, "id" ) = *base::json_find ( request, "id" );
+	base::json_put ( base::json_set ( answer, "result" ), "isError", true );
+
+	base::json& part = base::json_add ( base::json_set ( base::json_set ( answer, "result" ), "content" ) );
+
+	base::json_put ( part, "type", "text" );
+	base::json_put ( part, "text", why );
+	base::json_write ( answer, reply );
+
+	return true;
+}
+
 bool mcp::server_handle ( const char* line, int32_t size, base::writer& reply ) {
 	base::json request;
 	base::json answer;
