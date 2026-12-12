@@ -1,0 +1,12 @@
+comp_create name=Grade width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Sky color=#3a78c2 width=1280 height=360
+property_set property=position value=640,180
+layer_add_solid name=Field color=#4f9a3c width=1280 height=360
+property_set property=position value=640,540
+layer_add_shape name=Sun shape=ellipse width=220 color=#f2b134
+property_set property=position value=960,200
+layer_add_shape name=Roof shape=rectangle width=300 color=#c2412e
+property_set property=position value=360,470
+comp_time time=1
+scope_view scope=vectorscope

@@ -171,7 +171,8 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_layer_add_footage` | Adds an imported picture or sound as a layer. For sound, `start` says where it begins. |
 | `slate_audio_level` | Measures the mixed sound of a composition over `from` to `to`: peak, per-side peaks, average and whether it is silent or clipping. |
 | `slate_view_graph` | Switches the timeline between layer bars and the graph editor. |
-| `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, and the share that is pure black or clipped. |
+| `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, the share that is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue. |
+| `slate_scope_view` | Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel (`scope`). |
 | `slate_play_sound` | Turns sound during playback on or off (`on`), and reports whether the composition has sound and whether the speaker is in use. |
 | `slate_audio_export` | Writes the mixed sound as a WAV or FLAC file (by the ending of `path`), with `bits` 16, 24 or, for WAV, 32, and an optional `rate`. |
 
