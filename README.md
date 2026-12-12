@@ -91,6 +91,7 @@ The program is written to `build/release/linux/slate`. It is one static file tha
 | `slate --capture <file.png>` | Draws the interface without opening a window and writes it as a PNG. Options: `--width`, `--height`, `--scale 1.25`, `--light`, `--workspace motion`, `--menu layer`, `--finder "text"`. |
 | `slate --mcp` | Runs as an MCP server on standard input and output. See [docs/mcp](docs/mcp/README.md). Add `--window` to serve from the open studio, and `--watch` to start with watch mode on. |
 | `slate --run "<commands>"` | Runs script commands, the same actions the MCP tools call. Add `--capture` to picture the result. `--script <file>` reads them from a file. |
+| `slate --templates <folder>` | Keeps your own templates in that folder instead of the settings folder (`%APPDATA%\Slate` on Windows, `~/.config/slate` on Linux). |
 | `slate --record <clip> --out <file.gif>` | Drives the interface with a scripted pointer and keyboard and writes the result as an animated GIF. Clips: `workspaces`, `menus`, `timeline`, `watch`. |
 | `slate --audit` | Lays out every workspace at 1920, 1440 and 1100 pixels wide, at 100, 125 and 150% scale, dark and light, and reports clipped, colliding or off-grid text and controls. |
 

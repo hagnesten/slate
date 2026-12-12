@@ -49,8 +49,10 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_edit_redo` | Reapplies the last undone change. |
 | `slate_edit_history` | Lists the changes that can be undone. |
 | `slate_action_list` | Lists every action with its menu and description. |
-| `slate_template_list` | Lists the built-in templates, optionally one `group`. |
-| `slate_template_apply` | Builds a new composition from a template: `name`, and optionally `title`, `subtitle`, `color`, `background` and `comp`. |
+| `slate_template_list` | Lists the built-in templates and your own (marked `own`), optionally one `group`. |
+| `slate_template_apply` | Builds a new composition from a template: `name`, and optionally `title`, `subtitle`, `color`, `background` and `comp`. For a template of your own, `title` and `subtitle` replace the text of layers named Title and Subtitle. |
+| `slate_template_save` | Keeps a composition as a template of your own: optional `comp`, `title`, `group` (for example Transitions) and `about`. It appears in the Templates panel of every project. Compositions that use footage or other compositions cannot be saved as templates yet. |
+| `slate_template_remove` | Removes one of your own templates by `name`. Built-in templates stay. |
 
 ### Compositions
 
