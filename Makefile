@@ -85,6 +85,7 @@ SOURCES = \
 	src/fx/grades/grades.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
+	src/fx/perspective/perspective.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
@@ -235,6 +236,7 @@ HEADERS = \
 	src/fx/grades/grades.h \
 	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
+	src/fx/perspective/perspective.h \
 	src/fx/scenes/scenes.h \
 	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \

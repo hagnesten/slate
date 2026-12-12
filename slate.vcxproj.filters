@@ -211,6 +211,9 @@
     <Filter Include="src\fx\patterns">
       <UniqueIdentifier>{D2B06802-FECF-49B6-8C5A-39923DFFF9A1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\perspective">
+      <UniqueIdentifier>{C151EB6D-1ED9-4BF0-B119-134E6ADC0492}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\scenes">
       <UniqueIdentifier>{B5C903B1-6932-432B-A658-D26F4F38D93C}</UniqueIdentifier>
     </Filter>
@@ -714,6 +717,9 @@
     <ClCompile Include="src\fx\patterns\patterns.cpp">
       <Filter>src\fx\patterns</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\perspective\perspective.cpp">
+      <Filter>src\fx\perspective</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\scenes\scenes.cpp">
       <Filter>src\fx\scenes</Filter>
     </ClCompile>
@@ -1157,6 +1163,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\patterns\patterns.h">
       <Filter>src\fx\patterns</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\perspective\perspective.h">
+      <Filter>src\fx\perspective</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\scenes\scenes.h">
       <Filter>src\fx\scenes</Filter>

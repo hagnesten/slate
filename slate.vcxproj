@@ -86,6 +86,7 @@
     <ClCompile Include="src\fx\grades\grades.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
+    <ClCompile Include="src\fx\perspective\perspective.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\sounds\sounds.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
@@ -236,6 +237,7 @@
     <ClInclude Include="src\fx\grades\grades.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
+    <ClInclude Include="src\fx\perspective\perspective.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\sounds\sounds.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
