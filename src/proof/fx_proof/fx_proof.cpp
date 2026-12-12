@@ -4,6 +4,8 @@
 #include "fx/tools/tools.h"
 #include "fx/shading/shading.h"
 #include "host/gpu/gpu.h"
+#include "host/files/files.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "actions/registry/registry.h"
@@ -120,8 +122,22 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			each.apply ( processor, values, when );
 			fine = fx::shade_apply ( each, graphics, values, when );
 
-			for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ )
+			for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ ) {
 				fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.003f;
+
+				if ( !fine ) {
+					base::writer why;
+					base::writer where;
+
+					why.add ( each.name ).add ( " pass " ).number ( pass ).add ( " at " ).number ( i ).add ( " cpu " ).number ( static_cast < int32_t > ( processor.rgba [ i ] * 100000.0f ) ).add ( " gpu " ).number ( static_cast < int32_t > ( graphics.rgba [ i ] * 100000.0f ) );
+
+					for ( int32_t k = 0; k < each.param_count; k++ )
+						why.add ( " p" ).number ( k ).add ( "=" ).number ( static_cast < int32_t > ( values [ k ] [ 0 ] * 1000.0f ) );
+
+					temp_path ( "slate_gpu_mismatch.txt", where );
+					host::write_file ( where.get ( ), reinterpret_cast < const uint8_t* > ( why.get ( ) ), base::length ( why.get ( ) ) );
+				}
+			}
 		}
 
 		shaded++;
