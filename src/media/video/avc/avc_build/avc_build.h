@@ -45,15 +45,19 @@ namespace media {
 
 	void avc_chroma_dc ( const avc_decoder& decoder, const int32_t* levels, int32_t list, int32_t qp, int32_t format, int32_t* out );
 
-	void avc_store_block ( avc_decoder& decoder, int32_t plane, int32_t x, int32_t y, int32_t width, int32_t height, const int32_t* prediction, const int32_t* residual, int32_t depth );
+	void avc_store_block ( avc_decoder& decoder, int32_t address, int32_t plane, int32_t x, int32_t y, int32_t width, int32_t height, const int32_t* prediction, const int32_t* residual, int32_t depth );
 
-	int32_t avc_full ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t x, int32_t y );
+	int32_t avc_edge_sample ( const avc_decoder& decoder, int32_t address, int32_t plane, int32_t x, int32_t y, int32_t width, int32_t height );
+
+	int32_t avc_full ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y );
 
 	int32_t avc_tap ( int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f );
 
-	int32_t avc_luma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth );
+	int32_t avc_luma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth );
 
-	int32_t avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t x, int32_t y, int32_t fx, int32_t fy );
+	int32_t avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy );
+
+	void avc_field_weights ( const avc_decoder& decoder, int32_t address, int32_t ref0, int32_t ref1, int32_t& w0, int32_t& w1 );
 
 	void avc_implicit_weights ( avc_decoder& decoder );
 
