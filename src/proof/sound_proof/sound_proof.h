@@ -19,6 +19,12 @@ namespace proof {
 
 	bool layers_stretch_reverse_and_remap ( );
 
+	void voice_tone ( media::sound& out, float pitch, float level );
+
+	float voice_run ( const char* name, int32_t setting, float value, media::sound& io );
+
+	bool more_audio_effects_shape_sound ( );
+
 	bool timeline_edits_keep_cuts_closed ( );
 
 	bool speech_and_beats_are_found ( );

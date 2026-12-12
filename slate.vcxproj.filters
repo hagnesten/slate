@@ -241,6 +241,9 @@
     <Filter Include="src\fx\transitions">
       <UniqueIdentifier>{51BD5040-D557-49DA-933B-3A533046C600}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\voices">
+      <UniqueIdentifier>{EFF90613-AEE7-4B3D-A685-D64FCC3CDEBE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\warps">
       <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
     </Filter>
@@ -771,6 +774,9 @@
     <ClCompile Include="src\fx\transitions\transitions.cpp">
       <Filter>src\fx\transitions</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\voices\voices.cpp">
+      <Filter>src\fx\voices</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\warps\warps.cpp">
       <Filter>src\fx\warps</Filter>
     </ClCompile>
@@ -1241,6 +1247,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\transitions\transitions.h">
       <Filter>src\fx\transitions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\voices\voices.h">
+      <Filter>src\fx\voices</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\warps\warps.h">
       <Filter>src\fx\warps</Filter>

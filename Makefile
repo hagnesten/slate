@@ -95,6 +95,7 @@ SOURCES = \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
 	src/fx/transitions/transitions.cpp \
+	src/fx/voices/voices.cpp \
 	src/fx/warps/warps.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
@@ -254,6 +255,7 @@ HEADERS = \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \
 	src/fx/transitions/transitions.h \
+	src/fx/voices/voices.h \
 	src/fx/warps/warps.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \

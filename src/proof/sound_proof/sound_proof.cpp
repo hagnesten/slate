@@ -5,6 +5,7 @@
 #include "templates/library/library.h"
 #include "templates/custom/custom.h"
 #include "media/sound/listen/listen.h"
+#include "fx/voices/voices.h"
 #include "media/color/cube/cube.h"
 #include "proof/fx_proof/fx_proof.h"
 #include "draw/path/path.h"
@@ -276,6 +277,118 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 	comp::project_reset ( );
 
 	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
+}
+
+void proof::voice_tone ( media::sound& out, float pitch, float level ) {
+	out.rate = 48000;
+	out.channels = 2;
+	out.samples.resize ( 48000 * 2 );
+
+	for ( int32_t i = 0; i < 48000; i++ ) {
+		float turns = static_cast < float > ( i ) * pitch / 48000.0f;
+
+		out.samples [ i * 2 ] = out.samples [ i * 2 + 1 ] = base::sine ( ( turns - base::floor ( turns ) ) * base::pi * 2.0f ) * level;
+	}
+}
+
+float proof::voice_run ( const char* name, int32_t setting, float value, media::sound& io ) {
+	const fx::kind* known = fx::catalog_find ( name );
+	fx::sound_apply apply = fx::sound_find ( name );
+	fx::sound_memory memory;
+	float values [ fx::param_room ] [ 4 ] = { };
+	float peak = 0.0f;
+
+	if ( !known || !apply )
+		return -1.0f;
+
+	for ( int32_t i = 0; i < known->param_count; i++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			values [ i ] [ c ] = known->params [ i ].start [ c ];
+
+	if ( setting >= 0 )
+		values [ setting ] [ 0 ] = value;
+
+	apply ( memory, io.samples.data ( ), media::sound_frames ( io ), io.rate, values, 0.0 );
+
+	for ( int32_t i = io.samples.count ( ) / 2; i < io.samples.count ( ); i++ )
+		peak = base::most ( peak, base::absolute ( io.samples [ i ] ) );
+
+	return peak;
+}
+
+bool proof::more_audio_effects_shape_sound ( ) {
+	const char* const moving [ 9 ] = { "chorus", "flanger", "phaser", "bit_crusher", "pitch_shift", "telephone", "auto_pan", "ring_modulator", "vibrato" };
+	media::sound tone;
+	media::sound kept;
+	bool sound_ok = true;
+
+	fx::catalog_fill ( );
+
+	for ( const char* name : moving ) {
+		float gap = 0.0f;
+
+		voice_tone ( tone, 440.0f, 0.5f );
+		kept = tone;
+
+		float peak = voice_run ( name, -1, 0.0f, tone );
+
+		for ( int32_t i = 0; i < tone.samples.count ( ); i++ )
+			gap += base::absolute ( tone.samples [ i ] - kept.samples [ i ] );
+
+		sound_ok = sound_ok && peak > 0.05f && peak < 2.0f && gap > 100.0f;
+	}
+
+	voice_tone ( tone, 1000.0f, 0.1f );
+
+	float lifted = voice_run ( "equalizer", 1, 12.0f, tone );
+
+	voice_tone ( tone, 100.0f, 0.1f );
+
+	float spared = voice_run ( "equalizer", 1, 12.0f, tone );
+	bool tuned = lifted > 0.35f && lifted < 0.45f && spared > 0.09f && spared < 0.115f;
+
+	voice_tone ( tone, 440.0f, 0.001f );
+
+	float hushed = voice_run ( "noise_gate", -1, 0.0f, tone );
+
+	voice_tone ( tone, 440.0f, 0.5f );
+
+	float passed = voice_run ( "noise_gate", -1, 0.0f, tone );
+	bool gated = hushed >= 0.0f && hushed < 0.0002f && passed > 0.45f;
+
+	voice_tone ( tone, 440.0f, 0.9f );
+
+	float capped = voice_run ( "limiter", 0, -6.0f, tone );
+	bool held = capped > 0.4f && capped < 0.51f;
+
+	voice_tone ( tone, 440.0f, 0.5f );
+	voice_run ( "pitch_shift", 0, 12.0f, tone );
+
+	int32_t crossings = 0;
+
+	for ( int32_t i = 24000; i + 1 < 48000; i++ )
+		crossings += ( tone.samples [ i * 2 ] < 0.0f ) != ( tone.samples [ i * 2 + 2 ] < 0.0f ) ? 1 : 0;
+
+	bool raised = crossings > 780 && crossings < 980;
+
+	voice_tone ( tone, 60.0f, 0.1f );
+
+	float deep = voice_run ( "bass_boost", -1, 0.0f, tone );
+
+	voice_tone ( tone, 2000.0f, 0.1f );
+
+	float thin = voice_run ( "bass_boost", -1, 0.0f, tone );
+	bool boosted = deep > 0.17f && deep < 0.21f && thin > 0.095f && thin < 0.105f;
+
+	voice_tone ( tone, 440.0f, 0.5f );
+	voice_run ( "bit_crusher", 0, 2.0f, tone );
+
+	bool stepped = true;
+
+	for ( int32_t i = 0; i < tone.samples.count ( ); i += 97 )
+		stepped = stepped && base::absolute ( tone.samples [ i ] * 2.0f - base::round ( tone.samples [ i ] * 2.0f ) ) < 0.001f;
+
+	return sound_ok && tuned && gated && held && raised && boosted && stepped;
 }
 
 bool proof::timeline_edits_keep_cuts_closed ( ) {
