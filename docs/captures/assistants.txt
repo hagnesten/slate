@@ -1,0 +1,10 @@
+comp_create name=Flight width=1280 height=720 duration=4
+comp_set background=#1d2228
+layer_add_shape name=Kite shape=rectangle width=90 color=#e6c34a
+motion_sketch points="160,560,0; 260,420,0.25; 330,470,0.5; 430,300,0.75; 520,360,1; 640,220,1.25; 720,300,1.5; 830,180,1.75; 920,260,2; 1040,150,2.25; 1120,210,2.5" start=0.5
+key_smooth property=position strength=0.3 passes=1
+key_add property=scale time=0.5 value=20,20
+key_add property=scale time=3 value=160,160
+key_exponential property=scale
+comp_time time=2
+view_graph on=true

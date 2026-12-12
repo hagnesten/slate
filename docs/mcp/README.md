@@ -147,6 +147,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_scale` | Stretches a property's keyframes by `factor`, keeping the first in place. |
 | `slate_key_reverse` | Plays a property's keyframes backward. |
 | `slate_key_ease` | Sets all keyframes of a property to `ease`, `linear` or `hold`. |
+| `slate_key_smooth` | Smoother: moves a property's inner keyframes toward their neighbors by `strength` for `passes` rounds, then drops those within `tolerance` of the line between their neighbors. |
+| `slate_key_exponential` | Exponential scale: rebuilds the move between a property's first and last keyframes as an exponential curve, one keyframe a frame. |
+| `slate_motion_sketch` | Motion sketch: records `points` (x,y,seconds triples separated by semicolons) as position keyframes from `start`, played at `speed`, replacing keyframes in that time. |
 | `slate_layer_stretch` | Slows down or speeds up a movie, sound or nested composition: `stretch=200` is half speed. |
 | `slate_layer_reverse` | Plays a movie, sound or nested composition backward. |
 | `slate_layer_remap` | Turns time remapping on or off. On, the layer has a `time_remap` property in seconds of its source, to keyframe like any other. |
