@@ -10,6 +10,7 @@
 #include "actions/audio_actions/audio_actions.h"
 #include "actions/time_actions/time_actions.h"
 #include "actions/template_actions/template_actions.h"
+#include "actions/arrange_actions/arrange_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -74,6 +75,7 @@ void actions::registry_fill ( ) {
 	audio_actions_add ( );
 	time_actions_add ( );
 	template_actions_add ( );
+	arrange_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

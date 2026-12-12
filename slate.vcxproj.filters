@@ -13,6 +13,9 @@
     <Filter Include="src\actions\args">
       <UniqueIdentifier>{FBCCBB74-7060-4930-83CB-F350AB06F730}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\arrange_actions">
+      <UniqueIdentifier>{C72900C4-0CDC-4FFF-A1A6-F8347417FE20}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\audio_actions">
       <UniqueIdentifier>{76232896-D3FD-4ED8-BFC1-375151595C57}</UniqueIdentifier>
     </Filter>
@@ -453,6 +456,9 @@
     <ClCompile Include="src\actions\args\args.cpp">
       <Filter>src\actions\args</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\arrange_actions\arrange_actions.cpp">
+      <Filter>src\actions\arrange_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\audio_actions\audio_actions.cpp">
       <Filter>src\actions\audio_actions</Filter>
     </ClCompile>
@@ -809,6 +815,9 @@
     </ClCompile>
     <ClInclude Include="src\actions\args\args.h">
       <Filter>src\actions\args</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\arrange_actions\arrange_actions.h">
+      <Filter>src\actions\arrange_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\audio_actions\audio_actions.h">
       <Filter>src\actions\audio_actions</Filter>

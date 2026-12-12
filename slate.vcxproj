@@ -28,6 +28,7 @@
   <Import Project="props\slate.props" />
   <ItemGroup>
     <ClCompile Include="src\actions\args\args.cpp" />
+    <ClCompile Include="src\actions\arrange_actions\arrange_actions.cpp" />
     <ClCompile Include="src\actions\audio_actions\audio_actions.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
@@ -149,6 +150,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\actions\args\args.h" />
+    <ClInclude Include="src\actions\arrange_actions\arrange_actions.h" />
     <ClInclude Include="src\actions\audio_actions\audio_actions.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
