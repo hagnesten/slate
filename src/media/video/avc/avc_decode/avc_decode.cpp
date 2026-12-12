@@ -166,46 +166,9 @@ void media::avc_finish ( avc_decoder& decoder ) {
 	}
 }
 
-bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference ) {
-	base::bits_in from;
-	avc_header head;
-
-	from.data = rbsp.data ( );
-	from.size = rbsp.count ( );
-
-	if ( !avc_read_header ( decoder, from, type, reference, head ) )
-		return false;
-
+void media::avc_begin_slice ( avc_decoder& decoder, const avc_header& head ) {
 	const avc_picture_set& set = decoder.sets [ head.set ];
 	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
-
-	if ( head.field && sequence.frames_only )
-		return false;
-
-	if ( decoder.partitioned ) {
-		avc_ue ( from );
-
-		for ( int32_t k = 0; k < 2; k++ ) {
-			base::bits_in& reader = decoder.partition_readers [ k ];
-
-			reader = base::bits_in { };
-			reader.data = decoder.partitions [ 1 + k ].data ( );
-			reader.size = decoder.partitions [ 1 + k ].count ( );
-			decoder.partition_present [ k ] = !decoder.partitions [ 1 + k ].empty ( );
-
-			if ( !decoder.partition_present [ k ] )
-				continue;
-
-			avc_ue ( reader );
-
-			if ( sequence.separate )
-				base::bits_skip ( reader, 2 );
-
-			if ( set.redundant )
-				avc_ue ( reader );
-		}
-	}
-
 	bool fresh = decoder.current < 0 || !decoder.have_previous || avc_new_picture ( head, decoder.previous_head, sequence );
 
 	if ( fresh ) {
@@ -247,6 +210,49 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	decoder.qp = head.qp;
 	decoder.last_qp_delta = 0;
 	decoder.previous_address = -1;
+}
+
+bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference ) {
+	base::bits_in from;
+	avc_header head;
+
+	from.data = rbsp.data ( );
+	from.size = rbsp.count ( );
+
+	if ( !avc_read_header ( decoder, from, type, reference, head ) )
+		return false;
+
+	const avc_picture_set& set = decoder.sets [ head.set ];
+	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
+
+	if ( head.field && sequence.frames_only )
+		return false;
+
+	if ( decoder.partitioned ) {
+		avc_ue ( from );
+
+		for ( int32_t k = 0; k < 2; k++ ) {
+			base::bits_in& reader = decoder.partition_readers [ k ];
+
+			reader = base::bits_in { };
+			reader.data = decoder.partitions [ 1 + k ].data ( );
+			reader.size = decoder.partitions [ 1 + k ].count ( );
+			decoder.partition_present [ k ] = !decoder.partitions [ 1 + k ].empty ( );
+
+			if ( !decoder.partition_present [ k ] )
+				continue;
+
+			avc_ue ( reader );
+
+			if ( sequence.separate )
+				base::bits_skip ( reader, 2 );
+
+			if ( set.redundant )
+				avc_ue ( reader );
+		}
+	}
+
+	avc_begin_slice ( decoder, head );
 
 	int32_t total = decoder.width_mbs * decoder.height_mbs;
 	int32_t address = head.first * ( decoder.mbaff ? 2 : 1 );
