@@ -24,8 +24,8 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Compositions, nesting, precompose, markers, work area | Partial | `src/comp/composition`; create, list, settings, open, remove, and nesting one composition in another; no precompose, markers or work area yet |
 | Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, shape, text, null, adjustment, nested and still-picture footage layers; pictures import from PNG only; no video, sequences, audio or guide layers yet |
 | Transform, parenting, switches, trims, slip, time stretch | Partial | `src/comp/compose`; anchor, position, scale, rotation, opacity, parenting, shown, solo, in and out points |
-| Masks with feather, modes and animated paths | Partial | `src/comp/mask`; rectangle, ellipse and path masks with seven modes, invert, feather, opacity and expansion, with position, size and the rest animatable; path points cannot be keyframed yet, no per-point feather, no mask controls in the inspector |
-| Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; alpha and luma track mattes, plain or inverted, through `layer_set matte=`; no matte or blend controls in the inspector yet |
+| Masks with feather, modes and animated paths | Partial | `src/comp/mask`; rectangle, ellipse and path masks with seven modes, invert, feather, opacity and expansion, with position, size and the rest animatable; path points cannot be keyframed yet, no per-point feather; the inspector shows each mask's settings and adds masks, but mode and invert are set through the finder or a tool |
+| Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; alpha and luma track mattes, plain or inverted, through `layer_set matte=`; the inspector's Blend and Matte buttons open the finder with the command started rather than a picker |
 | Shape layers with path operators | Partial | `src/draw/path`, `src/comp/compose`; rectangle, ellipse, star and polygon with animatable size, roundness, points, fill and round-joined stroke; pen paths with straight and curved points, closed or open (`layer_add_path`, `draw_stroke`); no groups or path operators yet, and path points cannot be keyframed |
 | Text with animators and selectors | Partial | `src/comp/letters`; point text from font outlines with size, tracking, leading, alignment, bold, fill and stroke, all animatable; uses the system regular and bold faces; no paragraph boxes, animators or selectors yet |
 | Cameras, lights, 3D layers, extrusion | Missing | |
@@ -45,15 +45,16 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Blur and sharpen | Missing | |
-| Color correction and grading | Missing | |
-| Distort | Missing | |
-| Generate | Missing | |
-| Keying and matte tools | Missing | |
-| Noise and grain | Missing | |
+| Effect system | Partial | `src/fx/catalog`, `src/comp/effect`; every effect is one catalog entry that becomes a tool, a menu item, a finder entry and an inspector section with keyframable settings; adjustment layers apply effects to what is below. Effects run on the processor, not the GPU, and after the layer's transform |
+| Blur and sharpen | Partial | `src/fx/blurs`; Gaussian, box, directional, sharpen. No radial, lens, bilateral or channel blurs yet |
+| Color correction and grading | Partial | `src/fx/colors`; brightness and contrast, hue and saturation, levels, exposure, invert, tint, tritone, fill, posterize, threshold, black and white, color balance, vibrance, temperature, sepia, solarize. No curves, LUTs or scopes yet |
+| Distort | Partial | `src/fx/distort`; offset, flip, mirror, wave, bulge, twirl, ripple. No mesh, corner pin, displacement or lens distortion yet |
+| Generate | Partial | `src/fx/generate`; gradient, radial gradient, checkerboard, grid. No fractal noise, lens flare, stroke or audio spectrum yet |
+| Keying and matte tools | Partial | `src/fx/colors`; luma key and color key. No spill suppression, matte choker or advanced keyer yet |
+| Noise and grain | Partial | `src/fx/stylize`; noise with gray or colored, still or moving grain. No denoise or matched grain yet |
 | Perspective | Missing | |
 | Simulation and particles | Missing | |
-| Stylize | Missing | |
+| Stylize | Partial | `src/fx/stylize`; mosaic, vignette, glow, drop shadow, outline, emboss, find edges, scanlines, halftone. No cartoon, roughen edges or strobe yet |
 | Time | Missing | |
 | Transitions | Missing | |
 | Audio effects | Missing | |

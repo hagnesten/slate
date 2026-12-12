@@ -97,6 +97,30 @@ A track matte is set with `slate_layer_set`: `matte=<layer>` and `matte_mode=alp
 
 Points are written `"x,y x,y x,y"`. A curved point is `x,y,in_x,in_y,out_x,out_y`, where the last four are the handle offsets from the point.
 
+### Effects
+
+Every effect has its own tool named `slate_fx_<effect>`, which adds it to a layer with any of its settings, for example `slate_fx_gaussian_blur radius=24` or `slate_fx_drop_shadow distance=18 softness=24 color=#000000`. `slate_effect_kinds` lists all of them with their settings.
+
+| Group | Effects |
+| --- | --- |
+| Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen` |
+| Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize` |
+| Keying | `luma_key`, `color_key` |
+| Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone` |
+| Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple` |
+| Generate | `gradient`, `radial_gradient`, `checkerboard`, `grid` |
+
+| Tool | Does |
+| --- | --- |
+| `slate_effect_add` | Adds an effect by name, with its settings as extra arguments. |
+| `slate_effect_set` | Changes an effect's settings or turns it on or off. |
+| `slate_effect_move` | Reorders an effect; effects apply first to last. |
+| `slate_effect_remove` | Removes an effect. |
+| `slate_effect_list` | Lists a layer's effects with their settings. |
+| `slate_effect_kinds` | Lists every available effect. |
+
+Effect settings are animated like any property, named `fx1.radius`, `fx2.amount` and so on. Effects on an adjustment layer apply to everything below it, inside the adjustment layer's masks.
+
 ### Properties and keyframes
 
 | Tool | Does |

@@ -1,0 +1,25 @@
+comp_create name=Effects width=1920 height=1080 rate=30 duration=5
+comp_set background=#14181d
+layer_add_solid name=Sky color=#ffffff
+fx_gradient start=#1c2a44 end=#e6a04a angle=90
+fx_vignette amount=60 size=40
+layer_add_shape name=Sun shape=ellipse width=360 color=#ffe9a8
+property_set property=position value=1400,420
+fx_glow threshold=20 radius=120 intensity=160
+layer_add_shape name=Tiles shape=rectangle width=560 height=320 roundness=24 color=#ffffff
+property_set property=position value=420,300
+fx_checkerboard first=#2c3136 second=#6b737c size=40
+fx_twirl center=22,28 radius=240 angle=140
+fx_drop_shadow distance=18 softness=24 opacity=70
+layer_add_text text=Slate size=260 bold=true color=#ffffff
+property_set property=position value=960,760
+fx_gradient start=#e6c34a end=#e5484d angle=0
+fx_outline color=#ffffff width=6
+fx_drop_shadow distance=14 softness=18 opacity=80
+layer_add_shape name=Badge shape=star points=6 width=300 color=#4cb782
+property_set property=position value=420,760
+fx_halftone size=14
+layer_add_adjustment name=Grade
+fx_temperature warmth=25
+fx_noise amount=10
+layer_select layer=Slate
