@@ -74,8 +74,10 @@
     <ClCompile Include="src\fx\distort\distort.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
+    <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
+    <ClCompile Include="src\fx\warps\warps.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
@@ -190,8 +192,10 @@
     <ClInclude Include="src\fx\distort\distort.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\grades\grades.h" />
+    <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\tools\tools.h" />
+    <ClInclude Include="src\fx\warps\warps.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\entry\entry.h" />
     <ClInclude Include="src\host\environment\environment.h" />

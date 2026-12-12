@@ -73,8 +73,10 @@ SOURCES = \
 	src/fx/distort/distort.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grades/grades.cpp \
+	src/fx/patterns/patterns.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
+	src/fx/warps/warps.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
@@ -189,8 +191,10 @@ HEADERS = \
 	src/fx/distort/distort.h \
 	src/fx/generate/generate.h \
 	src/fx/grades/grades.h \
+	src/fx/patterns/patterns.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
+	src/fx/warps/warps.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \

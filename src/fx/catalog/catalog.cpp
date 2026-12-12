@@ -5,6 +5,8 @@
 #include "fx/distort/distort.h"
 #include "fx/generate/generate.h"
 #include "fx/grades/grades.h"
+#include "fx/warps/warps.h"
+#include "fx/patterns/patterns.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -81,6 +83,8 @@ void fx::catalog_fill ( ) {
 	distort_add ( );
 	generate_add ( );
 	grades_add ( );
+	warps_add ( );
+	patterns_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

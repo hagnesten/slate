@@ -175,11 +175,17 @@
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\patterns">
+      <UniqueIdentifier>{D2B06802-FECF-49B6-8C5A-39923DFFF9A1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\tools">
       <UniqueIdentifier>{AF170362-DD7A-4DC9-975D-6DB5E0235F5B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\warps">
+      <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host">
       <UniqueIdentifier>{B58417C9-21EF-4D58-929B-7C3DA9EC0833}</UniqueIdentifier>
@@ -564,11 +570,17 @@
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\patterns\patterns.cpp">
+      <Filter>src\fx\patterns</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\tools\tools.cpp">
       <Filter>src\fx\tools</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\warps\warps.cpp">
+      <Filter>src\fx\warps</Filter>
     </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
@@ -906,11 +918,17 @@
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\patterns\patterns.h">
+      <Filter>src\fx\patterns</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\tools\tools.h">
       <Filter>src\fx\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\warps\warps.h">
+      <Filter>src\fx\warps</Filter>
     </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
