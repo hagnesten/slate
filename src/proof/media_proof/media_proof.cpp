@@ -16,6 +16,8 @@
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
+#include "host/files/files.h"
+#include "proof/matte_proof/matte_proof.h"
 
 bool proof::checksums_match_published_values ( ) {
 	const uint8_t* digits = reinterpret_cast < const uint8_t* > ( "123456789" );
@@ -897,6 +899,127 @@ bool proof::webp_reads_lossless_pictures ( ) {
 	media::webp_undo ( guess, 2, pixels );
 
 	return plain && cut && sums && greens && pixels [ 0 ] == 0xFF000005u && pixels [ 1 ] == 0xFF000008u && pixels [ 2 ] == 0xFF000006u && pixels [ 3 ] == 0xFF00000Au;
+}
+
+void proof::prores_dump ( const media::prores_frame& from, const char* name ) {
+	base::list < uint8_t > bytes;
+	base::writer path;
+	const base::list < uint16_t >* planes [ 4 ] = { &from.luma, &from.blue, &from.red, &from.alpha };
+
+	for ( const base::list < uint16_t >* plane : planes ) {
+		for ( uint16_t sample : *plane ) {
+			bytes.push ( static_cast < uint8_t > ( sample ) );
+			bytes.push ( static_cast < uint8_t > ( sample >> 8 ) );
+		}
+	}
+
+	temp_path ( name, path );
+	host::write_file ( path.get ( ), bytes.data ( ), bytes.count ( ) );
+}
+
+void proof::prores_probe ( ) {
+	base::writer path;
+	base::writer out_path;
+	media::film probe;
+	media::prores_frame planes;
+	media::prores_frame back;
+	media::mov_writer made;
+	base::list < uint8_t > packed;
+
+	temp_path ( "slate_prores_probe.mov", path );
+
+	if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || !probe.prores )
+		return;
+
+	if ( !media::prores_read ( probe.file.data ( ) + probe.frames [ 0 ].at, probe.frames [ 0 ].size, planes ) )
+		return;
+
+	prores_dump ( planes, "slate_prores_probe.yuv" );
+	media::mov_begin ( made, planes.width, planes.height, probe.rate, 0, false );
+	made.prores = planes.alpha_type ? 4 : 3;
+	media::prores_write ( planes, made.prores, packed );
+	media::mov_frame ( made, packed.data ( ), packed.count ( ) );
+	media::mov_end ( made );
+	temp_path ( "slate_prores_probe_out.mov", out_path );
+	host::write_file ( out_path.get ( ), made.file.data ( ), made.file.count ( ) );
+
+	if ( media::prores_read ( packed.data ( ), packed.count ( ), back ) )
+		prores_dump ( back, "slate_prores_probe_back.yuv" );
+}
+
+bool proof::prores_round_trips ( ) {
+	media::picture made;
+	media::picture read;
+	media::prores_frame planes;
+	media::prores_frame again;
+	base::list < uint8_t > file;
+	base::list < uint8_t > small;
+	base::list < uint8_t > bits;
+	media::prores_put into;
+	media::prores_bits from;
+	bool codes = true;
+
+	prores_probe ( );
+	into.out = &bits;
+
+	for ( uint32_t value = 0; value < 300; value++ ) {
+		media::prores_write_code ( into, media::prores_first_code, value );
+		media::prores_write_code ( into, media::prores_dc_codes [ value % 4 ], value * 7 );
+		media::prores_write_code ( into, media::prores_run_codes [ value % 16 ], value );
+		media::prores_write_code ( into, media::prores_level_codes [ value % 9 ], value * 31 );
+	}
+
+	media::prores_finish ( into );
+	from.data = bits.data ( );
+	from.size = bits.count ( );
+
+	for ( uint32_t value = 0; value < 300; value++ ) {
+		codes = codes && media::prores_read_code ( from, media::prores_first_code ) == value;
+		codes = codes && media::prores_read_code ( from, media::prores_dc_codes [ value % 4 ] ) == value * 7;
+		codes = codes && media::prores_read_code ( from, media::prores_run_codes [ value % 16 ] ) == value;
+		codes = codes && media::prores_read_code ( from, media::prores_level_codes [ value % 9 ] ) == value * 31;
+	}
+
+	jpeg_scene ( made, 70, 38 );
+
+	for ( int32_t i = 0; i < 70 * 38; i++ )
+		made.rgba [ i * 4 + 3 ] = static_cast < uint8_t > ( ( i % 70 ) * 3 + ( i / 70 > 20 ? 30 : 0 ) );
+
+	media::prores_from_picture ( made, false, planes );
+
+	bool fine = media::prores_write ( planes, 3, file ) && media::prores_read ( file.data ( ), file.count ( ), again ) && again.width == 70 && again.height == 38 && again.chroma == 2 && again.alpha_type == 0;
+	media::prores_picture ( again, read );
+
+	bool close = fine && jpeg_gap ( made, read ) >= 0 && jpeg_gap ( made, read ) <= 400;
+	bool smaller = media::prores_write ( planes, 0, small ) && small.count ( ) < file.count ( );
+
+	media::prores_from_picture ( made, true, planes );
+	file.clear ( );
+
+	bool full = media::prores_write ( planes, 4, file ) && media::prores_read ( file.data ( ), file.count ( ), again ) && again.chroma == 3 && again.alpha_type == 2 && base::same ( again.alpha.data ( ), planes.alpha.data ( ), 70 * 38 * 2 );
+
+	media::prores_picture ( again, read );
+
+	bool clear = full && read.rgba [ ( 30 * 70 + 50 ) * 4 + 3 ] == made.rgba [ ( 30 * 70 + 50 ) * 4 + 3 ] && jpeg_gap ( made, read ) <= 250;
+	media::mov_writer reel;
+	media::film movie;
+	media::picture shown;
+
+	media::mov_begin ( reel, 70, 38, 25.0, 0, false );
+	reel.prores = 4;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		media::mov_frame ( reel, file.data ( ), file.count ( ) );
+
+	media::mov_end ( reel );
+	movie.file = reel.file;
+
+	bool boxed = media::mov_read ( movie ) && movie.prores && movie.frames.count ( ) == 3 && media::film_picture ( movie, 2, shown ) && shown.width == 70 && jpeg_gap ( made, shown ) <= 250;
+	bool refused = !media::prores_read ( file.data ( ), file.count ( ) / 2, again ) && !media::prores_read ( file.data ( ), 20, again );
+
+	file [ 4 ] = 'x';
+
+	return codes && close && smaller && clear && boxed && refused && !media::prores_read ( file.data ( ), file.count ( ), again );
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

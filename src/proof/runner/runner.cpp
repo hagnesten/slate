@@ -45,6 +45,7 @@ const proof::entry proof::entries [ ] = {
 	{ "exr_keeps_bright_values", exr_keeps_bright_values },
 	{ "psd_reads_flat_pictures", psd_reads_flat_pictures },
 	{ "webp_reads_lossless_pictures", webp_reads_lossless_pictures },
+	{ "prores_round_trips", prores_round_trips },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
 	{ "motion_lands_exactly", motion_lands_exactly },
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },

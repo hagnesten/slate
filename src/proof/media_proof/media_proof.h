@@ -1,6 +1,7 @@
 #pragma once
 
 #include "media/images/jpeg/jpeg.h"
+#include "media/video/prores/prores.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -46,4 +47,10 @@ namespace proof {
 	bool psd_reads_flat_pictures ( );
 
 	bool webp_reads_lossless_pictures ( );
+
+	void prores_dump ( const media::prores_frame& from, const char* name );
+
+	void prores_probe ( );
+
+	bool prores_round_trips ( );
 }
