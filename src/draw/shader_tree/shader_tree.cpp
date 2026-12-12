@@ -193,6 +193,277 @@ draw::shader_value draw::shader_curve ( shader_parser& in, const shader_value& v
 	return shader_mix ( in, low, high, shader_step ( in, shader_number ( 0.04045f ), kept ) );
 }
 
+void draw::shader_put_dest ( shader_parser& in, int32_t temp, uint32_t mask ) {
+	words_add ( in.body, words_operand ( words_mask ( mask ), place_temp, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( temp ) );
+}
+
+void draw::shader_put_temp ( shader_parser& in, int32_t temp, uint32_t swizzle ) {
+	words_add ( in.body, words_operand ( 2u | 1u << 2 | ( swizzle & 0xFFu ) << 4, place_temp, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( temp ) );
+}
+
+void draw::shader_put_size ( shader_parser& in, uint32_t swizzle ) {
+	words_add ( in.body, words_operand ( 2u | 1u << 2 | ( swizzle & 0xFFu ) << 4, place_constants, 2 ) );
+	words_add ( in.body, 0 );
+	words_add ( in.body, 0 );
+}
+
+void draw::shader_put_ints ( shader_parser& in, int32_t a, int32_t b, int32_t c, int32_t d ) {
+	words_add ( in.body, words_operand ( 2, place_immediate, 0 ) );
+	words_add ( in.body, static_cast < uint32_t > ( a ) );
+	words_add ( in.body, static_cast < uint32_t > ( b ) );
+	words_add ( in.body, static_cast < uint32_t > ( c ) );
+	words_add ( in.body, static_cast < uint32_t > ( d ) );
+}
+
+int32_t draw::shader_place ( shader_parser& in ) {
+	int32_t made = shader_temp ( in );
+
+	words_op ( in.body, op_udiv );
+	shader_put_dest ( in, made, 2 );
+	shader_put_dest ( in, made, 1 );
+	words_add ( in.body, words_operand ( words_select ( 0 ), place_thread, 0 ) );
+	shader_put_size ( in, 0x55 );
+	words_done ( in.body );
+
+	return made;
+}
+
+draw::shader_value draw::shader_spot ( shader_parser& in, bool size ) {
+	shader_value made;
+
+	made.source = shader_source::TEMP;
+	made.index = shader_temp ( in );
+
+	int32_t from = size ? -1 : shader_place ( in );
+
+	words_op ( in.body, op_utof );
+	shader_put_dest ( in, made.index, 15 );
+
+	if ( size )
+		shader_put_size ( in, 0xA9 );
+	else
+		shader_put_temp ( in, from, 0x54 );
+
+	words_done ( in.body );
+
+	return made;
+}
+
+draw::shader_value draw::shader_fetch ( shader_parser& in, int32_t which, const shader_value& dx, const shader_value& dy ) {
+	shader_value made;
+	shader_value parts [ 2 ] = { dx, dy };
+	int32_t offset = shader_temp ( in );
+	int32_t whole = shader_temp ( in );
+	int32_t inside = shader_temp ( in );
+	int32_t below = shader_temp ( in );
+	int32_t last = shader_temp ( in );
+	int32_t got = shader_temp ( in );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+		parts [ i ].swizzle = ( parts [ i ].swizzle & 3u ) * 0x55u;
+		words_op ( in.body, op_mov );
+		shader_put_dest ( in, offset, 1u << i );
+		shader_operand ( in, parts [ i ] );
+	}
+
+	words_op ( in.body, op_ftoi );
+	shader_put_dest ( in, whole, 3 );
+	shader_put_temp ( in, offset, 0x54 );
+
+	int32_t spot = shader_place ( in );
+
+	words_op ( in.body, op_iadd );
+	shader_put_dest ( in, spot, 3 );
+	shader_put_temp ( in, spot, 0x54 );
+	shader_put_temp ( in, whole, 0x54 );
+	words_op ( in.body, op_ige );
+	shader_put_dest ( in, inside, 3 );
+	shader_put_temp ( in, spot, 0x54 );
+	shader_put_ints ( in, 0, 0, 0, 0 );
+	words_op ( in.body, op_ilt );
+	shader_put_dest ( in, below, 3 );
+	shader_put_temp ( in, spot, 0x54 );
+	shader_put_size ( in, 0xA9 );
+	words_op ( in.body, op_and );
+	shader_put_dest ( in, inside, 3 );
+	shader_put_temp ( in, inside, 0x54 );
+	shader_put_temp ( in, below, 0x54 );
+	words_op ( in.body, op_and );
+	shader_put_dest ( in, inside, 1 );
+	shader_put_temp ( in, inside, 0x00 );
+	shader_put_temp ( in, inside, 0x55 );
+	words_op ( in.body, op_iadd );
+	shader_put_dest ( in, last, 3 );
+	shader_put_size ( in, 0xA9 );
+	shader_put_ints ( in, -1, -1, -1, -1 );
+	words_op ( in.body, op_imax );
+	shader_put_dest ( in, spot, 3 );
+	shader_put_temp ( in, spot, 0x54 );
+	shader_put_ints ( in, 0, 0, 0, 0 );
+	words_op ( in.body, op_imin );
+	shader_put_dest ( in, spot, 3 );
+	shader_put_temp ( in, spot, 0x54 );
+	shader_put_temp ( in, last, 0x54 );
+	words_op ( in.body, op_imad );
+	shader_put_dest ( in, spot, 1 );
+	shader_put_temp ( in, spot, 0x55 );
+	shader_put_size ( in, 0x55 );
+	shader_put_temp ( in, spot, 0x00 );
+	words_op ( in.body, op_ld_structured | 1u << 31 );
+	words_add ( in.body, 0x80008302u );
+	words_add ( in.body, 0x00199983u );
+	shader_put_dest ( in, got, 15 );
+	words_add ( in.body, words_operand ( words_select ( 0 ), place_temp, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( spot ) );
+	words_add ( in.body, words_operand ( 1, place_immediate, 0 ) );
+	words_add ( in.body, 0 );
+	words_add ( in.body, words_operand ( words_swizzle ( 0, 1, 2, 3 ), place_resource, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( which ) );
+	words_op ( in.body, op_and );
+	shader_put_dest ( in, inside, 1 );
+	shader_put_temp ( in, inside, 0x00 );
+	shader_put_ints ( in, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000 );
+	words_done ( in.body );
+	in.inputs = in.inputs > which + 1 ? in.inputs : which + 1;
+
+	shader_value loaded;
+	shader_value scale;
+
+	loaded.source = shader_source::TEMP;
+	loaded.index = got;
+	scale.source = shader_source::TEMP;
+	scale.index = inside;
+	scale.swizzle = 0x00;
+	made = shader_two ( in, op_mul, loaded, scale );
+
+	return made;
+}
+
+int32_t draw::shader_local_find ( shader_parser& in, const char* name, bool make ) {
+	for ( int32_t i = 0; i < in.local_count; i++ )
+		if ( base::equal ( in.locals [ i ].name, name ) )
+			return in.locals [ i ].temp;
+
+	if ( !make )
+		return -1;
+
+	if ( in.local_count >= shader_locals ) {
+		shader_fail ( in, "too many names" );
+
+		return 0;
+	}
+
+	shader_local& made = in.locals [ in.local_count++ ];
+
+	base::copy ( made.name, name, static_cast < size_t > ( base::length ( name ) + 1 ) );
+	made.temp = shader_temp ( in );
+
+	return made.temp;
+}
+
+void draw::shader_assign ( shader_parser& in, int32_t temp, const shader_value& value ) {
+	words_op ( in.body, op_mov );
+	shader_put_dest ( in, temp, 15 );
+	shader_operand ( in, value );
+	words_done ( in.body );
+}
+
+bool draw::shader_uses ( const char* source, const char* name ) {
+	int32_t size = base::length ( name );
+
+	for ( const char* at = source; *at; at++ ) {
+		char before = at > source ? at [ -1 ] : ' ';
+		char after = at [ size ];
+		bool edge_before = !( ( before >= 'a' && before <= 'z' ) || ( before >= 'A' && before <= 'Z' ) || ( before >= '0' && before <= '9' ) || before == '_' );
+		bool edge_after = !( ( after >= 'a' && after <= 'z' ) || ( after >= 'A' && after <= 'Z' ) || ( after >= '0' && after <= '9' ) || after == '_' );
+
+		if ( edge_before && edge_after && base::starts ( at, name ) )
+			return true;
+	}
+
+	return false;
+}
+
+bool draw::shader_block ( shader_parser& in ) {
+	if ( !shader_take ( in, '{' ) ) {
+		shader_fail ( in, "expected {" );
+
+		return false;
+	}
+
+	while ( !in.failed && !shader_take ( in, '}' ) ) {
+		shader_blank ( in );
+
+		if ( !*in.at ) {
+			shader_fail ( in, "expected }" );
+
+			return false;
+		}
+
+		shader_statement ( in );
+	}
+
+	return !in.failed;
+}
+
+bool draw::shader_repeat ( shader_parser& in ) {
+	char name [ 32 ];
+	char word [ 8 ];
+
+	if ( in.depth >= 4 ) {
+		shader_fail ( in, "repeat nests four deep at most" );
+
+		return false;
+	}
+
+	if ( shader_name ( in, name, 32 ) < 1 || shader_name ( in, word, 8 ) < 1 || !base::equal ( word, "from" ) ) {
+		shader_fail ( in, "write repeat name from first to last { ... }" );
+
+		return false;
+	}
+
+	shader_value first = shader_expr ( in );
+
+	if ( shader_name ( in, word, 8 ) < 1 || !base::equal ( word, "to" ) ) {
+		shader_fail ( in, "write repeat name from first to last { ... }" );
+
+		return false;
+	}
+
+	shader_value last = shader_expr ( in );
+
+	if ( in.failed )
+		return false;
+
+	int32_t counter = shader_local_find ( in, name, true );
+	int32_t end = shader_temp ( in );
+	shader_value count;
+	shader_value limit;
+
+	shader_assign ( in, counter, first );
+	shader_assign ( in, end, last );
+	words_one ( in.body, op_loop );
+	count.source = shader_source::TEMP;
+	count.index = counter;
+	limit.source = shader_source::TEMP;
+	limit.index = end;
+
+	shader_value past = shader_two ( in, op_lt, limit, count );
+
+	words_op ( in.body, op_breakc, test_nonzero );
+	shader_put_temp ( in, past.index, 0x00 );
+	words_done ( in.body );
+	in.depth++;
+	shader_block ( in );
+	in.depth--;
+	shader_assign ( in, counter, shader_two ( in, op_add, count, shader_number ( 1.0f ) ) );
+	words_one ( in.body, op_endloop );
+
+	return !in.failed;
+}
+
 draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 	shader_value args [ 4 ];
 	int32_t count = 0;
@@ -320,8 +591,33 @@ draw::shader_value draw::shader_primary ( shader_parser& in ) {
 		for ( int32_t i = 1; numbered && name [ i ]; i++ )
 			number = name [ i ] >= '0' && name [ i ] <= '9' ? number * 10 + ( name [ i ] - '0' ) : 1000;
 
-		if ( shader_take ( in, '(' ) ) {
+		if ( shader_take ( in, '(' ) && base::equal ( name, "fetch" ) ) {
+			char source [ 8 ];
+
+			if ( shader_name ( in, source, 8 ) != 3 || !base::starts ( source, "in" ) || source [ 2 ] < '0' || source [ 2 ] > '7' || !shader_take ( in, ',' ) ) {
+				shader_fail ( in, "write fetch(in0, dx, dy)" );
+
+				return shader_number ( 0.0f );
+			}
+
+			shader_value dx = shader_expr ( in );
+
+			if ( !shader_take ( in, ',' ) )
+				shader_fail ( in, "write fetch(in0, dx, dy)" );
+
+			shader_value dy = shader_expr ( in );
+
+			if ( !shader_take ( in, ')' ) )
+				shader_fail ( in, "write fetch(in0, dx, dy)" );
+
+			if ( in.failed )
+				return shader_number ( 0.0f );
+
+			made = shader_fetch ( in, source [ 2 ] - '0', dx, dy );
+		} else if ( in.at [ -1 ] == '(' ) {
 			made = shader_call ( in, name );
+		} else if ( base::equal ( name, "pos" ) || base::equal ( name, "size" ) ) {
+			made = shader_spot ( in, base::equal ( name, "size" ) );
 		} else if ( base::equal ( name, "under" ) ) {
 			made = shader_load ( in, 0, true );
 		} else if ( name [ 0 ] == 'p' && numbered && number < shader_params ) {
@@ -330,11 +626,7 @@ draw::shader_value draw::shader_primary ( shader_parser& in ) {
 		} else if ( base::starts ( name, "in" ) && name [ 2 ] >= '0' && name [ 2 ] <= '9' && !name [ 3 ] && name [ 2 ] - '0' < shader_inputs ) {
 			made = shader_load ( in, name [ 2 ] - '0', false );
 		} else {
-			int32_t found = -1;
-
-			for ( int32_t i = 0; i < in.local_count; i++ )
-				if ( base::equal ( in.locals [ i ].name, name ) )
-					found = i;
+			int32_t found = shader_local_find ( in, name, false );
 
 			if ( found < 0 ) {
 				shader_fail ( in, "unknown name" );
@@ -343,7 +635,7 @@ draw::shader_value draw::shader_primary ( shader_parser& in ) {
 			}
 
 			made.source = shader_source::TEMP;
-			made.index = in.locals [ found ].temp;
+			made.index = found;
 		}
 	} else {
 		shader_fail ( in, "expected a value" );
@@ -451,6 +743,9 @@ bool draw::shader_statement ( shader_parser& in ) {
 		return false;
 	}
 
+	if ( base::equal ( name, "repeat" ) )
+		return shader_repeat ( in );
+
 	if ( !shader_take ( in, '=' ) ) {
 		shader_fail ( in, "expected =" );
 
@@ -465,41 +760,24 @@ bool draw::shader_statement ( shader_parser& in ) {
 	if ( in.failed )
 		return false;
 
-	if ( value.source != shader_source::TEMP || value.swizzle != 0xE4u || value.modifier )
-		value = shader_emit ( in, op_mov, &value, 1 );
-
 	if ( base::equal ( name, "out" ) ) {
-		in.out_temp = value.index;
+		if ( in.out_temp < 0 )
+			in.out_temp = shader_temp ( in );
+
+		shader_assign ( in, in.out_temp, value );
 
 		return true;
 	}
 
-	if ( base::equal ( name, "under" ) || ( name [ 0 ] == 'p' && name [ 1 ] >= '0' && name [ 1 ] <= '9' ) || ( base::starts ( name, "in" ) && name [ 2 ] >= '0' && name [ 2 ] <= '9' ) ) {
+	if ( base::equal ( name, "under" ) || base::equal ( name, "pos" ) || base::equal ( name, "size" ) || base::equal ( name, "repeat" ) || ( name [ 0 ] == 'p' && name [ 1 ] >= '0' && name [ 1 ] <= '9' ) || ( base::starts ( name, "in" ) && name [ 2 ] >= '0' && name [ 2 ] <= '9' ) ) {
 		shader_fail ( in, "that name cannot be set" );
 
 		return false;
 	}
 
-	for ( int32_t i = 0; i < in.local_count; i++ ) {
-		if ( base::equal ( in.locals [ i ].name, name ) ) {
-			in.locals [ i ].temp = value.index;
+	shader_assign ( in, shader_local_find ( in, name, true ), value );
 
-			return true;
-		}
-	}
-
-	if ( in.local_count >= shader_locals ) {
-		shader_fail ( in, "too many names" );
-
-		return false;
-	}
-
-	shader_local& made = in.locals [ in.local_count++ ];
-
-	base::copy ( made.name, name, static_cast < size_t > ( base::length ( name ) + 1 ) );
-	made.temp = value.index;
-
-	return true;
+	return !in.failed;
 }
 
 bool draw::shader_compile ( const char* source, base::list < uint8_t >& out, base::writer& error ) {
@@ -512,6 +790,16 @@ bool draw::shader_compile ( const char* source, base::list < uint8_t >& out, bas
 
 	for ( int32_t& each : in.input_temps )
 		each = -1;
+
+	for ( int32_t i = 0; i < shader_inputs; i++ ) {
+		char name [ 4 ] = { 'i', 'n', static_cast < char > ( '0' + i ), 0 };
+
+		if ( shader_uses ( source, name ) )
+			shader_load ( in, i, false );
+	}
+
+	if ( shader_uses ( source, "under" ) )
+		shader_load ( in, 0, true );
 
 	for ( ; ; ) {
 		shader_blank ( in );

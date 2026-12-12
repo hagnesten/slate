@@ -42,6 +42,8 @@ bool draw::gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs
 		return false;
 
 	values.count = static_cast < uint32_t > ( count );
+	values.spare [ 0 ] = static_cast < uint32_t > ( target.width );
+	values.spare [ 1 ] = static_cast < uint32_t > ( target.height );
 
 	for ( int32_t i = 0; i < param_count; i++ )
 		values.params [ i ] = params [ i ];

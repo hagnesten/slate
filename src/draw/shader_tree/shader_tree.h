@@ -20,6 +20,19 @@ namespace draw {
 	constexpr uint32_t op_round_ni = 65;
 	constexpr uint32_t op_rsq = 68;
 	constexpr uint32_t op_sqrt = 75;
+	constexpr uint32_t op_and = 1;
+	constexpr uint32_t op_breakc = 3;
+	constexpr uint32_t op_endloop = 22;
+	constexpr uint32_t op_ftoi = 27;
+	constexpr uint32_t op_iadd = 30;
+	constexpr uint32_t op_ige = 33;
+	constexpr uint32_t op_ilt = 34;
+	constexpr uint32_t op_imad = 35;
+	constexpr uint32_t op_imax = 36;
+	constexpr uint32_t op_imin = 37;
+	constexpr uint32_t op_loop = 48;
+	constexpr uint32_t op_udiv = 78;
+	constexpr uint32_t op_utof = 86;
 	constexpr uint32_t saturate_result = 1u << 13;
 	constexpr uint32_t absolute_operand = 0x81;
 
@@ -63,6 +76,7 @@ namespace draw {
 		base::writer* error = nullptr;
 		shader_local locals [ shader_locals ];
 		int32_t local_count = 0;
+		int32_t depth = 0;
 	};
 
 	void shader_fail ( shader_parser& in, const char* message );
@@ -94,6 +108,30 @@ namespace draw {
 	shader_value shader_pow ( shader_parser& in, const shader_value& a, const shader_value& b );
 
 	shader_value shader_curve ( shader_parser& in, const shader_value& value, bool encode );
+
+	void shader_put_dest ( shader_parser& in, int32_t temp, uint32_t mask );
+
+	void shader_put_temp ( shader_parser& in, int32_t temp, uint32_t swizzle );
+
+	void shader_put_size ( shader_parser& in, uint32_t swizzle );
+
+	void shader_put_ints ( shader_parser& in, int32_t a, int32_t b, int32_t c, int32_t d );
+
+	int32_t shader_place ( shader_parser& in );
+
+	shader_value shader_spot ( shader_parser& in, bool size );
+
+	shader_value shader_fetch ( shader_parser& in, int32_t which, const shader_value& dx, const shader_value& dy );
+
+	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
+
+	void shader_assign ( shader_parser& in, int32_t temp, const shader_value& value );
+
+	bool shader_uses ( const char* source, const char* name );
+
+	bool shader_block ( shader_parser& in );
+
+	bool shader_repeat ( shader_parser& in );
 
 	shader_value shader_call ( shader_parser& in, const char* name );
 
