@@ -106,6 +106,8 @@ void media::avc_finish ( avc_decoder& decoder ) {
 		decoder.open_field = decoder.current;
 
 	if ( frame.mmco5 ) {
+		avc_output ( decoder, true );
+
 		int32_t lowest = !decoder.field_picture ? base::least ( frame.top, frame.bottom ) : decoder.parity == 0 ? frame.top : frame.bottom;
 
 		frame.top -= lowest;
@@ -129,8 +131,8 @@ void media::avc_finish ( avc_decoder& decoder ) {
 		for ( int32_t guard = 0; guard < 32; guard++ ) {
 			int32_t waiting = 0;
 
-			for ( const avc_frame& each : decoder.store )
-				waiting += each.used && each.waiting ? 1 : 0;
+			for ( int32_t i = 0; i < decoder.store.count ( ); i++ )
+				waiting += decoder.store [ i ].used && decoder.store [ i ].waiting && i != decoder.open_field ? 1 : 0;
 
 			if ( waiting <= decoder.sequence->reorder )
 				break;
@@ -191,6 +193,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	record.chroma_offset [ 0 ] = set.chroma_offset [ 0 ];
 	record.chroma_offset [ 1 ] = set.chroma_offset [ 1 ];
 	record.kind = head.kind;
+	record.switched = head.sp || head.si;
 	decoder.slice_index = decoder.slices.count ( ) - 1;
 	decoder.qp = head.qp;
 	decoder.last_qp_delta = 0;
@@ -406,7 +409,8 @@ bool media::avc_sample ( avc_decoder& decoder, const uint8_t* data, int32_t size
 			fine = avc_unit ( decoder, data + start, size - start ) && fine;
 	}
 
-	avc_finish ( decoder );
+	if ( decoder.length_bytes > 0 )
+		avc_finish ( decoder );
 
 	return fine;
 }
