@@ -159,6 +159,20 @@ SOURCES = \
 	src/media/sound/listen/listen.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/text/captions/captions.cpp \
+	src/media/video/avc/avc_build/avc_build.cpp \
+	src/media/video/avc/avc_cabac/avc_cabac.cpp \
+	src/media/video/avc/avc_cavlc/avc_cavlc.cpp \
+	src/media/video/avc/avc_constants/avc_constants.cpp \
+	src/media/video/avc/avc_decode/avc_decode.cpp \
+	src/media/video/avc/avc_filter/avc_filter.cpp \
+	src/media/video/avc/avc_frames/avc_frames.cpp \
+	src/media/video/avc/avc_header/avc_header.cpp \
+	src/media/video/avc/avc_macroblock/avc_macroblock.cpp \
+	src/media/video/avc/avc_motion/avc_motion.cpp \
+	src/media/video/avc/avc_params/avc_params.cpp \
+	src/media/video/avc/avc_reader/avc_reader.cpp \
+	src/media/video/avc/avc_state/avc_state.cpp \
+	src/media/video/avc/avc_tables/avc_tables.cpp \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
 	src/media/video/h264/h264.cpp \
@@ -367,6 +381,20 @@ HEADERS = \
 	src/media/sound/listen/listen.h \
 	src/media/sound/wav/wav.h \
 	src/media/text/captions/captions.h \
+	src/media/video/avc/avc_build/avc_build.h \
+	src/media/video/avc/avc_cabac/avc_cabac.h \
+	src/media/video/avc/avc_cavlc/avc_cavlc.h \
+	src/media/video/avc/avc_constants/avc_constants.h \
+	src/media/video/avc/avc_decode/avc_decode.h \
+	src/media/video/avc/avc_filter/avc_filter.h \
+	src/media/video/avc/avc_frames/avc_frames.h \
+	src/media/video/avc/avc_header/avc_header.h \
+	src/media/video/avc/avc_macroblock/avc_macroblock.h \
+	src/media/video/avc/avc_motion/avc_motion.h \
+	src/media/video/avc/avc_params/avc_params.h \
+	src/media/video/avc/avc_reader/avc_reader.h \
+	src/media/video/avc/avc_state/avc_state.h \
+	src/media/video/avc/avc_tables/avc_tables.h \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \
 	src/media/video/h264/h264.h \

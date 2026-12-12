@@ -478,6 +478,51 @@
     <Filter Include="src\media\video">
       <UniqueIdentifier>{C679BB85-6DFB-451D-9BE1-294DBA52CA0B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc">
+      <UniqueIdentifier>{F9A1506B-FEED-421B-BC05-E42FB3FB413F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_build">
+      <UniqueIdentifier>{1474D113-DBB6-4743-94E9-546C94524C6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_cabac">
+      <UniqueIdentifier>{B63DDD97-87C1-4C17-AF10-66396E8C3C9F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_cavlc">
+      <UniqueIdentifier>{AFBF3DFA-E3F5-4F8B-9FC1-0106C30D5111}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_constants">
+      <UniqueIdentifier>{B813AC01-0D5B-4D85-8170-5255781E862E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_decode">
+      <UniqueIdentifier>{AA6E11E8-A554-4C88-BB3F-685F282AD839}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_filter">
+      <UniqueIdentifier>{904D4C35-065E-49FB-ADCF-2020219A7E67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_frames">
+      <UniqueIdentifier>{027764F9-A991-4A38-AD59-C8D011C2D2F3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_header">
+      <UniqueIdentifier>{0942F02F-BBFF-464D-B388-7DA33ED2A872}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_macroblock">
+      <UniqueIdentifier>{76555AD2-356D-4C71-8036-18AF6999079D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_motion">
+      <UniqueIdentifier>{5DEDABD2-DF96-436E-B52A-D7269824ADA7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_params">
+      <UniqueIdentifier>{6DB5CC9A-D43B-4E9A-A53B-74F258C767C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_reader">
+      <UniqueIdentifier>{E0284085-D50C-4F93-BF8A-E03D6CFCA1F7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_state">
+      <UniqueIdentifier>{8B3AA81D-6290-4CF6-BB0F-617B46CD9DA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_tables">
+      <UniqueIdentifier>{6DD500F6-DF1A-443A-9181-DBBAA5346C91}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avi">
       <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
     </Filter>
@@ -1098,6 +1143,48 @@
     <ClCompile Include="src\media\text\captions\captions.cpp">
       <Filter>src\media\text\captions</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_build\avc_build.cpp">
+      <Filter>src\media\video\avc\avc_build</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_cabac\avc_cabac.cpp">
+      <Filter>src\media\video\avc\avc_cabac</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_cavlc\avc_cavlc.cpp">
+      <Filter>src\media\video\avc\avc_cavlc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_constants\avc_constants.cpp">
+      <Filter>src\media\video\avc\avc_constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_decode\avc_decode.cpp">
+      <Filter>src\media\video\avc\avc_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_filter\avc_filter.cpp">
+      <Filter>src\media\video\avc\avc_filter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_frames\avc_frames.cpp">
+      <Filter>src\media\video\avc\avc_frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_header\avc_header.cpp">
+      <Filter>src\media\video\avc\avc_header</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_macroblock\avc_macroblock.cpp">
+      <Filter>src\media\video\avc\avc_macroblock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_motion\avc_motion.cpp">
+      <Filter>src\media\video\avc\avc_motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_params\avc_params.cpp">
+      <Filter>src\media\video\avc\avc_params</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_reader\avc_reader.cpp">
+      <Filter>src\media\video\avc\avc_reader</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_state\avc_state.cpp">
+      <Filter>src\media\video\avc\avc_state</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_tables\avc_tables.cpp">
+      <Filter>src\media\video\avc\avc_tables</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avi\avi.cpp">
       <Filter>src\media\video\avi</Filter>
     </ClCompile>
@@ -1715,6 +1802,48 @@
     </ClInclude>
     <ClInclude Include="src\media\text\captions\captions.h">
       <Filter>src\media\text\captions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_build\avc_build.h">
+      <Filter>src\media\video\avc\avc_build</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_cabac\avc_cabac.h">
+      <Filter>src\media\video\avc\avc_cabac</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_cavlc\avc_cavlc.h">
+      <Filter>src\media\video\avc\avc_cavlc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_constants\avc_constants.h">
+      <Filter>src\media\video\avc\avc_constants</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_decode\avc_decode.h">
+      <Filter>src\media\video\avc\avc_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_filter\avc_filter.h">
+      <Filter>src\media\video\avc\avc_filter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_frames\avc_frames.h">
+      <Filter>src\media\video\avc\avc_frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_header\avc_header.h">
+      <Filter>src\media\video\avc\avc_header</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_macroblock\avc_macroblock.h">
+      <Filter>src\media\video\avc\avc_macroblock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_motion\avc_motion.h">
+      <Filter>src\media\video\avc\avc_motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_params\avc_params.h">
+      <Filter>src\media\video\avc\avc_params</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_reader\avc_reader.h">
+      <Filter>src\media\video\avc\avc_reader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_state\avc_state.h">
+      <Filter>src\media\video\avc\avc_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_tables\avc_tables.h">
+      <Filter>src\media\video\avc\avc_tables</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avi\avi.h">
       <Filter>src\media\video\avi</Filter>
