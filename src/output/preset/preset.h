@@ -22,7 +22,7 @@ namespace output {
 
 	extern preset_state preset_now;
 
-	constexpr int32_t preset_count = 10;
+	constexpr int32_t preset_count = 12;
 
 	extern const preset_kind preset_kinds [ preset_count ];
 

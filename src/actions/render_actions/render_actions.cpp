@@ -243,9 +243,10 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	}
 
 	bool coded = base::equal ( codec, "h264" );
+	bool prores = output::queue_prores ( codec ) >= 0;
 
-	if ( ( !coded && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) ) {
-		error.add ( "codec must be jpeg or h264; h264 goes in mp4, mov or mkv files, and mp4 files only hold h264" );
+	if ( ( !coded && !prores && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov ) ) {
+		error.add ( "codec must be jpeg, h264 or prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq); h264 goes in mp4, mov or mkv files, prores only in mov, and mp4 files only hold h264" );
 
 		return false;
 	}
@@ -272,7 +273,7 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	int32_t kind = output::preset_find ( format );
 
 	if ( kind < 0 || quality < 1.0 || quality > 100.0 || scale < 5.0 || scale > 100.0 ) {
-		error.add ( "format must be mp4, mov_h264, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100 and scale 5 to 100" );
+		error.add ( "format must be mp4, mov_h264, mov_prores, mov_prores4444, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100 and scale 5 to 100" );
 
 		return false;
 	}
@@ -371,7 +372,7 @@ void actions::render_actions_add ( ) {
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
 	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
 	with_text ( add, "format", false, "mp4, mov, mkv, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
-	with_text ( add, "codec", false, "Picture coding for movies: jpeg or h264; h264 for mp4 and mkv, jpeg otherwise when left out" );
+	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444 or prores_4444xq; h264 for mp4 and mkv, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds" );
@@ -381,7 +382,7 @@ void actions::render_actions_add ( ) {
 
 	action& preset = registry_add ( "render_preset", "Output settings", "Composition", "Sets or reads the output settings the render queue uses when a job is added without a path: format, quality, size and folder.", render_preset, false );
 
-	with_text ( preset, "format", false, "mp4, mov_h264, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif" );
+	with_text ( preset, "format", false, "mp4, mov_h264, mov_prores, mov_prores4444, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif" );
 	with_number ( preset, "quality", false, "Picture quality, 1 to 100" );
 	with_number ( preset, "scale", false, "Output size in percent, 5 to 100" );
 	with_text ( preset, "folder", false, "Folder the files are written to; empty writes beside the saved project" );

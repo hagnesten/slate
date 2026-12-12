@@ -5,6 +5,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
+#include "media/video/prores/prores.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -42,6 +43,19 @@ void output::frame_path ( const char* pattern, int32_t number, base::writer& out
 		dot = size;
 
 	out.add ( pattern, dot ).add ( "_" ).padded ( number, 4 ).add ( pattern + dot );
+}
+
+int32_t output::queue_prores ( const char* codec ) {
+	const char* const names [ 6 ] = { "prores_proxy", "prores_lt", "prores_422", "prores_hq", "prores_4444", "prores_4444xq" };
+
+	if ( base::equal ( codec, "prores" ) )
+		return 3;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		if ( base::equal ( codec, names [ i ] ) )
+			return i;
+
+	return -1;
 }
 
 output::job& output::queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale ) {
@@ -122,6 +136,7 @@ bool output::queue_frame ( job& which ) {
 		bool boxed = which.format.is ( "mkv" );
 		bool quick = which.format.is ( "mov" ) || which.format.is ( "mp4" );
 		bool coded = ( quick || boxed ) && which.codec.is ( "h264" );
+		int32_t profile = quick ? queue_prores ( which.codec.get ( ) ) : -1;
 		bool loud = comp::mix_heard ( *source );
 		media::picture image;
 		media::jpeg_choice choice;
@@ -147,8 +162,10 @@ bool output::queue_frame ( job& which ) {
 		if ( which.done == 0 && boxed && !coded )
 			media::mkv_begin ( which.bundle, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, nullptr, 0 );
 
-		if ( which.done == 0 && quick && !coded )
+		if ( which.done == 0 && quick && !coded ) {
 			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, false );
+			which.reel.prores = profile;
+		}
 
 		if ( which.done == 0 && !quick && !boxed )
 			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
@@ -162,7 +179,14 @@ bool output::queue_frame ( job& which ) {
 		if ( coded )
 			media::h264_frame ( which.coder, image, file );
 
-		if ( coded ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
+		if ( profile >= 0 ) {
+			media::prores_frame planes;
+
+			media::prores_from_picture ( image, profile >= 4, planes );
+			media::prores_write ( planes, profile, file );
+		}
+
+		if ( coded || profile >= 0 ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
 			queue_fail ( which, "Could not encode the frame" );
 
 			return false;

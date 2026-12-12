@@ -48,6 +48,8 @@ namespace output {
 
 	void frame_path ( const char* pattern, int32_t number, base::writer& out );
 
+	int32_t queue_prores ( const char* codec );
+
 	job& queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale );
 
 	job* queue_find ( uint64_t id );
