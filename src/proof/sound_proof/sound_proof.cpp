@@ -611,6 +611,53 @@ bool proof::lights_shade_3d_layers ( ) {
 	return falls && dimmer && tinted && kind && refused == 2;
 }
 
+float proof::sound_with ( const char* name, const char* effect, double time, int32_t channel ) {
+	base::writer script;
+	base::writer out;
+
+	script.add ( "comp_create name=" ).add ( name ).add ( " width=64 height=64 duration=3\nlayer_add_footage footage=slate_proof_steady.wav\n" ).add ( effect );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return -100.0f;
+
+	return sound_heard ( name, time, channel );
+}
+
+bool proof::audio_effects_shape_sound ( ) {
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+
+	temp_path ( "slate_proof_steady.wav", path );
+	sound_tone ( made, 48000, 2, 0.0f, 1.0f, 0.5f );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( made, 32, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "footage_import path=\"" ).add ( path.get ( ) ).add ( "\"" );
+	actions::script_run ( script.get ( ), out );
+	host::remove_file ( path.get ( ) );
+
+	bool pulsing = base::absolute ( sound_with ( "A", "fx_tremolo rate=1 depth=100", 0.25, 0 ) ) < 0.02f && base::absolute ( sound_heard ( "A", 0.75, 0 ) - 0.5f ) < 0.02f;
+	bool filtered = base::absolute ( sound_with ( "B", "fx_low_cut cutoff=200", 0.6, 0 ) ) < 0.005f && base::absolute ( sound_with ( "C", "fx_high_cut cutoff=1000", 0.6, 0 ) - 0.5f ) < 0.005f;
+	bool repeated = base::absolute ( sound_with ( "D", "fx_echo delay=1.5 feedback=0 mix=100", 2.0, 0 ) - 0.5f ) < 0.005f && base::absolute ( sound_heard ( "D", 2.7, 0 ) ) < 0.005f && base::absolute ( sound_heard ( "D", 0.5, 0 ) - 0.5f ) < 0.005f;
+	bool narrowed = base::absolute ( sound_with ( "E", "fx_stereo_width width=0", 0.5, 0 ) - 0.375f ) < 0.001f && base::absolute ( sound_heard ( "E", 0.5, 1 ) - 0.375f ) < 0.001f;
+	bool driven = base::absolute ( sound_with ( "F", "fx_distortion drive=0", 0.5, 0 ) - 0.33333f ) < 0.001f;
+	bool squeezed = base::absolute ( sound_with ( "G", "fx_compressor threshold=-20 ratio=4", 0.9, 0 ) - 0.1495f ) < 0.003f;
+	bool roomy = base::absolute ( sound_with ( "H", "fx_reverb size=80 mix=60", 1.2, 0 ) ) > 0.001f && base::absolute ( sound_heard ( "H", 2.9, 0 ) ) < base::absolute ( sound_heard ( "H", 1.2, 0 ) );
+	bool plain = sound_with ( "I", "layer_set shown=true", 1.2, 0 ) == 0.0f;
+	bool stacked = base::absolute ( sound_with ( "J", "fx_stereo_width width=0\nfx_tremolo rate=1 depth=100", 0.75, 1 ) - 0.375f ) < 0.02f;
+	draw::canvas frame;
+
+	comp::compose_frame ( *comp::project_find ( "J" ), 0.5, frame );
+	comp::project_reset ( );
+
+	return pulsing && filtered && repeated && narrowed && driven && squeezed && roomy && plain && stacked && frame.width == 64;
+}
+
 bool proof::transitions_bring_layers_in_and_out ( ) {
 	base::writer out;
 

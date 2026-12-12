@@ -57,7 +57,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Stylize | Partial | `src/fx/stylize`, `src/fx/finishes`; mosaic, vignette, glow, drop shadow, inner shadow, long shadow, bevel, outline, emboss, find edges, scanlines, halftone, dither, cartoon, strobe, roughen edges, VHS, CRT screen, light leak, spotlight, feather edges, scatter, engrave, color vignette. No brush strokes or texturize yet |
 | Time | Missing | |
 | Transitions | Partial | `src/fx/transitions`; linear wipe, radial wipe, iris, blinds, checker wipe, block dissolve, gradient wipe, slide and barn doors, each with a keyframable progress, and `transition_add` to put one on a layer's start or end in one step. No page turn, card wipe or cross-layer transitions that blend two clips yet |
-| Audio effects | Missing | |
+| Audio effects | Partial | `src/fx/sounds`, applied by the mixer in `src/comp/mix`; high cut, low cut, echo, reverb, compressor, distortion, tremolo and stereo width, added and keyframed like picture effects and heard in playback, export and the meters. No parametric equalizer, pitch shift or noise removal yet |
 
 ## Tracking and roto
 

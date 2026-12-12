@@ -36,4 +36,8 @@ namespace proof {
 	bool transitions_bring_layers_in_and_out ( );
 
 	bool lights_shade_3d_layers ( );
+
+	float sound_with ( const char* name, const char* effect, double time, int32_t channel );
+
+	bool audio_effects_shape_sound ( );
 }
