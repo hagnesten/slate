@@ -6,12 +6,15 @@
 #include "actions/render_actions/render_actions.h"
 #include "actions/mask_actions/mask_actions.h"
 #include "actions/footage_actions/footage_actions.h"
+#include "actions/effect_actions/effect_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
 base::list < actions::action > actions::registry_now;
 
 void ( *actions::registry_more ) ( ) = nullptr;
+
+const actions::action* actions::registry_running = nullptr;
 
 actions::action& actions::registry_add ( const char* name, const char* title, const char* menu, const char* about, run_type run, bool changes ) {
 	action& made = registry_now.emplace ( );
@@ -64,6 +67,7 @@ void actions::registry_fill ( ) {
 	render_actions_add ( );
 	mask_actions_add ( );
 	footage_actions_add ( );
+	effect_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );
@@ -95,7 +99,7 @@ bool actions::registry_fit ( const action& on, base::json& args, base::writer& e
 			if ( args.keys [ k ].is ( on.args [ i ].name ) )
 				known = true;
 
-		if ( !known ) {
+		if ( !known && !on.open ) {
 			error.add ( "unknown argument '" ).add ( args.keys [ k ].get ( ) ).add ( "' for " ).add ( on.name );
 
 			return false;
@@ -182,6 +186,8 @@ bool actions::registry_call ( const char* name, const base::json& args, base::js
 
 	if ( found->changes )
 		comp::history_mark ( found->title );
+
+	registry_running = found;
 
 	if ( found->run ( fitted, result, error ) )
 		return true;

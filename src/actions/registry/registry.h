@@ -26,8 +26,10 @@ namespace actions {
 		const char* menu = nullptr;
 		const char* about = nullptr;
 		const char* keys = nullptr;
+		const char* group = nullptr;
 		run_type run = nullptr;
 		bool changes = false;
+		bool open = false;
 		arg args [ arg_room ];
 		int32_t arg_count = 0;
 	};
@@ -35,6 +37,8 @@ namespace actions {
 	extern base::list < action > registry_now;
 
 	extern void ( *registry_more ) ( );
+
+	extern const action* registry_running;
 
 	action& registry_add ( const char* name, const char* title, const char* menu, const char* about, run_type run, bool changes );
 
