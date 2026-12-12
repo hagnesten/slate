@@ -1,0 +1,369 @@
+#include "proof/fx_proof/fx_proof.h"
+#include "proof/workbench_proof/workbench_proof.h"
+#include "fx/catalog/catalog.h"
+#include "fx/tools/tools.h"
+#include "comp/project/project.h"
+#include "comp/compose/compose.h"
+#include "actions/registry/registry.h"
+#include "actions/script/script.h"
+#include "studio/frame/frame.h"
+#include "studio/stage/stage.h"
+#include "studio/menus/menus.h"
+#include "studio/finder/finder.h"
+#include "studio/command/command.h"
+#include "studio/widgets/label/label.h"
+#include "studio/widgets/rail/rail.h"
+#include "studio/scale/scale.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+void proof::fx_picture ( draw::canvas& out ) {
+	draw::canvas_size ( out, 64, 48 );
+
+	for ( int32_t y = 0; y < 48; y++ ) {
+		for ( int32_t x = 0; x < 64; x++ ) {
+			float* pixel = out.rgba.data ( ) + ( y * 64 + x ) * 4;
+			bool inside = x >= 16 && x < 48 && y >= 12 && y < 36;
+			float alpha = inside ? 1.0f : 0.0f;
+
+			pixel [ 0 ] = draw::to_linear ( static_cast < float > ( x - 16 ) / 32.0f ) * alpha;
+			pixel [ 1 ] = draw::to_linear ( 0.5f ) * alpha;
+			pixel [ 2 ] = draw::to_linear ( static_cast < float > ( y - 12 ) / 24.0f ) * alpha;
+			pixel [ 3 ] = alpha;
+		}
+	}
+}
+
+bool proof::fx_run ( const char* name, draw::canvas& picture, const char* setting, float value ) {
+	const fx::kind* known = fx::catalog_find ( name );
+	float values [ fx::param_room ] [ 4 ] = { };
+	fx::context when;
+
+	if ( !known )
+		return false;
+
+	for ( int32_t i = 0; i < known->param_count; i++ ) {
+		for ( int32_t c = 0; c < 4; c++ )
+			values [ i ] [ c ] = known->params [ i ].start [ c ];
+
+		if ( setting && base::equal ( known->params [ i ].name, setting ) )
+			values [ i ] [ 0 ] = value;
+	}
+
+	when.time = 0.5;
+	when.seed = 11;
+	fx::tones_ready ( );
+	known->apply ( picture, values, when );
+
+	return true;
+}
+
+bool proof::effect_catalog_is_complete ( ) {
+	fx::catalog_fill ( );
+	actions::registry_fill ( );
+
+	for ( int32_t i = 0; i < fx::catalog_now.count ( ); i++ ) {
+		const fx::kind& each = fx::catalog_now [ i ];
+		base::writer tool;
+
+		if ( !each.name || !each.title || !each.group || !each.about || !each.apply || base::length ( each.about ) < 20 )
+			return false;
+
+		for ( int32_t k = 0; k < each.param_count; k++ )
+			if ( !each.params [ k ].name || !each.params [ k ].about || ( each.params [ k ].size == 1 && ( each.params [ k ].start [ 0 ] < each.params [ k ].low || each.params [ k ].start [ 0 ] > each.params [ k ].high ) ) )
+				return false;
+
+		for ( int32_t k = i + 1; k < fx::catalog_now.count ( ); k++ )
+			if ( base::equal ( each.name, fx::catalog_now [ k ].name ) )
+				return false;
+
+		const actions::action* found = actions::registry_find ( tool.add ( "fx_" ).add ( each.name ).get ( ) );
+
+		if ( !found || !found->group || !base::equal ( found->menu, "Effect" ) )
+			return false;
+	}
+
+	return fx::catalog_now.count ( ) >= 40;
+}
+
+bool proof::every_effect_gives_clean_pixels ( ) {
+	fx::catalog_fill ( );
+
+	for ( const fx::kind& each : fx::catalog_now ) {
+		draw::canvas picture;
+		draw::canvas again;
+
+		fx_picture ( picture );
+		fx_picture ( again );
+
+		if ( !fx_run ( each.name, picture ) || !fx_run ( each.name, again ) )
+			return false;
+
+		for ( int32_t i = 0; i < 64 * 48 * 4; i++ ) {
+			float value = picture.rgba [ i ];
+
+			if ( value != value || value < -0.0001f || value > 1.0001f || value != again.rgba [ i ] )
+				return false;
+		}
+
+		for ( int32_t i = 0; i < 64 * 48; i++ )
+			for ( int32_t c = 0; c < 3; c++ )
+				if ( picture.rgba [ i * 4 + c ] > picture.rgba [ i * 4 + 3 ] + 0.0001f )
+					return false;
+	}
+
+	return true;
+}
+
+bool proof::color_effects_do_their_math ( ) {
+	draw::canvas picture;
+
+	fx_picture ( picture );
+	fx_run ( "invert", picture );
+
+	uint32_t flipped = draw::canvas_pixel ( picture, 16, 12 );
+	bool inverted = ( ( flipped >> 16 ) & 255 ) == 255 && ( flipped & 255 ) == 255 && ( flipped >> 24 ) == 255 && draw::canvas_pixel ( picture, 2, 2 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "threshold", picture );
+
+	bool split = draw::canvas_pixel ( picture, 17, 13 ) == 0xFF000000u && draw::canvas_pixel ( picture, 46, 34 ) == 0xFFFFFFFFu;
+
+	fx_picture ( picture );
+	fx_run ( "fill", picture );
+
+	uint32_t gold = draw::canvas_pixel ( picture, 30, 20 );
+	bool filled = base::absolute ( static_cast < float > ( ( gold >> 16 ) & 255 ) - 230.0f ) <= 1.0f && base::absolute ( static_cast < float > ( ( gold >> 8 ) & 255 ) - 195.0f ) <= 1.0f && base::absolute ( static_cast < float > ( gold & 255 ) - 74.0f ) <= 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "black_white", picture );
+
+	uint32_t gray = draw::canvas_pixel ( picture, 40, 20 );
+	bool drained = ( ( gray >> 16 ) & 255 ) == ( gray & 255 ) && ( ( gray >> 8 ) & 255 ) == ( gray & 255 );
+
+	fx_picture ( picture );
+	fx_run ( "posterize", picture, "levels", 2.0f );
+
+	uint32_t flat = draw::canvas_pixel ( picture, 20, 20 );
+	bool stepped = ( ( flat >> 16 ) & 255 ) == 0 && ( ( ( flat >> 8 ) & 255 ) == 0 || ( ( flat >> 8 ) & 255 ) == 255 );
+
+	fx_picture ( picture );
+	fx_run ( "brightness_contrast", picture, "brightness", 50.0f );
+
+	bool brighter = ( ( draw::canvas_pixel ( picture, 30, 20 ) >> 8 ) & 255 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "luma_key", picture, "level", 50.0f );
+
+	bool keyed = ( draw::canvas_pixel ( picture, 17, 13 ) >> 24 ) == 0 && ( draw::canvas_pixel ( picture, 46, 34 ) >> 24 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "gradient", picture, "angle", 0.0f );
+
+	bool ramped = ( ( draw::canvas_pixel ( picture, 46, 20 ) >> 16 ) & 255 ) > ( ( draw::canvas_pixel ( picture, 17, 20 ) >> 16 ) & 255 ) + 40;
+	float hsl [ 3 ] = { };
+	float back [ 3 ] = { };
+	float tone [ 3 ] = { 0.9f, 0.3f, 0.2f };
+
+	fx::to_hsl ( tone, hsl );
+	fx::from_hsl ( hsl, back );
+
+	bool round_trip = base::absolute ( back [ 0 ] - 0.9f ) < 0.002f && base::absolute ( back [ 1 ] - 0.3f ) < 0.002f && base::absolute ( back [ 2 ] - 0.2f ) < 0.002f;
+
+	return inverted && split && filled && drained && stepped && brighter && keyed && ramped && round_trip;
+}
+
+bool proof::blur_and_shadow_spread_light ( ) {
+	draw::canvas picture;
+	draw::canvas sharp;
+	float before = 0.0f;
+	float after = 0.0f;
+
+	draw::canvas_size ( picture, 200, 100 );
+
+	for ( int32_t y = 40; y < 60; y++ )
+		for ( int32_t x = 90; x < 110; x++ )
+			for ( int32_t c = 0; c < 4; c++ )
+				picture.rgba [ ( y * 200 + x ) * 4 + c ] = 1.0f;
+
+	sharp.width = 200;
+	sharp.height = 100;
+	sharp.rgba = picture.rgba;
+
+	for ( int32_t i = 0; i < 200 * 100; i++ )
+		before += picture.rgba [ i * 4 + 3 ];
+
+	fx_run ( "gaussian_blur", picture, "radius", 8.0f );
+
+	for ( int32_t i = 0; i < 200 * 100; i++ )
+		after += picture.rgba [ i * 4 + 3 ];
+
+	float middle = picture.rgba [ ( 50 * 200 + 100 ) * 4 + 3 ];
+	float edge = picture.rgba [ ( 50 * 200 + 89 ) * 4 + 3 ];
+	float away = picture.rgba [ ( 50 * 200 + 60 ) * 4 + 3 ];
+	bool soft = base::absolute ( after - before ) < before * 0.01f && middle > 0.6f && edge > 0.2f && edge < 0.8f && away == 0.0f;
+
+	fx_run ( "drop_shadow", sharp, "distance", 20.0f );
+
+	bool shadowed = sharp.rgba [ ( 50 * 200 + 100 ) * 4 ] == 1.0f && sharp.rgba [ ( 70 * 200 + 82 ) * 4 + 3 ] > 0.2f && sharp.rgba [ ( 70 * 200 + 82 ) * 4 ] < 0.01f && sharp.rgba [ ( 20 * 200 + 130 ) * 4 + 3 ] == 0.0f;
+
+	return soft && shadowed;
+}
+
+bool proof::distort_effects_move_pixels ( ) {
+	draw::canvas picture;
+
+	fx_picture ( picture );
+
+	uint32_t left = draw::canvas_pixel ( picture, 16, 20 );
+	uint32_t right = draw::canvas_pixel ( picture, 47, 20 );
+
+	fx_run ( "flip", picture );
+
+	bool flipped = draw::canvas_pixel ( picture, 47, 20 ) == left && draw::canvas_pixel ( picture, 16, 20 ) == right;
+
+	fx_picture ( picture );
+
+	const fx::kind* shift = fx::catalog_find ( "offset" );
+	float values [ fx::param_room ] [ 4 ] = { };
+	fx::context when;
+
+	values [ 0 ] [ 0 ] = 40.0f;
+	values [ 0 ] [ 1 ] = 0.0f;
+	shift->apply ( picture, values, when );
+
+	bool wrapped = draw::canvas_pixel ( picture, 56, 20 ) == left && draw::canvas_pixel ( picture, 23, 20 ) == right && ( draw::canvas_pixel ( picture, 40, 20 ) >> 24 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "mosaic", picture, "size", 8.0f );
+
+	bool blocky = draw::canvas_pixel ( picture, 16, 16 ) == draw::canvas_pixel ( picture, 23, 23 ) && draw::canvas_pixel ( picture, 24, 16 ) != draw::canvas_pixel ( picture, 23, 16 );
+
+	fx_picture ( picture );
+	fx_run ( "mirror", picture );
+
+	bool mirrored = draw::canvas_pixel ( picture, 40, 20 ) == draw::canvas_pixel ( picture, 23, 20 );
+
+	return flipped && wrapped && blocky && mirrored;
+}
+
+bool proof::effect_actions_edit_layers ( ) {
+	base::writer out;
+	draw::canvas frame;
+	base::json first;
+	base::json second;
+	base::writer text;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=E width=200 height=100\nlayer_add_solid name=Card color=#808080\nfx_invert\nfx_fill color=#ff0000 amount=100\neffect_add effect=gaussian_blur radius=0\neffect_set effect=2 on=false", out );
+	comp::composition* e = comp::project_find ( "E" );
+
+	if ( failed != 0 || !e || e->layers [ 0 ].effects.count ( ) != 3 )
+		return false;
+
+	comp::compose_frame ( *e, 0.0, frame );
+
+	uint32_t value = draw::canvas_pixel ( frame, 100, 50 ) & 255;
+	bool skipped = value >= 126 && value <= 128 && ( ( draw::canvas_pixel ( frame, 100, 50 ) >> 16 ) & 255 ) == value;
+
+	failed = actions::script_run ( "effect_set effect=fill on=true\neffect_move effect=fill to=1\nkey_add property=fx1.amount time=0 value=0\nkey_add property=fx1.amount time=2 value=100", out );
+	comp::compose_frame ( *e, 2.0, frame );
+
+	bool ordered = failed == 0 && e->layers [ 0 ].effects [ 0 ].kind.is ( "fill" ) && draw::canvas_pixel ( frame, 100, 50 ) == 0xFF00FFFFu;
+
+	comp::compose_frame ( *e, 0.0, frame );
+
+	bool animated = ( draw::canvas_pixel ( frame, 100, 50 ) & 255 ) == value;
+
+	comp::project_write ( first );
+	base::json_write ( first, text );
+	failed = actions::script_run ( "effect_remove effect=invert\neffect_list", out );
+
+	bool removed = failed == 0 && e->layers [ 0 ].effects.count ( ) == 2 && base::find ( out.get ( ), "\"effect\":\"gaussian_blur\"" ) >= 0;
+	int32_t refused = actions::script_run ( "effect_add effect=sparkle\nfx_gaussian_blur radius=wide\neffect_set effect=fill glitter=3\neffect_set effect=9 on=false\nfx_fill color=notacolor\neffect_move effect=fill to=7", out );
+	bool worded = base::find ( out.get ( ), "no effect named 'sparkle'" ) >= 0 && base::find ( out.get ( ), "has no setting 'glitter'" ) >= 0;
+
+	comp::project_reset ( );
+
+	bool kept = base::json_parse ( text.get ( ), text.size ( ), second ) && comp::project_read ( second ) && comp::project_find ( "E" )->layers [ 0 ].effects.count ( ) == 3 && comp::layer_property ( comp::project_find ( "E" )->layers [ 0 ], "fx1.amount" )->keys.count ( ) == 2;
+
+	comp::project_reset ( );
+
+	return skipped && ordered && animated && removed && refused == 6 && worded && kept;
+}
+
+bool proof::adjustment_layers_change_what_is_below ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=A width=200 height=100\ncomp_set background=#ffffff\nlayer_add_solid name=Under color=#ff0000 width=100 height=100\nproperty_set property=position value=50,50\nlayer_add_adjustment name=Grade\nfx_invert\nmask_add shape=rectangle x=100 y=25 width=200 height=50\nlayer_add_solid name=Over color=#00ff00 width=20 height=20\nproperty_set property=position value=20,20", out );
+	comp::composition* a = comp::project_find ( "A" );
+
+	if ( failed != 0 || !a )
+		return false;
+
+	comp::compose_frame ( *a, 0.0, frame );
+
+	bool changed = draw::canvas_pixel ( frame, 60, 20 ) == 0xFF00FFFFu && draw::canvas_pixel ( frame, 150, 20 ) == 0xFF000000u;
+	bool masked = draw::canvas_pixel ( frame, 60, 80 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 150, 80 ) == 0xFFFFFFFFu;
+	bool above = draw::canvas_pixel ( frame, 20, 20 ) == 0xFF00FF00u;
+
+	comp::project_reset ( );
+
+	return changed && masked && above;
+}
+
+bool proof::effect_menu_adds_from_a_submenu ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	float x = studio::px ( studio::rail_width );
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::menus_now.group = nullptr;
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Menu\nlayer_add_solid name=Card", out );
+	studio::menus_gather ( );
+
+	for ( int32_t i = 0; i < studio::menus_now.count; i++ ) {
+		float wide = studio::label_width ( studio::menus_now.names [ i ], draw::type_role::BODY ) + studio::px ( 16.0f );
+
+		if ( base::equal ( studio::menus_now.names [ i ], "Effect" ) ) {
+			x += wide * 0.5f;
+
+			break;
+		}
+
+		x += wide;
+	}
+
+	pointer_frame ( page, 700.0f, 700.0f, false, false, false, 0.0 );
+	pointer_click ( page, x, 20.0f, 0.1 );
+
+	bool opened = studio::menus_now.open >= 0 && base::equal ( studio::menus_now.names [ studio::menus_now.open ], "Effect" );
+
+	pointer_frame ( page, x, 224.0f, false, false, false, 0.3 );
+	pointer_frame ( page, x, 224.0f, false, false, false, 0.5 );
+
+	bool branched = studio::menus_now.group && base::equal ( studio::menus_now.group, "Blur" );
+
+	pointer_frame ( page, x + 220.0f, 230.0f, false, false, false, 0.6 );
+	pointer_click ( page, x + 220.0f, 230.0f, 0.7 );
+
+	comp::composition* menu = comp::project_find ( "Menu" );
+	bool added = menu && menu->layers [ 0 ].effects.count ( ) == 1 && menu->layers [ 0 ].effects [ 0 ].kind.is ( "gaussian_blur" ) && studio::menus_now.open < 0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return opened && branched && added;
+}

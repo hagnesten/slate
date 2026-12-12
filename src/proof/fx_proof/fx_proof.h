@@ -1,0 +1,25 @@
+#pragma once
+
+#include "draw/canvas/canvas.h"
+
+namespace proof {
+	void fx_picture ( draw::canvas& out );
+
+	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f );
+
+	bool effect_catalog_is_complete ( );
+
+	bool every_effect_gives_clean_pixels ( );
+
+	bool color_effects_do_their_math ( );
+
+	bool blur_and_shadow_spread_light ( );
+
+	bool distort_effects_move_pixels ( );
+
+	bool effect_actions_edit_layers ( );
+
+	bool adjustment_layers_change_what_is_below ( );
+
+	bool effect_menu_adds_from_a_submenu ( );
+}

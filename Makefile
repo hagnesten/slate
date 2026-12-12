@@ -28,6 +28,7 @@ EMULATION ?= elf_x86_64
 SOURCES = \
 	src/actions/args/args.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
+	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
@@ -46,6 +47,7 @@ SOURCES = \
 	src/comp/bezier/bezier.cpp \
 	src/comp/compose/compose.cpp \
 	src/comp/composition/composition.cpp \
+	src/comp/effect/effect.cpp \
 	src/comp/footage/footage.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
@@ -60,6 +62,13 @@ SOURCES = \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
 	src/draw/type/type.cpp \
+	src/fx/blurs/blurs.cpp \
+	src/fx/catalog/catalog.cpp \
+	src/fx/colors/colors.cpp \
+	src/fx/distort/distort.cpp \
+	src/fx/generate/generate.cpp \
+	src/fx/stylize/stylize.cpp \
+	src/fx/tools/tools.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
@@ -76,6 +85,7 @@ SOURCES = \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/runner/runner.cpp \
@@ -114,6 +124,7 @@ SOURCES = \
 HEADERS = \
 	src/actions/args/args.h \
 	src/actions/comp_actions/comp_actions.h \
+	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
 	src/actions/mask_actions/mask_actions.h \
@@ -134,6 +145,7 @@ HEADERS = \
 	src/comp/bezier/bezier.h \
 	src/comp/compose/compose.h \
 	src/comp/composition/composition.h \
+	src/comp/effect/effect.h \
 	src/comp/footage/footage.h \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
@@ -148,6 +160,13 @@ HEADERS = \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
 	src/draw/type/type.h \
+	src/fx/blurs/blurs.h \
+	src/fx/catalog/catalog.h \
+	src/fx/colors/colors.h \
+	src/fx/distort/distort.h \
+	src/fx/generate/generate.h \
+	src/fx/stylize/stylize.h \
+	src/fx/tools/tools.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \
@@ -167,6 +186,7 @@ HEADERS = \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/fx_proof/fx_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/runner/runner.h \

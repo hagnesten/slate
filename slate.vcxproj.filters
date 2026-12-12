@@ -16,6 +16,9 @@
     <Filter Include="src\actions\comp_actions">
       <UniqueIdentifier>{844F82C8-E42E-4EB7-820F-307F33A6E92F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\effect_actions">
+      <UniqueIdentifier>{AEE226AD-D735-44C5-8441-D3DCD9809892}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\footage_actions">
       <UniqueIdentifier>{A14B5E9A-826D-4F4F-992E-CC73F12F3114}</UniqueIdentifier>
     </Filter>
@@ -82,6 +85,9 @@
     <Filter Include="src\comp\composition">
       <UniqueIdentifier>{CF11A8CF-B250-4FA5-B9F5-3603C543F7D6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\comp\effect">
+      <UniqueIdentifier>{725DC25C-3AD8-4C00-875F-43244601BB64}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\comp\footage">
       <UniqueIdentifier>{3C9EAF87-3163-431F-A471-B919602F51C9}</UniqueIdentifier>
     </Filter>
@@ -126,6 +132,30 @@
     </Filter>
     <Filter Include="src\draw\type">
       <UniqueIdentifier>{35755BED-842F-4E27-96EC-8CFF4E4813AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx">
+      <UniqueIdentifier>{273498AB-F343-469F-A830-A936E6ECA0DF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\blurs">
+      <UniqueIdentifier>{56492524-45B6-4895-8E60-8E5D93773B4B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\catalog">
+      <UniqueIdentifier>{64D94D88-30BE-4A25-AF55-A68DB2A6E705}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\colors">
+      <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\distort">
+      <UniqueIdentifier>{B9ADEA47-2367-4AEF-80AF-3FBBE7588381}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\generate">
+      <UniqueIdentifier>{32AB62A1-EEB4-4EAA-AB45-E362E5E10630}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\stylize">
+      <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\tools">
+      <UniqueIdentifier>{AF170362-DD7A-4DC9-975D-6DB5E0235F5B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host">
       <UniqueIdentifier>{B58417C9-21EF-4D58-929B-7C3DA9EC0833}</UniqueIdentifier>
@@ -204,6 +234,9 @@
     </Filter>
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\fx_proof">
+      <UniqueIdentifier>{AFBF94A2-DDE3-4900-96F3-7D0D4A89AC85}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\matte_proof">
       <UniqueIdentifier>{4F46856A-2A8A-4BB9-87F1-846E60765F73}</UniqueIdentifier>
@@ -327,6 +360,9 @@
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp">
       <Filter>src\actions\comp_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\effect_actions\effect_actions.cpp">
+      <Filter>src\actions\effect_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp">
       <Filter>src\actions\footage_actions</Filter>
     </ClCompile>
@@ -381,6 +417,9 @@
     <ClCompile Include="src\comp\composition\composition.cpp">
       <Filter>src\comp\composition</Filter>
     </ClCompile>
+    <ClCompile Include="src\comp\effect\effect.cpp">
+      <Filter>src\comp\effect</Filter>
+    </ClCompile>
     <ClCompile Include="src\comp\footage\footage.cpp">
       <Filter>src\comp\footage</Filter>
     </ClCompile>
@@ -422,6 +461,27 @@
     </ClCompile>
     <ClCompile Include="src\draw\type\type.cpp">
       <Filter>src\draw\type</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\blurs\blurs.cpp">
+      <Filter>src\fx\blurs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\catalog\catalog.cpp">
+      <Filter>src\fx\catalog</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\colors\colors.cpp">
+      <Filter>src\fx\colors</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\distort\distort.cpp">
+      <Filter>src\fx\distort</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\generate\generate.cpp">
+      <Filter>src\fx\generate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\stylize\stylize.cpp">
+      <Filter>src\fx\stylize</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\tools\tools.cpp">
+      <Filter>src\fx\tools</Filter>
     </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
@@ -470,6 +530,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\fx_proof\fx_proof.cpp">
+      <Filter>src\proof\fx_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp">
       <Filter>src\proof\matte_proof</Filter>
@@ -579,6 +642,9 @@
     <ClInclude Include="src\actions\comp_actions\comp_actions.h">
       <Filter>src\actions\comp_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\effect_actions\effect_actions.h">
+      <Filter>src\actions\effect_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\footage_actions\footage_actions.h">
       <Filter>src\actions\footage_actions</Filter>
     </ClInclude>
@@ -639,6 +705,9 @@
     <ClInclude Include="src\comp\composition\composition.h">
       <Filter>src\comp\composition</Filter>
     </ClInclude>
+    <ClInclude Include="src\comp\effect\effect.h">
+      <Filter>src\comp\effect</Filter>
+    </ClInclude>
     <ClInclude Include="src\comp\footage\footage.h">
       <Filter>src\comp\footage</Filter>
     </ClInclude>
@@ -680,6 +749,27 @@
     </ClInclude>
     <ClInclude Include="src\draw\type\type.h">
       <Filter>src\draw\type</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\blurs\blurs.h">
+      <Filter>src\fx\blurs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\catalog\catalog.h">
+      <Filter>src\fx\catalog</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\colors\colors.h">
+      <Filter>src\fx\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\distort\distort.h">
+      <Filter>src\fx\distort</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\generate\generate.h">
+      <Filter>src\fx\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\stylize\stylize.h">
+      <Filter>src\fx\stylize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\tools\tools.h">
+      <Filter>src\fx\tools</Filter>
     </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
@@ -737,6 +827,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\fx_proof\fx_proof.h">
+      <Filter>src\proof\fx_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\matte_proof\matte_proof.h">
       <Filter>src\proof\matte_proof</Filter>

@@ -6,6 +6,7 @@
 #include "proof/comp_proof/comp_proof.h"
 #include "proof/draw_proof/draw_proof.h"
 #include "proof/matte_proof/matte_proof.h"
+#include "proof/fx_proof/fx_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -66,6 +67,14 @@ const proof::entry proof::entries [ ] = {
 	{ "paths_and_strokes_draw", paths_and_strokes_draw },
 	{ "compositions_nest", compositions_nest },
 	{ "footage_imports_and_draws", footage_imports_and_draws },
+	{ "effect_catalog_is_complete", effect_catalog_is_complete },
+	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
+	{ "color_effects_do_their_math", color_effects_do_their_math },
+	{ "blur_and_shadow_spread_light", blur_and_shadow_spread_light },
+	{ "distort_effects_move_pixels", distort_effects_move_pixels },
+	{ "effect_actions_edit_layers", effect_actions_edit_layers },
+	{ "adjustment_layers_change_what_is_below", adjustment_layers_change_what_is_below },
+	{ "effect_menu_adds_from_a_submenu", effect_menu_adds_from_a_submenu },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }
