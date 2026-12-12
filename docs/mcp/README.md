@@ -97,6 +97,17 @@ A track matte is set with `slate_layer_set`: `matte=<layer>` and `matte_mode=alp
 
 Points are written `"x,y x,y x,y"`. A curved point is `x,y,in_x,in_y,out_x,out_y`, where the last four are the handle offsets from the point.
 
+### Expressions
+
+| Tool | Does |
+| --- | --- |
+| `slate_expression_set` | Drives a property with an expression. It is parsed and run once first; if it fails, nothing changes and the reply says why. |
+| `slate_expression_eval` | Runs an expression against a property without changing anything and returns the value. |
+| `slate_expression_list` | Lists every expression in a composition with its value or error. |
+| `slate_expression_clear` | Removes an expression. |
+
+Expressions use the After Effects names: `time`, `value`, `wiggle(2, 30)`, `loopOut("pingpong")`, `linear(time, 0, 2, 0, 100)`, `thisComp.layer("Rig").transform.position`, `effect("Gaussian blur")("radius")`, `Math.sin(...)` and so on. The last line's value is the result. Use `\n` for a new line in a script command.
+
 ### Effects
 
 Every effect has its own tool named `slate_fx_<effect>`, which adds it to a layer with any of its settings, for example `slate_fx_gaussian_blur radius=24` or `slate_fx_drop_shadow distance=18 softness=24 color=#000000`. `slate_effect_kinds` lists all of them with their settings.

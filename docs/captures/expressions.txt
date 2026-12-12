@@ -1,0 +1,18 @@
+comp_create name=Orbit width=960 height=540 rate=30 duration=3
+comp_set background=#14181d
+layer_add_shape name=Sun shape=ellipse width=120 color=#e6c34a
+expression_set property=scale expression="s = 100 + Math.sin(time * Math.PI * 2 / 3 * 2) * 8\n[s, s]"
+fx_glow threshold=10 radius=60 intensity=120
+layer_add_shape name=Planet shape=ellipse width=48 color=#4cb782
+expression_set property=position expression="c = thisComp.layer('Sun').position\na = time / thisComp.duration * Math.PI * 2\nc + [Math.cos(a) * 280, Math.sin(a) * 140]"
+layer_add_shape name=Moon shape=ellipse width=18 color=#a3aab2
+expression_set property=position expression="c = thisComp.layer('Planet').position\na = time / thisComp.duration * Math.PI * 2 * 4\nc + [Math.cos(a) * 52, Math.sin(a) * 52]"
+layer_add_shape name=Star shape=star points=5 width=60 color=#e5484d
+property_set property=position value=140,110
+expression_set property=rotation expression="time * 120"
+expression_set property=position expression="wiggle(1.5, 26)"
+layer_add_text text=expressions size=44 color=#6b737c
+property_set property=position value=480,500
+expression_set property=opacity expression="ease(time, 0, 0.8, 0, 100)"
+layer_select layer=Planet
+comp_time time=1.1

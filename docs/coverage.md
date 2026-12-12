@@ -36,7 +36,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | --- | --- | --- |
 | Keyframes: linear, Bezier, hold, roving, easy ease | Partial | `src/comp/property`; linear, eased Bezier and hold work through tools; no roving, no interface yet |
 | Graph editor with value and speed graphs | Missing | |
-| Expressions with the After Effects vocabulary | Missing | |
+| Expressions with the After Effects vocabulary | Partial | `src/anim/expressions`; Slate's own lexer, parser and evaluator. Variables, arithmetic on numbers and arrays, comparisons, `if`, `for`, `while`, ternary; `time`, `value`, `index`, `thisComp`, `thisLayer`, `thisProperty`, `transform`, `layer()`, `comp()`, `effect()()`, `parent`, `valueAtTime`, `key`, `nearestKey`, `numKeys`, `wiggle`, `loopIn`, `loopOut`, `linear`, `ease`, `easeIn`, `easeOut`, `clamp`, `random`, `seedRandom`, `noise`, `length`, `normalize`, `dot`, `cross`, `lookAt`, `posterizeTime`, time and angle conversions and `Math`. No function definitions, objects, text source expressions, layer space transforms (`toComp`) or expressions on mask and effect properties yet; set through the finder or tools, with no editor in the timeline |
 | Motion sketch, smoother, wiggler, keyframe assistants | Missing | |
 | Time remap, frame blending, optical-flow retiming, motion blur | Missing | |
 | Puppet pins | Missing | |

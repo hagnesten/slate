@@ -10,6 +10,10 @@ Early. The base library, the system layer, the font reader and text rasterizer, 
 
 ![An exported animation](docs/media/export_bounce.gif)
 
+Properties can be driven by expressions written in Slate's own expression language, which uses the After Effects vocabulary (`wiggle`, `loopOut`, `linear`, `thisComp.layer(...)`, `Math`). This one is entirely expression-driven:
+
+![Expressions](docs/media/export_orbit.gif)
+
 ![Effects](docs/media/effects.png)
 
 ![Shapes, text and blend modes](docs/media/title.png)

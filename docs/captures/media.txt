@@ -25,6 +25,9 @@ help.png        slate --run "comp_create name=A; layer_add_solid name=Card; view
 queue.png       slate --script docs/captures/bounce.txt (plus the render_add and render_start lines below) --capture docs/media/queue.png --workspace deliver
 export_bounce.gif  slate --script docs/captures/bounce.txt with "render_add path=docs/media/export_bounce.gif" and "render_start" added
 
+expressions.png slate --script docs/captures/expressions.txt --capture docs/media/expressions.png
+export_orbit.gif  slate --script docs/captures/expressions.txt with "render_add path=docs/media/export_orbit.gif scale=50" and "render_start" added
+
 Clips, 1280x800:
 
 motion_workspaces.gif  slate --record workspaces --out docs/media/motion_workspaces.gif
