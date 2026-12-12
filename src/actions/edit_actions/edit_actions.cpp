@@ -1,6 +1,7 @@
 #include "actions/edit_actions/edit_actions.h"
 #include "actions/arrange_actions/arrange_actions.h"
 #include "actions/footage_actions/footage_actions.h"
+#include "actions/layer_actions/layer_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "base/strings/strings.h"
@@ -221,6 +222,132 @@ bool actions::edit_gap ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+comp::layer* actions::edit_sound_of ( comp::composition& in, uint64_t id, base::writer& error ) {
+	comp::layer* of = nullptr;
+
+	for ( comp::layer& each : in.layers )
+		if ( each.id == id )
+			of = &each;
+
+	if ( !of )
+		return nullptr;
+
+	if ( of->kind == comp::layer_kind::AUDIO )
+		return of;
+
+	const comp::footage* source = of->kind == comp::layer_kind::FOOTAGE ? comp::project_footage ( of->source ) : nullptr;
+
+	if ( !source || source->audio.samples.empty ( ) ) {
+		error.add ( "layer '" ).add ( of->name.get ( ) ).add ( "' has no sound of its own; this works on a movie with sound or on an audio layer" );
+
+		return nullptr;
+	}
+
+	if ( of->muted ) {
+		for ( comp::layer& each : in.layers )
+			if ( each.kind == comp::layer_kind::AUDIO && each.source == of->source && each.start == of->start )
+				return &each;
+	}
+
+	base::writer name;
+
+	name.add ( of->name.get ( ) ).add ( " audio" );
+
+	comp::layer made = comp::layer_make ( comp::layer_kind::AUDIO, name.get ( ), 0.0f, 0.0f, in.duration );
+
+	made.source = of->source;
+	made.start = of->start;
+	made.stretch = of->stretch;
+	made.reversed = of->reversed;
+	made.in_point = of->in_point;
+	made.out_point = of->out_point;
+
+	for ( const comp::property& each : of->properties ) {
+		comp::property* held = each.name.is ( "volume" ) || each.name.is ( "pan" ) ? comp::layer_property ( made, each.name.get ( ) ) : nullptr;
+
+		if ( held )
+			*held = each;
+	}
+
+	of->muted = true;
+
+	return &layer_put_top ( in, made );
+}
+
+bool actions::audio_detach ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* found = in ? args_layer ( *in, args, error ) : nullptr;
+
+	if ( !found )
+		return false;
+
+	if ( found->kind == comp::layer_kind::AUDIO ) {
+		error.add ( "'" ).add ( found->name.get ( ) ).add ( "' is already an audio layer" );
+
+		return false;
+	}
+
+	comp::layer* sound = edit_sound_of ( *in, found->id, error );
+
+	if ( !sound )
+		return false;
+
+	describe_layer ( *sound, comp::composition_index ( *in, sound->id ), result );
+
+	return true;
+}
+
+bool actions::edit_split_cut ( const base::json& args, base::json& result, base::writer& error, bool early ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* found = in ? args_layer ( *in, args, error ) : nullptr;
+	double seconds = base::json_number ( args, "seconds", 0.5 );
+
+	if ( !found )
+		return false;
+
+	if ( seconds <= 0.0 ) {
+		error.add ( "seconds must be above 0" );
+
+		return false;
+	}
+
+	comp::layer* sound = edit_sound_of ( *in, found->id, error );
+
+	if ( !sound )
+		return false;
+
+	const comp::footage* source = comp::project_footage ( sound->source );
+	bool plain = sound->stretch == 100.0 && !sound->reversed;
+	double first = base::most ( 0.0, plain ? sound->start : 0.0 );
+	double last = base::least ( in->duration, plain && source ? sound->start + comp::footage_length ( *source ) : in->duration );
+	double moved = early ? base::most ( first, sound->in_point - seconds ) : base::least ( last, sound->out_point + seconds );
+
+	if ( early ? moved >= sound->in_point - 0.5 / in->rate : moved <= sound->out_point + 0.5 / in->rate ) {
+		error.add ( early ? "there is no earlier sound in the source to lead with; slip or trim the clip first" : "there is no later sound in the source to trail with; slip or trim the clip first" );
+
+		return false;
+	}
+
+	if ( early )
+		sound->in_point = moved;
+	else
+		sound->out_point = moved;
+
+	base::json_put ( result, "audio", sound->name.get ( ) );
+	base::json_put ( result, "audio_in", sound->in_point );
+	base::json_put ( result, "audio_out", sound->out_point );
+
+	return true;
+}
+
+bool actions::edit_j_cut ( const base::json& args, base::json& result, base::writer& error ) {
+	return edit_split_cut ( args, result, error, true );
+}
+
+bool actions::edit_l_cut ( const base::json& args, base::json& result, base::writer& error ) {
+	return edit_split_cut ( args, result, error, false );
+}
+
 bool actions::edit_place ( const base::json& args, base::json& result, base::writer& error, bool insert ) {
 	comp::composition* in = args_comp ( args, error );
 	base::json made;
@@ -390,4 +517,21 @@ void actions::edit_actions_add ( ) {
 	with_text ( gap, "comp", false, "Composition name; the open one when left out" );
 	with_number ( gap, "time", false, "Where the gap opens, in seconds; the playhead when left out" );
 	with_number ( gap, "seconds", false, "Length of the gap; negative closes one; 1 when left out" );
+
+	action& detach = registry_add ( "audio_detach", "Detach audio", "Edit", "Moves a movie layer's sound onto its own audio layer and mutes the movie, so the two can be cut apart.", audio_detach, true );
+
+	with_text ( detach, "comp", false, "Composition name; the open one when left out" );
+	with_text ( detach, "layer", false, "Movie layer name or its number from the top; the selected layer when left out" );
+
+	action& lead = registry_add ( "edit_j_cut", "J cut", "Edit", "Starts a clip's sound before its picture, detaching the sound first when it is still part of the movie.", edit_j_cut, true );
+
+	with_text ( lead, "comp", false, "Composition name; the open one when left out" );
+	with_text ( lead, "layer", false, "Movie or audio layer; the selected layer when left out" );
+	with_number ( lead, "seconds", false, "How much earlier the sound starts; 0.5 when left out" );
+
+	action& trail = registry_add ( "edit_l_cut", "L cut", "Edit", "Lets a clip's sound run on after its picture ends, detaching the sound first when it is still part of the movie.", edit_l_cut, true );
+
+	with_text ( trail, "comp", false, "Composition name; the open one when left out" );
+	with_text ( trail, "layer", false, "Movie or audio layer; the selected layer when left out" );
+	with_number ( trail, "seconds", false, "How much later the sound ends; 0.5 when left out" );
 }

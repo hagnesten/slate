@@ -50,7 +50,7 @@ void comp::mix_range ( const composition& in, double from, double to, media::sou
 	for ( const layer& each : in.layers ) {
 		bool treated = false;
 
-		if ( !each.shown || ( solo && !each.solo ) || ( each.guide && ( !layer_guides_now || depth > 0 ) ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE ) )
+		if ( !each.shown || each.muted || ( solo && !each.solo ) || ( each.guide && ( !layer_guides_now || depth > 0 ) ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE ) )
 			continue;
 
 		for ( const effect& made : each.effects )

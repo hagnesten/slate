@@ -14,7 +14,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
-| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 401 tools, as `action_list` reports: 151 named actions and one `slate_fx_` tool for each of the 250 effects, each also a script command, a menu entry and a finder entry. Tools for features that are not built yet do not exist |
+| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 404 tools, as `action_list` reports: 154 named actions and one `slate_fx_` tool for each of the 250 effects, each also a script command, a menu entry and a finder entry. Tools for features that are not built yet do not exist |
 | Watch mode for agents | Done | `src/studio/watch`; `slate --mcp --window`, View > Watch Agent (Ctrl+Shift+W). Labeled cursor, outline on the changed spot, workspace follows, plain-words strip with pace, Pause and Stop. Off by default; tools cannot switch it |
 
 ## Compositions and layers
@@ -75,7 +75,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Item | State | Where |
 | --- | --- | --- |
 | Track timeline: insert, overwrite, ripple, roll, slip, slide | Partial | `src/actions/edit_actions`; insert and overwrite of footage at a time, ripple trim on either edge, roll, slip, slide, ripple delete and insert or close gap work as actions on layers, with keyframes carried along and neighbors found where one layer ends as the next begins. Insert splits the clips it lands inside and lengthens the composition; overwrite cuts away only footage and audio layers. They run from the Edit menu, the finder and tools; there are no drag tools for them in the timeline yet |
-| Multicam, nested sequences, J and L cuts | Missing | |
+| Multicam, nested sequences, J and L cuts | Partial | `src/actions/edit_actions`; `audio_detach` splits a movie's sound onto its own layer and mutes the movie (`layer_set muted`), and `edit_j_cut` and `edit_l_cut` lead or trail the sound past the picture, limited to what the source holds. Compositions nest as sequences. No multicam |
 | Captions, silence removal, beat markers, auto-reframe | Partial | `src/media/sound/listen`, `src/actions/listen_actions`; `speech_find` reports where speech and silence are, `caption_detect` adds a caption for each stretch of speech and spreads the words you give over them in order, `beat_markers` puts a marker on each beat, and `silence_remove` cuts the quiet stretches out of a layer and closes the gaps (keyframes on the layer are not moved with the pieces). Slate does not recognize the words itself: there is no speech-to-text model. No auto-reframe yet |
 
 ## Color, audio and output

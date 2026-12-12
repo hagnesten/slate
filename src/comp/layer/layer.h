@@ -37,6 +37,7 @@ namespace comp {
 		bool solo = false;
 		bool locked = false;
 		bool guide = false;
+		bool muted = false;
 		bool deep = false;
 		int32_t blend = 0;
 		int32_t label = 0;

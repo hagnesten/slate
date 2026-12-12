@@ -21,6 +21,16 @@ namespace actions {
 
 	bool edit_gap ( const base::json& args, base::json& result, base::writer& error );
 
+	comp::layer* edit_sound_of ( comp::composition& in, uint64_t id, base::writer& error );
+
+	bool audio_detach ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_split_cut ( const base::json& args, base::json& result, base::writer& error, bool early );
+
+	bool edit_j_cut ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_l_cut ( const base::json& args, base::json& result, base::writer& error );
+
 	bool edit_place ( const base::json& args, base::json& result, base::writer& error, bool insert );
 
 	bool edit_insert ( const base::json& args, base::json& result, base::writer& error );

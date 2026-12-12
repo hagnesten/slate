@@ -110,6 +110,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_edit_slide` | Moves a layer `by` seconds between its neighbors, which lengthen and shorten to match. |
 | `slate_edit_ripple_delete` | Removes a layer and closes the gap it leaves. |
 | `slate_edit_gap` | Opens a gap of `seconds` at `time` by moving later layers, or closes one with a negative number. |
+| `slate_audio_detach` | Moves a movie layer's sound onto its own audio layer, with its volume and pan, and mutes the movie. |
+| `slate_edit_j_cut` | Starts a clip's sound `seconds` before its picture, detaching the sound first when needed. |
+| `slate_edit_l_cut` | Lets a clip's sound run `seconds` past the end of its picture, detaching the sound first when needed. |
 | `slate_layer_sequence` | Lines the layers up one after another, with an optional `overlap`. |
 | `slate_layer_center` | Centers a layer in the frame, on both axes or one. |
 | `slate_layer_fit` | Scales a layer to the frame: `contain`, `cover`, `width`, `height` or `stretch`. |

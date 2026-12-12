@@ -423,9 +423,20 @@ bool proof::movies_export_and_import_back ( ) {
 	bool moved = ( ( before >> 16 ) & 255 ) < 60 && ( before & 255 ) > 30 && ( ( after >> 16 ) & 255 ) > 200 && ( ( after >> 8 ) & 255 ) < 60;
 	bool heard = base::absolute ( sound_heard ( "Back", 0.5, 0 ) - 0.5f ) < 0.001f && base::absolute ( sound_heard ( "Back", 0.5, 1 ) - 0.25f ) < 0.001f;
 
+	int32_t split = actions::script_run ( "layer_set layer=slate_proof_movie.avi in=0.3 out=0.7\nedit_j_cut layer=slate_proof_movie.avi seconds=0.2\nedit_l_cut layer=slate_proof_movie.avi seconds=0.2", out );
+	comp::layer* sound = back->layers.count ( ) == 2 ? comp::composition_find ( *back, "slate_proof_movie.avi audio" ) : nullptr;
+	comp::layer* film = comp::composition_find ( *back, "slate_proof_movie.avi" );
+	bool cut = split == 0 && sound && film && sound->kind == comp::layer_kind::AUDIO && film->muted && base::absolute ( static_cast < float > ( sound->in_point - 0.1 ) ) < 0.001f && base::absolute ( static_cast < float > ( sound->out_point - 0.9 ) ) < 0.001f && base::absolute ( static_cast < float > ( film->in_point - 0.3 ) ) < 0.001f;
+
+	cut = cut && base::absolute ( sound_heard ( "Back", 0.2, 0 ) - 0.5f ) < 0.001f && base::absolute ( sound_heard ( "Back", 0.5, 0 ) - 0.5f ) < 0.001f && sound_heard ( "Back", 0.95, 0 ) == 0.0f;
+
+	int32_t refused = actions::script_run ( "edit_j_cut layer=slate_proof_movie.avi seconds=5\nedit_j_cut layer=slate_proof_movie.avi seconds=1\naudio_detach layer=\"slate_proof_movie.avi audio\"\nedit_l_cut layer=slate_proof_movie.avi seconds=0", out );
+
+	cut = cut && refused == 3 && back->layers.count ( ) == 2 && comp::composition_find ( *back, "slate_proof_movie.avi audio" )->in_point == 0.0;
+	actions::script_run ( "layer_remove layer=\"slate_proof_movie.avi audio\"\nlayer_set layer=slate_proof_movie.avi muted=false in=0 out=1\nlayer_select layer=slate_proof_movie.avi", out );
 	actions::script_run ( "property_set property=volume value=-120", out );
 
-	bool silenced = sound_heard ( "Back", 0.5, 0 ) == 0.0f;
+	bool silenced = cut && back->layers.count ( ) == 1 && sound_heard ( "Back", 0.5, 0 ) == 0.0f;
 
 	actions::script_run ( "layer_stretch stretch=200", out );
 	comp::compose_frame ( *back, 0.15, early );

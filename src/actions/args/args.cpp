@@ -144,6 +144,9 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 
 	if ( from.guide )
 		base::json_put ( out, "guide", true );
+
+	if ( from.muted )
+		base::json_put ( out, "muted", true );
 	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
 	base::json_put ( out, "blend", draw::blend_names [ base::clamp ( from.blend, 0, draw::blend_count - 1 ) ] );
 
