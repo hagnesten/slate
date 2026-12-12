@@ -5,6 +5,7 @@
 #include "media/sound/flac/flac.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
+#include "media/images/exr/exr.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -115,6 +116,15 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 	if ( file.count ( ) > 4 && file [ 0 ] != 0x89 && !media::jpeg_is ( file.data ( ), file.count ( ) ) && media::cube_is ( file.data ( ), file.count ( ) ) ) {
 		if ( !media::cube_read ( file.data ( ), file.count ( ), into.look ) )
+			return false;
+
+		into.missing = false;
+
+		return true;
+	}
+
+	if ( media::exr_is ( file.data ( ), file.count ( ) ) ) {
+		if ( !media::exr_read ( file.data ( ), file.count ( ), into.pixels.width, into.pixels.height, into.pixels.rgba ) )
 			return false;
 
 		into.missing = false;

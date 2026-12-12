@@ -115,6 +115,7 @@
     <ClCompile Include="src\media\color\cube\cube.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
+    <ClCompile Include="src\media\images\exr\exr.cpp" />
     <ClCompile Include="src\media\images\gif\gif.cpp" />
     <ClCompile Include="src\media\images\gif_read\gif_read.cpp" />
     <ClCompile Include="src\media\images\jpeg\jpeg.cpp" />
@@ -284,6 +285,7 @@
     <ClInclude Include="src\media\color\cube\cube.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
+    <ClInclude Include="src\media\images\exr\exr.h" />
     <ClInclude Include="src\media\images\gif\gif.h" />
     <ClInclude Include="src\media\images\gif_read\gif_read.h" />
     <ClInclude Include="src\media\images\jpeg\jpeg.h" />

@@ -114,6 +114,7 @@ SOURCES = \
 	src/media/color/cube/cube.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
+	src/media/images/exr/exr.cpp \
 	src/media/images/gif/gif.cpp \
 	src/media/images/gif_read/gif_read.cpp \
 	src/media/images/jpeg/jpeg.cpp \
@@ -283,6 +284,7 @@ HEADERS = \
 	src/media/color/cube/cube.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
+	src/media/images/exr/exr.h \
 	src/media/images/gif/gif.h \
 	src/media/images/gif_read/gif_read.h \
 	src/media/images/jpeg/jpeg.h \
