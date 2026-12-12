@@ -392,7 +392,338 @@ const templates::design templates::designs [ ] = {
 		"layer_add_text text=\"{title}\" name=Label size=30 bold=true color=#14181d\n"
 		"property_set property=position value=800,350\n"
 		"key_add property=opacity time=0.4 value=0\n"
-		"key_add property=opacity time=0.7 value=100" }
+		"key_add property=opacity time=0.7 value=100" },
+	{ "sunburst_spin", "Sunburst spin", "Backgrounds", "Two-tone rays turning slowly around the center.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_sunburst first={color} second={background} rays=18 speed=12\n"
+		"fx_vignette" },
+	{ "plasma_flow", "Plasma flow", "Backgrounds", "Slow bands of shifting color, softened and darkened at the edges.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_plasma size=160 speed=0.08\n"
+		"fx_gaussian_blur radius=40\n"
+		"fx_color_vignette color={background} amount=80 size=30" },
+	{ "star_sky", "Star sky", "Backgrounds", "A dark sky of small twinkling stars.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_starfield stars=#ffffff sky={background} spacing=36 twinkle=0.6" },
+	{ "ring_pulse", "Ring pulse", "Backgrounds", "Rings flowing outward from the center.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_rings first={color} second={background} width=70 speed=0.4\n"
+		"fx_color_vignette color={background} amount=90 size=20" },
+	{ "spiral_spin", "Spiral spin", "Backgrounds", "A turning spiral in the accent and background colors.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_spiral first={color} second={background} arms=4 tightness=140 speed=0.15" },
+	{ "test_bars", "Test bars", "Backgrounds", "Television color bars with a gray ramp, for leaders and slates.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Bars color=#ffffff\n"
+		"fx_color_bars" },
+	{ "three_tone", "Three-tone wash", "Backgrounds", "A diagonal blend through three colors with a little grain.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_gradient_three start={background} middle={color} end={background} angle=35\n"
+		"fx_noise" },
+	{ "engraved_clouds", "Engraved clouds", "Backgrounds", "Drifting clouds redrawn as ruled lines, like a banknote.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color=#808080\n"
+		"fx_fractal_noise size=260 contrast=200 speed=0.1\n"
+		"fx_engrave ink={color} paper={background} spacing=10" },
+	{ "old_monitor", "Old monitor", "Backgrounds", "A glowing grid seen through a curved, scanlined screen.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Backdrop color={background}\n"
+		"fx_grid color={color} size=80 width=2\n"
+		"fx_glow radius=20\n"
+		"fx_crt" },
+	{ "title_wipe", "Title wipe", "Titles", "A centered title revealed by a wipe, with a second line under it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=140 bold=true color=#ffffff\n"
+		"property_set property=position value=960,540\n"
+		"transition_add kind=linear_wipe at=in seconds=0.8\n"
+		"layer_add_text text=\"{subtitle}\" name=Subtitle size=40 color={color}\n"
+		"property_set property=position value=960,640\n"
+		"key_add property=opacity time=0.7 value=0\n"
+		"key_add property=opacity time=1.2 value=100" },
+	{ "shadow_title", "Long-shadow title", "Titles", "A bold title casting a long flat shadow.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={color}\n"
+		"layer_add_text text=\"{title}\" name=Title size=180 bold=true color=#ffffff\n"
+		"property_set property=position value=960,560\n"
+		"fx_long_shadow length=260 opacity=35\n"
+		"key_add property=scale time=0 value=85\n"
+		"key_add property=scale time=0.6 value=100 ease=ease\n"
+		"layer_add_text text=\"{subtitle}\" name=Subtitle size=40 color=#14181d\n"
+		"property_set property=position value=960,720" },
+	{ "neon_title", "Neon title", "Titles", "A glowing title in the accent color that flickers on.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=170 bold=true color={color}\n"
+		"property_set property=position value=960,560\n"
+		"fx_glow radius=50\n"
+		"key_add property=opacity time=0 value=0 ease=hold\n"
+		"key_add property=opacity time=0.2 value=100 ease=hold\n"
+		"key_add property=opacity time=0.3 value=20 ease=hold\n"
+		"key_add property=opacity time=0.45 value=100 ease=hold\n"
+		"layer_add_text text=\"{subtitle}\" name=Subtitle size=36 color=#a3aab2\n"
+		"property_set property=position value=960,700" },
+	{ "stamp", "Stamp", "Titles", "A tilted, outlined label that thumps into place.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=4\n"
+		"layer_add_shape name=Frame shape=rectangle width=760 height=220 roundness=12 color=#00000000 stroke={color} stroke_width=12\n"
+		"property_set property=rotation value=-6\n"
+		"key_add property=scale time=0 value=160\n"
+		"key_add property=scale time=0.25 value=100 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.15 value=100\n"
+		"layer_add_text text=\"{title}\" name=Word size=130 bold=true color={color}\n"
+		"property_set property=position value=960,584\n"
+		"property_set property=rotation value=-6\n"
+		"key_add property=scale time=0 value=160\n"
+		"key_add property=scale time=0.25 value=100 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.15 value=100" },
+	{ "two_line_title", "Two-line title", "Titles", "A small line over a large one, sliding in from opposite sides.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{subtitle}\" name=Over size=48 color={color}\n"
+		"key_add property=position time=0 value=760,450\n"
+		"key_add property=position time=0.6 value=960,450 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.5 value=100\n"
+		"layer_add_text text=\"{title}\" name=Main size=160 bold=true color=#ffffff\n"
+		"key_add property=position time=0.1 value=1160,600\n"
+		"key_add property=position time=0.7 value=960,600 ease=ease\n"
+		"key_add property=opacity time=0.1 value=0\n"
+		"key_add property=opacity time=0.6 value=100" },
+	{ "new_badge", "New badge", "Promo", "A turning starburst badge with a short word in the middle.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_shape name=Burst shape=star width=420 points=16 color={color}\n"
+		"property_set property=inner value=82\n"
+		"property_set property=position value=1500,300\n"
+		"key_add property=rotation time=0 value=0\n"
+		"key_add property=rotation time=5 value=90\n"
+		"key_add property=scale time=0 value=0\n"
+		"key_add property=scale time=0.4 value=100 ease=ease\n"
+		"layer_add_text text=\"{title}\" name=Word size=90 bold=true color=#14181d\n"
+		"property_set property=position value=1500,330\n"
+		"key_add property=opacity time=0.3 value=0\n"
+		"key_add property=opacity time=0.6 value=100" },
+	{ "ribbon", "Ribbon", "Promo", "A band across the top corner of the frame with a short message.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_shape name=Band shape=rectangle width=900 height=90 color={color}\n"
+		"property_set property=position value=1620,230\n"
+		"property_set property=rotation value=35\n"
+		"key_add property=scale time=0 value=0,100\n"
+		"key_add property=scale time=0.5 value=100,100 ease=ease\n"
+		"layer_add_text text=\"{title}\" name=Message size=46 bold=true color=#14181d\n"
+		"property_set property=position value=1620,246\n"
+		"property_set property=rotation value=35\n"
+		"key_add property=opacity time=0.4 value=0\n"
+		"key_add property=opacity time=0.8 value=100" },
+	{ "big_number", "Big number", "Promo", "A huge figure with a line of explanation, for discounts and stats.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Figure size=380 bold=true color={color}\n"
+		"property_set property=position value=960,620\n"
+		"key_add property=scale time=0 value=70\n"
+		"key_add property=scale time=0.5 value=100 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.4 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=52 color=#ffffff\n"
+		"property_set property=position value=960,800\n"
+		"key_add property=opacity time=0.5 value=0\n"
+		"key_add property=opacity time=1 value=100" },
+	{ "two_columns", "Two columns", "Lists", "Two headings side by side with a divider, for comparisons.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=6\n"
+		"comp_set background={background}\n"
+		"layer_add_shape name=Divider shape=rectangle width=4 height=520 color=#6b737c\n"
+		"key_add property=scale time=0 value=100,0\n"
+		"key_add property=scale time=0.6 value=100,100 ease=ease\n"
+		"layer_add_text text=\"{title}\" name=Left size=72 bold=true color=#ffffff\n"
+		"property_set property=position value=520,560\n"
+		"key_add property=opacity time=0.3 value=0\n"
+		"key_add property=opacity time=0.8 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Right size=72 bold=true color={color}\n"
+		"property_set property=position value=1400,560\n"
+		"key_add property=opacity time=0.6 value=0\n"
+		"key_add property=opacity time=1.1 value=100" },
+	{ "checklist", "Checklist", "Lists", "A heading over three rows that tick in one after another.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=6\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Heading size=80 bold=true color=#ffffff align=left\n"
+		"property_set property=position value=520,300\n"
+		"layer_add_shape name=Tick1 shape=rectangle width=56 height=56 roundness=8 color={color}\n"
+		"property_set property=position value=550,470\n"
+		"key_add property=scale time=0.4 value=0\n"
+		"key_add property=scale time=0.7 value=100 ease=ease\n"
+		"layer_add_shape name=Row1 shape=rectangle width=700 height=20 roundness=8 color=#6b737c\n"
+		"property_set property=position value=980,470\n"
+		"key_add property=opacity time=0.5 value=0\n"
+		"key_add property=opacity time=0.8 value=100\n"
+		"layer_add_shape name=Tick2 shape=rectangle width=56 height=56 roundness=8 color={color}\n"
+		"property_set property=position value=550,600\n"
+		"key_add property=scale time=0.9 value=0\n"
+		"key_add property=scale time=1.2 value=100 ease=ease\n"
+		"layer_add_shape name=Row2 shape=rectangle width=560 height=20 roundness=8 color=#6b737c\n"
+		"property_set property=position value=910,600\n"
+		"key_add property=opacity time=1 value=0\n"
+		"key_add property=opacity time=1.3 value=100\n"
+		"layer_add_shape name=Tick3 shape=rectangle width=56 height=56 roundness=8 color={color}\n"
+		"property_set property=position value=550,730\n"
+		"key_add property=scale time=1.4 value=0\n"
+		"key_add property=scale time=1.7 value=100 ease=ease\n"
+		"layer_add_shape name=Row3 shape=rectangle width=640 height=20 roundness=8 color=#6b737c\n"
+		"property_set property=position value=950,730\n"
+		"key_add property=opacity time=1.5 value=0\n"
+		"key_add property=opacity time=1.8 value=100" },
+	{ "polaroid", "Photo card", "Frames", "A white card with a picture area and a caption, tilted slightly.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_shape name=Card shape=rectangle width=620 height=740 roundness=6 color=#f2ede0\n"
+		"property_set property=rotation value=-4\n"
+		"fx_drop_shadow\n"
+		"key_add property=scale time=0 value=85\n"
+		"key_add property=scale time=0.5 value=100 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.4 value=100\n"
+		"layer_add_shape name=Picture shape=rectangle width=540 height=540 color={color}\n"
+		"property_set property=position value=953,484\n"
+		"property_set property=rotation value=-4\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.6 value=100\n"
+		"layer_add_text text=\"{title}\" name=Caption size=44 color=#14181d\n"
+		"property_set property=position value=982,850\n"
+		"property_set property=rotation value=-4\n"
+		"key_add property=opacity time=0.4 value=0\n"
+		"key_add property=opacity time=0.8 value=100" },
+	{ "split_screen", "Split screen", "Frames", "Two color halves with a divider and a label on each side.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Left width=960 height=1080 color={background}\n"
+		"property_set property=position value=480,540\n"
+		"layer_add_solid name=Right width=960 height=1080 color={color}\n"
+		"key_add property=position time=0 value=2400,540\n"
+		"key_add property=position time=0.6 value=1440,540 ease=ease\n"
+		"layer_add_text text=\"{title}\" name=First size=90 bold=true color=#ffffff\n"
+		"property_set property=position value=480,570\n"
+		"layer_add_text text=\"{subtitle}\" name=Second size=90 bold=true color=#14181d\n"
+		"property_set property=position value=1440,570\n"
+		"key_add property=opacity time=0.5 value=0\n"
+		"key_add property=opacity time=0.9 value=100" },
+	{ "soft_frame", "Soft frame", "Frames", "An adjustment layer that fades the corners of everything under it to the background color.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"layer_add_adjustment name=Frame\n"
+		"fx_color_vignette color={background} amount=90 size=35" },
+	{ "blinds_out", "Blinds out", "Transitions", "A color panel that leaves in turning strips.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_blinds width=90\n"
+		"key_add property=fx1.progress time=0.2 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "checker_out", "Checker out", "Transitions", "A color panel that leaves square by square.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_checker_wipe size=120\n"
+		"key_add property=fx1.progress time=0.2 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100" },
+	{ "clock_wipe", "Clock wipe", "Transitions", "A color panel swept away like a clock hand going around.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_radial_wipe\n"
+		"key_add property=fx1.progress time=0.2 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "dissolve_out", "Block dissolve out", "Transitions", "A color panel that crumbles away in blocks.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_dissolve size=40\n"
+		"key_add property=fx1.progress time=0.2 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100" },
+	{ "story_poll", "Story poll", "Social", "A vertical question card with two answer buttons.",
+		"comp_create name=\"{comp}\" width=1080 height=1920 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Question size=100 bold=true color=#ffffff\n"
+		"property_set property=position value=540,760\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.5 value=100\n"
+		"layer_add_shape name=Yes shape=rectangle width=400 height=130 roundness=12 color={color}\n"
+		"property_set property=position value=310,1040\n"
+		"key_add property=scale time=0.4 value=0\n"
+		"key_add property=scale time=0.8 value=100 ease=ease\n"
+		"layer_add_text text=Yes name=YesWord size=56 bold=true color=#14181d\n"
+		"property_set property=position value=310,1058\n"
+		"key_add property=opacity time=0.6 value=0\n"
+		"key_add property=opacity time=0.9 value=100\n"
+		"layer_add_shape name=No shape=rectangle width=400 height=130 roundness=12 color=#6b737c\n"
+		"property_set property=position value=770,1040\n"
+		"key_add property=scale time=0.55 value=0\n"
+		"key_add property=scale time=0.95 value=100 ease=ease\n"
+		"layer_add_text text=No name=NoWord size=56 bold=true color=#ffffff\n"
+		"property_set property=position value=770,1058\n"
+		"key_add property=opacity time=0.75 value=0\n"
+		"key_add property=opacity time=1.05 value=100" },
+	{ "handle_tag", "Handle tag", "Social", "A rounded tag in the corner with an account name.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_shape name=Tag shape=rectangle width=460 height=84 roundness=12 color=#14181d\n"
+		"property_set property=position value=310,980\n"
+		"key_add property=position time=0 value=-240,980\n"
+		"key_add property=position time=0.5 value=310,980 ease=ease\n"
+		"layer_add_shape name=Dot shape=ellipse width=44 color={color}\n"
+		"property_set property=position value=130,980\n"
+		"key_add property=opacity time=0.4 value=0\n"
+		"key_add property=opacity time=0.7 value=100\n"
+		"layer_add_text text=\"{title}\" name=Handle size=38 bold=true color=#ffffff align=left\n"
+		"property_set property=position value=172,993\n"
+		"key_add property=opacity time=0.45 value=0\n"
+		"key_add property=opacity time=0.8 value=100" },
+	{ "count_three", "Three, two, one", "Countdowns", "A three-second countdown inside a ring.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=3\n"
+		"comp_set background={background}\n"
+		"layer_add_shape name=Ring shape=ellipse width=460 color=#00000000 stroke={color} stroke_width=14\n"
+		"key_add property=scale time=0 value=90\n"
+		"key_add property=scale time=3 value=110\n"
+		"layer_add_text text=3 name=Three size=280 bold=true color=#ffffff\n"
+		"property_set property=position value=960,636\n"
+		"layer_set in=0 out=1\n"
+		"layer_add_text text=2 name=Two size=280 bold=true color=#ffffff\n"
+		"property_set property=position value=960,636\n"
+		"layer_set in=1 out=2\n"
+		"layer_add_text text=1 name=One size=280 bold=true color=#ffffff\n"
+		"property_set property=position value=960,636\n"
+		"layer_set in=2 out=3" },
+	{ "intro_bumper", "Intro bumper", "Countdowns", "Two bars sweep across and leave a short title behind.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=3\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=150 bold=true color=#ffffff\n"
+		"property_set property=position value=960,590\n"
+		"key_add property=opacity time=0.5 value=0 ease=hold\n"
+		"key_add property=opacity time=0.55 value=100 ease=hold\n"
+		"layer_add_solid name=Second color=#ffffff\n"
+		"key_add property=position time=0.1 value=-960,540\n"
+		"key_add property=position time=1.1 value=2880,540 ease=ease\n"
+		"layer_set motion_blur=true\n"
+		"layer_add_solid name=First color={color}\n"
+		"key_add property=position time=0 value=-960,540\n"
+		"key_add property=position time=1 value=2880,540 ease=ease\n"
+		"layer_set motion_blur=true" },
+	{ "circle_mark", "Circle mark", "Callouts", "A ring that pulses around a spot, with a label under it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_shape name=Ring shape=ellipse width=260 color=#00000000 stroke={color} stroke_width=8\n"
+		"expression_set property=scale expression=\"100 + Math.sin(time * 4) * 6\"\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.4 value=100\n"
+		"layer_add_text text=\"{title}\" name=Label size=40 bold=true color=#ffffff\n"
+		"property_set property=position value=960,740\n"
+		"key_add property=opacity time=0.3 value=0\n"
+		"key_add property=opacity time=0.7 value=100" },
+	{ "spot_focus", "Spot focus", "Callouts", "Darkens everything except a soft circle, to point at one thing.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"layer_add_adjustment name=Focus\n"
+		"fx_spotlight radius=260 softness=160 darkness=85\n"
+		"key_add property=fx1.darkness time=0 value=0\n"
+		"key_add property=fx1.darkness time=0.6 value=85 ease=ease" }
 };
 
 const int32_t templates::design_count = static_cast < int32_t > ( sizeof ( designs ) / sizeof ( designs [ 0 ] ) );
