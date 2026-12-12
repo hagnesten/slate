@@ -13,6 +13,8 @@ namespace proof {
 
 	bool color_effects_do_their_math ( );
 
+	bool grade_effects_do_their_math ( );
+
 	bool blur_and_shadow_spread_light ( );
 
 	bool distort_effects_move_pixels ( );

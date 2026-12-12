@@ -115,6 +115,89 @@ bool proof::every_effect_gives_clean_pixels ( ) {
 	return true;
 }
 
+bool proof::grade_effects_do_their_math ( ) {
+	draw::canvas picture;
+	draw::canvas plain;
+
+	fx_picture ( plain );
+	fx_picture ( picture );
+	fx_run ( "gamma", picture, "gamma", 2.0f );
+
+	bool bent = base::absolute ( static_cast < float > ( ( draw::canvas_pixel ( picture, 30, 20 ) >> 8 ) & 255 ) - 180.0f ) <= 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "channel_mixer", picture );
+
+	bool same = true;
+
+	for ( int32_t i = 0; i < 64 * 48 * 4 && same; i++ )
+		same = base::absolute ( picture.rgba [ i ] - plain.rgba [ i ] ) < 0.004f;
+
+	fx_picture ( picture );
+	fx_run ( "lift_gamma_gain", picture, "gain", 200.0f );
+
+	bool gained = ( ( draw::canvas_pixel ( picture, 30, 20 ) >> 8 ) & 255 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "fade", picture, "amount", 100.0f );
+
+	bool lifted = base::absolute ( static_cast < float > ( ( draw::canvas_pixel ( picture, 16, 12 ) >> 16 ) & 255 ) - 51.0f ) <= 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "spill_suppress", picture );
+
+	bool cleaned = ( ( draw::canvas_pixel ( picture, 16, 12 ) >> 8 ) & 255 ) == 0 && ( ( draw::canvas_pixel ( picture, 47, 35 ) >> 8 ) & 255 ) >= 127;
+
+	fx_picture ( picture );
+	fx_run ( "invert_alpha", picture );
+
+	bool swapped = draw::canvas_pixel ( picture, 2, 2 ) == 0xFF000000u && draw::canvas_pixel ( picture, 30, 20 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "unmultiply", picture );
+
+	uint32_t thin = draw::canvas_pixel ( picture, 16, 12 ) >> 24;
+	bool keyed = thin > 30 && thin < 80 && ( draw::canvas_pixel ( picture, 47, 35 ) >> 24 ) > 200;
+
+	fx_picture ( picture );
+	fx_run ( "matte_choke", picture, "amount", 4.0f );
+
+	bool shrunk = ( draw::canvas_pixel ( picture, 16, 24 ) >> 24 ) == 0 && ( draw::canvas_pixel ( picture, 32, 24 ) >> 24 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "matte_choke", picture, "amount", -4.0f );
+
+	bool grown = ( draw::canvas_pixel ( picture, 14, 24 ) >> 24 ) > 128 && ( draw::canvas_pixel ( picture, 4, 24 ) >> 24 ) == 0 && ( draw::canvas_pixel ( picture, 32, 24 ) >> 24 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "leave_color", picture, "tolerance", 0.0f );
+
+	uint32_t gray = draw::canvas_pixel ( picture, 40, 20 );
+	bool drained = ( ( gray >> 16 ) & 255 ) == ( gray & 255 ) && ( ( gray >> 8 ) & 255 ) == ( gray & 255 );
+
+	fx_picture ( picture );
+	fx_run ( "black_white", picture );
+	fx_run ( "fade", picture, "amount", 100.0f );
+	fx_run ( "auto_levels", picture, "clip", 0.0f );
+
+	float darkest = 1.0f;
+	float brightest = 0.0f;
+
+	for ( int32_t i = 0; i < 64 * 48; i++ ) {
+		float rgb [ 3 ];
+
+		if ( !fx::color_get ( picture.rgba.data ( ) + i * 4, rgb ) )
+			continue;
+
+		darkest = base::least ( darkest, fx::luma_of ( rgb ) );
+		brightest = base::most ( brightest, fx::luma_of ( rgb ) );
+	}
+
+	bool stretched = darkest < 0.02f && brightest > 0.98f;
+
+	return bent && same && gained && lifted && cleaned && swapped && keyed && shrunk && grown && drained && stretched && fx::catalog_now.count ( ) >= 59;
+}
+
 bool proof::color_effects_do_their_math ( ) {
 	draw::canvas picture;
 

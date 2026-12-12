@@ -77,6 +77,7 @@ const proof::entry proof::entries [ ] = {
 	{ "effect_catalog_is_complete", effect_catalog_is_complete },
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
+	{ "grade_effects_do_their_math", grade_effects_do_their_math },
 	{ "blur_and_shadow_spread_light", blur_and_shadow_spread_light },
 	{ "distort_effects_move_pixels", distort_effects_move_pixels },
 	{ "effect_actions_edit_layers", effect_actions_edit_layers },
