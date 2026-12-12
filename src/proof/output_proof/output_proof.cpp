@@ -282,10 +282,31 @@ bool proof::movies_export_and_import_back ( ) {
 
 	bool silenced = sound_heard ( "Back", 0.5, 0 ) == 0.0f;
 
+	actions::script_run ( "layer_stretch stretch=200", out );
+	comp::compose_frame ( *back, 0.15, early );
+	actions::script_run ( "layer_set frame_blend=true", out );
+	comp::compose_frame ( *back, 0.15, late );
+
+	uint32_t held = ( draw::canvas_pixel ( early, 24, 32 ) >> 16 ) & 255;
+	uint32_t between = ( draw::canvas_pixel ( late, 24, 32 ) >> 16 ) & 255;
+	bool blended = held < 60 && between > 100 && between < 250;
+
+	actions::script_run ( "comp_open comp=Out\ncomp_time time=0.5", out );
+
+	comp::composition* source = comp::project_find ( "Out" );
+
+	comp::compose_frame ( *source, 0.5, early );
+	actions::script_run ( "comp_set shutter=360 blur_samples=16\nlayer_set layer=Dot motion_blur=true", out );
+	comp::compose_frame ( *source, 0.5, late );
+
+	uint32_t sharp = ( draw::canvas_pixel ( early, 60, 32 ) >> 16 ) & 255;
+	uint32_t soft = ( draw::canvas_pixel ( late, 60, 32 ) >> 16 ) & 255;
+	bool streaked = sharp < 40 && soft > 60 && soft < 240 && ( ( draw::canvas_pixel ( late, 48, 32 ) >> 16 ) & 255 ) > 240 && source->shutter == 360.0 && source->blur_samples == 16;
+
 	comp::project_reset ( );
 	output::queue_reset ( );
 
-	return described && placed && moved && heard && silenced;
+	return described && placed && moved && heard && silenced && blended && streaked;
 }
 
 bool proof::queue_renders_while_the_interface_runs ( ) {

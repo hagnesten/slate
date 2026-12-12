@@ -101,6 +101,8 @@ bool actions::comp_set ( const base::json& args, base::json& result, base::write
 	found->height = static_cast < int32_t > ( base::clamp ( base::json_number ( args, "height", found->height ), 1.0, 30000.0 ) );
 	found->rate = base::clamp ( base::json_number ( args, "rate", found->rate ), 1.0, 999.0 );
 	found->duration = base::clamp ( base::json_number ( args, "duration", found->duration ), 0.001, 10800.0 );
+	found->shutter = base::clamp ( base::json_number ( args, "shutter", found->shutter ), 0.0, 720.0 );
+	found->blur_samples = static_cast < int32_t > ( base::clamp ( base::json_number ( args, "blur_samples", static_cast < double > ( found->blur_samples ) ), 1.0, 64.0 ) );
 	describe_comp ( *found, result );
 
 	return true;
@@ -186,6 +188,8 @@ void actions::comp_actions_add ( ) {
 	with_number ( set, "rate", false, "Frames per second" );
 	with_number ( set, "duration", false, "Length in seconds" );
 	with_text ( set, "background", false, "Background color, for example #101820" );
+	with_number ( set, "shutter", false, "Motion blur shutter angle in degrees, 0 to 720; 180 is the film look" );
+	with_number ( set, "blur_samples", false, "Motion blur quality, 1 to 64 samples per frame" );
 	with_keys ( set, "Ctrl+K" );
 	with_text ( registry_add ( "comp_open", "Open composition", "Composition", "Makes a composition the one shown in the viewer and timeline.", comp_open, false ), "comp", true, "Composition name" );
 

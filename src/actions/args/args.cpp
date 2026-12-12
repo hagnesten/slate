@@ -132,6 +132,12 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 	if ( from.start != 0.0 )
 		base::json_put ( out, "start", from.start );
 
+	if ( from.blurred )
+		base::json_put ( out, "motion_blur", true );
+
+	if ( from.blended )
+		base::json_put ( out, "frame_blend", true );
+
 	base::json_put ( out, "shown", from.shown );
 	base::json_put ( out, "solo", from.solo );
 	base::json_put ( out, "locked", from.locked );
