@@ -17,6 +17,8 @@
 #include "fx/perspective/perspective.h"
 #include "fx/crafts/crafts.h"
 #include "fx/voices/voices.h"
+#include "fx/wipes/wipes.h"
+#include "fx/keying/keying.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -101,6 +103,8 @@ void fx::catalog_fill ( ) {
 	perspective_add ( );
 	crafts_add ( );
 	voices_add ( );
+	wipes_add ( );
+	keying_add ( );
 	channels_add ( );
 	scenes_add ( );
 	transitions_add ( );

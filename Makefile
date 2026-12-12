@@ -86,6 +86,7 @@ SOURCES = \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grades/grades.cpp \
+	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
@@ -97,6 +98,7 @@ SOURCES = \
 	src/fx/transitions/transitions.cpp \
 	src/fx/voices/voices.cpp \
 	src/fx/warps/warps.cpp \
+	src/fx/wipes/wipes.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
@@ -246,6 +248,7 @@ HEADERS = \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/grades/grades.h \
+	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
@@ -257,6 +260,7 @@ HEADERS = \
 	src/fx/transitions/transitions.h \
 	src/fx/voices/voices.h \
 	src/fx/warps/warps.h \
+	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \

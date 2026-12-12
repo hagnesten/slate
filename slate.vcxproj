@@ -87,6 +87,7 @@
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
+    <ClCompile Include="src\fx\keying\keying.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\perspective\perspective.cpp" />
@@ -98,6 +99,7 @@
     <ClCompile Include="src\fx\transitions\transitions.cpp" />
     <ClCompile Include="src\fx\voices\voices.cpp" />
     <ClCompile Include="src\fx\warps\warps.cpp" />
+    <ClCompile Include="src\fx\wipes\wipes.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
@@ -247,6 +249,7 @@
     <ClInclude Include="src\fx\finishes\finishes.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\grades\grades.h" />
+    <ClInclude Include="src\fx\keying\keying.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\perspective\perspective.h" />
@@ -258,6 +261,7 @@
     <ClInclude Include="src\fx\transitions\transitions.h" />
     <ClInclude Include="src\fx\voices\voices.h" />
     <ClInclude Include="src\fx\warps\warps.h" />
+    <ClInclude Include="src\fx\wipes\wipes.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\entry\entry.h" />
     <ClInclude Include="src\host\environment\environment.h" />

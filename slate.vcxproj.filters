@@ -214,6 +214,9 @@
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\keying">
+      <UniqueIdentifier>{BF40E9B4-F000-43B9-8DE1-10CBBB390479}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\looks">
       <UniqueIdentifier>{8093F478-9530-4A4B-9F79-33A297B2A1C9}</UniqueIdentifier>
     </Filter>
@@ -246,6 +249,9 @@
     </Filter>
     <Filter Include="src\fx\warps">
       <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\wipes">
+      <UniqueIdentifier>{729EF770-738C-4583-BCD9-A25F7AAFE421}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host">
       <UniqueIdentifier>{B58417C9-21EF-4D58-929B-7C3DA9EC0833}</UniqueIdentifier>
@@ -747,6 +753,9 @@
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\keying\keying.cpp">
+      <Filter>src\fx\keying</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\looks\looks.cpp">
       <Filter>src\fx\looks</Filter>
     </ClCompile>
@@ -779,6 +788,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\warps\warps.cpp">
       <Filter>src\fx\warps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\wipes\wipes.cpp">
+      <Filter>src\fx\wipes</Filter>
     </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
@@ -1221,6 +1233,9 @@
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\keying\keying.h">
+      <Filter>src\fx\keying</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\looks\looks.h">
       <Filter>src\fx\looks</Filter>
     </ClInclude>
@@ -1253,6 +1268,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\warps\warps.h">
       <Filter>src\fx\warps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\wipes\wipes.h">
+      <Filter>src\fx\wipes</Filter>
     </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
