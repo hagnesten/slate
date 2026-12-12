@@ -12,6 +12,7 @@
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
+#include "media/images/webp/webp.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -841,6 +842,45 @@ bool proof::psd_reads_flat_pictures ( ) {
 	bool deep = media::psd_read ( gray.data ( ), gray.count ( ), read ) && read.rgba [ 40 ] == 10 && read.rgba [ 41 ] == 10 && read.rgba [ 42 ] == 10 && read.rgba [ 43 ] == 255;
 
 	return plain && cut && packed && deep;
+}
+
+bool proof::webp_reads_lossless_pictures ( ) {
+	media::picture made;
+	media::picture read;
+	base::list < uint8_t > file;
+	media::webp_change green;
+	media::webp_change guess;
+	base::list < uint32_t > pixels;
+
+	jpeg_scene ( made, 23, 11 );
+
+	for ( int32_t i = 0; i < 23 * 11; i++ )
+		made.rgba [ i * 4 + 3 ] = static_cast < uint8_t > ( i * 5 );
+
+	bool plain = media::webp_write ( made, file ) && media::webp_is ( file.data ( ), file.count ( ) ) && media::webp_read ( file.data ( ), file.count ( ), read ) && read.width == 23 && read.height == 11 && base::same ( read.rgba.data ( ), made.rgba.data ( ), 23 * 11 * 4 );
+	bool cut = !media::webp_read ( file.data ( ), file.count ( ) / 2, read ) && !media::webp_read ( file.data ( ), 40, read );
+	bool sums = media::webp_add ( 0xFF80FF01u, 0x02810203u ) == 0x01010104u && media::webp_average ( 0x10203040u, 0x30405060u ) == 0x20304050u && media::webp_select ( 0x00000010u, 0x00000050u, 0x00000048u ) == 0x00000010u && media::webp_clamp_full ( 0x000000F0u, 0x000000F0u, 0x00000010u ) == 0x000000FFu && media::webp_clamp_half ( 0x00000064u, 0x00000032u ) == 0x0000007Du;
+
+	green.kind = 2;
+	green.width = 2;
+	pixels.push ( 0xFF100520u );
+	pixels.push ( 0x80F0F0F0u );
+	media::webp_undo ( green, 1, pixels );
+
+	bool greens = pixels [ 0 ] == 0xFF150525u && pixels [ 1 ] == 0x80E0F0E0u;
+
+	guess.kind = 0;
+	guess.bits = 2;
+	guess.width = 2;
+	guess.data.push ( 0x00000200u );
+	pixels.clear ( );
+	pixels.push ( 0x00000005u );
+	pixels.push ( 0x00000003u );
+	pixels.push ( 0x00000001u );
+	pixels.push ( 0x00000002u );
+	media::webp_undo ( guess, 2, pixels );
+
+	return plain && cut && sums && greens && pixels [ 0 ] == 0xFF000005u && pixels [ 1 ] == 0xFF000008u && pixels [ 2 ] == 0xFF000006u && pixels [ 3 ] == 0xFF00000Au;
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

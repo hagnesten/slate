@@ -41,6 +41,7 @@ const proof::entry proof::entries [ ] = {
 	{ "tiff_reads_its_packings", tiff_reads_its_packings },
 	{ "exr_keeps_bright_values", exr_keeps_bright_values },
 	{ "psd_reads_flat_pictures", psd_reads_flat_pictures },
+	{ "webp_reads_lossless_pictures", webp_reads_lossless_pictures },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
 	{ "motion_lands_exactly", motion_lands_exactly },
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },

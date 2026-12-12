@@ -121,6 +121,7 @@ SOURCES = \
 	src/media/images/png/png.cpp \
 	src/media/images/psd/psd.cpp \
 	src/media/images/tiff/tiff.cpp \
+	src/media/images/webp/webp.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
@@ -292,6 +293,7 @@ HEADERS = \
 	src/media/images/png/png.h \
 	src/media/images/psd/psd.h \
 	src/media/images/tiff/tiff.h \
+	src/media/images/webp/webp.h \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \

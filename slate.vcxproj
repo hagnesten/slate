@@ -122,6 +122,7 @@
     <ClCompile Include="src\media\images\png\png.cpp" />
     <ClCompile Include="src\media\images\psd\psd.cpp" />
     <ClCompile Include="src\media\images\tiff\tiff.cpp" />
+    <ClCompile Include="src\media\images\webp\webp.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\media\sound\clip\clip.cpp" />
     <ClCompile Include="src\media\sound\flac\flac.cpp" />
@@ -293,6 +294,7 @@
     <ClInclude Include="src\media\images\png\png.h" />
     <ClInclude Include="src\media\images\psd\psd.h" />
     <ClInclude Include="src\media\images\tiff\tiff.h" />
+    <ClInclude Include="src\media\images\webp\webp.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\media\sound\clip\clip.h" />
     <ClInclude Include="src\media\sound\flac\flac.h" />

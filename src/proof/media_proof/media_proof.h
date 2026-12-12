@@ -44,4 +44,6 @@ namespace proof {
 	bool exr_keeps_bright_values ( );
 
 	bool psd_reads_flat_pictures ( );
+
+	bool webp_reads_lossless_pictures ( );
 }

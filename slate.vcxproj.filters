@@ -349,6 +349,9 @@
     <Filter Include="src\media\images\tiff">
       <UniqueIdentifier>{29C4EEAE-FC37-4543-8454-FA399A62CBF2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\webp">
+      <UniqueIdentifier>{A60E13A7-8FA3-4862-9F76-7767A302FAD0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\pack">
       <UniqueIdentifier>{75487AF9-1133-467E-BBFF-3B0AB3096DF0}</UniqueIdentifier>
     </Filter>
@@ -873,6 +876,9 @@
     <ClCompile Include="src\media\images\tiff\tiff.cpp">
       <Filter>src\media\images\tiff</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\webp\webp.cpp">
+      <Filter>src\media\images\webp</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
@@ -1379,6 +1385,9 @@
     </ClInclude>
     <ClInclude Include="src\media\images\tiff\tiff.h">
       <Filter>src\media\images\tiff</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\images\webp\webp.h">
+      <Filter>src\media\images\webp</Filter>
     </ClInclude>
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
