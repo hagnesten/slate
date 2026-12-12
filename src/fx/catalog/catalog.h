@@ -27,6 +27,7 @@ namespace fx {
 		const char* group = nullptr;
 		const char* about = nullptr;
 		apply_type apply = nullptr;
+		const char* shade = nullptr;
 		param params [ param_room ];
 		int32_t param_count = 0;
 	};
@@ -40,6 +41,8 @@ namespace fx {
 	kind& with_color ( kind& on, const char* name, uint32_t rgb, const char* about );
 
 	kind& with_point ( kind& on, const char* name, float x, float y, const char* about );
+
+	kind& with_shade ( kind& on, const char* source );
 
 	void catalog_fill ( );
 

@@ -101,6 +101,7 @@ SOURCES = \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
 	src/fx/scenes/scenes.cpp \
+	src/fx/shading/shading.cpp \
 	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tones/tones.cpp \
@@ -277,6 +278,7 @@ HEADERS = \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
 	src/fx/scenes/scenes.h \
+	src/fx/shading/shading.h \
 	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tones/tones.h \

@@ -88,6 +88,7 @@ const proof::entry proof::entries [ ] = {
 	{ "compositions_nest", compositions_nest },
 	{ "footage_imports_and_draws", footage_imports_and_draws },
 	{ "effect_catalog_is_complete", effect_catalog_is_complete },
+	{ "gpu_effects_match_the_processor", gpu_effects_match_the_processor },
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
 	{ "grade_effects_do_their_math", grade_effects_do_their_math },

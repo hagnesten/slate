@@ -87,6 +87,12 @@ fx::kind& fx::with_point ( kind& on, const char* name, float x, float y, const c
 	return on;
 }
 
+fx::kind& fx::with_shade ( kind& on, const char* source ) {
+	on.shade = source;
+
+	return on;
+}
+
 void fx::catalog_fill ( ) {
 	if ( !catalog_now.empty ( ) )
 		return;

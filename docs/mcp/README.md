@@ -253,6 +253,7 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 
 | Tool | Does |
 | --- | --- |
+| `slate_render_device` | Chooses `device` `gpu` or `processor` for effects that have a GPU version (`software=true` uses Direct3D's software device) and reports the choice and how many effects run on the GPU. |
 | `slate_render_frame` | Renders one frame. With `path` it writes a PNG, a JPEG when the path ends in `.jpg` (`quality`, `progressive`) a TIFF for `.tif`, or a linear OpenEXR for `.exr` (16-bit half, or 32-bit float with `full`), a flat Photoshop file for `.psd`, or a lossless WebP for `.webp`; without it the picture comes back to the caller as an image block. |
 | `slate_render_pixel` | Reads the color of one pixel of a rendered frame. |
 | `slate_render_add` | Queues a composition for export: `movie.mp4` (H.264), `movie.mkv` (H.264, or Motion-JPEG with `codec=jpeg`), `movie.mov` (Motion-JPEG, or H.264 with `codec=h264`) or `movie.avi` (Motion-JPEG), each with the composition's sound, `movie.gif`, or `shot_####.png`, `.jpg`, `.tif` or `.exr` (linear half float) for a numbered sequence, with optional `from`, `to`, `scale`, `quality`, and for JPEG `progressive`. Without `path` the file is named after the composition and written with the output settings. |

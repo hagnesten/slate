@@ -1,6 +1,7 @@
 #include "comp/effect/effect.h"
 #include "fx/tools/tools.h"
 #include "fx/looks/looks.h"
+#include "fx/shading/shading.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -50,6 +51,10 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 	when.seed = seed;
 	fx::looks_source = project_look;
 	fx::tones_ready ( );
+
+	if ( fx::shading_now.device == fx::render_device::GPU && known->shade && fx::shade_apply ( *known, picture, values ) )
+		return;
+
 	known->apply ( picture, values, when );
 }
 

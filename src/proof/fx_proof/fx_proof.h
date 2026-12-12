@@ -9,6 +9,8 @@ namespace proof {
 
 	bool effect_catalog_is_complete ( );
 
+	bool gpu_effects_match_the_processor ( );
+
 	bool every_effect_gives_clean_pixels ( );
 
 	bool color_effects_do_their_math ( );

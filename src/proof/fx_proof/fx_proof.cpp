@@ -2,6 +2,8 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "fx/catalog/catalog.h"
 #include "fx/tools/tools.h"
+#include "fx/shading/shading.h"
+#include "host/gpu/gpu.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "actions/registry/registry.h"
@@ -57,6 +59,78 @@ bool proof::fx_run ( const char* name, draw::canvas& picture, const char* settin
 	known->apply ( picture, values, when );
 
 	return true;
+}
+
+bool proof::gpu_effects_match_the_processor ( ) {
+	draw::canvas start;
+	uint32_t seed = 77;
+	int32_t shaded = 0;
+	bool fine = true;
+
+	fx::catalog_fill ( );
+	fx::tones_ready ( );
+	draw::canvas_size ( start, 41, 23 );
+
+	for ( int32_t i = 0; i < 41 * 23; i++ ) {
+		seed = seed * 1664525u + 1013904223u;
+
+		float alpha = i % 7 == 0 ? 0.0f : static_cast < float > ( seed >> 24 ) / 255.0f;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			seed = seed * 1664525u + 1013904223u;
+			start.rgba [ i * 4 + c ] = static_cast < float > ( seed >> 20 ) / 4096.0f * alpha;
+		}
+
+		start.rgba [ i * 4 + 3 ] = alpha;
+	}
+
+	fx::shading_now.software = true;
+
+	if ( !fx::shading_ready ( ) ) {
+		fx::shading_forget ( );
+		fx::shading_now = fx::shading_state { };
+
+		return !host::gpu_now.ready;
+	}
+
+	for ( const fx::kind& each : fx::catalog_now ) {
+		if ( !each.shade )
+			continue;
+
+		for ( int32_t pass = 0; pass < 3 && fine; pass++ ) {
+			float values [ fx::param_room ] [ 4 ] = { };
+			fx::context when;
+			draw::canvas processor = start;
+			draw::canvas graphics = start;
+
+			for ( int32_t i = 0; i < each.param_count; i++ ) {
+				const fx::param& wanted = each.params [ i ];
+
+				for ( int32_t c = 0; c < 4; c++ )
+					values [ i ] [ c ] = wanted.start [ c ];
+
+				if ( pass > 0 && wanted.size == 1 ) {
+					seed = seed * 1664525u + 1013904223u;
+					values [ i ] [ 0 ] = base::mix ( wanted.low, wanted.high, static_cast < float > ( seed >> 8 ) / 16777216.0f );
+				}
+			}
+
+			when.time = 0.5;
+			when.seed = 11;
+			each.apply ( processor, values, when );
+			fine = fx::shade_apply ( each, graphics, values );
+
+			for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ )
+				fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.003f;
+		}
+
+		shaded++;
+	}
+
+	fx::shading_forget ( );
+	fx::shading_now = fx::shading_state { };
+
+	return fine && shaded >= 4;
 }
 
 bool proof::effect_catalog_is_complete ( ) {

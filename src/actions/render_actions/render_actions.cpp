@@ -12,9 +12,48 @@
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
 #include "media/images/webp/webp.h"
+#include "fx/shading/shading.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
 #include "base/math/math.h"
+
+bool actions::render_device ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* wanted = base::json_text ( args, "device", "" );
+
+	if ( wanted [ 0 ] && !base::equal ( wanted, "gpu" ) && !base::equal ( wanted, "processor" ) ) {
+		error.add ( "device must be gpu or processor" );
+
+		return false;
+	}
+
+	if ( base::equal ( wanted, "gpu" ) ) {
+		fx::shading_now.software = base::json_flag ( args, "software", false );
+
+		if ( !fx::shading_ready ( ) ) {
+			fx::shading_now.device = fx::render_device::PROCESSOR;
+			error.add ( "no Direct3D 11 device is available here, so rendering stays on the processor" );
+
+			return false;
+		}
+
+		fx::shading_now.device = fx::render_device::GPU;
+	} else if ( base::equal ( wanted, "processor" ) ) {
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+	}
+
+	int32_t shaded = 0;
+
+	fx::catalog_fill ( );
+
+	for ( const fx::kind& each : fx::catalog_now )
+		shaded += each.shade ? 1 : 0;
+
+	base::json_put ( result, "device", fx::shading_now.device == fx::render_device::GPU ? "gpu" : "processor" );
+	base::json_put ( result, "software", fx::shading_now.device == fx::render_device::GPU && fx::shading_now.software );
+	base::json_put ( result, "gpu_effects", static_cast < double > ( shaded ) );
+
+	return true;
+}
 
 bool actions::render_frame ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = args_comp ( args, error );
@@ -361,6 +400,11 @@ void actions::render_actions_add ( ) {
 	with_number ( frame, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
 	with_flag ( frame, "progressive", false, "true writes a progressive JPEG" );
 	with_flag ( frame, "inline", false, "Return the picture itself; on by default when there is no path" );
+
+	action& device = registry_add ( "render_device", "Render device", "Composition", "Chooses whether effects that have a GPU version run on the graphics card or on the processor, and reports the choice. Both give the same picture within a small tolerance.", render_device, false );
+
+	with_text ( device, "device", false, "gpu or processor; reports the current choice when left out" );
+	with_flag ( device, "software", false, "true uses Direct3D's software device, the same on every machine" );
 
 	action& pixel = registry_add ( "render_pixel", "Read pixel", "Composition", "Reads the color of one pixel of a rendered frame, for checking results without looking at a picture.", render_pixel, false );
 

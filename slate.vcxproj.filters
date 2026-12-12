@@ -259,6 +259,9 @@
     <Filter Include="src\fx\scenes">
       <UniqueIdentifier>{B5C903B1-6932-432B-A658-D26F4F38D93C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\shading">
+      <UniqueIdentifier>{DF37C335-698A-4FE0-BA0B-03C0115E530D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\sounds">
       <UniqueIdentifier>{5212681A-1F34-4434-9D8C-D4B67DF2B900}</UniqueIdentifier>
     </Filter>
@@ -843,6 +846,9 @@
     <ClCompile Include="src\fx\scenes\scenes.cpp">
       <Filter>src\fx\scenes</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\shading\shading.cpp">
+      <Filter>src\fx\shading</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\sounds\sounds.cpp">
       <Filter>src\fx\sounds</Filter>
     </ClCompile>
@@ -1364,6 +1370,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\scenes\scenes.h">
       <Filter>src\fx\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\shading\shading.h">
+      <Filter>src\fx\shading</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\sounds\sounds.h">
       <Filter>src\fx\sounds</Filter>

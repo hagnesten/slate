@@ -332,7 +332,12 @@ void fx::color_key ( draw::canvas& picture, const float values [ param_room ] [ 
 }
 
 void fx::colors_add ( ) {
-	with_number ( with_number ( catalog_add ( "brightness_contrast", "Brightness and contrast", "Color", "Makes the layer lighter or darker and stretches or flattens its tones.", brightness_contrast ), "brightness", 0.0f, -100.0f, 100.0f, "Lighter or darker, -100 to 100" ), "contrast", 0.0f, -100.0f, 100.0f, "Flatter or punchier, -100 to 100" );
+	with_shade ( with_number ( with_number ( catalog_add ( "brightness_contrast", "Brightness and contrast", "Color", "Makes the layer lighter or darker and stretches or flattens its tones.", brightness_contrast ), "brightness", 0.0f, -100.0f, 100.0f, "Lighter or darker, -100 to 100" ), "contrast", 0.0f, -100.0f, 100.0f, "Flatter or punchier, -100 to 100" ),
+		"c = encode(under / max(under.w, 0.00000001));"
+		"gain = mix(1 + p1.x / 100, 1 + p1.x / 50, step(0, p1.x));"
+		"c = clamp((c - 0.5) * gain + 0.5 + p0.x / 100, 0, 1);"
+		"rgb = decode(c) * under.w;"
+		"out = vec(rgb.x, rgb.y, rgb.z, under.w);" );
 	with_number ( with_number ( with_number ( catalog_add ( "hue_saturation", "Hue and saturation", "Color", "Rotates colors around the wheel and changes how vivid and how light they are.", hue_saturation ), "hue", 0.0f, -3600.0f, 3600.0f, "Rotation in degrees" ), "saturation", 0.0f, -100.0f, 100.0f, "Less or more color, -100 to 100" ), "lightness", 0.0f, -100.0f, 100.0f, "Darker or lighter, -100 to 100" );
 
 	kind& level = catalog_add ( "levels", "Levels", "Color", "Sets the black point, white point and midtone curve, then the output range.", levels );
@@ -342,8 +347,22 @@ void fx::colors_add ( ) {
 	with_number ( level, "gamma", 1.0f, 0.1f, 10.0f, "Midtone curve; above 1 brightens" );
 	with_number ( level, "out_black", 0.0f, 0.0f, 100.0f, "Darkest output, in percent" );
 	with_number ( level, "out_white", 100.0f, 0.0f, 100.0f, "Brightest output, in percent" );
-	with_number ( with_number ( catalog_add ( "exposure", "Exposure", "Color", "Brightens or darkens in photographic stops, in linear light.", exposure ), "stops", 0.0f, -10.0f, 10.0f, "Stops; each one doubles the light" ), "offset", 0.0f, -100.0f, 100.0f, "Lift added to every pixel, in percent" );
-	with_number ( catalog_add ( "invert", "Invert", "Color", "Turns every color into its opposite.", invert ), "amount", 100.0f, 0.0f, 100.0f, "Strength in percent" );
+	with_shade ( level,
+		"c = encode(under / max(under.w, 0.00000001));"
+		"low = p0.x / 100;"
+		"high = max(p1.x / 100, low + 0.0001);"
+		"c = clamp((c - low) / (high - low), 0, 1);"
+		"c = clamp(mix(p3.x / 100, p4.x / 100, pow(c, 1 / max(p2.x, 0.01))), 0, 1);"
+		"rgb = decode(c) * under.w;"
+		"out = vec(rgb.x, rgb.y, rgb.z, under.w);" );
+	with_shade ( with_number ( with_number ( catalog_add ( "exposure", "Exposure", "Color", "Brightens or darkens in photographic stops, in linear light.", exposure ), "stops", 0.0f, -10.0f, 10.0f, "Stops; each one doubles the light" ), "offset", 0.0f, -100.0f, 100.0f, "Lift added to every pixel, in percent" ),
+		"rgb = clamp(under * exp2(p0.x) + under.w * (p1.x / 100), 0, under.w);"
+		"out = vec(rgb.x, rgb.y, rgb.z, under.w);" );
+	with_shade ( with_number ( catalog_add ( "invert", "Invert", "Color", "Turns every color into its opposite.", invert ), "amount", 100.0f, 0.0f, 100.0f, "Strength in percent" ),
+		"c = encode(under / max(under.w, 0.00000001));"
+		"c = mix(c, 1 - c, clamp(p0.x / 100, 0, 1));"
+		"rgb = decode(c) * under.w;"
+		"out = vec(rgb.x, rgb.y, rgb.z, under.w);" );
 	with_number ( with_color ( with_color ( catalog_add ( "tint", "Tint", "Color", "Maps dark tones to one color and light tones to another.", tint ), "dark", 0x000000, "Color for the darkest tones" ), "light", 0xFFFFFF, "Color for the lightest tones" ), "amount", 100.0f, 0.0f, 100.0f, "Strength in percent" );
 	with_color ( with_color ( with_color ( catalog_add ( "tritone", "Tritone", "Color", "Maps shadows, midtones and highlights to three colors.", tritone ), "shadows", 0x14181D, "Color for shadows" ), "midtones", 0xB98A4E, "Color for midtones" ), "highlights", 0xFFF4D6, "Color for highlights" );
 	with_number ( with_color ( catalog_add ( "fill", "Fill", "Color", "Replaces the layer's colors with one color, keeping its shape.", fill ), "color", 0xE6C34A, "Fill color" ), "amount", 100.0f, 0.0f, 100.0f, "Strength in percent" );
