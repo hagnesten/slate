@@ -176,6 +176,7 @@ SOURCES = \
 	src/media/video/avc/avc_reader/avc_reader.cpp \
 	src/media/video/avc/avc_reference/avc_reference.cpp \
 	src/media/video/avc/avc_state/avc_state.cpp \
+	src/media/video/avc/avc_switching/avc_switching.cpp \
 	src/media/video/avc/avc_tables/avc_tables.cpp \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
@@ -401,6 +402,7 @@ HEADERS = \
 	src/media/video/avc/avc_reader/avc_reader.h \
 	src/media/video/avc/avc_reference/avc_reference.h \
 	src/media/video/avc/avc_state/avc_state.h \
+	src/media/video/avc/avc_switching/avc_switching.h \
 	src/media/video/avc/avc_tables/avc_tables.h \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \

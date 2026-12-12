@@ -532,6 +532,9 @@
     <Filter Include="src\media\video\avc\avc_state">
       <UniqueIdentifier>{8B3AA81D-6290-4CF6-BB0F-617B46CD9DA2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc\avc_switching">
+      <UniqueIdentifier>{3E437DB2-03B8-4FD8-868F-D674757D4427}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avc\avc_tables">
       <UniqueIdentifier>{6DD500F6-DF1A-443A-9181-DBBAA5346C91}</UniqueIdentifier>
     </Filter>
@@ -1203,6 +1206,9 @@
     <ClCompile Include="src\media\video\avc\avc_state\avc_state.cpp">
       <Filter>src\media\video\avc\avc_state</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_switching\avc_switching.cpp">
+      <Filter>src\media\video\avc\avc_switching</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_tables\avc_tables.cpp">
       <Filter>src\media\video\avc\avc_tables</Filter>
     </ClCompile>
@@ -1871,6 +1877,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_state\avc_state.h">
       <Filter>src\media\video\avc\avc_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_switching\avc_switching.h">
+      <Filter>src\media\video\avc\avc_switching</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_tables\avc_tables.h">
       <Filter>src\media\video\avc\avc_tables</Filter>

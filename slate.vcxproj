@@ -177,6 +177,7 @@
     <ClCompile Include="src\media\video\avc\avc_reader\avc_reader.cpp" />
     <ClCompile Include="src\media\video\avc\avc_reference\avc_reference.cpp" />
     <ClCompile Include="src\media\video\avc\avc_state\avc_state.cpp" />
+    <ClCompile Include="src\media\video\avc\avc_switching\avc_switching.cpp" />
     <ClCompile Include="src\media\video\avc\avc_tables\avc_tables.cpp" />
     <ClCompile Include="src\media\video\avi\avi.cpp" />
     <ClCompile Include="src\media\video\dct\dct.cpp" />
@@ -402,6 +403,7 @@
     <ClInclude Include="src\media\video\avc\avc_reader\avc_reader.h" />
     <ClInclude Include="src\media\video\avc\avc_reference\avc_reference.h" />
     <ClInclude Include="src\media\video\avc\avc_state\avc_state.h" />
+    <ClInclude Include="src\media\video\avc\avc_switching\avc_switching.h" />
     <ClInclude Include="src\media\video\avc\avc_tables\avc_tables.h" />
     <ClInclude Include="src\media\video\avi\avi.h" />
     <ClInclude Include="src\media\video\dct\dct.h" />
