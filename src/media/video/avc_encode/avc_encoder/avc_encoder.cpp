@@ -1,0 +1,867 @@
+#include "media/video/avc_encode/avc_encoder/avc_encoder.h"
+#include "media/video/avc_encode/avc_quant/avc_quant.h"
+#include "media/video/avc_encode/avc_search/avc_search.h"
+#include "media/video/avc/avc_build/avc_build.h"
+#include "media/video/avc/avc_macroblock/avc_macroblock.h"
+#include "media/video/avc/avc_motion/avc_motion.h"
+#include "media/video/avc/avc_decode/avc_decode.h"
+#include "media/video/avc/avc_frames/avc_frames.h"
+#include "media/video/avc/avc_constants/avc_constants.h"
+#include "base/math/math.h"
+
+void media::avc_put_ue ( base::bits_out& out, uint32_t value ) {
+	uint32_t code = value + 1;
+	int32_t length = 0;
+
+	while ( ( code >> length ) > 1 )
+		length++;
+
+	base::bits_put ( out, 0, length );
+	base::bits_put ( out, code, length + 1 );
+}
+
+void media::avc_put_se ( base::bits_out& out, int32_t value ) {
+	avc_put_ue ( out, value <= 0 ? static_cast < uint32_t > ( -2 * value ) : static_cast < uint32_t > ( 2 * value - 1 ) );
+}
+
+void media::avc_trailing ( base::bits_out& out ) {
+	base::bits_put ( out, 1, 1 );
+	base::bits_align ( out );
+}
+
+void media::avc_escape ( const base::list < uint8_t >& rbsp, uint8_t head, base::list < uint8_t >& out ) {
+	int32_t zeros = 0;
+
+	out.push ( head );
+
+	for ( uint8_t byte : rbsp ) {
+		if ( zeros >= 2 && byte <= 3 ) {
+			out.push ( 3 );
+			zeros = 0;
+		}
+
+		out.push ( byte );
+		zeros = byte == 0 ? zeros + 1 : 0;
+	}
+}
+
+void media::avc_write_sequence ( const avc_encoder& encoder, base::list < uint8_t >& rbsp ) {
+	base::bits_out bits;
+	int32_t coded_width = encoder.width_mbs * 16;
+	int32_t coded_height = encoder.height_mbs * 16;
+	bool cropped = coded_width != encoder.width || coded_height != encoder.height;
+
+	bits.out = &rbsp;
+	base::bits_put ( bits, 100, 8 );
+	base::bits_put ( bits, 0, 8 );
+	base::bits_put ( bits, static_cast < uint32_t > ( encoder.level ), 8 );
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, 1 );
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, 0 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	avc_put_ue ( bits, 12 );
+	avc_put_ue ( bits, 2 );
+	avc_put_ue ( bits, static_cast < uint32_t > ( encoder.references ) );
+	base::bits_put ( bits, 0, 1 );
+	avc_put_ue ( bits, static_cast < uint32_t > ( encoder.width_mbs - 1 ) );
+	avc_put_ue ( bits, static_cast < uint32_t > ( encoder.height_mbs - 1 ) );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, cropped ? 1 : 0, 1 );
+
+	if ( cropped ) {
+		avc_put_ue ( bits, 0 );
+		avc_put_ue ( bits, static_cast < uint32_t > ( ( coded_width - encoder.width ) / 2 ) );
+		avc_put_ue ( bits, 0 );
+		avc_put_ue ( bits, static_cast < uint32_t > ( ( coded_height - encoder.height ) / 2 ) );
+	}
+
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 5, 3 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 1, 8 );
+	base::bits_put ( bits, 1, 8 );
+	base::bits_put ( bits, 1, 8 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 1, 1 );
+	avc_put_ue ( bits, 2 );
+	avc_put_ue ( bits, 1 );
+	avc_put_ue ( bits, 16 );
+	avc_put_ue ( bits, 16 );
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, static_cast < uint32_t > ( encoder.references ) );
+	avc_trailing ( bits );
+}
+
+void media::avc_write_set ( const avc_encoder& encoder, base::list < uint8_t >& rbsp ) {
+	base::bits_out bits;
+
+	bits.out = &rbsp;
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, 0 );
+	base::bits_put ( bits, 1, 1 );
+	base::bits_put ( bits, 0, 1 );
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, static_cast < uint32_t > ( encoder.references - 1 ) );
+	avc_put_ue ( bits, 0 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 2 );
+	avc_put_se ( bits, encoder.qp - 26 );
+	avc_put_se ( bits, 0 );
+	avc_put_se ( bits, 0 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	base::bits_put ( bits, 0, 1 );
+	avc_trailing ( bits );
+}
+
+void media::avc_encode_begin ( avc_encoder& encoder, int32_t width, int32_t height, int32_t quality ) {
+	const int32_t sizes [ 8 ] [ 2 ] = { { 396, 21 }, { 1620, 30 }, { 3600, 31 }, { 5120, 32 }, { 8192, 41 }, { 22080, 51 }, { 36864, 52 }, { 139264, 61 } };
+
+	encoder = avc_encoder { };
+	encoder.width = base::most ( width + ( width & 1 ), 2 );
+	encoder.height = base::most ( height + ( height & 1 ), 2 );
+	encoder.width_mbs = ( encoder.width + 15 ) / 16;
+	encoder.height_mbs = ( encoder.height + 15 ) / 16;
+	encoder.quality = base::clamp ( quality, 1, 100 );
+	encoder.qp = base::clamp ( 51 - ( encoder.quality * 41 + 50 ) / 100, 0, 51 );
+	encoder.level = 62;
+
+	for ( int32_t i = 7; i >= 0; i-- )
+		if ( encoder.width_mbs * encoder.height_mbs <= sizes [ i ] [ 0 ] )
+			encoder.level = sizes [ i ] [ 1 ];
+
+	double lambda = 0.85;
+
+	for ( int32_t i = 12; i < encoder.qp; i++ )
+		lambda *= 1.122462;
+
+	for ( int32_t i = encoder.qp; i < 12; i++ )
+		lambda /= 1.122462;
+
+	encoder.lambda = base::most ( static_cast < int32_t > ( lambda + 0.5 ), 1 );
+
+	base::list < uint8_t > rbsp;
+
+	avc_write_sequence ( encoder, rbsp );
+	avc_escape ( rbsp, 0x67, encoder.sequence );
+	rbsp.clear ( );
+	avc_write_set ( encoder, rbsp );
+	avc_escape ( rbsp, 0x68, encoder.set );
+
+	avc_decoder& decoder = encoder.machine.emplace ( );
+
+	avc_unit ( decoder, encoder.sequence.data ( ), encoder.sequence.count ( ) );
+	avc_unit ( decoder, encoder.set.data ( ), encoder.set.count ( ) );
+}
+
+void media::avc_encode_setup ( const avc_encoder& encoder, base::list < uint8_t >& out ) {
+	out.clear ( );
+	out.push ( 1 );
+	out.push ( encoder.sequence [ 1 ] );
+	out.push ( encoder.sequence [ 2 ] );
+	out.push ( encoder.sequence [ 3 ] );
+	out.push ( 0xFF );
+	out.push ( 0xE1 );
+	out.push ( static_cast < uint8_t > ( encoder.sequence.count ( ) >> 8 ) );
+	out.push ( static_cast < uint8_t > ( encoder.sequence.count ( ) ) );
+
+	for ( uint8_t byte : encoder.sequence )
+		out.push ( byte );
+
+	out.push ( 1 );
+	out.push ( static_cast < uint8_t > ( encoder.set.count ( ) >> 8 ) );
+	out.push ( static_cast < uint8_t > ( encoder.set.count ( ) ) );
+
+	for ( uint8_t byte : encoder.set )
+		out.push ( byte );
+
+	out.push ( 0xFD );
+	out.push ( 0xF8 );
+	out.push ( 0xF8 );
+	out.push ( 0 );
+}
+
+void media::avc_load ( avc_encoder& encoder, const picture& from ) {
+	int32_t width = encoder.width_mbs * 16;
+	int32_t height = encoder.height_mbs * 16;
+	int32_t last_x = base::most ( from.width - 1, 0 );
+	int32_t last_y = base::most ( from.height - 1, 0 );
+
+	encoder.planes [ 0 ].resize ( width * height );
+	encoder.planes [ 1 ].resize ( width * height / 4 );
+	encoder.planes [ 2 ].resize ( width * height / 4 );
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			const uint8_t* pixel = from.rgba.data ( ) + ( static_cast < int64_t > ( base::least ( y, last_y ) ) * from.width + base::least ( x, last_x ) ) * 4;
+
+			encoder.planes [ 0 ] [ y * width + x ] = static_cast < uint8_t > ( 16 + ( ( 47 * pixel [ 0 ] + 157 * pixel [ 1 ] + 16 * pixel [ 2 ] + 128 ) >> 8 ) );
+		}
+	}
+
+	for ( int32_t y = 0; y < height / 2; y++ ) {
+		for ( int32_t x = 0; x < width / 2; x++ ) {
+			int32_t sums [ 3 ] = { };
+
+			for ( int32_t k = 0; k < 4; k++ ) {
+				const uint8_t* pixel = from.rgba.data ( ) + ( static_cast < int64_t > ( base::least ( 2 * y + k / 2, last_y ) ) * from.width + base::least ( 2 * x + k % 2, last_x ) ) * 4;
+
+				for ( int32_t c = 0; c < 3; c++ )
+					sums [ c ] += pixel [ c ];
+			}
+
+			int32_t blue = ( -26 * sums [ 0 ] - 87 * sums [ 1 ] + 113 * sums [ 2 ] + 512 ) >> 10;
+			int32_t red = ( 112 * sums [ 0 ] - 102 * sums [ 1 ] - 10 * sums [ 2 ] + 512 ) >> 10;
+
+			encoder.planes [ 1 ] [ y * ( width / 2 ) + x ] = static_cast < uint8_t > ( base::clamp ( 128 + blue, 16, 240 ) );
+			encoder.planes [ 2 ] [ y * ( width / 2 ) + x ] = static_cast < uint8_t > ( base::clamp ( 128 + red, 16, 240 ) );
+		}
+	}
+}
+
+void media::avc_gather_source ( const avc_encoder& encoder, int32_t address, avc_source& source ) {
+	int32_t width = encoder.width_mbs * 16;
+	int32_t ox = ( address % encoder.width_mbs ) * 16;
+	int32_t oy = ( address / encoder.width_mbs ) * 16;
+
+	for ( int32_t y = 0; y < 16; y++ )
+		for ( int32_t x = 0; x < 16; x++ )
+			source.luma [ y * 16 + x ] = encoder.planes [ 0 ] [ ( oy + y ) * width + ox + x ];
+
+	for ( int32_t c = 0; c < 2; c++ )
+		for ( int32_t y = 0; y < 8; y++ )
+			for ( int32_t x = 0; x < 8; x++ )
+				source.chroma [ c ] [ y * 8 + x ] = encoder.planes [ 1 + c ] [ ( oy / 2 + y ) * ( width / 2 ) + ox / 2 + x ];
+}
+
+void media::avc_reset_block ( avc_decoder& decoder, int32_t address ) {
+	avc_block& block = decoder.blocks [ address ];
+
+	block = avc_block { };
+	block.slice = decoder.slice_index;
+	decoder.work = avc_residual { };
+
+	for ( int32_t list = 0; list < 2; list++ )
+		for ( int32_t i = 0; i < 4; i++ )
+			block.refs [ list ] [ i ] = -1;
+
+	for ( int32_t i = 0; i < 16; i++ )
+		block.modes [ i ] = 2;
+
+	avc_set_qp ( decoder, block );
+	decoder.scan = 0;
+}
+
+int32_t media::avc_intra16_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t lambda, int32_t& mode ) {
+	avc_edges edges;
+	int32_t prediction [ 256 ];
+	int32_t best = 0x7FFFFFFF;
+
+	avc_gather ( decoder, address, 0, 0, 0, 16, 16, false, edges );
+	mode = 2;
+
+	for ( int32_t m = 0; m < 4; m++ ) {
+		if ( ( m == 0 && !edges.has_top ) || ( m == 1 && !edges.has_left ) || ( m == 3 && !( edges.has_top && edges.has_left && edges.has_corner ) ) )
+			continue;
+
+		avc_predict_large ( edges, m, 8, prediction );
+
+		int32_t cost = avc_satd ( source.luma, prediction, 16, 16 ) + lambda * 4;
+
+		if ( cost < best ) {
+			best = cost;
+			mode = m;
+		}
+	}
+
+	return best;
+}
+
+int32_t media::avc_intra4_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp, int32_t lambda, avc_plan& plan ) {
+	avc_block& block = decoder.blocks [ address ];
+	int32_t total = lambda * 8;
+
+	block.intra = true;
+	block.kind = 0;
+
+	for ( int32_t blk = 0; blk < 16; blk++ ) {
+		int32_t bx = avc_block_x [ blk ] * 4;
+		int32_t by = avc_block_y [ blk ] * 4;
+		int32_t tx = bx + 4;
+		int32_t ty = by - 1;
+		bool open = ty < 0 || ( tx < 16 && avc_luma_index ( tx / 4, ty / 4 ) < blk );
+		int32_t predicted = avc_intra_prediction ( decoder, address, bx / 4, by / 4 );
+		int32_t samples [ 16 ];
+		int32_t prediction [ 16 ];
+		int32_t chosen [ 16 ];
+		int32_t best = 0x7FFFFFFF;
+		int32_t best_mode = 2;
+		avc_edges edges;
+
+		for ( int32_t y = 0; y < 4; y++ )
+			for ( int32_t x = 0; x < 4; x++ )
+				samples [ y * 4 + x ] = source.luma [ ( by + y ) * 16 + bx + x ];
+
+		avc_gather ( decoder, address, 0, bx, by, 4, 4, open, edges );
+
+		for ( int32_t m = 0; m < 9; m++ ) {
+			bool top = m == 0 || m == 3 || m == 7;
+			bool left = m == 1 || m == 8;
+			bool all = m == 4 || m == 5 || m == 6;
+
+			if ( ( top && !edges.has_top ) || ( left && !edges.has_left ) || ( all && !( edges.has_top && edges.has_left && edges.has_corner ) ) )
+				continue;
+
+			avc_predict_square ( edges, 4, m, 8, prediction );
+
+			int32_t cost = avc_satd ( samples, prediction, 4, 4 ) + lambda * ( m == predicted ? 1 : 4 );
+
+			if ( cost < best ) {
+				best = cost;
+				best_mode = m;
+
+				for ( int32_t i = 0; i < 16; i++ )
+					chosen [ i ] = prediction [ i ];
+			}
+		}
+
+		int32_t difference [ 16 ];
+		int32_t coefficients [ 16 ];
+		int32_t residual [ 16 ];
+
+		for ( int32_t i = 0; i < 16; i++ )
+			difference [ i ] = samples [ i ] - chosen [ i ];
+
+		avc_core4 ( difference, coefficients );
+		avc_quant4 ( coefficients, qp, true, 0, false, plan.levels [ blk ] );
+		avc_scale4 ( decoder, plan.levels [ blk ], 0, qp, false, residual );
+		avc_transform4 ( residual );
+		avc_store_block ( decoder, address, 0, bx, by, 4, 4, chosen, residual, 8 );
+		block.modes [ blk ] = static_cast < int8_t > ( best_mode );
+		plan.modes [ blk ] = best_mode;
+		total += best;
+	}
+
+	return total;
+}
+
+int32_t media::avc_chroma_choice ( avc_decoder& decoder, int32_t address, const avc_source& source ) {
+	avc_edges edges [ 2 ];
+	int32_t prediction [ 64 ];
+	int32_t best = 0x7FFFFFFF;
+	int32_t mode = 0;
+
+	for ( int32_t c = 0; c < 2; c++ )
+		avc_gather ( decoder, address, 1 + c, 0, 0, 8, 8, false, edges [ c ] );
+
+	for ( int32_t m = 0; m < 4; m++ ) {
+		if ( ( m == 1 && !edges [ 0 ].has_left ) || ( m == 2 && !edges [ 0 ].has_top ) || ( m == 3 && !( edges [ 0 ].has_top && edges [ 0 ].has_left && edges [ 0 ].has_corner ) ) )
+			continue;
+
+		int32_t cost = 0;
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			avc_predict_chroma ( edges [ c ], 8, 8, m, 8, 1, prediction );
+			cost += avc_satd ( source.chroma [ c ], prediction, 8, 8 );
+		}
+
+		if ( cost < best ) {
+			best = cost;
+			mode = m;
+		}
+	}
+
+	return mode;
+}
+
+void media::avc_luma_levels ( const int32_t* source, const int32_t* prediction, int32_t qp, bool intra, int32_t levels [ 16 ] [ 16 ] ) {
+	for ( int32_t blk = 0; blk < 16; blk++ ) {
+		int32_t bx = avc_block_x [ blk ] * 4;
+		int32_t by = avc_block_y [ blk ] * 4;
+		int32_t difference [ 16 ];
+		int32_t coefficients [ 16 ];
+
+		for ( int32_t y = 0; y < 4; y++ )
+			for ( int32_t x = 0; x < 4; x++ )
+				difference [ y * 4 + x ] = source [ ( by + y ) * 16 + bx + x ] - prediction [ ( by + y ) * 16 + bx + x ];
+
+		avc_core4 ( difference, coefficients );
+		avc_quant4 ( coefficients, qp, intra, 0, false, levels [ blk ] );
+	}
+}
+
+int32_t media::avc_chroma_levels ( avc_decoder& decoder, int32_t address, const avc_source& source, const int32_t prediction [ 2 ] [ 64 ], bool intra ) {
+	avc_block& block = decoder.blocks [ address ];
+	avc_residual& work = decoder.work;
+	bool any_dc = false;
+	bool any_ac = false;
+	int32_t counts [ 2 ] [ 4 ] = { };
+
+	for ( int32_t c = 0; c < 2; c++ ) {
+		int32_t qp = block.chroma_qp [ c ];
+		int32_t dc [ 4 ];
+
+		for ( int32_t blk = 0; blk < 4; blk++ ) {
+			int32_t bx = ( blk & 1 ) * 4;
+			int32_t by = ( blk >> 1 ) * 4;
+			int32_t difference [ 16 ];
+			int32_t coefficients [ 16 ];
+
+			for ( int32_t y = 0; y < 4; y++ )
+				for ( int32_t x = 0; x < 4; x++ )
+					difference [ y * 4 + x ] = source.chroma [ c ] [ ( by + y ) * 8 + bx + x ] - prediction [ c ] [ ( by + y ) * 8 + bx + x ];
+
+			avc_core4 ( difference, coefficients );
+			dc [ blk ] = coefficients [ 0 ];
+			counts [ c ] [ blk ] = avc_quant4 ( coefficients, qp, intra, 0, true, work.ac [ 1 + c ] [ blk ] );
+			any_ac = any_ac || counts [ c ] [ blk ] != 0;
+		}
+
+		avc_quant_chroma_dc ( dc, qp, intra, work.dc [ 1 + c ] );
+
+		for ( int32_t k = 0; k < 4; k++ )
+			any_dc = any_dc || work.dc [ 1 + c ] [ k ] != 0;
+	}
+
+	int32_t cbp = any_ac ? 2 : any_dc ? 1 : 0;
+
+	for ( int32_t c = 0; c < 2; c++ ) {
+		work.has_dc [ 1 + c ] = cbp != 0;
+
+		for ( int32_t blk = 0; blk < 4; blk++ ) {
+			block.counts [ 1 + c ] [ blk ] = static_cast < uint8_t > ( cbp == 2 ? counts [ c ] [ blk ] : 0 );
+
+			for ( int32_t k = 0; cbp < 2 && k < 16; k++ )
+				work.ac [ 1 + c ] [ blk ] [ k ] = 0;
+		}
+
+		for ( int32_t k = 0; cbp == 0 && k < 4; k++ )
+			work.dc [ 1 + c ] [ k ] = 0;
+	}
+
+	return cbp;
+}
+
+void media::avc_inter_samples ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] ) {
+	for ( int32_t blk = 0; blk < 16; blk++ ) {
+		int32_t x4 = avc_block_x [ blk ];
+		int32_t y4 = avc_block_y [ blk ];
+		int32_t piece [ 3 ] [ 16 ];
+
+		avc_inter_block ( decoder, address, x4, y4, piece [ 0 ], piece [ 1 ], piece [ 2 ] );
+
+		for ( int32_t y = 0; y < 4; y++ )
+			for ( int32_t x = 0; x < 4; x++ )
+				luma [ ( y4 * 4 + y ) * 16 + x4 * 4 + x ] = piece [ 0 ] [ y * 4 + x ];
+
+		for ( int32_t c = 0; c < 2; c++ )
+			for ( int32_t y = 0; y < 2; y++ )
+				for ( int32_t x = 0; x < 2; x++ )
+					chroma [ c ] [ ( y4 * 2 + y ) * 8 + x4 * 2 + x ] = piece [ 1 + c ] [ y * 2 + x ];
+	}
+}
+
+bool media::avc_skip_fits ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp ) {
+	avc_block& block = decoder.blocks [ address ];
+	int32_t luma [ 256 ];
+	int32_t chroma [ 2 ] [ 64 ];
+	int32_t levels [ 16 ] [ 16 ];
+
+	avc_reset_block ( decoder, address );
+	block.skip = true;
+	block.kind = 4;
+	avc_skip_motion ( decoder, address );
+	avc_inter_samples ( decoder, address, luma, chroma );
+	avc_luma_levels ( source.luma, luma, qp, false, levels );
+
+	for ( int32_t blk = 0; blk < 16; blk++ )
+		for ( int32_t k = 0; k < 16; k++ )
+			if ( levels [ blk ] [ k ] != 0 )
+				return false;
+
+	return avc_chroma_levels ( decoder, address, source, chroma, false ) == 0;
+}
+
+bool media::avc_emit_levels ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, const int32_t* levels ) {
+	avc_block& block = decoder.blocks [ address ];
+	bool chroma = category == 3 || category == 4;
+	bool dc = category == 0 || category == 3;
+	int32_t index = chroma ? avc_chroma_index ( x / 4, y / 4 ) : avc_luma_index ( x / 4, y / 4 );
+	int32_t increment = avc_flag_increment ( decoder, address, category, component, x, y, chroma );
+	bool coded = avc_put_residual ( engine, category, increment, 1, start, end, levels );
+	int32_t position = dc ? 16 + component : component == 0 ? index : component == 1 ? 19 + index : 35 + index;
+
+	if ( coded )
+		block.coded |= 1ull << position;
+
+	return coded;
+}
+
+void media::avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t ptype, int32_t itype, int32_t mvd_x, int32_t mvd_y ) {
+	avc_block& block = decoder.blocks [ address ];
+	avc_residual& work = decoder.work;
+	int32_t kind = decoder.head.kind;
+
+	if ( kind == 0 ) {
+		avc_put_decision ( engine, 11 + avc_skip_increment ( decoder, address ), block.skip ? 1 : 0 );
+
+		if ( block.skip )
+			return;
+	}
+
+	if ( kind == 2 )
+		avc_put_intra_type ( engine, 3, avc_type_increment ( decoder, address ), itype );
+	else
+		avc_put_p_type ( engine, block.intra ? 5 + itype : ptype );
+
+	if ( block.intra && block.kind == 0 ) {
+		for ( int32_t blk = 0; blk < 16; blk++ ) {
+			int32_t predicted = avc_intra_prediction ( decoder, address, avc_block_x [ blk ], avc_block_y [ blk ] );
+			int32_t mode = block.modes [ blk ];
+
+			avc_put_intra_mode ( engine, mode == predicted ? -1 : mode < predicted ? mode : mode - 1 );
+		}
+	}
+
+	if ( block.intra )
+		avc_put_chroma_mode ( engine, avc_chroma_mode_increment ( decoder, address ), block.chroma_mode );
+
+	if ( !block.intra ) {
+		if ( decoder.head.active [ 0 ] > 1 )
+			avc_put_reference ( engine, avc_reference_increment ( decoder, address, 0, 0, 0 ), block.refs [ 0 ] [ 0 ] );
+
+		avc_put_difference ( engine, 40, avc_difference_sum ( decoder, address, 0, 0, 0, 0 ), mvd_x );
+		avc_put_difference ( engine, 47, avc_difference_sum ( decoder, address, 0, 0, 0, 1 ), mvd_y );
+	}
+
+	int32_t luma = block.cbp & 15;
+	int32_t chroma = block.cbp >> 4;
+
+	if ( block.kind != 2 ) {
+		for ( int32_t b8 = 0; b8 < 4; b8++ )
+			avc_put_decision ( engine, 73 + avc_cbp_increment ( decoder, address, b8, luma & ( ( 1 << b8 ) - 1 ) ), luma >> b8 & 1 );
+
+		int32_t increments [ 2 ] = { };
+
+		avc_cbp_chroma_increments ( decoder, address, increments );
+		avc_put_decision ( engine, 77 + increments [ 0 ], chroma != 0 ? 1 : 0 );
+
+		if ( chroma != 0 )
+			avc_put_decision ( engine, 81 + increments [ 1 ], chroma == 2 ? 1 : 0 );
+	}
+
+	if ( block.cbp == 0 && block.kind != 2 ) {
+		decoder.last_qp_delta = 0;
+
+		return;
+	}
+
+	avc_put_qp_delta ( engine, avc_qp_increment ( decoder ), 0 );
+	decoder.last_qp_delta = 0;
+
+	if ( block.kind == 2 )
+		avc_emit_levels ( engine, decoder, address, 0, 0, 0, 0, 0, 15, work.dc [ 0 ] );
+
+	for ( int32_t i8 = 0; i8 < 4; i8++ ) {
+		if ( ( luma >> i8 & 1 ) == 0 )
+			continue;
+
+		for ( int32_t i4 = 0; i4 < 4; i4++ ) {
+			int32_t index = i8 * 4 + i4;
+			int32_t x = avc_block_x [ index ] * 4;
+			int32_t y = avc_block_y [ index ] * 4;
+
+			if ( block.kind == 2 )
+				avc_emit_levels ( engine, decoder, address, 1, 0, x, y, 0, 14, work.ac [ 0 ] [ index ] );
+			else
+				avc_emit_levels ( engine, decoder, address, 2, 0, x, y, 0, 15, work.ac [ 0 ] [ index ] );
+		}
+	}
+
+	for ( int32_t c = 1; c < 3 && chroma != 0; c++ )
+		avc_emit_levels ( engine, decoder, address, 3, c, 0, 0, 0, 3, work.dc [ c ] );
+
+	for ( int32_t c = 1; c < 3 && chroma == 2; c++ )
+		for ( int32_t i4 = 0; i4 < 4; i4++ )
+			avc_emit_levels ( engine, decoder, address, 4, c, ( i4 & 1 ) * 4, ( i4 >> 1 ) * 4, 0, 14, work.ac [ c ] [ i4 ] );
+}
+
+void media::avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_decoder& decoder, int32_t address ) {
+	avc_block& block = decoder.blocks [ address ];
+	avc_residual& work = decoder.work;
+	bool predictive = decoder.head.kind == 0;
+	int32_t qp = encoder.qp;
+	int32_t lambda = encoder.lambda;
+	int32_t px = ( address % decoder.width_mbs ) * 16;
+	int32_t py = ( address / decoder.width_mbs ) * 16;
+	avc_source source;
+
+	avc_gather_source ( encoder, address, source );
+
+	if ( predictive && avc_skip_fits ( decoder, address, source, qp ) ) {
+		decoder.work = avc_residual { };
+		avc_emit_macroblock ( engine, decoder, address, 0, 0, 0, 0 );
+		avc_build_macroblock ( decoder, address );
+
+		return;
+	}
+
+	int32_t best_kind = 2;
+	int32_t best_cost = 0x7FFFFFFF;
+	int32_t pmx = 0;
+	int32_t pmy = 0;
+	avc_motion_result motion;
+	avc_plan plan;
+
+	avc_reset_block ( decoder, address );
+
+	if ( predictive ) {
+		const avc_frame& reference = decoder.store [ decoder.lists [ 0 ] [ 0 ] ];
+
+		avc_predict_vector ( decoder, address, 0, 0, 0, 0, 4, 4, pmx, pmy );
+		avc_search16 ( reference, source.luma, px, py, pmx, pmy, lambda, encoder.range, motion );
+		best_kind = 4;
+		best_cost = motion.cost + lambda;
+	}
+
+	int32_t i16_mode = 2;
+	int32_t i16_cost = avc_intra16_cost ( decoder, address, source, lambda, i16_mode ) + lambda * 2;
+
+	if ( i16_cost < best_cost ) {
+		best_cost = i16_cost;
+		best_kind = 2;
+	}
+
+	if ( !predictive || i16_cost < best_cost + lambda * 16 ) {
+		int32_t i4_cost = avc_intra4_cost ( decoder, address, source, qp, lambda, plan );
+
+		if ( i4_cost < best_cost ) {
+			best_cost = i4_cost;
+			best_kind = 0;
+		}
+	}
+
+	avc_reset_block ( decoder, address );
+
+	int32_t ptype = 0;
+	int32_t itype = 0;
+	int32_t mvd_x = 0;
+	int32_t mvd_y = 0;
+
+	if ( best_kind == 4 ) {
+		int32_t luma [ 256 ];
+		int32_t chroma [ 2 ] [ 64 ];
+		int32_t levels [ 16 ] [ 16 ];
+
+		block.kind = 4;
+		mvd_x = motion.mx - pmx;
+		mvd_y = motion.my - pmy;
+		avc_store_motion ( block, 0, 0, 0, 4, 4, 0, motion.mx, motion.my );
+
+		for ( int32_t i = 0; i < 16; i++ ) {
+			block.differences [ 0 ] [ i ] [ 0 ] = static_cast < uint8_t > ( base::least ( mvd_x < 0 ? -mvd_x : mvd_x, 255 ) );
+			block.differences [ 0 ] [ i ] [ 1 ] = static_cast < uint8_t > ( base::least ( mvd_y < 0 ? -mvd_y : mvd_y, 255 ) );
+		}
+
+		avc_inter_samples ( decoder, address, luma, chroma );
+		avc_luma_levels ( source.luma, luma, qp, false, levels );
+
+		int32_t cbp = 0;
+
+		for ( int32_t blk = 0; blk < 16; blk++ ) {
+			int32_t count = 0;
+
+			for ( int32_t k = 0; k < 16; k++ ) {
+				work.ac [ 0 ] [ blk ] [ k ] = levels [ blk ] [ k ];
+				count += levels [ blk ] [ k ] != 0 ? 1 : 0;
+			}
+
+			block.counts [ 0 ] [ blk ] = static_cast < uint8_t > ( count );
+			cbp |= count != 0 ? 1 << ( blk / 4 ) : 0;
+		}
+
+		block.cbp = cbp | avc_chroma_levels ( decoder, address, source, chroma, false ) << 4;
+	} else {
+		int32_t chroma [ 2 ] [ 64 ];
+
+		block.intra = true;
+		block.kind = best_kind;
+		block.chroma_mode = avc_chroma_choice ( decoder, address, source );
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			avc_edges edges;
+
+			avc_gather ( decoder, address, 1 + c, 0, 0, 8, 8, false, edges );
+			avc_predict_chroma ( edges, 8, 8, block.chroma_mode, 8, 1, chroma [ c ] );
+		}
+
+		if ( best_kind == 0 ) {
+			int32_t cbp = 0;
+
+			for ( int32_t blk = 0; blk < 16; blk++ ) {
+				int32_t count = 0;
+
+				block.modes [ blk ] = static_cast < int8_t > ( plan.modes [ blk ] );
+
+				for ( int32_t k = 0; k < 16; k++ ) {
+					work.ac [ 0 ] [ blk ] [ k ] = plan.levels [ blk ] [ k ];
+					count += plan.levels [ blk ] [ k ] != 0 ? 1 : 0;
+				}
+
+				block.counts [ 0 ] [ blk ] = static_cast < uint8_t > ( count );
+				cbp |= count != 0 ? 1 << ( blk / 4 ) : 0;
+			}
+
+			block.cbp = cbp | avc_chroma_levels ( decoder, address, source, chroma, true ) << 4;
+		} else {
+			avc_edges edges;
+			int32_t prediction [ 256 ];
+			int32_t dc [ 16 ];
+			int32_t counts [ 16 ];
+			bool any = false;
+
+			avc_gather ( decoder, address, 0, 0, 0, 16, 16, false, edges );
+			avc_predict_large ( edges, i16_mode, 8, prediction );
+			work.i16_mode = i16_mode;
+
+			for ( int32_t blk = 0; blk < 16; blk++ ) {
+				int32_t bx = avc_block_x [ blk ];
+				int32_t by = avc_block_y [ blk ];
+				int32_t difference [ 16 ];
+				int32_t coefficients [ 16 ];
+
+				for ( int32_t y = 0; y < 4; y++ )
+					for ( int32_t x = 0; x < 4; x++ )
+						difference [ y * 4 + x ] = source.luma [ ( by * 4 + y ) * 16 + bx * 4 + x ] - prediction [ ( by * 4 + y ) * 16 + bx * 4 + x ];
+
+				avc_core4 ( difference, coefficients );
+				dc [ by * 4 + bx ] = coefficients [ 0 ];
+				counts [ blk ] = avc_quant4 ( coefficients, qp, true, 0, true, work.ac [ 0 ] [ blk ] );
+				any = any || counts [ blk ] != 0;
+			}
+
+			avc_quant_luma_dc ( dc, qp, 0, work.dc [ 0 ] );
+			work.has_dc [ 0 ] = true;
+
+			for ( int32_t blk = 0; blk < 16; blk++ ) {
+				block.counts [ 0 ] [ blk ] = static_cast < uint8_t > ( any ? counts [ blk ] : 0 );
+
+				for ( int32_t k = 0; !any && k < 16; k++ )
+					work.ac [ 0 ] [ blk ] [ k ] = 0;
+			}
+
+			int32_t chroma_cbp = avc_chroma_levels ( decoder, address, source, chroma, true );
+
+			block.cbp = ( any ? 15 : 0 ) | chroma_cbp << 4;
+			itype = 1 + i16_mode + 4 * chroma_cbp + 12 * ( any ? 1 : 0 );
+		}
+	}
+
+	avc_emit_macroblock ( engine, decoder, address, ptype, itype, mvd_x, mvd_y );
+	avc_build_macroblock ( decoder, address );
+}
+
+void media::avc_encode_frame ( avc_encoder& encoder, const picture& from, base::list < uint8_t >& out ) {
+	avc_decoder& decoder = encoder.machine [ 0 ];
+	bool key = encoder.made == 0 || encoder.since_key >= encoder.key_interval;
+	avc_header head;
+	base::list < uint8_t > rbsp;
+	base::list < uint8_t > unit;
+	base::bits_out bits;
+	avc_arith engine;
+
+	out.clear ( );
+	avc_load ( encoder, from );
+
+	if ( key ) {
+		encoder.since_key = 0;
+		encoder.frame_num = 0;
+		encoder.idr_id = ( encoder.idr_id + 1 ) & 1;
+	}
+
+	head.unit = key ? 5 : 1;
+	head.reference = 3;
+	head.idr = key;
+	head.kind = key ? 2 : 0;
+	head.set = 0;
+	head.frame_num = encoder.frame_num;
+	head.idr_id = encoder.idr_id;
+	head.active [ 0 ] = key ? 0 : base::clamp ( encoder.since_key, 1, encoder.references );
+	head.qp = encoder.qp;
+	avc_begin_slice ( decoder, head );
+
+	bits.out = &rbsp;
+	avc_put_ue ( bits, 0 );
+	avc_put_ue ( bits, key ? 7 : 5 );
+	avc_put_ue ( bits, 0 );
+	base::bits_put ( bits, static_cast < uint32_t > ( encoder.frame_num ), 16 );
+
+	if ( key )
+		avc_put_ue ( bits, static_cast < uint32_t > ( encoder.idr_id ) );
+
+	if ( !key ) {
+		bool override = head.active [ 0 ] != encoder.references;
+
+		base::bits_put ( bits, override ? 1 : 0, 1 );
+
+		if ( override )
+			avc_put_ue ( bits, static_cast < uint32_t > ( head.active [ 0 ] - 1 ) );
+
+		base::bits_put ( bits, 0, 1 );
+	}
+
+	if ( key ) {
+		base::bits_put ( bits, 0, 1 );
+		base::bits_put ( bits, 0, 1 );
+	} else {
+		base::bits_put ( bits, 0, 1 );
+		avc_put_ue ( bits, 0 );
+	}
+
+	avc_put_se ( bits, 0 );
+
+	while ( ( bits.count & 7 ) != 0 )
+		base::bits_put ( bits, 1, 1 );
+
+	avc_arith_start ( engine, bits, head.kind, 0, encoder.qp );
+
+	int32_t total = decoder.width_mbs * decoder.height_mbs;
+
+	for ( int32_t address = 0; address < total; address++ ) {
+		bool field_read = false;
+
+		avc_enter_block ( decoder, address, field_read );
+		avc_code_macroblock ( encoder, engine, decoder, address );
+		decoder.previous_address = address;
+		avc_put_terminate ( engine, address + 1 == total ? 1 : 0 );
+	}
+
+	base::bits_align ( bits );
+	avc_escape ( rbsp, key ? 0x65 : 0x61, unit );
+	out.push ( static_cast < uint8_t > ( unit.count ( ) >> 24 ) );
+	out.push ( static_cast < uint8_t > ( unit.count ( ) >> 16 ) );
+	out.push ( static_cast < uint8_t > ( unit.count ( ) >> 8 ) );
+	out.push ( static_cast < uint8_t > ( unit.count ( ) ) );
+
+	for ( uint8_t byte : unit )
+		out.push ( byte );
+
+	avc_finish ( decoder );
+	avc_release ( decoder );
+	encoder.frame_num = ( encoder.frame_num + 1 ) & 0xFFFF;
+	encoder.since_key++;
+	encoder.made++;
+	encoder.last_key = key;
+}

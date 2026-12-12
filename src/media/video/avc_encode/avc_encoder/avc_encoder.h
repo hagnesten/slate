@@ -1,0 +1,90 @@
+#pragma once
+
+#include "media/video/avc_encode/avc_arith/avc_arith.h"
+#include "media/images/png/png.h"
+
+namespace media {
+	struct avc_encoder {
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t width_mbs = 0;
+		int32_t height_mbs = 0;
+		int32_t quality = 80;
+		int32_t qp = 26;
+		int32_t level = 40;
+		int32_t references = 2;
+		int32_t key_interval = 120;
+		int32_t made = 0;
+		int32_t since_key = 0;
+		int32_t frame_num = 0;
+		int32_t idr_id = 0;
+		int32_t lambda = 4;
+		int32_t range = 32;
+		base::list < uint8_t > sequence;
+		base::list < uint8_t > set;
+		base::list < uint8_t > planes [ 3 ];
+		base::list < avc_decoder > machine;
+		bool last_key = true;
+	};
+
+	struct avc_source {
+		int32_t luma [ 256 ] = { };
+		int32_t chroma [ 2 ] [ 64 ] = { };
+	};
+
+	struct avc_plan {
+		int32_t kind = 0;
+		int32_t i16_mode = 2;
+		int32_t chroma_mode = 0;
+		int32_t modes [ 16 ] = { };
+		int32_t levels [ 16 ] [ 16 ] = { };
+		int32_t reference = 0;
+		int32_t mx = 0;
+		int32_t my = 0;
+		int32_t cost = 0;
+	};
+
+	void avc_put_ue ( base::bits_out& out, uint32_t value );
+
+	void avc_put_se ( base::bits_out& out, int32_t value );
+
+	void avc_trailing ( base::bits_out& out );
+
+	void avc_escape ( const base::list < uint8_t >& rbsp, uint8_t head, base::list < uint8_t >& out );
+
+	void avc_write_sequence ( const avc_encoder& encoder, base::list < uint8_t >& rbsp );
+
+	void avc_write_set ( const avc_encoder& encoder, base::list < uint8_t >& rbsp );
+
+	void avc_encode_begin ( avc_encoder& encoder, int32_t width, int32_t height, int32_t quality );
+
+	void avc_encode_setup ( const avc_encoder& encoder, base::list < uint8_t >& out );
+
+	void avc_load ( avc_encoder& encoder, const picture& from );
+
+	void avc_gather_source ( const avc_encoder& encoder, int32_t address, avc_source& source );
+
+	void avc_reset_block ( avc_decoder& decoder, int32_t address );
+
+	int32_t avc_intra16_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t lambda, int32_t& mode );
+
+	int32_t avc_intra4_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp, int32_t lambda, avc_plan& plan );
+
+	int32_t avc_chroma_choice ( avc_decoder& decoder, int32_t address, const avc_source& source );
+
+	void avc_luma_levels ( const int32_t* source, const int32_t* prediction, int32_t qp, bool intra, int32_t levels [ 16 ] [ 16 ] );
+
+	int32_t avc_chroma_levels ( avc_decoder& decoder, int32_t address, const avc_source& source, const int32_t prediction [ 2 ] [ 64 ], bool intra );
+
+	void avc_inter_samples ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
+
+	bool avc_skip_fits ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp );
+
+	bool avc_emit_levels ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, const int32_t* levels );
+
+	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t ptype, int32_t itype, int32_t mvd_x, int32_t mvd_y );
+
+	void avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_decoder& decoder, int32_t address );
+
+	void avc_encode_frame ( avc_encoder& encoder, const picture& from, base::list < uint8_t >& out );
+}
