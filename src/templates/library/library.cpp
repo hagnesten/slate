@@ -1646,7 +1646,168 @@ const templates::design templates::designs [ ] = {
 		"key_add property=opacity time=0.6 value=0\n"
 		"key_add property=opacity time=1.1 value=100\n"
 		"key_add property=position time=0.6 value=1300,578\n"
-		"key_add property=position time=1.1 value=1240,578 ease=ease" }
+		"key_add property=position time=1.1 value=1240,578 ease=ease" },
+	{ "diamond_through", "Diamond through", "Transitions", "A diamond of color grows to fill the frame and closes again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_diamond_wipe progress=100 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "bars_through", "Bars through", "Transitions", "Upright bars of color fill in at random and clear the same way.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_random_bars progress=100 width=40\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100" },
+	{ "wave_through", "Wave through", "Transitions", "A wavy edge of color washes across the frame and back.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_wave_wipe progress=100 waves=3 height=5\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100 ease=ease" },
+	{ "spiral_through", "Spiral through", "Transitions", "Color winds inward in a spiral until the frame is full, then unwinds.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.8\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_spiral_wipe progress=100 turns=3\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1 value=0\n"
+		"key_add property=fx1.progress time=1.8 value=100" },
+	{ "card_through", "Card through", "Transitions", "A row of cards turns to face the viewer, covers the frame, and turns away again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_card_wipe progress=100 columns=10 rows=1\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100 ease=ease" },
+	{ "page_over", "Page over", "Transitions", "A sheet of color unfolds over the frame from the right and folds away again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_page_turn progress=100 back=60\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100 ease=ease" },
+	{ "pixel_cut", "Pixel cut", "Transitions", "An adjustment layer that breaks the picture into big blocks and back, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Blocks\n"
+		"fx_mosaic\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.4 value=100 ease=ease\n"
+		"key_add property=opacity time=0.8 value=0 ease=ease" },
+	{ "zoom_punch", "Zoom punch", "Transitions", "A panel of color rushes at the viewer and fades, like a camera punching in.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_shape name=Panel shape=ellipse width=600 color={color}\n"
+		"fx_zoom_wipe progress=0 amount=600\n"
+		"key_add property=fx1.progress time=0 value=0\n"
+		"key_add property=fx1.progress time=0.8 value=100\n"
+		"key_add property=scale time=0 value=0,0\n"
+		"key_add property=scale time=0.2 value=100,100 ease=ease" },
+	{ "shrink_out", "Shrink out", "Transitions", "A full panel of color shrinks to a point in the middle and is gone.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_shrink_away progress=0\n"
+		"key_add property=fx1.progress time=0.1 value=0\n"
+		"key_add property=fx1.progress time=0.9 value=100 ease=ease" },
+	{ "blur_dip", "Blur dip", "Transitions", "A soft wash of color blooms over the frame and melts away.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_blur_wipe progress=100 radius=40\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100 ease=ease" },
+	{ "glass_panes", "Glass panes", "Backgrounds", "A wall of colored panes held in dark leading.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Wall color=#808080\n"
+		"fx_four_color top_left={color} top_right={background} bottom_left={background} bottom_right={color}\n"
+		"fx_stained_glass size=120 border=5" },
+	{ "dot_painting", "Dot painting", "Backgrounds", "A wash of color built from dots on pale paper.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Canvas color=#808080\n"
+		"fx_four_color\n"
+		"fx_pointillize size=26" },
+	{ "crystal_field", "Crystal field", "Backgrounds", "Flat facets of color, like a low-polygon landscape.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Field color=#808080\n"
+		"fx_four_color top_left={background} top_right={color} bottom_left={color} bottom_right={background}\n"
+		"fx_crystallize size=110" },
+	{ "paper_grain", "Paper grain", "Backgrounds", "A flat color with the tooth of rough paper pressed into it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Sheet color={color}\n"
+		"fx_texturize size=3 depth=60\n"
+		"fx_vignette" },
+	{ "sun_flare", "Sun flare", "Backgrounds", "A low sun drifting across a dark sky, with its flare trailing through the frame.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Sky color={background}\n"
+		"fx_lens_flare center=15,35 brightness=110 size=70 color={color}\n"
+		"key_add property=fx1.center time=0 value=15,35\n"
+		"key_add property=fx1.center time=10 value=85,30" },
+	{ "old_film", "Old film", "Frames", "An adjustment layer that makes what is under it look like worn film: grain, two-strip color and dark corners.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Film\n"
+		"fx_two_strip amount=70\n"
+		"fx_film_grain amount=30 size=2\n"
+		"fx_vignette" },
+	{ "night_camera", "Night camera", "Frames", "An adjustment layer that turns what is under it into grainy green night vision.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Scope\n"
+		"fx_night_vision gain=140\n"
+		"fx_film_grain amount=35 size=2\n"
+		"fx_vignette" },
+	{ "ink_drawing", "Ink drawing", "Frames", "An adjustment layer that redraws what is under it as ink outlines on paper.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={background}\n"
+		"layer_add_shape name=Subject shape=ellipse width=420 color={color}\n"
+		"layer_add_adjustment name=Ink\n"
+		"fx_sketch strength=160" },
+	{ "shining_title", "Shining title", "Titles", "A solid title with rays of light streaming off it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=210 bold=true color=#ffffff\n"
+		"property_set property=position value=960,610\n"
+		"fx_light_rays center=50,50 length=0 threshold=40 strength=70\n"
+		"key_add property=fx1.length time=0.3 value=0\n"
+		"key_add property=fx1.length time=1.6 value=30 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.5 value=100" },
+	{ "painted_title", "Painted title", "Titles", "A title over a backdrop of thick, dabbed paint.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Paint color=#808080\n"
+		"fx_fractal_noise size=260 contrast=180\n"
+		"fx_duotone dark={background} light={color}\n"
+		"fx_oil_paint radius=6\n"
+		"layer_add_text text=\"{title}\" name=Title size=170 bold=true color=#ffffff\n"
+		"property_set property=position value=960,600\n"
+		"fx_drop_shadow\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.9 value=100" },
+	{ "frosted_title", "Frosted title", "Titles", "A title on a blurred, softly lit backdrop, as if behind frosted glass.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Backdrop color=#808080\n"
+		"fx_four_color top_left={color} top_right={background} bottom_left={background} bottom_right={color}\n"
+		"fx_lens_blur radius=18 highlights=30\n"
+		"layer_add_text text=\"{title}\" name=Title size=160 bold=true color=#ffffff\n"
+		"property_set property=position value=960,590\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.9 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=46 color=#ffffff\n"
+		"property_set property=position value=960,690\n"
+		"key_add property=opacity time=0.6 value=0\n"
+		"key_add property=opacity time=1.2 value=100" }
 };
 
 const int32_t templates::design_count = static_cast < int32_t > ( sizeof ( designs ) / sizeof ( designs [ 0 ] ) );
