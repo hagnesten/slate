@@ -6,37 +6,84 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
+base::list < comp::footage_shown > comp::footage_cache_now;
+
+int32_t comp::footage_cache_next = 0;
+
+void comp::footage_fill ( const media::picture& from, draw::canvas& out ) {
+	float decode [ 256 ];
+
+	for ( int32_t i = 0; i < 256; i++ )
+		decode [ i ] = draw::to_linear ( static_cast < float > ( i ) / 255.0f );
+
+	draw::canvas_size ( out, from.width, from.height );
+
+	for ( int32_t i = 0; i < from.width * from.height; i++ ) {
+		float alpha = static_cast < float > ( from.rgba [ i * 4 + 3 ] ) / 255.0f;
+
+		out.rgba [ i * 4 ] = decode [ from.rgba [ i * 4 ] ] * alpha;
+		out.rgba [ i * 4 + 1 ] = decode [ from.rgba [ i * 4 + 1 ] ] * alpha;
+		out.rgba [ i * 4 + 2 ] = decode [ from.rgba [ i * 4 + 2 ] ] * alpha;
+		out.rgba [ i * 4 + 3 ] = alpha;
+	}
+}
+
+void comp::footage_hear ( footage& into, const media::sound& read ) {
+	media::sound paired;
+
+	into.heard_rate = read.rate;
+	into.heard_channels = read.channels;
+	media::sound_stereo ( read, paired );
+	media::sound_resample ( paired, footage_rate, into.audio );
+	into.peaks.clear ( );
+	into.peaks.resize ( ( media::sound_frames ( into.audio ) + footage_peak_span - 1 ) / footage_peak_span );
+
+	for ( int32_t i = 0; i < into.audio.samples.count ( ); i++ ) {
+		float& peak = into.peaks [ i / 2 / footage_peak_span ];
+		float value = into.audio.samples [ i ];
+
+		peak = base::most ( peak, value < 0.0f ? -value : value );
+	}
+}
+
 bool comp::footage_load ( footage& into, const char* path ) {
 	base::list < uint8_t > file;
 	media::picture image;
 
 	into.path = base::text ( path );
 	into.missing = true;
+	footage_cache_now.clear ( );
 
 	if ( !host::read_file ( path, file ) )
 		return false;
 
 	if ( media::wav_is ( file.data ( ), file.count ( ) ) ) {
 		media::sound read;
-		media::sound paired;
 
 		if ( !media::wav_read ( file.data ( ), file.count ( ), read ) || read.samples.empty ( ) )
 			return false;
 
-		into.heard_rate = read.rate;
-		into.heard_channels = read.channels;
-		media::sound_stereo ( read, paired );
-		media::sound_resample ( paired, footage_rate, into.audio );
-		into.peaks.clear ( );
-		into.peaks.resize ( ( media::sound_frames ( into.audio ) + footage_peak_span - 1 ) / footage_peak_span );
+		footage_hear ( into, read );
+		into.missing = false;
 
-		for ( int32_t i = 0; i < into.audio.samples.count ( ); i++ ) {
-			float& peak = into.peaks [ i / 2 / footage_peak_span ];
-			float value = into.audio.samples [ i ];
+		return true;
+	}
 
-			peak = base::most ( peak, value < 0.0f ? -value : value );
+	if ( media::avi_is ( file.data ( ), file.count ( ) ) ) {
+		into.film.file = static_cast < base::list < uint8_t >&& > ( file );
+
+		if ( !media::avi_read ( into.film ) || !media::film_picture ( into.film, 0, image ) ) {
+			into.film = media::film { };
+
+			return false;
 		}
 
+		if ( !into.film.audio.samples.empty ( ) )
+			footage_hear ( into, into.film.audio );
+
+		into.film.audio = media::sound { };
+		into.film.audio.samples.clear ( );
+		footage_fill ( image, into.pixels );
 		into.missing = false;
 
 		return true;
@@ -45,20 +92,49 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	if ( !( media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image ) ) || image.width < 1 || image.height < 1 )
 		return false;
 
-	draw::canvas_size ( into.pixels, image.width, image.height );
-
-	for ( int32_t i = 0; i < image.width * image.height; i++ ) {
-		float alpha = static_cast < float > ( image.rgba [ i * 4 + 3 ] ) / 255.0f;
-
-		into.pixels.rgba [ i * 4 ] = draw::to_linear ( static_cast < float > ( image.rgba [ i * 4 ] ) / 255.0f ) * alpha;
-		into.pixels.rgba [ i * 4 + 1 ] = draw::to_linear ( static_cast < float > ( image.rgba [ i * 4 + 1 ] ) / 255.0f ) * alpha;
-		into.pixels.rgba [ i * 4 + 2 ] = draw::to_linear ( static_cast < float > ( image.rgba [ i * 4 + 2 ] ) / 255.0f ) * alpha;
-		into.pixels.rgba [ i * 4 + 3 ] = alpha;
-	}
-
+	footage_fill ( image, into.pixels );
 	into.missing = false;
 
 	return true;
+}
+
+double comp::footage_length ( const footage& from ) {
+	if ( !from.film.frames.empty ( ) && from.film.rate > 0.0 )
+		return static_cast < double > ( from.film.frames.count ( ) ) / from.film.rate;
+
+	return media::sound_length ( from.audio );
+}
+
+const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) {
+	media::picture image;
+
+	if ( from.film.frames.empty ( ) )
+		return from.pixels;
+
+	int32_t frame = base::clamp ( static_cast < int32_t > ( base::most ( seconds, 0.0 ) * from.film.rate + 0.0001 ), 0, from.film.frames.count ( ) - 1 );
+
+	for ( const footage_shown& each : footage_cache_now )
+		if ( each.id == from.id && each.frame == frame )
+			return each.pixels;
+
+	if ( footage_cache_now.count ( ) < footage_kept )
+		footage_cache_now.emplace ( );
+
+	footage_shown& slot = footage_cache_now [ footage_cache_next % footage_cache_now.count ( ) ];
+
+	footage_cache_next = ( footage_cache_next + 1 ) % footage_kept;
+	slot.id = from.id;
+	slot.frame = frame;
+
+	if ( media::film_picture ( from.film, frame, image ) && image.width == from.film.width && image.height == from.film.height ) {
+		footage_fill ( image, slot.pixels );
+	} else {
+		slot.pixels.width = from.pixels.width;
+		slot.pixels.height = from.pixels.height;
+		slot.pixels.rgba = from.pixels.rgba;
+	}
+
+	return slot.pixels;
 }
 
 float comp::footage_peak ( const footage& from, double begin, double end ) {

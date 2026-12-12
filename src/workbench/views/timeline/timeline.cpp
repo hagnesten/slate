@@ -132,9 +132,9 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
 
-	const comp::footage* heard = each.kind == comp::layer_kind::AUDIO ? comp::project_footage ( each.source ) : nullptr;
+	const comp::footage* heard = each.kind == comp::layer_kind::AUDIO || each.kind == comp::layer_kind::FOOTAGE ? comp::project_footage ( each.source ) : nullptr;
 
-	for ( float x = base::most ( bar.x, lane.x ); heard && x < bar.x + bar.w && x < lane.x + lane.w; x += 1.0f ) {
+	for ( float x = base::most ( bar.x, lane.x ); heard && !heard->peaks.empty ( ) && x < bar.x + bar.w && x < lane.x + lane.w; x += 1.0f ) {
 		double from = static_cast < double > ( ( x - lane.x ) / pixels_per_second ) - each.start;
 		float tall = base::round ( base::clamp ( comp::footage_peak ( *heard, from, from + static_cast < double > ( 1.0f / pixels_per_second ) ), 0.0f, 1.0f ) * ( bar.h - studio::px ( 4.0f ) ) );
 

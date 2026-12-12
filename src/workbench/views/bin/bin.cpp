@@ -39,7 +39,7 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 	draw::surface& target = *studio::stage_now.target;
 	uint64_t id = studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "bin_media" ) );
 	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
-	bool heard = !each.audio.samples.empty ( );
+	bool heard = !each.audio.samples.empty ( ) && each.pixels.width < 1;
 	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
 	base::writer size;
 

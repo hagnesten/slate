@@ -5,7 +5,9 @@
 
 bool comp::mix_heard ( const composition& in, int32_t depth ) {
 	for ( const layer& each : in.layers ) {
-		if ( each.kind == layer_kind::AUDIO )
+		const footage* heard = each.kind == layer_kind::AUDIO || each.kind == layer_kind::FOOTAGE ? project_footage ( each.source ) : nullptr;
+
+		if ( heard && !heard->audio.samples.empty ( ) )
 			return true;
 
 		const composition* inner = each.kind == layer_kind::NESTED ? project_comp ( each.source ) : nullptr;
@@ -45,7 +47,7 @@ void comp::mix_range ( const composition& in, double from, double to, media::sou
 		solo = solo || each.solo;
 
 	for ( const layer& each : in.layers ) {
-		if ( !each.shown || ( solo && !each.solo ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED ) )
+		if ( !each.shown || ( solo && !each.solo ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE ) )
 			continue;
 
 		double begin = base::most ( from, each.in_point );

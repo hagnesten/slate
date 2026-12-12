@@ -2,6 +2,7 @@
 
 #include "draw/canvas/canvas.h"
 #include "media/sound/clip/clip.h"
+#include "media/video/avi/avi.h"
 #include "base/text/text.h"
 #include "base/json/json.h"
 
@@ -11,6 +12,7 @@ namespace comp {
 		base::text name;
 		base::text path;
 		draw::canvas pixels;
+		media::film film;
 		media::sound audio;
 		base::list < float > peaks;
 		int32_t heard_rate = 0;
@@ -18,7 +20,27 @@ namespace comp {
 		bool missing = false;
 	};
 
+	struct footage_shown {
+		uint64_t id = 0;
+		int32_t frame = -1;
+		draw::canvas pixels;
+	};
+
 	constexpr int32_t footage_rate = 48000;
+
+	constexpr int32_t footage_kept = 6;
+
+	extern base::list < footage_shown > footage_cache_now;
+
+	extern int32_t footage_cache_next;
+
+	void footage_fill ( const media::picture& from, draw::canvas& out );
+
+	void footage_hear ( footage& into, const media::sound& read );
+
+	double footage_length ( const footage& from );
+
+	const draw::canvas& footage_frame ( const footage& from, double seconds );
 
 	constexpr int32_t footage_peak_span = 256;
 

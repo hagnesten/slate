@@ -263,7 +263,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		const footage* source = project_footage ( which.source );
 
 		if ( source && !source->missing )
-			draw::canvas_place ( picture, source->pixels, place );
+			draw::canvas_place ( picture, footage_frame ( *source, time - which.start ), place );
 	}
 
 	if ( which.kind == layer_kind::NESTED ) {

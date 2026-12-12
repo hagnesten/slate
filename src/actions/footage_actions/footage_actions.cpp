@@ -11,7 +11,7 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 	comp::footage made;
 
 	if ( !known && !comp::footage_load ( made, path ) ) {
-		error.add ( "could not read " ).add ( path ).add ( " as a picture or sound; PNG, JPEG and WAV files work so far" );
+		error.add ( "could not read " ).add ( path ).add ( " as a picture, sound or movie; PNG, JPEG, WAV and Motion-JPEG AVI files work so far" );
 
 		return false;
 	}
@@ -31,6 +31,18 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 }
 
 void actions::describe_footage ( const comp::footage& from, base::json& out ) {
+	if ( !from.film.frames.empty ( ) ) {
+		base::json_put ( out, "kind", "video" );
+		base::json_put ( out, "width", static_cast < double > ( from.film.width ) );
+		base::json_put ( out, "height", static_cast < double > ( from.film.height ) );
+		base::json_put ( out, "rate", from.film.rate );
+		base::json_put ( out, "frames", static_cast < double > ( from.film.frames.count ( ) ) );
+		base::json_put ( out, "seconds", comp::footage_length ( from ) );
+		base::json_put ( out, "sound", !from.audio.samples.empty ( ) );
+
+		return;
+	}
+
 	if ( from.audio.samples.empty ( ) ) {
 		base::json_put ( out, "kind", "picture" );
 		base::json_put ( out, "width", static_cast < double > ( from.pixels.width ) );
@@ -85,9 +97,14 @@ bool actions::layer_add_footage ( const base::json& args, base::json& result, ba
 	made.source = source->id;
 	made.start = start;
 
-	if ( heard ) {
+	if ( heard || !source->film.frames.empty ( ) ) {
 		made.in_point = base::clamp ( start, 0.0, in->duration );
-		made.out_point = base::clamp ( start + media::sound_length ( source->audio ), made.in_point + 1.0 / in->rate, in->duration );
+		made.out_point = base::clamp ( start + comp::footage_length ( *source ), made.in_point + 1.0 / in->rate, in->duration );
+	}
+
+	if ( !heard && !source->audio.samples.empty ( ) ) {
+		made.properties.push ( comp::property_make ( "volume", 1, 0.0f ) );
+		made.properties.push ( comp::property_make ( "pan", 1, 0.0f ) );
 	}
 
 	describe_layer ( layer_put_top ( *in, made ), 0, result );
@@ -219,7 +236,7 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::footage_actions_add ( ) {
-	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture or sound file into the project. PNG, JPEG and WAV work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
+	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture, sound or movie file into the project. PNG, JPEG, WAV and Motion-JPEG AVI work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
 	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
 
 	action& footage = registry_add ( "layer_add_footage", "New footage layer", "Layer", "Adds an imported file to the composition as a layer: a picture centered at its own size, or a sound with volume and pan.", layer_add_footage, true );
