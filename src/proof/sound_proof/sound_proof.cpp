@@ -519,6 +519,62 @@ bool proof::tracking_follows_and_steadies ( ) {
 	return followed && attached && steady && refused == 3;
 }
 
+bool proof::red_at ( const char* name, int32_t x, int32_t y ) {
+	const comp::composition* in = comp::project_find ( name );
+	draw::canvas frame;
+
+	if ( !in )
+		return false;
+
+	comp::compose_frame ( *in, 0.0, frame );
+
+	uint32_t pixel = draw::canvas_pixel ( frame, x, y );
+
+	return ( ( pixel >> 16 ) & 255 ) > 200 && ( ( pixel >> 8 ) & 255 ) < 60;
+}
+
+bool proof::layers_have_depth_and_cameras ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Room width=200 height=200 duration=1\nlayer_add_solid name=Wall color=#ff0000 width=100 height=100\nlayer_3d", out ) != 0 )
+		return false;
+
+	bool flat = red_at ( "Room", 100, 100 ) && red_at ( "Room", 145, 100 ) && !red_at ( "Room", 155, 100 );
+
+	actions::script_run ( "property_set property=position value=100,100,277.78", out );
+
+	bool far = red_at ( "Room", 100, 100 ) && red_at ( "Room", 122, 100 ) && !red_at ( "Room", 128, 100 ) && red_at ( "Room", 100, 122 ) && !red_at ( "Room", 100, 128 );
+
+	actions::script_run ( "property_set property=position value=100,100,0\nproperty_set property=rotation_y value=60", out );
+
+	bool turned = red_at ( "Room", 100, 100 ) && red_at ( "Room", 100, 140 ) && !red_at ( "Room", 132, 100 ) && !red_at ( "Room", 68, 100 ) && red_at ( "Room", 115, 100 );
+
+	actions::script_run ( "property_set property=rotation_y value=0\nlayer_add_camera name=Lens\nproperty_set property=position value=150,100,-277.78", out );
+
+	bool panned = red_at ( "Room", 50, 100 ) && red_at ( "Room", 95, 100 ) && !red_at ( "Room", 105, 100 );
+
+	actions::script_run ( "property_set property=position value=100,100,-138.89", out );
+
+	bool closer = red_at ( "Room", 190, 100 ) && red_at ( "Room", 10, 190 );
+
+	actions::script_run ( "property_set property=position value=100,100,-277.78\nproperty_set property=zoom value=555.56", out );
+
+	bool zoomed = red_at ( "Room", 190, 100 ) && red_at ( "Room", 100, 10 );
+	const comp::composition* room = comp::project_find ( "Room" );
+	bool listed = room && room->layers.count ( ) == 2 && room->layers [ 0 ].kind == comp::layer_kind::CAMERA && comp::layer_property ( room->layers [ 1 ], "rotation_x" ) && room->layers [ 1 ].deep;
+	int32_t refused = actions::script_run ( "layer_3d layer=Lens\nlayer_add_camera zoom=0", out );
+
+	actions::script_run ( "layer_3d layer=Wall on=false", out );
+
+	bool back = red_at ( "Room", 145, 100 ) && !red_at ( "Room", 155, 100 );
+
+	comp::project_reset ( );
+
+	return flat && far && turned && panned && closer && zoomed && listed && refused == 2 && back;
+}
+
 bool proof::audio_survives_saving_and_export ( ) {
 	media::sound made;
 	media::sound read;

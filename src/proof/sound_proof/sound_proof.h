@@ -28,4 +28,8 @@ namespace proof {
 	bool captions_and_markers_round_trip ( );
 
 	bool tracking_follows_and_steadies ( );
+
+	bool red_at ( const char* name, int32_t x, int32_t y );
+
+	bool layers_have_depth_and_cameras ( );
 }

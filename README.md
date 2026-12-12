@@ -22,6 +22,10 @@ The timeline switches to a graph editor that shows value curves, expressions inc
 
 ![Graph editor](docs/media/graph.png)
 
+Layers can be 3D, seen in perspective through a camera that moves and zooms:
+
+![3D layers and a camera](docs/media/export_depth.gif)
+
 Motion blur is a per-layer switch. The gray disc below has it off, the yellow disc and the bar have it on:
 
 ![Motion blur](docs/media/export_blur.gif)

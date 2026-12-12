@@ -1,0 +1,20 @@
+comp_create name=Depth width=640 height=360 rate=24 duration=3
+comp_set background=#14181d
+layer_add_shape name=Back shape=rectangle width=200 height=130 roundness=8 color=#3e7bd6
+layer_3d
+property_set property=position value=200,170,500
+expression_set property=rotation_y expression="Math.sin(time * 2) * 35"
+layer_add_shape name=Middle shape=rectangle width=200 height=130 roundness=8 color=#e5484d
+layer_3d
+property_set property=position value=440,180,250
+expression_set property=rotation_y expression="time * 120"
+layer_add_shape name=Front shape=rectangle width=200 height=130 roundness=8 color=#e6c34a
+layer_3d
+property_set property=position value=300,200,60
+expression_set property=rotation_x expression="Math.sin(time * 3) * 30"
+layer_add_camera name=Lens
+key_add property=position time=0 value=120,150,-889
+key_add property=position time=1.5 value=520,150,-600 ease=ease
+key_add property=position time=3 value=120,150,-889 ease=ease
+render_add path=docs/media/export_depth.gif
+render_start
