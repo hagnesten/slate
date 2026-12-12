@@ -29,6 +29,7 @@ SOURCES = \
 	src/actions/args/args.cpp \
 	src/actions/arrange_actions/arrange_actions.cpp \
 	src/actions/audio_actions/audio_actions.cpp \
+	src/actions/caption_actions/caption_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
@@ -101,6 +102,7 @@ SOURCES = \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/wav/wav.cpp \
+	src/media/text/captions/captions.cpp \
 	src/media/video/avi/avi.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
@@ -154,6 +156,7 @@ HEADERS = \
 	src/actions/args/args.h \
 	src/actions/arrange_actions/arrange_actions.h \
 	src/actions/audio_actions/audio_actions.h \
+	src/actions/caption_actions/caption_actions.h \
 	src/actions/comp_actions/comp_actions.h \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
@@ -232,6 +235,7 @@ HEADERS = \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/wav/wav.h \
+	src/media/text/captions/captions.h \
 	src/media/video/avi/avi.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \

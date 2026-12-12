@@ -285,10 +285,18 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 		draw::outline_place ( shape, place );
 		draw::outline_place ( edge, place );
+		if ( which.caption ) {
+			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+			draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+		}
+
 		draw::outline_cover ( shape, picture.width, picture.height, covered );
 		draw::canvas_cover ( picture, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
-		draw::outline_cover_union ( edge, picture.width, picture.height, covered );
-		draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+
+		if ( !which.caption ) {
+			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+			draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+		}
 	}
 
 	if ( which.kind == layer_kind::FOOTAGE ) {

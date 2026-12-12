@@ -3,6 +3,11 @@
 #include "comp/layer/layer.h"
 
 namespace comp {
+	struct marker {
+		double time = 0.0;
+		base::text words;
+	};
+
 	struct composition {
 		uint64_t id = 0;
 		base::text name;
@@ -14,6 +19,7 @@ namespace comp {
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		double shutter = 180.0;
 		int32_t blur_samples = 8;
+		base::list < marker > markers;
 		base::list < layer > layers;
 	};
 

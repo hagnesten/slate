@@ -71,6 +71,13 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 		part.number = from.background [ i ];
 	}
 
+	for ( const marker& each : from.markers ) {
+		base::json& made = base::json_add ( base::json_set ( out, "markers" ) );
+
+		base::json_put ( made, "time", each.time );
+		base::json_put ( made, "text", each.words.get ( ) );
+	}
+
 	base::json& layers = base::json_set ( out, "layers" );
 
 	layers.kind = base::json_kind::ARRAY;
@@ -99,6 +106,15 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 
 	for ( int32_t i = 0; background && i < 4 && i < background->items.count ( ); i++ )
 		out.background [ i ] = static_cast < float > ( background->items [ i ].number );
+
+	const base::json* markers = base::json_find ( from, "markers" );
+
+	for ( int32_t i = 0; markers && i < markers->items.count ( ); i++ ) {
+		marker& made = out.markers.emplace ( );
+
+		made.time = base::json_number ( markers->items [ i ], "time", 0.0 );
+		made.words = base::text ( base::json_text ( markers->items [ i ], "text", "" ) );
+	}
 
 	for ( const base::json& each : layers->items ) {
 		layer made;
