@@ -10,6 +10,8 @@ namespace media {
 		base::list < uint32_t > sound_at;
 		base::list < uint32_t > sound_count;
 		base::list < int32_t > open;
+		base::list < uint8_t > setup;
+		bool plain = false;
 		int32_t width = 0;
 		int32_t height = 0;
 		double rate = 0.0;
@@ -46,7 +48,9 @@ namespace media {
 
 	uint32_t mov_name ( const char* tag );
 
-	void mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate );
+	void mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, bool plain );
+
+	void mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size );
 
 	void mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size );
 

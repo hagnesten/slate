@@ -337,6 +337,9 @@
     <Filter Include="src\media\video\avi">
       <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\h264">
+      <UniqueIdentifier>{B0CF9854-7665-4F3B-8245-96937E48AE41}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\mov">
       <UniqueIdentifier>{55D0B7F7-A1D2-4248-99CA-ED987FE5A5BA}</UniqueIdentifier>
     </Filter>
@@ -783,6 +786,9 @@
     <ClCompile Include="src\media\video\avi\avi.cpp">
       <Filter>src\media\video\avi</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\h264\h264.cpp">
+      <Filter>src\media\video\h264</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\mov\mov.cpp">
       <Filter>src\media\video\mov</Filter>
     </ClCompile>
@@ -1223,6 +1229,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\avi\avi.h">
       <Filter>src\media\video\avi</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\h264\h264.h">
+      <Filter>src\media\video\h264</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\mov\mov.h">
       <Filter>src\media\video\mov</Filter>

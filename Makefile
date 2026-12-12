@@ -113,6 +113,7 @@ SOURCES = \
 	src/media/sound/wav/wav.cpp \
 	src/media/text/captions/captions.cpp \
 	src/media/video/avi/avi.cpp \
+	src/media/video/h264/h264.cpp \
 	src/media/video/mov/mov.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
@@ -262,6 +263,7 @@ HEADERS = \
 	src/media/sound/wav/wav.h \
 	src/media/text/captions/captions.h \
 	src/media/video/avi/avi.h \
+	src/media/video/h264/h264.h \
 	src/media/video/mov/mov.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \

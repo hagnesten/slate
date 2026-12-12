@@ -29,6 +29,8 @@ namespace proof {
 
 	bool mov_round_trips ( );
 
+	bool h264_stream_is_well_formed ( );
+
 	bool gif_reads_back_its_frames ( );
 
 	bool tiff_reads_its_packings ( );

@@ -40,20 +40,35 @@ uint32_t media::mov_name ( const char* tag ) {
 	return mov_number ( reinterpret_cast < const uint8_t* > ( tag ), 4 );
 }
 
-void media::mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate ) {
+void media::mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, bool plain ) {
 	into = mov_writer { };
 	into.width = width;
 	into.height = height;
 	into.rate = rate > 0.0 ? rate : 24.0;
 	into.sound_rate = sound_rate;
+	into.plain = plain;
 	mov_open ( into, "ftyp" );
-	mov_tag ( into.file, "qt  " );
+	mov_tag ( into.file, plain ? "isom" : "qt  " );
 	mov_put ( into.file, 0x200, 4 );
-	mov_tag ( into.file, "qt  " );
+	mov_tag ( into.file, plain ? "isom" : "qt  " );
+
+	if ( plain ) {
+		mov_tag ( into.file, "iso2" );
+		mov_tag ( into.file, "avc1" );
+		mov_tag ( into.file, "mp41" );
+	}
+
 	mov_close ( into );
 	into.data_at = into.file.count ( );
 	mov_put ( into.file, 0, 4 );
 	mov_tag ( into.file, "mdat" );
+}
+
+void media::mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size ) {
+	into.setup.clear ( );
+
+	for ( int32_t i = 0; i < size; i++ )
+		into.setup.push ( setup [ i ] );
 }
 
 void media::mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size ) {
@@ -94,7 +109,12 @@ void media::mov_matrix ( mov_writer& into ) {
 void media::mov_data_boxes ( mov_writer& into, const char* kind ) {
 	mov_open ( into, "hdlr" );
 	mov_put ( into.file, 0, 4 );
-	mov_tag ( into.file, "mhlr" );
+
+	if ( into.plain )
+		mov_put ( into.file, 0, 4 );
+	else
+		mov_tag ( into.file, "mhlr" );
+
 	mov_tag ( into.file, kind );
 	mov_put ( into.file, 0, 4 );
 	mov_put ( into.file, 0, 4 );
@@ -186,21 +206,24 @@ void media::mov_end ( mov_writer& into ) {
 			mov_close ( into );
 		}
 
-		mov_open ( into, "hdlr" );
-		mov_put ( out, 0, 4 );
-		mov_tag ( out, "dhlr" );
-		mov_tag ( out, "alis" );
-		mov_put ( out, 0, 4 );
-		mov_put ( out, 0, 4 );
-		mov_put ( out, 0, 4 );
-		mov_put ( out, 0, 1 );
-		mov_close ( into );
+		if ( !into.plain ) {
+			mov_open ( into, "hdlr" );
+			mov_put ( out, 0, 4 );
+			mov_tag ( out, "dhlr" );
+			mov_tag ( out, "alis" );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0, 1 );
+			mov_close ( into );
+		}
+
 		mov_open ( into, "dinf" );
 		mov_open ( into, "dref" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 1, 4 );
 		mov_put ( out, 12, 4 );
-		mov_tag ( out, "alis" );
+		mov_tag ( out, into.plain ? "url " : "alis" );
 		mov_put ( out, 1, 4 );
 		mov_close ( into );
 		mov_close ( into );
@@ -208,13 +231,17 @@ void media::mov_end ( mov_writer& into ) {
 		mov_open ( into, "stsd" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 1, 4 );
-		mov_open ( into, sound ? "sowt" : "jpeg" );
+		bool coded = !into.setup.empty ( );
+		const char* title = coded ? "H.264" : "Photo JPEG";
+		int32_t title_size = coded ? 5 : 10;
+
+		mov_open ( into, sound ? "sowt" : coded ? "avc1" : "jpeg" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 0, 2 );
 		mov_put ( out, 1, 2 );
 
 		if ( sound ) {
-			mov_put ( out, 1, 2 );
+			mov_put ( out, into.plain ? 0 : 1, 2 );
 			mov_put ( out, 0, 2 );
 			mov_put ( out, 0, 4 );
 			mov_put ( out, 2, 2 );
@@ -222,32 +249,41 @@ void media::mov_end ( mov_writer& into ) {
 			mov_put ( out, 0, 2 );
 			mov_put ( out, 0, 2 );
 			mov_put ( out, static_cast < uint32_t > ( into.sound_rate ) << 16, 4 );
-			mov_put ( out, 1, 4 );
-			mov_put ( out, 2, 4 );
-			mov_put ( out, 4, 4 );
-			mov_put ( out, 2, 4 );
+
+			if ( !into.plain ) {
+				mov_put ( out, 1, 4 );
+				mov_put ( out, 2, 4 );
+				mov_put ( out, 4, 4 );
+				mov_put ( out, 2, 4 );
+			}
 		} else {
 			mov_put ( out, 0, 2 );
 			mov_put ( out, 0, 2 );
-			mov_tag ( out, "slat" );
 			mov_put ( out, 0, 4 );
-			mov_put ( out, 0x200, 4 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, into.plain ? 0 : 0x200, 4 );
 			mov_put ( out, static_cast < uint32_t > ( into.width ), 2 );
 			mov_put ( out, static_cast < uint32_t > ( into.height ), 2 );
 			mov_put ( out, 0x00480000, 4 );
 			mov_put ( out, 0x00480000, 4 );
 			mov_put ( out, 0, 4 );
 			mov_put ( out, 1, 2 );
-			out.push ( 10 );
+			out.push ( static_cast < uint8_t > ( title_size ) );
 
-			for ( const char* name = "Photo JPEG"; *name; name++ )
-				out.push ( static_cast < uint8_t > ( *name ) );
-
-			for ( int32_t i = 0; i < 21; i++ )
-				out.push ( 0 );
+			for ( int32_t i = 0; i < 31; i++ )
+				out.push ( i < title_size ? static_cast < uint8_t > ( title [ i ] ) : 0 );
 
 			mov_put ( out, 24, 2 );
 			mov_put ( out, 0xFFFF, 2 );
+
+			if ( coded ) {
+				mov_open ( into, "avcC" );
+
+				for ( uint8_t each : into.setup )
+					out.push ( each );
+
+				mov_close ( into );
+			}
 		}
 
 		mov_close ( into );

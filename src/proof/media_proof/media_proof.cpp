@@ -3,6 +3,7 @@
 #include "media/images/png/png.h"
 #include "media/images/gif/gif.h"
 #include "media/video/mov/mov.h"
+#include "media/video/h264/h264.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "base/math/math.h"
@@ -353,7 +354,7 @@ bool proof::mov_round_trips ( ) {
 	base::list < float > tone;
 	bool wrote = true;
 
-	media::mov_begin ( made, 48, 32, 12.5, 8000 );
+	media::mov_begin ( made, 48, 32, 12.5, 8000, false );
 	tone.resize ( 640 * 2 );
 
 	for ( int32_t i = 0; i < 5; i++ ) {
@@ -391,6 +392,47 @@ bool proof::mov_round_trips ( ) {
 	bool refused = !media::mov_read ( cut ) && !media::mov_read ( junk );
 
 	return parsed && sized && seen && heard && refused;
+}
+
+bool proof::h264_stream_is_well_formed ( ) {
+	media::h264_writer coder;
+	media::mov_writer made;
+	media::picture frame;
+	base::list < uint8_t > setup;
+	base::list < uint8_t > first;
+	base::list < uint8_t > second;
+	bool clean = true;
+
+	jpeg_scene ( frame, 50, 35 );
+
+	for ( int32_t p = 0; p < 50 * 35; p++ )
+		frame.rgba [ p * 4 ] = static_cast < uint8_t > ( p % 3 == 0 ? 0 : 255 );
+
+	media::h264_begin ( coder, 50, 35 );
+	media::h264_setup ( coder, setup );
+	media::h264_frame ( coder, frame, first );
+	media::h264_frame ( coder, frame, second );
+
+	bool sized = coder.width == 50 && coder.height == 36 && coder.wide == 4 && coder.tall == 3 && coder.made == 2;
+	bool described = setup.count ( ) > 16 && setup [ 0 ] == 1 && setup [ 1 ] == 66 && setup [ 4 ] == 0xFF && setup [ 5 ] == 0xE1 && setup [ 8 ] == 0x67 && setup [ 8 + setup [ 7 ] ] == 1 && setup [ 11 + setup [ 7 ] ] == 0x68;
+	bool framed = first.count ( ) > 4 + 12 * 384 && media::mov_number ( first.data ( ), 4 ) == static_cast < uint32_t > ( first.count ( ) - 4 ) && first [ 4 ] == 0x65 && second.count ( ) == first.count ( ) && !base::same ( first.data ( ), second.data ( ), first.count ( ) );
+
+	for ( int32_t i = 5; i + 2 < first.count ( ); i++ )
+		clean = clean && !( first [ i ] == 0 && first [ i + 1 ] == 0 && first [ i + 2 ] < 3 );
+
+	media::mov_begin ( made, coder.width, coder.height, 30.0, 0, true );
+	media::mov_coded ( made, setup.data ( ), setup.count ( ) );
+	media::mov_frame ( made, first.data ( ), first.count ( ) );
+	media::mov_frame ( made, second.data ( ), second.count ( ) );
+	media::mov_end ( made );
+
+	bool boxed = made.open.empty ( ) && media::mov_number ( made.file.data ( ) + 8, 4 ) == media::mov_name ( "isom" );
+	bool named = false;
+
+	for ( int32_t i = 0; i + 8 < made.file.count ( ); i++ )
+		named = named || ( media::mov_number ( made.file.data ( ) + i, 4 ) == media::mov_name ( "avcC" ) && made.file [ i + 4 ] == 1 && made.file [ i + 5 ] == 66 );
+
+	return sized && described && framed && clean && boxed && named;
 }
 
 bool proof::gif_reads_back_its_frames ( ) {
