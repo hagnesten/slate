@@ -149,5 +149,19 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | --- | --- |
 | `slate_render_frame` | Renders one frame. With `path` it writes a PNG; without it the picture comes back to the caller as an image block. |
 | `slate_render_pixel` | Reads the color of one pixel of a rendered frame. |
+| `slate_render_add` | Queues a composition for export: `movie.gif`, or `shot_####.png` for a numbered sequence, with optional `from`, `to` and `scale`. |
+| `slate_render_start` | Renders every waiting job. It returns when they are done unless `wait=false`. |
+| `slate_render_list` | Lists jobs with state and progress. |
+| `slate_render_remove` | Removes one job, or all of them. |
+
+### Playback
+
+| Tool | Does |
+| --- | --- |
+| `slate_play_toggle` | Plays or pauses the open composition. |
+| `slate_play_stop` | Stops playback. |
+| `slate_comp_step` | Moves the playhead by frames, or to the start or end. |
+| `slate_play_back`, `slate_play_start`, `slate_play_end` | One frame back, first frame, last frame. |
+| `slate_view_help` | Shows or hides "What can I do here?". |
 
 Every change made through a tool is one undo step, the same as when it is made by hand.

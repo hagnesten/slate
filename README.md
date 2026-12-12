@@ -6,7 +6,9 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 ## State
 
-Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 43 effects so far, each animatable and usable on adjustment layers. Video footage, audio and export are not there yet.
+Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 43 effects so far, each animatable and usable on adjustment layers. Compositions play back and export through the render queue as PNG sequences or animated GIFs. Video and audio, in or out, are not there yet.
+
+![An exported animation](docs/media/export_bounce.gif)
 
 ![Effects](docs/media/effects.png)
 

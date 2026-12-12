@@ -13,7 +13,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch, most views are still empty |
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
-| Finder, menus, shortcuts, inspector with "What can I do here?" | Partial | `src/studio/finder`, `src/studio/menus`, `src/studio/command`; menus, finder and shortcuts run every action; the "What can I do here?" button does nothing yet |
+| Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
 | MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 32 tools so far, each also a script command |
 | Watch mode for agents | Missing | |
 
@@ -85,8 +85,8 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | 8, 16 and 32-bit float, linear working space, color transforms, LUTs | Missing | |
 | Scopes: waveform, vectorscope, histogram, parade | Missing | |
 | Audio mixer, levels, keyframed volume and pan | Missing | |
-| Cached real-time preview, proxies, region of interest | Missing | |
-| Render queue with output modules | Missing | |
+| Cached real-time preview, proxies, region of interest | Partial | `src/workbench/playback`; play, pause, frame stepping and go to start or end from the transport, shortcuts and tools. Frames are composited on the processor as they play, with no cache, so heavy compositions play below real time; no proxies or region of interest |
+| Render queue with output modules | Partial | `src/output/queue`, Deliver workspace; queues compositions and renders numbered PNG sequences and animated GIFs, with a time range and output scale, while the interface stays live. No video or audio output yet, and the queue is not saved with the project |
 
 ## Formats
 
@@ -95,7 +95,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | MP4, MOV, MKV, WebM, AVI, MXF containers | Missing | |
 | H.264, HEVC, VP9, AV1, ProRes, DNxHR video | Missing | |
 | AAC, MP3, Opus, FLAC, PCM audio | Missing | |
-| PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Missing | |
+| PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Partial | `src/media/images`; PNG reads and writes, GIF writes (animated, with frame differencing). The rest are not built |
 | Fonts: TrueType and OpenType | Partial | `media/fonts/truetype` reads outlines and metrics; nothing draws with it yet |
 | .cube LUTs, .srt and .vtt captions | Missing | |
 
