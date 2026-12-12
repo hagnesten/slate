@@ -114,6 +114,7 @@
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
     <ClCompile Include="src\media\text\captions\captions.cpp" />
     <ClCompile Include="src\media\video\avi\avi.cpp" />
+    <ClCompile Include="src\media\video\mov\mov.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
@@ -262,6 +263,7 @@
     <ClInclude Include="src\media\sound\wav\wav.h" />
     <ClInclude Include="src\media\text\captions\captions.h" />
     <ClInclude Include="src\media\video\avi\avi.h" />
+    <ClInclude Include="src\media\video\mov\mov.h" />
     <ClInclude Include="src\output\queue\queue.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />

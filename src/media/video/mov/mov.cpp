@@ -1,0 +1,472 @@
+#include "media/video/mov/mov.h"
+#include "base/math/math.h"
+
+void media::mov_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
+	for ( int32_t i = bytes - 1; i >= 0; i-- )
+		out.push ( static_cast < uint8_t > ( value >> ( i * 8 ) ) );
+}
+
+void media::mov_tag ( base::list < uint8_t >& out, const char* tag ) {
+	for ( int32_t i = 0; i < 4; i++ )
+		out.push ( static_cast < uint8_t > ( tag [ i ] ) );
+}
+
+void media::mov_open ( mov_writer& into, const char* tag ) {
+	into.open.push ( into.file.count ( ) );
+	mov_put ( into.file, 0, 4 );
+	mov_tag ( into.file, tag );
+}
+
+void media::mov_close ( mov_writer& into ) {
+	int32_t at = into.open.back ( );
+	uint32_t size = static_cast < uint32_t > ( into.file.count ( ) - at );
+
+	into.open.pop ( );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		into.file [ at + i ] = static_cast < uint8_t > ( size >> ( ( 3 - i ) * 8 ) );
+}
+
+uint32_t media::mov_number ( const uint8_t* at, int32_t bytes ) {
+	uint32_t value = 0;
+
+	for ( int32_t i = 0; i < bytes; i++ )
+		value = value << 8 | at [ i ];
+
+	return value;
+}
+
+uint32_t media::mov_name ( const char* tag ) {
+	return mov_number ( reinterpret_cast < const uint8_t* > ( tag ), 4 );
+}
+
+void media::mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate ) {
+	into = mov_writer { };
+	into.width = width;
+	into.height = height;
+	into.rate = rate > 0.0 ? rate : 24.0;
+	into.sound_rate = sound_rate;
+	mov_open ( into, "ftyp" );
+	mov_tag ( into.file, "qt  " );
+	mov_put ( into.file, 0x200, 4 );
+	mov_tag ( into.file, "qt  " );
+	mov_close ( into );
+	into.data_at = into.file.count ( );
+	mov_put ( into.file, 0, 4 );
+	mov_tag ( into.file, "mdat" );
+}
+
+void media::mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size ) {
+	into.frame_at.push ( static_cast < uint32_t > ( into.file.count ( ) ) );
+	into.frame_size.push ( static_cast < uint32_t > ( size ) );
+	into.file.reserve ( into.file.count ( ) + size );
+
+	for ( int32_t i = 0; i < size; i++ )
+		into.file.push ( jpeg [ i ] );
+}
+
+void media::mov_sound ( mov_writer& into, const float* stereo, int32_t frames ) {
+	if ( into.sound_rate < 1 || frames < 1 )
+		return;
+
+	into.sound_at.push ( static_cast < uint32_t > ( into.file.count ( ) ) );
+	into.sound_count.push ( static_cast < uint32_t > ( frames ) );
+	into.file.reserve ( into.file.count ( ) + frames * 4 );
+
+	for ( int32_t i = 0; i < frames * 2; i++ ) {
+		float scaled = base::clamp ( stereo [ i ], -1.0f, 1.0f ) * 32767.0f;
+		int32_t whole = static_cast < int32_t > ( scaled < 0.0f ? scaled - 0.5f : scaled + 0.5f );
+
+		into.file.push ( static_cast < uint8_t > ( whole ) );
+		into.file.push ( static_cast < uint8_t > ( whole >> 8 ) );
+	}
+
+	into.sound_frames += frames;
+}
+
+void media::mov_matrix ( mov_writer& into ) {
+	const uint32_t cells [ 9 ] = { 0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000 };
+
+	for ( uint32_t cell : cells )
+		mov_put ( into.file, cell, 4 );
+}
+
+void media::mov_data_boxes ( mov_writer& into, const char* kind ) {
+	mov_open ( into, "hdlr" );
+	mov_put ( into.file, 0, 4 );
+	mov_tag ( into.file, "mhlr" );
+	mov_tag ( into.file, kind );
+	mov_put ( into.file, 0, 4 );
+	mov_put ( into.file, 0, 4 );
+	mov_put ( into.file, 0, 4 );
+	mov_put ( into.file, 0, 1 );
+	mov_close ( into );
+}
+
+void media::mov_end ( mov_writer& into ) {
+	base::list < uint8_t >& out = into.file;
+	uint32_t scale = static_cast < uint32_t > ( into.rate * 1000.0 + 0.5 );
+	uint32_t frames = static_cast < uint32_t > ( into.frame_at.count ( ) );
+	uint32_t length = frames * 1000;
+	uint32_t data_size = static_cast < uint32_t > ( out.count ( ) - into.data_at );
+	bool heard = into.sound_rate > 0 && into.sound_frames > 0;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		out [ into.data_at + i ] = static_cast < uint8_t > ( data_size >> ( ( 3 - i ) * 8 ) );
+
+	mov_open ( into, "moov" );
+	mov_open ( into, "mvhd" );
+	mov_put ( out, 0, 4 );
+	mov_put ( out, 0, 4 );
+	mov_put ( out, 0, 4 );
+	mov_put ( out, scale, 4 );
+	mov_put ( out, length, 4 );
+	mov_put ( out, 0x00010000, 4 );
+	mov_put ( out, 0x0100, 2 );
+
+	for ( int32_t i = 0; i < 10; i++ )
+		out.push ( 0 );
+
+	mov_matrix ( into );
+
+	for ( int32_t i = 0; i < 6; i++ )
+		mov_put ( out, 0, 4 );
+
+	mov_put ( out, heard ? 3 : 2, 4 );
+	mov_close ( into );
+
+	for ( int32_t track = 0; track < ( heard ? 2 : 1 ); track++ ) {
+		bool sound = track == 1;
+		uint32_t media_scale = sound ? static_cast < uint32_t > ( into.sound_rate ) : scale;
+		uint32_t media_length = sound ? static_cast < uint32_t > ( into.sound_frames ) : length;
+		uint32_t shown = sound ? static_cast < uint32_t > ( static_cast < double > ( into.sound_frames ) * static_cast < double > ( scale ) / static_cast < double > ( into.sound_rate ) ) : length;
+		const base::list < uint32_t >& places = sound ? into.sound_at : into.frame_at;
+
+		mov_open ( into, "trak" );
+		mov_open ( into, "tkhd" );
+		mov_put ( out, 0x0000000F, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, static_cast < uint32_t > ( track + 1 ), 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, shown, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 2 );
+		mov_put ( out, 0, 2 );
+		mov_put ( out, sound ? 0x0100 : 0, 2 );
+		mov_put ( out, 0, 2 );
+		mov_matrix ( into );
+		mov_put ( out, sound ? 0 : static_cast < uint32_t > ( into.width ) << 16, 4 );
+		mov_put ( out, sound ? 0 : static_cast < uint32_t > ( into.height ) << 16, 4 );
+		mov_close ( into );
+		mov_open ( into, "mdia" );
+		mov_open ( into, "mdhd" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, media_scale, 4 );
+		mov_put ( out, media_length, 4 );
+		mov_put ( out, 0, 2 );
+		mov_put ( out, 0, 2 );
+		mov_close ( into );
+		mov_data_boxes ( into, sound ? "soun" : "vide" );
+		mov_open ( into, "minf" );
+
+		if ( sound ) {
+			mov_open ( into, "smhd" );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0, 4 );
+			mov_close ( into );
+		} else {
+			mov_open ( into, "vmhd" );
+			mov_put ( out, 1, 4 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0, 4 );
+			mov_close ( into );
+		}
+
+		mov_open ( into, "hdlr" );
+		mov_put ( out, 0, 4 );
+		mov_tag ( out, "dhlr" );
+		mov_tag ( out, "alis" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 1 );
+		mov_close ( into );
+		mov_open ( into, "dinf" );
+		mov_open ( into, "dref" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 1, 4 );
+		mov_put ( out, 12, 4 );
+		mov_tag ( out, "alis" );
+		mov_put ( out, 1, 4 );
+		mov_close ( into );
+		mov_close ( into );
+		mov_open ( into, "stbl" );
+		mov_open ( into, "stsd" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 1, 4 );
+		mov_open ( into, sound ? "sowt" : "jpeg" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 0, 2 );
+		mov_put ( out, 1, 2 );
+
+		if ( sound ) {
+			mov_put ( out, 1, 2 );
+			mov_put ( out, 0, 2 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 2, 2 );
+			mov_put ( out, 16, 2 );
+			mov_put ( out, 0, 2 );
+			mov_put ( out, 0, 2 );
+			mov_put ( out, static_cast < uint32_t > ( into.sound_rate ) << 16, 4 );
+			mov_put ( out, 1, 4 );
+			mov_put ( out, 2, 4 );
+			mov_put ( out, 4, 4 );
+			mov_put ( out, 2, 4 );
+		} else {
+			mov_put ( out, 0, 2 );
+			mov_put ( out, 0, 2 );
+			mov_tag ( out, "slat" );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 0x200, 4 );
+			mov_put ( out, static_cast < uint32_t > ( into.width ), 2 );
+			mov_put ( out, static_cast < uint32_t > ( into.height ), 2 );
+			mov_put ( out, 0x00480000, 4 );
+			mov_put ( out, 0x00480000, 4 );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 1, 2 );
+			out.push ( 10 );
+
+			for ( const char* name = "Photo JPEG"; *name; name++ )
+				out.push ( static_cast < uint8_t > ( *name ) );
+
+			for ( int32_t i = 0; i < 21; i++ )
+				out.push ( 0 );
+
+			mov_put ( out, 24, 2 );
+			mov_put ( out, 0xFFFF, 2 );
+		}
+
+		mov_close ( into );
+		mov_close ( into );
+		mov_open ( into, "stts" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, 1, 4 );
+		mov_put ( out, sound ? static_cast < uint32_t > ( into.sound_frames ) : frames, 4 );
+		mov_put ( out, sound ? 1 : 1000, 4 );
+		mov_close ( into );
+		mov_open ( into, "stsc" );
+		mov_put ( out, 0, 4 );
+
+		int32_t count_at = out.count ( );
+		uint32_t runs = 0;
+		uint32_t before = 0;
+
+		mov_put ( out, 0, 4 );
+
+		for ( int32_t i = 0; i < places.count ( ); i++ ) {
+			uint32_t each = sound ? into.sound_count [ i ] : 1;
+
+			if ( each == before )
+				continue;
+
+			mov_put ( out, static_cast < uint32_t > ( i + 1 ), 4 );
+			mov_put ( out, each, 4 );
+			mov_put ( out, 1, 4 );
+			before = each;
+			runs++;
+		}
+
+		for ( int32_t i = 0; i < 4; i++ )
+			out [ count_at + i ] = static_cast < uint8_t > ( runs >> ( ( 3 - i ) * 8 ) );
+
+		mov_close ( into );
+		mov_open ( into, "stsz" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, sound ? 1 : 0, 4 );
+		mov_put ( out, sound ? static_cast < uint32_t > ( into.sound_frames ) : frames, 4 );
+
+		for ( int32_t i = 0; !sound && i < into.frame_size.count ( ); i++ )
+			mov_put ( out, into.frame_size [ i ], 4 );
+
+		mov_close ( into );
+		mov_open ( into, "stco" );
+		mov_put ( out, 0, 4 );
+		mov_put ( out, static_cast < uint32_t > ( places.count ( ) ), 4 );
+
+		for ( uint32_t place : places )
+			mov_put ( out, place, 4 );
+
+		mov_close ( into );
+		mov_close ( into );
+		mov_close ( into );
+		mov_close ( into );
+		mov_close ( into );
+	}
+
+	mov_close ( into );
+}
+
+bool media::mov_is ( const uint8_t* data, int64_t size ) {
+	if ( size < 16 )
+		return false;
+
+	uint32_t first = mov_number ( data + 4, 4 );
+
+	return first == mov_name ( "ftyp" ) || first == mov_name ( "moov" ) || first == mov_name ( "mdat" ) || first == mov_name ( "wide" ) || first == mov_name ( "free" );
+}
+
+void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list < mov_track >& tracks, int32_t depth ) {
+	for ( int64_t at = from; at + 8 <= to; ) {
+		int64_t length = mov_number ( data + at, 4 );
+		uint32_t kind = mov_number ( data + at + 4, 4 );
+		int64_t body = at + 8;
+
+		if ( length == 1 && at + 16 <= to ) {
+			length = static_cast < int64_t > ( mov_number ( data + at + 8, 4 ) ) << 32 | mov_number ( data + at + 12, 4 );
+			body = at + 16;
+		} else if ( length == 0 ) {
+			length = to - at;
+		}
+
+		if ( length < 8 || at + length > to )
+			break;
+
+		int64_t end = at + length;
+		int64_t room = end - body;
+
+		if ( kind == mov_name ( "trak" ) )
+			tracks.emplace ( );
+
+		if ( depth < 8 && ( kind == mov_name ( "moov" ) || kind == mov_name ( "trak" ) || kind == mov_name ( "mdia" ) || kind == mov_name ( "minf" ) || kind == mov_name ( "stbl" ) ) )
+			mov_walk ( data, body, end, tracks, depth + 1 );
+
+		if ( !tracks.empty ( ) ) {
+			mov_track& track = tracks.back ( );
+			const uint8_t* in = data + body;
+
+			if ( kind == mov_name ( "hdlr" ) && room >= 12 && mov_number ( in + 4, 4 ) != mov_name ( "dhlr" ) && track.handler == 0 )
+				track.handler = mov_number ( in + 8, 4 );
+
+			if ( kind == mov_name ( "mdhd" ) && room >= 24 )
+				track.scale = mov_number ( in + ( in [ 0 ] == 1 ? 20 : 12 ), 4 );
+
+			if ( kind == mov_name ( "stsd" ) && room >= 44 ) {
+				track.format = mov_number ( in + 12, 4 );
+				track.width = static_cast < int32_t > ( mov_number ( in + 40, 2 ) );
+				track.height = static_cast < int32_t > ( mov_number ( in + 42, 2 ) );
+				track.channels = static_cast < int32_t > ( mov_number ( in + 32, 2 ) );
+				track.bits = static_cast < int32_t > ( mov_number ( in + 34, 2 ) );
+				track.sound_rate = static_cast < int32_t > ( mov_number ( in + 40, 2 ) );
+			}
+
+			if ( kind == mov_name ( "stts" ) && room >= 16 )
+				track.delta = mov_number ( in + 12, 4 );
+
+			for ( uint32_t i = 0; kind == mov_name ( "stsc" ) && room >= 8 && i < mov_number ( in + 4, 4 ) && 8 + ( i + 1 ) * 12 <= room; i++ ) {
+				track.runs.push ( mov_number ( in + 8 + i * 12, 4 ) );
+				track.runs.push ( mov_number ( in + 12 + i * 12, 4 ) );
+			}
+
+			if ( kind == mov_name ( "stsz" ) && room >= 12 ) {
+				track.same_size = mov_number ( in + 4, 4 );
+
+				for ( uint32_t i = 0; track.same_size == 0 && i < mov_number ( in + 8, 4 ) && 12 + ( i + 1 ) * 4 <= room; i++ )
+					track.sizes.push ( mov_number ( in + 12 + i * 4, 4 ) );
+			}
+
+			for ( uint32_t i = 0; kind == mov_name ( "stco" ) && room >= 8 && i < mov_number ( in + 4, 4 ) && 8 + ( i + 1 ) * 4 <= room; i++ )
+				track.chunks.push ( mov_number ( in + 8 + i * 4, 4 ) );
+
+			for ( uint32_t i = 0; kind == mov_name ( "co64" ) && room >= 8 && i < mov_number ( in + 4, 4 ) && 8 + ( i + 1 ) * 8 <= room; i++ )
+				track.chunks.push ( static_cast < uint64_t > ( mov_number ( in + 8 + i * 8, 4 ) ) << 32 | mov_number ( in + 12 + i * 8, 4 ) );
+		}
+
+		at = end;
+	}
+}
+
+bool media::mov_read ( film& into ) {
+	const uint8_t* data = into.file.data ( );
+	int64_t size = into.file.count ( );
+	base::list < mov_track > tracks;
+	bool seen = false;
+
+	into.frames.clear ( );
+	into.audio = sound ( );
+	into.audio.samples.clear ( );
+	into.width = 0;
+	into.height = 0;
+	into.raw = false;
+
+	if ( !mov_is ( data, size ) )
+		return false;
+
+	mov_walk ( data, 0, size, tracks, 0 );
+
+	for ( const mov_track& track : tracks ) {
+		bool pictures = track.handler == mov_name ( "vide" ) && ( track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
+		bool sounds = track.handler == mov_name ( "soun" ) && ( track.format == mov_name ( "sowt" ) || track.format == mov_name ( "twos" ) ) && track.bits == 16 && track.channels >= 1 && track.channels <= 16;
+		int32_t sample = 0;
+
+		if ( ( !pictures || seen ) && ( !sounds || !into.audio.samples.empty ( ) ) )
+			continue;
+
+		if ( pictures && ( track.scale == 0 || track.delta == 0 || track.width < 1 || track.height < 1 ) )
+			continue;
+
+		for ( int32_t chunk = 0; chunk < track.chunks.count ( ); chunk++ ) {
+			uint32_t each = 1;
+			uint64_t at = track.chunks [ chunk ];
+
+			for ( int32_t run = 0; run + 1 < track.runs.count ( ); run += 2 )
+				if ( track.runs [ run ] <= static_cast < uint32_t > ( chunk + 1 ) )
+					each = track.runs [ run + 1 ];
+
+			if ( sounds ) {
+				uint64_t bytes = static_cast < uint64_t > ( each ) * static_cast < uint64_t > ( track.channels ) * 2;
+
+				if ( at + bytes > static_cast < uint64_t > ( size ) )
+					break;
+
+				for ( uint64_t i = 0; i + 1 < bytes; i += 2 ) {
+					const uint8_t* pair = data + at + i;
+					int16_t value = static_cast < int16_t > ( track.format == mov_name ( "sowt" ) ? pair [ 0 ] | pair [ 1 ] << 8 : pair [ 1 ] | pair [ 0 ] << 8 );
+
+					into.audio.samples.push ( static_cast < float > ( value ) / 32768.0f );
+				}
+
+				continue;
+			}
+
+			for ( uint32_t i = 0; i < each; i++ ) {
+				uint32_t bytes = track.same_size ? track.same_size : sample < track.sizes.count ( ) ? track.sizes [ sample ] : 0;
+
+				if ( bytes == 0 || at + bytes > static_cast < uint64_t > ( size ) || at > 0x7FFFFFF0 )
+					break;
+
+				film_frame& made = into.frames.emplace ( );
+
+				made.at = static_cast < int32_t > ( at );
+				made.size = static_cast < int32_t > ( bytes );
+				at += bytes;
+				sample++;
+			}
+		}
+
+		if ( pictures ) {
+			seen = true;
+			into.width = track.width;
+			into.height = track.height;
+			into.rate = static_cast < double > ( track.scale ) / static_cast < double > ( track.delta );
+		} else {
+			into.audio.channels = track.channels;
+			into.audio.rate = track.sound_rate > 0 ? track.sound_rate : static_cast < int32_t > ( track.scale );
+		}
+	}
+
+	return seen && !into.frames.empty ( );
+}
