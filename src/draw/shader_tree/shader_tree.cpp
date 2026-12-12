@@ -424,6 +424,33 @@ draw::shader_value draw::shader_grain ( shader_parser& in, const shader_value& s
 	return shader_two ( in, op_mul, made, scale );
 }
 
+draw::shader_value draw::shader_item ( shader_parser& in, const shader_value& index ) {
+	shader_value made;
+	shader_value part = index;
+	int32_t whole = shader_temp ( in );
+
+	made.source = shader_source::TEMP;
+	made.index = shader_temp ( in );
+	part.swizzle = ( part.swizzle & 3u ) * 0x55u;
+	words_op ( in.body, op_ftoi );
+	shader_put_dest ( in, whole, 1 );
+	shader_operand ( in, part );
+	words_op ( in.body, op_ld_structured | 1u << 31 );
+	words_add ( in.body, 0x80008302u );
+	words_add ( in.body, 0x00199983u );
+	shader_put_dest ( in, made.index, 15 );
+	words_add ( in.body, words_operand ( words_select ( 0 ), place_temp, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( whole ) );
+	words_add ( in.body, words_operand ( 1, place_immediate, 0 ) );
+	words_add ( in.body, 0 );
+	words_add ( in.body, words_operand ( words_swizzle ( 0, 1, 2, 3 ), place_resource, 1 ) );
+	words_add ( in.body, 2 );
+	words_done ( in.body );
+	in.inputs = in.inputs > 3 ? in.inputs : 3;
+
+	return made;
+}
+
 draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& spot, bool layer ) {
 	shader_value made;
 	int32_t whole = shader_temp ( in );
@@ -837,6 +864,9 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 
 	if ( base::equal ( name, "layers" ) && count == 2 )
 		return shader_inline ( in, shader_layers, args, 2 );
+
+	if ( base::equal ( name, "item" ) && count == 1 )
+		return shader_item ( in, args [ 0 ] );
 
 	if ( ( base::equal ( name, "hash" ) || base::equal ( name, "hash_layer" ) ) && count == 1 )
 		return shader_hash ( in, args [ 0 ], base::equal ( name, "hash_layer" ) );

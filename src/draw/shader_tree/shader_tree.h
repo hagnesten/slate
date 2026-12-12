@@ -151,6 +151,8 @@ namespace draw {
 
 	shader_value shader_hash ( shader_parser& in, const shader_value& spot, bool layer );
 
+	shader_value shader_item ( shader_parser& in, const shader_value& index );
+
 	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
 
 	void shader_assign ( shader_parser& in, int32_t temp, const shader_value& value );
