@@ -752,9 +752,26 @@ bool proof::shapes_trim_and_draw_on ( ) {
 	bool second_half = ink_in ( "Line", 0.0, 0, 140 ) == 0 && ink_in ( "Line", 0.0, 160, 300 ) > full * 4 / 10;
 	int32_t refused = actions::script_run ( "layer_add_solid name=Card\nshape_trim layer=Card\nshape_trim layer=Rule draw_seconds=99", out );
 
+	actions::script_run ( "comp_create name=Row width=400 height=100 duration=1\nlayer_add_shape name=Dot shape=rectangle width=20 height=20 color=#ffffff\nproperty_set property=position value=40,50", out );
+
+	int32_t single = ink_in ( "Row", 0.0, 0, 400 );
+
+	actions::script_run ( "shape_repeat copies=4 offset=100,0", out );
+
+	bool copied = single == 400 && ink_in ( "Row", 0.0, 0, 400 ) == single * 4 && ink_in ( "Row", 0.0, 320, 360 ) == single && ink_in ( "Row", 0.0, 60, 120 ) == 0;
+
+	actions::script_run ( "shape_repeat copies=2 offset=100,0 scale=50", out );
+
+	bool shrunk = ink_in ( "Row", 0.0, 100, 200 ) == 100;
+
+	actions::script_run ( "shape_repeat remove=true", out );
+
+	bool alone = ink_in ( "Row", 0.0, 0, 400 ) == single;
+
+	refused += actions::script_run ( "shape_repeat copies=0\nshape_repeat offset=1,2,3", out );
 	comp::project_reset ( );
 
-	return quarter && base::absolute ( length - 100.0f ) < 0.01f && whole && nothing && drawing && halfway && restored && second_half && refused == 2;
+	return copied && shrunk && alone && refused == 4 && quarter && base::absolute ( length - 100.0f ) < 0.01f && whole && nothing && drawing && halfway && restored && second_half;
 }
 
 bool proof::transitions_bring_layers_in_and_out ( ) {
