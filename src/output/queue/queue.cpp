@@ -6,6 +6,7 @@
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
 #include "media/video/prores/prores.h"
+#include "media/video/vc3/vc3.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -137,6 +138,7 @@ bool output::queue_frame ( job& which ) {
 		bool quick = which.format.is ( "mov" ) || which.format.is ( "mp4" );
 		bool coded = ( quick || boxed ) && which.codec.is ( "h264" );
 		int32_t profile = quick ? queue_prores ( which.codec.get ( ) ) : -1;
+		int32_t cid = quick ? media::vc3_named ( which.codec.get ( ) ) : 0;
 		bool loud = comp::mix_heard ( *source );
 		media::picture image;
 		media::jpeg_choice choice;
@@ -165,6 +167,7 @@ bool output::queue_frame ( job& which ) {
 		if ( which.done == 0 && quick && !coded ) {
 			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, false );
 			which.reel.prores = profile;
+			which.reel.vc3 = cid;
 		}
 
 		if ( which.done == 0 && !quick && !boxed )
@@ -186,7 +189,14 @@ bool output::queue_frame ( job& which ) {
 			media::prores_write ( planes, profile, file );
 		}
 
-		if ( coded || profile >= 0 ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
+		if ( cid > 0 ) {
+			media::vc3_frame planes;
+
+			media::vc3_from_picture ( image, cid, planes );
+			media::vc3_write ( planes, file );
+		}
+
+		if ( coded || profile >= 0 || cid > 0 ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
 			queue_fail ( which, "Could not encode the frame" );
 
 			return false;

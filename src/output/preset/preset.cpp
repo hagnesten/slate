@@ -8,6 +8,7 @@ const output::preset_kind output::preset_kinds [ preset_count ] = {
 	{ "mov_h264", "QuickTime H.264", "mov", "h264", ".mov", "" },
 	{ "mov_prores", "QuickTime ProRes 422 HQ", "mov", "prores_hq", ".mov", "10-bit" },
 	{ "mov_prores4444", "QuickTime ProRes 4444", "mov", "prores_4444", ".mov", "10-bit with alpha" },
+	{ "mov_dnxhr", "QuickTime DNxHR HQ", "mov", "dnxhr_hq", ".mov", "" },
 	{ "mkv", "Matroska H.264", "mkv", "h264", ".mkv", "" },
 	{ "mov_jpeg", "QuickTime JPEG", "mov", "jpeg", ".mov", "" },
 	{ "avi", "AVI JPEG", "avi", "jpeg", ".avi", "" },
