@@ -454,6 +454,7 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 		found->form = base::text ( form );
 
 	found->bold = base::json_flag ( args, "bold", found->bold );
+	found->start = base::json_number ( args, "start", found->start );
 	found->in_point = base::json_number ( args, "in", found->in_point );
 	found->out_point = base::json_number ( args, "out", found->out_point );
 	found->shown = base::json_flag ( args, "shown", found->shown );
@@ -553,6 +554,7 @@ void actions::layer_actions_add ( ) {
 	with_text ( set, "comp", false, "Composition name; the open one when left out" );
 	with_text ( set, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( set, "name", false, "New name" );
+	with_number ( set, "start", false, "Where the layer's own time zero sits in the composition, in seconds; moves sound and nested compositions in time" );
 	with_number ( set, "in", false, "In point in seconds" );
 	with_number ( set, "out", false, "Out point in seconds" );
 	with_flag ( set, "shown", false, "Whether the layer is visible" );

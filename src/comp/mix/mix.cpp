@@ -1,0 +1,111 @@
+#include "comp/mix/mix.h"
+#include "comp/compose/compose.h"
+#include "comp/project/project.h"
+#include "base/math/math.h"
+
+bool comp::mix_heard ( const composition& in, int32_t depth ) {
+	for ( const layer& each : in.layers ) {
+		if ( each.kind == layer_kind::AUDIO )
+			return true;
+
+		const composition* inner = each.kind == layer_kind::NESTED ? project_comp ( each.source ) : nullptr;
+
+		if ( inner && inner != &in && depth < mix_depth && mix_heard ( *inner, depth + 1 ) )
+			return true;
+	}
+
+	return false;
+}
+
+void comp::mix_gains ( const composition& in, const layer& which, double time, float& left, float& right ) {
+	float volume [ 4 ] = { };
+	float pan [ 4 ] = { };
+
+	layer_value ( in, which, "volume", time, volume );
+	layer_value ( in, which, "pan", time, pan );
+
+	float gain = media::sound_gain ( volume [ 0 ] );
+	float side = base::clamp ( pan [ 0 ] / 100.0f, -1.0f, 1.0f );
+
+	left = gain * base::least ( 1.0f, 1.0f - side );
+	right = gain * base::least ( 1.0f, 1.0f + side );
+}
+
+void comp::mix_range ( const composition& in, double from, double to, media::sound& out, int32_t depth ) {
+	double rate = static_cast < double > ( footage_rate );
+	int32_t frames = base::most ( static_cast < int32_t > ( ( to - from ) * rate + 0.5 ), 0 );
+	bool solo = false;
+
+	out.rate = footage_rate;
+	out.channels = 2;
+	out.samples.clear ( );
+	out.samples.resize ( frames * 2 );
+
+	for ( const layer& each : in.layers )
+		solo = solo || each.solo;
+
+	for ( const layer& each : in.layers ) {
+		if ( !each.shown || ( solo && !each.solo ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED ) )
+			continue;
+
+		double begin = base::most ( from, each.in_point );
+		double end = base::least ( to, each.out_point );
+		int32_t first = base::clamp ( static_cast < int32_t > ( ( begin - from ) * rate + 0.5 ), 0, frames );
+		int32_t last = base::clamp ( static_cast < int32_t > ( ( end - from ) * rate + 0.5 ), 0, frames );
+
+		if ( last <= first )
+			continue;
+
+		if ( each.kind == layer_kind::NESTED ) {
+			const composition* inner = project_comp ( each.source );
+			media::sound inside;
+
+			if ( !inner || inner == &in || depth >= mix_depth || !mix_heard ( *inner, depth + 1 ) )
+				continue;
+
+			mix_range ( *inner, begin - each.start, end - each.start, inside, depth + 1 );
+
+			for ( int32_t i = 0; i < ( last - first ) * 2 && i < inside.samples.count ( ); i++ )
+				out.samples [ first * 2 + i ] += inside.samples [ i ];
+
+			continue;
+		}
+
+		const footage* source = project_footage ( each.source );
+
+		if ( !source || source->audio.samples.empty ( ) )
+			continue;
+
+		const float* clip = source->audio.samples.data ( );
+		int32_t clip_frames = media::sound_frames ( source->audio );
+		double shifted = ( from - each.start ) * rate;
+		int64_t shift = static_cast < int64_t > ( shifted < 0.0 ? shifted - 0.5 : shifted + 0.5 );
+		float left = 0.0f;
+		float right = 0.0f;
+
+		mix_gains ( in, each, from + static_cast < double > ( first ) / rate, left, right );
+
+		for ( int32_t at = first; at < last; at += mix_block ) {
+			int32_t count = base::least ( mix_block, last - at );
+			float next_left = 0.0f;
+			float next_right = 0.0f;
+
+			mix_gains ( in, each, from + static_cast < double > ( at + count ) / rate, next_left, next_right );
+
+			for ( int32_t i = 0; i < count; i++ ) {
+				int64_t index = static_cast < int64_t > ( at + i ) + shift;
+
+				if ( index < 0 || index >= clip_frames )
+					continue;
+
+				float along = static_cast < float > ( i ) / static_cast < float > ( count );
+
+				out.samples [ ( at + i ) * 2 ] += clip [ index * 2 ] * base::mix ( left, next_left, along );
+				out.samples [ ( at + i ) * 2 + 1 ] += clip [ index * 2 + 1 ] * base::mix ( right, next_right, along );
+			}
+
+			left = next_left;
+			right = next_right;
+		}
+	}
+}

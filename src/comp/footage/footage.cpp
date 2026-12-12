@@ -1,8 +1,10 @@
 #include "comp/footage/footage.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
+#include "media/sound/wav/wav.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
+#include "base/math/math.h"
 
 bool comp::footage_load ( footage& into, const char* path ) {
 	base::list < uint8_t > file;
@@ -13,6 +15,32 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 	if ( !host::read_file ( path, file ) )
 		return false;
+
+	if ( media::wav_is ( file.data ( ), file.count ( ) ) ) {
+		media::sound read;
+		media::sound paired;
+
+		if ( !media::wav_read ( file.data ( ), file.count ( ), read ) || read.samples.empty ( ) )
+			return false;
+
+		into.heard_rate = read.rate;
+		into.heard_channels = read.channels;
+		media::sound_stereo ( read, paired );
+		media::sound_resample ( paired, footage_rate, into.audio );
+		into.peaks.clear ( );
+		into.peaks.resize ( ( media::sound_frames ( into.audio ) + footage_peak_span - 1 ) / footage_peak_span );
+
+		for ( int32_t i = 0; i < into.audio.samples.count ( ); i++ ) {
+			float& peak = into.peaks [ i / 2 / footage_peak_span ];
+			float value = into.audio.samples [ i ];
+
+			peak = base::most ( peak, value < 0.0f ? -value : value );
+		}
+
+		into.missing = false;
+
+		return true;
+	}
 
 	if ( !( media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image ) ) || image.width < 1 || image.height < 1 )
 		return false;
@@ -31,6 +59,18 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	into.missing = false;
 
 	return true;
+}
+
+float comp::footage_peak ( const footage& from, double begin, double end ) {
+	double per_second = static_cast < double > ( footage_rate ) / static_cast < double > ( footage_peak_span );
+	int32_t first = static_cast < int32_t > ( base::most ( begin, 0.0 ) * per_second );
+	int32_t last = static_cast < int32_t > ( base::most ( end, 0.0 ) * per_second );
+	float peak = 0.0f;
+
+	for ( int32_t i = first; i <= last && i < from.peaks.count ( ); i++ )
+		peak = base::most ( peak, from.peaks [ i ] );
+
+	return peak;
 }
 
 void comp::footage_name ( const char* path, base::text& out ) {

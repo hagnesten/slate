@@ -300,7 +300,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
 		float stroke_width [ 4 ] = { };
 
-		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f )
+		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO )
 			continue;
 
 		layer_value ( in, each,"stroke_width", time, stroke_width );

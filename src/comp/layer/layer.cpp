@@ -42,6 +42,11 @@ comp::layer comp::layer_make ( layer_kind kind, const char* name, float width, f
 		made.properties.push ( property_make ( "leading", 1, 120.0f ) );
 	}
 
+	if ( kind == layer_kind::AUDIO ) {
+		made.properties.push ( property_make ( "volume", 1, 0.0f ) );
+		made.properties.push ( property_make ( "pan", 1, 0.0f ) );
+	}
+
 	if ( centered ) {
 		made.properties.push ( property_make ( "fill", 4, 1.0f, 1.0f, 1.0f, 1.0f ) );
 		made.properties.push ( property_make ( "stroke", 4, 0.0f, 0.0f, 0.0f, 1.0f ) );

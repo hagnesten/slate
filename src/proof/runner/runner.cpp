@@ -10,6 +10,7 @@
 #include "proof/output_proof/output_proof.h"
 #include "proof/anim_proof/anim_proof.h"
 #include "proof/watch_proof/watch_proof.h"
+#include "proof/sound_proof/sound_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -87,6 +88,10 @@ const proof::entry proof::entries [ ] = {
 	{ "queue_writes_sequences_and_gifs", queue_writes_sequences_and_gifs },
 	{ "queue_writes_jpeg_frames", queue_writes_jpeg_frames },
 	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },
+	{ "wav_round_trips", wav_round_trips },
+	{ "resampling_keeps_tones", resampling_keeps_tones },
+	{ "audio_layers_mix_into_sound", audio_layers_mix_into_sound },
+	{ "audio_survives_saving_and_export", audio_survives_saving_and_export },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
 	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },

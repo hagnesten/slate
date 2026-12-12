@@ -1,0 +1,17 @@
+#pragma once
+
+#include "media/sound/clip/clip.h"
+
+namespace proof {
+	void sound_tone ( media::sound& out, int32_t rate, int32_t channels, float hertz, float seconds, float level );
+
+	float sound_heard ( const char* name, double time, int32_t channel );
+
+	bool wav_round_trips ( );
+
+	bool resampling_keeps_tones ( );
+
+	bool audio_layers_mix_into_sound ( );
+
+	bool audio_survives_saving_and_export ( );
+}

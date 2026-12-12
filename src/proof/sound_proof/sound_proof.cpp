@@ -1,0 +1,213 @@
+#include "proof/sound_proof/sound_proof.h"
+#include "proof/matte_proof/matte_proof.h"
+#include "media/sound/wav/wav.h"
+#include "comp/mix/mix.h"
+#include "comp/compose/compose.h"
+#include "comp/project/project.h"
+#include "actions/script/script.h"
+#include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+#include "base/math/math.h"
+
+void proof::sound_tone ( media::sound& out, int32_t rate, int32_t channels, float hertz, float seconds, float level ) {
+	int32_t frames = static_cast < int32_t > ( static_cast < float > ( rate ) * seconds + 0.5f );
+
+	out.rate = rate;
+	out.channels = channels;
+	out.samples.clear ( );
+	out.samples.resize ( frames * channels );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+		double turns = static_cast < double > ( i ) * static_cast < double > ( hertz ) / static_cast < double > ( rate );
+		float value = hertz > 0.0f ? level * base::sine ( static_cast < float > ( turns - static_cast < double > ( static_cast < int64_t > ( turns ) ) ) * 2.0f * base::pi ) : level;
+
+		for ( int32_t c = 0; c < channels; c++ )
+			out.samples [ i * channels + c ] = c == 0 ? value : value * 0.5f;
+	}
+}
+
+float proof::sound_heard ( const char* name, double time, int32_t channel ) {
+	const comp::composition* in = comp::project_find ( name );
+	media::sound mixed;
+
+	if ( !in )
+		return -100.0f;
+
+	comp::mix_range ( *in, time, time + 0.01, mixed );
+
+	return mixed.samples.count ( ) > 200 ? mixed.samples [ 100 * 2 + channel ] : -100.0f;
+}
+
+bool proof::wav_round_trips ( ) {
+	media::sound made;
+	media::sound read;
+	base::list < uint8_t > file;
+	bool fine = true;
+	const int32_t depths [ 3 ] = { 16, 24, 32 };
+	const float limits [ 3 ] = { 0.0001f, 0.000001f, 0.0f };
+
+	sound_tone ( made, 44100, 2, 440.0f, 0.1f, 0.8f );
+
+	for ( int32_t round = 0; round < 3 && fine; round++ ) {
+		fine = media::wav_write ( made, depths [ round ], file ) && media::wav_is ( file.data ( ), file.count ( ) ) && file.count ( ) == 44 + made.samples.count ( ) * depths [ round ] / 8;
+		fine = fine && media::wav_read ( file.data ( ), file.count ( ), read ) && read.rate == 44100 && read.channels == 2 && read.samples.count ( ) == made.samples.count ( );
+
+		for ( int32_t i = 0; fine && i < made.samples.count ( ); i++ )
+			fine = base::absolute ( read.samples [ i ] - made.samples [ i ] ) <= limits [ round ];
+	}
+
+	const uint8_t small [ 48 ] = { 'R', 'I', 'F', 'F', 40, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 1, 0, 0x40, 0x1F, 0, 0, 0x40, 0x1F, 0, 0, 1, 0, 8, 0, 'd', 'a', 't', 'a', 4, 0, 0, 0, 0, 128, 255, 192 };
+	media::sound paired;
+	bool bytes = media::wav_read ( small, 48, read ) && read.rate == 8000 && read.channels == 1 && read.samples.count ( ) == 4 && read.samples [ 0 ] == -1.0f && read.samples [ 1 ] == 0.0f && read.samples [ 3 ] == 0.5f;
+
+	media::sound_stereo ( read, paired );
+
+	bool doubled = paired.channels == 2 && paired.samples.count ( ) == 8 && paired.samples [ 6 ] == 0.5f && paired.samples [ 7 ] == 0.5f && media::sound_length ( paired ) == 0.0005;
+	bool refused = !media::wav_read ( small, 30, read ) && !media::wav_write ( made, 12, file ) && !media::wav_is ( small + 1, 47 );
+
+	return fine && bytes && doubled && refused;
+}
+
+bool proof::resampling_keeps_tones ( ) {
+	media::sound low;
+	media::sound raised;
+	media::sound high;
+	media::sound halved;
+	media::sound same;
+	float worst = 0.0f;
+
+	sound_tone ( low, 44100, 1, 1000.0f, 0.2f, 0.5f );
+	media::sound_resample ( low, 48000, raised );
+
+	for ( int32_t i = 2000; i < 7000; i++ ) {
+		double turns = static_cast < double > ( i ) * 1000.0 / 48000.0;
+		float ideal = 0.5f * base::sine ( static_cast < float > ( turns - static_cast < double > ( static_cast < int64_t > ( turns ) ) ) * 2.0f * base::pi );
+
+		worst = base::most ( worst, base::absolute ( raised.samples [ i ] - ideal ) );
+	}
+
+	bool exact = raised.rate == 48000 && media::sound_frames ( raised ) == 9600 && worst < 0.003f;
+
+	sound_tone ( high, 96000, 1, 30000.0f, 0.1f, 0.5f );
+	media::sound_resample ( high, 48000, halved );
+
+	bool removed = media::sound_frames ( halved ) == 4800 && media::sound_measure ( halved, 500, 4300 ).peak < 0.01f;
+
+	sound_tone ( high, 96000, 2, 2000.0f, 0.1f, 0.5f );
+	media::sound_resample ( high, 48000, halved );
+
+	media::sound_level kept = media::sound_measure ( halved, 500, 4300 );
+	bool passed = kept.peak_left > 0.49f && kept.peak_left < 0.51f && kept.peak_right > 0.24f && kept.peak_right < 0.26f && kept.average > 0.27f && kept.average < 0.29f;
+
+	media::sound_resample ( low, 44100, same );
+
+	bool untouched = same.samples.count ( ) == low.samples.count ( ) && same.samples [ 500 ] == low.samples [ 500 ];
+	bool scales = base::absolute ( media::sound_decibels ( 0.5f ) + 6.0206f ) < 0.001f && base::absolute ( media::sound_gain ( -20.0f ) - 0.1f ) < 0.0001f && media::sound_gain ( -200.0f ) == 0.0f;
+
+	return exact && removed && passed && untouched && scales;
+}
+
+bool proof::audio_layers_mix_into_sound ( ) {
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	draw::canvas frame;
+
+	temp_path ( "slate_proof_tone.wav", path );
+	sound_tone ( made, 48000, 2, 0.0f, 1.0f, 0.5f );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( made, 32, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Mix width=64 height=64 rate=10 duration=3\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_tone.wav start=1" );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0 && base::find ( out.get ( ), "\"kind\":\"sound\"" ) >= 0 && base::find ( out.get ( ), "\"seconds\":1" ) >= 0;
+	comp::composition* mix = comp::project_find ( "Mix" );
+
+	host::remove_file ( path.get ( ) );
+
+	if ( !built || !mix || mix->layers.count ( ) != 1 )
+		return false;
+
+	const comp::layer& sound = mix->layers [ 0 ];
+	bool placed = sound.kind == comp::layer_kind::AUDIO && sound.in_point == 1.0 && sound.out_point == 2.0 && comp::layer_property ( sound, "volume" ) && comp::mix_heard ( *mix );
+	bool timed = sound_heard ( "Mix", 0.5, 0 ) == 0.0f && sound_heard ( "Mix", 1.5, 0 ) == 0.5f && sound_heard ( "Mix", 1.5, 1 ) == 0.25f && sound_heard ( "Mix", 2.5, 0 ) == 0.0f;
+
+	comp::compose_frame ( *mix, 1.5, frame );
+
+	bool unseen = frame.width == 64 && frame.rgba [ 3 ] == 1.0f && frame.rgba [ 0 ] == mix->background [ 0 ];
+
+	actions::script_run ( "property_set property=volume value=-6.0206", out );
+
+	bool quieter = base::absolute ( sound_heard ( "Mix", 1.5, 0 ) - 0.25f ) < 0.0005f && base::absolute ( sound_heard ( "Mix", 1.5, 1 ) - 0.125f ) < 0.0005f;
+
+	actions::script_run ( "property_set property=pan value=100", out );
+
+	bool panned = sound_heard ( "Mix", 1.5, 0 ) == 0.0f && base::absolute ( sound_heard ( "Mix", 1.5, 1 ) - 0.125f ) < 0.0005f;
+
+	actions::script_run ( "property_set property=pan value=0\nproperty_set property=volume value=0\nlayer_set shown=false", out );
+
+	bool muted = sound_heard ( "Mix", 1.5, 0 ) == 0.0f;
+
+	actions::script_run ( "layer_set shown=true\ncomp_create name=Outer width=64 height=64 duration=4\nlayer_add_comp source=Mix\nlayer_set start=0.5 out=3.5", out );
+
+	bool nested = sound_heard ( "Outer", 1.25, 0 ) == 0.0f && sound_heard ( "Outer", 2.25, 0 ) == 0.5f && sound_heard ( "Outer", 2.75, 0 ) == 0.0f;
+
+	actions::script_run ( "comp_open comp=Mix\nlayer_select layer=1\nkey_add property=volume time=1 value=0\nkey_add property=volume time=2 value=-40", out );
+
+	float early = sound_heard ( "Mix", 1.02, 0 );
+	float middle = sound_heard ( "Mix", 1.5, 0 );
+	float late = sound_heard ( "Mix", 1.95, 0 );
+	bool faded = early > 0.4f && early < 0.5f && middle > 0.045f && middle < 0.055f && late > 0.005f && late < 0.007f;
+
+	out.clear ( );
+
+	int32_t measured = actions::script_run ( "audio_level from=1 to=1.1\naudio_level from=0 to=0.5", out );
+	bool levels = measured == 0 && base::find ( out.get ( ), "\"silent\":false" ) >= 0 && base::find ( out.get ( ), "\"silent\":true" ) >= 0 && base::find ( out.get ( ), "\"clipping\":false" ) >= 0;
+	int32_t refused = actions::script_run ( "audio_export path=x.mp3\naudio_export path=x.wav bits=12\naudio_level from=5 to=1", out );
+
+	comp::project_reset ( );
+
+	return placed && timed && unseen && quieter && panned && muted && nested && faded && levels && refused == 3;
+}
+
+bool proof::audio_survives_saving_and_export ( ) {
+	media::sound made;
+	media::sound read;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer saved;
+	base::writer mixed;
+	base::writer script;
+	base::writer out;
+
+	temp_path ( "slate_proof_beep.wav", path );
+	temp_path ( "slate_proof_sound.slate", saved );
+	temp_path ( "slate_proof_mix.wav", mixed );
+	sound_tone ( made, 22050, 1, 500.0f, 0.5f, 0.6f );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( made, 16, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Song width=64 height=64 duration=1\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_beep.wav\nproject_save path=\"" ).add ( saved.get ( ) ).add ( "\"\nproject_new\nproject_open path=\"" ).add ( saved.get ( ) ).add ( "\"\naudio_export path=\"" ).add ( mixed.get ( ) ).add ( "\" bits=16 rate=44100" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* song = comp::project_find ( "Song" );
+	bool kept = song && song->layers.count ( ) == 1 && song->layers [ 0 ].kind == comp::layer_kind::AUDIO && song->layers [ 0 ].out_point == 0.5 && comp::project_now.media.count ( ) == 1 && comp::project_now.media [ 0 ].heard_rate == 22050 && comp::project_now.media [ 0 ].heard_channels == 1;
+	bool written = host::read_file ( mixed.get ( ), file ) && media::wav_read ( file.data ( ), file.count ( ), read ) && read.rate == 44100 && read.channels == 2 && media::sound_frames ( read ) == 44100;
+	media::sound_level loud = media::sound_measure ( read, 2000, 20000 );
+	media::sound_level quiet = media::sound_measure ( read, 24000, 44000 );
+	bool right = written && loud.peak > 0.58f && loud.peak < 0.62f && loud.peak_right > 0.58f && quiet.peak < 0.001f;
+
+	host::remove_file ( path.get ( ) );
+	host::remove_file ( saved.get ( ) );
+	host::remove_file ( mixed.get ( ) );
+	comp::project_reset ( );
+
+	return ran && kept && right;
+}

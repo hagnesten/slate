@@ -27,6 +27,7 @@ EMULATION ?= elf_x86_64
 
 SOURCES = \
 	src/actions/args/args.cpp \
+	src/actions/audio_actions/audio_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
@@ -55,6 +56,7 @@ SOURCES = \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
 	src/comp/mask/mask.cpp \
+	src/comp/mix/mix.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
 	src/draw/affine/affine.cpp \
@@ -86,6 +88,8 @@ SOURCES = \
 	src/media/images/jpeg/jpeg.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
+	src/media/sound/clip/clip.cpp \
+	src/media/sound/wav/wav.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
@@ -96,6 +100,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/runner/runner.cpp \
+	src/proof/sound_proof/sound_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
@@ -134,6 +139,7 @@ SOURCES = \
 
 HEADERS = \
 	src/actions/args/args.h \
+	src/actions/audio_actions/audio_actions.h \
 	src/actions/comp_actions/comp_actions.h \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
@@ -164,6 +170,7 @@ HEADERS = \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
 	src/comp/mask/mask.h \
+	src/comp/mix/mix.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
 	src/draw/affine/affine.h \
@@ -198,6 +205,8 @@ HEADERS = \
 	src/media/images/jpeg/jpeg.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
+	src/media/sound/clip/clip.h \
+	src/media/sound/wav/wav.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \
 	src/proof/base_proof/base_proof.h \
@@ -208,6 +217,7 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/runner/runner.h \
+	src/proof/sound_proof/sound_proof.h \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/workbench_proof/workbench_proof.h \

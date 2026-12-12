@@ -128,6 +128,10 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 	base::json_put ( out, "kind", comp::layer_kind_names [ static_cast < int32_t > ( from.kind ) ] );
 	base::json_put ( out, "in", from.in_point );
 	base::json_put ( out, "out", from.out_point );
+
+	if ( from.start != 0.0 )
+		base::json_put ( out, "start", from.start );
+
 	base::json_put ( out, "shown", from.shown );
 	base::json_put ( out, "solo", from.solo );
 	base::json_put ( out, "locked", from.locked );

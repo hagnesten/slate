@@ -7,6 +7,7 @@
 #include "actions/mask_actions/mask_actions.h"
 #include "actions/footage_actions/footage_actions.h"
 #include "actions/effect_actions/effect_actions.h"
+#include "actions/audio_actions/audio_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -68,6 +69,7 @@ void actions::registry_fill ( ) {
 	mask_actions_add ( );
 	footage_actions_add ( );
 	effect_actions_add ( );
+	audio_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );
