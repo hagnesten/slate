@@ -141,6 +141,58 @@ draw::shader_value draw::shader_load ( shader_parser& in, int32_t which, bool un
 	return made;
 }
 
+draw::shader_value draw::shader_flip ( shader_value value ) {
+	if ( value.source == shader_source::NUMBER ) {
+		for ( float& each : value.number )
+			each = -each;
+	} else {
+		value.modifier ^= 1;
+	}
+
+	return value;
+}
+
+draw::shader_value draw::shader_two ( shader_parser& in, uint32_t opcode, const shader_value& a, const shader_value& b ) {
+	shader_value pair [ 2 ] = { a, b };
+
+	return shader_emit ( in, opcode, pair, 2 );
+}
+
+draw::shader_value draw::shader_step ( shader_parser& in, const shader_value& edge, const shader_value& x ) {
+	return shader_two ( in, 1, shader_two ( in, op_ge, x, edge ), shader_number ( 1.0f ) );
+}
+
+draw::shader_value draw::shader_mix ( shader_parser& in, const shader_value& a, const shader_value& b, const shader_value& t ) {
+	shader_value three [ 3 ] = { shader_two ( in, op_add, b, shader_flip ( a ) ), t, a };
+
+	return shader_emit ( in, op_mad, three, 3 );
+}
+
+draw::shader_value draw::shader_pow ( shader_parser& in, const shader_value& a, const shader_value& b ) {
+	shader_value scaled = shader_two ( in, op_mul, shader_emit ( in, op_log, &a, 1 ), b );
+
+	return shader_emit ( in, op_exp, &scaled, 1 );
+}
+
+draw::shader_value draw::shader_curve ( shader_parser& in, const shader_value& value, bool encode ) {
+	shader_value kept = shader_two ( in, op_min, shader_two ( in, op_max, value, shader_number ( 0.0f ) ), shader_number ( 1.0f ) );
+
+	if ( encode ) {
+		shader_value low = shader_two ( in, op_mul, kept, shader_number ( 12.92f ) );
+		shader_value raised = shader_pow ( in, kept, shader_number ( 1.0f / 2.4f ) );
+		shader_value three [ 3 ] = { raised, shader_number ( 1.055f ), shader_number ( -0.055f ) };
+		shader_value high = shader_emit ( in, op_mad, three, 3 );
+
+		return shader_mix ( in, low, high, shader_step ( in, shader_number ( 0.0031308f ), kept ) );
+	}
+
+	shader_value low = shader_two ( in, op_div, kept, shader_number ( 12.92f ) );
+	shader_value three [ 3 ] = { kept, shader_number ( 1.0f / 1.055f ), shader_number ( 0.055f / 1.055f ) };
+	shader_value high = shader_pow ( in, shader_emit ( in, op_mad, three, 3 ), shader_number ( 2.4f ) );
+
+	return shader_mix ( in, low, high, shader_step ( in, shader_number ( 0.04045f ), kept ) );
+}
+
 draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 	shader_value args [ 4 ];
 	int32_t count = 0;
@@ -196,38 +248,17 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 		return shader_emit ( in, op_min, pair, 2 );
 	}
 
-	if ( base::equal ( name, "mix" ) && count == 3 ) {
-		shader_value away = args [ 0 ];
+	if ( base::equal ( name, "mix" ) && count == 3 )
+		return shader_mix ( in, args [ 0 ], args [ 1 ], args [ 2 ] );
 
-		if ( away.source == shader_source::NUMBER ) {
-			for ( float& each : away.number )
-				each = -each;
-		} else {
-			away.modifier ^= 1;
-		}
+	if ( base::equal ( name, "step" ) && count == 2 )
+		return shader_step ( in, args [ 0 ], args [ 1 ] );
 
-		shader_value pair [ 2 ] = { args [ 1 ], away };
-		shader_value span = shader_emit ( in, op_add, pair, 2 );
-		shader_value three [ 3 ] = { span, args [ 2 ], args [ 0 ] };
+	if ( base::equal ( name, "pow" ) && count == 2 )
+		return shader_pow ( in, args [ 0 ], args [ 1 ] );
 
-		return shader_emit ( in, op_mad, three, 3 );
-	}
-
-	if ( base::equal ( name, "step" ) && count == 2 ) {
-		shader_value pair [ 2 ] = { args [ 1 ], args [ 0 ] };
-		shader_value mask = shader_emit ( in, op_ge, pair, 2 );
-		shader_value both [ 2 ] = { mask, shader_number ( 1.0f ) };
-
-		return shader_emit ( in, 1, both, 2 );
-	}
-
-	if ( base::equal ( name, "pow" ) && count == 2 ) {
-		shader_value logged = shader_emit ( in, op_log, args, 1 );
-		shader_value pair [ 2 ] = { logged, args [ 1 ] };
-		shader_value scaled = shader_emit ( in, op_mul, pair, 2 );
-
-		return shader_emit ( in, op_exp, &scaled, 1 );
-	}
+	if ( ( base::equal ( name, "encode" ) || base::equal ( name, "decode" ) ) && count == 1 )
+		return shader_curve ( in, args [ 0 ], base::equal ( name, "encode" ) );
 
 	if ( base::equal ( name, "vec" ) && count == 4 ) {
 		shader_value made;

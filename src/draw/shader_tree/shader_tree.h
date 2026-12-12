@@ -83,6 +83,18 @@ namespace draw {
 
 	shader_value shader_load ( shader_parser& in, int32_t which, bool under );
 
+	shader_value shader_flip ( shader_value value );
+
+	shader_value shader_two ( shader_parser& in, uint32_t opcode, const shader_value& a, const shader_value& b );
+
+	shader_value shader_step ( shader_parser& in, const shader_value& edge, const shader_value& x );
+
+	shader_value shader_mix ( shader_parser& in, const shader_value& a, const shader_value& b, const shader_value& t );
+
+	shader_value shader_pow ( shader_parser& in, const shader_value& a, const shader_value& b );
+
+	shader_value shader_curve ( shader_parser& in, const shader_value& value, bool encode );
+
 	shader_value shader_call ( shader_parser& in, const char* name );
 
 	shader_value shader_primary ( shader_parser& in );
