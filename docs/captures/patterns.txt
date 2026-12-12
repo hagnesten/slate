@@ -1,0 +1,17 @@
+comp_create name=Fx width=1280 height=720 duration=2
+layer_add_solid name=Sky
+fx_four_color
+fx_fractal_noise amount=45 size=160 contrast=220
+layer_add_solid name=Disc width=1280 height=720 color=#ffffff
+fx_stripes width=18
+fx_kaleidoscope segments=8
+mask_add shape=ellipse
+layer_add_shape name=Tile shape=rectangle width=300 height=300 color=#ffffff
+property_set property=position value=1040,200
+fx_cells size=42
+layer_add_text text=SLATE size=150 bold=true color=#ffffff
+property_set property=position value=640,640
+fx_glitch amount=60 bands=9 seed=4
+fx_rgb_split distance=6
+comp_time time=0.4
+render_frame path=docs/media/effects_patterns.png inline=false

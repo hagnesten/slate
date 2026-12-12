@@ -6,7 +6,7 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 ## State
 
-Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 59 effects so far, each animatable and usable on adjustment layers. Compositions play back and export through the render queue as PNG or JPEG sequences or animated GIFs. PNG and JPEG pictures import as footage. WAV sound imports as audio layers with keyframable volume and pan, and a composition's mix exports as WAV. Playback has sound on Windows. Video and compressed audio are not there yet.
+Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 74 effects so far, each animatable and usable on adjustment layers. Compositions play back and export through the render queue as PNG or JPEG sequences or animated GIFs. PNG and JPEG pictures import as footage. WAV sound imports as audio layers with keyframable volume and pan, and a composition's mix exports as WAV. Playback has sound on Windows. Video and compressed audio are not there yet.
 
 ![An exported animation](docs/media/export_bounce.gif)
 
@@ -15,6 +15,8 @@ Properties can be driven by expressions written in Slate's own expression langua
 ![Expressions](docs/media/export_orbit.gif)
 
 ![Effects](docs/media/effects.png)
+
+![Pattern and distortion effects](docs/media/effects_patterns.png)
 
 ![Shapes, text and blend modes](docs/media/title.png)
 
