@@ -213,7 +213,7 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | --- | --- |
 | `slate_render_frame` | Renders one frame. With `path` it writes a PNG, a JPEG when the path ends in `.jpg` (`quality`, `progressive`) or a TIFF for `.tif`; without it the picture comes back to the caller as an image block. |
 | `slate_render_pixel` | Reads the color of one pixel of a rendered frame. |
-| `slate_render_add` | Queues a composition for export: `movie.avi` or `movie.mov` (Motion-JPEG with the composition's sound), `movie.gif`, or `shot_####.png` or `shot_####.jpg` for a numbered sequence, with optional `from`, `to`, `scale`, and for JPEG `quality` and `progressive`. |
+| `slate_render_add` | Queues a composition for export: `movie.mp4` (H.264), `movie.mov` (Motion-JPEG, or H.264 with `codec=h264`) or `movie.avi` (Motion-JPEG), each with the composition's sound, `movie.gif`, or `shot_####.png` or `shot_####.jpg` for a numbered sequence, with optional `from`, `to`, `scale`, and for JPEG `quality` and `progressive`. |
 | `slate_render_start` | Renders every waiting job. It returns when they are done unless `wait=false`. |
 | `slate_render_list` | Lists jobs with state and progress. |
 | `slate_render_remove` | Removes one job, or all of them. |
