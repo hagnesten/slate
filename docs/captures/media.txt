@@ -33,3 +33,4 @@ Clips, 1280x800:
 motion_workspaces.gif  slate --record workspaces --out docs/media/motion_workspaces.gif
 motion_menus.gif       slate --record menus --out docs/media/motion_menus.gif
 motion_timeline.gif    slate --record timeline --out docs/media/motion_timeline.gif
+motion_watch.gif       slate --record watch --out docs/media/motion_watch.gif

@@ -26,7 +26,13 @@ Every action is reachable from the menus, from the finder (Ctrl+F), from its sho
 
 ![Finder](docs/media/finder.png)
 
-![Workspace switching](docs/media/motion_workspaces.gif) [docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
+Watch mode shows an agent's tool calls in the window as they happen, with a labeled cursor, an outline on what changed and a strip that says each step in plain words. It is off by default, and only the person at the window can turn it on, pause it or stop the agent.
+
+![Watch mode](docs/media/motion_watch.gif)
+
+![Workspace switching](docs/media/motion_workspaces.gif)
+
+[docs/coverage.md](docs/coverage.md) tracks every feature against After Effects, and [docs/roadmap.md](docs/roadmap.md) lists the order of work.
 
 ## Building
 
@@ -55,9 +61,9 @@ The program is written to `build/release/linux/slate`. It is one static file tha
 | `slate --smoke-window` | Opens the window, draws 30 frames and exits. |
 | `slate --self-test` | Runs every self-test and exits with 1 if any fails. `--only <part>` runs the tests whose name contains the part. |
 | `slate --capture <file.png>` | Draws the interface without opening a window and writes it as a PNG. Options: `--width`, `--height`, `--scale 1.25`, `--light`, `--workspace motion`, `--menu layer`, `--finder "text"`. |
-| `slate --mcp` | Runs as an MCP server on standard input and output. See [docs/mcp](docs/mcp/README.md). |
+| `slate --mcp` | Runs as an MCP server on standard input and output. See [docs/mcp](docs/mcp/README.md). Add `--window` to serve from the open studio, and `--watch` to start with watch mode on. |
 | `slate --run "<commands>"` | Runs script commands, the same actions the MCP tools call. Add `--capture` to picture the result. `--script <file>` reads them from a file. |
-| `slate --record <clip> --out <file.gif>` | Drives the interface with a scripted pointer and keyboard and writes the result as an animated GIF. Clips: `workspaces`, `menus`, `timeline`. |
+| `slate --record <clip> --out <file.gif>` | Drives the interface with a scripted pointer and keyboard and writes the result as an animated GIF. Clips: `workspaces`, `menus`, `timeline`, `watch`. |
 | `slate --audit` | Lays out every workspace at 1920, 1440 and 1100 pixels wide, at 100, 125 and 150% scale, dark and light, and reports clipped, colliding or off-grid text and controls. |
 
 The self-tests, audit and captures never read or write user settings.

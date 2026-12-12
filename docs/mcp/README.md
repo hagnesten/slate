@@ -174,5 +174,34 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_comp_step` | Moves the playhead by frames, or to the start or end. |
 | `slate_play_back`, `slate_play_start`, `slate_play_end` | One frame back, first frame, last frame. |
 | `slate_view_help` | Shows or hides "What can I do here?". |
+| `slate_view_watch` | Watch mode: `on`, `paused`, `stopped`, `pace` (`slow`, `normal`, `fast`). Works from the menu, finder, shortcut (Ctrl+Shift+W) and script only. Called as a tool it is refused. |
+
+## Watch mode
+
+Watch mode shows an agent's work in the window as it happens. It is off by default, and only the person using Slate can turn it on, pause it or stop it.
+
+Start Slate with a window and the server together:
+
+```json
+{
+  "mcpServers": {
+    "slate": { "command": "C:/path/to/Slate.exe", "args": [ "--mcp", "--window", "--watch" ] }
+  }
+}
+```
+
+Leave out `--watch` to start with it off and turn it on from View > Watch Agent.
+
+With watch mode on, each tool call waits its turn. A cursor labeled with the client's name moves to the part of the interface the call is about, the workspace follows when the call belongs elsewhere, the change is applied, and the spot it changed is outlined briefly. A strip above the status bar says what each call did in plain words and how many are waiting, and holds the pace, Pause and Stop controls.
+
+| Control | Does |
+| --- | --- |
+| Pace | Slow, normal or fast. Calls are never dropped or reordered. |
+| Pause | Holds waiting calls until resumed. The agent's calls stay unanswered meanwhile. |
+| Stop | Answers every waiting call, and each later one, with an error saying the person has stopped the agent. Press again to allow calls. |
+
+With watch mode off, calls run at once and nothing is drawn.
+
+![Watch mode](../media/motion_watch.gif)
 
 Every change made through a tool is one undo step, the same as when it is made by hand.
