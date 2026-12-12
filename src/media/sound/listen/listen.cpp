@@ -26,6 +26,95 @@ void media::listen_levels ( const sound& from, int32_t window, int32_t hop, base
 	}
 }
 
+void media::listen_center ( base::list < float >& levels, int32_t room ) {
+	double sum = 0.0;
+
+	if ( levels.count ( ) > room )
+		levels.resize ( room );
+
+	for ( float each : levels )
+		sum += each;
+
+	float middle = levels.empty ( ) ? 0.0f : static_cast < float > ( sum / levels.count ( ) );
+
+	for ( float& each : levels )
+		each -= middle;
+}
+
+int32_t media::listen_best_lag ( const base::list < float >& a, const base::list < float >& b, int32_t low, int32_t high, int32_t overlap, float& trust ) {
+	double best = -2.0;
+	int32_t found = 0;
+
+	for ( int32_t lag = low; lag <= high; lag++ ) {
+		int32_t first = base::most ( 0, -lag );
+		int32_t last = base::least ( b.count ( ), a.count ( ) - lag );
+		double both = 0.0;
+		double left = 0.0;
+		double right = 0.0;
+
+		if ( last - first < overlap )
+			continue;
+
+		for ( int32_t i = first; i < last; i++ ) {
+			double x = a [ i + lag ];
+			double y = b [ i ];
+
+			both += x * y;
+			left += x * x;
+			right += y * y;
+		}
+
+		if ( left <= 0.0 || right <= 0.0 )
+			continue;
+
+		double score = both / static_cast < double > ( base::root ( static_cast < float > ( left ) ) * base::root ( static_cast < float > ( right ) ) );
+
+		if ( score > best ) {
+			best = score;
+			found = lag;
+		}
+	}
+
+	trust = best < -1.5 ? 0.0f : static_cast < float > ( base::clamp ( best, 0.0, 1.0 ) );
+
+	return found;
+}
+
+double media::sound_offset ( const sound& a, const sound& b, double reach, float& trust ) {
+	base::list < float > wide_a;
+	base::list < float > wide_b;
+	base::list < float > fine_a;
+	base::list < float > fine_b;
+	int32_t coarse = base::most ( a.rate / 100, 1 );
+	int32_t fine = base::most ( a.rate / 1000, 1 );
+	float sharp = 0.0f;
+
+	trust = 0.0f;
+
+	if ( a.rate != b.rate || a.rate < 1 )
+		return 0.0;
+
+	listen_levels ( a, coarse, coarse, wide_a );
+	listen_levels ( b, coarse, coarse, wide_b );
+	listen_center ( wide_a, listen_coarse_room );
+	listen_center ( wide_b, listen_coarse_room );
+
+	int32_t span = static_cast < int32_t > ( reach * 100.0 );
+	int32_t lag = listen_best_lag ( wide_a, wide_b, -span, span, 50, trust );
+
+	if ( trust <= 0.0f )
+		return 0.0;
+
+	listen_levels ( a, fine, fine, fine_a );
+	listen_levels ( b, fine, fine, fine_b );
+	listen_center ( fine_a, listen_fine_room );
+	listen_center ( fine_b, listen_fine_room );
+
+	int32_t exact = listen_best_lag ( fine_a, fine_b, lag * 10 - 12, lag * 10 + 12, 500, sharp );
+
+	return sharp > 0.0f ? static_cast < double > ( exact ) / 1000.0 : static_cast < double > ( lag ) / 100.0;
+}
+
 void media::speech_spans ( const sound& from, double gap, double shortest, base::list < span >& out ) {
 	base::list < float > levels;
 	int32_t window = base::most ( from.rate / 50, 1 );
