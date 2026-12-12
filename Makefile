@@ -88,6 +88,7 @@ SOURCES = \
 	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/catalog/catalog.cpp \
+	src/fx/channel_shaders/channel_shaders.cpp \
 	src/fx/channels/channels.cpp \
 	src/fx/color_shaders/color_shaders.cpp \
 	src/fx/colors/colors.cpp \
@@ -269,6 +270,7 @@ HEADERS = \
 	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
 	src/fx/catalog/catalog.h \
+	src/fx/channel_shaders/channel_shaders.h \
 	src/fx/channels/channels.h \
 	src/fx/color_shaders/color_shaders.h \
 	src/fx/colors/colors.h \
