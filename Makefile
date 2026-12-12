@@ -107,6 +107,7 @@ SOURCES = \
 	src/media/images/gif_read/gif_read.cpp \
 	src/media/images/jpeg/jpeg.cpp \
 	src/media/images/png/png.cpp \
+	src/media/images/tiff/tiff.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/wav/wav.cpp \
@@ -254,6 +255,7 @@ HEADERS = \
 	src/media/images/gif_read/gif_read.h \
 	src/media/images/jpeg/jpeg.h \
 	src/media/images/png/png.h \
+	src/media/images/tiff/tiff.h \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/wav/wav.h \
