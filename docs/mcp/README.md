@@ -137,10 +137,12 @@ Expressions use the After Effects names: `time`, `value`, `wiggle(2, 30)`, `loop
 
 Every effect has its own tool named `slate_fx_<effect>`, which adds it to a layer with any of its settings, for example `slate_fx_gaussian_blur radius=24` or `slate_fx_drop_shadow distance=18 softness=24 color=#000000`. `slate_effect_kinds` lists all of them with their settings.
 
+A .cube lookup table is imported with `slate_footage_import` and put on a layer with `slate_lut_apply lut=<name>`. `slate_lut_export path=look.cube` bakes a layer's color effects into a table other programs can load.
+
 | Group | Effects |
 | --- | --- |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
-| Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize` |
+| Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut` |
 | Keying | `luma_key`, `color_key`, `alpha_levels`, `invert_alpha`, `unmultiply`, `spill_suppress`, `matte_choke` |
 | Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone`, `dither`, `long_shadow`, `inner_shadow`, `bevel`, `cartoon`, `strobe`, `roughen_edges` |
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform` |

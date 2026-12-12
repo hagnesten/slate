@@ -22,4 +22,6 @@ namespace proof {
 	bool every_template_builds_and_draws ( );
 
 	bool layers_split_fit_and_precompose ( );
+
+	bool luts_bake_apply_and_curves_bend ( );
 }

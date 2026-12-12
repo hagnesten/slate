@@ -47,7 +47,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | --- | --- | --- |
 | Effect system | Partial | `src/fx/catalog`, `src/comp/effect`; every effect is one catalog entry that becomes a tool, a menu item, a finder entry and an inspector section with keyframable settings; adjustment layers apply effects to what is below. Effects run on the processor, not the GPU, and after the layer's transform |
 | Blur and sharpen | Partial | `src/fx/blurs`, `src/fx/finishes`; Gaussian, box, directional, zoom, spin, tilt shift, median, sharpen, unsharp mask, high pass. No lens, bilateral or channel blurs yet |
-| Color correction and grading | Partial | `src/fx/colors`, `src/fx/grades`; brightness and contrast, hue and saturation, levels, exposure, invert, tint, tritone, fill, posterize, threshold, black and white, color balance, vibrance, temperature, sepia, solarize, gamma, channel mixer, shadows and highlights, lift-gamma-gain, replace color, leave color, bleach bypass, S-curve, fade, auto levels, equalize. No point curves, LUTs or scopes yet |
+| Color correction and grading | Partial | `src/fx/colors`, `src/fx/grades`; brightness and contrast, hue and saturation, levels, exposure, invert, tint, tritone, fill, posterize, threshold, black and white, color balance, vibrance, temperature, sepia, solarize, gamma, channel mixer, shadows and highlights, lift-gamma-gain, replace color, leave color, bleach bypass, S-curve, fade, auto levels, equalize, five-point curves and .cube LUTs (`src/fx/looks`). No free-point curve editor or scopes yet |
 | Distort | Partial | `src/fx/distort`, `src/fx/warps`; offset, flip, mirror, wave, bulge, twirl, ripple, polar coordinates, kaleidoscope, tile, lens distortion, chromatic aberration, RGB split, glitch, turbulent displace, transform. Effects work in composition space, so centers are measured on the frame. No mesh warp, corner pin or map-driven displacement yet |
 | Generate | Partial | `src/fx/generate`, `src/fx/patterns`; gradient, radial gradient, four-color gradient, checkerboard, grid, stripes, dots, cells, circle, fractal noise. No lens flare, stroke or audio spectrum yet |
 | Keying and matte tools | Partial | `src/fx/colors`, `src/fx/grades`; luma key, color key, alpha levels, invert alpha, unmultiply, spill suppressor and matte choker. No advanced keyer or roto-based refinement yet |
@@ -82,7 +82,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| 8, 16 and 32-bit float, linear working space, color transforms, LUTs | Missing | |
+| 8, 16 and 32-bit float, linear working space, color transforms, LUTs | Partial | Compositing is 32-bit float in linear light throughout; 3D LUTs import, apply with a strength, and a layer's color effects bake out to a .cube (`lut_apply`, `lut_export`). No choice of working space or camera transforms yet |
 | Scopes: waveform, vectorscope, histogram, parade | Missing | |
 | Audio mixer, levels, keyframed volume and pan | Partial | `src/comp/mix`, `src/actions/audio_actions`; audio layers with volume in decibels and pan, both keyframable and expression-driven, mute and solo, sound carried through nested compositions, `audio_level` to measure a mix and `audio_export` to write it. Sound plays through the speakers during playback on Windows (`play_sound` mutes it), and the timeline draws waveforms. No mixer panel or meters yet, and no speaker output on Linux |
 | Cached real-time preview, proxies, region of interest | Partial | `src/workbench/playback`; play, pause, frame stepping and go to start or end from the transport, shortcuts and tools. Frames are composited on the processor as they play, with no cache, so heavy compositions play below real time; no proxies or region of interest |
@@ -97,7 +97,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | AAC, MP3, Opus, FLAC, PCM audio | Partial | `src/media/sound`; WAV reads 8, 16, 24 and 32-bit whole and 32 and 64-bit floating samples at any rate and channel count, and writes 16, 24 and 32-bit; resampling is windowed-sinc. The compressed formats are not built |
 | PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Partial | `src/media/images`; PNG reads and writes. JPEG reads baseline and progressive files with any chroma layout, restart markers, gray, YCbCr, RGB and CMYK color and EXIF orientation, and writes baseline or progressive files with per-file Huffman tables and a quality setting. GIF writes (animated, with frame differencing). The rest are not built |
 | Fonts: TrueType and OpenType | Partial | `media/fonts/truetype` reads outlines and metrics; nothing draws with it yet |
-| .cube LUTs, .srt and .vtt captions | Missing | |
+| .cube LUTs, .srt and .vtt captions | Partial | `src/media/color/cube`; 3D .cube reads and writes, with domain lines. 1D tables and captions are not built |
 
 ## Templates
 

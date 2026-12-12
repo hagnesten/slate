@@ -3,6 +3,7 @@
 #include "media/sound/wav/wav.h"
 #include "comp/mix/mix.h"
 #include "templates/library/library.h"
+#include "media/color/cube/cube.h"
 #include "workbench/playback/playback.h"
 #include "host/speaker/speaker.h"
 #include "comp/compose/compose.h"
@@ -363,6 +364,63 @@ bool proof::layers_split_fit_and_precompose ( ) {
 	comp::project_reset ( );
 
 	return split && moved && keyed && lined && nested && copied && shown && refused == 6;
+}
+
+bool proof::luts_bake_apply_and_curves_bend ( ) {
+	const char* small = "# a tiny table\nTITLE \"Flip\"\nDOMAIN_MIN 0.0 0.0 0.0\nDOMAIN_MAX 1.0 1.0 1.0\nLUT_3D_SIZE 2\n1 1 1\n0 1 1\n1 0 1\n0 0 1\n1 1 0\n0 1 0\n1.0e0 0 0\n0 0 0\n";
+	const char* flat = "LUT_1D_SIZE 4\n0\n1\n";
+	const char* short_one = "LUT_3D_SIZE 2\n0 0 0\n1 1 1\n";
+	media::lut table;
+	float in [ 3 ] = { 0.25f, 0.5f, 1.0f };
+	float got [ 3 ] = { };
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	draw::canvas frame;
+
+	bool parsed = media::cube_read ( reinterpret_cast < const uint8_t* > ( small ), base::length ( small ), table ) && table.size == 2;
+
+	media::lut_sample ( table, in, got );
+
+	bool flipped = parsed && base::absolute ( got [ 0 ] - 0.75f ) < 0.0001f && base::absolute ( got [ 1 ] - 0.5f ) < 0.0001f && base::absolute ( got [ 2 ] ) < 0.0001f;
+	bool refused_text = !media::cube_read ( reinterpret_cast < const uint8_t* > ( flat ), base::length ( flat ), table ) && !media::cube_read ( reinterpret_cast < const uint8_t* > ( short_one ), base::length ( short_one ), table );
+
+	temp_path ( "slate_proof_look.cube", path );
+	comp::project_reset ( );
+	script.add ( "comp_create name=Grade width=64 height=48 duration=1\nlayer_add_solid name=Src color=#4080c0\nfx_invert\nfx_gamma gamma=2\nlut_export path=\"" ).add ( path.get ( ) ).add ( "\" size=17" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	comp::compose_frame ( *comp::project_find ( "Grade" ), 0.0, frame );
+
+	uint32_t wanted = draw::canvas_pixel ( frame, 32, 24 );
+
+	script.clear ( );
+	script.add ( "layer_add_solid name=Dst color=#4080c0\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlut_apply lut=slate_proof_look.cube" );
+
+	bool applied = actions::script_run ( script.get ( ), out ) == 0 && base::find ( out.get ( ), "\"kind\":\"lut\"" ) >= 0 && base::find ( out.get ( ), "\"size\":17" ) >= 0;
+
+	comp::compose_frame ( *comp::project_find ( "Grade" ), 0.0, frame );
+
+	uint32_t graded = draw::canvas_pixel ( frame, 32, 24 );
+	bool matched = applied && ( wanted & 0xFFFFFF ) != 0x4080C0;
+
+	for ( int32_t shift = 0; shift < 24; shift += 8 )
+		matched = matched && base::absolute ( static_cast < float > ( ( wanted >> shift ) & 255 ) - static_cast < float > ( ( graded >> shift ) & 255 ) ) <= 3.0f;
+
+	int32_t refused = actions::script_run ( "lut_apply lut=nothing\nlut_export path=x.txt\nlayer_add_footage footage=slate_proof_look.cube", out );
+
+	actions::script_run ( "layer_add_solid name=Gray color=#808080\nfx_curves midtones=75 channel=1", out );
+	comp::compose_frame ( *comp::project_find ( "Grade" ), 0.0, frame );
+
+	uint32_t bent = draw::canvas_pixel ( frame, 32, 24 );
+	bool curved = base::absolute ( static_cast < float > ( ( bent >> 16 ) & 255 ) - 191.0f ) <= 4.0f && ( ( bent >> 8 ) & 255 ) == 128 && ( bent & 255 ) == 128;
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return flipped && refused_text && matched && refused == 3 && curved;
 }
 
 bool proof::audio_survives_saving_and_export ( ) {
