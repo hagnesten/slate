@@ -1,5 +1,10 @@
 #include "proof/draw_proof/draw_proof.h"
 #include "draw/svg/svg.h"
+#include "draw/gpu_compose/gpu_compose.h"
+#include "draw/gpu_kernels/gpu_kernels.h"
+#include "base/digest/digest.h"
+#include "base/memory/memory.h"
+#include "host/files/files.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "comp/letters/letters.h"
@@ -31,6 +36,68 @@ bool proof::svg_pictures_draw_their_shapes ( ) {
 		half = arc.ys [ i ] <= 0.01f;
 
 	return filled && stroked && hidden && half && !draw::svg_read ( empty, base::length ( broken ), made ) && !draw::svg_is ( reinterpret_cast < const uint8_t* > ( "<svgx>" ), 6 );
+}
+
+bool proof::gpu_matches_the_processor ( ) {
+	uint8_t sum [ 16 ];
+	const uint8_t empty_sum [ 16 ] = { 0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8, 0x42, 0x7e };
+	const uint8_t fox_sum [ 16 ] = { 0x9e, 0x10, 0x7d, 0x9d, 0x37, 0x2b, 0xb6, 0x82, 0x6b, 0xd8, 0x1d, 0x35, 0x42, 0xa4, 0x19, 0xd6 };
+	const char* fox = "The quick brown fox jumps over the lazy dog";
+	base::list < uint8_t > code;
+	base::list < uint8_t > checked;
+
+	base::md5 ( reinterpret_cast < const uint8_t* > ( "" ), 0, sum );
+
+	bool hashed = base::same ( sum, empty_sum, 16 );
+
+	base::md5 ( reinterpret_cast < const uint8_t* > ( fox ), base::length ( fox ), sum );
+	hashed = hashed && base::same ( sum, fox_sum, 16 );
+
+	draw::kernel_over ( code );
+	checked = code;
+	draw::words_checksum ( checked.data ( ), checked.count ( ), checked.data ( ) + 4 );
+
+	bool packed = code.count ( ) == 452 && base::same ( code.data ( ), "DXBC", 4 ) && code [ 24 ] + code [ 25 ] * 256 == code.count ( ) && code [ 76 ] == 'S' && code [ 77 ] == 'H' && code [ 78 ] == 'E' && code [ 79 ] == 'X' && base::same ( checked.data ( ), code.data ( ), 452 ) && code [ 4 ] == 0x66 && code [ 5 ] == 0x53 && code [ 18 ] == 0x73 && code [ 19 ] == 0x67;
+
+	if ( !draw::gpu_ready ( true ) )
+		return hashed && packed && !host::gpu_now.ready;
+
+	draw::canvas under;
+	draw::canvas over;
+	draw::canvas expected;
+	uint32_t seed = 3;
+	float worst = 0.0f;
+
+	draw::canvas_size ( under, 37, 19 );
+	draw::canvas_size ( over, 37, 19 );
+
+	for ( int32_t i = 0; i < 37 * 19; i++ ) {
+		float alpha [ 2 ] = { };
+
+		for ( int32_t layer = 0; layer < 2; layer++ ) {
+			seed = seed * 1664525u + 1013904223u;
+			alpha [ layer ] = static_cast < float > ( seed >> 24 ) / 255.0f;
+
+			for ( int32_t part = 0; part < 3; part++ ) {
+				seed = seed * 1664525u + 1013904223u;
+				( layer ? over : under ).rgba [ i * 4 + part ] = static_cast < float > ( seed >> 20 ) / 4096.0f * alpha [ layer ];
+			}
+
+			( layer ? over : under ).rgba [ i * 4 + 3 ] = alpha [ layer ];
+		}
+	}
+
+	expected = under;
+	draw::canvas_merge ( expected, over, 0.6f, draw::blend_mode::NORMAL, 0 );
+
+	bool ran = draw::gpu_over ( under, over, 0.6f );
+
+	for ( int32_t i = 0; ran && i < under.rgba.count ( ); i++ )
+		worst = base::most ( worst, base::absolute ( under.rgba [ i ] - expected.rgba [ i ] ) );
+
+	draw::gpu_forget ( );
+
+	return hashed && packed && ran && worst < 1.0e-5f;
 }
 
 float proof::cover_sum ( const draw::cover& from ) {

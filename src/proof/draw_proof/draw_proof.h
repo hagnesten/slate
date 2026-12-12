@@ -20,4 +20,6 @@ namespace proof {
 	bool shapes_and_text_survive_saving ( );
 
 	bool svg_pictures_draw_their_shapes ( );
+
+	bool gpu_matches_the_processor ( );
 }
