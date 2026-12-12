@@ -2,6 +2,7 @@
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_constants/avc_constants.h"
 #include "media/video/avc/avc_reference/avc_reference.h"
+#include "media/video/avc/avc_switching/avc_switching.h"
 #include "base/math/math.h"
 
 int32_t media::avc_edge ( const avc_edges& edges, int32_t x, int32_t y ) {
@@ -25,7 +26,10 @@ bool media::avc_intra_neighbor ( const avc_decoder& decoder, int32_t address, in
 	if ( neighbor < 0 )
 		return false;
 
-	return neighbor == address || !decoder.set->constrained || decoder.blocks [ neighbor ].intra;
+	if ( neighbor == address || !decoder.set->constrained )
+		return true;
+
+	return decoder.blocks [ neighbor ].intra && !( decoder.blocks [ neighbor ].si && !decoder.blocks [ address ].si );
 }
 
 int32_t media::avc_edge_sample ( const avc_decoder& decoder, int32_t address, int32_t plane, int32_t x, int32_t y, int32_t width, int32_t height ) {
@@ -858,6 +862,15 @@ void media::avc_build_intra_plane ( avc_decoder& decoder, int32_t address, int32
 		avc_gather ( decoder, address, plane, bx, by, 4, 4, open, edges );
 		avc_predict_square ( edges, 4, block.modes [ blk ], depth, prediction );
 
+		if ( block.si ) {
+			int32_t samples [ 16 ];
+
+			avc_switch_luma ( decoder, prediction, work.ac [ plane ] [ blk ], block.qp, decoder.head.qs, true, samples );
+			avc_store_block ( decoder, address, plane, bx, by, 4, 4, samples, nullptr, depth );
+
+			continue;
+		}
+
 		if ( bypass ) {
 			for ( int32_t k = 0; k < 16; k++ )
 				residual [ avc_scan4 [ decoder.scan ] [ k ] ] = work.ac [ plane ] [ blk ] [ k ];
@@ -1026,7 +1039,10 @@ void media::avc_build_macroblock ( avc_decoder& decoder, int32_t address ) {
 				avc_predict_chroma ( edges, width, height, block.chroma_mode, sequence.chroma_depth, format, predictions [ c - 1 ] );
 			}
 
-			avc_build_chroma ( decoder, address, predictions [ 0 ], predictions [ 1 ] );
+			if ( block.si )
+				avc_switched_chroma ( decoder, address, predictions [ 0 ], predictions [ 1 ], true );
+			else
+				avc_build_chroma ( decoder, address, predictions [ 0 ], predictions [ 1 ] );
 		}
 	} else {
 		int32_t luma [ 256 ];
@@ -1052,16 +1068,34 @@ void media::avc_build_macroblock ( avc_decoder& decoder, int32_t address ) {
 						chroma [ c ] [ ( y4 * ch + y ) * ( format == 3 ? 16 : 8 ) + x4 * cw + x ] = piece [ 1 + c ] [ y * cw + x ];
 		}
 
-		avc_residual_plane ( decoder, address, 0, residual );
-		avc_store_block ( decoder, address, 0, 0, 0, 16, 16, luma, residual, sequence.depth );
+		if ( decoder.head.sp && format == 1 ) {
+			for ( int32_t blk = 0; blk < 16; blk++ ) {
+				int32_t bx = avc_block_x [ blk ] * 4;
+				int32_t by = avc_block_y [ blk ] * 4;
+				int32_t prediction [ 16 ];
+				int32_t samples [ 16 ];
 
-		if ( format == 3 ) {
-			for ( int32_t c = 1; c < 3; c++ ) {
-				avc_residual_plane ( decoder, address, c, residual );
-				avc_store_block ( decoder, address, c, 0, 0, 16, 16, chroma [ c - 1 ], residual, sequence.chroma_depth );
+				for ( int32_t y = 0; y < 4; y++ )
+					for ( int32_t x = 0; x < 4; x++ )
+						prediction [ y * 4 + x ] = luma [ ( by + y ) * 16 + bx + x ];
+
+				avc_switch_luma ( decoder, prediction, decoder.work.ac [ 0 ] [ blk ], block.qp, decoder.head.qs, decoder.head.switching, samples );
+				avc_store_block ( decoder, address, 0, bx, by, 4, 4, samples, nullptr, sequence.depth );
 			}
-		} else if ( format != 0 ) {
-			avc_build_chroma ( decoder, address, chroma [ 0 ], chroma [ 1 ] );
+
+			avc_switched_chroma ( decoder, address, chroma [ 0 ], chroma [ 1 ], decoder.head.switching );
+		} else {
+			avc_residual_plane ( decoder, address, 0, residual );
+			avc_store_block ( decoder, address, 0, 0, 0, 16, 16, luma, residual, sequence.depth );
+
+			if ( format == 3 ) {
+				for ( int32_t c = 1; c < 3; c++ ) {
+					avc_residual_plane ( decoder, address, c, residual );
+					avc_store_block ( decoder, address, c, 0, 0, 16, 16, chroma [ c - 1 ], residual, sequence.chroma_depth );
+				}
+			} else if ( format != 0 ) {
+				avc_build_chroma ( decoder, address, chroma [ 0 ], chroma [ 1 ] );
+			}
 		}
 	}
 

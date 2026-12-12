@@ -26,7 +26,9 @@ int32_t media::avc_strength ( const avc_decoder& decoder, int32_t q_address, int
 	bool q_field = q.field;
 	bool mixed = decoder.mbaff && p_address / 2 != q_address / 2 && p_field != q_field;
 
-	if ( p.intra || q.intra )
+	bool switched = decoder.slices [ p.slice ].switched || decoder.slices [ q.slice ].switched;
+
+	if ( p.intra || q.intra || switched )
 		return edge && ( vertical || ( !p_field && !q_field ) ) ? 4 : 3;
 
 	if ( avc_coefficients_at ( decoder, p_address, xp, yp ) || avc_coefficients_at ( decoder, q_address, xq, yq ) )
