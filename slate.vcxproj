@@ -55,6 +55,7 @@
     <ClCompile Include="src\anim\expressions\parser\parser.cpp" />
     <ClCompile Include="src\anim\expressions\run\run.cpp" />
     <ClCompile Include="src\base\base64\base64.cpp" />
+    <ClCompile Include="src\base\digest\digest.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
@@ -75,8 +76,11 @@
     <ClCompile Include="src\draw\affine\affine.cpp" />
     <ClCompile Include="src\draw\blend\blend.cpp" />
     <ClCompile Include="src\draw\canvas\canvas.cpp" />
+    <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp" />
+    <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\path\path.cpp" />
+    <ClCompile Include="src\draw\shader_words\shader_words.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\svg\svg.cpp" />
@@ -109,6 +113,7 @@
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
     <ClCompile Include="src\host\files\files.cpp" />
+    <ClCompile Include="src\host\gpu\gpu.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
@@ -223,6 +228,7 @@
     <ClInclude Include="src\anim\expressions\parser\parser.h" />
     <ClInclude Include="src\anim\expressions\run\run.h" />
     <ClInclude Include="src\base\base64\base64.h" />
+    <ClInclude Include="src\base\digest\digest.h" />
     <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\math\math.h" />
@@ -245,8 +251,11 @@
     <ClInclude Include="src\draw\affine\affine.h" />
     <ClInclude Include="src\draw\blend\blend.h" />
     <ClInclude Include="src\draw\canvas\canvas.h" />
+    <ClInclude Include="src\draw\gpu_compose\gpu_compose.h" />
+    <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\path\path.h" />
+    <ClInclude Include="src\draw\shader_words\shader_words.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\svg\svg.h" />
@@ -276,9 +285,11 @@
     <ClInclude Include="src\fx\warps\warps.h" />
     <ClInclude Include="src\fx\wipes\wipes.h" />
     <ClInclude Include="src\host\clock\clock.h" />
+    <ClInclude Include="src\host\d3d11\d3d11.h" />
     <ClInclude Include="src\host\entry\entry.h" />
     <ClInclude Include="src\host\environment\environment.h" />
     <ClInclude Include="src\host\files\files.h" />
+    <ClInclude Include="src\host\gpu\gpu.h" />
     <ClInclude Include="src\host\heap\heap.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />

@@ -54,6 +54,7 @@ SOURCES = \
 	src/anim/expressions/parser/parser.cpp \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
+	src/base/digest/digest.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/memory/memory.cpp \
@@ -74,8 +75,11 @@ SOURCES = \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
 	src/draw/canvas/canvas.cpp \
+	src/draw/gpu_compose/gpu_compose.cpp \
+	src/draw/gpu_kernels/gpu_kernels.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
+	src/draw/shader_words/shader_words.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
 	src/draw/svg/svg.cpp \
@@ -108,6 +112,7 @@ SOURCES = \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
 	src/host/files/files.cpp \
+	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
 	src/host/speaker/speaker.cpp \
 	src/host/window/window.cpp \
@@ -222,6 +227,7 @@ HEADERS = \
 	src/anim/expressions/parser/parser.h \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
+	src/base/digest/digest.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
 	src/base/math/math.h \
@@ -244,8 +250,11 @@ HEADERS = \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
 	src/draw/canvas/canvas.h \
+	src/draw/gpu_compose/gpu_compose.h \
+	src/draw/gpu_kernels/gpu_kernels.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
+	src/draw/shader_words/shader_words.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
 	src/draw/svg/svg.h \
@@ -275,9 +284,11 @@ HEADERS = \
 	src/fx/warps/warps.h \
 	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \
+	src/host/d3d11/d3d11.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \
 	src/host/files/files.h \
+	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \

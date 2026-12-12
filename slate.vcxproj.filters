@@ -103,6 +103,9 @@
     <Filter Include="src\base\base64">
       <UniqueIdentifier>{7A817551-41DA-49D1-AEAC-759906FBBB3D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\digest">
+      <UniqueIdentifier>{A239B516-A524-4579-BF29-492C0838A7C1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\json">
       <UniqueIdentifier>{85F78C17-B774-4F20-B15A-CF167A0313BD}</UniqueIdentifier>
     </Filter>
@@ -175,11 +178,20 @@
     <Filter Include="src\draw\canvas">
       <UniqueIdentifier>{D87B16FE-BEA0-42A4-AF42-7B5281B06AF9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_compose">
+      <UniqueIdentifier>{2A714523-761D-42A7-A807-823C16231C40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\gpu_kernels">
+      <UniqueIdentifier>{1C13EBF1-E004-4D53-B365-1D7A11F12723}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\icons">
       <UniqueIdentifier>{86C79D8C-7ECA-44A8-BE55-F56ED4CD1C8C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\path">
       <UniqueIdentifier>{CAAC32B2-0768-4228-8A32-5651996D0885}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\shader_words">
+      <UniqueIdentifier>{1D45A8CD-47FF-46DB-8E4E-9DA220232A4A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\strokes">
       <UniqueIdentifier>{833B5811-EF99-4D86-8D2C-0EA2127D9F52}</UniqueIdentifier>
@@ -274,6 +286,9 @@
     <Filter Include="src\host\clock">
       <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\d3d11">
+      <UniqueIdentifier>{CFAA6609-8573-40A8-B571-E5EEC6EE3D07}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\entry">
       <UniqueIdentifier>{28E744CA-124B-4943-A917-DAA62E380C55}</UniqueIdentifier>
     </Filter>
@@ -282,6 +297,9 @@
     </Filter>
     <Filter Include="src\host\files">
       <UniqueIdentifier>{9D96454B-1177-4B72-8216-057E77F6F598}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\gpu">
+      <UniqueIdentifier>{BBD3FF0F-B1BC-4ACD-9F50-D952D3EADD7C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\heap">
       <UniqueIdentifier>{E784B0AB-0DAB-469D-8F95-09313B526F57}</UniqueIdentifier>
@@ -681,6 +699,9 @@
     <ClCompile Include="src\base\base64\base64.cpp">
       <Filter>src\base\base64</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\digest\digest.cpp">
+      <Filter>src\base\digest</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\json\json.cpp">
       <Filter>src\base\json</Filter>
     </ClCompile>
@@ -741,11 +762,20 @@
     <ClCompile Include="src\draw\canvas\canvas.cpp">
       <Filter>src\draw\canvas</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp">
+      <Filter>src\draw\gpu_compose</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp">
+      <Filter>src\draw\gpu_kernels</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\icons\icons.cpp">
       <Filter>src\draw\icons</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\path\path.cpp">
       <Filter>src\draw\path</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\shader_words\shader_words.cpp">
+      <Filter>src\draw\shader_words</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\strokes\strokes.cpp">
       <Filter>src\draw\strokes</Filter>
@@ -842,6 +872,9 @@
     </ClCompile>
     <ClCompile Include="src\host\files\files.cpp">
       <Filter>src\host\files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\gpu\gpu.cpp">
+      <Filter>src\host\gpu</Filter>
     </ClCompile>
     <ClCompile Include="src\host\heap\heap.cpp">
       <Filter>src\host\heap</Filter>
@@ -1179,6 +1212,9 @@
     <ClInclude Include="src\base\base64\base64.h">
       <Filter>src\base\base64</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\digest\digest.h">
+      <Filter>src\base\digest</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\json\json.h">
       <Filter>src\base\json</Filter>
     </ClInclude>
@@ -1245,11 +1281,20 @@
     <ClInclude Include="src\draw\canvas\canvas.h">
       <Filter>src\draw\canvas</Filter>
     </ClInclude>
+    <ClInclude Include="src\draw\gpu_compose\gpu_compose.h">
+      <Filter>src\draw\gpu_compose</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h">
+      <Filter>src\draw\gpu_kernels</Filter>
+    </ClInclude>
     <ClInclude Include="src\draw\icons\icons.h">
       <Filter>src\draw\icons</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\path\path.h">
       <Filter>src\draw\path</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\shader_words\shader_words.h">
+      <Filter>src\draw\shader_words</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\strokes\strokes.h">
       <Filter>src\draw\strokes</Filter>
@@ -1338,6 +1383,9 @@
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\d3d11\d3d11.h">
+      <Filter>src\host\d3d11</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\entry\entry.h">
       <Filter>src\host\entry</Filter>
     </ClInclude>
@@ -1346,6 +1394,9 @@
     </ClInclude>
     <ClInclude Include="src\host\files\files.h">
       <Filter>src\host\files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\gpu\gpu.h">
+      <Filter>src\host\gpu</Filter>
     </ClInclude>
     <ClInclude Include="src\host\heap\heap.h">
       <Filter>src\host\heap</Filter>
