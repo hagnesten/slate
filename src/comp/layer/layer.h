@@ -26,6 +26,8 @@ namespace comp {
 		uint64_t parent = 0;
 		uint64_t source = 0;
 		double start = 0.0;
+		double stretch = 100.0;
+		bool reversed = false;
 		double in_point = 0.0;
 		double out_point = 0.0;
 		bool shown = true;

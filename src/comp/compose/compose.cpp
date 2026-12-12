@@ -20,6 +20,38 @@ void comp::layer_value ( const composition& in, const layer& which, const char* 
 		anim::property_value ( in, which, *found, time, out );
 }
 
+double comp::layer_source_length ( const layer& which ) {
+	if ( which.kind == layer_kind::NESTED ) {
+		const composition* inner = project_comp ( which.source );
+
+		return inner ? inner->duration : 0.0;
+	}
+
+	const footage* source = which.kind == layer_kind::FOOTAGE || which.kind == layer_kind::AUDIO ? project_footage ( which.source ) : nullptr;
+
+	return source ? footage_length ( *source ) : 0.0;
+}
+
+bool comp::layer_time_plain ( const layer& which ) {
+	return which.stretch == 100.0 && !which.reversed && !layer_property ( which, "time_remap" );
+}
+
+double comp::layer_time ( const composition& in, const layer& which, double time ) {
+	const property* remap = layer_property ( which, "time_remap" );
+	float mapped [ 4 ] = { };
+
+	if ( remap ) {
+		anim::property_value ( in, which, *remap, time, mapped );
+
+		return static_cast < double > ( mapped [ 0 ] );
+	}
+
+	double local = ( time - which.start ) * 100.0 / ( which.stretch > 0.0 ? which.stretch : 100.0 );
+	double length = which.reversed ? layer_source_length ( which ) : 0.0;
+
+	return which.reversed && length > 0.0 ? length - local : local;
+}
+
 draw::affine comp::layer_place ( const composition& in, const layer& which, double time, int32_t depth ) {
 	float anchor [ 4 ] = { };
 	float position [ 4 ] = { };
@@ -263,7 +295,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		const footage* source = project_footage ( which.source );
 
 		if ( source && !source->missing )
-			draw::canvas_place ( picture, footage_frame ( *source, time - which.start ), place );
+			draw::canvas_place ( picture, footage_frame ( *source, layer_time ( in, which, time ) ), place );
 	}
 
 	if ( which.kind == layer_kind::NESTED ) {
@@ -271,7 +303,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		draw::canvas frame;
 
 		if ( inner && inner != &in && depth < compose_depth ) {
-			compose_frame ( *inner, base::clamp ( time - which.start, 0.0, inner->duration ), frame, depth + 1, false );
+			compose_frame ( *inner, base::clamp ( layer_time ( in, which, time ), 0.0, inner->duration ), frame, depth + 1, false );
 			draw::canvas_place ( picture, frame, place );
 		}
 	}

@@ -107,6 +107,13 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
 	base::json_put ( out, "source", static_cast < double > ( from.source ) );
 	base::json_put ( out, "start", from.start );
+
+	if ( from.stretch != 100.0 )
+		base::json_put ( out, "stretch", from.stretch );
+
+	if ( from.reversed )
+		base::json_put ( out, "reversed", true );
+
 	base::json_put ( out, "in", from.in_point );
 	base::json_put ( out, "out", from.out_point );
 	base::json_put ( out, "shown", from.shown );
@@ -170,6 +177,8 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.parent = static_cast < uint64_t > ( base::json_number ( from, "parent", 0.0 ) );
 	out.source = static_cast < uint64_t > ( base::json_number ( from, "source", 0.0 ) );
 	out.start = base::json_number ( from, "start", 0.0 );
+	out.stretch = base::json_number ( from, "stretch", 100.0 );
+	out.reversed = base::json_flag ( from, "reversed", false );
 	out.in_point = base::json_number ( from, "in", 0.0 );
 	out.out_point = base::json_number ( from, "out", 0.0 );
 	out.shown = base::json_flag ( from, "shown", true );

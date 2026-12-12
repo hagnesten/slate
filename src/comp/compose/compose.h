@@ -11,6 +11,12 @@ namespace comp {
 
 	void layer_value ( const composition& in, const layer& which, const char* name, double time, float* out );
 
+	double layer_source_length ( const layer& which );
+
+	bool layer_time_plain ( const layer& which );
+
+	double layer_time ( const composition& in, const layer& which, double time );
+
 	draw::affine layer_place ( const composition& in, const layer& which, double time, int32_t depth = 0 );
 
 	bool layer_drawn ( const composition& in, const layer& which, double time );

@@ -58,34 +58,72 @@ void comp::mix_range ( const composition& in, double from, double to, media::sou
 		if ( last <= first )
 			continue;
 
+		bool plain = layer_time_plain ( each );
+		media::sound inside;
+
 		if ( each.kind == layer_kind::NESTED ) {
 			const composition* inner = project_comp ( each.source );
-			media::sound inside;
 
 			if ( !inner || inner == &in || depth >= mix_depth || !mix_heard ( *inner, depth + 1 ) )
 				continue;
 
-			mix_range ( *inner, begin - each.start, end - each.start, inside, depth + 1 );
+			if ( plain ) {
+				mix_range ( *inner, begin - each.start, end - each.start, inside, depth + 1 );
 
-			for ( int32_t i = 0; i < ( last - first ) * 2 && i < inside.samples.count ( ); i++ )
-				out.samples [ first * 2 + i ] += inside.samples [ i ];
+				for ( int32_t i = 0; i < ( last - first ) * 2 && i < inside.samples.count ( ); i++ )
+					out.samples [ first * 2 + i ] += inside.samples [ i ];
 
-			continue;
+				continue;
+			}
+
+			mix_range ( *inner, 0.0, inner->duration, inside, depth + 1 );
 		}
 
-		const footage* source = project_footage ( each.source );
+		const footage* source = each.kind == layer_kind::NESTED ? nullptr : project_footage ( each.source );
 
-		if ( !source || source->audio.samples.empty ( ) )
+		if ( each.kind != layer_kind::NESTED && ( !source || source->audio.samples.empty ( ) ) )
 			continue;
 
-		const float* clip = source->audio.samples.data ( );
-		int32_t clip_frames = media::sound_frames ( source->audio );
+		const float* clip = source ? source->audio.samples.data ( ) : inside.samples.data ( );
+		int32_t clip_frames = source ? media::sound_frames ( source->audio ) : media::sound_frames ( inside );
 		double shifted = ( from - each.start ) * rate;
 		int64_t shift = static_cast < int64_t > ( shifted < 0.0 ? shifted - 0.5 : shifted + 0.5 );
 		float left = 0.0f;
 		float right = 0.0f;
 
 		mix_gains ( in, each, from + static_cast < double > ( first ) / rate, left, right );
+
+		if ( !plain ) {
+			double place = layer_time ( in, each, from + static_cast < double > ( first ) / rate ) * rate;
+
+			for ( int32_t at = first; at < last; at += mix_block ) {
+				int32_t count = base::least ( mix_block, last - at );
+				double next_place = layer_time ( in, each, from + static_cast < double > ( at + count ) / rate ) * rate;
+				float next_left = 0.0f;
+				float next_right = 0.0f;
+
+				mix_gains ( in, each, from + static_cast < double > ( at + count ) / rate, next_left, next_right );
+
+				for ( int32_t i = 0; i < count; i++ ) {
+					double along = static_cast < double > ( i ) / static_cast < double > ( count );
+					double exact = place + ( next_place - place ) * along;
+					int64_t index = static_cast < int64_t > ( exact < 0.0 ? exact - 1.0 : exact );
+					float part = static_cast < float > ( exact - static_cast < double > ( index ) );
+
+					if ( index < 0 || index + 1 >= clip_frames )
+						continue;
+
+					out.samples [ ( at + i ) * 2 ] += base::mix ( clip [ index * 2 ], clip [ index * 2 + 2 ], part ) * base::mix ( left, next_left, static_cast < float > ( along ) );
+					out.samples [ ( at + i ) * 2 + 1 ] += base::mix ( clip [ index * 2 + 1 ], clip [ index * 2 + 3 ], part ) * base::mix ( right, next_right, static_cast < float > ( along ) );
+				}
+
+				place = next_place;
+				left = next_left;
+				right = next_right;
+			}
+
+			continue;
+		}
 
 		for ( int32_t at = first; at < last; at += mix_block ) {
 			int32_t count = base::least ( mix_block, last - at );
