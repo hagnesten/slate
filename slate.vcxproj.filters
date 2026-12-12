@@ -274,6 +274,9 @@
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\tone_shaders">
+      <UniqueIdentifier>{7EEB5672-E940-4C4D-BA1D-CD8BA6E3E898}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\tones">
       <UniqueIdentifier>{89FB5146-1C61-4856-831D-DDFCE37C973C}</UniqueIdentifier>
     </Filter>
@@ -867,6 +870,9 @@
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\tone_shaders\tone_shaders.cpp">
+      <Filter>src\fx\tone_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\tones\tones.cpp">
       <Filter>src\fx\tones</Filter>
     </ClCompile>
@@ -1397,6 +1403,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\tone_shaders\tone_shaders.h">
+      <Filter>src\fx\tone_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\tones\tones.h">
       <Filter>src\fx\tones</Filter>
