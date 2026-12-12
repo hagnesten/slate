@@ -75,6 +75,10 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_layer_stretch` | Slows down or speeds up a movie, sound or nested composition: `stretch=200` is half speed. |
+| `slate_layer_reverse` | Plays a movie, sound or nested composition backward. |
+| `slate_layer_remap` | Turns time remapping on or off. On, the layer has a `time_remap` property in seconds of its source, to keyframe like any other. |
+| `slate_layer_freeze` | Holds the layer on the frame it shows at `time`. |
 | `slate_layer_select` | Selects a layer. |
 | `slate_layer_remove` | Deletes a layer. |
 
