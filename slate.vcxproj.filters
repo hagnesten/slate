@@ -199,6 +199,9 @@
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\crafts">
+      <UniqueIdentifier>{0DB9681B-AD41-4B2E-890A-83E419E19745}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\distort">
       <UniqueIdentifier>{B9ADEA47-2367-4AEF-80AF-3FBBE7588381}</UniqueIdentifier>
     </Filter>
@@ -723,6 +726,9 @@
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\crafts\crafts.cpp">
+      <Filter>src\fx\crafts</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\distort\distort.cpp">
       <Filter>src\fx\distort</Filter>
     </ClCompile>
@@ -1187,6 +1193,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\crafts\crafts.h">
+      <Filter>src\fx\crafts</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\distort\distort.h">
       <Filter>src\fx\distort</Filter>

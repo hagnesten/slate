@@ -15,6 +15,7 @@
 #include "fx/sounds/sounds.h"
 #include "fx/tones/tones.h"
 #include "fx/perspective/perspective.h"
+#include "fx/crafts/crafts.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -97,6 +98,7 @@ void fx::catalog_fill ( ) {
 	looks_add ( );
 	tones_add ( );
 	perspective_add ( );
+	crafts_add ( );
 	channels_add ( );
 	scenes_add ( );
 	transitions_add ( );

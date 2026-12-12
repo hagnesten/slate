@@ -81,6 +81,7 @@ SOURCES = \
 	src/fx/catalog/catalog.cpp \
 	src/fx/channels/channels.cpp \
 	src/fx/colors/colors.cpp \
+	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
@@ -238,6 +239,7 @@ HEADERS = \
 	src/fx/catalog/catalog.h \
 	src/fx/channels/channels.h \
 	src/fx/colors/colors.h \
+	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
