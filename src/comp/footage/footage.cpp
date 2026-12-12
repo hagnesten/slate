@@ -7,6 +7,7 @@
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
+#include "media/images/webp/webp.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -57,7 +58,7 @@ bool comp::footage_still ( const uint8_t* data, int64_t size, draw::canvas& out 
 	if ( media::exr_is ( data, size ) )
 		return media::exr_read ( data, size, out.width, out.height, out.rgba );
 
-	bool read = media::jpeg_is ( data, size ) ? media::jpeg_read ( data, size, image ) : media::psd_is ( data, size ) ? media::psd_read ( data, size, image ) : media::tiff_is ( data, size ) ? media::tiff_read ( data, size, image ) : media::png_read ( data, size, image );
+	bool read = media::jpeg_is ( data, size ) ? media::jpeg_read ( data, size, image ) : media::psd_is ( data, size ) ? media::psd_read ( data, size, image ) : media::tiff_is ( data, size ) ? media::tiff_read ( data, size, image ) : media::webp_is ( data, size ) ? media::webp_read ( data, size, image ) : media::png_read ( data, size, image );
 
 	if ( !read || image.width < 1 || image.height < 1 )
 		return false;

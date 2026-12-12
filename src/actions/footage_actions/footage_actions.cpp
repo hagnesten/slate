@@ -252,7 +252,7 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::footage_actions_add ( ) {
-	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
+	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, lossless WebP, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
 
 	with_keys ( with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" ), "Ctrl+I" );
 	with_number ( bring, "rate", false, "Frames per second for a picture sequence; 24 when left out" );

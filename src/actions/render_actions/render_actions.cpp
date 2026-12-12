@@ -11,6 +11,7 @@
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
+#include "media/images/webp/webp.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
 #include "base/math/math.h"
@@ -67,7 +68,12 @@ bool actions::render_frame ( const base::json& args, base::json& result, base::w
 	if ( as_psd )
 		media::psd_write ( image, lossy );
 
-	const base::list < uint8_t >& saved = as_jpg || as_tif || as_exr || as_psd ? lossy : file;
+	bool as_webp = size > 5 && base::equal_loose ( path + size - 5, ".webp" );
+
+	if ( as_webp )
+		media::webp_write ( image, lossy );
+
+	const base::list < uint8_t >& saved = as_jpg || as_tif || as_exr || as_psd || as_webp ? lossy : file;
 
 	if ( path [ 0 ] && !host::write_file ( path, saved.data ( ), saved.count ( ) ) ) {
 		error.add ( "could not write " ).add ( path );
@@ -340,12 +346,12 @@ void actions::render_actions_add ( ) {
 	with_number ( registry_add ( "render_remove", "Remove from render queue", "Composition", "Removes one render job, or every job when no number is given.", render_remove, false ), "job", false, "Job number from render_list" );
 	with_flag ( registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue.", render_start, false ), "wait", false, "true returns when rendering has finished (the default); false renders while the interface stays live" );
 
-	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG, JPEG, TIFF, OpenEXR or Photoshop file, or returns the picture to the caller when no path is given.", render_frame, false );
+	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG, JPEG, TIFF, OpenEXR, Photoshop or lossless WebP file, or returns the picture to the caller when no path is given.", render_frame, false );
 
 	with_text ( frame, "comp", false, "Composition name; the open one when left out" );
 	with_number ( frame, "time", false, "Time in seconds; the playhead when left out" );
 	with_number ( frame, "frame", false, "Frame number, starting at 0" );
-	with_text ( frame, "path", false, "File to write, ending in .png, .jpg, .tif, .exr or .psd" );
+	with_text ( frame, "path", false, "File to write, ending in .png, .jpg, .tif, .exr, .psd or .webp" );
 	with_flag ( frame, "full", false, "true writes an .exr with 32-bit float channels instead of 16-bit half" );
 	with_number ( frame, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
 	with_flag ( frame, "progressive", false, "true writes a progressive JPEG" );
