@@ -1010,7 +1010,139 @@ const templates::design templates::designs [ ] = {
 		"layer_add_solid name=Bar color={color} width=260 height=1080\n"
 		"key_add property=position time=0 value=-200,540\n"
 		"key_add property=position time=1 value=2120,540 ease=ease\n"
-		"layer_set motion_blur=true" }
+		"layer_set motion_blur=true" },
+	{ "extruded_title", "Extruded title", "Titles", "A title that grows a solid side, as if pushed out of the screen.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=200 bold=true color={color}\n"
+		"property_set property=position value=960,610\n"
+		"fx_extrude depth=0 angle=45 shade=50\n"
+		"key_add property=fx1.depth time=0.2 value=0\n"
+		"key_add property=fx1.depth time=1.2 value=40 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.4 value=100" },
+	{ "mirror_title", "Mirror title", "Titles", "A title standing on a glossy floor, with its reflection fading below.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=180 bold=true color=#ffffff\n"
+		"property_set property=position value=960,560\n"
+		"fx_reflection floor=53 opacity=0 length=14\n"
+		"key_add property=fx1.opacity time=0.5 value=0\n"
+		"key_add property=fx1.opacity time=1.3 value=45 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.6 value=100\n"
+		"layer_add_shape name=Floor shape=rectangle width=900 height=3 color={color}\n"
+		"property_set property=position value=960,574\n"
+		"key_add property=scale time=0.3 value=0,100\n"
+		"key_add property=scale time=1 value=100,100 ease=ease" },
+	{ "swing_title", "Swing title", "Titles", "A title that swings in from the side like a door closing.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Title size=170 bold=true color=#ffffff\n"
+		"property_set property=position value=960,600\n"
+		"fx_basic_3d swivel=85 tilt=0 distance=80\n"
+		"key_add property=fx1.swivel time=0 value=85\n"
+		"key_add property=fx1.swivel time=0.9 value=0 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.3 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=44 color={color}\n"
+		"property_set property=position value=960,700\n"
+		"key_add property=opacity time=0.9 value=0\n"
+		"key_add property=opacity time=1.4 value=100" },
+	{ "cast_shadow_title", "Cast-shadow title", "Titles", "A title whose shadow sweeps round as a light passes overhead.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={color}\n"
+		"layer_add_text text=\"{title}\" name=Title size=190 bold=true color=#14181d\n"
+		"property_set property=position value=960,600\n"
+		"fx_radial_shadow light=10,20 distance=10 opacity=30 softness=6\n"
+		"key_add property=fx1.light time=0 value=10,20\n"
+		"key_add property=fx1.light time=5 value=90,20" },
+	{ "duotone_clouds", "Two-color clouds", "Backgrounds", "Slow clouds drawn in just two colors.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Clouds color=#808080\n"
+		"fx_fractal_noise size=320 speed=0.15\n"
+		"fx_duotone dark={background} light={color}" },
+	{ "night_scope", "Night scope", "Backgrounds", "Grainy green noise, like looking through a night-vision sight.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=View color=#808080\n"
+		"fx_fractal_noise size=220 speed=0.3\n"
+		"fx_noise amount=18\n"
+		"fx_night_vision gain=120\n"
+		"fx_vignette" },
+	{ "pastel_mist", "Pastel mist", "Backgrounds", "A soft wash of pale color.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Mist color=#808080\n"
+		"fx_four_color\n"
+		"fx_pastel amount=80" },
+	{ "retro_screen", "Retro screen", "Backgrounds", "Moving blobs in the four greens of an old handheld.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Screen color=#808080\n"
+		"fx_fractal_noise size=260 detail=2 speed=0.25\n"
+		"fx_mosaic\n"
+		"fx_four_shade" },
+	{ "planet", "Planet", "Backgrounds", "A cloudy ball turning slowly in the dark.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"comp_set background=#0b0e12\n"
+		"layer_add_solid name=Surface color=#808080\n"
+		"fx_fractal_noise size=240 contrast=220\n"
+		"fx_duotone dark={background} light={color}\n"
+		"fx_sphere radius=34 light=85\n"
+		"key_add property=fx3.rotation time=0 value=0\n"
+		"key_add property=fx3.rotation time=10 value=120" },
+	{ "logo_globe", "Logo globe", "Logos", "A turning globe with the name beside it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=6\n"
+		"comp_set background={background}\n"
+		"layer_add_solid name=Globe color=#808080\n"
+		"fx_stripes\n"
+		"fx_duotone dark=#14181d light={color}\n"
+		"fx_sphere center=30,50 radius=20 light=70\n"
+		"key_add property=fx3.rotation time=0 value=0\n"
+		"key_add property=fx3.rotation time=6 value=180\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.5 value=100\n"
+		"layer_add_text text=\"{title}\" name=Name size=120 bold=true color=#ffffff\n"
+		"property_set property=position value=1220,580\n"
+		"key_add property=opacity time=0.4 value=0\n"
+		"key_add property=opacity time=1 value=100" },
+	{ "card_flip", "Card flip", "Transitions", "A colored card swings shut over the frame, edge first.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1\n"
+		"layer_add_solid name=Card color={color}\n"
+		"fx_basic_3d swivel=89 tilt=0 distance=60\n"
+		"key_add property=fx1.swivel time=0 value=89\n"
+		"key_add property=fx1.swivel time=0.8 value=0 ease=ease" },
+	{ "offer_block", "Offer block", "Promo", "A solid, chunky figure with a line under it, for a price or a percent.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=4\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Figure size=300 bold=true color={color}\n"
+		"property_set property=position value=960,620\n"
+		"fx_extrude depth=36 angle=60 shade=55\n"
+		"key_add property=scale time=0 value=0,0\n"
+		"key_add property=scale time=0.4 value=108,108 ease=ease\n"
+		"key_add property=scale time=0.6 value=100,100 ease=ease\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=52 bold=true color=#ffffff\n"
+		"property_set property=position value=960,780\n"
+		"key_add property=opacity time=0.6 value=0\n"
+		"key_add property=opacity time=1 value=100" },
+	{ "blueprint_title", "Blueprint title", "Titles", "White lettering on a drafting grid, tinted blueprint blue.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Paper color=#808080\n"
+		"fx_grid\n"
+		"fx_cyanotype\n"
+		"layer_add_text text=\"{title}\" name=Title size=150 bold=true color=#ffffff\n"
+		"property_set property=position value=960,590\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.9 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Note size=40 color=#ffffff\n"
+		"property_set property=position value=960,680\n"
+		"key_add property=opacity time=0.7 value=0\n"
+		"key_add property=opacity time=1.3 value=100" },
+	{ "film_grade", "Film grade", "Frames", "An adjustment layer with a teal and orange grade and darkened corners, to drop over footage.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Grade\n"
+		"fx_teal_orange amount=80\n"
+		"fx_vignette" }
 };
 
 const int32_t templates::design_count = static_cast < int32_t > ( sizeof ( designs ) / sizeof ( designs [ 0 ] ) );
