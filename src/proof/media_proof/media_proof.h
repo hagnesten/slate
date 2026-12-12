@@ -66,6 +66,8 @@ namespace proof {
 
 	bool vc3_round_trips ( );
 
+	void avc_access_units ( const base::list < uint8_t >& file, base::list < int32_t >& units );
+
 	void avc_probe ( );
 
 	bool avc_decodes_streams ( );

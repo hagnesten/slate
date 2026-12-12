@@ -1197,6 +1197,30 @@ bool proof::vc3_round_trips ( ) {
 	return close && smaller && ten && rgb && boxed && refused && !media::vc3_read ( high.data ( ), high.count ( ), again );
 }
 
+void proof::avc_access_units ( const base::list < uint8_t >& file, base::list < int32_t >& units ) {
+	bool slice_seen = false;
+
+	for ( int32_t i = 0; i + 3 < file.count ( ); i++ ) {
+		if ( file [ i ] != 0 || file [ i + 1 ] != 0 || file [ i + 2 ] != 1 )
+			continue;
+
+		int32_t type = file [ i + 3 ] & 31;
+		bool first_slice = ( type == 1 || type == 5 ) && i + 4 < file.count ( ) && ( file [ i + 4 ] & 128 ) != 0;
+		bool opens = type == 9 || type == 7 || type == 8 || type == 6 || first_slice;
+		int32_t at = i > 0 && file [ i - 1 ] == 0 ? i - 1 : i;
+
+		if ( units.empty ( ) || ( opens && slice_seen ) ) {
+			units.push ( at );
+			slice_seen = false;
+		}
+
+		if ( type == 1 || type == 5 )
+			slice_seen = true;
+
+		i += 2;
+	}
+}
+
 void proof::avc_probe ( ) {
 	base::writer path;
 	base::writer out_path;
@@ -1206,16 +1230,29 @@ void proof::avc_probe ( ) {
 
 	temp_path ( "slate_avc_probe.mp4", path );
 
-	if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || probe.setup.empty ( ) ) {
+	base::writer raw_path;
+	base::list < int32_t > units;
+	bool raw = false;
+
+	temp_path ( "slate_avc_probe.264", raw_path );
+
+	if ( host::file_exists ( raw_path.get ( ) ) && host::read_file ( raw_path.get ( ), probe.file ) ) {
+		raw = true;
+		avc_access_units ( probe.file, units );
+	} else if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || probe.setup.empty ( ) ) {
 		delete decoder;
 
 		return;
+	} else {
+		media::avc_setup ( *decoder, probe.setup.data ( ), probe.setup.count ( ) );
 	}
 
-	media::avc_setup ( *decoder, probe.setup.data ( ), probe.setup.count ( ) );
+	int32_t count = raw ? units.count ( ) : probe.frames.count ( );
 
-	for ( int32_t i = 0; i <= probe.frames.count ( ); i++ ) {
-		if ( i < probe.frames.count ( ) )
+	for ( int32_t i = 0; i <= count; i++ ) {
+		if ( i < count && raw )
+			media::avc_sample ( *decoder, probe.file.data ( ) + units [ i ], ( i + 1 < count ? units [ i + 1 ] : probe.file.count ( ) ) - units [ i ] );
+		else if ( i < count )
 			media::avc_sample ( *decoder, probe.file.data ( ) + probe.frames [ i ].at, probe.frames [ i ].size );
 		else
 			media::avc_flush ( *decoder );
@@ -1224,17 +1261,19 @@ void proof::avc_probe ( ) {
 			const media::avc_frame& frame = decoder->store [ slot ];
 			const media::avc_sequence& sequence = *decoder->sequence;
 			int32_t unit_x = sequence.chroma == 1 || sequence.chroma == 2 ? 2 : 1;
-			int32_t unit_y = sequence.chroma == 1 ? 2 : 1;
+			int32_t unit_y = ( sequence.chroma == 1 ? 2 : 1 ) * ( sequence.frames_only ? 1 : 2 );
+			int32_t sub_x = sequence.chroma == 3 ? 1 : 2;
+			int32_t sub_y = sequence.chroma == 1 ? 2 : 1;
 			int32_t width = frame.width - ( sequence.crop [ 0 ] + sequence.crop [ 1 ] ) * unit_x;
 			int32_t height = frame.height - ( sequence.crop [ 2 ] + sequence.crop [ 3 ] ) * unit_y;
 			bool wide = sequence.depth > 8;
 
 			for ( int32_t c = 0; c < 3; c++ ) {
-				int32_t plane_w = c == 0 ? width : width / ( sequence.chroma == 3 ? 1 : 2 );
-				int32_t plane_h = c == 0 ? height : height / ( sequence.chroma == 1 ? 2 : 1 );
+				int32_t plane_w = c == 0 ? width : width / sub_x;
+				int32_t plane_h = c == 0 ? height : height / sub_y;
 				int32_t stride = c == 0 ? frame.width : frame.chroma_width;
-				int32_t left = c == 0 ? sequence.crop [ 0 ] * unit_x : sequence.crop [ 0 ];
-				int32_t top = c == 0 ? sequence.crop [ 2 ] * unit_y : sequence.crop [ 2 ];
+				int32_t left = c == 0 ? sequence.crop [ 0 ] * unit_x : sequence.crop [ 0 ] * unit_x / sub_x;
+				int32_t top = c == 0 ? sequence.crop [ 2 ] * unit_y : sequence.crop [ 2 ] * unit_y / sub_y;
 
 				for ( int32_t y = 0; y < plane_h; y++ ) {
 					for ( int32_t x = 0; x < plane_w; x++ ) {
