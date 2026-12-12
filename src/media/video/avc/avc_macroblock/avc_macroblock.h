@@ -13,7 +13,17 @@ namespace media {
 
 	bool avc_available ( const avc_decoder& decoder, int32_t address, int32_t neighbor );
 
+	int32_t avc_pair_neighbor ( const avc_decoder& decoder, int32_t address, int32_t dx, int32_t dy );
+
+	int32_t avc_mbaff_locate ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y, int32_t width, int32_t height, int32_t& nx, int32_t& ny );
+
 	int32_t avc_locate ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y, int32_t width, int32_t height, int32_t& nx, int32_t& ny );
+
+	int64_t avc_sample_at ( const avc_decoder& decoder, int32_t address, int32_t plane, int32_t x, int32_t y );
+
+	int32_t avc_owner ( const avc_decoder& decoder, int32_t plane, int32_t px, int32_t py, int32_t& x, int32_t& y );
+
+	bool avc_infer_field ( const avc_decoder& decoder, int32_t address );
 
 	int32_t avc_chroma_width ( const avc_decoder& decoder );
 

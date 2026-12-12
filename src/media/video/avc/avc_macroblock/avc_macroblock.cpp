@@ -30,7 +30,185 @@ bool media::avc_available ( const avc_decoder& decoder, int32_t address, int32_t
 	return neighbor >= 0 && neighbor < address && decoder.blocks [ neighbor ].slice == decoder.blocks [ address ].slice;
 }
 
+int32_t media::avc_pair_neighbor ( const avc_decoder& decoder, int32_t address, int32_t dx, int32_t dy ) {
+	int32_t pair = address / 2;
+	int32_t mx = pair % decoder.width_mbs;
+	int32_t my = pair / decoder.width_mbs;
+
+	if ( mx + dx < 0 || mx + dx >= decoder.width_mbs || my + dy < 0 )
+		return -1;
+
+	int32_t top = 2 * ( ( my + dy ) * decoder.width_mbs + mx + dx );
+
+	return avc_available ( decoder, address, top ) ? top : -1;
+}
+
+int32_t media::avc_mbaff_locate ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y, int32_t width, int32_t height, int32_t& nx, int32_t& ny ) {
+	bool frame = !decoder.blocks [ address ].field;
+	bool top = address % 2 == 0;
+	int32_t result = -1;
+	int32_t row = y;
+
+	nx = ( x + width ) % width;
+
+	if ( x >= 0 && x < width && y >= 0 && y < height ) {
+		nx = x;
+		ny = y;
+
+		return address;
+	}
+
+	if ( y >= height || ( x >= width && y >= 0 ) )
+		return -1;
+
+	if ( x < 0 && y < 0 ) {
+		if ( frame && top ) {
+			result = avc_pair_neighbor ( decoder, address, -1, -1 );
+			result = result >= 0 ? result + 1 : -1;
+		} else if ( frame ) {
+			result = avc_pair_neighbor ( decoder, address, -1, 0 );
+
+			if ( result >= 0 && decoder.blocks [ result ].field ) {
+				result++;
+				row = ( y + height ) >> 1;
+			}
+		} else if ( top ) {
+			result = avc_pair_neighbor ( decoder, address, -1, -1 );
+
+			if ( result >= 0 && !decoder.blocks [ result ].field ) {
+				result++;
+				row = 2 * y;
+			}
+		} else {
+			result = avc_pair_neighbor ( decoder, address, -1, -1 );
+			result = result >= 0 ? result + 1 : -1;
+		}
+	} else if ( x < 0 ) {
+		result = avc_pair_neighbor ( decoder, address, -1, 0 );
+
+		if ( result >= 0 ) {
+			bool other_frame = !decoder.blocks [ result ].field;
+
+			if ( frame && top ) {
+				if ( !other_frame ) {
+					result += y % 2;
+					row = y >> 1;
+				}
+			} else if ( frame ) {
+				if ( other_frame ) {
+					result++;
+				} else {
+					result += y % 2;
+					row = ( y + height ) >> 1;
+				}
+			} else if ( top ) {
+				if ( other_frame ) {
+					result += y < height / 2 ? 0 : 1;
+					row = y < height / 2 ? y << 1 : ( y << 1 ) - height;
+				}
+			} else if ( other_frame ) {
+				result += y < height / 2 ? 0 : 1;
+				row = y < height / 2 ? ( y << 1 ) + 1 : ( y << 1 ) + 1 - height;
+			} else {
+				result++;
+			}
+		}
+	} else if ( x < width ) {
+		if ( frame && !top ) {
+			result = address - 1;
+		} else if ( frame || !top ) {
+			result = avc_pair_neighbor ( decoder, address, 0, -1 );
+			result = result >= 0 ? result + 1 : -1;
+		} else {
+			result = avc_pair_neighbor ( decoder, address, 0, -1 );
+
+			if ( result >= 0 && !decoder.blocks [ result ].field ) {
+				result++;
+				row = 2 * y;
+			}
+		}
+	} else {
+		if ( frame && !top )
+			return -1;
+
+		if ( frame || !top ) {
+			result = avc_pair_neighbor ( decoder, address, 1, -1 );
+			result = result >= 0 ? result + 1 : -1;
+		} else {
+			result = avc_pair_neighbor ( decoder, address, 1, -1 );
+
+			if ( result >= 0 && !decoder.blocks [ result ].field ) {
+				result++;
+				row = 2 * y;
+			}
+		}
+	}
+
+	ny = ( row + height ) % height;
+
+	return result;
+}
+
+int64_t media::avc_sample_at ( const avc_decoder& decoder, int32_t address, int32_t plane, int32_t x, int32_t y ) {
+	const avc_frame& frame = decoder.store [ decoder.current ];
+	bool chroma = plane > 0 && decoder.sequence->chroma != 3;
+	int32_t mb_w = chroma ? avc_chroma_width ( decoder ) : 16;
+	int32_t mb_h = chroma ? avc_chroma_height ( decoder ) : 16;
+	int32_t stride = plane == 0 ? frame.width : frame.chroma_width;
+
+	if ( !decoder.mbaff )
+		return static_cast < int64_t > ( ( address / decoder.width_mbs ) * mb_h + y ) * stride + ( address % decoder.width_mbs ) * mb_w + x;
+
+	int32_t pair = address / 2;
+	int32_t ox = ( pair % decoder.width_mbs ) * mb_w;
+	int32_t oy = ( pair / decoder.width_mbs ) * mb_h * 2;
+	int32_t row = decoder.blocks [ address ].field ? oy + ( address % 2 ) + 2 * y : oy + ( address % 2 ) * mb_h + y;
+
+	return static_cast < int64_t > ( row ) * stride + ox + x;
+}
+
+int32_t media::avc_owner ( const avc_decoder& decoder, int32_t plane, int32_t px, int32_t py, int32_t& x, int32_t& y ) {
+	bool chroma = plane > 0 && decoder.sequence->chroma != 3;
+	int32_t mb_w = chroma ? avc_chroma_width ( decoder ) : 16;
+	int32_t mb_h = chroma ? avc_chroma_height ( decoder ) : 16;
+
+	x = px % mb_w;
+
+	if ( !decoder.mbaff ) {
+		y = py % mb_h;
+
+		return ( py / mb_h ) * decoder.width_mbs + px / mb_w;
+	}
+
+	int32_t top = 2 * ( ( py / ( 2 * mb_h ) ) * decoder.width_mbs + px / mb_w );
+	int32_t inside = py % ( 2 * mb_h );
+
+	if ( decoder.blocks [ top ].field ) {
+		y = inside / 2;
+
+		return top + inside % 2;
+	}
+
+	y = inside % mb_h;
+
+	return top + inside / mb_h;
+}
+
+bool media::avc_infer_field ( const avc_decoder& decoder, int32_t address ) {
+	int32_t left = avc_pair_neighbor ( decoder, address - address % 2, -1, 0 );
+
+	if ( left >= 0 )
+		return decoder.blocks [ left ].field;
+
+	int32_t above = avc_pair_neighbor ( decoder, address - address % 2, 0, -1 );
+
+	return above >= 0 && decoder.blocks [ above ].field;
+}
+
 int32_t media::avc_locate ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y, int32_t width, int32_t height, int32_t& nx, int32_t& ny ) {
+	if ( decoder.mbaff )
+		return avc_mbaff_locate ( decoder, address, x, y, width, height, nx, ny );
+
 	int32_t mx = address % decoder.width_mbs;
 	int32_t my = address / decoder.width_mbs;
 	int32_t tx = mx;
@@ -160,7 +338,7 @@ bool media::avc_read_levels ( avc_decoder& decoder, base::bits_in& from, int32_t
 	}
 
 	int32_t increment = wide && array != 3 ? -1 : avc_flag_increment ( decoder, address, category, component, x, y, chroma );
-	bool coded = avc_cabac_residual ( decoder.cabac, category, increment, false, array == 1 ? 1 : 2, start, end, count, levels );
+	bool coded = avc_cabac_residual ( decoder.cabac, category, increment, decoder.mbaff && block.field, array == 1 ? 1 : 2, start, end, count, levels );
 	int32_t position = category == 0 || category == 3 || category == 6 || category == 10 ? 16 + component : component == 0 ? index : component == 1 ? 19 + index : 35 + index;
 
 	for ( int32_t i = 0; i < count; i++ )
@@ -362,7 +540,9 @@ int32_t media::avc_reference_increment ( const avc_decoder& decoder, int32_t add
 		if ( block.intra || block.skip || block.direct16 || block.direct8 [ part ] )
 			continue;
 
-		if ( block.refs [ list ] [ part ] > 0 )
+		bool shrink = decoder.mbaff && !decoder.blocks [ address ].field && block.field;
+
+		if ( block.refs [ list ] [ part ] > ( shrink ? 1 : 0 ) )
 			increment += 1 << side;
 	}
 
@@ -377,8 +557,15 @@ int32_t media::avc_difference_sum ( const avc_decoder& decoder, int32_t address,
 		int32_t ny = 0;
 		int32_t neighbor = avc_locate ( decoder, address, x4 * 4 - ( side == 0 ? 1 : 0 ), y4 * 4 - ( side == 1 ? 1 : 0 ), 16, 16, nx, ny );
 
-		if ( neighbor >= 0 )
-			sum += decoder.blocks [ neighbor ].differences [ list ] [ avc_luma_index ( nx / 4, ny / 4 ) ] [ component ];
+		if ( neighbor < 0 )
+			continue;
+
+		int32_t value = decoder.blocks [ neighbor ].differences [ list ] [ avc_luma_index ( nx / 4, ny / 4 ) ] [ component ];
+
+		if ( component == 1 && decoder.mbaff && decoder.blocks [ address ].field != decoder.blocks [ neighbor ].field )
+			value = decoder.blocks [ address ].field ? value >> 1 : value * 2;
+
+		sum += value;
 	}
 
 	return sum;
@@ -601,8 +788,11 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 	int32_t array = decoder.sequence->separate ? 0 : decoder.sequence->chroma;
 	int32_t kind = decoder.head.kind;
 
+	bool field = block.field;
+
 	block = avc_block { };
 	block.slice = decoder.slice_index;
+	block.field = decoder.mbaff && field;
 	work = avc_residual { };
 
 	for ( int32_t list = 0; list < 2; list++ )
