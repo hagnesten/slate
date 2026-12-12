@@ -20,6 +20,8 @@ namespace output {
 		double from = 0.0;
 		double to = 0.0;
 		int32_t scale = 100;
+		int32_t quality = 90;
+		bool progressive = false;
 		job_state state = job_state::WAITING;
 		int32_t done = 0;
 		int32_t total = 0;

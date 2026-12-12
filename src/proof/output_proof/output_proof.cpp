@@ -13,6 +13,7 @@
 #include "studio/finder/finder.h"
 #include "studio/command/command.h"
 #include "media/images/png/png.h"
+#include "media/images/jpeg/jpeg.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -187,6 +188,49 @@ bool proof::queue_writes_sequences_and_gifs ( ) {
 	output::queue_reset ( );
 
 	return finished && gif && pictures == 10 && frames && refused == 5 && cleared;
+}
+
+bool proof::queue_writes_jpeg_frames ( ) {
+	base::writer out;
+	base::writer pattern;
+	base::writer single;
+	base::writer script;
+	base::list < uint8_t > file;
+	media::picture read;
+	bool frames = true;
+
+	temp_path ( "slate_proof_lossy_##.jpg", pattern );
+	temp_path ( "slate_proof_still.jpeg", single );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Out width=120 height=80 rate=10 duration=1\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=40 height=40\nrender_add path=\"" ).add ( pattern.get ( ) ).add ( "\" from=0 to=0.2 quality=85\nrender_start\nrender_frame path=\"" ).add ( single.get ( ) ).add ( "\" inline=false" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 || output::queue_now.jobs.count ( ) != 1 )
+		return false;
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].done == 2 && output::queue_now.jobs [ 0 ].format.is ( "jpg" );
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+		base::writer name;
+
+		output::frame_path ( pattern.get ( ), i, name );
+		frames = frames && host::read_file ( name.get ( ), file ) && media::jpeg_read ( file.data ( ), file.count ( ), read ) && read.width == 120 && read.height == 80;
+		frames = frames && read.rgba [ ( 40 * 120 + 60 ) * 4 ] > 235 && read.rgba [ ( 40 * 120 + 60 ) * 4 + 1 ] < 20 && read.rgba [ ( 5 * 120 + 5 ) * 4 + 2 ] > 36 && read.rgba [ ( 5 * 120 + 5 ) * 4 + 2 ] < 60;
+		host::remove_file ( name.get ( ) );
+	}
+
+	base::writer again;
+
+	again.add ( "footage_import path=\"" ).add ( single.get ( ) ).add ( "\"" );
+
+	bool still = host::read_file ( single.get ( ), file ) && media::jpeg_is ( file.data ( ), file.count ( ) ) && actions::script_run ( again.get ( ), out ) == 0 && comp::project_now.media.count ( ) == 1 && comp::project_now.media [ 0 ].pixels.width == 120;
+	int32_t refused = actions::script_run ( "render_add path=x.jpg quality=0\nrender_add path=x.png format=jpg", out );
+
+	host::remove_file ( single.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return finished && frames && still && refused == 2;
 }
 
 bool proof::queue_renders_while_the_interface_runs ( ) {

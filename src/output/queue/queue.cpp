@@ -1,6 +1,7 @@
 #include "output/queue/queue.h"
 #include "comp/compose/compose.h"
 #include "media/images/png/png.h"
+#include "media/images/jpeg/jpeg.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -118,7 +119,13 @@ bool output::queue_frame ( job& which ) {
 		draw::canvas_pack ( frame, image.rgba );
 		frame_path ( which.path.get ( ), which.done, path );
 
-		if ( !media::png_write ( image, true, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) ) {
+		media::jpeg_choice choice;
+
+		choice.quality = which.quality;
+		choice.half_color = which.quality < 90;
+		choice.progressive = which.progressive;
+
+		if ( !( which.format.is ( "jpg" ) ? media::jpeg_write ( image, choice, file ) : media::png_write ( image, true, file ) ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) ) {
 			queue_fail ( which, "Could not write the frame file" );
 
 			return false;

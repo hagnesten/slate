@@ -170,3 +170,169 @@ bool proof::fonts_load_and_rasterize ( ) {
 
 	return wide > 10.0f && wide < 80.0f && drawn > 0.0f && lit > 40 && lit < 2000;
 }
+
+void proof::jpeg_scene ( media::picture& out, int32_t width, int32_t height ) {
+	out.width = width;
+	out.height = height;
+	out.rgba.resize ( width * height * 4 );
+
+	for ( int32_t y = 0; y < height; y++ )
+		for ( int32_t x = 0; x < width; x++ ) {
+			uint8_t* pixel = out.rgba.data ( ) + ( y * width + x ) * 4;
+			bool card = x > width / 4 && x < width / 2 && y > height / 3 && y < height * 2 / 3;
+			bool disc = ( x - width * 3 / 4 ) * ( x - width * 3 / 4 ) + ( y - height / 2 ) * ( y - height / 2 ) < height * height / 16;
+
+			pixel [ 0 ] = static_cast < uint8_t > ( card ? 230 : disc ? 40 : x * 255 / width );
+			pixel [ 1 ] = static_cast < uint8_t > ( card ? 195 : disc ? 90 : y * 255 / height );
+			pixel [ 2 ] = static_cast < uint8_t > ( card ? 74 : disc ? 200 : 255 - ( x + y ) * 255 / ( width + height ) );
+			pixel [ 3 ] = 255;
+		}
+}
+
+int32_t proof::jpeg_gap ( const media::picture& a, const media::picture& b ) {
+	int64_t sum = 0;
+
+	if ( a.width != b.width || a.height != b.height || a.rgba.count ( ) != b.rgba.count ( ) || a.width < 1 )
+		return -1;
+
+	for ( int32_t i = 0; i < a.width * a.height; i++ )
+		for ( int32_t k = 0; k < 3; k++ ) {
+			int32_t apart = a.rgba [ i * 4 + k ] - b.rgba [ i * 4 + k ];
+
+			sum += apart < 0 ? -apart : apart;
+		}
+
+	return static_cast < int32_t > ( sum * 100 / ( a.width * a.height * 3 ) );
+}
+
+bool proof::jpeg_round_trips ( ) {
+	media::picture made;
+	media::picture flat;
+	media::picture read;
+	media::jpeg_choice fine;
+	media::jpeg_choice usual;
+	media::jpeg_choice rough;
+	base::list < uint8_t > fine_file;
+	base::list < uint8_t > usual_file;
+	base::list < uint8_t > rough_file;
+	base::list < uint8_t > flat_file;
+
+	jpeg_scene ( made, 67, 45 );
+	fine.quality = 96;
+	fine.half_color = false;
+	usual.quality = 90;
+	rough.quality = 35;
+
+	if ( !media::jpeg_write ( made, fine, fine_file ) || !media::jpeg_write ( made, usual, usual_file ) || !media::jpeg_write ( made, rough, rough_file ) )
+		return false;
+
+	bool framed = fine_file [ 0 ] == 0xFF && fine_file [ 1 ] == 0xD8 && fine_file [ fine_file.count ( ) - 2 ] == 0xFF && fine_file [ fine_file.count ( ) - 1 ] == 0xD9 && media::jpeg_is ( fine_file.data ( ), fine_file.count ( ) );
+	bool smaller = rough_file.count ( ) < usual_file.count ( ) && usual_file.count ( ) < fine_file.count ( ) && fine_file.count ( ) < 67 * 45 * 3;
+	int32_t fine_gap = media::jpeg_read ( fine_file.data ( ), fine_file.count ( ), read ) ? jpeg_gap ( made, read ) : -1;
+	int32_t usual_gap = media::jpeg_read ( usual_file.data ( ), usual_file.count ( ), read ) ? jpeg_gap ( made, read ) : -1;
+	int32_t rough_gap = media::jpeg_read ( rough_file.data ( ), rough_file.count ( ), read ) ? jpeg_gap ( made, read ) : -1;
+	bool close = fine_gap >= 0 && fine_gap < 250 && usual_gap >= fine_gap && usual_gap < 500 && rough_gap >= usual_gap && rough_gap < 1200;
+
+	flat.width = 16;
+	flat.height = 16;
+	flat.rgba.resize ( 16 * 16 * 4 );
+
+	for ( int32_t i = 0; i < 16 * 16 * 4; i++ )
+		flat.rgba [ i ] = i % 4 == 3 ? 255 : 100;
+
+	bool even = media::jpeg_write ( flat, usual, flat_file ) && media::jpeg_read ( flat_file.data ( ), flat_file.count ( ), read ) && read.width == 16;
+
+	for ( int32_t i = 0; even && i < 16 * 16 * 4; i++ )
+		even = i % 4 == 3 ? read.rgba [ i ] == 255 : read.rgba [ i ] >= 99 && read.rgba [ i ] <= 101;
+
+	return framed && smaller && close && even;
+}
+
+bool proof::jpeg_progressive_matches_baseline ( ) {
+	bool same = true;
+
+	for ( int32_t round = 0; round < 4 && same; round++ ) {
+		media::picture made;
+		media::picture plain;
+		media::picture layered;
+		media::picture marked;
+		media::jpeg_choice choice;
+		base::list < uint8_t > plain_file;
+		base::list < uint8_t > layered_file;
+		base::list < uint8_t > marked_file;
+		bool has_frame = false;
+		bool has_restart = false;
+
+		jpeg_scene ( made, round < 2 ? 67 : 130, round < 2 ? 45 : 71 );
+		choice.quality = round % 2 ? 97 : 80;
+		choice.half_color = round % 2 == 0;
+		media::jpeg_write ( made, choice, plain_file );
+		choice.progressive = true;
+		media::jpeg_write ( made, choice, layered_file );
+		choice.progressive = false;
+		choice.restart = 3;
+		media::jpeg_write ( made, choice, marked_file );
+
+		for ( int32_t i = 0; i + 1 < layered_file.count ( ) && i < 700; i++ )
+			has_frame = has_frame || ( layered_file [ i ] == 0xFF && layered_file [ i + 1 ] == 0xC2 );
+
+		for ( int32_t i = 0; i + 1 < marked_file.count ( ); i++ )
+			has_restart = has_restart || ( marked_file [ i ] == 0xFF && marked_file [ i + 1 ] == 0xD1 );
+
+		same = has_frame && has_restart && media::jpeg_read ( plain_file.data ( ), plain_file.count ( ), plain ) && media::jpeg_read ( layered_file.data ( ), layered_file.count ( ), layered ) && media::jpeg_read ( marked_file.data ( ), marked_file.count ( ), marked );
+		same = same && jpeg_gap ( plain, layered ) == 0 && base::same ( plain.rgba.data ( ), layered.rgba.data ( ), plain.rgba.count ( ) ) && base::same ( plain.rgba.data ( ), marked.rgba.data ( ), plain.rgba.count ( ) ) && jpeg_gap ( made, plain ) < 600;
+	}
+
+	return same;
+}
+
+bool proof::jpeg_turns_and_rejects ( ) {
+	media::picture pair;
+	media::picture made;
+	media::picture read;
+	base::list < uint8_t > file;
+	base::list < uint8_t > turned;
+	const uint8_t note [ 36 ] = { 0xFF, 0xE1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0 };
+
+	pair.width = 2;
+	pair.height = 1;
+	pair.rgba.resize ( 8 );
+	pair.rgba [ 0 ] = 10;
+	pair.rgba [ 4 ] = 20;
+
+	media::picture right = pair;
+	media::picture around = pair;
+	media::picture left = pair;
+
+	media::jpeg_turn ( right, 6 );
+	media::jpeg_turn ( around, 3 );
+	media::jpeg_turn ( left, 8 );
+
+	bool turns = right.width == 1 && right.height == 2 && right.rgba [ 0 ] == 10 && right.rgba [ 4 ] == 20 && around.width == 2 && around.rgba [ 0 ] == 20 && left.height == 2 && left.rgba [ 0 ] == 20 && left.rgba [ 4 ] == 10;
+
+	jpeg_scene ( made, 40, 24 );
+
+	if ( !media::jpeg_write ( made, media::jpeg_choice { }, file ) )
+		return false;
+
+	turned.push ( 0xFF );
+	turned.push ( 0xD8 );
+
+	for ( uint8_t byte : note )
+		turned.push ( byte );
+
+	for ( int32_t i = 2; i < file.count ( ); i++ )
+		turned.push ( file [ i ] );
+
+	bool upright = media::jpeg_read ( turned.data ( ), turned.count ( ), read ) && read.width == 24 && read.height == 40;
+	bool cut = media::jpeg_read ( file.data ( ), file.count ( ) - file.count ( ) / 3, read ) && read.width == 40 && read.height == 24;
+	bool headless = !media::jpeg_read ( file.data ( ), 30, read ) && read.width == 0;
+
+	for ( int32_t i = file.count ( ) - 200; i < file.count ( ) - 2; i += 7 )
+		file [ i ] = static_cast < uint8_t > ( file [ i ] ^ 0x5A );
+
+	media::jpeg_read ( file.data ( ), file.count ( ), read );
+	file [ 0 ] = 0;
+
+	return turns && upright && cut && headless && !media::jpeg_read ( file.data ( ), file.count ( ), read );
+}

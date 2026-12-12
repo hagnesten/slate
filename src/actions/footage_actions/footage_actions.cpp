@@ -197,7 +197,7 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::footage_actions_add ( ) {
-	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture file into the project. PNG works so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
+	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture file into the project. PNG and JPEG work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
 	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
 
 	action& footage = registry_add ( "layer_add_footage", "New footage layer", "Layer", "Adds an imported file to the composition as a layer, centered at its own size.", layer_add_footage, true );

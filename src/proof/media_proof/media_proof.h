@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/types/types.h"
+#include "media/images/jpeg/jpeg.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -14,4 +14,14 @@ namespace proof {
 	bool fonts_load_and_rasterize ( );
 
 	bool gif_frames_parse_back ( );
+
+	void jpeg_scene ( media::picture& out, int32_t width, int32_t height );
+
+	int32_t jpeg_gap ( const media::picture& a, const media::picture& b );
+
+	bool jpeg_round_trips ( );
+
+	bool jpeg_progressive_matches_baseline ( );
+
+	bool jpeg_turns_and_rejects ( );
 }

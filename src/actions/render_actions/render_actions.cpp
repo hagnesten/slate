@@ -5,6 +5,7 @@
 #include "output/queue/queue.h"
 #include "base/strings/strings.h"
 #include "media/images/png/png.h"
+#include "media/images/jpeg/jpeg.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
 #include "base/math/math.h"
@@ -33,7 +34,22 @@ bool actions::render_frame ( const base::json& args, base::json& result, base::w
 		return false;
 	}
 
-	if ( path [ 0 ] && !host::write_file ( path, file.data ( ), file.count ( ) ) ) {
+	int32_t size = base::length ( path );
+	bool as_jpg = ( size > 4 && base::equal_loose ( path + size - 4, ".jpg" ) ) || ( size > 5 && base::equal_loose ( path + size - 5, ".jpeg" ) );
+	base::list < uint8_t > lossy;
+
+	media::jpeg_choice choice;
+
+	choice.quality = static_cast < int32_t > ( base::clamp ( base::json_number ( args, "quality", 90.0 ), 1.0, 100.0 ) );
+	choice.half_color = choice.quality < 90;
+	choice.progressive = base::json_flag ( args, "progressive", false );
+
+	if ( as_jpg )
+		media::jpeg_write ( image, choice, lossy );
+
+	const base::list < uint8_t >& saved = as_jpg ? lossy : file;
+
+	if ( path [ 0 ] && !host::write_file ( path, saved.data ( ), saved.count ( ) ) ) {
 		error.add ( "could not write " ).add ( path );
 
 		return false;
@@ -96,30 +112,35 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	int32_t size = base::length ( path );
 	bool as_gif = size > 4 && base::equal_loose ( path + size - 4, ".gif" );
 	bool as_png = size > 4 && base::equal_loose ( path + size - 4, ".png" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : "png" );
+	bool as_jpg = ( size > 4 && base::equal_loose ( path + size - 4, ".jpg" ) ) || ( size > 5 && base::equal_loose ( path + size - 5, ".jpeg" ) );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : "png" );
 	double from = base::json_number ( args, "from", 0.0 );
 	double to = base::json_number ( args, "to", in->duration );
 	double scale = base::json_number ( args, "scale", 100.0 );
+	double quality = base::json_number ( args, "quality", 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) ) {
-		error.add ( "format must be png (a numbered picture sequence) or gif; video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) ) {
+		error.add ( "format must be png or jpg (a numbered picture sequence) or gif; video formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) ) {
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
 	}
 
-	if ( from < 0.0 || to > in->duration + 0.0001 || to <= from || scale < 5.0 || scale > 100.0 ) {
-		error.add ( "'from' and 'to' must lie inside the composition with 'to' after 'from', and scale must be 5 to 100" );
+	if ( from < 0.0 || to > in->duration + 0.0001 || to <= from || scale < 5.0 || scale > 100.0 || quality < 1.0 || quality > 100.0 ) {
+		error.add ( "'from' and 'to' must lie inside the composition with 'to' after 'from', scale must be 5 to 100 and quality 1 to 100" );
 
 		return false;
 	}
 
 	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ) );
+
+	made.quality = static_cast < int32_t > ( quality );
+	made.progressive = base::json_flag ( args, "progressive", false );
 
 	base::json_put ( result, "job", static_cast < double > ( made.id ) );
 	base::json_put ( result, "comp", in->name.get ( ) );
@@ -202,11 +223,13 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 }
 
 void actions::render_actions_add ( ) {
-	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as a numbered PNG sequence or an animated GIF.", render_add, false );
+	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as a numbered PNG or JPEG sequence or an animated GIF.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "path", true, "File to write: movie.gif, or shot_####.png where # is the frame number" );
-	with_text ( add, "format", false, "png or gif; taken from the path when left out" );
+	with_text ( add, "path", true, "File to write: movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
+	with_text ( add, "format", false, "png, jpg or gif; taken from the path when left out" );
+	with_number ( add, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
+	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds" );
 	with_number ( add, "to", false, "End time in seconds" );
 	with_number ( add, "scale", false, "Output size in percent, 5 to 100" );
@@ -215,12 +238,14 @@ void actions::render_actions_add ( ) {
 	with_number ( registry_add ( "render_remove", "Remove from render queue", "Composition", "Removes one render job, or every job when no number is given.", render_remove, false ), "job", false, "Job number from render_list" );
 	with_flag ( registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue.", render_start, false ), "wait", false, "true returns when rendering has finished (the default); false renders while the interface stays live" );
 
-	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG file, or returns the picture to the caller when no path is given.", render_frame, false );
+	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG or JPEG file, or returns the picture to the caller when no path is given.", render_frame, false );
 
 	with_text ( frame, "comp", false, "Composition name; the open one when left out" );
 	with_number ( frame, "time", false, "Time in seconds; the playhead when left out" );
 	with_number ( frame, "frame", false, "Frame number, starting at 0" );
-	with_text ( frame, "path", false, "PNG file to write" );
+	with_text ( frame, "path", false, "File to write, ending in .png or .jpg" );
+	with_number ( frame, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
+	with_flag ( frame, "progressive", false, "true writes a progressive JPEG" );
 	with_flag ( frame, "inline", false, "Return the picture itself; on by default when there is no path" );
 
 	action& pixel = registry_add ( "render_pixel", "Read pixel", "Composition", "Reads the color of one pixel of a rendered frame, for checking results without looking at a picture.", render_pixel, false );

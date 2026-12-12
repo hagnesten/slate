@@ -1,5 +1,6 @@
 #include "comp/footage/footage.h"
 #include "media/images/png/png.h"
+#include "media/images/jpeg/jpeg.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 
@@ -10,7 +11,10 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	into.path = base::text ( path );
 	into.missing = true;
 
-	if ( !host::read_file ( path, file ) || !media::png_read ( file.data ( ), file.count ( ), image ) || image.width < 1 || image.height < 1 )
+	if ( !host::read_file ( path, file ) )
+		return false;
+
+	if ( !( media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image ) ) || image.width < 1 || image.height < 1 )
 		return false;
 
 	draw::canvas_size ( into.pixels, image.width, image.height );

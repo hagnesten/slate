@@ -11,6 +11,8 @@ namespace proof {
 
 	bool queue_writes_sequences_and_gifs ( );
 
+	bool queue_writes_jpeg_frames ( );
+
 	bool queue_renders_while_the_interface_runs ( );
 
 	bool help_panel_lists_and_runs_actions ( );
