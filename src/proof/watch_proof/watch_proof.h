@@ -21,6 +21,8 @@ namespace proof {
 
 	bool scopes_and_mixer_read_the_frame ( );
 
+	bool scopes_show_parade_and_vectors ( );
+
 	bool character_panel_sets_type ( );
 
 	bool deliver_panel_sets_output ( );

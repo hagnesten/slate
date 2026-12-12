@@ -145,6 +145,7 @@ const proof::entry proof::entries [ ] = {
 	{ "watch_controls_belong_to_the_person", watch_controls_belong_to_the_person },
 	{ "shelves_add_effects_and_templates", shelves_add_effects_and_templates },
 	{ "scopes_and_mixer_read_the_frame", scopes_and_mixer_read_the_frame },
+	{ "scopes_show_parade_and_vectors", scopes_show_parade_and_vectors },
 	{ "character_panel_sets_type", character_panel_sets_type },
 	{ "deliver_panel_sets_output", deliver_panel_sets_output },
 	{ "template_thumbnails_leave_the_project_alone", template_thumbnails_leave_the_project_alone },

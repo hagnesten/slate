@@ -307,6 +307,51 @@ bool proof::scopes_and_mixer_read_the_frame ( ) {
 	return told && measured && steady;
 }
 
+bool proof::scopes_show_parade_and_vectors ( ) {
+	studio::frame_state kept = studio::frame_now;
+	workbench::scope_mode mode = workbench::scopes_now.mode;
+	draw::surface page;
+	base::writer out;
+	base::writer picked;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	actions::script_run ( "comp_create name=Red width=200 height=100\ncomp_set background=#000000\nlayer_add_solid name=Red color=#ff0000 width=200 height=100\nscope_read", out );
+
+	bool told = base::find ( out.get ( ), "\"red_average\":0.99" ) >= 0 && base::find ( out.get ( ), "\"green_average\":0," ) >= 0 && base::find ( out.get ( ), "\"saturation_peak\":1.02" ) >= 0 && base::find ( out.get ( ), "\"hue\":102" ) >= 0;
+	actions::script_run ( "scope_view scope=sideways", picked );
+
+	bool refused = base::find ( picked.get ( ), "scope must be" ) >= 0;
+
+	picked.clear ( );
+	actions::script_run ( "scope_view scope=vectorscope", picked );
+
+	bool chose = refused && workbench::scopes_now.mode == workbench::scope_mode::VECTOR && base::find ( picked.get ( ), "Vectorscope" ) >= 0;
+
+	studio::frame_now.active = studio::workspace::COLOR;
+	draw::surface_size ( page, 1440, 900 );
+	watch_frames ( page, 0.0, 1.0 );
+
+	const workbench::scope_reading& seen = workbench::scopes_now.reading;
+	int32_t red_x = static_cast < int32_t > ( ( -0.1146f + 0.5f ) * static_cast < float > ( workbench::scope_vector ) );
+	int32_t red_y = static_cast < int32_t > ( ( 0.5f - 0.5f ) * static_cast < float > ( workbench::scope_vector ) );
+	bool vectors = seen.vector [ red_y * workbench::scope_vector + red_x ] > seen.samples * 9 / 10;
+	bool parade = seen.parade [ 0 ] [ workbench::scope_levels - 1 ] > 0 && seen.parade [ 1 ] [ 0 ] > 0 && seen.parade [ 1 ] [ workbench::scope_levels - 1 ] == 0;
+
+	workbench::scopes_now.mode = workbench::scope_mode::PARADE;
+	watch_frames ( page, 1.1, 2.0 );
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+	workbench::scopes_now.mode = mode;
+
+	return told && chose && vectors && parade;
+}
+
 bool proof::character_panel_sets_type ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;
