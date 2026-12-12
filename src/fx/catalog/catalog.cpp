@@ -24,6 +24,7 @@
 #include "fx/color_shaders/color_shaders.h"
 #include "fx/blur_shaders/blur_shaders.h"
 #include "fx/tone_shaders/tone_shaders.h"
+#include "fx/grade_shaders/grade_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -137,6 +138,7 @@ void fx::catalog_fill ( ) {
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );
+	grade_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

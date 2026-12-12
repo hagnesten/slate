@@ -247,6 +247,9 @@
     <Filter Include="src\fx\generate">
       <UniqueIdentifier>{32AB62A1-EEB4-4EAA-AB45-E362E5E10630}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\grade_shaders">
+      <UniqueIdentifier>{96667F5C-F0A9-45C4-BDDB-F6D8B154029E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
     </Filter>
@@ -843,6 +846,9 @@
     <ClCompile Include="src\fx\generate\generate.cpp">
       <Filter>src\fx\generate</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp">
+      <Filter>src\fx\grade_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
     </ClCompile>
@@ -1376,6 +1382,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\generate\generate.h">
       <Filter>src\fx\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grade_shaders\grade_shaders.h">
+      <Filter>src\fx\grade_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>

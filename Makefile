@@ -97,6 +97,7 @@ SOURCES = \
 	src/fx/finals/finals.cpp \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
+	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
@@ -277,6 +278,7 @@ HEADERS = \
 	src/fx/finals/finals.h \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
+	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
