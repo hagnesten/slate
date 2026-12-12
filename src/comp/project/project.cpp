@@ -80,6 +80,12 @@ comp::footage* comp::project_footage ( uint64_t id ) {
 	return nullptr;
 }
 
+const media::lut* comp::project_look ( uint64_t id ) {
+	const footage* found = project_footage ( id );
+
+	return found && found->look.size >= 2 ? &found->look : nullptr;
+}
+
 comp::footage* comp::project_find_footage ( const char* key ) {
 	int64_t number = 0;
 

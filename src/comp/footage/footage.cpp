@@ -89,6 +89,15 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
+	if ( file.count ( ) > 4 && file [ 0 ] != 0x89 && !media::jpeg_is ( file.data ( ), file.count ( ) ) && media::cube_is ( file.data ( ), file.count ( ) ) ) {
+		if ( !media::cube_read ( file.data ( ), file.count ( ), into.look ) )
+			return false;
+
+		into.missing = false;
+
+		return true;
+	}
+
 	if ( !( media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image ) ) || image.width < 1 || image.height < 1 )
 		return false;
 

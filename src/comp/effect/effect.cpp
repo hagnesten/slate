@@ -1,5 +1,7 @@
 #include "comp/effect/effect.h"
 #include "fx/tools/tools.h"
+#include "fx/looks/looks.h"
+#include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -46,6 +48,7 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 
 	when.time = time;
 	when.seed = seed;
+	fx::looks_source = project_look;
 	fx::tones_ready ( );
 	known->apply ( picture, values, when );
 }

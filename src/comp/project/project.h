@@ -41,6 +41,8 @@ namespace comp {
 
 	footage* project_footage ( uint64_t id );
 
+	const media::lut* project_look ( uint64_t id );
+
 	footage* project_find_footage ( const char* key );
 
 	void project_write ( base::json& out );

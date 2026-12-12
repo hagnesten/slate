@@ -31,6 +31,13 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 }
 
 void actions::describe_footage ( const comp::footage& from, base::json& out ) {
+	if ( from.look.size >= 2 ) {
+		base::json_put ( out, "kind", "lut" );
+		base::json_put ( out, "size", static_cast < double > ( from.look.size ) );
+
+		return;
+	}
+
 	if ( !from.film.frames.empty ( ) ) {
 		base::json_put ( out, "kind", "video" );
 		base::json_put ( out, "width", static_cast < double > ( from.film.width ) );
@@ -86,6 +93,12 @@ bool actions::layer_add_footage ( const base::json& args, base::json& result, ba
 
 	if ( !source ) {
 		error.add ( "no footage '" ).add ( key ).add ( "'; import it first with footage_import" );
+
+		return false;
+	}
+
+	if ( source->look.size >= 2 ) {
+		error.add ( "'" ).add ( key ).add ( "' is a lookup table, not a picture; put it on a layer with lut_apply" );
 
 		return false;
 	}
