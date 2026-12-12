@@ -16,6 +16,8 @@ namespace proof {
 
 	bool gpu_effects_match_the_processor ( );
 
+	bool golden_frames_agree ( );
+
 	bool every_effect_gives_clean_pixels ( );
 
 	bool color_effects_do_their_math ( );

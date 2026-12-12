@@ -4,6 +4,7 @@
 #include "fx/tools/tools.h"
 #include "fx/shading/shading.h"
 #include "fx/looks/looks.h"
+#include "templates/library/library.h"
 #include "host/gpu/gpu.h"
 #include "host/files/files.h"
 #include "proof/matte_proof/matte_proof.h"
@@ -168,6 +169,53 @@ bool proof::gpu_effects_match_the_processor ( ) {
 	fx::looks_source = kept_looks;
 
 	return fine && shaded >= 229;
+}
+
+bool proof::golden_frames_agree ( ) {
+	base::writer out;
+	int32_t compared = 0;
+	bool fine = true;
+
+	fx::shading_now.software = true;
+
+	if ( !fx::shading_ready ( ) ) {
+		fx::shading_forget ( );
+		fx::shading_now = fx::shading_state { };
+
+		return !host::gpu_now.ready;
+	}
+
+	for ( int32_t i = 0; i < templates::design_count && fine; i += 20 ) {
+		base::writer script;
+		draw::canvas processor;
+		draw::canvas graphics;
+
+		comp::project_reset ( );
+		script.add ( "template_apply name=" ).add ( templates::designs [ i ].name ).add ( " title=Slate subtitle=Golden" );
+
+		if ( actions::script_run ( script.get ( ), out ) != 0 || comp::project_now.comps.empty ( ) )
+			continue;
+
+		const comp::composition& made = comp::project_now.comps.back ( );
+		double time = made.duration * 0.45;
+
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+		comp::compose_frame ( made, time, processor );
+		fx::shading_now.device = fx::render_device::GPU;
+		comp::compose_frame ( made, time, graphics );
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+
+		for ( int32_t p = 0; fine && p < processor.rgba.count ( ); p++ )
+			fine = base::absolute ( processor.rgba [ p ] - graphics.rgba [ p ] ) < 0.004f;
+
+		compared++;
+	}
+
+	comp::project_reset ( );
+	fx::shading_forget ( );
+	fx::shading_now = fx::shading_state { };
+
+	return fine && compared >= 10;
 }
 
 bool proof::effect_catalog_is_complete ( ) {
