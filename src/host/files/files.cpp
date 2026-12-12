@@ -105,6 +105,20 @@ int64_t host::read_input ( void* out, int64_t room ) {
 	return got;
 }
 
+int64_t host::read_input_ready ( void* out, int64_t room ) {
+	win32::handle in = GetStdHandle ( win32::standard_input );
+	uint32_t waiting = 0;
+	uint32_t got = 0;
+
+	if ( !in || in == win32::bad_handle ( ) || !PeekNamedPipe ( in, nullptr, 0, nullptr, &waiting, nullptr ) || waiting == 0 )
+		return 0;
+
+	if ( !ReadFile ( in, out, static_cast < uint32_t > ( base::least < int64_t > ( room, waiting ) ), &got, nullptr ) )
+		return 0;
+
+	return got;
+}
+
 #else
 
 bool host::read_file ( const char* path, base::list < uint8_t >& out ) {
@@ -188,6 +202,16 @@ int64_t host::read_input ( void* out, int64_t room ) {
 	long got = system_call ( call_read, 0, reinterpret_cast < long > ( out ), static_cast < long > ( room ) );
 
 	return got > 0 ? got : 0;
+}
+
+int64_t host::read_input_ready ( void* out, int64_t room ) {
+	int32_t wait [ 2 ] = { 0, 1 };
+	long none [ 2 ] = { 0, 0 };
+
+	if ( system_call ( call_wait, reinterpret_cast < long > ( wait ), 1, reinterpret_cast < long > ( none ), 0, 8 ) <= 0 || !( wait [ 1 ] & 0x10000 ) )
+		return 0;
+
+	return read_input ( out, room );
 }
 
 #endif

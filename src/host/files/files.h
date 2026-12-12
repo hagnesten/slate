@@ -16,4 +16,6 @@ namespace host {
 	void print ( const char* text );
 
 	int64_t read_input ( void* out, int64_t room );
+
+	int64_t read_input_ready ( void* out, int64_t room );
 }

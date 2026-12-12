@@ -31,6 +31,7 @@ extern "C" {
 	__declspec ( dllimport ) int32_t ReadFile ( void* file, void* data, uint32_t bytes, uint32_t* got, void* overlapped );
 	__declspec ( dllimport ) int32_t WriteFile ( void* file, const void* data, uint32_t bytes, uint32_t* put, void* overlapped );
 	__declspec ( dllimport ) int32_t CloseHandle ( void* object );
+	__declspec ( dllimport ) int32_t PeekNamedPipe ( void* pipe, void* data, uint32_t room, uint32_t* got, uint32_t* waiting, uint32_t* left );
 	__declspec ( dllimport ) int32_t GetFileSizeEx ( void* file, int64_t* size );
 	__declspec ( dllimport ) uint32_t GetFileAttributesW ( const wchar_t* path );
 	__declspec ( dllimport ) int32_t DeleteFileW ( const wchar_t* path );
