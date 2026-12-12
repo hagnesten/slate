@@ -166,11 +166,15 @@ SOURCES = \
 	src/media/video/avc/avc_decode/avc_decode.cpp \
 	src/media/video/avc/avc_filter/avc_filter.cpp \
 	src/media/video/avc/avc_frames/avc_frames.cpp \
+	src/media/video/avc/avc_groups/avc_groups.cpp \
 	src/media/video/avc/avc_header/avc_header.cpp \
+	src/media/video/avc/avc_lists/avc_lists.cpp \
 	src/media/video/avc/avc_macroblock/avc_macroblock.cpp \
+	src/media/video/avc/avc_marking/avc_marking.cpp \
 	src/media/video/avc/avc_motion/avc_motion.cpp \
 	src/media/video/avc/avc_params/avc_params.cpp \
 	src/media/video/avc/avc_reader/avc_reader.cpp \
+	src/media/video/avc/avc_reference/avc_reference.cpp \
 	src/media/video/avc/avc_state/avc_state.cpp \
 	src/media/video/avc/avc_tables/avc_tables.cpp \
 	src/media/video/avi/avi.cpp \
@@ -387,11 +391,15 @@ HEADERS = \
 	src/media/video/avc/avc_decode/avc_decode.h \
 	src/media/video/avc/avc_filter/avc_filter.h \
 	src/media/video/avc/avc_frames/avc_frames.h \
+	src/media/video/avc/avc_groups/avc_groups.h \
 	src/media/video/avc/avc_header/avc_header.h \
+	src/media/video/avc/avc_lists/avc_lists.h \
 	src/media/video/avc/avc_macroblock/avc_macroblock.h \
+	src/media/video/avc/avc_marking/avc_marking.h \
 	src/media/video/avc/avc_motion/avc_motion.h \
 	src/media/video/avc/avc_params/avc_params.h \
 	src/media/video/avc/avc_reader/avc_reader.h \
+	src/media/video/avc/avc_reference/avc_reference.h \
 	src/media/video/avc/avc_state/avc_state.h \
 	src/media/video/avc/avc_tables/avc_tables.h \
 	src/media/video/avi/avi.h \

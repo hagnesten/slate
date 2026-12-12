@@ -44,6 +44,13 @@ namespace media {
 		bool cabac = false;
 		bool bottom_order = false;
 		int32_t groups = 1;
+		int32_t group_type = 0;
+		int32_t run_lengths [ 8 ] = { };
+		int32_t top_left [ 8 ] = { };
+		int32_t bottom_right [ 8 ] = { };
+		bool group_direction = false;
+		int32_t group_rate = 1;
+		base::list < uint8_t > group_ids;
 		int32_t references [ 2 ] = { 1, 1 };
 		bool weighted = false;
 		int32_t bipred = 0;
@@ -90,6 +97,7 @@ namespace media {
 		int32_t filter = 0;
 		int32_t alpha = 0;
 		int32_t beta = 0;
+		int32_t group_cycle = 0;
 	};
 
 	struct avc_frame {
@@ -118,6 +126,10 @@ namespace media {
 		base::list < uint8_t > intra;
 		base::list < uint8_t > fields;
 		bool adaptive = false;
+		bool field_coded = false;
+		int32_t marks [ 2 ] = { };
+		int32_t present = 0;
+		bool first_reference = false;
 		base::list < int32_t > list_orders [ 2 ];
 	};
 
@@ -187,14 +199,20 @@ namespace media {
 		int32_t serial = 0;
 		int32_t next_id = 1;
 		base::list < avc_block > blocks;
+		base::list < uint8_t > groups;
 		base::list < avc_slice_record > slices;
 		int32_t width_mbs = 0;
 		int32_t height_mbs = 0;
 		bool mbaff = false;
+		bool field_picture = false;
+		int32_t parity = 0;
+		int32_t open_field = -1;
+		bool second_field = false;
 		bool field_known = false;
 		int32_t scan = 0;
 		int32_t list_count [ 2 ] = { };
 		int32_t lists [ 2 ] [ 33 ] = { };
+		int32_t list_parity [ 2 ] [ 33 ] = { };
 		int32_t previous_order_msb = 0;
 		int32_t previous_order_lsb = 0;
 		int32_t previous_frame_num = 0;
