@@ -217,6 +217,22 @@ bool proof::queue_writes_h264_movies ( ) {
 		sized += media::mov_number ( file.data ( ) + i, 4 ) == media::mov_name ( "stsz" ) && media::mov_number ( file.data ( ) + i + 12, 4 ) == 5 ? 1 : 0;
 	}
 
+	base::writer again;
+	draw::canvas seen;
+
+	again.add ( "comp_create name=Back width=98 height=64 rate=10 duration=0.5\nfootage_import path=\"" ).add ( plain.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_coded.mp4\nfootage_import path=\"" ).add ( quick.get ( ) ).add ( "\"" );
+
+	bool returned = actions::script_run ( again.get ( ), out ) == 0 && comp::project_find ( "Back" ) && comp::project_find ( "Back" )->layers.count ( ) == 1 && comp::project_find ( "Back" )->layers [ 0 ].width == 98.0f;
+
+	if ( returned ) {
+		comp::compose_frame ( *comp::project_find ( "Back" ), 0.25, seen );
+
+		uint32_t middle = draw::canvas_pixel ( seen, 48, 32 );
+		uint32_t corner = draw::canvas_pixel ( seen, 5, 5 );
+
+		returned = ( middle >> 16 & 255 ) > 235 && ( middle >> 8 & 255 ) < 20 && ( middle & 255 ) < 20 && base::absolute ( static_cast < int32_t > ( corner >> 16 & 255 ) - 0x10 ) < 6 && base::absolute ( static_cast < int32_t > ( corner & 255 ) - 0x30 ) < 6;
+	}
+
 	host::remove_file ( plain.get ( ) );
 	host::remove_file ( quick.get ( ) );
 
@@ -225,7 +241,7 @@ bool proof::queue_writes_h264_movies ( ) {
 	comp::project_reset ( );
 	output::queue_reset ( );
 
-	return ran && boxed && tracks == 1 && sized == 1 && refused == 3;
+	return ran && boxed && tracks == 1 && sized == 1 && returned && refused == 3;
 }
 
 bool proof::queue_writes_jpeg_frames ( ) {
