@@ -39,6 +39,7 @@ SOURCES = \
 	src/actions/listen_actions/listen_actions.cpp \
 	src/actions/look_actions/look_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
+	src/actions/multicam_actions/multicam_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/registry/registry.cpp \
@@ -205,6 +206,7 @@ HEADERS = \
 	src/actions/listen_actions/listen_actions.h \
 	src/actions/look_actions/look_actions.h \
 	src/actions/mask_actions/mask_actions.h \
+	src/actions/multicam_actions/multicam_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/registry/registry.h \

@@ -104,6 +104,7 @@ const proof::entry proof::entries [ ] = {
 	{ "queue_writes_jpeg_frames", queue_writes_jpeg_frames },
 	{ "queue_writes_float_frames", queue_writes_float_frames },
 	{ "guides_stay_out_of_renders", guides_stay_out_of_renders },
+	{ "multicam_cuts_between_cameras", multicam_cuts_between_cameras },
 	{ "movies_export_and_import_back", movies_export_and_import_back },
 	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },
 	{ "wav_round_trips", wav_round_trips },

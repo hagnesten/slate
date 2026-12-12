@@ -19,6 +19,8 @@ namespace proof {
 
 	bool guides_stay_out_of_renders ( );
 
+	bool multicam_cuts_between_cameras ( );
+
 	bool movies_export_and_import_back ( );
 
 	bool queue_renders_while_the_interface_runs ( );

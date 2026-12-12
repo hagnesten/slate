@@ -17,6 +17,7 @@
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
 #include "media/sound/wav/wav.h"
+#include "media/sound/listen/listen.h"
 #include "proof/sound_proof/sound_proof.h"
 #include "comp/compose/compose.h"
 #include "host/files/files.h"
@@ -379,6 +380,75 @@ bool proof::guides_stay_out_of_renders ( ) {
 	comp::project_reset ( );
 
 	return hidden && cleared;
+}
+
+bool proof::multicam_cuts_between_cameras ( ) {
+	media::sound first;
+	media::sound second;
+	base::writer movie;
+	base::writer script;
+	base::writer out;
+	uint32_t seed = 7;
+	float level = 0.0f;
+	float trust = 0.0f;
+
+	first.rate = 8000;
+	first.channels = 1;
+	first.samples.resize ( 32000 );
+
+	for ( int32_t i = 0; i < 32000; i++ ) {
+		seed = seed * 1664525u + 1013904223u;
+
+		if ( i % 400 == 0 )
+			level = ( seed >> 28 ) < 6 ? 0.0f : static_cast < float > ( ( seed >> 20 ) & 255 ) / 255.0f;
+
+		first.samples [ i ] = level * ( static_cast < float > ( ( seed >> 8 ) & 0xFFFF ) / 32768.0f - 1.0f );
+	}
+
+	second.rate = 8000;
+	second.channels = 1;
+	second.samples.resize ( 30000 );
+
+	for ( int32_t i = 0; i < 30000; i++ )
+		second.samples [ i ] = first.samples [ i + 2000 ] * 0.6f;
+
+	double later = media::sound_offset ( first, second, 2.0, trust );
+	bool lined = base::absolute ( static_cast < float > ( later - 0.25 ) ) < 0.002f && trust > 0.8f;
+	double earlier = media::sound_offset ( second, first, 2.0, trust );
+
+	lined = lined && base::absolute ( static_cast < float > ( earlier + 0.25 ) ) < 0.002f;
+	temp_path ( "slate_proof_cam.avi", movie );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Shot width=96 height=64 rate=10 duration=1\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"\nrender_start\nfootage_import path=\"" ).add ( movie.get ( ) ).add ( "\"\nmulticam_create main=slate_proof_cam.avi name=Cams\nmulticam_switch comp=Cams footage=slate_proof_cam.avi time=0.5 offset=0.1\nmulticam_switch comp=Cams footage=slate_proof_cam.avi time=0.5 offset=0.2" );
+
+	int32_t failed = actions::script_run ( script.get ( ), out );
+	comp::composition* cams = comp::project_find ( "Cams" );
+
+	host::remove_file ( movie.get ( ) );
+
+	if ( failed != 0 || !cams || cams->width != 96 || cams->height != 64 || cams->layers.count ( ) < 2 )
+		return false;
+
+	int32_t views = 0;
+	bool cut = true;
+
+	for ( const comp::layer& each : cams->layers ) {
+		if ( each.kind != comp::layer_kind::FOOTAGE )
+			continue;
+
+		bool late = each.in_point > 0.25;
+
+		cut = cut && each.muted && base::absolute ( static_cast < float > ( ( late ? each.in_point : each.out_point ) - 0.5 ) ) < 0.001f && base::absolute ( static_cast < float > ( each.start - ( late ? 0.2 : 0.0 ) ) ) < 0.001f;
+		views++;
+	}
+
+	int32_t refused = actions::script_run ( "multicam_switch comp=Cams footage=nope\nmulticam_switch comp=Cams footage=slate_proof_cam.avi time=5\nmulticam_create main=slate_proof_cam.avi name=Cams\nmulticam_offset main=slate_proof_cam.avi other=nope", out );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return lined && cut && views == 2 && refused == 4;
 }
 
 bool proof::movies_export_and_import_back ( ) {

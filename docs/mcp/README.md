@@ -113,6 +113,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_audio_detach` | Moves a movie layer's sound onto its own audio layer, with its volume and pan, and mutes the movie. |
 | `slate_edit_j_cut` | Starts a clip's sound `seconds` before its picture, detaching the sound first when needed. |
 | `slate_edit_l_cut` | Lets a clip's sound run `seconds` past the end of its picture, detaching the sound first when needed. |
+| `slate_multicam_offset` | Lines two recordings (`main`, `other`) up by their sound and returns `offset`, the seconds the second started after the first, with a `trust` from 0 to 1. |
+| `slate_multicam_create` | Makes a composition the size and length of the `main` camera's footage, showing it throughout, with one sound track (`audio`) under it. |
+| `slate_multicam_switch` | Cuts to another camera's `footage` at `time`, kept in step by `offset`; at an existing cut it swaps the camera instead. |
 | `slate_layer_sequence` | Lines the layers up one after another, with an optional `overlap`. |
 | `slate_layer_center` | Centers a layer in the frame, on both axes or one. |
 | `slate_layer_fit` | Scales a layer to the frame: `contain`, `cover`, `width`, `height` or `stretch`. |

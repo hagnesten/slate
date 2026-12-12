@@ -49,6 +49,9 @@
     <Filter Include="src\actions\mask_actions">
       <UniqueIdentifier>{517C8F6E-3214-49CF-B789-AAC034CB2D51}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\multicam_actions">
+      <UniqueIdentifier>{A79972B5-EB08-4C3E-83BD-167564355104}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\project_actions">
       <UniqueIdentifier>{96A5622A-F138-4B2D-8CC5-6304E7DC86E4}</UniqueIdentifier>
     </Filter>
@@ -630,6 +633,9 @@
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp">
       <Filter>src\actions\mask_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp">
+      <Filter>src\actions\multicam_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\project_actions\project_actions.cpp">
       <Filter>src\actions\project_actions</Filter>
     </ClCompile>
@@ -1121,6 +1127,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\mask_actions\mask_actions.h">
       <Filter>src\actions\mask_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\multicam_actions\multicam_actions.h">
+      <Filter>src\actions\multicam_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\project_actions\project_actions.h">
       <Filter>src\actions\project_actions</Filter>
