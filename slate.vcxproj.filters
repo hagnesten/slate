@@ -328,6 +328,9 @@
     <Filter Include="src\media\sound\clip">
       <UniqueIdentifier>{AF7772C0-F621-47A8-8DD6-7B8C638FD8D4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\flac">
+      <UniqueIdentifier>{426AF51A-13D4-46DC-ABD5-76AEE0B880A7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
@@ -801,6 +804,9 @@
     <ClCompile Include="src\media\sound\clip\clip.cpp">
       <Filter>src\media\sound\clip</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\flac\flac.cpp">
+      <Filter>src\media\sound\flac</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
@@ -1262,6 +1268,9 @@
     </ClInclude>
     <ClInclude Include="src\media\sound\clip\clip.h">
       <Filter>src\media\sound\clip</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\flac\flac.h">
+      <Filter>src\media\sound\flac</Filter>
     </ClInclude>
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>

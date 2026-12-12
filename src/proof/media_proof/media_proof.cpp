@@ -6,6 +6,7 @@
 #include "media/video/h264/h264.h"
 #include "media/video/h264_tables/h264_tables.h"
 #include "media/video/h264_read/h264_read.h"
+#include "media/sound/flac/flac.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "base/math/math.h"
@@ -541,6 +542,66 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	bool flat = media::h264_read_setup ( plain_stream, plain_setup.data ( ), plain_setup.count ( ) ) && media::h264_read_unit ( plain_stream, plain_sample.data ( ) + 4, plain_sample.count ( ) - 4 ) && base::same ( plain_stream.luma.data ( ), plain_coder.shown_luma.data ( ), plain_stream.luma.count ( ) ) && base::same ( plain_stream.red.data ( ), plain_coder.shown_red.data ( ), plain_stream.red.count ( ) );
 
 	return exact && close && flat;
+}
+
+bool proof::flac_round_trips_exactly ( ) {
+	media::sound made;
+	media::sound back;
+	media::sound solo;
+	base::list < uint8_t > file;
+	base::list < uint8_t > cut;
+	uint32_t seed = 7;
+	bool exact = true;
+
+	made.rate = 44100;
+	made.channels = 2;
+	made.samples.resize ( 10000 * 2 );
+
+	for ( int32_t i = 0; i < 10000; i++ ) {
+		float tone = base::sine ( static_cast < float > ( i ) * 0.05f ) * 0.5f + base::sine ( static_cast < float > ( i ) * 0.31f ) * 0.2f;
+
+		seed = seed * 1664525u + 1013904223u;
+
+		float hiss = ( static_cast < float > ( seed >> 16 & 255 ) - 128.0f ) / 6000.0f;
+		bool quiet = i >= 4096 && i < 8192;
+
+		made.samples [ i * 2 ] = quiet ? 0.0f : base::round ( tone * 32767.0f ) / 32767.0f;
+		made.samples [ i * 2 + 1 ] = quiet ? 0.0f : base::round ( ( tone * 0.8f + hiss ) * 32767.0f ) / 32767.0f;
+	}
+
+	bool wrote = media::flac_write ( made, 16, file ) && media::flac_is ( file.data ( ), file.count ( ) ) && file.count ( ) < 10000 * 4 * 7 / 10;
+	bool read = wrote && media::flac_read ( file.data ( ), file.count ( ), back ) && back.rate == 44100 && back.channels == 2 && back.samples.count ( ) == made.samples.count ( );
+
+	for ( int32_t i = 0; read && exact && i < made.samples.count ( ); i++ )
+		exact = base::round ( back.samples [ i ] * 32768.0f ) == base::round ( made.samples [ i ] * 32767.0f );
+
+	cut = file;
+	cut.resize ( file.count ( ) - 10 );
+
+	bool partial = read && media::flac_read ( cut.data ( ), cut.count ( ), back ) && back.samples.count ( ) == 4096 * 2 * 2;
+
+	cut [ cut.count ( ) / 4 ] ^= 0x10;
+
+	bool caught = partial && !media::flac_read ( cut.data ( ), cut.count ( ), back );
+
+	solo.rate = 48000;
+	solo.channels = 1;
+	solo.samples.resize ( 5001 );
+
+	for ( int32_t i = 0; i < 5001; i++ )
+		solo.samples [ i ] = base::round ( base::sine ( static_cast < float > ( i ) * 0.02f ) * 0.9f * 8388607.0f ) / 8388607.0f;
+
+	bool deep = media::flac_write ( solo, 24, file ) && media::flac_read ( file.data ( ), file.count ( ), back ) && back.channels == 1 && back.rate == 48000 && back.samples.count ( ) == 5001 && file.count ( ) < 5001 * 3;
+
+	for ( int32_t i = 0; deep && i < 5001; i++ )
+		deep = base::round ( back.samples [ i ] * 8388608.0f ) == base::round ( solo.samples [ i ] * 8388607.0f );
+
+	cut.resize ( 64 );
+
+	for ( int32_t i = 0; i < 64; i++ )
+		cut [ i ] = static_cast < uint8_t > ( i * 7 );
+
+	return wrote && read && exact && partial && caught && deep && !media::flac_read ( cut.data ( ), cut.count ( ), back ) && !media::flac_write ( solo, 20, file );
 }
 
 bool proof::gif_reads_back_its_frames ( ) {

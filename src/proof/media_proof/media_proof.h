@@ -33,6 +33,8 @@ namespace proof {
 
 	bool h264_decodes_what_it_encodes ( );
 
+	bool flac_round_trips_exactly ( );
+
 	bool gif_reads_back_its_frames ( );
 
 	bool tiff_reads_its_packings ( );
