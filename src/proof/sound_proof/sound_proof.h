@@ -29,6 +29,8 @@ namespace proof {
 
 	bool tidy_tools_arrange_and_key ( );
 
+	bool keyframe_assistants_shape_motion ( );
+
 	bool timeline_edits_keep_cuts_closed ( );
 
 	bool speech_and_beats_are_found ( );

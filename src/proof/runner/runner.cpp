@@ -123,6 +123,7 @@ const proof::entry proof::entries [ ] = {
 	{ "more_audio_effects_shape_sound", more_audio_effects_shape_sound },
 	{ "insert_and_overwrite_place_clips", insert_and_overwrite_place_clips },
 	{ "tidy_tools_arrange_and_key", tidy_tools_arrange_and_key },
+	{ "keyframe_assistants_shape_motion", keyframe_assistants_shape_motion },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
 	{ "speech_and_beats_are_found", speech_and_beats_are_found },
 	{ "own_templates_save_and_return", own_templates_save_and_return },
