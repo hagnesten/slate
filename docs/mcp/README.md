@@ -77,6 +77,13 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers. |
+| `slate_caption_add` | Adds one caption: `text`, `time`, `seconds`. |
+| `slate_caption_export` | Writes the composition's captions as .srt or .vtt. |
+| `slate_marker_add` | Puts a marker on the time ruler at `time`, with optional `text`. |
+| `slate_marker_remove` | Removes the marker at `time`, or all with `all=true`. |
+| `slate_marker_list` | Lists markers. |
+| `slate_marker_go` | Moves the playhead to the `next` or `previous` marker. |
 | `slate_layer_split` | Cuts a layer in two at `time`. |
 | `slate_layer_trim` | Moves the `in` or `out` point (`side`) to `time`. |
 | `slate_layer_slide` | Moves a layer and its keyframes in time, `by` seconds or `to` a time. |

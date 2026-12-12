@@ -97,7 +97,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | AAC, MP3, Opus, FLAC, PCM audio | Partial | `src/media/sound`; WAV reads 8, 16, 24 and 32-bit whole and 32 and 64-bit floating samples at any rate and channel count, and writes 16, 24 and 32-bit; resampling is windowed-sinc. The compressed formats are not built |
 | PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Partial | `src/media/images`; PNG reads and writes. JPEG reads baseline and progressive files with any chroma layout, restart markers, gray, YCbCr, RGB and CMYK color and EXIF orientation, and writes baseline or progressive files with per-file Huffman tables and a quality setting. GIF writes (animated, with frame differencing). The rest are not built |
 | Fonts: TrueType and OpenType | Partial | `media/fonts/truetype` reads outlines and metrics; nothing draws with it yet |
-| .cube LUTs, .srt and .vtt captions | Partial | `src/media/color/cube`; 3D .cube reads and writes, with domain lines. 1D tables and captions are not built |
+| .cube LUTs, .srt and .vtt captions | Partial | `src/media/color/cube`; `src/media/text/captions`; 3D .cube reads and writes, with domain lines; .srt and .vtt captions import as timed text layers and export back (`caption_import`, `caption_add`, `caption_export`). 1D tables and caption styling tags are not built |
 
 ## Templates
 
