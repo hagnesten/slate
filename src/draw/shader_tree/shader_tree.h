@@ -69,6 +69,8 @@ namespace draw {
 
 	extern const char* const shader_from_hsl;
 
+	extern const char* const shader_sample;
+
 	struct shader_local {
 		char name [ 32 ] = { };
 		int32_t temp = 0;

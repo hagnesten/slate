@@ -35,6 +35,14 @@ const char* const draw::shader_from_hsl =
 	"_blue = mix(mix(mix(mix(0, 0, _s1), _second, _s2), _chroma, _s3), _chroma, _s4) * (1 - _s5) + _second * _s5;"
 	"_out = clamp(vec(_red, _green, _blue, 0) + _base, 0, 1);";
 
+const char* const draw::shader_sample =
+	"_sx = _arg.x - 0.5; _sy = _arg.y - 0.5;"
+	"_sl = floor(_sx); _st = floor(_sy);"
+	"_su = _sx - _sl; _sv = _sy - _st;"
+	"_sp = pos;"
+	"_sdx = _sl - _sp.x; _sdy = _st - _sp.y;"
+	"_out = fetch(in0, _sdx, _sdy) * ((1 - _su) * (1 - _sv)) + fetch(in0, _sdx + 1, _sdy) * (_su * (1 - _sv)) + fetch(in0, _sdx, _sdy + 1) * ((1 - _su) * _sv) + fetch(in0, _sdx + 1, _sdy + 1) * (_su * _sv);";
+
 void draw::shader_fail ( shader_parser& in, const char* message ) {
 	if ( in.failed )
 		return;
@@ -684,6 +692,9 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 
 	if ( ( base::equal ( name, "grain" ) || base::equal ( name, "grain_layer" ) ) && count == 1 )
 		return shader_grain ( in, args [ 0 ], base::equal ( name, "grain_layer" ) );
+
+	if ( base::equal ( name, "sample" ) && count == 1 )
+		return shader_inline ( in, shader_sample, args [ 0 ] );
 
 	if ( ( base::equal ( name, "to_hsl" ) || base::equal ( name, "from_hsl" ) ) && count == 1 )
 		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args [ 0 ] );
