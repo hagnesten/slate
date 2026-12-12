@@ -3,9 +3,10 @@
 
 output::preset_state output::preset_now;
 
-const output::preset_kind output::preset_kinds [ 7 ] = {
+const output::preset_kind output::preset_kinds [ preset_count ] = {
 	{ "mp4", "MP4 H.264", "mp4", "h264", ".mp4", "" },
 	{ "mov_h264", "QuickTime H.264", "mov", "h264", ".mov", "" },
+	{ "mkv", "Matroska H.264", "mkv", "h264", ".mkv", "" },
 	{ "mov_jpeg", "QuickTime JPEG", "mov", "jpeg", ".mov", "" },
 	{ "avi", "AVI JPEG", "avi", "jpeg", ".avi", "" },
 	{ "gif", "Animated GIF", "gif", "jpeg", ".gif", "256 colors" },
@@ -14,7 +15,7 @@ const output::preset_kind output::preset_kinds [ 7 ] = {
 };
 
 int32_t output::preset_find ( const char* key ) {
-	for ( int32_t i = 0; i < 7; i++ )
+	for ( int32_t i = 0; i < preset_count; i++ )
 		if ( base::equal ( preset_kinds [ i ].key, key ) )
 			return i;
 

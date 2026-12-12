@@ -103,7 +103,7 @@ void workbench::queue_output ( draw::rect area ) {
 	studio::stage_mark ( studio::stage_id ( "spot_output" ), area );
 
 	if ( queue_setting ( studio::stage_id ( "format", id ), studio::cut_top ( area, tall ), "Format", kind.title ) ) {
-		base::json_put ( change, "format", output::preset_kinds [ ( output::preset_now.kind + 1 ) % 7 ].key );
+		base::json_put ( change, "format", output::preset_kinds [ ( output::preset_now.kind + 1 ) % output::preset_count ].key );
 		changed = true;
 	}
 

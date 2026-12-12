@@ -184,7 +184,7 @@ bool proof::queue_writes_sequences_and_gifs ( ) {
 
 	host::remove_file ( movie.get ( ) );
 
-	int32_t refused = actions::script_run ( "render_add path=movie.mkv\nrender_add path=x.gif from=2 to=1\nrender_add path=x.png format=gif\nrender_start\nrender_remove job=99", out );
+	int32_t refused = actions::script_run ( "render_add path=movie.webm\nrender_add path=x.gif from=2 to=1\nrender_add path=x.png format=gif\nrender_start\nrender_remove job=99", out );
 	bool cleared = actions::script_run ( "render_remove", out ) == 0 && output::queue_now.jobs.empty ( );
 
 	comp::project_reset ( );

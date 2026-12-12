@@ -4,6 +4,7 @@
 #include "media/images/gif/gif.h"
 #include "media/video/mov/mov.h"
 #include "media/video/h264/h264.h"
+#include "media/video/mkv/mkv.h"
 
 namespace output {
 	enum class job_state : int32_t {
@@ -32,6 +33,7 @@ namespace output {
 		media::avi_writer movie;
 		media::mov_writer reel;
 		media::h264_writer coder;
+		media::mkv_writer bundle;
 		base::text codec;
 	};
 

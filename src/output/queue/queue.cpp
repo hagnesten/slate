@@ -73,6 +73,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	which.movie = media::avi_writer { };
 	which.reel = media::mov_writer { };
 	which.coder = media::h264_writer { };
+	which.bundle = media::mkv_writer { };
 }
 
 bool output::queue_frame ( job& which ) {
@@ -113,9 +114,10 @@ bool output::queue_frame ( job& which ) {
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
 		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
-	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) ) {
-		bool quick = !which.format.is ( "avi" );
-		bool coded = quick && which.codec.is ( "h264" );
+	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) || which.format.is ( "mkv" ) ) {
+		bool boxed = which.format.is ( "mkv" );
+		bool quick = which.format.is ( "mov" ) || which.format.is ( "mp4" );
+		bool coded = ( quick || boxed ) && which.codec.is ( "h264" );
 		bool loud = comp::mix_heard ( *source );
 		media::picture image;
 		media::jpeg_choice choice;
@@ -129,14 +131,22 @@ bool output::queue_frame ( job& which ) {
 
 			media::h264_begin ( which.coder, frame.width, frame.height, which.quality );
 			media::h264_setup ( which.coder, setup );
-			media::mov_begin ( which.reel, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
-			media::mov_coded ( which.reel, setup.data ( ), setup.count ( ) );
+
+			if ( boxed ) {
+				media::mkv_begin ( which.bundle, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, setup.data ( ), setup.count ( ) );
+			} else {
+				media::mov_begin ( which.reel, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
+				media::mov_coded ( which.reel, setup.data ( ), setup.count ( ) );
+			}
 		}
+
+		if ( which.done == 0 && boxed && !coded )
+			media::mkv_begin ( which.bundle, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, nullptr, 0 );
 
 		if ( which.done == 0 && quick && !coded )
 			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, false );
 
-		if ( which.done == 0 && !quick )
+		if ( which.done == 0 && !quick && !boxed )
 			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
 
 		image.width = frame.width;
@@ -154,7 +164,9 @@ bool output::queue_frame ( job& which ) {
 			return false;
 		}
 
-		if ( quick )
+		if ( boxed )
+			media::mkv_frame ( which.bundle, file.data ( ), file.count ( ) );
+		else if ( quick )
 			media::mov_frame ( which.reel, file.data ( ), file.count ( ) );
 		else
 			media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
@@ -164,7 +176,9 @@ bool output::queue_frame ( job& which ) {
 
 			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
 
-			if ( quick )
+			if ( boxed )
+				media::mkv_sound ( which.bundle, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+			else if ( quick )
 				media::mov_sound ( which.reel, mixed.samples.data ( ), media::sound_frames ( mixed ) );
 			else
 				media::avi_sound ( which.movie, mixed.samples.data ( ), media::sound_frames ( mixed ) );
@@ -219,6 +233,19 @@ bool output::queue_frame ( job& which ) {
 		}
 
 		which.movie = media::avi_writer { };
+	}
+
+	if ( which.format.is ( "mkv" ) ) {
+		media::mkv_end ( which.bundle );
+		which.coder = media::h264_writer { };
+
+		if ( !host::write_file ( which.path.get ( ), which.bundle.file.data ( ), which.bundle.file.count ( ) ) ) {
+			queue_fail ( which, "Could not write the file" );
+
+			return false;
+		}
+
+		which.bundle = media::mkv_writer { };
 	}
 
 	if ( which.format.is ( "mov" ) || which.format.is ( "mp4" ) ) {
