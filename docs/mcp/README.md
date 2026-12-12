@@ -114,6 +114,27 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_precompose` | Moves a layer into a new composition and nests it in place. |
 | `slate_comp_duplicate` | Copies a composition and opens the copy. |
 | `slate_key_shift` | Moves all keyframes of a property `by` seconds. |
+| `slate_layer_rename` | Gives a layer a new `name`. |
+| `slate_layer_align` | Moves a layer against an `edge` of the frame: `left`, `right`, `top`, `bottom`, `center` or `middle`. Layers without a size of their own, such as text, align by their position point. |
+| `slate_layer_distribute` | Spaces the visible, unlocked layers evenly `across` or `down` between the two outermost ones. |
+| `slate_layer_solo_only` | Shows one layer alone; called again it brings the others back. |
+| `slate_layer_unlock_all` | Unlocks every layer. |
+| `slate_layer_show_all` | Turns every layer on and clears every solo. |
+| `slate_layer_flip` | Mirrors a layer `across` or `down`. |
+| `slate_layer_reset` | Centers a layer at full size, upright and solid, and removes the keyframes on those properties. |
+| `slate_layer_fill_time` | Makes a layer last the whole composition. |
+| `slate_layer_select_step` | Selects the `next` layer down or the `previous` one up. |
+| `slate_layer_reverse_order` | Turns the stack of layers upside down. |
+| `slate_comp_fit` | Sets the composition's length to where its last layer ends. |
+| `slate_comp_trim` | Keeps only the time `from` … `to`: everything shifts to start at zero and layers outside are removed. |
+| `slate_comp_resize` | Changes `width` and `height` and keeps layers where they were relative to the center. |
+| `slate_key_copy` | Copies every keyframe of a `property`. |
+| `slate_key_paste` | Pastes the copied keyframes onto a `property` starting at `time`. |
+| `slate_key_snap` | Moves every keyframe of a layer onto a whole frame. |
+| `slate_key_wiggle` | Adds keyframes that jitter a `property` by up to `amount`, `per_second` times a second, between `from` and `to`, with a `seed`. |
+| `slate_key_repeat` | Repeats a property's keyframes end to end `times` more times. |
+| `slate_expression_bake` | Replaces a property's expression with one keyframe per frame holding its result. |
+| `slate_marker_move` | Moves the marker at `from` to `to`. |
 | `slate_key_scale` | Stretches a property's keyframes by `factor`, keeping the first in place. |
 | `slate_key_reverse` | Plays a property's keyframes backward. |
 | `slate_key_ease` | Sets all keyframes of a property to `ease`, `linear` or `hold`. |
