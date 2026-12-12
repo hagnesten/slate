@@ -26,4 +26,6 @@ namespace proof {
 	bool luts_bake_apply_and_curves_bend ( );
 
 	bool captions_and_markers_round_trip ( );
+
+	bool tracking_follows_and_steadies ( );
 }

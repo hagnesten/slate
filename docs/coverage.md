@@ -10,7 +10,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Window with its own title bar | Partial | `src/host/window`, `src/studio/session`; Windows done, Linux and macOS windows not yet |
 | Theme, dark and light | Done | `src/studio/theme` |
 | Interface motion with a pixel-exact landing test | Done | `src/studio/motion`; View > Interface motion sets full, reduced or off; clips in `docs/media/motion_*.gif` |
-| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch. Bin, viewer, timeline, inspector, render queue, the Effects and Templates panels (`src/workbench/views/shelf`, click to add), Scopes (histogram, luma waveform and level readouts, `scope_read`) Mixer (output and per-layer meters, mute) and Character (words, size, tracking, leading, fill, stroke, alignment, bold) are live; the Tracker panel is still empty |
+| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch. Bin, viewer, timeline, inspector, render queue, the Effects and Templates panels (`src/workbench/views/shelf`, click to add), Scopes (histogram, luma waveform and level readouts, `scope_read`) Mixer (output and per-layer meters, mute) and Character (words, size, tracking, leading, fill, stroke, alignment, bold) and Tracker (track, stabilize and attach tools, list of tracks) are live. Panels cannot be rearranged or floated yet |
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
@@ -63,9 +63,9 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Point and planar tracking | Missing | |
+| Point and planar tracking | Partial | `src/actions/track_actions`; `track_point` follows a patch frame to frame with sub-pixel matching and writes the path to a null layer, with a confidence figure; `track_attach` makes a layer follow it. One point only: no rotation, scale or planar tracking yet |
 | 3D camera tracking | Missing | |
-| Stabilizing | Missing | |
+| Stabilizing | Partial | `track_stabilize` moves a layer against a tracked path so the tracked spot holds still. Position only; no rotation or warp stabilizing yet |
 | Roto brush and refine edge | Missing | |
 | Paint, clone, eraser | Missing | |
 | Object removal | Missing | |

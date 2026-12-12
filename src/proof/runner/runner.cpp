@@ -102,6 +102,7 @@ const proof::entry proof::entries [ ] = {
 	{ "layers_split_fit_and_precompose", layers_split_fit_and_precompose },
 	{ "luts_bake_apply_and_curves_bend", luts_bake_apply_and_curves_bend },
 	{ "captions_and_markers_round_trip", captions_and_markers_round_trip },
+	{ "tracking_follows_and_steadies", tracking_follows_and_steadies },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
 	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },

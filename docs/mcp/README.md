@@ -77,6 +77,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_track_point` | Follows a spot in the picture from `x`,`y` over `from` to `to` and records its path on a new null layer. Returns a confidence from 0 to 1. |
+| `slate_track_stabilize` | Moves a layer against a `track` so the tracked spot stays still. |
+| `slate_track_attach` | Makes a layer follow a `track`, keeping where it sits on the first tracked frame. |
 | `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers. |
 | `slate_caption_add` | Adds one caption: `text`, `time`, `seconds`. |
 | `slate_caption_export` | Writes the composition's captions as .srt or .vtt. |

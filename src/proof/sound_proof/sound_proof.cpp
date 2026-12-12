@@ -476,6 +476,49 @@ bool proof::captions_and_markers_round_trip ( ) {
 	return parsed && webbed && empty && placed && marked && written && lit > 100 && dark == 0 && refused == 7;
 }
 
+bool proof::tracking_follows_and_steadies ( ) {
+	base::writer out;
+	float early [ 4 ] = { };
+	float late [ 4 ] = { };
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Shot width=96 height=64 rate=10 duration=1\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nkey_add property=position time=0 value=14,32\nkey_add property=position time=1 value=80,36\ntrack_point x=14 y=32 from=0 to=1 size=28 search=12", out ) != 0 )
+		return false;
+
+	comp::composition* shot = comp::project_find ( "Shot" );
+	comp::layer* track = comp::composition_find ( *shot, "Track 1" );
+	const comp::property* path = track ? comp::layer_property ( *track, "position" ) : nullptr;
+	bool made = track && track->kind == comp::layer_kind::EMPTY && path && path->keys.count ( ) == 10 && base::find ( out.get ( ), "\"frames\":10" ) >= 0;
+
+	if ( !made )
+		return false;
+
+	comp::property_at ( *path, 0.5, early );
+	comp::property_at ( *path, 0.9, late );
+
+	bool followed = base::absolute ( early [ 0 ] - 47.0f ) < 1.0f && base::absolute ( early [ 1 ] - 34.0f ) < 1.0f && base::absolute ( late [ 0 ] - 73.4f ) < 1.0f && base::absolute ( late [ 1 ] - 35.6f ) < 1.0f;
+
+	actions::script_run ( "layer_add_solid name=Tag color=#00ff00 width=6 height=6\nproperty_set property=position value=14,12\ntrack_attach layer=Tag track=\"Track 1\"", out );
+	shot = comp::project_find ( "Shot" );
+
+	draw::canvas frame;
+
+	comp::compose_frame ( *shot, 0.9, frame );
+
+	uint32_t tag = draw::canvas_pixel ( frame, 73, 15 );
+	bool attached = ( ( tag >> 8 ) & 255 ) > 200 && ( ( tag >> 16 ) & 255 ) < 60;
+
+	actions::script_run ( "track_stabilize layer=Dot track=\"Track 1\"", out );
+
+	bool steady = dot_at ( "Shot", 0.0, 14 ) && dot_at ( "Shot", 0.5, 14 ) && dot_at ( "Shot", 0.9, 14 );
+	int32_t refused = actions::script_run ( "track_point x=500 y=10\ntrack_stabilize layer=Dot track=Nothing\ntrack_attach layer=Tag track=Tag", out );
+
+	comp::project_reset ( );
+
+	return followed && attached && steady && refused == 3;
+}
+
 bool proof::audio_survives_saving_and_export ( ) {
 	media::sound made;
 	media::sound read;
