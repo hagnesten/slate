@@ -3,7 +3,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
-#include "media/video/h264/h264.h"
+#include "media/video/avc_encode/avc_encoder/avc_encoder.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -36,7 +36,7 @@ namespace proof {
 
 	bool h264_decodes_what_it_encodes ( );
 
-	bool avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::h264_writer& coder );
+	bool avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder );
 
 	bool avc_picture_of ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, media::picture& out );
 
@@ -65,6 +65,8 @@ namespace proof {
 	void vc3_probe ( );
 
 	bool vc3_round_trips ( );
+
+	void avc_encode_probe ( );
 
 	void avc_access_units ( const base::list < uint8_t >& file, base::list < int32_t >& units );
 

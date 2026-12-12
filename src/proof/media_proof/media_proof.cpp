@@ -3,8 +3,6 @@
 #include "media/images/png/png.h"
 #include "media/images/gif/gif.h"
 #include "media/video/mov/mov.h"
-#include "media/video/h264/h264.h"
-#include "media/video/h264_tables/h264_tables.h"
 #include "media/sound/flac/flac.h"
 #include "media/video/mkv/mkv.h"
 #include "media/images/gif_read/gif_read.h"
@@ -405,7 +403,7 @@ bool proof::mov_round_trips ( ) {
 }
 
 bool proof::h264_stream_is_well_formed ( ) {
-	media::h264_writer coder;
+	media::avc_encoder coder;
 	media::mov_writer made;
 	media::picture frame;
 	base::list < uint8_t > setup;
@@ -418,44 +416,14 @@ bool proof::h264_stream_is_well_formed ( ) {
 	for ( int32_t p = 0; p < 50 * 35; p++ )
 		frame.rgba [ p * 4 ] = static_cast < uint8_t > ( p % 3 == 0 ? 0 : 255 );
 
-	media::h264_begin ( coder, 50, 35, 90 );
-	media::h264_setup ( coder, setup );
-	media::h264_frame ( coder, frame, first );
-	media::h264_frame ( coder, frame, second );
+	media::avc_encode_begin ( coder, 50, 35, 90 );
+	media::avc_encode_setup ( coder, setup );
+	media::avc_encode_frame ( coder, frame, first );
+	media::avc_encode_frame ( coder, frame, second );
 
-	int64_t gap = 0;
-
-	for ( int32_t y = 0; y < 36; y++ )
-		for ( int32_t x = 0; x < 50; x++ )
-			gap += base::absolute ( static_cast < int32_t > ( coder.luma [ y * 64 + x ] ) - static_cast < int32_t > ( coder.shown_luma [ y * 64 + x ] ) );
-
-	bool sized = coder.width == 50 && coder.height == 36 && coder.wide == 4 && coder.tall == 3 && coder.made == 2 && coder.step == 17 && gap < 50 * 36 * 4;
-
-	for ( int32_t table = 0; table < 3; table++ ) {
-		for ( int32_t a = 0; a < 68; a++ ) {
-			for ( int32_t b = 0; b < 68; b++ ) {
-				int32_t short_size = media::h264_token_size [ table ] [ a ];
-				int32_t long_size = media::h264_token_size [ table ] [ b ];
-
-				if ( a != b && short_size > 0 && long_size >= short_size )
-					clean = clean && media::h264_token_code [ table ] [ b ] >> ( long_size - short_size ) != media::h264_token_code [ table ] [ a ];
-			}
-		}
-	}
-
-	for ( int32_t table = 0; table < 15; table++ ) {
-		for ( int32_t a = 0; a < 16 - table; a++ ) {
-			for ( int32_t b = 0; b < 16 - table; b++ ) {
-				int32_t short_size = media::h264_zeros_size [ table ] [ a ];
-				int32_t long_size = media::h264_zeros_size [ table ] [ b ];
-
-				if ( a != b && long_size >= short_size )
-					clean = clean && short_size > 0 && media::h264_zeros_code [ table ] [ b ] >> ( long_size - short_size ) != media::h264_zeros_code [ table ] [ a ];
-			}
-		}
-	}
-	bool described = setup.count ( ) > 16 && setup [ 0 ] == 1 && setup [ 1 ] == 66 && setup [ 4 ] == 0xFF && setup [ 5 ] == 0xE1 && setup [ 8 ] == 0x67 && setup [ 8 + setup [ 7 ] ] == 1 && setup [ 11 + setup [ 7 ] ] == 0x68;
-	bool framed = first.count ( ) > 64 && first.count ( ) < 12 * 384 && media::mov_number ( first.data ( ), 4 ) == static_cast < uint32_t > ( first.count ( ) - 4 ) && first [ 4 ] == 0x65 && second.count ( ) >= first.count ( ) && second.count ( ) <= first.count ( ) + 1 && !base::same ( first.data ( ) + 4, second.data ( ) + 4, 8 );
+	bool sized = coder.width == 50 && coder.height == 36 && coder.width_mbs == 4 && coder.height_mbs == 3 && coder.made == 2 && !coder.last_key;
+	bool described = setup.count ( ) > 16 && setup [ 0 ] == 1 && setup [ 1 ] == 100 && setup [ 4 ] == 0xFF && setup [ 5 ] == 0xE1 && setup [ 8 ] == 0x67 && setup [ 8 + setup [ 7 ] ] == 1 && setup [ 11 + setup [ 7 ] ] == 0x68;
+	bool framed = first.count ( ) > 16 && media::mov_number ( first.data ( ), 4 ) == static_cast < uint32_t > ( first.count ( ) - 4 ) && first [ 4 ] == 0x65 && second [ 4 ] == 0x61 && second.count ( ) < first.count ( ) / 2;
 
 	for ( int32_t i = 5; i + 2 < first.count ( ); i++ )
 		clean = clean && !( first [ i ] == 0 && first [ i + 1 ] == 0 && first [ i + 2 ] < 3 );
@@ -464,15 +432,19 @@ bool proof::h264_stream_is_well_formed ( ) {
 	media::mov_coded ( made, setup.data ( ), setup.count ( ) );
 	media::mov_frame ( made, first.data ( ), first.count ( ) );
 	media::mov_frame ( made, second.data ( ), second.count ( ) );
+	media::mov_not_key ( made );
 	media::mov_end ( made );
 
 	bool boxed = made.open.empty ( ) && media::mov_number ( made.file.data ( ) + 8, 4 ) == media::mov_name ( "isom" );
 	bool named = false;
+	bool synced = false;
 
-	for ( int32_t i = 0; i + 8 < made.file.count ( ); i++ )
-		named = named || ( media::mov_number ( made.file.data ( ) + i, 4 ) == media::mov_name ( "avcC" ) && made.file [ i + 4 ] == 1 && made.file [ i + 5 ] == 66 );
+	for ( int32_t i = 0; i + 16 < made.file.count ( ); i++ ) {
+		named = named || ( media::mov_number ( made.file.data ( ) + i, 4 ) == media::mov_name ( "avcC" ) && made.file [ i + 4 ] == 1 && made.file [ i + 5 ] == 100 );
+		synced = synced || ( media::mov_number ( made.file.data ( ) + i, 4 ) == media::mov_name ( "stss" ) && media::mov_number ( made.file.data ( ) + i + 8, 4 ) == 1 && media::mov_number ( made.file.data ( ) + i + 12, 4 ) == 1 );
+	}
 
-	return sized && described && framed && clean && boxed && named;
+	return sized && described && framed && clean && boxed && named && synced;
 }
 
 bool proof::h264_decodes_what_it_encodes ( ) {
@@ -500,14 +472,14 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	}
 
 	for ( int32_t quality : qualities ) {
-		media::h264_writer coder;
+		media::avc_encoder coder;
 		base::list < uint8_t > setup;
 		base::list < uint8_t > sample;
 		int64_t gap = 0;
 
-		media::h264_begin ( coder, 77, 50, quality );
-		media::h264_setup ( coder, setup );
-		media::h264_frame ( coder, frame, sample );
+		media::avc_encode_begin ( coder, 77, 50, quality );
+		media::avc_encode_setup ( coder, setup );
+		media::avc_encode_frame ( coder, frame, sample );
 		exact = exact && sample.count ( ) > 8 && avc_matches ( setup, sample, coder );
 		close = close && avc_picture_of ( setup, sample, back ) && back.width == 78 && back.height == 50;
 
@@ -530,49 +502,89 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 		}
 	}
 
-	media::h264_writer plain_coder;
-	base::list < uint8_t > plain_setup;
-	base::list < uint8_t > plain_sample;
+	media::avc_encoder moving_coder;
+	media::avc_decoder* decoder = new media::avc_decoder ( );
+	base::list < uint8_t > moving_setup;
+	base::list < uint8_t > moving_sample;
+	bool moving = true;
+	int32_t key_size = 0;
+	int32_t later_size = 0;
 
-	for ( int32_t p = 0; p < 77 * 50; p++ ) {
-		bool dot = p % 77 > 30 && p % 77 < 50 && p / 77 > 15 && p / 77 < 35;
+	media::avc_encode_begin ( moving_coder, 77, 50, 70 );
+	media::avc_encode_setup ( moving_coder, moving_setup );
+	moving = media::avc_setup ( *decoder, moving_setup.data ( ), moving_setup.count ( ) );
 
-		frame.rgba [ p * 4 ] = dot ? 255 : 16;
-		frame.rgba [ p * 4 + 1 ] = dot ? 0 : 32;
-		frame.rgba [ p * 4 + 2 ] = dot ? 0 : 48;
+	for ( int32_t step = 0; step < 6 && moving; step++ ) {
+		for ( int32_t p = 0; p < 77 * 50; p++ ) {
+			int32_t x = p % 77;
+			int32_t y = p / 77;
+			bool dot = x > 10 + step * 4 && x < 30 + step * 4 && y > 15 && y < 35;
+
+			frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : 16 + x );
+			frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 20 : 32 + y );
+			frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 40 : 90 );
+		}
+
+		media::avc_encode_frame ( moving_coder, frame, moving_sample );
+		key_size = step == 0 ? moving_sample.count ( ) : key_size;
+		later_size += step > 0 ? moving_sample.count ( ) : 0;
+		moving = media::avc_sample ( *decoder, moving_sample.data ( ), moving_sample.count ( ) );
+
+		const media::avc_decoder& machine = moving_coder.machine [ 0 ];
+		int32_t newest = -1;
+
+		for ( int32_t i = 0; i < machine.store.count ( ); i++ )
+			if ( machine.store [ i ].used && ( newest < 0 || machine.store [ i ].serial > machine.store [ newest ].serial ) )
+				newest = i;
+
+		int32_t own = -1;
+
+		for ( int32_t i = 0; i < decoder->store.count ( ); i++ )
+			if ( decoder->store [ i ].used && ( own < 0 || decoder->store [ i ].serial > decoder->store [ own ].serial ) )
+				own = i;
+
+		moving = moving && newest >= 0 && own >= 0;
+
+		for ( int32_t c = 0; c < 3 && moving; c++ )
+			for ( int32_t i = 0; moving && i < machine.store [ newest ].planes [ c ].count ( ); i++ )
+				moving = decoder->store [ own ].planes [ c ] [ i ] == machine.store [ newest ].planes [ c ] [ i ];
+
+		media::avc_release ( *decoder );
 	}
 
-	media::h264_begin ( plain_coder, 77, 50, 70 );
-	media::h264_setup ( plain_coder, plain_setup );
-	media::h264_frame ( plain_coder, frame, plain_sample );
+	delete decoder;
 
-	bool flat = avc_matches ( plain_setup, plain_sample, plain_coder );
-
-	return exact && close && flat;
+	return exact && close && moving && later_size < key_size * 3;
 }
 
-bool proof::avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::h264_writer& coder ) {
+bool proof::avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder ) {
 	media::avc_decoder* decoder = new media::avc_decoder ( );
 	bool fine = media::avc_setup ( *decoder, setup.data ( ), setup.count ( ) ) && media::avc_sample ( *decoder, sample.data ( ), sample.count ( ) );
+	const media::avc_decoder& machine = coder.machine [ 0 ];
+	int32_t newest = -1;
 
 	media::avc_flush ( *decoder );
 	fine = fine && decoder->ready.count ( ) == 1;
 
-	if ( fine ) {
+	for ( int32_t i = 0; i < machine.store.count ( ); i++ )
+		if ( machine.store [ i ].used && ( newest < 0 || machine.store [ i ].serial > machine.store [ newest ].serial ) )
+			newest = i;
+
+	if ( fine && newest >= 0 ) {
 		const media::avc_frame& frame = decoder->store [ decoder->ready [ 0 ] ];
-		const base::list < uint8_t >* shown [ 3 ] = { &coder.shown_luma, &coder.shown_blue, &coder.shown_red };
+		const media::avc_frame& shown = machine.store [ newest ];
 
 		for ( int32_t c = 0; c < 3 && fine; c++ ) {
-			fine = frame.planes [ c ].count ( ) == shown [ c ]->count ( );
+			fine = frame.planes [ c ].count ( ) == shown.planes [ c ].count ( );
 
 			for ( int32_t i = 0; fine && i < frame.planes [ c ].count ( ); i++ )
-				fine = frame.planes [ c ] [ i ] == ( *shown [ c ] ) [ i ];
+				fine = frame.planes [ c ] [ i ] == shown.planes [ c ] [ i ];
 		}
 	}
 
 	delete decoder;
 
-	return fine;
+	return fine && newest >= 0;
 }
 
 bool proof::avc_picture_of ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, media::picture& out ) {
@@ -596,7 +608,7 @@ bool proof::avc_picture_of ( const base::list < uint8_t >& setup, const base::li
 bool proof::mkv_round_trips ( ) {
 	media::mkv_writer made;
 	media::mkv_writer coded;
-	media::h264_writer coder;
+	media::avc_encoder coder;
 	media::film read;
 	media::picture frame;
 	media::picture back;
@@ -606,8 +618,8 @@ bool proof::mkv_round_trips ( ) {
 	bool wrote = true;
 
 	media::mkv_begin ( made, 48, 32, 12.5, 8000, nullptr, 0 );
-	media::h264_begin ( coder, 48, 32, 90 );
-	media::h264_setup ( coder, setup );
+	media::avc_encode_begin ( coder, 48, 32, 90 );
+	media::avc_encode_setup ( coder, setup );
 	media::mkv_begin ( coded, 48, 32, 25.0, 0, setup.data ( ), setup.count ( ) );
 	tone.resize ( 640 * 2 );
 
@@ -626,7 +638,7 @@ bool proof::mkv_round_trips ( ) {
 		}
 
 		media::mkv_sound ( made, tone.data ( ), 640 );
-		media::h264_frame ( coder, frame, packed );
+		media::avc_encode_frame ( coder, frame, packed );
 		media::mkv_frame ( coded, packed.data ( ), packed.count ( ) );
 	}
 
@@ -1197,6 +1209,73 @@ bool proof::vc3_round_trips ( ) {
 	return close && smaller && ten && rgb && boxed && refused && !media::vc3_read ( high.data ( ), high.count ( ), again );
 }
 
+void proof::avc_encode_probe ( ) {
+	base::writer input_path;
+	base::writer output_path;
+	base::list < uint8_t > input;
+	base::list < uint8_t > stream;
+	media::avc_encoder* coder = new media::avc_encoder ( );
+
+	temp_path ( "slate_enc_probe.rgba", input_path );
+	temp_path ( "slate_avc_probe.264", output_path );
+
+	if ( !host::file_exists ( input_path.get ( ) ) || !host::read_file ( input_path.get ( ), input ) || input.count ( ) < 12 ) {
+		delete coder;
+
+		return;
+	}
+
+	int32_t width = static_cast < int32_t > ( input [ 0 ] | input [ 1 ] << 8 );
+	int32_t height = static_cast < int32_t > ( input [ 2 ] | input [ 3 ] << 8 );
+	int32_t quality = input [ 4 ];
+	int64_t frame_size = static_cast < int64_t > ( width ) * height * 4;
+	media::picture frame;
+
+	media::avc_encode_begin ( *coder, width, height, quality );
+
+	const base::list < uint8_t >* sets [ 2 ] = { &coder->sequence, &coder->set };
+
+	for ( const base::list < uint8_t >* each : sets ) {
+		stream.push ( 0 );
+		stream.push ( 0 );
+		stream.push ( 0 );
+		stream.push ( 1 );
+
+		for ( uint8_t byte : *each )
+			stream.push ( byte );
+	}
+
+	frame.width = width;
+	frame.height = height;
+	frame.rgba.resize ( static_cast < int32_t > ( frame_size ) );
+
+	for ( int64_t at = 8; frame_size > 0 && at + frame_size <= input.count ( ); at += frame_size ) {
+		base::list < uint8_t > sample;
+
+		for ( int64_t i = 0; i < frame_size; i++ )
+			frame.rgba [ static_cast < int32_t > ( i ) ] = input [ static_cast < int32_t > ( at + i ) ];
+
+		media::avc_encode_frame ( *coder, frame, sample );
+
+		for ( int32_t i = 0; i + 4 <= sample.count ( ); ) {
+			int32_t length = static_cast < int32_t > ( media::mov_number ( sample.data ( ) + i, 4 ) );
+
+			stream.push ( 0 );
+			stream.push ( 0 );
+			stream.push ( 0 );
+			stream.push ( 1 );
+
+			for ( int32_t k = 0; k < length; k++ )
+				stream.push ( sample [ i + 4 + k ] );
+
+			i += 4 + length;
+		}
+	}
+
+	host::write_file ( output_path.get ( ), stream.data ( ), stream.count ( ) );
+	delete coder;
+}
+
 void proof::avc_access_units ( const base::list < uint8_t >& file, base::list < int32_t >& units ) {
 	bool slice_seen = false;
 
@@ -1300,17 +1379,18 @@ void proof::avc_probe ( ) {
 
 bool proof::avc_decodes_streams ( ) {
 	media::picture frame;
-	media::h264_writer coder;
+	media::avc_encoder coder;
 	media::mov_writer reel;
 	media::film movie;
 	media::picture shown;
 	base::list < uint8_t > setup;
 	bool close = true;
 
+	avc_encode_probe ( );
 	avc_probe ( );
 	jpeg_scene ( frame, 48, 32 );
-	media::h264_begin ( coder, 48, 32, 80 );
-	media::h264_setup ( coder, setup );
+	media::avc_encode_begin ( coder, 48, 32, 80 );
+	media::avc_encode_setup ( coder, setup );
 	media::mov_begin ( reel, coder.width, coder.height, 25.0, 0, true );
 	media::mov_coded ( reel, setup.data ( ), setup.count ( ) );
 
@@ -1320,7 +1400,7 @@ bool proof::avc_decodes_streams ( ) {
 		for ( int32_t p = 0; p < 48 * 32; p++ )
 			frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( i * 60 );
 
-		media::h264_frame ( coder, frame, sample );
+		media::avc_encode_frame ( coder, frame, sample );
 		media::mov_frame ( reel, sample.data ( ), sample.count ( ) );
 	}
 

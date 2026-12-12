@@ -210,7 +210,7 @@ bool proof::queue_writes_h264_movies ( ) {
 	output::queue_reset ( );
 	script.add ( "comp_create name=Out width=97 height=64 rate=10 duration=0.5\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nrender_add path=\"" ).add ( plain.get ( ) ).add ( "\" quality=70\nrender_add path=\"" ).add ( quick.get ( ) ).add ( "\" codec=h264\nrender_start" );
 
-	bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 2 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 1 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].coder.luma.empty ( );
+	bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 2 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 1 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].coder.machine.empty ( );
 	bool boxed = ran && host::read_file ( plain.get ( ), file ) && file.count ( ) > 600 && file.count ( ) < 20000 && media::mov_number ( file.data ( ) + 8, 4 ) == media::mov_name ( "isom" ) && host::read_file ( quick.get ( ), other ) && other.count ( ) > 600 && media::mov_number ( other.data ( ) + 8, 4 ) == media::mov_name ( "qt  " );
 	int32_t tracks = 0;
 	int32_t sized = 0;
