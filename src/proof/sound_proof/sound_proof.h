@@ -32,4 +32,6 @@ namespace proof {
 	bool red_at ( const char* name, int32_t x, int32_t y );
 
 	bool layers_have_depth_and_cameras ( );
+
+	bool transitions_bring_layers_in_and_out ( );
 }

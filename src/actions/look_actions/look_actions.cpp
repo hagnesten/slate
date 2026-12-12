@@ -100,7 +100,69 @@ bool actions::lut_export ( const base::json& args, base::json& result, base::wri
 	return true;
 }
 
+bool actions::transition_add ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	const char* key = base::json_text ( args, "kind", "linear_wipe" );
+	const char* side = base::json_text ( args, "at", "in" );
+	const fx::kind* known = fx::catalog_find ( key );
+
+	if ( !on )
+		return false;
+
+	if ( !known || !base::equal ( known->group, "Transition" ) ) {
+		error.add ( "no transition '" ).add ( key ).add ( "'; the kinds are:" );
+
+		for ( const fx::kind& each : fx::catalog_now )
+			if ( base::equal ( each.group, "Transition" ) )
+				error.add ( " " ).add ( each.name );
+
+		return false;
+	}
+
+	double seconds = base::json_number ( args, "seconds", 0.5 );
+	bool entering = base::equal ( side, "in" );
+
+	if ( ( !entering && !base::equal ( side, "out" ) ) || seconds <= 0.0 || seconds > on->out_point - on->in_point ) {
+		error.add ( "'at' must be in or out, and 'seconds' above 0 and no longer than the layer" );
+
+		return false;
+	}
+
+	comp::effect made = comp::effect_make ( *known );
+	comp::property* progress = comp::effect_property ( made, "progress" );
+	float shown [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	float gone [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+	double from = entering ? on->in_point : on->out_point - seconds;
+
+	comp::keyframe& first = comp::property_set_key ( *progress, from, entering ? gone : shown );
+
+	first.mode_in = comp::key_mode_from ( "ease" );
+	first.mode_out = comp::key_mode_from ( "ease" );
+
+	comp::keyframe& second = comp::property_set_key ( *progress, from + seconds, entering ? shown : gone );
+
+	second.mode_in = comp::key_mode_from ( "ease" );
+	second.mode_out = comp::key_mode_from ( "ease" );
+	on->effects.push ( made );
+	base::json_put ( result, "layer", on->name.get ( ) );
+	base::json_put ( result, "transition", known->name );
+	base::json_put ( result, "from", from );
+	base::json_put ( result, "to", from + seconds );
+	base::json_put ( result, "effects", static_cast < double > ( on->effects.count ( ) ) );
+
+	return true;
+}
+
 void actions::look_actions_add ( ) {
+	action& change = registry_add ( "transition_add", "Add transition", "Effect", "Brings a layer in or takes it out with a wipe, dissolve or slide, keyframed for you at the layer's start or end.", transition_add, true );
+
+	with_text ( change, "comp", false, "Composition name; the open one when left out" );
+	with_text ( change, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( change, "kind", false, "linear_wipe, radial_wipe, iris_wipe, blinds, checker_wipe, dissolve, gradient_wipe, slide or barn_doors" );
+	with_text ( change, "at", false, "in for the layer's start, out for its end; in when left out" );
+	with_number ( change, "seconds", false, "Length of the transition; 0.5 when left out" );
+
 	action& apply = registry_add ( "lut_apply", "Apply LUT", "Effect", "Grades a layer through an imported .cube lookup table.", lut_apply, true );
 
 	with_text ( apply, "comp", false, "Composition name; the open one when left out" );

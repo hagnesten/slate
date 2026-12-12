@@ -4,6 +4,7 @@
 #include "comp/mix/mix.h"
 #include "templates/library/library.h"
 #include "media/color/cube/cube.h"
+#include "proof/fx_proof/fx_proof.h"
 #include "media/text/captions/captions.h"
 #include "workbench/playback/playback.h"
 #include "host/speaker/speaker.h"
@@ -573,6 +574,57 @@ bool proof::layers_have_depth_and_cameras ( ) {
 	comp::project_reset ( );
 
 	return flat && far && turned && panned && closer && zoomed && listed && refused == 2 && back;
+}
+
+bool proof::transitions_bring_layers_in_and_out ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Cut width=200 height=200 rate=10 duration=4\nlayer_add_solid name=Wall color=#ff0000\nlayer_set in=1 out=3\ntransition_add kind=linear_wipe at=in seconds=1\ntransition_add kind=iris_wipe at=out seconds=0.5", out ) != 0 )
+		return false;
+
+	const comp::composition* cut = comp::project_find ( "Cut" );
+	draw::canvas frame;
+	bool keyed = cut->layers [ 0 ].effects.count ( ) == 2 && cut->layers [ 0 ].effects [ 0 ].properties [ 0 ].keys.count ( ) == 2 && cut->layers [ 0 ].effects [ 1 ].properties [ 0 ].keys [ 0 ].time == 2.5;
+
+	comp::compose_frame ( *cut, 1.5, frame, 0, false );
+
+	bool half = frame.rgba [ ( 100 * 200 + 150 ) * 4 + 3 ] > 0.99f && frame.rgba [ ( 100 * 200 + 50 ) * 4 + 3 ] < 0.01f;
+
+	comp::compose_frame ( *cut, 2.2, frame, 0, false );
+
+	bool whole = frame.rgba [ ( 100 * 200 + 5 ) * 4 + 3 ] > 0.99f && frame.rgba [ ( 5 * 200 + 195 ) * 4 + 3 ] > 0.99f;
+
+	comp::compose_frame ( *cut, 2.9, frame, 0, false );
+
+	bool closing = frame.rgba [ ( 100 * 200 + 100 ) * 4 + 3 ] > 0.99f && frame.rgba [ ( 20 * 200 + 20 ) * 4 + 3 ] < 0.01f;
+	const char* const kinds [ 9 ] = { "linear_wipe", "radial_wipe", "iris_wipe", "blinds", "checker_wipe", "dissolve", "gradient_wipe", "slide", "barn_doors" };
+	bool ends = true;
+
+	for ( const char* kind : kinds ) {
+		draw::canvas shown;
+		draw::canvas gone;
+		float covered = 0.0f;
+		float left = 0.0f;
+
+		fx_picture ( shown );
+		fx_picture ( gone );
+		ends = ends && fx_run ( kind, shown, "progress", 0.0f ) && fx_run ( kind, gone, "progress", 100.0f );
+
+		for ( int32_t i = 0; i < 64 * 48; i++ ) {
+			covered += shown.rgba [ i * 4 + 3 ];
+			left += gone.rgba [ i * 4 + 3 ];
+		}
+
+		ends = ends && covered > 32.0f * 24.0f * 0.97f && left < 32.0f * 24.0f * 0.03f;
+	}
+
+	int32_t refused = actions::script_run ( "transition_add kind=gaussian_blur\ntransition_add kind=slide at=sideways\ntransition_add kind=slide seconds=9", out );
+
+	comp::project_reset ( );
+
+	return keyed && half && whole && closing && ends && refused == 3;
 }
 
 bool proof::audio_survives_saving_and_export ( ) {

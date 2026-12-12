@@ -104,6 +104,7 @@ const proof::entry proof::entries [ ] = {
 	{ "captions_and_markers_round_trip", captions_and_markers_round_trip },
 	{ "tracking_follows_and_steadies", tracking_follows_and_steadies },
 	{ "layers_have_depth_and_cameras", layers_have_depth_and_cameras },
+	{ "transitions_bring_layers_in_and_out", transitions_bring_layers_in_and_out },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
 	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },
