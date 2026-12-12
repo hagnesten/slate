@@ -5,6 +5,8 @@
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/queue_view/queue_view.h"
 #include "workbench/views/shelf/shelf.h"
+#include "workbench/views/scopes/scopes.h"
+#include "workbench/views/mixer/mixer.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -35,6 +37,10 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		effects_view ( area );
 	else if ( kind == studio::view_kind::TEMPLATES )
 		templates_view ( area );
+	else if ( kind == studio::view_kind::SCOPES )
+		scopes_view ( area );
+	else if ( kind == studio::view_kind::MIXER )
+		mixer_view ( area );
 	else
 		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 

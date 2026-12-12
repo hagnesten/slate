@@ -463,8 +463,14 @@
     <Filter Include="src\workbench\views\inspector">
       <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\mixer">
+      <UniqueIdentifier>{310EE46F-F72C-45AB-9E4A-9B4B9F836D9E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\queue_view">
       <UniqueIdentifier>{719A91CD-BEAF-4571-B196-184E91DC6C6B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\scopes">
+      <UniqueIdentifier>{3A4EBCB0-2040-4F8B-BA11-DFFE77A64ECB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\shelf">
       <UniqueIdentifier>{A65877F9-C464-42B9-B5C4-3A5FF7368F8E}</UniqueIdentifier>
@@ -843,8 +849,14 @@
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
       <Filter>src\workbench\views\inspector</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\mixer\mixer.cpp">
+      <Filter>src\workbench\views\mixer</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp">
       <Filter>src\workbench\views\queue_view</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\scopes\scopes.cpp">
+      <Filter>src\workbench\views\scopes</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp">
       <Filter>src\workbench\views\shelf</Filter>
@@ -1239,8 +1251,14 @@
     <ClInclude Include="src\workbench\views\inspector\inspector.h">
       <Filter>src\workbench\views\inspector</Filter>
     </ClInclude>
+    <ClInclude Include="src\workbench\views\mixer\mixer.h">
+      <Filter>src\workbench\views\mixer</Filter>
+    </ClInclude>
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h">
       <Filter>src\workbench\views\queue_view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\scopes\scopes.h">
+      <Filter>src\workbench\views\scopes</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\shelf\shelf.h">
       <Filter>src\workbench\views\shelf</Filter>
