@@ -85,6 +85,7 @@ SOURCES = \
 	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/extras/extras.cpp \
+	src/fx/finals/finals.cpp \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grades/grades.cpp \
@@ -249,6 +250,7 @@ HEADERS = \
 	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \
 	src/fx/extras/extras.h \
+	src/fx/finals/finals.h \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/grades/grades.h \
