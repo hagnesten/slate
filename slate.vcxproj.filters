@@ -460,6 +460,9 @@
     <Filter Include="src\workbench\views\bin">
       <UniqueIdentifier>{9D0D6D8A-9C34-4DC3-88B1-DBDD5946B407}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\character">
+      <UniqueIdentifier>{C91AA13A-9551-4DF2-A1EB-2AF155C4454A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\inspector">
       <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
     </Filter>
@@ -845,6 +848,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\bin\bin.cpp">
       <Filter>src\workbench\views\bin</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\character\character.cpp">
+      <Filter>src\workbench\views\character</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
       <Filter>src\workbench\views\inspector</Filter>
@@ -1247,6 +1253,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\bin\bin.h">
       <Filter>src\workbench\views\bin</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\character\character.h">
+      <Filter>src\workbench\views\character</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\inspector\inspector.h">
       <Filter>src\workbench\views\inspector</Filter>

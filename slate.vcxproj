@@ -148,6 +148,7 @@
     <ClCompile Include="src\workbench\playback\playback.cpp" />
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
+    <ClCompile Include="src\workbench\views\character\character.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
@@ -284,6 +285,7 @@
     <ClInclude Include="src\workbench\playback\playback.h" />
     <ClInclude Include="src\workbench\timecode\timecode.h" />
     <ClInclude Include="src\workbench\views\bin\bin.h" />
+    <ClInclude Include="src\workbench\views\character\character.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
