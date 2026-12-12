@@ -102,6 +102,12 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_split` | Cuts a layer in two at `time`. |
 | `slate_layer_trim` | Moves the `in` or `out` point (`side`) to `time`. |
 | `slate_layer_slide` | Moves a layer and its keyframes in time, `by` seconds or `to` a time. |
+| `slate_edit_ripple` | Trims the `in` or `out` edge (`side`) of a layer to `time` or `by` seconds and moves everything after it to keep the timeline closed. |
+| `slate_edit_roll` | Moves the cut between a layer and the one that starts where it ends, to `time` or `by` seconds. |
+| `slate_edit_slip` | Shows a different part of the source, `by` seconds, without moving the layer. |
+| `slate_edit_slide` | Moves a layer `by` seconds between its neighbors, which lengthen and shorten to match. |
+| `slate_edit_ripple_delete` | Removes a layer and closes the gap it leaves. |
+| `slate_edit_gap` | Opens a gap of `seconds` at `time` by moving later layers, or closes one with a negative number. |
 | `slate_layer_sequence` | Lines the layers up one after another, with an optional `overlap`. |
 | `slate_layer_center` | Centers a layer in the frame, on both axes or one. |
 | `slate_layer_fit` | Scales a layer to the frame: `contain`, `cover`, `width`, `height` or `stretch`. |

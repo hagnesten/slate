@@ -74,7 +74,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Track timeline: insert, overwrite, ripple, roll, slip, slide | Missing | |
+| Track timeline: insert, overwrite, ripple, roll, slip, slide | Partial | `src/actions/edit_actions`; ripple trim on either edge, roll, slip, slide, ripple delete and insert or close gap work as actions on layers, with keyframes carried along and neighbors found where one layer ends as the next begins. They run from the Edit menu, the finder and tools; there are no drag tools for them in the timeline yet, and no insert or overwrite of new footage at the playhead |
 | Multicam, nested sequences, J and L cuts | Missing | |
 | Captions, silence removal, beat markers, auto-reframe | Partial | `src/media/sound/listen`, `src/actions/listen_actions`; `speech_find` reports where speech and silence are, `caption_detect` adds a caption for each stretch of speech and spreads the words you give over them in order, `beat_markers` puts a marker on each beat, and `silence_remove` cuts the quiet stretches out of a layer and closes the gaps (keyframes on the layer are not moved with the pieces). Slate does not recognize the words itself: there is no speech-to-text model. No auto-reframe yet |
 
