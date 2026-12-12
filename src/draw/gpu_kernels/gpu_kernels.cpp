@@ -1,11 +1,11 @@
 #include "draw/gpu_kernels/gpu_kernels.h"
 
-void draw::kernel_declare ( shader_words& into, int32_t reads, int32_t temps ) {
+void draw::kernel_declare ( shader_words& into, int32_t reads, int32_t temps, int32_t constants ) {
 	words_one ( into, op_dcl_global_flags, refactoring_allowed );
 	words_op ( into, op_dcl_constant_buffer );
 	words_add ( into, words_operand ( words_swizzle ( 0, 1, 2, 3 ), place_constants, 2 ) );
 	words_add ( into, 0 );
-	words_add ( into, 1 );
+	words_add ( into, static_cast < uint32_t > ( constants ) );
 
 	for ( int32_t i = 0; i < reads; i++ ) {
 		words_op ( into, op_dcl_resource_structured );
@@ -60,7 +60,7 @@ void draw::kernel_over ( base::list < uint8_t >& out ) {
 	shader_words made;
 
 	words_start ( made, words_compute );
-	kernel_declare ( made, 1, 3 );
+	kernel_declare ( made, 1, 3, 1 );
 	kernel_guard ( made );
 	kernel_load ( made, 0, place_resource, 0 );
 	words_op ( made, op_mul );

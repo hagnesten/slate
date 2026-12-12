@@ -1,0 +1,99 @@
+#pragma once
+
+#include "draw/shader_words/shader_words.h"
+#include "base/writer/writer.h"
+
+namespace draw {
+	constexpr int32_t shader_inputs = 8;
+
+	constexpr int32_t shader_params = 15;
+
+	constexpr int32_t shader_locals = 64;
+
+	constexpr uint32_t op_dp3 = 16;
+	constexpr uint32_t op_dp4 = 17;
+	constexpr uint32_t op_exp = 25;
+	constexpr uint32_t op_frc = 26;
+	constexpr uint32_t op_ge = 29;
+	constexpr uint32_t op_log = 47;
+	constexpr uint32_t op_lt = 49;
+	constexpr uint32_t op_round_ni = 65;
+	constexpr uint32_t op_rsq = 68;
+	constexpr uint32_t op_sqrt = 75;
+	constexpr uint32_t saturate_result = 1u << 13;
+	constexpr uint32_t absolute_operand = 0x81;
+
+	enum class shader_source {
+		TEMP,
+		PARAM,
+		NUMBER
+	};
+
+	struct shader_value {
+		shader_source source = shader_source::NUMBER;
+		int32_t index = 0;
+		float number [ 4 ] = { };
+		uint32_t swizzle = 0xE4u;
+		uint32_t modifier = 0;
+	};
+
+	struct shader_function {
+		const char* name;
+		uint32_t opcode;
+		int32_t count;
+		uint32_t extra;
+	};
+
+	extern const shader_function shader_functions [ 12 ];
+
+	struct shader_local {
+		char name [ 32 ] = { };
+		int32_t temp = 0;
+	};
+
+	struct shader_parser {
+		const char* at = nullptr;
+		shader_words body;
+		int32_t temps = 0;
+		int32_t inputs = 0;
+		int32_t input_temps [ shader_inputs ] = { };
+		int32_t under_temp = -1;
+		int32_t out_temp = -1;
+		bool failed = false;
+		base::writer* error = nullptr;
+		shader_local locals [ shader_locals ];
+		int32_t local_count = 0;
+	};
+
+	void shader_fail ( shader_parser& in, const char* message );
+
+	void shader_blank ( shader_parser& in );
+
+	bool shader_take ( shader_parser& in, char letter );
+
+	int32_t shader_name ( shader_parser& in, char* out, int32_t room );
+
+	int32_t shader_temp ( shader_parser& in );
+
+	void shader_operand ( shader_parser& in, const shader_value& value );
+
+	shader_value shader_emit ( shader_parser& in, uint32_t opcode, const shader_value* sources, int32_t count, uint32_t extra = 0 );
+
+	shader_value shader_number ( float value );
+
+	shader_value shader_load ( shader_parser& in, int32_t which, bool under );
+
+	shader_value shader_call ( shader_parser& in, const char* name );
+
+	shader_value shader_primary ( shader_parser& in );
+
+	shader_value shader_unary ( shader_parser& in );
+
+	shader_value shader_term ( shader_parser& in );
+
+	shader_value shader_expr ( shader_parser& in );
+
+	bool shader_statement ( shader_parser& in );
+
+	bool shader_compile ( const char* source, base::list < uint8_t >& out, base::writer& error );
+}

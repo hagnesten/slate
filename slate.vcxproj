@@ -80,6 +80,7 @@
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\path\path.cpp" />
+    <ClCompile Include="src\draw\shader_tree\shader_tree.cpp" />
     <ClCompile Include="src\draw\shader_words\shader_words.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
@@ -255,6 +256,7 @@
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\path\path.h" />
+    <ClInclude Include="src\draw\shader_tree\shader_tree.h" />
     <ClInclude Include="src\draw\shader_words\shader_words.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />

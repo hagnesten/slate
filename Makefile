@@ -79,6 +79,7 @@ SOURCES = \
 	src/draw/gpu_kernels/gpu_kernels.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
+	src/draw/shader_tree/shader_tree.cpp \
 	src/draw/shader_words/shader_words.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
@@ -254,6 +255,7 @@ HEADERS = \
 	src/draw/gpu_kernels/gpu_kernels.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
+	src/draw/shader_tree/shader_tree.h \
 	src/draw/shader_words/shader_words.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \

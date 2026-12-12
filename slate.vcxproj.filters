@@ -190,6 +190,9 @@
     <Filter Include="src\draw\path">
       <UniqueIdentifier>{CAAC32B2-0768-4228-8A32-5651996D0885}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\shader_tree">
+      <UniqueIdentifier>{42C208B3-46A6-4C60-B746-4A1655FBDE3F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\shader_words">
       <UniqueIdentifier>{1D45A8CD-47FF-46DB-8E4E-9DA220232A4A}</UniqueIdentifier>
     </Filter>
@@ -774,6 +777,9 @@
     <ClCompile Include="src\draw\path\path.cpp">
       <Filter>src\draw\path</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\shader_tree\shader_tree.cpp">
+      <Filter>src\draw\shader_tree</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\shader_words\shader_words.cpp">
       <Filter>src\draw\shader_words</Filter>
     </ClCompile>
@@ -1292,6 +1298,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\path\path.h">
       <Filter>src\draw\path</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\shader_tree\shader_tree.h">
+      <Filter>src\draw\shader_tree</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\shader_words\shader_words.h">
       <Filter>src\draw\shader_words</Filter>

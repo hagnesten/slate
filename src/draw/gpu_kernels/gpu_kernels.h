@@ -5,7 +5,7 @@
 namespace draw {
 	constexpr int32_t kernel_group = 64;
 
-	void kernel_declare ( shader_words& into, int32_t reads, int32_t temps );
+	void kernel_declare ( shader_words& into, int32_t reads, int32_t temps, int32_t constants );
 
 	void kernel_guard ( shader_words& into );
 
