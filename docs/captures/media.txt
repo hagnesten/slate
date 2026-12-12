@@ -22,6 +22,7 @@ effects.png     slate --script docs/captures/effects.txt --capture docs/media/ef
 effect_menu.png slate --script docs/captures/effects.txt --capture docs/media/effect_menu.png --menu effect
 effects_patterns.png slate --script docs/captures/patterns.txt
 export_blur.gif      slate --script docs/captures/blur.txt
+graph.png            slate --script docs/captures/graph.txt --capture docs/media/graph.png --width 1920 --height 1080 --workspace motion
 captions.png         slate --run "comp_create name=Talk width=1280 height=720 duration=6; comp_set background=#2c3136; layer_add_shape name=Disc shape=ellipse width=260 color=#e6c34a; caption_add text=Captions-sit-here\nwith-an-outline time=0 seconds=4; marker_add time=1 text=Beat; marker_add time=3.5; comp_time time=2" --capture docs/media/captions.png --width 1920 --height 1080
 template_logo.png    slate --run "template_apply name=logo_reveal title=Slate subtitle=Made-from-scratch; render_frame time=3 path=docs/media/template_logo.png inline=false"
 template_quote.png   slate --run "template_apply name=quote_card title=Cut-on-the-action subtitle=Every-editor-ever; render_frame time=3 path=docs/media/template_quote.png inline=false"

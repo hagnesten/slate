@@ -112,6 +112,7 @@ const proof::entry proof::entries [ ] = {
 	{ "shelves_add_effects_and_templates", shelves_add_effects_and_templates },
 	{ "scopes_and_mixer_read_the_frame", scopes_and_mixer_read_the_frame },
 	{ "character_panel_sets_type", character_panel_sets_type },
+	{ "graph_editor_drags_keys", graph_editor_drags_keys },
 	{ "expressions_parse_and_reject", expressions_parse_and_reject },
 	{ "expressions_do_arithmetic", expressions_do_arithmetic },
 	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },

@@ -2,6 +2,7 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "studio/watch/watch.h"
 #include "workbench/views/scopes/scopes.h"
+#include "workbench/views/graph/graph.h"
 #include "base/memory/memory.h"
 #include "studio/frame/frame.h"
 #include "studio/stage/stage.h"
@@ -340,6 +341,57 @@ bool proof::character_panel_sets_type ( ) {
 	studio::frame_now = kept;
 
 	return began && centered && heavy;
+}
+
+bool proof::graph_editor_drags_keys ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	draw::rect body;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Curve width=320 height=200 rate=10 duration=4\nlayer_add_solid name=Card\nkey_add property=opacity time=1 value=20\nkey_add property=opacity time=3 value=80\nview_graph on=true", out );
+	watch_frames ( page, 0.0, 1.0 );
+
+	bool found = workbench::graph_now.on && studio::stage_find ( studio::stage_id ( "spot_graph" ), body ) && body.w > 400.0f;
+	float per_second = ( body.w - 24.0f ) / 4.0f;
+	float from_x = base::round ( body.x + per_second );
+	float from_y = base::round ( body.y + body.h - 12.0f );
+	float to_x = body.x + per_second * 2.0f;
+	float to_y = body.y + body.h * 0.5f;
+
+	pointer_frame ( page, from_x, from_y, false, false, false, 1.1 );
+	pointer_frame ( page, from_x, from_y, true, true, false, 1.2 );
+	pointer_frame ( page, ( from_x + to_x ) * 0.5f, ( from_y + to_y ) * 0.5f, true, false, false, 1.3 );
+	pointer_frame ( page, to_x, to_y, true, false, false, 1.4 );
+	pointer_frame ( page, to_x, to_y, false, false, true, 1.5 );
+
+	comp::composition* curve = comp::project_find ( "Curve" );
+	const comp::property* fade = curve ? comp::layer_property ( curve->layers [ 0 ], "opacity" ) : nullptr;
+	bool moved = found && fade && fade->keys.count ( ) == 2 && fade->keys [ 0 ].time == 2.0 && base::absolute ( fade->keys [ 0 ].value [ 0 ] - 50.0f ) < 2.0f && fade->keys [ 1 ].time == 3.0;
+
+	actions::script_run ( "edit_undo", out );
+	curve = comp::project_find ( "Curve" );
+	fade = curve ? comp::layer_property ( curve->layers [ 0 ], "opacity" ) : nullptr;
+
+	bool undone = fade && fade->keys [ 0 ].time == 1.0 && fade->keys [ 0 ].value [ 0 ] == 20.0f;
+
+	actions::script_run ( "view_graph on=false", out );
+
+	bool closed = !workbench::graph_now.on;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return moved && undone && closed;
 }
 
 bool proof::watch_controls_belong_to_the_person ( ) {

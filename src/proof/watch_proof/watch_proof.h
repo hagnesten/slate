@@ -22,4 +22,6 @@ namespace proof {
 	bool scopes_and_mixer_read_the_frame ( );
 
 	bool character_panel_sets_type ( );
+
+	bool graph_editor_drags_keys ( );
 }

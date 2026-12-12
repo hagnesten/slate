@@ -1,0 +1,13 @@
+comp_create name=Bounce width=1280 height=720 duration=4
+comp_set background=#1d2228
+layer_add_shape name=Ball shape=ellipse width=120 color=#e6c34a
+key_add property=position time=0 value=200,560
+key_add property=position time=1 value=520,160 ease=ease
+key_add property=position time=2 value=840,560 ease=ease
+key_add property=position time=3 value=1080,300 ease=ease
+key_add property=scale time=0 value=60
+key_add property=scale time=2 value=120 ease=ease
+key_add property=scale time=4 value=80 ease=ease
+expression_set property=rotation expression="wiggle(2,25)"
+comp_time time=1.5
+view_graph on=true
