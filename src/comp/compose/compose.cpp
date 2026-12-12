@@ -294,8 +294,28 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( which.kind == layer_kind::FOOTAGE ) {
 		const footage* source = project_footage ( which.source );
 
-		if ( source && !source->missing )
-			draw::canvas_place ( picture, footage_frame ( *source, layer_time ( in, which, time ) ), place );
+		double at = layer_time ( in, which, time );
+		double exact = source ? base::most ( at, 0.0 ) * source->film.rate : 0.0;
+		int32_t whole = static_cast < int32_t > ( exact + 0.0001 );
+		float part = static_cast < float > ( exact - static_cast < double > ( whole ) );
+
+		if ( source && !source->missing && which.blended && part > 0.01f && whole + 1 < source->film.frames.count ( ) ) {
+			draw::canvas mixed;
+			const draw::canvas& first = footage_frame ( *source, at );
+
+			mixed.width = first.width;
+			mixed.height = first.height;
+			mixed.rgba = first.rgba;
+
+			const draw::canvas& second = footage_frame ( *source, ( static_cast < double > ( whole ) + 1.5 ) / source->film.rate );
+
+			for ( int32_t i = 0; i < mixed.rgba.count ( ) && i < second.rgba.count ( ); i++ )
+				mixed.rgba [ i ] = base::mix ( mixed.rgba [ i ], second.rgba [ i ], part );
+
+			draw::canvas_place ( picture, mixed, place );
+		} else if ( source && !source->missing ) {
+			draw::canvas_place ( picture, footage_frame ( *source, at ), place );
+		}
 	}
 
 	if ( which.kind == layer_kind::NESTED ) {
@@ -358,6 +378,28 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 				for ( int32_t c = 0; c < 4; c++ )
 					out.rgba [ p * 4 + c ] = base::mix ( out.rgba [ p * 4 + c ], changed.rgba [ p * 4 + c ], amount );
 			}
+
+			continue;
+		}
+
+		if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 ) {
+			draw::canvas streak;
+			int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
+			float share = 1.0f / static_cast < float > ( samples );
+
+			draw::canvas_size ( streak, in.width, in.height );
+			draw::canvas_clear ( streak, clear );
+
+			for ( int32_t k = 0; k < samples; k++ ) {
+				double moment = time + ( ( static_cast < double > ( k ) + 0.5 ) / static_cast < double > ( samples ) - 0.5 ) * in.shutter / 360.0 / in.rate;
+
+				layer_picture ( in, each, moment, picture, depth );
+
+				for ( int32_t p = 0; p < streak.rgba.count ( ); p++ )
+					streak.rgba [ p ] += picture.rgba [ p ] * share;
+			}
+
+			draw::canvas_merge ( out, streak, opacity, mode, seed );
 
 			continue;
 		}

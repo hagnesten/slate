@@ -61,6 +61,8 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 	base::json_put ( out, "rate", from.rate );
 	base::json_put ( out, "duration", from.duration );
 	base::json_put ( out, "time", from.time );
+	base::json_put ( out, "shutter", from.shutter );
+	base::json_put ( out, "blur_samples", static_cast < double > ( from.blur_samples ) );
 
 	for ( int32_t i = 0; i < 4; i++ ) {
 		base::json& part = base::json_add ( base::json_set ( out, "background" ) );
@@ -92,6 +94,8 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 	out.rate = base::json_number ( from, "rate", 24.0 );
 	out.duration = base::json_number ( from, "duration", 10.0 );
 	out.time = base::json_number ( from, "time", 0.0 );
+	out.shutter = base::json_number ( from, "shutter", 180.0 );
+	out.blur_samples = static_cast < int32_t > ( base::json_number ( from, "blur_samples", 8.0 ) );
 
 	for ( int32_t i = 0; background && i < 4 && i < background->items.count ( ); i++ )
 		out.background [ i ] = static_cast < float > ( background->items [ i ].number );

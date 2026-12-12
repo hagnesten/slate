@@ -28,6 +28,8 @@ namespace comp {
 		double start = 0.0;
 		double stretch = 100.0;
 		bool reversed = false;
+		bool blurred = false;
+		bool blended = false;
 		double in_point = 0.0;
 		double out_point = 0.0;
 		bool shown = true;

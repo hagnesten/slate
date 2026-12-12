@@ -12,6 +12,8 @@ namespace comp {
 		double duration = 10.0;
 		double time = 0.0;
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
+		double shutter = 180.0;
+		int32_t blur_samples = 8;
 		base::list < layer > layers;
 	};
 

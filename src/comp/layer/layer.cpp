@@ -114,6 +114,12 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	if ( from.reversed )
 		base::json_put ( out, "reversed", true );
 
+	if ( from.blurred )
+		base::json_put ( out, "motion_blur", true );
+
+	if ( from.blended )
+		base::json_put ( out, "frame_blend", true );
+
 	base::json_put ( out, "in", from.in_point );
 	base::json_put ( out, "out", from.out_point );
 	base::json_put ( out, "shown", from.shown );
@@ -179,6 +185,8 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.start = base::json_number ( from, "start", 0.0 );
 	out.stretch = base::json_number ( from, "stretch", 100.0 );
 	out.reversed = base::json_flag ( from, "reversed", false );
+	out.blurred = base::json_flag ( from, "motion_blur", false );
+	out.blended = base::json_flag ( from, "frame_blend", false );
 	out.in_point = base::json_number ( from, "in", 0.0 );
 	out.out_point = base::json_number ( from, "out", 0.0 );
 	out.shown = base::json_flag ( from, "shown", true );
