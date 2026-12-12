@@ -1205,7 +1205,7 @@ void proof::avc_access_units ( const base::list < uint8_t >& file, base::list < 
 			continue;
 
 		int32_t type = file [ i + 3 ] & 31;
-		bool first_slice = ( type == 1 || type == 5 ) && i + 4 < file.count ( ) && ( file [ i + 4 ] & 128 ) != 0;
+		bool first_slice = ( type == 1 || type == 2 || type == 5 ) && i + 4 < file.count ( ) && ( file [ i + 4 ] & 128 ) != 0;
 		bool opens = type == 9 || type == 7 || type == 8 || type == 6 || first_slice;
 		int32_t at = i > 0 && file [ i - 1 ] == 0 ? i - 1 : i;
 
@@ -1214,7 +1214,7 @@ void proof::avc_access_units ( const base::list < uint8_t >& file, base::list < 
 			slice_seen = false;
 		}
 
-		if ( type == 1 || type == 5 )
+		if ( type == 1 || type == 2 || type == 5 )
 			slice_seen = true;
 
 		i += 2;
@@ -1264,7 +1264,7 @@ void proof::avc_probe ( ) {
 			int32_t unit_x = sequence.chroma == 1 || sequence.chroma == 2 ? 2 : 1;
 			int32_t unit_y = ( sequence.chroma == 1 ? 2 : 1 ) * ( sequence.frames_only ? 1 : 2 );
 			int32_t sub_x = sequence.chroma == 3 ? 1 : 2;
-			int32_t sub_y = sequence.chroma == 1 ? 2 : 1;
+			int32_t sub_y = sequence.chroma <= 1 ? 2 : 1;
 			int32_t width = frame.width - ( sequence.crop [ 0 ] + sequence.crop [ 1 ] ) * unit_x;
 			int32_t height = frame.height - ( sequence.crop [ 2 ] + sequence.crop [ 3 ] ) * unit_y;
 			bool wide = sequence.depth > 8;
@@ -1278,7 +1278,8 @@ void proof::avc_probe ( ) {
 
 				for ( int32_t y = 0; y < plane_h; y++ ) {
 					for ( int32_t x = 0; x < plane_w; x++ ) {
-						uint16_t sample = frame.planes [ c ] [ ( top + y ) * stride + left + x ];
+						bool gray = c > 0 && sequence.chroma == 0;
+						uint16_t sample = gray ? static_cast < uint16_t > ( 1 << ( sequence.depth - 1 ) ) : frame.planes [ c ] [ ( top + y ) * stride + left + x ];
 
 						bytes.push ( static_cast < uint8_t > ( sample ) );
 
