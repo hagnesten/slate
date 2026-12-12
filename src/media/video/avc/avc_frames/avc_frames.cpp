@@ -195,9 +195,13 @@ void media::avc_open_frame ( avc_decoder& decoder, int32_t slot ) {
 	frame.indexes.resize ( blocks * 16 * 2 );
 	frame.targets.resize ( blocks * 16 * 2 );
 	frame.intra.resize ( blocks );
+	frame.fields.resize ( blocks );
+	frame.adaptive = decoder.mbaff;
 
-	for ( int32_t i = 0; i < blocks; i++ )
+	for ( int32_t i = 0; i < blocks; i++ ) {
 		frame.intra [ i ] = 1;
+		frame.fields [ i ] = 0;
+	}
 
 	frame.frame_num = decoder.head.frame_num;
 	frame.reference = 0;

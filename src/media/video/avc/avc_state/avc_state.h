@@ -116,6 +116,8 @@ namespace media {
 		base::list < int8_t > indexes;
 		base::list < int32_t > targets;
 		base::list < uint8_t > intra;
+		base::list < uint8_t > fields;
+		bool adaptive = false;
 		base::list < int32_t > list_orders [ 2 ];
 	};
 
@@ -124,6 +126,7 @@ namespace media {
 		int32_t kind = 0;
 		bool intra = false;
 		bool skip = false;
+		bool field = false;
 		bool wide = false;
 		bool pcm = false;
 		bool direct16 = false;
@@ -187,6 +190,9 @@ namespace media {
 		base::list < avc_slice_record > slices;
 		int32_t width_mbs = 0;
 		int32_t height_mbs = 0;
+		bool mbaff = false;
+		bool field_known = false;
+		int32_t scan = 0;
 		int32_t list_count [ 2 ] = { };
 		int32_t lists [ 2 ] [ 33 ] = { };
 		int32_t previous_order_msb = 0;
