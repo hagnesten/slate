@@ -502,6 +502,9 @@
     <Filter Include="src\media\video\prores">
       <UniqueIdentifier>{24C85769-B6D6-4037-A388-B5449E1D3C7A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\vc3">
+      <UniqueIdentifier>{022982DD-3F40-4ABA-A6CA-FAF407AA0AE0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\vc3_tables">
       <UniqueIdentifier>{58190F59-6277-4B0C-9FFC-97BB57199C51}</UniqueIdentifier>
     </Filter>
@@ -1119,6 +1122,9 @@
     <ClCompile Include="src\media\video\prores\prores.cpp">
       <Filter>src\media\video\prores</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\vc3\vc3.cpp">
+      <Filter>src\media\video\vc3</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp">
       <Filter>src\media\video\vc3_tables</Filter>
     </ClCompile>
@@ -1733,6 +1739,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\prores\prores.h">
       <Filter>src\media\video\prores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vc3\vc3.h">
+      <Filter>src\media\video\vc3</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h">
       <Filter>src\media\video\vc3_tables</Filter>

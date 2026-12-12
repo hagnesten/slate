@@ -168,6 +168,7 @@
     <ClCompile Include="src\media\video\mkv\mkv.cpp" />
     <ClCompile Include="src\media\video\mov\mov.cpp" />
     <ClCompile Include="src\media\video\prores\prores.cpp" />
+    <ClCompile Include="src\media\video\vc3\vc3.cpp" />
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
@@ -375,6 +376,7 @@
     <ClInclude Include="src\media\video\mkv\mkv.h" />
     <ClInclude Include="src\media\video\mov\mov.h" />
     <ClInclude Include="src\media\video\prores\prores.h" />
+    <ClInclude Include="src\media\video\vc3\vc3.h" />
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />

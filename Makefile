@@ -167,6 +167,7 @@ SOURCES = \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
 	src/media/video/prores/prores.cpp \
+	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
@@ -374,6 +375,7 @@ HEADERS = \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
 	src/media/video/prores/prores.h \
+	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
