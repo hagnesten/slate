@@ -17,6 +17,8 @@ namespace studio {
 
 	bool scope_read ( const base::json& args, base::json& result, base::writer& error );
 
+	bool scope_view ( const base::json& args, base::json& result, base::writer& error );
+
 	bool play_sound ( const base::json& args, base::json& result, base::writer& error );
 
 	bool play_stop ( const base::json& args, base::json& result, base::writer& error );

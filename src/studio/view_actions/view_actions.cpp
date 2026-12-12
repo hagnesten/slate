@@ -146,7 +146,33 @@ bool studio::scope_read ( const base::json& args, base::json& result, base::writ
 	base::json_put ( result, "brightest", static_cast < double > ( reading->brightest ) );
 	base::json_put ( result, "black_share", static_cast < double > ( reading->crushed ) );
 	base::json_put ( result, "clipped_share", static_cast < double > ( reading->clipped ) );
+	base::json_put ( result, "red_average", static_cast < double > ( reading->channel_average [ 0 ] ) );
+	base::json_put ( result, "green_average", static_cast < double > ( reading->channel_average [ 1 ] ) );
+	base::json_put ( result, "blue_average", static_cast < double > ( reading->channel_average [ 2 ] ) );
+	base::json_put ( result, "saturation_average", static_cast < double > ( reading->chroma_average * 2.0f ) );
+	base::json_put ( result, "saturation_peak", static_cast < double > ( reading->chroma_peak * 2.0f ) );
+	base::json_put ( result, "hue", static_cast < double > ( reading->hue ) );
 	base::release ( reading );
+
+	return true;
+}
+
+bool studio::scope_view ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* wanted = base::json_text ( args, "scope", "" );
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( base::equal_loose ( wanted, workbench::scope_mode_names [ i ] ) || ( i == 2 && base::equal_loose ( wanted, "vector" ) ) )
+			found = i;
+
+	if ( wanted [ 0 ] && found < 0 ) {
+		error.add ( "scope must be waveform, parade or vectorscope" );
+
+		return false;
+	}
+
+	workbench::scopes_now.mode = static_cast < workbench::scope_mode > ( found >= 0 ? found : ( static_cast < int32_t > ( workbench::scopes_now.mode ) + 1 ) % 3 );
+	base::json_put ( result, "scope", workbench::scope_mode_names [ static_cast < int32_t > ( workbench::scopes_now.mode ) ] );
 
 	return true;
 }
@@ -232,7 +258,8 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "view_motion", "Interface motion", "View", "Sets how much the interface animates: full, reduced or off. Steps to the next level when none is named.", view_motion, false ), "level", false, "full, reduced or off" );
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );
 	actions::with_keys ( actions::registry_add ( "play_toggle", "Play or pause", "Composition", "Starts playback of the open composition from the playhead, or pauses it.", play_toggle, false ), "Space" );
-	actions::with_number ( actions::registry_add ( "scope_read", "Read scopes", "Composition", "Measures a frame the way the scopes do: average, darkest and brightest level, and how much is pure black or clipped.", scope_read, false ), "time", false, "Time in seconds; the playhead when left out" );
+	actions::with_number ( actions::registry_add ( "scope_read", "Read scopes", "Composition", "Measures a frame the way the scopes do: average, darkest and brightest level, how much is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue.", scope_read, false ), "time", false, "Time in seconds; the playhead when left out" );
+	actions::with_text ( actions::registry_add ( "scope_view", "Choose scope", "View", "Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel. Steps to the next one when none is named.", scope_view, false ), "scope", false, "waveform, parade or vectorscope" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "view_graph", "Graph editor", "View", "Switches the timeline between layer bars and the value curves of the selected layer's animated properties.", view_graph, false ), "on", false, "true shows the curves, false the layer bars; switches when left out" ), "Shift+F3" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );
