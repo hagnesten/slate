@@ -16,4 +16,6 @@ namespace proof {
 	bool watch_follows_and_narrates ( );
 
 	bool watch_controls_belong_to_the_person ( );
+
+	bool shelves_add_effects_and_templates ( );
 }

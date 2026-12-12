@@ -227,6 +227,42 @@ bool proof::watch_follows_and_narrates ( ) {
 	return selected && delivered && returned && narrated && worded;
 }
 
+bool proof::shelves_add_effects_and_templates ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::MOTION;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Shelf width=320 height=200\nlayer_add_solid name=Card", out );
+	watch_frames ( page, 0.0, 1.0 );
+	pointer_click ( page, 150.0f, 114.0f, 1.5 );
+	watch_frames ( page, 1.6, 2.0 );
+
+	comp::composition* shelf = comp::project_find ( "Shelf" );
+	bool added = shelf && shelf->layers.count ( ) == 1 && shelf->layers [ 0 ].effects.count ( ) == 1 && shelf->layers [ 0 ].effects [ 0 ].kind.is ( "gaussian_blur" );
+
+	studio::frame_now.active = studio::workspace::TEXT;
+	watch_frames ( page, 2.1, 3.0 );
+	pointer_click ( page, 150.0f, 114.0f, 3.5 );
+	watch_frames ( page, 3.6, 4.0 );
+
+	const comp::composition* made = comp::project_find ( "Lower third" );
+	bool built = made && made->layers.count ( ) == 3 && comp::project_now.active == made->id;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return added && built;
+}
+
 bool proof::watch_controls_belong_to_the_person ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;

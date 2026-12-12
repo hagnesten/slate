@@ -10,7 +10,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Window with its own title bar | Partial | `src/host/window`, `src/studio/session`; Windows done, Linux and macOS windows not yet |
 | Theme, dark and light | Done | `src/studio/theme` |
 | Interface motion with a pixel-exact landing test | Done | `src/studio/motion`; View > Interface motion sets full, reduced or off; clips in `docs/media/motion_*.gif` |
-| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch, most views are still empty |
+| Workspaces: Edit, Motion, Color, Audio, Text, Track, Deliver | Partial | `src/studio/workspaces`, `src/workbench/dock`; layouts switch. Bin, viewer, timeline, inspector, render queue, and the Effects and Templates panels (`src/workbench/views/shelf`, click to add) are live; Scopes, Mixer, Character and Tracker panels are still empty |
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
@@ -103,5 +103,5 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 
 | Item | State | Where |
 | --- | --- | --- |
-| Template format with exposed controls | Partial | `src/templates/library`, `src/actions/template_actions`; a template is a script of ordinary actions with a title, second line, accent color and background to fill in, and the result is a normal editable composition. No template browser panel or per-template controls beyond those four yet |
+| Template format with exposed controls | Partial | `src/templates/library`, `src/actions/template_actions`; a template is a script of ordinary actions with a title, second line, accent color and background to fill in, and the result is a normal editable composition. The Templates panel in the Text workspace lists them by group and builds one on a click. No per-template controls beyond those four yet |
 | Built-in templates in ten groups | Partial | 30 templates in nine groups: Titles, Social, Logos, Callouts, Backgrounds, Promo, Lists, Frames, Transitions |
