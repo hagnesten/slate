@@ -41,6 +41,8 @@ namespace proof {
 
 	bool text_animates_letter_by_letter ( );
 
+	bool shapes_trim_and_draw_on ( );
+
 	float sound_with ( const char* name, const char* effect, double time, int32_t channel );
 
 	bool audio_effects_shape_sound ( );

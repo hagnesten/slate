@@ -5,6 +5,7 @@
 #include "templates/library/library.h"
 #include "media/color/cube/cube.h"
 #include "proof/fx_proof/fx_proof.h"
+#include "draw/path/path.h"
 #include "media/text/captions/captions.h"
 #include "workbench/playback/playback.h"
 #include "host/speaker/speaker.h"
@@ -708,6 +709,52 @@ bool proof::text_animates_letter_by_letter ( ) {
 	comp::project_reset ( );
 
 	return typed && popped && leaving && cleared && refused == 3;
+}
+
+bool proof::shapes_trim_and_draw_on ( ) {
+	base::writer out;
+	draw::outline square;
+	draw::outline part;
+
+	draw::outline_rect ( square, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f );
+	draw::outline_trim ( square, 0.0f, 25.0f, 0.0f, part );
+
+	bool quarter = part.ends.count ( ) == 1 && part.open [ 0 ] && part.xs.count ( ) >= 2;
+	float length = 0.0f;
+
+	for ( int32_t i = 1; i < part.xs.count ( ); i++ )
+		length += base::absolute ( part.xs [ i ] - part.xs [ i - 1 ] ) + base::absolute ( part.ys [ i ] - part.ys [ i - 1 ] );
+
+	draw::outline_trim ( square, 0.0f, 100.0f, 0.0f, part );
+
+	bool whole = part.xs.count ( ) == square.xs.count ( ) && !part.open [ 0 ];
+
+	draw::outline_trim ( square, 40.0f, 40.0f, 0.0f, part );
+
+	bool nothing = part.xs.empty ( );
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Line width=300 height=100 rate=10 duration=4\nlayer_add_path name=Rule points=\"50,50 250,50\" closed=false stroke=#ffffff stroke_width=10\nshape_trim draw_seconds=2", out ) != 0 )
+		return false;
+
+	int32_t full = ink_in ( "Line", 3.0, 0, 300 );
+	bool drawing = full > 1500 && ink_in ( "Line", 0.0, 0, 300 ) == 0 && ink_in ( "Line", 3.0, 0, 150 ) > full * 4 / 10 && ink_in ( "Line", 3.0, 150, 300 ) > full * 4 / 10;
+	int32_t early = ink_in ( "Line", 1.0, 0, 300 );
+	bool halfway = early > full / 5 && early < full * 4 / 5 && ink_in ( "Line", 1.0, 0, 150 ) > ink_in ( "Line", 1.0, 150, 300 );
+
+	actions::script_run ( "shape_trim remove=true", out );
+
+	bool restored = ink_in ( "Line", 0.0, 0, 300 ) == full && !comp::layer_property ( comp::project_find ( "Line" )->layers [ 0 ], "trim_end" );
+
+	actions::script_run ( "shape_trim start=50 end=100", out );
+
+	bool second_half = ink_in ( "Line", 0.0, 0, 140 ) == 0 && ink_in ( "Line", 0.0, 160, 300 ) > full * 4 / 10;
+	int32_t refused = actions::script_run ( "layer_add_solid name=Card\nshape_trim layer=Card\nshape_trim layer=Rule draw_seconds=99", out );
+
+	comp::project_reset ( );
+
+	return quarter && base::absolute ( length - 100.0f ) < 0.01f && whole && nothing && drawing && halfway && restored && second_half && refused == 2;
 }
 
 bool proof::transitions_bring_layers_in_and_out ( ) {
