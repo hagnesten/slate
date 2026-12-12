@@ -21,5 +21,13 @@ namespace actions {
 
 	bool key_clear ( const base::json& args, base::json& result, base::writer& error );
 
+	bool expression_set ( const base::json& args, base::json& result, base::writer& error );
+
+	bool expression_clear ( const base::json& args, base::json& result, base::writer& error );
+
+	bool expression_list ( const base::json& args, base::json& result, base::writer& error );
+
+	bool expression_eval ( const base::json& args, base::json& result, base::writer& error );
+
 	void property_actions_add ( );
 }

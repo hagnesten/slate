@@ -9,15 +9,15 @@ namespace comp {
 
 	const layer* compose_layer ( const composition& in, uint64_t id );
 
-	void layer_value ( const layer& which, const char* name, double time, float* out );
+	void layer_value ( const composition& in, const layer& which, const char* name, double time, float* out );
 
 	draw::affine layer_place ( const composition& in, const layer& which, double time, int32_t depth = 0 );
 
 	bool layer_drawn ( const composition& in, const layer& which, double time );
 
-	float layer_opacity ( const layer& which, double time );
+	float layer_opacity ( const composition& in, const layer& which, double time );
 
-	bool layer_outline ( const layer& which, double time, draw::outline& out );
+	bool layer_outline ( const composition& in, const layer& which, double time, draw::outline& out );
 
 	bool layer_vector ( const layer& which );
 

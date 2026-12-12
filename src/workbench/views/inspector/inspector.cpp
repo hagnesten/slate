@@ -1,6 +1,7 @@
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/timeline/timeline.h"
 #include "actions/registry/registry.h"
+#include "anim/expressions/run/run.h"
 #include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
@@ -41,8 +42,8 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	float now [ 4 ] = { };
 	base::writer title;
 
-	comp::property_at ( which, in.time, now );
-	title.letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
+	anim::property_value ( in, on, which, in.time, now );
+	title.add ( which.expression.empty ( ) ? "" : "= " ).letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
 
 	for ( int32_t i = 1; which.name.get ( ) [ i ]; i++ )
 		title.letter ( which.name.get ( ) [ i ] == '_' ? ' ' : which.name.get ( ) [ i ] );
@@ -124,7 +125,7 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 		draw::fill_round ( target, box, studio::px ( studio::radius_control ), studio::ink ( studio::tone::HOVER, studio::stage_glow ( studio::stage_id ( "glow", cell_id ), box ) * 0.5f ) );
 	}
 
-	studio::label ( cells, title.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+	studio::label ( cells, title.get ( ), draw::type_role::BODY, studio::ink ( which.expression.empty ( ) ? studio::tone::INK_SOFT : studio::tone::ACCENT ) );
 }
 
 void workbench::inspector_fact ( draw::rect row, const char* name, const char* value ) {

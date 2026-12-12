@@ -1,6 +1,7 @@
 #include "comp/compose/compose.h"
 #include "comp/letters/letters.h"
 #include "comp/project/project.h"
+#include "anim/expressions/run/run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -12,11 +13,11 @@ const comp::layer* comp::compose_layer ( const composition& in, uint64_t id ) {
 	return nullptr;
 }
 
-void comp::layer_value ( const layer& which, const char* name, double time, float* out ) {
+void comp::layer_value ( const composition& in, const layer& which, const char* name, double time, float* out ) {
 	const property* found = layer_property ( which, name );
 
 	if ( found )
-		property_at ( *found, time, out );
+		anim::property_value ( in, which, *found, time, out );
 }
 
 draw::affine comp::layer_place ( const composition& in, const layer& which, double time, int32_t depth ) {
@@ -25,10 +26,10 @@ draw::affine comp::layer_place ( const composition& in, const layer& which, doub
 	float scale [ 4 ] = { 100.0f, 100.0f, 100.0f, 0.0f };
 	float rotation [ 4 ] = { };
 
-	layer_value ( which, "anchor", time, anchor );
-	layer_value ( which, "position", time, position );
-	layer_value ( which, "scale", time, scale );
-	layer_value ( which, "rotation", time, rotation );
+	layer_value ( in, which,"anchor", time, anchor );
+	layer_value ( in, which,"position", time, position );
+	layer_value ( in, which,"scale", time, scale );
+	layer_value ( in, which,"rotation", time, rotation );
 
 	draw::affine made = draw::affine_join ( draw::affine_move ( position [ 0 ], position [ 1 ] ), draw::affine_join ( draw::affine_turn ( rotation [ 0 ] ), draw::affine_join ( draw::affine_scale ( scale [ 0 ] / 100.0f, scale [ 1 ] / 100.0f ), draw::affine_move ( -anchor [ 0 ], -anchor [ 1 ] ) ) ) );
 	const layer* parent = which.parent && depth < 64 ? compose_layer ( in, which.parent ) : nullptr;
@@ -49,15 +50,15 @@ bool comp::layer_drawn ( const composition& in, const layer& which, double time 
 	return layer_live ( which, time ) && ( !any_solo || which.solo );
 }
 
-float comp::layer_opacity ( const layer& which, double time ) {
+float comp::layer_opacity ( const composition& in, const layer& which, double time ) {
 	float value [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
 
-	layer_value ( which, "opacity", time, value );
+	layer_value ( in, which,"opacity", time, value );
 
 	return base::clamp ( value [ 0 ] / 100.0f, 0.0f, 1.0f );
 }
 
-bool comp::layer_outline ( const layer& which, double time, draw::outline& out ) {
+bool comp::layer_outline ( const composition& in, const layer& which, double time, draw::outline& out ) {
 	draw::outline_clear ( out );
 
 	if ( which.kind == layer_kind::SOLID || which.kind == layer_kind::ADJUSTMENT ) {
@@ -72,10 +73,10 @@ bool comp::layer_outline ( const layer& which, double time, draw::outline& out )
 		float points [ 4 ] = { 5.0f, 0.0f, 0.0f, 0.0f };
 		float inner [ 4 ] = { 50.0f, 0.0f, 0.0f, 0.0f };
 
-		layer_value ( which, "size", time, size );
-		layer_value ( which, "roundness", time, roundness );
-		layer_value ( which, "points", time, points );
-		layer_value ( which, "inner", time, inner );
+		layer_value ( in, which,"size", time, size );
+		layer_value ( in, which,"roundness", time, roundness );
+		layer_value ( in, which,"points", time, points );
+		layer_value ( in, which,"inner", time, inner );
 
 		if ( size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
 			return false;
@@ -98,9 +99,9 @@ bool comp::layer_outline ( const layer& which, double time, draw::outline& out )
 		float tracking [ 4 ] = { };
 		float leading [ 4 ] = { 120.0f, 0.0f, 0.0f, 0.0f };
 
-		layer_value ( which, "font_size", time, size );
-		layer_value ( which, "tracking", time, tracking );
-		layer_value ( which, "leading", time, leading );
+		layer_value ( in, which,"font_size", time, size );
+		layer_value ( in, which,"tracking", time, tracking );
+		layer_value ( in, which,"leading", time, leading );
 		style.size = size [ 0 ];
 		style.tracking = tracking [ 0 ];
 		style.leading = leading [ 0 ];
@@ -209,7 +210,7 @@ void comp::layer_matte ( const composition& in, const layer& which, double time,
 
 	layer_picture ( in, *source, time, shape, depth + 1 );
 
-	float strength = layer_opacity ( *source, time );
+	float strength = layer_opacity ( in, *source, time );
 
 	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
 		const float* from = shape.rgba.data ( ) + i * 4;
@@ -240,12 +241,12 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		float stroke [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float stroke_width [ 4 ] = { };
 
-		if ( !layer_outline ( which, time, shape ) )
+		if ( !layer_outline ( in, which, time, shape ) )
 			return;
 
-		layer_value ( which, "fill", time, fill );
-		layer_value ( which, "stroke", time, stroke );
-		layer_value ( which, "stroke_width", time, stroke_width );
+		layer_value ( in, which,"fill", time, fill );
+		layer_value ( in, which,"stroke", time, stroke );
+		layer_value ( in, which,"stroke_width", time, stroke_width );
 
 		if ( stroke_width [ 0 ] > 0.0f && stroke [ 3 ] > 0.0f )
 			draw::outline_stroke ( shape, stroke_width [ 0 ], edge );
@@ -295,14 +296,14 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- ) {
 		const layer& each = in.layers [ i ];
 		draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( each.blend, 0, draw::blend_count - 1 ) );
-		float opacity = layer_opacity ( each, time );
+		float opacity = layer_opacity ( in, each, time );
 		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
 		float stroke_width [ 4 ] = { };
 
 		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f )
 			continue;
 
-		layer_value ( each, "stroke_width", time, stroke_width );
+		layer_value ( in, each,"stroke_width", time, stroke_width );
 
 		if ( each.kind == layer_kind::ADJUSTMENT ) {
 			draw::canvas changed;
@@ -334,10 +335,10 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
 
-			if ( !layer_outline ( each, time, shape ) )
+			if ( !layer_outline ( in, each, time, shape ) )
 				continue;
 
-			layer_value ( each, "fill", time, fill );
+			layer_value ( in, each,"fill", time, fill );
 			draw::outline_place ( shape, layer_place ( in, each, time ) );
 			draw::outline_cover ( shape, out.width, out.height, covered );
 			draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
