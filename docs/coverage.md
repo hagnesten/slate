@@ -22,7 +22,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Item | State | Where |
 | --- | --- | --- |
 | Compositions, nesting, precompose, markers, work area | Partial | `src/comp/composition`; create, list, settings, open, remove, and nesting one composition in another; no precompose, markers or work area yet |
-| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, shape, text, null, adjustment, nested, still-picture and audio layers; pictures import from PNG and JPEG, sound from WAV; no video, sequences or guide layers yet |
+| Footage, still, sequence, audio, solid, null, adjustment, guide layers | Partial | `src/comp/layer`; solid, shape, text, null, adjustment, nested, still-picture, movie and audio layers; pictures import from PNG and JPEG, sound from WAV, movies from Motion-JPEG or uncompressed AVI with their sound; no picture sequences as footage or guide layers yet |
 | Transform, parenting, switches, trims, slip, time stretch | Partial | `src/comp/compose`; anchor, position, scale, rotation, opacity, parenting, shown, solo, in and out points |
 | Masks with feather, modes and animated paths | Partial | `src/comp/mask`; rectangle, ellipse and path masks with seven modes, invert, feather, opacity and expansion, with position, size and the rest animatable; path points cannot be keyframed yet, no per-point feather; the inspector shows each mask's settings and adds masks, but mode and invert are set through the finder or a tool |
 | Track mattes and 38 blend modes | Partial | `src/draw/blend`; all 38 blend modes work per layer, blended in linear light; alpha and luma track mattes, plain or inverted, through `layer_set matte=`; the inspector's Blend and Matte buttons open the finder with the command started rather than a picker |
@@ -86,14 +86,14 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Scopes: waveform, vectorscope, histogram, parade | Missing | |
 | Audio mixer, levels, keyframed volume and pan | Partial | `src/comp/mix`, `src/actions/audio_actions`; audio layers with volume in decibels and pan, both keyframable and expression-driven, mute and solo, sound carried through nested compositions, `audio_level` to measure a mix and `audio_export` to write it. Sound plays through the speakers during playback on Windows (`play_sound` mutes it), and the timeline draws waveforms. No mixer panel or meters yet, and no speaker output on Linux |
 | Cached real-time preview, proxies, region of interest | Partial | `src/workbench/playback`; play, pause, frame stepping and go to start or end from the transport, shortcuts and tools. Frames are composited on the processor as they play, with no cache, so heavy compositions play below real time; no proxies or region of interest |
-| Render queue with output modules | Partial | `src/output/queue`, Deliver workspace; queues compositions and renders numbered PNG and JPEG sequences and animated GIFs, with a time range and output scale, while the interface stays live. No video or audio output yet, and the queue is not saved with the project |
+| Render queue with output modules | Partial | `src/output/queue`, Deliver workspace; queues compositions and renders AVI movies with sound, numbered PNG and JPEG sequences and animated GIFs, with a time range, output scale and quality, while the interface stays live. Movies are built in memory, so about 2 GB is the limit, and the queue is not saved with the project |
 
 ## Formats
 
 | Item | State | Where |
 | --- | --- | --- |
-| MP4, MOV, MKV, WebM, AVI, MXF containers | Missing | |
-| H.264, HEVC, VP9, AV1, ProRes, DNxHR video | Missing | |
+| MP4, MOV, MKV, WebM, AVI, MXF containers | Partial | `src/media/video/avi`; AVI reads and writes with an index and interleaved 16-bit sound. The other containers are not built |
+| H.264, HEVC, VP9, AV1, ProRes, DNxHR video | Partial | Motion-JPEG and uncompressed video only, through `src/media/images/jpeg`. None of the listed codecs are built |
 | AAC, MP3, Opus, FLAC, PCM audio | Partial | `src/media/sound`; WAV reads 8, 16, 24 and 32-bit whole and 32 and 64-bit floating samples at any rate and channel count, and writes 16, 24 and 32-bit; resampling is windowed-sinc. The compressed formats are not built |
 | PNG, JPEG, EXR, TIFF, WebP, GIF, PSD, SVG stills | Partial | `src/media/images`; PNG reads and writes. JPEG reads baseline and progressive files with any chroma layout, restart markers, gray, YCbCr, RGB and CMYK color and EXIF orientation, and writes baseline or progressive files with per-file Huffman tables and a quality setting. GIF writes (animated, with frame differencing). The rest are not built |
 | Fonts: TrueType and OpenType | Partial | `media/fonts/truetype` reads outlines and metrics; nothing draws with it yet |
