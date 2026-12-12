@@ -62,21 +62,28 @@ const fx::shade_kernel* fx::shading_kernel ( const kind& of ) {
 	return made.failed ? nullptr : &made;
 }
 
-bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ] ) {
+bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], double time ) {
 	if ( !of.shade || !shading_ready ( ) )
 		return false;
 
 	const shade_kernel* found = shading_kernel ( of );
 	draw::canvas source;
 	const draw::canvas* inputs [ 1 ] = { &source };
+	float params [ 60 ] = { };
 
 	if ( !found )
 		return false;
 
+	for ( int32_t i = 0; i < param_room; i++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			params [ i * 4 + c ] = values [ i ] [ c ];
+
+	params [ 56 ] = static_cast < float > ( time );
+
 	for ( void* pass : found->passes ) {
 		source = picture;
 
-		if ( !draw::gpu_shade ( pass, picture, inputs, 1, &values [ 0 ] [ 0 ], param_room * 4 ) )
+		if ( !draw::gpu_shade ( pass, picture, inputs, 1, params, 60 ) )
 			return false;
 	}
 

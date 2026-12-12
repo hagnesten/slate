@@ -256,6 +256,9 @@
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\hue_shaders">
+      <UniqueIdentifier>{E66A293A-D68E-4D75-9C11-3193527B9356}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\keying">
       <UniqueIdentifier>{BF40E9B4-F000-43B9-8DE1-10CBBB390479}</UniqueIdentifier>
     </Filter>
@@ -858,6 +861,9 @@
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\hue_shaders\hue_shaders.cpp">
+      <Filter>src\fx\hue_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\keying\keying.cpp">
       <Filter>src\fx\keying</Filter>
     </ClCompile>
@@ -1397,6 +1403,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\hue_shaders\hue_shaders.h">
+      <Filter>src\fx\hue_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\keying\keying.h">
       <Filter>src\fx\keying</Filter>

@@ -52,7 +52,7 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 	fx::looks_source = project_look;
 	fx::tones_ready ( );
 
-	if ( fx::shading_now.device == fx::render_device::GPU && known->shade && fx::shade_apply ( *known, picture, values ) )
+	if ( fx::shading_now.device == fx::render_device::GPU && known->shade && fx::shade_apply ( *known, picture, values, time ) )
 		return;
 
 	known->apply ( picture, values, when );

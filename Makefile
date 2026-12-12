@@ -100,6 +100,7 @@ SOURCES = \
 	src/fx/generate/generate.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
+	src/fx/hue_shaders/hue_shaders.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
@@ -282,6 +283,7 @@ HEADERS = \
 	src/fx/generate/generate.h \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
+	src/fx/hue_shaders/hue_shaders.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
