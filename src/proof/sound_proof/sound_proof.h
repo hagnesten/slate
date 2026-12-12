@@ -19,6 +19,8 @@ namespace proof {
 
 	bool layers_stretch_reverse_and_remap ( );
 
+	bool timeline_edits_keep_cuts_closed ( );
+
 	bool speech_and_beats_are_found ( );
 
 	bool own_templates_save_and_return ( );

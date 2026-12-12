@@ -278,6 +278,60 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
 }
 
+bool proof::timeline_edits_keep_cuts_closed ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Cut width=64 height=64 rate=10 duration=20\nlayer_add_solid name=C\nlayer_set in=6 out=9\nlayer_add_solid name=B\nlayer_set in=3 out=6\nkey_add property=opacity time=4 value=50\nlayer_add_solid name=A\nlayer_set in=0 out=3", out ) == 0;
+	comp::composition* cut = comp::project_find ( "Cut" );
+
+	if ( !built || !cut )
+		return false;
+
+	actions::script_run ( "edit_ripple layer=A side=out time=2", out );
+
+	const comp::layer* a = comp::composition_find ( *cut, "A" );
+	const comp::layer* b = comp::composition_find ( *cut, "B" );
+	const comp::layer* c = comp::composition_find ( *cut, "C" );
+	bool rippled = a->out_point == 2.0 && b->in_point == 2.0 && b->out_point == 5.0 && c->in_point == 5.0 && c->out_point == 8.0 && b->start == -1.0 && comp::layer_property ( *b, "opacity" )->keys [ 0 ].time == 3.0;
+
+	actions::script_run ( "edit_ripple layer=B side=in by=1", out );
+
+	bool headed = b->in_point == 2.0 && b->out_point == 4.0 && b->start == -2.0 && c->in_point == 4.0 && comp::layer_property ( *b, "opacity" )->keys [ 0 ].time == 2.0;
+
+	actions::script_run ( "edit_roll layer=A by=0.5", out );
+
+	bool rolled = a->out_point == 2.5 && b->in_point == 2.5 && b->start == -2.0 && c->in_point == 4.0;
+
+	actions::script_run ( "edit_slip layer=B by=0.25", out );
+
+	bool slipped = b->start == -2.25 && b->in_point == 2.5 && b->out_point == 4.0;
+
+	actions::script_run ( "edit_slide layer=B by=-0.5", out );
+
+	bool slid = a->out_point == 2.0 && b->in_point == 2.0 && b->out_point == 3.5 && c->in_point == 3.5 && c->out_point == 7.0 && b->start == -2.75;
+
+	actions::script_run ( "edit_gap time=3.5 seconds=2", out );
+
+	bool opened = c->in_point == 5.5 && c->out_point == 9.0 && b->out_point == 3.5;
+	int32_t refused = actions::script_run ( "edit_roll layer=B by=0.1\nedit_ripple layer=A side=out time=0\nedit_slide layer=A by=-1\nedit_gap time=3.5 seconds=-3\nedit_ripple layer=A side=up", out );
+
+	actions::script_run ( "edit_gap time=3.5 seconds=-2\nedit_ripple_delete layer=B", out );
+	a = comp::composition_find ( *cut, "A" );
+	c = comp::composition_find ( *cut, "C" );
+
+	bool lifted = cut->layers.count ( ) == 2 && !comp::composition_find ( *cut, "B" ) && a && c && a->out_point == 2.0 && c->in_point == 2.0 && c->out_point == 5.5;
+
+	actions::script_run ( "edit_undo", out );
+
+	bool back = comp::project_find ( "Cut" ) && comp::project_find ( "Cut" )->layers.count ( ) == 3;
+
+	comp::project_reset ( );
+
+	return rippled && headed && rolled && slipped && slid && opened && refused == 5 && lifted && back;
+}
+
 bool proof::speech_and_beats_are_found ( ) {
 	media::sound talk;
 	media::sound drum;

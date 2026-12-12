@@ -32,6 +32,7 @@ SOURCES = \
 	src/actions/caption_actions/caption_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
 	src/actions/depth_actions/depth_actions.cpp \
+	src/actions/edit_actions/edit_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
@@ -186,6 +187,7 @@ HEADERS = \
 	src/actions/caption_actions/caption_actions.h \
 	src/actions/comp_actions/comp_actions.h \
 	src/actions/depth_actions/depth_actions.h \
+	src/actions/edit_actions/edit_actions.h \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \

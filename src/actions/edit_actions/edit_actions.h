@@ -1,0 +1,25 @@
+#pragma once
+
+#include "comp/project/project.h"
+
+namespace actions {
+	void edit_move ( comp::layer& which, double by );
+
+	int32_t edit_push ( comp::composition& in, uint64_t skip, double from, double by );
+
+	comp::layer* edit_neighbor ( comp::composition& in, const comp::layer& of, bool after );
+
+	bool edit_ripple ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_roll ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_slip ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_slide ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_ripple_delete ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_gap ( const base::json& args, base::json& result, base::writer& error );
+
+	void edit_actions_add ( );
+}
