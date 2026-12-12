@@ -60,4 +60,8 @@ namespace proof {
 	void vc3_probe ( );
 
 	bool vc3_round_trips ( );
+
+	void avc_probe ( );
+
+	bool avc_decodes_streams ( );
 }

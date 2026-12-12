@@ -13,6 +13,8 @@
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
 #include "media/images/webp/webp.h"
+#include "media/video/avc/avc_decode/avc_decode.h"
+#include "media/video/avc/avc_frames/avc_frames.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -1152,6 +1154,123 @@ bool proof::vc3_round_trips ( ) {
 	high [ 0x2B ] = 0x01;
 
 	return close && smaller && ten && rgb && boxed && refused && !media::vc3_read ( high.data ( ), high.count ( ), again );
+}
+
+void proof::avc_probe ( ) {
+	base::writer path;
+	base::writer out_path;
+	media::film probe;
+	media::avc_decoder* decoder = new media::avc_decoder ( );
+	base::list < uint8_t > bytes;
+
+	temp_path ( "slate_avc_probe.mp4", path );
+
+	if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || probe.setup.empty ( ) ) {
+		delete decoder;
+
+		return;
+	}
+
+	media::avc_setup ( *decoder, probe.setup.data ( ), probe.setup.count ( ) );
+
+	for ( int32_t i = 0; i <= probe.frames.count ( ); i++ ) {
+		if ( i < probe.frames.count ( ) )
+			media::avc_sample ( *decoder, probe.file.data ( ) + probe.frames [ i ].at, probe.frames [ i ].size );
+		else
+			media::avc_flush ( *decoder );
+
+		for ( int32_t slot : decoder->ready ) {
+			const media::avc_frame& frame = decoder->store [ slot ];
+			const media::avc_sequence& sequence = *decoder->sequence;
+			int32_t unit_x = sequence.chroma == 1 || sequence.chroma == 2 ? 2 : 1;
+			int32_t unit_y = sequence.chroma == 1 ? 2 : 1;
+			int32_t width = frame.width - ( sequence.crop [ 0 ] + sequence.crop [ 1 ] ) * unit_x;
+			int32_t height = frame.height - ( sequence.crop [ 2 ] + sequence.crop [ 3 ] ) * unit_y;
+			bool wide = sequence.depth > 8;
+
+			for ( int32_t c = 0; c < 3; c++ ) {
+				int32_t plane_w = c == 0 ? width : width / ( sequence.chroma == 3 ? 1 : 2 );
+				int32_t plane_h = c == 0 ? height : height / ( sequence.chroma == 1 ? 2 : 1 );
+				int32_t stride = c == 0 ? frame.width : frame.chroma_width;
+				int32_t left = c == 0 ? sequence.crop [ 0 ] * unit_x : sequence.crop [ 0 ];
+				int32_t top = c == 0 ? sequence.crop [ 2 ] * unit_y : sequence.crop [ 2 ];
+
+				for ( int32_t y = 0; y < plane_h; y++ ) {
+					for ( int32_t x = 0; x < plane_w; x++ ) {
+						uint16_t sample = frame.planes [ c ] [ ( top + y ) * stride + left + x ];
+
+						bytes.push ( static_cast < uint8_t > ( sample ) );
+
+						if ( wide )
+							bytes.push ( static_cast < uint8_t > ( sample >> 8 ) );
+					}
+				}
+			}
+		}
+
+		media::avc_release ( *decoder );
+	}
+
+	temp_path ( "slate_avc_probe.yuv", out_path );
+	host::write_file ( out_path.get ( ), bytes.data ( ), bytes.count ( ) );
+	delete decoder;
+}
+
+bool proof::avc_decodes_streams ( ) {
+	media::picture frame;
+	media::h264_writer coder;
+	media::mov_writer reel;
+	media::film movie;
+	media::picture shown;
+	base::list < uint8_t > setup;
+	bool close = true;
+
+	avc_probe ( );
+	jpeg_scene ( frame, 48, 32 );
+	media::h264_begin ( coder, 48, 32, 80 );
+	media::h264_setup ( coder, setup );
+	media::mov_begin ( reel, coder.width, coder.height, 25.0, 0, true );
+	media::mov_coded ( reel, setup.data ( ), setup.count ( ) );
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		base::list < uint8_t > sample;
+
+		for ( int32_t p = 0; p < 48 * 32; p++ )
+			frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( i * 60 );
+
+		media::h264_frame ( coder, frame, sample );
+		media::mov_frame ( reel, sample.data ( ), sample.count ( ) );
+	}
+
+	media::mov_end ( reel );
+	movie.file = reel.file;
+
+	bool parsed = media::mov_read ( movie ) && !movie.setup.empty ( ) && movie.frames.count ( ) == 4;
+
+	for ( int32_t i = 3; parsed && i >= 0; i-- ) {
+		bool got = media::film_picture ( movie, i, shown );
+
+		close = close && got && shown.width == 48 && base::absolute ( static_cast < float > ( shown.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] ) - static_cast < float > ( i * 60 ) ) < 12.0f;
+	}
+
+	media::avc_decoder* damaged = new media::avc_decoder ( );
+	base::list < uint8_t > broken = movie.file;
+
+	for ( int32_t i = movie.frames [ 1 ].at + 6; i < movie.frames [ 1 ].at + movie.frames [ 1 ].size; i += 3 )
+		broken [ i ] = static_cast < uint8_t > ( broken [ i ] ^ 0xA5 );
+
+	media::avc_setup ( *damaged, movie.setup.data ( ), movie.setup.count ( ) );
+
+	for ( int32_t i = 0; i < movie.frames.count ( ); i++ )
+		media::avc_sample ( *damaged, broken.data ( ) + movie.frames [ i ].at, movie.frames [ i ].size );
+
+	media::avc_flush ( *damaged );
+
+	bool survived = !damaged->ready.empty ( );
+
+	delete damaged;
+
+	return parsed && close && survived;
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {
