@@ -17,6 +17,7 @@
 #include "actions/multicam_actions/multicam_actions.h"
 #include "actions/edit_actions/edit_actions.h"
 #include "actions/tidy_actions/tidy_actions.h"
+#include "actions/assist_actions/assist_actions.h"
 #include "actions/track_actions/track_actions.h"
 #include "actions/depth_actions/depth_actions.h"
 #include "actions/text_actions/text_actions.h"
@@ -91,6 +92,7 @@ void actions::registry_fill ( ) {
 	multicam_actions_add ( );
 	edit_actions_add ( );
 	tidy_actions_add ( );
+	assist_actions_add ( );
 	track_actions_add ( );
 	depth_actions_add ( );
 	text_actions_add ( );

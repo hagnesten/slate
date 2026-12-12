@@ -28,6 +28,7 @@ EMULATION ?= elf_x86_64
 SOURCES = \
 	src/actions/args/args.cpp \
 	src/actions/arrange_actions/arrange_actions.cpp \
+	src/actions/assist_actions/assist_actions.cpp \
 	src/actions/audio_actions/audio_actions.cpp \
 	src/actions/caption_actions/caption_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
@@ -251,6 +252,7 @@ SOURCES = \
 HEADERS = \
 	src/actions/args/args.h \
 	src/actions/arrange_actions/arrange_actions.h \
+	src/actions/assist_actions/assist_actions.h \
 	src/actions/audio_actions/audio_actions.h \
 	src/actions/caption_actions/caption_actions.h \
 	src/actions/comp_actions/comp_actions.h \
