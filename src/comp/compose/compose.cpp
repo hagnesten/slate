@@ -60,7 +60,7 @@ float comp::layer_opacity ( const layer& which, double time ) {
 bool comp::layer_outline ( const layer& which, double time, draw::outline& out ) {
 	draw::outline_clear ( out );
 
-	if ( which.kind == layer_kind::SOLID ) {
+	if ( which.kind == layer_kind::SOLID || which.kind == layer_kind::ADJUSTMENT ) {
 		draw::outline_rect ( out, 0.0f, 0.0f, which.width, which.height, 0.0f );
 
 		return true;
@@ -232,7 +232,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	draw::canvas_size ( picture, in.width, in.height );
 	draw::canvas_clear ( picture, clear );
 
-	if ( layer_vector ( which ) ) {
+	if ( layer_vector ( which ) || which.kind == layer_kind::ADJUSTMENT ) {
 		draw::outline shape;
 		draw::outline edge;
 		draw::cover covered;
@@ -278,6 +278,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( !which.masks.empty ( ) )
 		layer_masks ( which, time, place, picture );
 
+	for ( int32_t i = 0; i < which.effects.count ( ) && which.kind != layer_kind::ADJUSTMENT; i++ )
+		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture );
+
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );
 }
@@ -301,7 +304,32 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 		layer_value ( each, "stroke_width", time, stroke_width );
 
-		if ( layer_vector ( each ) && each.masks.empty ( ) && !each.matte && stroke_width [ 0 ] <= 0.0f ) {
+		if ( each.kind == layer_kind::ADJUSTMENT ) {
+			draw::canvas changed;
+
+			if ( each.effects.empty ( ) )
+				continue;
+
+			changed.width = out.width;
+			changed.height = out.height;
+			changed.rgba = out.rgba;
+
+			for ( int32_t k = 0; k < each.effects.count ( ); k++ )
+				effect_apply ( each.effects [ k ], time, seed + static_cast < uint32_t > ( k ), changed );
+
+			layer_picture ( in, each, time, picture, depth );
+
+			for ( int32_t p = 0; p < out.width * out.height; p++ ) {
+				float amount = base::clamp ( picture.rgba [ p * 4 + 3 ] * opacity, 0.0f, 1.0f );
+
+				for ( int32_t c = 0; c < 4; c++ )
+					out.rgba [ p * 4 + c ] = base::mix ( out.rgba [ p * 4 + c ], changed.rgba [ p * 4 + c ], amount );
+			}
+
+			continue;
+		}
+
+		if ( layer_vector ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && stroke_width [ 0 ] <= 0.0f ) {
 			draw::outline shape;
 			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };

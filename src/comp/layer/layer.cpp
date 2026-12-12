@@ -52,16 +52,26 @@ comp::layer comp::layer_make ( layer_kind kind, const char* name, float width, f
 }
 
 comp::property* comp::layer_property ( layer& in, const char* name ) {
-	if ( name && base::starts ( name, "mask" ) ) {
+	bool masked = name && base::starts ( name, "mask" );
+	bool affected = name && base::starts ( name, "fx" );
+
+	if ( masked || affected ) {
+		int32_t skip = masked ? 4 : 2;
 		int32_t dot = base::find ( name, "." );
 		int64_t number = 0;
 		char digits [ 16 ] = { };
 
-		for ( int32_t i = 4; i < dot && i < 19; i++ )
-			digits [ i - 4 ] = name [ i ];
+		for ( int32_t i = skip; i < dot && i < skip + 15; i++ )
+			digits [ i - skip ] = name [ i ];
 
-		if ( dot > 4 && base::parse_whole ( digits, number ) && number >= 1 && number <= in.masks.count ( ) )
+		if ( dot <= skip || !base::parse_whole ( digits, number ) || number < 1 )
+			return nullptr;
+
+		if ( masked && number <= in.masks.count ( ) )
 			return mask_property ( in.masks [ static_cast < int32_t > ( number - 1 ) ], name + dot + 1 );
+
+		if ( affected && number <= in.effects.count ( ) )
+			return effect_property ( in.effects [ static_cast < int32_t > ( number - 1 ) ], name + dot + 1 );
 
 		return nullptr;
 	}
@@ -116,6 +126,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 
 	for ( const mask& each : from.masks )
 		mask_write ( each, base::json_add ( base::json_set ( out, "masks" ) ) );
+
+	for ( const effect& each : from.effects )
+		effect_write ( each, base::json_add ( base::json_set ( out, "effects" ) ) );
 
 	if ( from.kind == layer_kind::TEXT ) {
 		base::json_put ( out, "words", from.words.get ( ) );
@@ -182,6 +195,17 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 			return false;
 
 		out.masks.push ( made );
+	}
+
+	const base::json* effects = base::json_find ( from, "effects" );
+
+	for ( int32_t i = 0; effects && i < effects->items.count ( ); i++ ) {
+		effect made;
+
+		if ( !effect_read ( effects->items [ i ], made ) )
+			return false;
+
+		out.effects.push ( made );
 	}
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )

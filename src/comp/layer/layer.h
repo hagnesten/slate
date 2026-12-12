@@ -2,6 +2,7 @@
 
 #include "comp/property/property.h"
 #include "comp/mask/mask.h"
+#include "comp/effect/effect.h"
 
 namespace comp {
 	enum class layer_kind : int32_t {
@@ -42,6 +43,7 @@ namespace comp {
 		bool bold = false;
 		bezier path;
 		base::list < mask > masks;
+		base::list < effect > effects;
 		uint64_t matte = 0;
 		base::text matte_mode;
 		base::list < property > properties;

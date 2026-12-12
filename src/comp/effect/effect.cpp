@@ -1,0 +1,85 @@
+#include "comp/effect/effect.h"
+#include "fx/tools/tools.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+comp::effect comp::effect_make ( const fx::kind& from ) {
+	effect made;
+
+	made.kind = base::text ( from.name );
+
+	for ( int32_t i = 0; i < from.param_count; i++ )
+		made.properties.push ( property_make ( from.params [ i ].name, from.params [ i ].size, from.params [ i ].start [ 0 ], from.params [ i ].start [ 1 ], from.params [ i ].start [ 2 ], from.params [ i ].start [ 3 ] ) );
+
+	return made;
+}
+
+comp::property* comp::effect_property ( effect& in, const char* name ) {
+	for ( property& each : in.properties )
+		if ( base::equal_loose ( each.name.get ( ), name ) )
+			return &each;
+
+	return nullptr;
+}
+
+void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture ) {
+	const fx::kind* known = fx::catalog_find ( which.kind.get ( ) );
+	float values [ fx::param_room ] [ 4 ] = { };
+	fx::context when;
+
+	if ( !known || !which.on )
+		return;
+
+	for ( int32_t i = 0; i < known->param_count; i++ ) {
+		const fx::param& wanted = known->params [ i ];
+
+		for ( int32_t c = 0; c < 4; c++ )
+			values [ i ] [ c ] = wanted.start [ c ];
+
+		for ( const property& each : which.properties )
+			if ( each.name.is ( wanted.name ) )
+				property_at ( each, time, values [ i ] );
+
+		if ( wanted.size == 1 )
+			values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], wanted.low, wanted.high );
+	}
+
+	when.time = time;
+	when.seed = seed;
+	fx::tones_ready ( );
+	known->apply ( picture, values, when );
+}
+
+void comp::effect_write ( const effect& from, base::json& out ) {
+	base::json_put ( out, "kind", from.kind.get ( ) );
+	base::json_put ( out, "on", from.on );
+
+	base::json& properties = base::json_set ( out, "properties" );
+
+	properties.kind = base::json_kind::ARRAY;
+
+	for ( const property& each : from.properties )
+		property_write ( each, base::json_add ( properties ) );
+}
+
+bool comp::effect_read ( const base::json& from, effect& out ) {
+	const base::json* properties = base::json_find ( from, "properties" );
+
+	if ( !properties || properties->kind != base::json_kind::ARRAY )
+		return false;
+
+	out = effect { };
+	out.kind = base::text ( base::json_text ( from, "kind", "" ) );
+	out.on = base::json_flag ( from, "on", true );
+
+	for ( const base::json& each : properties->items ) {
+		property made;
+
+		if ( !property_read ( each, made ) )
+			return false;
+
+		out.properties.push ( made );
+	}
+
+	return !out.kind.empty ( );
+}
