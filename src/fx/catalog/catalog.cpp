@@ -1,0 +1,92 @@
+#include "fx/catalog/catalog.h"
+#include "fx/blurs/blurs.h"
+#include "fx/colors/colors.h"
+#include "fx/stylize/stylize.h"
+#include "fx/distort/distort.h"
+#include "fx/generate/generate.h"
+#include "base/strings/strings.h"
+
+base::list < fx::kind > fx::catalog_now;
+
+fx::kind& fx::catalog_add ( const char* name, const char* title, const char* group, const char* about, apply_type apply ) {
+	kind& made = catalog_now.emplace ( );
+
+	made.name = name;
+	made.title = title;
+	made.group = group;
+	made.about = about;
+	made.apply = apply;
+
+	return made;
+}
+
+fx::kind& fx::with_number ( kind& on, const char* name, float start, float low, float high, const char* about ) {
+	if ( on.param_count >= param_room )
+		return on;
+
+	param& made = on.params [ on.param_count++ ];
+
+	made.name = name;
+	made.size = 1;
+	made.start [ 0 ] = start;
+	made.low = low;
+	made.high = high;
+	made.about = about;
+
+	return on;
+}
+
+fx::kind& fx::with_color ( kind& on, const char* name, uint32_t rgb, const char* about ) {
+	if ( on.param_count >= param_room )
+		return on;
+
+	param& made = on.params [ on.param_count++ ];
+
+	made.name = name;
+	made.size = 4;
+	made.start [ 0 ] = static_cast < float > ( ( rgb >> 16 ) & 255 ) / 255.0f;
+	made.start [ 1 ] = static_cast < float > ( ( rgb >> 8 ) & 255 ) / 255.0f;
+	made.start [ 2 ] = static_cast < float > ( rgb & 255 ) / 255.0f;
+	made.start [ 3 ] = 1.0f;
+	made.about = about;
+
+	return on;
+}
+
+fx::kind& fx::with_point ( kind& on, const char* name, float x, float y, const char* about ) {
+	if ( on.param_count >= param_room )
+		return on;
+
+	param& made = on.params [ on.param_count++ ];
+
+	made.name = name;
+	made.size = 2;
+	made.start [ 0 ] = x;
+	made.start [ 1 ] = y;
+	made.low = -100000.0f;
+	made.high = 100000.0f;
+	made.about = about;
+
+	return on;
+}
+
+void fx::catalog_fill ( ) {
+	if ( !catalog_now.empty ( ) )
+		return;
+
+	blurs_add ( );
+	colors_add ( );
+	stylize_add ( );
+	distort_add ( );
+	generate_add ( );
+}
+
+const fx::kind* fx::catalog_find ( const char* name ) {
+	catalog_fill ( );
+
+	for ( const kind& each : catalog_now )
+		if ( base::equal_loose ( each.name, name ) )
+			return &each;
+
+	return nullptr;
+}
