@@ -1,6 +1,7 @@
 #include "studio/view_actions/view_actions.h"
 #include "studio/frame/frame.h"
 #include "studio/finder/finder.h"
+#include "studio/watch/watch.h"
 #include "studio/theme/theme.h"
 #include "studio/motion/motion.h"
 #include "actions/registry/registry.h"
@@ -125,6 +126,37 @@ bool studio::view_help ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool studio::view_watch ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* pace = base::json_text ( args, "pace", "" );
+	int32_t found = -1;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( base::equal_loose ( pace, watch_paces [ i ] ) )
+			found = i;
+
+	if ( pace [ 0 ] && found < 0 ) {
+		error.add ( "pace must be slow, normal or fast" );
+
+		return false;
+	}
+
+	if ( found >= 0 )
+		watch_now.pace = found;
+
+	bool only_settings = base::json_find ( args, "pace" ) || base::json_find ( args, "paused" ) || base::json_find ( args, "stopped" );
+
+	watch_now.on = base::json_flag ( args, "on", only_settings ? watch_now.on : !watch_now.on );
+	watch_now.paused = base::json_flag ( args, "paused", watch_now.paused );
+	watch_now.stopped = base::json_flag ( args, "stopped", watch_now.stopped );
+	base::json_put ( result, "on", watch_now.on );
+	base::json_put ( result, "pace", watch_paces [ watch_now.pace ] );
+	base::json_put ( result, "paused", watch_now.paused );
+	base::json_put ( result, "stopped", watch_now.stopped );
+	base::json_put ( result, "waiting", static_cast < double > ( watch_now.waiting.count ( ) ) );
+
+	return true;
+}
+
 bool studio::view_state ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* const levels [ 3 ] = { "full", "reduced", "off" };
 
@@ -134,6 +166,7 @@ bool studio::view_state ( const base::json& args, base::json& result, base::writ
 	base::json_put ( result, "finder_open", finder_now.open );
 	base::json_put ( result, "playing", workbench::playback_now.playing );
 	base::json_put ( result, "help_open", workbench::inspector_now.helping );
+	base::json_put ( result, "watch", watch_now.on );
 
 	return true;
 }
@@ -148,6 +181,13 @@ void studio::view_actions_add ( ) {
 	actions::with_keys ( actions::registry_add ( "play_start", "Go to start", "Composition", "Moves the playhead to the first frame.", play_start, false ), "Home" );
 	actions::with_keys ( actions::registry_add ( "play_end", "Go to end", "Composition", "Moves the playhead to the last frame.", play_end, false ), "End" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "view_help", "What can I do here?", "Help", "Shows or hides the list of things you can do with what is selected.", view_help, false ), "open", false, "true shows it, false hides it; switches when left out" ), "F1" );
+	actions::action& watch = actions::registry_add ( "view_watch", "Watch mode", "View", "Shows an agent's work as it happens: its cursor moves to what it is about to change, the change is highlighted, and a strip says in plain words what it did. Off by default.", view_watch, false );
+
+	actions::with_flag ( watch, "on", false, "true turns it on, false off; switches when nothing else is given" );
+	actions::with_text ( watch, "pace", false, "slow, normal or fast" );
+	actions::with_flag ( watch, "paused", false, "Hold the agent's next steps until resumed" );
+	actions::with_flag ( watch, "stopped", false, "Refuse the agent's steps until allowed again" );
+	actions::with_keys ( watch, "Ctrl+Shift+W" );
 	actions::registry_add ( "view_state", "Interface state", "View", "Reports the workspace, theme, motion level and whether the finder is open.", view_state, false );
 	actions::with_text ( actions::registry_add ( "view_workspace", "Go to workspace", "Window", "Shows one of the workspaces: edit, motion, color, audio, text, track or deliver.", view_workspace, false ), "name", true, "Workspace name" );
 }

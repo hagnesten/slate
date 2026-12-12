@@ -1,5 +1,7 @@
 #include "studio/session/session.h"
 #include "studio/frame/frame.h"
+#include "studio/watch/watch.h"
+#include "host/files/files.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/theme/theme.h"
@@ -60,7 +62,36 @@ void studio::session_draw ( ) {
 	session_now.frames++;
 }
 
-int32_t studio::session_run ( int64_t frame_limit ) {
+void studio::session_serve ( ) {
+	char block [ 4096 ];
+
+	for ( int64_t got = host::read_input_ready ( block, 4096 ); got > 0; got = host::read_input_ready ( block, 4096 ) ) {
+		for ( int64_t i = 0; i < got; i++ ) {
+			if ( block [ i ] != '\n' ) {
+				session_now.incoming.push ( block [ i ] );
+
+				continue;
+			}
+
+			if ( !session_now.incoming.empty ( ) && session_now.incoming.back ( ) == '\r' )
+				session_now.incoming.pop ( );
+
+			if ( !session_now.incoming.empty ( ) )
+				watch_receive ( session_now.incoming.data ( ), session_now.incoming.count ( ) );
+
+			session_now.incoming.clear ( );
+		}
+	}
+
+	for ( const base::text& each : watch_now.replies ) {
+		host::print ( each.get ( ) );
+		host::print ( "\n" );
+	}
+
+	watch_now.replies.clear ( );
+}
+
+int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	if ( !draw::type_load ( ) )
 		return 2;
 
@@ -73,10 +104,13 @@ int32_t studio::session_run ( int64_t frame_limit ) {
 
 	while ( session_now.open ) {
 		double began = host::seconds_now ( );
-		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0;
+		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0 && !serving;
 
 		if ( !host::window_read ( session_now.input, idle ) )
 			break;
+
+		if ( serving )
+			session_serve ( );
 
 		session_draw ( );
 
@@ -93,8 +127,10 @@ int32_t studio::session_run ( int64_t frame_limit ) {
 
 		double spent = host::seconds_now ( ) - began;
 
-		if ( spent < 1.0 / 120.0 )
-			host::sleep_for ( 1.0 / 120.0 - spent );
+		double pause = serving && !motion_busy ( ) ? 1.0 / 30.0 : 1.0 / 120.0;
+
+		if ( spent < pause )
+			host::sleep_for ( pause - spent );
 	}
 
 	bool shown = frame_limit == 0 || host::window_matches ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );

@@ -23,6 +23,8 @@ namespace studio {
 
 	bool view_help ( const base::json& args, base::json& result, base::writer& error );
 
+	bool view_watch ( const base::json& args, base::json& result, base::writer& error );
+
 	bool view_state ( const base::json& args, base::json& result, base::writer& error );
 
 	void view_actions_add ( );

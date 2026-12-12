@@ -4,6 +4,7 @@
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/rail/rail.h"
 #include "studio/menus/menus.h"
+#include "studio/watch/watch.h"
 #include "studio/finder/finder.h"
 #include "studio/command/command.h"
 #include "comp/project/project.h"
@@ -146,7 +147,6 @@ void studio::frame_draw ( ) {
 	draw::rect status = cut_bottom ( area, px ( bar_status ) );
 
 	draw::rect window { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
-	draw::rect side = cut_left ( area, px ( rail_width ) );
 	pointer real = stage_now.mouse;
 
 	theme_step ( );
@@ -157,6 +157,12 @@ void studio::frame_draw ( ) {
 
 	if ( output::queue_step ( 2 ) )
 		motion_shared.moving++;
+
+	if ( watch_step ( motion_shared.time ) )
+		motion_shared.moving++;
+
+	draw::rect strip = cut_bottom ( area, watch_now.on ? px ( 32.0f ) : 0.0f );
+	draw::rect side = cut_left ( area, px ( rail_width ) );
 
 	if ( menus_now.open >= 0 || finder_now.open ) {
 		stage_now.mouse.inside = false;
@@ -174,9 +180,14 @@ void studio::frame_draw ( ) {
 
 	frame_title ( title );
 	frame_status ( status );
+
+	if ( watch_now.on )
+		watch_strip ( strip );
+
 	stage_now.mouse = real;
 	menus_draw ( window );
 	finder_draw ( window );
+	watch_overlay ( motion_shared.time );
 
 	if ( !finder_now.open )
 		shortcuts_run ( );

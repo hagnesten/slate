@@ -1,0 +1,19 @@
+#pragma once
+
+#include "draw/surface/surface.h"
+
+namespace proof {
+	void watch_call ( int32_t id, const char* name, const char* arguments );
+
+	void watch_frames ( draw::surface& page, double from, double to );
+
+	bool watch_off_runs_calls_at_once ( );
+
+	bool watch_shows_each_step_in_order ( );
+
+	bool watch_pace_pause_and_stop ( );
+
+	bool watch_follows_and_narrates ( );
+
+	bool watch_controls_belong_to_the_person ( );
+}

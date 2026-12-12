@@ -1,0 +1,268 @@
+#include "proof/watch_proof/watch_proof.h"
+#include "proof/workbench_proof/workbench_proof.h"
+#include "studio/watch/watch.h"
+#include "studio/frame/frame.h"
+#include "studio/stage/stage.h"
+#include "studio/menus/menus.h"
+#include "studio/finder/finder.h"
+#include "studio/command/command.h"
+#include "studio/capture/capture.h"
+#include "comp/project/project.h"
+#include "output/queue/queue.h"
+#include "actions/script/script.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+#include "base/math/math.h"
+
+void proof::watch_call ( int32_t id, const char* name, const char* arguments ) {
+	base::writer line;
+
+	line.add ( "{\"jsonrpc\":\"2.0\",\"id\":" ).number ( id ).add ( ",\"method\":\"tools/call\",\"params\":{\"name\":\"" ).add ( name ).add ( "\",\"arguments\":" ).add ( arguments ).add ( "}}" );
+	studio::watch_receive ( line.get ( ), line.size ( ) );
+}
+
+void proof::watch_frames ( draw::surface& page, double from, double to ) {
+	for ( double time = from; time <= to + 0.0001; time += 0.05 )
+		pointer_frame ( page, 700.0f, 300.0f, false, false, false, time );
+}
+
+bool proof::watch_off_runs_calls_at_once ( ) {
+	const char* hello = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Tester\"}}}";
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::watch_receive ( hello, base::length ( hello ) );
+	watch_call ( 2, "slate_comp_create", "{\"name\":\"Now\"}" );
+
+	bool ran = comp::project_find ( "Now" ) != nullptr && studio::watch_now.waiting.empty ( ) && studio::watch_now.replies.count ( ) == 2;
+	bool named = studio::watch_now.who.is ( "Tester" ) && base::find ( studio::watch_now.replies [ 0 ].get ( ), "serverInfo" ) >= 0 && base::find ( studio::watch_now.replies [ 1 ].get ( ), "\"isError\":false" ) >= 0;
+	bool told = studio::watch_now.lines.count ( ) == 1 && studio::watch_now.lines [ 0 ].is ( "New composition: Now" );
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+
+	return ran && named && told;
+}
+
+bool proof::watch_shows_each_step_in_order ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::EDIT;
+	studio::watch_now.on = true;
+	draw::surface_size ( page, 1440, 900 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+	watch_call ( 1, "slate_comp_create", "{\"name\":\"Seen\"}" );
+	watch_call ( 2, "slate_layer_add_solid", "{\"name\":\"Card\"}" );
+	watch_call ( 3, "slate_property_set", "{\"layer\":\"Card\",\"property\":\"opacity\",\"value\":\"40\"}" );
+
+	bool held = comp::project_now.comps.empty ( ) && studio::watch_now.waiting.count ( ) == 3 && studio::watch_now.replies.empty ( );
+
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.05 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.25 );
+
+	float mid_x = studio::watch_now.x;
+	bool moving = studio::watch_now.phase == 1 && comp::project_now.comps.empty ( ) && mid_x < 720.0f && mid_x > 100.0f;
+
+	watch_frames ( page, 0.3, 0.9 );
+
+	bool first = comp::project_now.comps.count ( ) == 1 && studio::watch_now.replies.count ( ) == 1 && studio::watch_now.x < 400.0f;
+	comp::composition* seen = comp::project_find ( "Seen" );
+	bool not_yet = seen && seen->layers.empty ( );
+
+	watch_frames ( page, 0.95, 4.0 );
+	seen = comp::project_find ( "Seen" );
+
+	float opacity [ 4 ] = { };
+
+	if ( seen && seen->layers.count ( ) == 1 )
+		comp::property_at ( *comp::layer_property ( seen->layers [ 0 ], "opacity" ), 0.0, opacity );
+
+	bool finished = seen && seen->layers.count ( ) == 1 && opacity [ 0 ] == 40.0f && studio::watch_now.waiting.empty ( ) && studio::watch_now.replies.count ( ) == 3 && studio::watch_now.phase == 0;
+	bool ordered = finished && base::find ( studio::watch_now.replies [ 0 ].get ( ), "\"id\":1" ) >= 0 && base::find ( studio::watch_now.replies [ 2 ].get ( ), "\"id\":3" ) >= 0;
+	bool at_property = studio::watch_now.x > 1100.0f;
+
+	watch_frames ( page, 4.05, 6.0 );
+
+	draw::surface rest;
+	bool calm = !studio::motion_busy ( );
+
+	studio::stage_forget ( );
+	studio::watch_now.lit = -10.0;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		pointer_frame ( page, 700.0f, 300.0f, false, false, false, 10.0 + i );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		studio::capture_draw ( rest, 1440, 900, 20.0 + i );
+
+	bool landed = base::same ( page.pixels.data ( ), rest.pixels.data ( ), 1440 * 900 * 4 );
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return held && moving && first && not_yet && finished && ordered && at_property && calm && landed;
+}
+
+bool proof::watch_pace_pause_and_stop ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	studio::watch_now.on = true;
+	studio::watch_now.pace = 2;
+	draw::surface_size ( page, 1440, 900 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+	watch_call ( 1, "slate_comp_create", "{\"name\":\"A\"}" );
+	watch_frames ( page, 0.05, 0.35 );
+
+	bool fast = comp::project_now.comps.count ( ) == 1;
+
+	studio::watch_now.pace = 0;
+	watch_frames ( page, 0.4, 1.0 );
+	watch_call ( 2, "slate_comp_create", "{\"name\":\"B\"}" );
+	watch_frames ( page, 1.05, 1.6 );
+
+	bool slow = comp::project_now.comps.count ( ) == 1;
+
+	studio::watch_now.paused = true;
+	watch_frames ( page, 1.65, 5.0 );
+
+	bool paused = comp::project_now.comps.count ( ) == 1 && studio::watch_now.waiting.count ( ) == 1;
+
+	studio::watch_now.paused = false;
+	watch_frames ( page, 5.05, 7.0 );
+
+	bool resumed = comp::project_now.comps.count ( ) == 2;
+
+	watch_call ( 3, "slate_comp_create", "{\"name\":\"C\"}" );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 7.05 );
+	pointer_click ( page, 1400.0f, 860.0f, 7.1 );
+
+	bool stopped = studio::watch_now.stopped;
+
+	watch_frames ( page, 7.2, 8.0 );
+	watch_call ( 4, "slate_comp_create", "{\"name\":\"D\"}" );
+
+	bool refused = comp::project_now.comps.count ( ) == 2 && studio::watch_now.waiting.empty ( ) && base::find ( studio::watch_now.replies [ studio::watch_now.replies.count ( ) - 1 ].get ( ), "has stopped the agent" ) >= 0 && base::find ( studio::watch_now.replies [ studio::watch_now.replies.count ( ) - 2 ].get ( ), "\"id\":3" ) >= 0;
+
+	pointer_click ( page, 1400.0f, 860.0f, 8.1 );
+	watch_call ( 5, "slate_comp_create", "{\"name\":\"E\"}" );
+	studio::watch_now.pace = 2;
+	watch_frames ( page, 8.2, 9.0 );
+
+	bool allowed = !studio::watch_now.stopped && comp::project_find ( "E" ) != nullptr;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return fast && slow && paused && resumed && stopped && refused && allowed;
+}
+
+bool proof::watch_follows_and_narrates ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	base::writer words;
+	base::json args;
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	studio::watch_now.on = true;
+	studio::watch_now.pace = 2;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=F\nlayer_add_solid name=One\nlayer_add_solid name=Two", out );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+	watch_call ( 1, "slate_key_add", "{\"layer\":\"One\",\"property\":\"rotation\",\"time\":1,\"value\":\"45\"}" );
+	watch_frames ( page, 0.05, 0.6 );
+
+	comp::composition* f = comp::project_find ( "F" );
+	bool selected = f && comp::project_now.selected == comp::composition_find ( *f, "One" )->id;
+
+	watch_call ( 2, "slate_render_add", "{\"path\":\"x.gif\"}" );
+	watch_frames ( page, 0.65, 1.3 );
+
+	bool delivered = studio::frame_now.active == studio::workspace::DELIVER && output::queue_now.jobs.count ( ) == 1;
+
+	watch_call ( 3, "slate_layer_set", "{\"layer\":\"Two\",\"shown\":false}" );
+	watch_frames ( page, 1.35, 2.0 );
+
+	bool returned = studio::frame_now.active == studio::workspace::EDIT;
+
+	watch_call ( 4, "slate_layer_remove", "{\"layer\":\"Ghost\"}" );
+	watch_frames ( page, 2.05, 2.8 );
+
+	bool narrated = studio::watch_now.lines.count ( ) == 4 && studio::watch_now.lines [ 0 ].is ( "Add keyframe: layer One, property rotation, value 45" ) && studio::watch_now.lines [ 1 ].is ( "Add to render queue: path x.gif" ) && studio::watch_now.lines [ 3 ].is ( "Delete layer: layer Ghost (refused)" );
+
+	base::json_put ( args, "text", "Hello" );
+	base::json_put ( args, "size", 90.0 );
+	studio::watch_words ( "slate_layer_add_text", args, words );
+
+	bool worded = base::equal ( words.get ( ), "New text: Hello" );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return selected && delivered && returned && narrated && worded;
+}
+
+bool proof::watch_controls_belong_to_the_person ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+
+	bool off_first = !studio::watch_now.on;
+
+	actions::script_run ( "view_watch", out );
+
+	bool turned_on = studio::watch_now.on;
+
+	watch_call ( 1, "slate_view_watch", "{\"on\":false}" );
+	watch_call ( 2, "slate_view_watch", "{\"stopped\":false,\"pace\":\"fast\"}" );
+
+	bool protected_from_tools = studio::watch_now.on && studio::watch_now.pace == 1 && studio::watch_now.replies.count ( ) == 2 && base::find ( studio::watch_now.replies [ 0 ].get ( ), "controlled by the person" ) >= 0 && studio::watch_now.waiting.empty ( );
+
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.5 );
+
+	draw::rect bin;
+	bool strip = studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( studio::view_kind::BIN ), studio::stage_id ( "spot_view" ) ), bin ) && bin.y + bin.h <= 844.0f;
+	int32_t refused = actions::script_run ( "view_watch pace=warp", out );
+	int32_t fine = actions::script_run ( "view_watch pace=slow\nview_watch paused=true\nview_watch on=false", out );
+	bool set = fine == 0 && refused == 1 && studio::watch_now.pace == 0 && studio::watch_now.paused && !studio::watch_now.on;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return off_first && turned_on && protected_from_tools && strip && set;
+}

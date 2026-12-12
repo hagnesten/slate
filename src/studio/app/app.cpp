@@ -7,6 +7,7 @@
 #include "studio/session/session.h"
 #include "studio/view_actions/view_actions.h"
 #include "studio/menus/menus.h"
+#include "studio/watch/watch.h"
 #include "studio/record/record.h"
 #include "studio/finder/finder.h"
 #include "studio/stage/stage.h"
@@ -58,7 +59,7 @@ int32_t studio::run ( const host::arguments& given ) {
 	if ( argument_has ( given, "--self-test" ) )
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
 
-	if ( argument_has ( given, "--mcp" ) )
+	if ( argument_has ( given, "--mcp" ) && !argument_has ( given, "--window" ) )
 		return mcp::server_run ( );
 
 	const char* script = argument_after ( given, "--run" );
@@ -128,5 +129,7 @@ int32_t studio::run ( const host::arguments& given ) {
 
 	theme_set ( !argument_has ( given, "--light" ) );
 
-	return session_run ( argument_has ( given, "--smoke-window" ) ? 30 : 0 );
+	watch_now.on = argument_has ( given, "--watch" );
+
+	return session_run ( argument_has ( given, "--smoke-window" ) ? 30 : 0, argument_has ( given, "--mcp" ) );
 }

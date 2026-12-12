@@ -2,6 +2,8 @@
 #include "studio/frame/frame.h"
 #include "studio/stage/stage.h"
 #include "studio/menus/menus.h"
+#include "studio/watch/watch.h"
+#include "output/queue/queue.h"
 #include "studio/finder/finder.h"
 #include "studio/theme/theme.h"
 #include "studio/scale/scale.h"
@@ -54,7 +56,9 @@ void studio::record_step ( bool down, bool pressed, bool released ) {
 	frame_draw ( );
 	stage_end ( );
 	record_now.shown.pixels = record_now.page.pixels;
-	record_cursor ( record_now.shown, mouse.x, mouse.y );
+	if ( !watch_now.on )
+		record_cursor ( record_now.shown, mouse.x, mouse.y );
+
 	media::gif_frame ( record_now.film, record_now.shown.pixels.data ( ), 3 );
 	record_now.time += 0.03;
 }
@@ -110,6 +114,13 @@ void studio::record_type ( const char* text ) {
 		record_key ( host::key::NONE, static_cast < uint32_t > ( text [ i ] ), false );
 		record_step ( false, false, false );
 	}
+}
+
+void studio::record_tool ( const char* name, const char* arguments ) {
+	base::writer line;
+
+	line.add ( "{\"jsonrpc\":\"2.0\",\"id\":" ).number ( watch_now.waiting.count ( ) + watch_now.handled + 1 ).add ( ",\"method\":\"tools/call\",\"params\":{\"name\":\"" ).add ( name ).add ( "\",\"arguments\":" ).add ( arguments ).add ( "}}" );
+	watch_receive ( line.get ( ), line.size ( ) );
 }
 
 float studio::record_menu_x ( const char* name ) {
@@ -198,6 +209,35 @@ bool studio::record_demo ( const char* name, const char* path ) {
 		record_move ( 1168.0f, 182.0f, 14 );
 		record_drag ( 1048.0f, 182.0f, 30 );
 		record_hold ( 14 );
+	} else if ( base::equal ( name, "watch" ) ) {
+		const char* hello = "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"Claude\"}}}";
+
+		comp::project_reset ( );
+		watch_reset ( );
+		watch_now.on = true;
+		record_now.x = 640.0f;
+		record_now.y = 760.0f;
+		watch_receive ( hello, base::length ( hello ) );
+		record_hold ( 10 );
+		record_tool ( "slate_comp_create", "{\"name\":\"Logo\",\"width\":1280,\"height\":720,\"duration\":3}" );
+		record_tool ( "slate_comp_set", "{\"background\":\"#14181d\"}" );
+		record_tool ( "slate_layer_add_shape", "{\"name\":\"Disc\",\"shape\":\"ellipse\",\"width\":260,\"color\":\"#e6c34a\"}" );
+		record_tool ( "slate_fx_glow", "{\"threshold\":20,\"radius\":60}" );
+		record_tool ( "slate_layer_add_text", "{\"text\":\"Slate\",\"size\":150,\"bold\":true,\"color\":\"#14181d\"}" );
+		record_tool ( "slate_property_set", "{\"property\":\"position\",\"value\":\"640,412\"}" );
+		record_tool ( "slate_key_add", "{\"layer\":\"Disc\",\"property\":\"scale\",\"time\":0,\"value\":\"0\"}" );
+		record_tool ( "slate_key_add", "{\"layer\":\"Disc\",\"property\":\"scale\",\"time\":1,\"value\":\"100\",\"ease\":\"ease\"}" );
+		record_tool ( "slate_expression_set", "{\"layer\":\"Slate\",\"property\":\"opacity\",\"expression\":\"ease(time, 0.6, 1.4, 0, 100)\"}" );
+		record_tool ( "slate_comp_time", "{\"time\":1.5}" );
+		record_tool ( "slate_layer_remove", "{\"layer\":\"Ghost\"}" );
+		record_tool ( "slate_render_add", "{\"path\":\"logo.gif\",\"scale\":50}" );
+
+		for ( int32_t i = 0; i < 600 && ( !watch_now.waiting.empty ( ) || watch_now.phase != 0 ); i++ )
+			record_step ( false, false, false );
+
+		record_hold ( 30 );
+		watch_reset ( );
+		output::queue_reset ( );
 	} else {
 		return false;
 	}

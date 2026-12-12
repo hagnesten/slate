@@ -277,6 +277,9 @@
     <Filter Include="src\proof\studio_proof">
       <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\watch_proof">
+      <UniqueIdentifier>{635E9B97-AE74-4F62-AA19-0C94A32C5EB1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\workbench_proof">
       <UniqueIdentifier>{78053D9D-4153-4773-9574-BD767F3E0C89}</UniqueIdentifier>
     </Filter>
@@ -327,6 +330,9 @@
     </Filter>
     <Filter Include="src\studio\view_actions">
       <UniqueIdentifier>{2D1C67F6-A79E-4206-8C39-03F8DD9D936A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\watch">
+      <UniqueIdentifier>{99F1462C-2CD0-4694-BDE3-0F5B9C4ABA12}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\widgets">
       <UniqueIdentifier>{B7AEFC02-371C-4FD8-BDFB-24BE3A3B21E4}</UniqueIdentifier>
@@ -597,6 +603,9 @@
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
       <Filter>src\proof\studio_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\watch_proof\watch_proof.cpp">
+      <Filter>src\proof\watch_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp">
       <Filter>src\proof\workbench_proof</Filter>
     </ClCompile>
@@ -644,6 +653,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\view_actions\view_actions.cpp">
       <Filter>src\studio\view_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\watch\watch.cpp">
+      <Filter>src\studio\watch</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\widgets\button\button.cpp">
       <Filter>src\studio\widgets\button</Filter>
@@ -918,6 +930,9 @@
     <ClInclude Include="src\proof\studio_proof\studio_proof.h">
       <Filter>src\proof\studio_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\watch_proof\watch_proof.h">
+      <Filter>src\proof\watch_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h">
       <Filter>src\proof\workbench_proof</Filter>
     </ClInclude>
@@ -965,6 +980,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\view_actions\view_actions.h">
       <Filter>src\studio\view_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\watch\watch.h">
+      <Filter>src\studio\watch</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\button\button.h">
       <Filter>src\studio\widgets\button</Filter>

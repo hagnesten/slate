@@ -36,6 +36,8 @@ namespace studio {
 
 	void record_type ( const char* text );
 
+	void record_tool ( const char* name, const char* arguments );
+
 	float record_menu_x ( const char* name );
 
 	bool record_save ( const char* path );

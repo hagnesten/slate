@@ -96,6 +96,7 @@ SOURCES = \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
+	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
 	src/studio/app/app.cpp \
 	src/studio/audit/audit.cpp \
@@ -112,6 +113,7 @@ SOURCES = \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
 	src/studio/view_actions/view_actions.cpp \
+	src/studio/watch/watch.cpp \
 	src/studio/widgets/button/button.cpp \
 	src/studio/widgets/field/field.cpp \
 	src/studio/widgets/label/label.cpp \
@@ -205,6 +207,7 @@ HEADERS = \
 	src/proof/output_proof/output_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \
+	src/proof/watch_proof/watch_proof.h \
 	src/proof/workbench_proof/workbench_proof.h \
 	src/studio/app/app.h \
 	src/studio/audit/audit.h \
@@ -221,6 +224,7 @@ HEADERS = \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
 	src/studio/view_actions/view_actions.h \
+	src/studio/watch/watch.h \
 	src/studio/widgets/button/button.h \
 	src/studio/widgets/field/field.h \
 	src/studio/widgets/label/label.h \

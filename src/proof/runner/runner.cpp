@@ -9,6 +9,7 @@
 #include "proof/fx_proof/fx_proof.h"
 #include "proof/output_proof/output_proof.h"
 #include "proof/anim_proof/anim_proof.h"
+#include "proof/watch_proof/watch_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -83,6 +84,11 @@ const proof::entry proof::entries [ ] = {
 	{ "queue_writes_sequences_and_gifs", queue_writes_sequences_and_gifs },
 	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
+	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
+	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },
+	{ "watch_pace_pause_and_stop", watch_pace_pause_and_stop },
+	{ "watch_follows_and_narrates", watch_follows_and_narrates },
+	{ "watch_controls_belong_to_the_person", watch_controls_belong_to_the_person },
 	{ "expressions_parse_and_reject", expressions_parse_and_reject },
 	{ "expressions_do_arithmetic", expressions_do_arithmetic },
 	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },
