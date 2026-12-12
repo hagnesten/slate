@@ -1,10 +1,37 @@
 #include "proof/draw_proof/draw_proof.h"
+#include "draw/svg/svg.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "comp/letters/letters.h"
 #include "actions/script/script.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+
+bool proof::svg_pictures_draw_their_shapes ( ) {
+	const char* picture = "<?xml version=\"1.0\"?>\n<!-- a <b> test -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200\" height=\"100\" viewBox=\"0 0 100 50\">\n<defs><rect width=\"100\" height=\"50\" fill=\"red\"/></defs>\n<rect width=\"100\" height=\"50\" fill=\"#102030\"/>\n<g transform=\"translate(10,10)\" style=\"fill:#ffcc00\"><rect width=\"20\" height=\"20\"/></g>\n<path d=\"M50 10 h20 v20 h-20 z\" fill=\"none\" stroke=\"white\" stroke-width=\"2\"/>\n<circle cx=\"85\" cy=\"20\" r=\"8\" fill=\"rgb(0,255,0)\"/>\n<rect x=\"0\" y=\"40\" width=\"100\" height=\"10\" fill=\"blue\" display=\"none\"/>\n<path d=\"M10 45 A5 5 0 0 1 20 45 Z\" fill=\"lime\"/>\n</svg>";
+	const char* broken = "<svg width=\"0\" height=\"10\"></svg>";
+	draw::canvas made;
+	draw::outline arc;
+	const uint8_t* bytes = reinterpret_cast < const uint8_t* > ( picture );
+
+	if ( !draw::svg_is ( bytes, base::length ( picture ) ) || !draw::svg_read ( bytes, base::length ( picture ), made ) || made.width != 200 || made.height != 100 )
+		return false;
+
+	bool filled = draw::canvas_pixel ( made, 40, 40 ) == 0xFFFFCC00u && draw::canvas_pixel ( made, 190, 5 ) == 0xFF102030u && draw::canvas_pixel ( made, 170, 40 ) == 0xFF00FF00u;
+	bool stroked = draw::canvas_pixel ( made, 100, 40 ) == 0xFFFFFFFFu && draw::canvas_pixel ( made, 120, 40 ) == 0xFF102030u;
+	bool hidden = draw::canvas_pixel ( made, 150, 90 ) == 0xFF102030u && draw::canvas_pixel ( made, 30, 86 ) == 0xFF00FF00u && draw::canvas_pixel ( made, 30, 94 ) == 0xFF102030u;
+	const char* skipped = "M0 0 A10 10 0 0 1 20 0";
+	const uint8_t* empty = reinterpret_cast < const uint8_t* > ( broken );
+
+	draw::svg_path ( skipped, arc );
+
+	bool half = arc.ends.count ( ) == 1 && base::absolute ( arc.xs.back ( ) - 20.0f ) < 0.01f && base::absolute ( arc.ys.back ( ) ) < 0.01f;
+
+	for ( int32_t i = 0; half && i < arc.xs.count ( ); i++ )
+		half = arc.ys [ i ] <= 0.01f;
+
+	return filled && stroked && hidden && half && !draw::svg_read ( empty, base::length ( broken ), made ) && !draw::svg_is ( reinterpret_cast < const uint8_t* > ( "<svgx>" ), 6 );
+}
 
 float proof::cover_sum ( const draw::cover& from ) {
 	float sum = 0.0f;

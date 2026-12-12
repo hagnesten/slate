@@ -78,6 +78,7 @@ SOURCES = \
 	src/draw/path/path.cpp \
 	src/draw/strokes/strokes.cpp \
 	src/draw/surface/surface.cpp \
+	src/draw/svg/svg.cpp \
 	src/draw/type/type.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/catalog/catalog.cpp \
@@ -247,6 +248,7 @@ HEADERS = \
 	src/draw/path/path.h \
 	src/draw/strokes/strokes.h \
 	src/draw/surface/surface.h \
+	src/draw/svg/svg.h \
 	src/draw/type/type.h \
 	src/fx/blurs/blurs.h \
 	src/fx/catalog/catalog.h \

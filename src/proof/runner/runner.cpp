@@ -18,6 +18,7 @@
 
 const proof::entry proof::entries [ ] = {
 	{ "list_grows_and_removes", list_grows_and_removes },
+	{ "svg_pictures_draw_their_shapes", svg_pictures_draw_their_shapes },
 	{ "text_copies_and_moves", text_copies_and_moves },
 	{ "writer_formats_numbers", writer_formats_numbers },
 	{ "strings_parse_and_convert", strings_parse_and_convert },

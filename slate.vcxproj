@@ -79,6 +79,7 @@
     <ClCompile Include="src\draw\path\path.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
     <ClCompile Include="src\draw\surface\surface.cpp" />
+    <ClCompile Include="src\draw\svg\svg.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
@@ -248,6 +249,7 @@
     <ClInclude Include="src\draw\path\path.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
     <ClInclude Include="src\draw\surface\surface.h" />
+    <ClInclude Include="src\draw\svg\svg.h" />
     <ClInclude Include="src\draw\type\type.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />

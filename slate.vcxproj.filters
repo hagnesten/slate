@@ -187,6 +187,9 @@
     <Filter Include="src\draw\surface">
       <UniqueIdentifier>{45DA6C24-1A48-47EC-AF54-0EC10927D073}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\svg">
+      <UniqueIdentifier>{9BD45A62-A210-4467-9755-1A43C4EF2635}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\type">
       <UniqueIdentifier>{35755BED-842F-4E27-96EC-8CFF4E4813AB}</UniqueIdentifier>
     </Filter>
@@ -750,6 +753,9 @@
     <ClCompile Include="src\draw\surface\surface.cpp">
       <Filter>src\draw\surface</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\svg\svg.cpp">
+      <Filter>src\draw\svg</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\type\type.cpp">
       <Filter>src\draw\type</Filter>
     </ClCompile>
@@ -1250,6 +1256,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\surface\surface.h">
       <Filter>src\draw\surface</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\svg\svg.h">
+      <Filter>src\draw\svg</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\type\type.h">
       <Filter>src\draw\type</Filter>

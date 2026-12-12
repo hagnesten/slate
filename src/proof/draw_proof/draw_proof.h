@@ -18,4 +18,6 @@ namespace proof {
 	bool blend_modes_change_the_frame ( );
 
 	bool shapes_and_text_survive_saving ( );
+
+	bool svg_pictures_draw_their_shapes ( );
 }
