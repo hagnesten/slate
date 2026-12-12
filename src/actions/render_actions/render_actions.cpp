@@ -113,19 +113,20 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_gif = size > 4 && base::equal_loose ( path + size - 4, ".gif" );
 	bool as_png = size > 4 && base::equal_loose ( path + size - 4, ".png" );
 	bool as_jpg = ( size > 4 && base::equal_loose ( path + size - 4, ".jpg" ) ) || ( size > 5 && base::equal_loose ( path + size - 5, ".jpeg" ) );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : "png" );
+	bool as_avi = size > 4 && base::equal_loose ( path + size - 4, ".avi" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_avi ? "avi" : "png" );
 	double from = base::json_number ( args, "from", 0.0 );
 	double to = base::json_number ( args, "to", in->duration );
 	double scale = base::json_number ( args, "scale", 100.0 );
 	double quality = base::json_number ( args, "quality", 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) ) {
-		error.add ( "format must be png or jpg (a numbered picture sequence) or gif; video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "avi" ) ) {
+		error.add ( "format must be avi (a movie with sound), gif, or png or jpg (a numbered picture sequence); other video formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) ) {
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "avi" ) && !as_avi ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -223,12 +224,12 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 }
 
 void actions::render_actions_add ( ) {
-	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as a numbered PNG or JPEG sequence or an animated GIF.", render_add, false );
+	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an AVI movie with sound, an animated GIF, or a numbered PNG or JPEG sequence.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "path", true, "File to write: movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
-	with_text ( add, "format", false, "png, jpg or gif; taken from the path when left out" );
-	with_number ( add, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
+	with_text ( add, "path", true, "File to write: movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
+	with_text ( add, "format", false, "avi, gif, png or jpg; taken from the path when left out" );
+	with_number ( add, "quality", false, "Picture quality for avi and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds" );
 	with_number ( add, "to", false, "End time in seconds" );

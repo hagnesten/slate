@@ -2,6 +2,7 @@
 
 #include "comp/project/project.h"
 #include "media/images/gif/gif.h"
+#include "media/video/avi/avi.h"
 
 namespace output {
 	enum class job_state : int32_t {
@@ -27,6 +28,7 @@ namespace output {
 		int32_t total = 0;
 		base::text note;
 		media::gif_writer film;
+		media::avi_writer movie;
 	};
 
 	struct queue_state {

@@ -1,5 +1,6 @@
 #include "output/queue/queue.h"
 #include "comp/compose/compose.h"
+#include "comp/mix/mix.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "host/files/files.h"
@@ -69,6 +70,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	which.state = job_state::FAILED;
 	which.note = base::text ( note );
 	which.film = media::gif_writer { };
+	which.movie = media::avi_writer { };
 }
 
 bool output::queue_frame ( job& which ) {
@@ -109,6 +111,37 @@ bool output::queue_frame ( job& which ) {
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
 		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
+	} else if ( which.format.is ( "avi" ) ) {
+		media::picture image;
+		media::jpeg_choice choice;
+		base::list < uint8_t > file;
+		double per_frame = static_cast < double > ( comp::footage_rate ) / source->rate;
+		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
+		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
+
+		if ( which.done == 0 )
+			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, comp::mix_heard ( *source ) ? comp::footage_rate : 0 );
+
+		image.width = frame.width;
+		image.height = frame.height;
+		draw::canvas_pack ( frame, image.rgba );
+		choice.quality = which.quality;
+		choice.half_color = which.quality < 95;
+
+		if ( !media::jpeg_write ( image, choice, file ) ) {
+			queue_fail ( which, "Could not encode the frame" );
+
+			return false;
+		}
+
+		media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
+
+		if ( which.movie.sound_rate > 0 ) {
+			media::sound mixed;
+
+			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
+			media::avi_sound ( which.movie, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+		}
 	} else {
 		media::picture image;
 		base::list < uint8_t > file;
@@ -147,6 +180,18 @@ bool output::queue_frame ( job& which ) {
 		}
 
 		which.film = media::gif_writer { };
+	}
+
+	if ( which.format.is ( "avi" ) ) {
+		media::avi_end ( which.movie );
+
+		if ( !host::write_file ( which.path.get ( ), which.movie.file.data ( ), which.movie.file.count ( ) ) ) {
+			queue_fail ( which, "Could not write the file" );
+
+			return false;
+		}
+
+		which.movie = media::avi_writer { };
 	}
 
 	which.state = job_state::DONE;
