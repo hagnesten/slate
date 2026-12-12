@@ -85,6 +85,7 @@ SOURCES = \
 	src/draw/surface/surface.cpp \
 	src/draw/svg/svg.cpp \
 	src/draw/type/type.cpp \
+	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/catalog/catalog.cpp \
 	src/fx/channels/channels.cpp \
@@ -263,6 +264,7 @@ HEADERS = \
 	src/draw/surface/surface.h \
 	src/draw/svg/svg.h \
 	src/draw/type/type.h \
+	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
 	src/fx/catalog/catalog.h \
 	src/fx/channels/channels.h \

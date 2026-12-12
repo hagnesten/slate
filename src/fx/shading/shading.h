@@ -10,7 +10,7 @@ namespace fx {
 
 	struct shade_kernel {
 		const kind* of = nullptr;
-		void* kernel = nullptr;
+		base::list < void* > passes;
 		bool failed = false;
 	};
 
@@ -26,7 +26,7 @@ namespace fx {
 
 	bool shading_ready ( );
 
-	void* shading_kernel ( const kind& of );
+	const shade_kernel* shading_kernel ( const kind& of );
 
 	bool shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ] );
 }

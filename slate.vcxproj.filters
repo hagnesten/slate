@@ -211,6 +211,9 @@
     <Filter Include="src\fx">
       <UniqueIdentifier>{273498AB-F343-469F-A830-A936E6ECA0DF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\blur_shaders">
+      <UniqueIdentifier>{5D1DB9EC-AF40-49DA-8B8F-0F927D9E5987}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\blurs">
       <UniqueIdentifier>{56492524-45B6-4895-8E60-8E5D93773B4B}</UniqueIdentifier>
     </Filter>
@@ -801,6 +804,9 @@
     <ClCompile Include="src\draw\type\type.cpp">
       <Filter>src\draw\type</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp">
+      <Filter>src\fx\blur_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\blurs\blurs.cpp">
       <Filter>src\fx\blurs</Filter>
     </ClCompile>
@@ -1328,6 +1334,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\type\type.h">
       <Filter>src\draw\type</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\blur_shaders\blur_shaders.h">
+      <Filter>src\fx\blur_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\blurs\blurs.h">
       <Filter>src\fx\blurs</Filter>

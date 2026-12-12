@@ -22,6 +22,7 @@
 #include "fx/extras/extras.h"
 #include "fx/finals/finals.h"
 #include "fx/color_shaders/color_shaders.h"
+#include "fx/blur_shaders/blur_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -133,6 +134,7 @@ void fx::catalog_fill ( ) {
 	transitions_add ( );
 	sounds_add ( );
 	color_shaders_add ( );
+	blur_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

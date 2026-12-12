@@ -86,6 +86,7 @@
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\svg\svg.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
+    <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
     <ClCompile Include="src\fx\channels\channels.cpp" />
@@ -264,6 +265,7 @@
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\svg\svg.h" />
     <ClInclude Include="src\draw\type\type.h" />
+    <ClInclude Include="src\fx\blur_shaders\blur_shaders.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
     <ClInclude Include="src\fx\channels\channels.h" />
