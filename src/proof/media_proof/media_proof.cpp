@@ -790,7 +790,23 @@ bool proof::exr_keeps_bright_values ( ) {
 	media::exr_filter ( odd, 7, mixed );
 	media::exr_unfilter ( mixed.data ( ), 7, back );
 
-	return halves && full && cut && half && spans && back.count ( ) == 7 && base::same ( back.data ( ), odd, 7 ) && mixed [ 0 ] == 9;
+	const uint8_t coded [ 25 ] = { 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0x04, 0x20, 0x80, 0x88, 0x1C };
+	base::list < uint16_t > words;
+	uint16_t first = 0;
+	uint16_t second = 0;
+	uint16_t grid [ 4 ] = { 10, 4, 0, 0 };
+
+	bool codes = media::exr_piz_symbols ( coded, 25, words, 6 ) && words [ 0 ] == 0 && words [ 1 ] == 1 && words [ 2 ] == 1 && words [ 4 ] == 1 && words [ 5 ] == 0 && !media::exr_piz_symbols ( coded, 25, words, 5 ) && !media::exr_piz_symbols ( coded, 24, words, 6 );
+
+	media::exr_wave_pair ( true, 10, 4, first, second );
+
+	bool waves = first == 12 && second == 8;
+
+	media::exr_wave_pair ( false, 16394, 32772, first, second );
+	media::exr_wave_back ( grid, 2, 1, 2, 2, 100 );
+	waves = waves && first == 12 && second == 8 && grid [ 0 ] == 12 && grid [ 1 ] == 8 && grid [ 2 ] == 12 && grid [ 3 ] == 8;
+
+	return halves && full && cut && half && spans && codes && waves && back.count ( ) == 7 && base::same ( back.data ( ), odd, 7 ) && mixed [ 0 ] == 9;
 }
 
 bool proof::psd_reads_flat_pictures ( ) {

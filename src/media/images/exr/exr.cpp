@@ -181,6 +181,314 @@ bool media::exr_unpack_runs ( const uint8_t* data, int32_t size, base::list < ui
 	return out.count ( ) == wanted;
 }
 
+bool media::exr_piz_symbols ( const uint8_t* data, int32_t size, base::list < uint16_t >& out, int32_t wanted ) {
+	base::list < uint8_t > lengths;
+	base::list < uint32_t > sorted;
+	uint64_t starts [ exr_piz_longest + 1 ] = { };
+	int32_t counts [ exr_piz_longest + 1 ] = { };
+	int32_t places [ exr_piz_longest + 1 ] = { };
+
+	out.resize ( wanted );
+
+	for ( int32_t i = 0; i < wanted; i++ )
+		out [ i ] = 0;
+
+	if ( size == 0 )
+		return true;
+
+	if ( size < 20 )
+		return false;
+
+	int32_t first = static_cast < int32_t > ( data [ 0 ] | ( data [ 1 ] << 8 ) | ( data [ 2 ] << 16 ) | ( static_cast < uint32_t > ( data [ 3 ] ) << 24 ) );
+	int32_t last = static_cast < int32_t > ( data [ 4 ] | ( data [ 5 ] << 8 ) | ( data [ 6 ] << 16 ) | ( static_cast < uint32_t > ( data [ 7 ] ) << 24 ) );
+	int64_t bits = static_cast < int64_t > ( data [ 12 ] | ( data [ 13 ] << 8 ) | ( data [ 14 ] << 16 ) | ( static_cast < uint32_t > ( data [ 15 ] ) << 24 ) );
+
+	if ( first < 0 || last < first || last >= exr_piz_symbol_count || bits < 0 )
+		return false;
+
+	lengths.resize ( exr_piz_symbol_count );
+
+	for ( int32_t i = 0; i < exr_piz_symbol_count; i++ )
+		lengths [ i ] = 0;
+
+	int64_t at = 20;
+	uint64_t held = 0;
+	int32_t have = 0;
+
+	for ( int32_t symbol = first; symbol <= last; ) {
+		while ( have < 14 ) {
+			if ( at >= size )
+				return false;
+
+			held = ( held << 8 ) | data [ at++ ];
+			have += 8;
+		}
+
+		have -= 6;
+
+		int32_t length = static_cast < int32_t > ( ( held >> have ) & 63 );
+		int32_t zeros = 0;
+
+		if ( length == 63 ) {
+			have -= 8;
+			zeros = static_cast < int32_t > ( ( held >> have ) & 255 ) + 6;
+		} else if ( length >= 59 ) {
+			zeros = length - 59 + 2;
+		}
+
+		if ( !zeros ) {
+			lengths [ symbol++ ] = static_cast < uint8_t > ( length );
+
+			continue;
+		}
+
+		if ( symbol + zeros > last + 1 )
+			return false;
+
+		symbol += zeros;
+	}
+
+	at -= have / 8;
+
+	if ( bits > ( size - at ) * 8 )
+		return false;
+
+	for ( int32_t i = 0; i < exr_piz_symbol_count; i++ )
+		counts [ lengths [ i ] ]++;
+
+	uint64_t code = 0;
+	int32_t total = 0;
+
+	counts [ 0 ] = 0;
+
+	for ( int32_t i = exr_piz_longest; i > 0; i-- ) {
+		uint64_t next = ( code + static_cast < uint64_t > ( counts [ i ] ) ) >> 1;
+
+		starts [ i ] = code;
+		code = next;
+	}
+
+	for ( int32_t i = 1; i <= exr_piz_longest; i++ ) {
+		places [ i ] = total;
+		total += counts [ i ];
+	}
+
+	sorted.resize ( total );
+
+	for ( int32_t i = 0; i < exr_piz_symbol_count; i++ )
+		if ( lengths [ i ] )
+			sorted [ places [ lengths [ i ] ]++ ] = static_cast < uint32_t > ( i );
+
+	for ( int32_t i = 1; i <= exr_piz_longest; i++ )
+		places [ i ] -= counts [ i ];
+
+	const uint8_t* body = data + at;
+	uint64_t value = 0;
+	int32_t length = 0;
+	int32_t made = 0;
+
+	for ( int64_t bit = 0; bit < bits; ) {
+		value = ( value << 1 ) | ( ( body [ bit >> 3 ] >> ( 7 - ( bit & 7 ) ) ) & 1 );
+		length++;
+		bit++;
+
+		if ( length > exr_piz_longest )
+			return false;
+
+		if ( !counts [ length ] || value < starts [ length ] || value - starts [ length ] >= static_cast < uint64_t > ( counts [ length ] ) )
+			continue;
+
+		int32_t symbol = static_cast < int32_t > ( sorted [ places [ length ] + static_cast < int32_t > ( value - starts [ length ] ) ] );
+
+		value = 0;
+		length = 0;
+
+		if ( symbol != last ) {
+			if ( made >= wanted )
+				return false;
+
+			out [ made++ ] = static_cast < uint16_t > ( symbol );
+
+			continue;
+		}
+
+		int32_t run = 0;
+
+		if ( bit + 8 > bits || made < 1 )
+			return false;
+
+		for ( int32_t i = 0; i < 8; i++, bit++ )
+			run = ( run << 1 ) | ( ( body [ bit >> 3 ] >> ( 7 - ( bit & 7 ) ) ) & 1 );
+
+		if ( made + run > wanted )
+			return false;
+
+		for ( int32_t i = 0; i < run; i++, made++ )
+			out [ made ] = out [ made - 1 ];
+	}
+
+	return made == wanted;
+}
+
+void media::exr_wave_pair ( bool narrow, uint16_t low, uint16_t high, uint16_t& first, uint16_t& second ) {
+	if ( narrow ) {
+		int32_t wide = static_cast < int16_t > ( high );
+		int32_t sum = static_cast < int16_t > ( low ) + ( wide & 1 ) + ( wide >> 1 );
+
+		first = static_cast < uint16_t > ( sum );
+		second = static_cast < uint16_t > ( sum - wide );
+
+		return;
+	}
+
+	int32_t lower = ( static_cast < int32_t > ( low ) - ( static_cast < int32_t > ( high ) >> 1 ) ) & 0xFFFF;
+
+	first = static_cast < uint16_t > ( ( static_cast < int32_t > ( high ) + lower - 0x8000 ) & 0xFFFF );
+	second = static_cast < uint16_t > ( lower );
+}
+
+void media::exr_wave_back ( uint16_t* in, int32_t across, int32_t step, int32_t down, int32_t row, uint16_t top ) {
+	bool narrow = top < ( 1 << 14 );
+	int32_t least = across > down ? down : across;
+	int32_t half = 1;
+
+	while ( half <= least )
+		half <<= 1;
+
+	half >>= 1;
+
+	int32_t whole = half;
+
+	half >>= 1;
+
+	for ( ; half >= 1; whole = half, half >>= 1 ) {
+		int32_t y = 0;
+
+		for ( ; y <= down - whole; y += whole ) {
+			int32_t x = 0;
+
+			for ( ; x <= across - whole; x += whole ) {
+				uint16_t* a = in + y * row + x * step;
+				uint16_t* b = a + half * step;
+				uint16_t* c = a + half * row;
+				uint16_t* d = c + half * step;
+				uint16_t i00 = 0;
+				uint16_t i01 = 0;
+				uint16_t i10 = 0;
+				uint16_t i11 = 0;
+
+				exr_wave_pair ( narrow, *a, *c, i00, i10 );
+				exr_wave_pair ( narrow, *b, *d, i01, i11 );
+				exr_wave_pair ( narrow, i00, i01, *a, *b );
+				exr_wave_pair ( narrow, i10, i11, *c, *d );
+			}
+
+			if ( across & half ) {
+				uint16_t* a = in + y * row + x * step;
+				uint16_t* c = a + half * row;
+				uint16_t kept = 0;
+
+				exr_wave_pair ( narrow, *a, *c, kept, *c );
+				*a = kept;
+			}
+		}
+
+		if ( down & half ) {
+			for ( int32_t x = 0; x <= across - whole; x += whole ) {
+				uint16_t* a = in + y * row + x * step;
+				uint16_t* b = a + half * step;
+				uint16_t kept = 0;
+
+				exr_wave_pair ( narrow, *a, *b, kept, *b );
+				*a = kept;
+			}
+		}
+	}
+}
+
+bool media::exr_unpack_piz ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out ) {
+	base::list < uint8_t > marks;
+	base::list < uint16_t > table;
+	base::list < uint16_t > words;
+	base::list < int32_t > heads;
+	int32_t total = 0;
+
+	if ( size < 8 )
+		return false;
+
+	int32_t low = data [ 0 ] | ( data [ 1 ] << 8 );
+	int32_t high = data [ 2 ] | ( data [ 3 ] << 8 );
+	int32_t at = 4;
+
+	marks.resize ( 8192 );
+
+	for ( int32_t i = 0; i < 8192; i++ )
+		marks [ i ] = 0;
+
+	if ( low <= high ) {
+		if ( high >= 8192 || at + high - low + 1 > size )
+			return false;
+
+		for ( int32_t i = low; i <= high; i++ )
+			marks [ i ] = data [ at++ ];
+	}
+
+	if ( at + 4 > size )
+		return false;
+
+	int32_t bytes = static_cast < int32_t > ( data [ at ] | ( data [ at + 1 ] << 8 ) | ( data [ at + 2 ] << 16 ) | ( static_cast < uint32_t > ( data [ at + 3 ] ) << 24 ) );
+
+	at += 4;
+
+	for ( const exr_channel& each : from.channels ) {
+		heads.push ( total );
+		total += width * rows * ( each.kind == 1 ? 1 : 2 );
+	}
+
+	if ( bytes < 0 || at + bytes > size || !exr_piz_symbols ( data + at, bytes, words, total ) )
+		return false;
+
+	table.resize ( 65536 );
+
+	int32_t known = 0;
+
+	for ( int32_t i = 0; i < 65536; i++ )
+		if ( i == 0 || ( marks [ i >> 3 ] & ( 1 << ( i & 7 ) ) ) )
+			table [ known++ ] = static_cast < uint16_t > ( i );
+
+	uint16_t top = static_cast < uint16_t > ( known - 1 );
+
+	for ( int32_t i = known; i < 65536; i++ )
+		table [ i ] = 0;
+
+	for ( int32_t i = 0; i < from.channels.count ( ); i++ ) {
+		int32_t parts = from.channels [ i ].kind == 1 ? 1 : 2;
+
+		for ( int32_t part = 0; part < parts; part++ )
+			exr_wave_back ( words.data ( ) + heads [ i ] + part, width, parts, rows, width * parts, top );
+	}
+
+	for ( uint16_t& each : words )
+		each = table [ each ];
+
+	out.clear ( );
+	out.reserve ( total * 2 );
+
+	for ( int32_t y = 0; y < rows; y++ ) {
+		for ( int32_t i = 0; i < from.channels.count ( ); i++ ) {
+			int32_t parts = from.channels [ i ].kind == 1 ? 1 : 2;
+			const uint16_t* line = words.data ( ) + heads [ i ] + y * width * parts;
+
+			for ( int32_t x = 0; x < width * parts; x++ ) {
+				out.push ( static_cast < uint8_t > ( line [ x ] ) );
+				out.push ( static_cast < uint8_t > ( line [ x ] >> 8 ) );
+			}
+		}
+	}
+
+	return true;
+}
+
 void media::exr_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
 	for ( int32_t i = 0; i < bytes; i++ )
 		out.push ( static_cast < uint8_t > ( value >> ( i * 8 ) ) );
@@ -262,13 +570,13 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 	int64_t wide = static_cast < int64_t > ( from.right ) - from.left + 1;
 	int64_t tall = static_cast < int64_t > ( from.bottom ) - from.top + 1;
 
-	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 3 )
+	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 4 )
 		return false;
 
 	width = static_cast < int32_t > ( wide );
 	height = static_cast < int32_t > ( tall );
 
-	int32_t lines = from.packing == 3 ? exr_block_lines : 1;
+	int32_t lines = from.packing == 4 ? exr_piz_lines : from.packing == 3 ? exr_block_lines : 1;
 	int32_t blocks = ( height + lines - 1 ) / lines;
 	int64_t table = from.at;
 	int64_t row_bytes = 0;
@@ -318,10 +626,15 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 			if ( from.packing == 1 && !exr_unpack_runs ( raw, packed, opened, wanted ) )
 				return false;
 
-			if ( from.packing > 1 && ( !zlib_unpack ( raw, packed, opened ) || opened.count ( ) != wanted ) )
+			if ( ( from.packing == 2 || from.packing == 3 ) && ( !zlib_unpack ( raw, packed, opened ) || opened.count ( ) != wanted ) )
 				return false;
 
-			exr_unfilter ( opened.data ( ), wanted, plain );
+			if ( from.packing == 4 && ( !exr_unpack_piz ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
+				return false;
+
+			if ( from.packing != 4 )
+				exr_unfilter ( opened.data ( ), wanted, plain );
+
 			raw = plain.data ( );
 		}
 

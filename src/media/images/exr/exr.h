@@ -7,6 +7,12 @@ namespace media {
 
 	constexpr int32_t exr_side_limit = 32768;
 
+	constexpr int32_t exr_piz_lines = 32;
+
+	constexpr int32_t exr_piz_symbol_count = 65537;
+
+	constexpr int32_t exr_piz_longest = 58;
+
 	struct exr_channel {
 		int32_t kind = 1;
 		int32_t slot = -1;
@@ -42,6 +48,14 @@ namespace media {
 	void exr_unfilter ( const uint8_t* packed, int32_t size, base::list < uint8_t >& out );
 
 	bool exr_unpack_runs ( const uint8_t* data, int32_t size, base::list < uint8_t >& out, int32_t wanted );
+
+	bool exr_piz_symbols ( const uint8_t* data, int32_t size, base::list < uint16_t >& out, int32_t wanted );
+
+	void exr_wave_pair ( bool narrow, uint16_t low, uint16_t high, uint16_t& first, uint16_t& second );
+
+	void exr_wave_back ( uint16_t* in, int32_t across, int32_t step, int32_t down, int32_t row, uint16_t top );
+
+	bool exr_unpack_piz ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out );
 
 	void exr_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes );
 
