@@ -33,6 +33,7 @@ const proof::entry proof::entries [ ] = {
 	{ "jpeg_turns_and_rejects", jpeg_turns_and_rejects },
 	{ "avi_round_trips", avi_round_trips },
 	{ "gif_reads_back_its_frames", gif_reads_back_its_frames },
+	{ "tiff_reads_its_packings", tiff_reads_its_packings },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
 	{ "motion_lands_exactly", motion_lands_exactly },
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },

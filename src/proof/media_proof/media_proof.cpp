@@ -4,6 +4,7 @@
 #include "media/images/gif/gif.h"
 #include "media/video/avi/avi.h"
 #include "media/images/gif_read/gif_read.h"
+#include "media/images/tiff/tiff.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -376,6 +377,65 @@ bool proof::gif_reads_back_its_frames ( ) {
 	made.file [ 0 ] = 'X';
 
 	return first && last && cut && !media::gif_read ( made.file.data ( ), made.file.count ( ), read );
+}
+
+bool proof::tiff_reads_its_packings ( ) {
+	media::picture made;
+	media::picture read;
+	base::list < uint8_t > file;
+	base::list < uint8_t > packed;
+	base::list < uint8_t > back;
+	const uint8_t runs [ 9 ] = { 0xFE, 0xAA, 0x02, 0x80, 0x00, 0x2A, 0xFD, 0xAA, 0x80 };
+	const uint8_t codes [ 6 ] = { 0x80, 0x01, 0xE0, 0x40, 0x80, 0x44 };
+
+	jpeg_scene ( made, 23, 11 );
+
+	for ( int32_t i = 0; i < 23 * 11; i++ )
+		made.rgba [ i * 4 + 3 ] = static_cast < uint8_t > ( i * 3 );
+
+	bool plain = media::tiff_write ( made, file ) && media::tiff_is ( file.data ( ), file.count ( ) ) && media::tiff_read ( file.data ( ), file.count ( ), read ) && read.width == 23 && read.height == 11 && base::same ( read.rgba.data ( ), made.rgba.data ( ), 23 * 11 * 4 );
+	bool bits = media::tiff_unpack_bits ( runs, 9, back, 64 ) && back.count ( ) == 10 && back [ 0 ] == 0xAA && back [ 2 ] == 0xAA && back [ 3 ] == 0x80 && back [ 5 ] == 0x2A && back [ 9 ] == 0xAA;
+
+	back.clear ( );
+
+	bool words = media::tiff_unpack_lzw ( codes, 6, back, 64 ) && back.count ( ) == 5 && back [ 0 ] == 7 && back [ 1 ] == 7 && back [ 2 ] == 7 && back [ 3 ] == 8 && back [ 4 ] == 8;
+	int32_t folder = file [ 4 ] | file [ 5 ] << 8 | file [ 6 ] << 16;
+
+	media::zlib_pack ( file.data ( ) + 8, 23 * 11 * 4, packed );
+
+	base::list < uint8_t > squeezed;
+
+	for ( int32_t i = 0; i < 8; i++ )
+		squeezed.push ( file [ i ] );
+
+	for ( uint8_t byte : packed )
+		squeezed.push ( byte );
+
+	if ( squeezed.count ( ) & 1 )
+		squeezed.push ( 0 );
+
+	int32_t moved = squeezed.count ( );
+
+	for ( int32_t i = folder; i < file.count ( ); i++ )
+		squeezed.push ( file [ i ] );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		squeezed [ 4 + i ] = static_cast < uint8_t > ( moved >> ( i * 8 ) );
+
+	for ( int32_t i = 0; i < 11; i++ ) {
+		uint8_t* entry = squeezed.data ( ) + moved + 2 + i * 12;
+		int32_t tag = entry [ 0 ] | entry [ 1 ] << 8;
+		int32_t value = tag == 259 ? 8 : tag == 279 ? packed.count ( ) : tag == 258 ? moved + 2 + 11 * 12 + 4 : -1;
+
+		for ( int32_t k = 0; value >= 0 && k < 4; k++ )
+			entry [ 8 + k ] = static_cast < uint8_t > ( value >> ( k * 8 ) );
+	}
+
+	bool deflated = media::tiff_read ( squeezed.data ( ), squeezed.count ( ), read ) && base::same ( read.rgba.data ( ), made.rgba.data ( ), 23 * 11 * 4 );
+
+	file [ 2 ] = 43;
+
+	return plain && bits && words && deflated && !media::tiff_read ( file.data ( ), file.count ( ), read ) && !media::tiff_read ( squeezed.data ( ), 40, read );
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

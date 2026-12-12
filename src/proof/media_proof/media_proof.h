@@ -28,4 +28,6 @@ namespace proof {
 	bool avi_round_trips ( );
 
 	bool gif_reads_back_its_frames ( );
+
+	bool tiff_reads_its_packings ( );
 }
