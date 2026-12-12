@@ -89,7 +89,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
 	which.reel = media::mov_writer { };
-	which.coder = media::h264_writer { };
+	which.coder = media::avc_encoder { };
 	which.bundle = media::mkv_writer { };
 }
 
@@ -150,8 +150,8 @@ bool output::queue_frame ( job& which ) {
 		if ( which.done == 0 && coded ) {
 			base::list < uint8_t > setup;
 
-			media::h264_begin ( which.coder, frame.width, frame.height, which.quality );
-			media::h264_setup ( which.coder, setup );
+			media::avc_encode_begin ( which.coder, frame.width, frame.height, which.quality );
+			media::avc_encode_setup ( which.coder, setup );
 
 			if ( boxed ) {
 				media::mkv_begin ( which.bundle, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, setup.data ( ), setup.count ( ) );
@@ -180,7 +180,7 @@ bool output::queue_frame ( job& which ) {
 		choice.half_color = which.quality < 95;
 
 		if ( coded )
-			media::h264_frame ( which.coder, image, file );
+			media::avc_encode_frame ( which.coder, image, file );
 
 		if ( profile >= 0 ) {
 			media::prores_frame planes;
@@ -202,11 +202,17 @@ bool output::queue_frame ( job& which ) {
 			return false;
 		}
 
-		if ( boxed )
+		if ( boxed ) {
 			media::mkv_frame ( which.bundle, file.data ( ), file.count ( ) );
-		else if ( quick )
+
+			if ( coded && !which.coder.last_key )
+				media::mkv_not_key ( which.bundle );
+		} else if ( quick ) {
 			media::mov_frame ( which.reel, file.data ( ), file.count ( ) );
-		else
+
+			if ( coded && !which.coder.last_key )
+				media::mov_not_key ( which.reel );
+		} else
 			media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
 
 		if ( loud ) {
@@ -279,7 +285,7 @@ bool output::queue_frame ( job& which ) {
 
 	if ( which.format.is ( "mkv" ) ) {
 		media::mkv_end ( which.bundle );
-		which.coder = media::h264_writer { };
+		which.coder = media::avc_encoder { };
 
 		if ( !host::write_file ( which.path.get ( ), which.bundle.file.data ( ), which.bundle.file.count ( ) ) ) {
 			queue_fail ( which, "Could not write the file" );
@@ -292,7 +298,7 @@ bool output::queue_frame ( job& which ) {
 
 	if ( which.format.is ( "mov" ) || which.format.is ( "mp4" ) ) {
 		media::mov_end ( which.reel );
-		which.coder = media::h264_writer { };
+		which.coder = media::avc_encoder { };
 
 		if ( !host::write_file ( which.path.get ( ), which.reel.file.data ( ), which.reel.file.count ( ) ) ) {
 			queue_fail ( which, "Could not write the file" );

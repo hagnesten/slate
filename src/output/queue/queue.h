@@ -3,7 +3,7 @@
 #include "comp/project/project.h"
 #include "media/images/gif/gif.h"
 #include "media/video/mov/mov.h"
-#include "media/video/h264/h264.h"
+#include "media/video/avc_encode/avc_encoder/avc_encoder.h"
 #include "media/video/mkv/mkv.h"
 
 namespace output {
@@ -32,7 +32,7 @@ namespace output {
 		media::gif_writer film;
 		media::avi_writer movie;
 		media::mov_writer reel;
-		media::h264_writer coder;
+		media::avc_encoder coder;
 		media::mkv_writer bundle;
 		base::text codec;
 	};
