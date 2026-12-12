@@ -159,6 +159,7 @@
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp" />
     <ClCompile Include="src\studio\widgets\tool\tool.cpp" />
     <ClCompile Include="src\studio\workspaces\workspaces.cpp" />
+    <ClCompile Include="src\templates\custom\custom.cpp" />
     <ClCompile Include="src\templates\library\library.cpp" />
     <ClCompile Include="src\workbench\dock\dock.cpp" />
     <ClCompile Include="src\workbench\playback\playback.cpp" />
@@ -314,6 +315,7 @@
     <ClInclude Include="src\studio\widgets\tabs\tabs.h" />
     <ClInclude Include="src\studio\widgets\tool\tool.h" />
     <ClInclude Include="src\studio\workspaces\workspaces.h" />
+    <ClInclude Include="src\templates\custom\custom.h" />
     <ClInclude Include="src\templates\library\library.h" />
     <ClInclude Include="src\workbench\dock\dock.h" />
     <ClInclude Include="src\workbench\playback\playback.h" />

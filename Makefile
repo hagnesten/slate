@@ -158,6 +158,7 @@ SOURCES = \
 	src/studio/widgets/tabs/tabs.cpp \
 	src/studio/widgets/tool/tool.cpp \
 	src/studio/workspaces/workspaces.cpp \
+	src/templates/custom/custom.cpp \
 	src/templates/library/library.cpp \
 	src/workbench/dock/dock.cpp \
 	src/workbench/playback/playback.cpp \
@@ -313,6 +314,7 @@ HEADERS = \
 	src/studio/widgets/tabs/tabs.h \
 	src/studio/widgets/tool/tool.h \
 	src/studio/workspaces/workspaces.h \
+	src/templates/custom/custom.h \
 	src/templates/library/library.h \
 	src/workbench/dock/dock.h \
 	src/workbench/playback/playback.h \

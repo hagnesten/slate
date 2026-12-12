@@ -487,6 +487,9 @@
     <Filter Include="src\templates">
       <UniqueIdentifier>{969CB470-8582-4FA8-B99F-6BD8AF09B5D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\templates\custom">
+      <UniqueIdentifier>{E2D98871-3F14-49E4-9DE0-48732C3B4F4F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\templates\library">
       <UniqueIdentifier>{21285066-4C7E-4E39-B64A-0B1CA9CD1A42}</UniqueIdentifier>
     </Filter>
@@ -935,6 +938,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\workspaces\workspaces.cpp">
       <Filter>src\studio\workspaces</Filter>
+    </ClCompile>
+    <ClCompile Include="src\templates\custom\custom.cpp">
+      <Filter>src\templates\custom</Filter>
     </ClCompile>
     <ClCompile Include="src\templates\library\library.cpp">
       <Filter>src\templates\library</Filter>
@@ -1394,6 +1400,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\workspaces\workspaces.h">
       <Filter>src\studio\workspaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\templates\custom\custom.h">
+      <Filter>src\templates\custom</Filter>
     </ClInclude>
     <ClInclude Include="src\templates\library\library.h">
       <Filter>src\templates\library</Filter>

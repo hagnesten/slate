@@ -16,6 +16,7 @@
 #include "mcp/server/server.h"
 #include "actions/script/script.h"
 #include "host/files/files.h"
+#include "templates/custom/custom.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -58,6 +59,13 @@ int32_t studio::run ( const host::arguments& given ) {
 
 	if ( argument_has ( given, "--self-test" ) )
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
+
+	bool showing = argument_after ( given, "--capture" ) || argument_after ( given, "--record" ) || argument_has ( given, "--audit" ) || argument_has ( given, "--smoke-window" );
+
+	if ( argument_after ( given, "--templates" ) )
+		templates::custom_open ( argument_after ( given, "--templates" ) );
+	else if ( !showing )
+		templates::custom_open ( nullptr );
 
 	if ( argument_has ( given, "--mcp" ) && !argument_has ( given, "--window" ) )
 		return mcp::server_run ( );

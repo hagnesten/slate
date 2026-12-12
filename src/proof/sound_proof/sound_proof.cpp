@@ -3,6 +3,7 @@
 #include "media/sound/wav/wav.h"
 #include "comp/mix/mix.h"
 #include "templates/library/library.h"
+#include "templates/custom/custom.h"
 #include "media/color/cube/cube.h"
 #include "proof/fx_proof/fx_proof.h"
 #include "draw/path/path.h"
@@ -276,9 +277,63 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
 }
 
+bool proof::own_templates_save_and_return ( ) {
+	base::writer folder;
+	base::writer file;
+	base::writer out;
+	base::list < uint8_t > read;
+
+	temp_path ( "slate_proof_templates", folder );
+	file.add ( folder.get ( ) ).add ( "/templates.json" );
+	host::remove_file ( file.get ( ) );
+	comp::project_reset ( );
+	templates::custom_close ( );
+
+	bool closed = actions::script_run ( "comp_create name=Mine width=320 height=180 duration=2\ntemplate_save title=\"My wipe\"", out ) == 1;
+
+	templates::custom_open ( folder.get ( ) );
+
+	bool empty = templates::custom_now.open && templates::custom_now.items.empty ( );
+	bool saved = actions::script_run ( "comp_set background=#102030\nlayer_add_solid name=Panel color=#ff0000 width=100 height=100\nkey_add property=position time=0 value=0,90\nkey_add property=position time=2 value=320,90\nlayer_add_text text=Old name=Title size=30\nlayer_set parent=Panel\ntemplate_save title=\"My wipe\" group=Transitions about=\"A red square crossing\"", out ) == 0 && templates::custom_now.items.count ( ) == 1 && templates::custom_now.items [ 0 ].name.is ( "my_wipe" ) && host::read_file ( file.get ( ), read ) && read.count ( ) > 200;
+
+	out.clear ( );
+	actions::script_run ( "template_list group=Transitions", out );
+
+	bool listed = base::find ( out.get ( ), "\"name\":\"my_wipe\"" ) > 0 && base::find ( out.get ( ), "\"own\":true" ) > 0 && base::find ( out.get ( ), "\"name\":\"clock_wipe\"" ) > 0;
+
+	templates::custom_close ( );
+	comp::project_reset ( );
+	templates::custom_open ( folder.get ( ) );
+
+	bool kept = templates::custom_now.items.count ( ) == 1 && templates::custom_now.items [ 0 ].group.is ( "Transitions" );
+	bool built = actions::script_run ( "comp_create name=Other width=64 height=64\nlayer_add_solid name=Filler\ntemplate_apply name=\"My wipe\" title=New\ntemplate_apply name=my_wipe", out ) == 0 && comp::project_now.comps.count ( ) == 3;
+	comp::composition* first = comp::project_find ( "My wipe" );
+	comp::composition* second = comp::project_find ( "My wipe 2" );
+	bool same = first && second && first->layers.count ( ) == 2 && first->width == 320 && first->id != second->id;
+	const comp::layer* title = same ? comp::composition_find ( *first, "Title" ) : nullptr;
+	const comp::layer* panel = same ? comp::composition_find ( *first, "Panel" ) : nullptr;
+	const comp::layer* plain = same ? comp::composition_find ( *second, "Title" ) : nullptr;
+
+	same = same && title && panel && plain && title->words.is ( "New" ) && plain->words.is ( "Old" ) && title->parent == panel->id && title->id != plain->id && red_at ( "My wipe", 30, 60 ) && !red_at ( "My wipe", 200, 60 );
+
+	int32_t refused = actions::script_run ( "template_remove name=clock_wipe\ntemplate_remove name=nothing\ncomp_open comp=Other\ntemplate_save title=\"Clock wipe\"", out );
+	bool removed = actions::script_run ( "template_remove name=my_wipe", out ) == 0 && templates::custom_now.items.empty ( );
+
+	templates::custom_close ( );
+	templates::custom_open ( folder.get ( ) );
+
+	bool gone = templates::custom_now.items.empty ( );
+
+	host::remove_file ( file.get ( ) );
+	templates::custom_close ( );
+	comp::project_reset ( );
+
+	return closed && empty && saved && listed && kept && built && same && refused == 3 && removed && gone;
+}
+
 bool proof::every_template_builds_and_draws ( ) {
 	base::writer out;
-	bool fine = templates::design_count >= 62;
+	bool fine = templates::design_count >= 113;
 
 	comp::project_reset ( );
 
