@@ -176,7 +176,6 @@ SOURCES = \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
 	src/media/video/h264/h264.cpp \
-	src/media/video/h264_read/h264_read.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
@@ -398,7 +397,6 @@ HEADERS = \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \
 	src/media/video/h264/h264.h \
-	src/media/video/h264_read/h264_read.h \
 	src/media/video/h264_tables/h264_tables.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \

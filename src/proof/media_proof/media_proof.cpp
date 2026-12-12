@@ -5,7 +5,6 @@
 #include "media/video/mov/mov.h"
 #include "media/video/h264/h264.h"
 #include "media/video/h264_tables/h264_tables.h"
-#include "media/video/h264_read/h264_read.h"
 #include "media/sound/flac/flac.h"
 #include "media/video/mkv/mkv.h"
 #include "media/images/gif_read/gif_read.h"
@@ -502,7 +501,6 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 
 	for ( int32_t quality : qualities ) {
 		media::h264_writer coder;
-		media::h264_stream stream;
 		base::list < uint8_t > setup;
 		base::list < uint8_t > sample;
 		int64_t gap = 0;
@@ -510,9 +508,8 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 		media::h264_begin ( coder, 77, 50, quality );
 		media::h264_setup ( coder, setup );
 		media::h264_frame ( coder, frame, sample );
-		exact = exact && sample.count ( ) > 8 && media::h264_read_setup ( stream, setup.data ( ), setup.count ( ) ) && stream.width == 78 && stream.height == 50 && stream.wide == 5 && media::h264_read_unit ( stream, sample.data ( ) + 4, sample.count ( ) - 4 );
-		exact = exact && base::same ( stream.luma.data ( ), coder.shown_luma.data ( ), stream.luma.count ( ) ) && base::same ( stream.blue.data ( ), coder.shown_blue.data ( ), stream.blue.count ( ) ) && base::same ( stream.red.data ( ), coder.shown_red.data ( ), stream.red.count ( ) );
-		close = close && media::h264_picture ( setup.data ( ), setup.count ( ), sample.data ( ), sample.count ( ), back ) && back.width == 78 && back.height == 50;
+		exact = exact && sample.count ( ) > 8 && avc_matches ( setup, sample, coder );
+		close = close && avc_picture_of ( setup, sample, back ) && back.width == 78 && back.height == 50;
 
 		for ( int32_t y = 20; close && y < 50; y++ )
 			for ( int32_t x = 32; x < 77; x++ )
@@ -526,12 +523,14 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 			cut.resize ( sample.count ( ) / 2 );
 			cut [ 3 ] = static_cast < uint8_t > ( cut.count ( ) - 4 );
 			cut [ 2 ] = static_cast < uint8_t > ( ( cut.count ( ) - 4 ) >> 8 );
-			close = close && !media::h264_picture ( setup.data ( ), setup.count ( ), cut.data ( ), cut.count ( ), back ) && !media::h264_picture ( setup.data ( ), 5, sample.data ( ), sample.count ( ), back );
+			base::list < uint8_t > short_setup = setup;
+
+			short_setup.resize ( 5 );
+			close = close && avc_picture_of ( setup, cut, back ) && !avc_picture_of ( short_setup, sample, back );
 		}
 	}
 
 	media::h264_writer plain_coder;
-	media::h264_stream plain_stream;
 	base::list < uint8_t > plain_setup;
 	base::list < uint8_t > plain_sample;
 
@@ -547,9 +546,51 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	media::h264_setup ( plain_coder, plain_setup );
 	media::h264_frame ( plain_coder, frame, plain_sample );
 
-	bool flat = media::h264_read_setup ( plain_stream, plain_setup.data ( ), plain_setup.count ( ) ) && media::h264_read_unit ( plain_stream, plain_sample.data ( ) + 4, plain_sample.count ( ) - 4 ) && base::same ( plain_stream.luma.data ( ), plain_coder.shown_luma.data ( ), plain_stream.luma.count ( ) ) && base::same ( plain_stream.red.data ( ), plain_coder.shown_red.data ( ), plain_stream.red.count ( ) );
+	bool flat = avc_matches ( plain_setup, plain_sample, plain_coder );
 
 	return exact && close && flat;
+}
+
+bool proof::avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::h264_writer& coder ) {
+	media::avc_decoder* decoder = new media::avc_decoder ( );
+	bool fine = media::avc_setup ( *decoder, setup.data ( ), setup.count ( ) ) && media::avc_sample ( *decoder, sample.data ( ), sample.count ( ) );
+
+	media::avc_flush ( *decoder );
+	fine = fine && decoder->ready.count ( ) == 1;
+
+	if ( fine ) {
+		const media::avc_frame& frame = decoder->store [ decoder->ready [ 0 ] ];
+		const base::list < uint8_t >* shown [ 3 ] = { &coder.shown_luma, &coder.shown_blue, &coder.shown_red };
+
+		for ( int32_t c = 0; c < 3 && fine; c++ ) {
+			fine = frame.planes [ c ].count ( ) == shown [ c ]->count ( );
+
+			for ( int32_t i = 0; fine && i < frame.planes [ c ].count ( ); i++ )
+				fine = frame.planes [ c ] [ i ] == ( *shown [ c ] ) [ i ];
+		}
+	}
+
+	delete decoder;
+
+	return fine;
+}
+
+bool proof::avc_picture_of ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, media::picture& out ) {
+	media::avc_decoder* decoder = new media::avc_decoder ( );
+	bool fine = media::avc_setup ( *decoder, setup.data ( ), setup.count ( ) );
+
+	if ( fine ) {
+		media::avc_sample ( *decoder, sample.data ( ), sample.count ( ) );
+		media::avc_flush ( *decoder );
+		fine = !decoder->ready.empty ( );
+
+		if ( fine )
+			media::avc_convert ( *decoder, decoder->ready [ 0 ], out );
+	}
+
+	delete decoder;
+
+	return fine;
 }
 
 bool proof::mkv_round_trips ( ) {

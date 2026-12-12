@@ -3,6 +3,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
+#include "media/video/h264/h264.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -34,6 +35,10 @@ namespace proof {
 	bool h264_stream_is_well_formed ( );
 
 	bool h264_decodes_what_it_encodes ( );
+
+	bool avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::h264_writer& coder );
+
+	bool avc_picture_of ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, media::picture& out );
 
 	bool flac_round_trips_exactly ( );
 

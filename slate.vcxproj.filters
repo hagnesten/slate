@@ -532,9 +532,6 @@
     <Filter Include="src\media\video\h264">
       <UniqueIdentifier>{B0CF9854-7665-4F3B-8245-96937E48AE41}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\media\video\h264_read">
-      <UniqueIdentifier>{6072559C-134C-4D43-9621-E01CD0A93BC2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="src\media\video\h264_tables">
       <UniqueIdentifier>{10991F19-C50E-47F1-954C-5ED833D54372}</UniqueIdentifier>
     </Filter>
@@ -1194,9 +1191,6 @@
     <ClCompile Include="src\media\video\h264\h264.cpp">
       <Filter>src\media\video\h264</Filter>
     </ClCompile>
-    <ClCompile Include="src\media\video\h264_read\h264_read.cpp">
-      <Filter>src\media\video\h264_read</Filter>
-    </ClCompile>
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp">
       <Filter>src\media\video\h264_tables</Filter>
     </ClCompile>
@@ -1853,9 +1847,6 @@
     </ClInclude>
     <ClInclude Include="src\media\video\h264\h264.h">
       <Filter>src\media\video\h264</Filter>
-    </ClInclude>
-    <ClInclude Include="src\media\video\h264_read\h264_read.h">
-      <Filter>src\media\video\h264_read</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h">
       <Filter>src\media\video\h264_tables</Filter>
