@@ -17,6 +17,8 @@ namespace proof {
 
 	bool warps_and_patterns_work ( );
 
+	bool finish_effects_work ( );
+
 	bool blur_and_shadow_spread_light ( );
 
 	bool distort_effects_move_pixels ( );

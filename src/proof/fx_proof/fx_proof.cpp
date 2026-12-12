@@ -15,6 +15,7 @@
 #include "studio/widgets/rail/rail.h"
 #include "studio/scale/scale.h"
 #include "base/strings/strings.h"
+#include "base/memory/memory.h"
 #include "base/math/math.h"
 
 void proof::fx_picture ( draw::canvas& out ) {
@@ -268,6 +269,80 @@ bool proof::warps_and_patterns_work ( ) {
 	bool angles = base::absolute ( base::angle_of ( 1.0f, 1.0f ) - base::pi * 0.25f ) < 0.0001f && base::absolute ( base::angle_of ( 0.0f, -1.0f ) - base::pi ) < 0.0001f && base::absolute ( base::angle_of ( -1.0f, 0.0f ) + base::pi * 0.5f ) < 0.0001f && base::absolute ( base::angle_of ( 1.0f, 3.0f ) - 0.3217506f ) < 0.0001f;
 
 	return still && moved && repeated && split && cleared && covered && high - low > 0.2f && drifted && mirrored && angles && fx::catalog_now.count ( ) >= 74;
+}
+
+bool proof::finish_effects_work ( ) {
+	draw::canvas picture;
+	draw::canvas plain;
+	bool still = true;
+	bool flat = true;
+
+	fx_picture ( plain );
+	fx_picture ( picture );
+	fx_run ( "zoom_blur", picture, "amount", 0.0f );
+	fx_run ( "tilt_shift", picture, "blur", 0.0f );
+	fx_run ( "spin_blur", picture, "angle", 0.0f );
+
+	for ( int32_t i = 0; i < 64 * 48 * 4 && still; i++ )
+		still = base::absolute ( picture.rgba [ i ] - plain.rgba [ i ] ) < 0.004f;
+
+	fx_picture ( picture );
+	fx_run ( "tilt_shift", picture );
+
+	bool banded = base::same ( picture.rgba.data ( ) + 24 * 64 * 4, plain.rgba.data ( ) + 24 * 64 * 4, 64 * 4 * sizeof ( float ) ) && picture.rgba [ ( 13 * 64 + 30 ) * 4 + 3 ] < 0.99f;
+
+	fx_picture ( picture );
+	fx_run ( "spin_blur", picture, "angle", 90.0f );
+
+	bool smeared = picture.rgba [ ( 8 * 64 + 32 ) * 4 + 3 ] > 0.02f && picture.rgba [ ( 24 * 64 + 32 ) * 4 + 3 ] > 0.99f;
+
+	fx_picture ( picture );
+	fx_run ( "long_shadow", picture, "angle", 0.0f );
+
+	bool cast = base::absolute ( static_cast < float > ( draw::canvas_pixel ( picture, 52, 24 ) >> 24 ) - 102.0f ) <= 1.0f && ( draw::canvas_pixel ( picture, 10, 24 ) >> 24 ) == 0 && draw::canvas_pixel ( picture, 30, 20 ) == draw::canvas_pixel ( plain, 30, 20 );
+
+	fx_picture ( picture );
+	fx_run ( "inner_shadow", picture, "softness", 0.0f );
+
+	bool shaded = picture.rgba [ ( 13 * 64 + 17 ) * 4 + 1 ] < plain.rgba [ ( 13 * 64 + 17 ) * 4 + 1 ] * 0.8f && base::absolute ( picture.rgba [ ( 30 * 64 + 42 ) * 4 + 1 ] - plain.rgba [ ( 30 * 64 + 42 ) * 4 + 1 ] ) < 0.01f && picture.rgba [ ( 13 * 64 + 17 ) * 4 + 3 ] == 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "strobe", picture, "rate", 3.0f );
+
+	bool flashed = draw::canvas_pixel ( picture, 30, 20 ) == 0xFFFFFFFFu && draw::canvas_pixel ( picture, 2, 2 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "strobe", picture );
+
+	bool steady = draw::canvas_pixel ( picture, 30, 20 ) == draw::canvas_pixel ( plain, 30, 20 );
+
+	fx_picture ( picture );
+	fx_run ( "dither", picture );
+
+	for ( int32_t y = 12; y < 36 && flat; y++ )
+		for ( int32_t x = 16; x < 48 && flat; x++ ) {
+			uint32_t pixel = draw::canvas_pixel ( picture, x, y );
+
+			for ( int32_t shift = 0; shift < 24; shift += 8 )
+				flat = flat && ( ( ( pixel >> shift ) & 255 ) == 0 || ( ( pixel >> shift ) & 255 ) == 255 );
+		}
+
+	fx_picture ( picture );
+	fx_run ( "roughen_edges", picture );
+
+	bool worn = picture.rgba [ ( 12 * 64 + 16 ) * 4 + 3 ] < 0.5f && picture.rgba [ ( 24 * 64 + 32 ) * 4 + 3 ] == 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "median", picture );
+
+	bool kept = base::absolute ( picture.rgba [ ( 24 * 64 + 32 ) * 4 ] - plain.rgba [ ( 24 * 64 + 32 ) * 4 ] ) < 0.001f && picture.rgba [ ( 24 * 64 + 32 ) * 4 + 3 ] == 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "bevel", picture );
+
+	bool raised = picture.rgba [ ( 24 * 64 + 16 ) * 4 + 1 ] != plain.rgba [ ( 24 * 64 + 16 ) * 4 + 1 ] && picture.rgba [ ( 24 * 64 + 47 ) * 4 + 1 ] != plain.rgba [ ( 24 * 64 + 47 ) * 4 + 1 ] && ( picture.rgba [ ( 24 * 64 + 16 ) * 4 + 1 ] > plain.rgba [ ( 24 * 64 + 16 ) * 4 + 1 ] ) != ( picture.rgba [ ( 24 * 64 + 47 ) * 4 + 1 ] > plain.rgba [ ( 24 * 64 + 47 ) * 4 + 1 ] );
+
+	return still && banded && smeared && cast && shaded && flashed && steady && flat && worn && kept && raised && fx::catalog_now.count ( ) >= 87;
 }
 
 bool proof::color_effects_do_their_math ( ) {
