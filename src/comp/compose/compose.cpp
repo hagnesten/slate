@@ -371,7 +371,26 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 		break;
 	}
 
-	if ( pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
+	const layer* lamp = nullptr;
+	float lamp_at [ 4 ] = { };
+	float lamp_tint [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float lamp_power [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+	float lamp_floor [ 4 ] = { 20.0f, 0.0f, 0.0f, 0.0f };
+
+	for ( const layer& each : in.layers ) {
+		if ( each.kind != layer_kind::LIGHT || !layer_live ( each, time ) )
+			continue;
+
+		lamp = &each;
+		layer_value ( in, each, "position", time, lamp_at );
+		layer_value ( in, each, "color", time, lamp_tint );
+		layer_value ( in, each, "intensity", time, lamp_power );
+		layer_value ( in, each, "ambient", time, lamp_floor );
+
+		break;
+	}
+
+	if ( !lamp && pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
 		return;
 
 	float cos_x = base::cosine ( tilt [ 0 ] * base::pi / 180.0f );
@@ -406,6 +425,19 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 			float hit [ 3 ] = { eye [ 0 ] + ray [ 0 ] * along - pivot [ 0 ], eye [ 1 ] + ray [ 1 ] * along - pivot [ 1 ], eye [ 2 ] + ray [ 2 ] * along - pivot [ 2 ] };
 
 			draw::canvas_sample ( flat, pivot [ 0 ] + hit [ 0 ] * across [ 0 ] + hit [ 1 ] * across [ 1 ] + hit [ 2 ] * across [ 2 ], pivot [ 1 ] + hit [ 0 ] * down [ 0 ] + hit [ 1 ] * down [ 1 ] + hit [ 2 ] * down [ 2 ], pixel );
+
+			if ( !lamp || pixel [ 3 ] <= 0.0f )
+				continue;
+
+			float to_lamp [ 3 ] = { lamp_at [ 0 ] - pivot [ 0 ] - hit [ 0 ], lamp_at [ 1 ] - pivot [ 1 ] - hit [ 1 ], lamp_at [ 2 ] - pivot [ 2 ] - hit [ 2 ] };
+			float far = base::root ( to_lamp [ 0 ] * to_lamp [ 0 ] + to_lamp [ 1 ] * to_lamp [ 1 ] + to_lamp [ 2 ] * to_lamp [ 2 ] );
+			float side = reach > 0.0f ? -1.0f : 1.0f;
+			float facing_lamp = far > 0.0001f ? side * ( facing [ 0 ] * to_lamp [ 0 ] + facing [ 1 ] * to_lamp [ 1 ] + facing [ 2 ] * to_lamp [ 2 ] ) / far : 1.0f;
+			float floor = base::clamp ( lamp_floor [ 0 ] / 100.0f, 0.0f, 1.0f );
+			float lit = floor + ( 1.0f - floor ) * base::clamp ( facing_lamp, 0.0f, 1.0f ) * base::most ( lamp_power [ 0 ] / 100.0f, 0.0f );
+
+			for ( int32_t c = 0; c < 3; c++ )
+				pixel [ c ] = base::least ( pixel [ c ] * lit * draw::to_linear ( base::clamp ( lamp_tint [ c ], 0.0f, 1.0f ) ), pixel [ 3 ] );
 		}
 	}
 }
@@ -424,7 +456,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
 		float stroke_width [ 4 ] = { };
 
-		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO || each.kind == layer_kind::CAMERA )
+		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO || each.kind == layer_kind::CAMERA || each.kind == layer_kind::LIGHT )
 			continue;
 
 		layer_value ( in, each,"stroke_width", time, stroke_width );
