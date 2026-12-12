@@ -39,6 +39,7 @@ const proof::entry proof::entries [ ] = {
 	{ "mkv_round_trips", mkv_round_trips },
 	{ "gif_reads_back_its_frames", gif_reads_back_its_frames },
 	{ "tiff_reads_its_packings", tiff_reads_its_packings },
+	{ "exr_keeps_bright_values", exr_keeps_bright_values },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },
 	{ "motion_lands_exactly", motion_lands_exactly },
 	{ "motion_can_be_interrupted", motion_can_be_interrupted },

@@ -10,6 +10,7 @@
 #include "media/video/mkv/mkv.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
+#include "media/images/exr/exr.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -751,6 +752,43 @@ bool proof::tiff_reads_its_packings ( ) {
 	file [ 2 ] = 43;
 
 	return plain && bits && words && deflated && !media::tiff_read ( file.data ( ), file.count ( ), read ) && !media::tiff_read ( squeezed.data ( ), 40, read );
+}
+
+bool proof::exr_keeps_bright_values ( ) {
+	base::list < float > made;
+	base::list < float > read;
+	base::list < uint8_t > file;
+	base::list < uint8_t > mixed;
+	base::list < uint8_t > back;
+	const uint8_t runs [ 5 ] = { 0xFE, 0x11, 0x22, 0x02, 0x33 };
+	const uint8_t odd [ 7 ] = { 9, 200, 3, 77, 255, 0, 31 };
+	int32_t width = 0;
+	int32_t height = 0;
+	uint32_t seed = 99;
+
+	made.resize ( 37 * 21 * 4 );
+
+	for ( int32_t i = 0; i < 37 * 21 * 4; i++ ) {
+		seed = seed * 1664525u + 1013904223u;
+		made [ i ] = ( i & 3 ) == 3 ? static_cast < float > ( ( seed >> 8 ) & 255 ) / 255.0f : static_cast < float > ( ( seed >> 8 ) & 4095 ) / 512.0f - 1.0f;
+	}
+
+	made [ 4 ] = 6.75f;
+
+	bool halves = media::exr_float_to_half ( 1.0f ) == 0x3C00 && media::exr_float_to_half ( -2.0f ) == 0xC000 && media::exr_float_to_half ( 65504.0f ) == 0x7BFF && media::exr_float_to_half ( 1.0e10f ) == 0x7C00 && media::exr_half_to_float ( 0x3800 ) == 0.5f && media::exr_half_to_float ( 0x0200 ) * 32768.0f == 1.0f && media::exr_float_to_half ( media::exr_half_to_float ( 0x0003 ) ) == 0x0003;
+	bool full = media::exr_write ( made.data ( ), 37, 21, true, file ) && media::exr_is ( file.data ( ), file.count ( ) ) && media::exr_read ( file.data ( ), file.count ( ), width, height, read ) && width == 37 && height == 21 && base::same ( read.data ( ), made.data ( ), 37 * 21 * 16 );
+	bool cut = !media::exr_read ( file.data ( ), file.count ( ) - 9, width, height, read ) && !media::exr_read ( file.data ( ), 200, width, height, read );
+	bool half = media::exr_write ( made.data ( ), 37, 21, false, file ) && media::exr_read ( file.data ( ), file.count ( ), width, height, read ) && read.count ( ) == made.count ( ) && read [ 4 ] == 6.75f;
+
+	for ( int32_t i = 0; half && i < made.count ( ); i++ )
+		half = base::absolute ( read [ i ] - made [ i ] ) <= 0.004f;
+
+	bool spans = media::exr_unpack_runs ( runs, 5, back, 5 ) && back [ 0 ] == 0x11 && back [ 1 ] == 0x22 && back [ 2 ] == 0x33 && back [ 4 ] == 0x33;
+
+	media::exr_filter ( odd, 7, mixed );
+	media::exr_unfilter ( mixed.data ( ), 7, back );
+
+	return halves && full && cut && half && spans && back.count ( ) == 7 && base::same ( back.data ( ), odd, 7 ) && mixed [ 0 ] == 9;
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

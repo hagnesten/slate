@@ -40,4 +40,6 @@ namespace proof {
 	bool gif_reads_back_its_frames ( );
 
 	bool tiff_reads_its_packings ( );
+
+	bool exr_keeps_bright_values ( );
 }
