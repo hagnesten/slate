@@ -73,6 +73,34 @@ const char* const draw::shader_noise =
 	"_nr1 = mix(mix(_c0, _c1, _nex), mix(_c2, _c3, _nex), _ney);"
 	"_out = clamp(0.5 + mix(_nr0, _nr1, _ne) * 0.7071, 0, 1);";
 
+const char* const draw::shader_noise_layer =
+	"_nx = _arg.x; _ny = _arg.y; _nz = _arg.z;"
+	"_nl = floor(_nx); _nt = floor(_ny); _nb = floor(_nz);"
+	"_na = _nx - _nl; _nd = _ny - _nt; _ne = _nz - _nb;"
+	"_nk = _arg.w;"
+	"_nex = _na * _na * _na * (_na * (_na * 6 - 15) + 10);"
+	"_ney = _nd * _nd * _nd * (_nd * (_nd * 6 - 15) + 10);"
+	"_ne = _ne * _ne * (3 - 2 * _ne);"
+	"_ng = floor(hash_layer(vec(_nl, _nt, _nk, _nb)) * 8) * 0.78539816; _c0 = cos(_ng) * _na + sin(_ng) * _nd;"
+	"_ng = floor(hash_layer(vec(_nl + 1, _nt, _nk, _nb)) * 8) * 0.78539816; _c1 = cos(_ng) * (_na - 1) + sin(_ng) * _nd;"
+	"_ng = floor(hash_layer(vec(_nl, _nt + 1, _nk, _nb)) * 8) * 0.78539816; _c2 = cos(_ng) * _na + sin(_ng) * (_nd - 1);"
+	"_ng = floor(hash_layer(vec(_nl + 1, _nt + 1, _nk, _nb)) * 8) * 0.78539816; _c3 = cos(_ng) * (_na - 1) + sin(_ng) * (_nd - 1);"
+	"_nr0 = mix(mix(_c0, _c1, _nex), mix(_c2, _c3, _nex), _ney);"
+	"_ng = floor(hash_layer(vec(_nl, _nt, _nk, _nb + 1)) * 8) * 0.78539816; _c0 = cos(_ng) * _na + sin(_ng) * _nd;"
+	"_ng = floor(hash_layer(vec(_nl + 1, _nt, _nk, _nb + 1)) * 8) * 0.78539816; _c1 = cos(_ng) * (_na - 1) + sin(_ng) * _nd;"
+	"_ng = floor(hash_layer(vec(_nl, _nt + 1, _nk, _nb + 1)) * 8) * 0.78539816; _c2 = cos(_ng) * _na + sin(_ng) * (_nd - 1);"
+	"_ng = floor(hash_layer(vec(_nl + 1, _nt + 1, _nk, _nb + 1)) * 8) * 0.78539816; _c3 = cos(_ng) * (_na - 1) + sin(_ng) * (_nd - 1);"
+	"_nr1 = mix(mix(_c0, _c1, _nex), mix(_c2, _c3, _nex), _ney);"
+	"_out = clamp(0.5 + mix(_nr0, _nr1, _ne) * 0.7071, 0, 1);";
+
+const char* const draw::shader_sample_one =
+	"_sx = _arg.x - 0.5; _sy = _arg.y - 0.5;"
+	"_sl = floor(_sx); _st = floor(_sy);"
+	"_su = _sx - _sl; _sv = _sy - _st;"
+	"_sp = pos;"
+	"_sdx = _sl - _sp.x; _sdy = _st - _sp.y;"
+	"_out = fetch(in1, _sdx, _sdy) * ((1 - _su) * (1 - _sv)) + fetch(in1, _sdx + 1, _sdy) * (_su * (1 - _sv)) + fetch(in1, _sdx, _sdy + 1) * ((1 - _su) * _sv) + fetch(in1, _sdx + 1, _sdy + 1) * (_su * _sv);";
+
 const char* const draw::shader_layers =
 	"_lx = _arg.x; _ly = _arg.y; _lz = _arg.z; _ls = _arg.w; _lc = _arg2.x;"
 	"_lsum = 0; _lw = 0.5; _ltotal = 0;"
@@ -403,8 +431,13 @@ draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& sp
 	int32_t moved = shader_temp ( in );
 
 	words_op ( in.body, op_ftoi );
-	shader_put_dest ( in, whole, 7 );
+	shader_put_dest ( in, whole, 15 );
 	shader_operand ( in, spot );
+	words_op ( in.body, op_imad );
+	shader_put_dest ( in, whole, 4 );
+	shader_put_temp ( in, whole, 0xFF );
+	shader_put_ints ( in, 7919, 7919, 7919, 7919 );
+	shader_put_temp ( in, whole, 0xAA );
 
 	if ( layer ) {
 		words_op ( in.body, op_iadd );
@@ -795,6 +828,12 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 
 	if ( base::equal ( name, "noise" ) && count == 1 )
 		return shader_inline ( in, shader_noise, args, 1 );
+
+	if ( base::equal ( name, "noise_layer" ) && count == 1 )
+		return shader_inline ( in, shader_noise_layer, args, 1 );
+
+	if ( base::equal ( name, "sample1" ) && count == 1 )
+		return shader_inline ( in, shader_sample_one, args, 1 );
 
 	if ( base::equal ( name, "layers" ) && count == 2 )
 		return shader_inline ( in, shader_layers, args, 2 );

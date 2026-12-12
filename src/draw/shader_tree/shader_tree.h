@@ -77,6 +77,10 @@ namespace draw {
 
 	extern const char* const shader_layers;
 
+	extern const char* const shader_noise_layer;
+
+	extern const char* const shader_sample_one;
+
 	struct shader_local {
 		char name [ 32 ] = { };
 		int32_t temp = 0;
