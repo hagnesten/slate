@@ -198,6 +198,78 @@ bool proof::grade_effects_do_their_math ( ) {
 	return bent && same && gained && lifted && cleaned && swapped && keyed && shrunk && grown && drained && stretched && fx::catalog_now.count ( ) >= 59;
 }
 
+bool proof::warps_and_patterns_work ( ) {
+	draw::canvas picture;
+	draw::canvas plain;
+	draw::canvas other;
+	bool still = true;
+
+	fx_picture ( plain );
+	fx_picture ( picture );
+	fx_run ( "transform", picture );
+	fx_run ( "lens_distortion", picture, "amount", 0.0f );
+
+	for ( int32_t i = 0; i < 64 * 48 * 4 && still; i++ )
+		still = base::absolute ( picture.rgba [ i ] - plain.rgba [ i ] ) < 0.004f;
+
+	fx_picture ( picture );
+	fx_run ( "transform", picture, "position", 75.0f );
+
+	bool moved = ( draw::canvas_pixel ( picture, 20, 24 ) >> 24 ) == 0 && ( draw::canvas_pixel ( picture, 60, 24 ) >> 24 ) == 255;
+
+	fx_picture ( picture );
+	fx_run ( "tile", picture, "columns", 2.0f );
+
+	bool repeated = ( draw::canvas_pixel ( picture, 12, 12 ) >> 24 ) == 255 && ( draw::canvas_pixel ( picture, 44, 12 ) >> 24 ) == 255 && ( draw::canvas_pixel ( picture, 30, 12 ) >> 24 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "rgb_split", picture, "distance", 4.0f );
+
+	uint32_t fringe = draw::canvas_pixel ( picture, 13, 24 );
+	bool split = ( fringe >> 24 ) == 255 && ( ( fringe >> 8 ) & 255 ) == 0 && ( draw::canvas_pixel ( picture, 8, 24 ) >> 24 ) == 0;
+
+	fx_picture ( picture );
+	fx_run ( "dots", picture, "size", 0.0f );
+
+	uint32_t ground = draw::canvas_pixel ( picture, 30, 20 );
+	bool cleared = base::absolute ( static_cast < float > ( ( ground >> 16 ) & 255 ) - 20.0f ) <= 1.0f && base::absolute ( static_cast < float > ( ground & 255 ) - 29.0f ) <= 1.0f;
+
+	fx_picture ( picture );
+	fx_run ( "circle", picture, "radius", 1000.0f );
+
+	uint32_t gold = draw::canvas_pixel ( picture, 30, 20 );
+	bool covered = base::absolute ( static_cast < float > ( ( gold >> 16 ) & 255 ) - 230.0f ) <= 1.0f && base::absolute ( static_cast < float > ( gold & 255 ) - 74.0f ) <= 1.0f && draw::canvas_pixel ( picture, 2, 2 ) == 0;
+
+	fx_picture ( picture );
+	fx_picture ( other );
+	fx_run ( "fractal_noise", picture, "size", 8.0f );
+	fx_run ( "fractal_noise", other, "evolution", 180.0f );
+
+	float low = 1.0f;
+	float high = 0.0f;
+	bool drifted = false;
+
+	for ( int32_t y = 12; y < 36; y++ )
+		for ( int32_t x = 16; x < 48; x++ ) {
+			low = base::least ( low, picture.rgba [ ( y * 64 + x ) * 4 ] );
+			high = base::most ( high, picture.rgba [ ( y * 64 + x ) * 4 ] );
+		}
+
+	fx_picture ( picture );
+	fx_run ( "fractal_noise", picture );
+
+	for ( int32_t i = 0; i < 64 * 48 * 4 && !drifted; i++ )
+		drifted = base::absolute ( picture.rgba [ i ] - other.rgba [ i ] ) > 0.02f;
+
+	fx_picture ( picture );
+	fx_run ( "kaleidoscope", picture );
+
+	bool mirrored = draw::canvas_pixel ( picture, 40, 20 ) == draw::canvas_pixel ( picture, 40, 27 );
+	bool angles = base::absolute ( base::angle_of ( 1.0f, 1.0f ) - base::pi * 0.25f ) < 0.0001f && base::absolute ( base::angle_of ( 0.0f, -1.0f ) - base::pi ) < 0.0001f && base::absolute ( base::angle_of ( -1.0f, 0.0f ) + base::pi * 0.5f ) < 0.0001f && base::absolute ( base::angle_of ( 1.0f, 3.0f ) - 0.3217506f ) < 0.0001f;
+
+	return still && moved && repeated && split && cleared && covered && high - low > 0.2f && drifted && mirrored && angles && fx::catalog_now.count ( ) >= 74;
+}
+
 bool proof::color_effects_do_their_math ( ) {
 	draw::canvas picture;
 

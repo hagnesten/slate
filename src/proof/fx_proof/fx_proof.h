@@ -15,6 +15,8 @@ namespace proof {
 
 	bool grade_effects_do_their_math ( );
 
+	bool warps_and_patterns_work ( );
+
 	bool blur_and_shadow_spread_light ( );
 
 	bool distort_effects_move_pixels ( );
