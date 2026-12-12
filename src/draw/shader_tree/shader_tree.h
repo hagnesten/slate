@@ -8,7 +8,7 @@ namespace draw {
 
 	constexpr int32_t shader_params = 15;
 
-	constexpr int32_t shader_locals = 64;
+	constexpr int32_t shader_locals = 96;
 
 	constexpr uint32_t op_dp3 = 16;
 	constexpr uint32_t op_dp4 = 17;
@@ -58,6 +58,10 @@ namespace draw {
 	};
 
 	extern const shader_function shader_functions [ 12 ];
+
+	extern const char* const shader_to_hsl;
+
+	extern const char* const shader_from_hsl;
 
 	struct shader_local {
 		char name [ 32 ] = { };
@@ -132,6 +136,8 @@ namespace draw {
 	bool shader_block ( shader_parser& in );
 
 	bool shader_repeat ( shader_parser& in );
+
+	shader_value shader_inline ( shader_parser& in, const char* body, const shader_value& argument );
 
 	shader_value shader_call ( shader_parser& in, const char* name );
 

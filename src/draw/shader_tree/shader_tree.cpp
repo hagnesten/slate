@@ -9,6 +9,32 @@ const draw::shader_function draw::shader_functions [ 12 ] = {
 	{ "exp2", op_exp, 1, 0 }, { "log2", op_log, 1, 0 }, { "saturate", op_mov, 1, saturate_result }, { "copy", op_mov, 1, 0 }
 };
 
+const char* const draw::shader_to_hsl =
+	"_high = max(_arg.x, max(_arg.y, _arg.z));"
+	"_low = min(_arg.x, min(_arg.y, _arg.z));"
+	"_spread = _high - _low;"
+	"_light = (_high + _low) * 0.5;"
+	"_sat = _spread / (1 - abs(2 * _light - 1) + 0.00001);"
+	"_part = max(_spread, 0.00000000001);"
+	"_red = (_arg.y - _arg.z) / _part + 6 * (1 - step(_arg.z, _arg.y));"
+	"_green = (_arg.z - _arg.x) / _part + 2;"
+	"_blue = (_arg.x - _arg.y) / _part + 4;"
+	"_hue = mix(mix(_blue, _green, step(_high, _arg.y)), _red, step(_high, _arg.x)) * 60;"
+	"_flat = 1 - step(_spread, 0.00001);"
+	"_out = vec(_hue * _flat, _sat * _flat, _light, 0);";
+
+const char* const draw::shader_from_hsl =
+	"_hue = _arg.x - 360 * floor(_arg.x / 360);"
+	"_chroma = (1 - abs(2 * _arg.z - 1)) * clamp(_arg.y, 0, 1);"
+	"_sector = _hue / 60;"
+	"_second = _chroma * (1 - abs(_sector - 2 * floor(_sector * 0.5) - 1));"
+	"_base = _arg.z - _chroma * 0.5;"
+	"_s1 = step(1, _sector); _s2 = step(2, _sector); _s3 = step(3, _sector); _s4 = step(4, _sector); _s5 = step(5, _sector);"
+	"_red = mix(mix(mix(mix(mix(_chroma, _second, _s1), 0, _s2), 0, _s3), _second, _s4), _chroma, _s5);"
+	"_green = mix(mix(mix(mix(mix(_second, _chroma, _s1), _chroma, _s2), _second, _s3), 0, _s4), 0, _s5);"
+	"_blue = mix(mix(mix(mix(0, 0, _s1), _second, _s2), _chroma, _s3), _chroma, _s4) * (1 - _s5) + _second * _s5;"
+	"_out = clamp(vec(_red, _green, _blue, 0) + _base, 0, 1);";
+
 void draw::shader_fail ( shader_parser& in, const char* message ) {
 	if ( in.failed )
 		return;
@@ -464,6 +490,37 @@ bool draw::shader_repeat ( shader_parser& in ) {
 	return !in.failed;
 }
 
+draw::shader_value draw::shader_inline ( shader_parser& in, const char* body, const shader_value& argument ) {
+	const char* kept = in.at;
+
+	shader_assign ( in, shader_local_find ( in, "_arg", true ), argument );
+	in.at = body;
+
+	for ( ; ; ) {
+		shader_blank ( in );
+
+		if ( !*in.at || in.failed )
+			break;
+
+		shader_statement ( in );
+	}
+
+	in.at = kept;
+
+	shader_value result;
+
+	result.source = shader_source::TEMP;
+	result.index = shader_local_find ( in, "_out", false );
+
+	if ( result.index < 0 ) {
+		shader_fail ( in, "a built-in function did not finish" );
+
+		return shader_number ( 0.0f );
+	}
+
+	return shader_emit ( in, op_mov, &result, 1 );
+}
+
 draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 	shader_value args [ 4 ];
 	int32_t count = 0;
@@ -527,6 +584,9 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 
 	if ( base::equal ( name, "pow" ) && count == 2 )
 		return shader_pow ( in, args [ 0 ], args [ 1 ] );
+
+	if ( ( base::equal ( name, "to_hsl" ) || base::equal ( name, "from_hsl" ) ) && count == 1 )
+		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args [ 0 ] );
 
 	if ( ( base::equal ( name, "encode" ) || base::equal ( name, "decode" ) ) && count == 1 )
 		return shader_curve ( in, args [ 0 ], base::equal ( name, "encode" ) );
