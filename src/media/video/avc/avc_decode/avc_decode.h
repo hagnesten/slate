@@ -32,6 +32,8 @@ namespace media {
 
 	bool avc_setup ( avc_decoder& decoder, const uint8_t* config, int32_t size );
 
+	bool avc_pairs_with ( const avc_decoder& decoder );
+
 	void avc_start_picture ( avc_decoder& decoder );
 
 	void avc_finish ( avc_decoder& decoder );

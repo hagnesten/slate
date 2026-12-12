@@ -6,6 +6,9 @@
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_build/avc_build.h"
 #include "media/video/avc/avc_frames/avc_frames.h"
+#include "media/video/avc/avc_marking/avc_marking.h"
+#include "media/video/avc/avc_lists/avc_lists.h"
+#include "media/video/avc/avc_groups/avc_groups.h"
 #include "media/video/avc/avc_filter/avc_filter.h"
 #include "base/math/math.h"
 
@@ -43,27 +46,42 @@ bool media::avc_setup ( avc_decoder& decoder, const uint8_t* config, int32_t siz
 	return true;
 }
 
+bool media::avc_pairs_with ( const avc_decoder& decoder ) {
+	if ( !decoder.field_picture || decoder.open_field < 0 || decoder.head.idr )
+		return false;
+
+	const avc_frame& first = decoder.store [ decoder.open_field ];
+
+	return first.frame_num == decoder.head.frame_num && first.present == ( decoder.parity == 1 ? 1 : 2 ) && first.first_reference == ( decoder.head.reference != 0 );
+}
+
 void media::avc_start_picture ( avc_decoder& decoder ) {
 	const avc_sequence& sequence = *decoder.sequence;
 
 	decoder.width_mbs = sequence.width_mbs;
-	decoder.height_mbs = sequence.height_mbs;
+	decoder.height_mbs = sequence.height_mbs / ( decoder.field_picture ? 2 : 1 );
+	decoder.second_field = avc_pairs_with ( decoder );
 
-	if ( decoder.head.idr ) {
-		avc_output ( decoder, true );
+	int32_t slot = decoder.open_field;
 
-		for ( int32_t i = 0; i < decoder.store.count ( ); i++ ) {
-			decoder.store [ i ].reference = 0;
-			avc_settle ( decoder.store [ i ] );
+	decoder.open_field = -1;
+
+	if ( !decoder.second_field ) {
+		if ( decoder.head.idr ) {
+			avc_output ( decoder, true );
+
+			for ( int32_t i = 0; i < decoder.store.count ( ); i++ )
+				avc_set_marks ( decoder.store [ i ], 0 );
+		} else {
+			avc_fill_gaps ( decoder );
 		}
-	} else {
-		avc_fill_gaps ( decoder );
+
+		slot = avc_slot ( decoder );
+		avc_open_frame ( decoder, slot );
 	}
 
-	int32_t slot = avc_slot ( decoder );
-
-	avc_open_frame ( decoder, slot );
 	decoder.current = slot;
+	decoder.store [ slot ].present |= decoder.field_picture ? 1 << decoder.parity : 3;
 	avc_order ( decoder, decoder.store [ slot ] );
 	decoder.blocks.resize ( decoder.width_mbs * decoder.height_mbs );
 
@@ -84,14 +102,17 @@ void media::avc_finish ( avc_decoder& decoder ) {
 	frame.waiting = true;
 	frame.used = true;
 
+	if ( decoder.field_picture && !decoder.second_field )
+		decoder.open_field = decoder.current;
+
 	if ( frame.mmco5 ) {
-		int32_t lowest = base::least ( frame.top, frame.bottom );
+		int32_t lowest = !decoder.field_picture ? base::least ( frame.top, frame.bottom ) : decoder.parity == 0 ? frame.top : frame.bottom;
 
 		frame.top -= lowest;
 		frame.bottom -= lowest;
 		frame.order = 0;
 		decoder.previous_order_msb = 0;
-		decoder.previous_order_lsb = frame.top;
+		decoder.previous_order_lsb = decoder.field_picture && decoder.parity == 1 ? 0 : frame.top;
 		decoder.previous_frame_num = 0;
 		decoder.previous_offset = 0;
 	} else {
@@ -132,7 +153,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	const avc_picture_set& set = decoder.sets [ head.set ];
 	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
 
-	if ( sequence.separate || head.field )
+	if ( sequence.separate || ( head.field && sequence.frames_only ) )
 		return false;
 
 	bool fresh = decoder.current < 0 || !decoder.have_previous || avc_new_picture ( head, decoder.previous_head, sequence );
@@ -143,6 +164,8 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 		decoder.set = &set;
 		decoder.sequence = &sequence;
 		decoder.mbaff = sequence.adaptive && !head.field;
+		decoder.field_picture = head.field;
+		decoder.parity = head.bottom ? 1 : 0;
 		avc_start_picture ( decoder );
 	}
 
@@ -153,6 +176,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	decoder.have_previous = true;
 
 	avc_activate ( decoder );
+	avc_group_map ( decoder );
 	avc_build_lists ( decoder );
 	avc_modify_lists ( decoder );
 
@@ -208,7 +232,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 
 					avc_build_macroblock ( decoder, address );
 					decoder.previous_address = address;
-					address++;
+					address = avc_next_address ( decoder, address );
 				}
 
 				if ( run > 0 && !avc_more ( from ) )
@@ -254,7 +278,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 		else
 			more = avc_more ( from );
 
-		address++;
+		address = avc_next_address ( decoder, address );
 	}
 
 	return true;
@@ -264,6 +288,9 @@ void media::avc_enter_block ( avc_decoder& decoder, int32_t address, bool& field
 	bool fresh = decoder.blocks [ address ].slice != decoder.slice_index;
 
 	decoder.blocks [ address ].slice = decoder.slice_index;
+
+	if ( !decoder.mbaff )
+		decoder.blocks [ address ].field = decoder.field_picture;
 
 	if ( !decoder.mbaff || address % 2 != 0 || !fresh )
 		return;
@@ -386,6 +413,7 @@ bool media::avc_sample ( avc_decoder& decoder, const uint8_t* data, int32_t size
 
 void media::avc_flush ( avc_decoder& decoder ) {
 	avc_finish ( decoder );
+	decoder.open_field = -1;
 	avc_output ( decoder, true );
 }
 
