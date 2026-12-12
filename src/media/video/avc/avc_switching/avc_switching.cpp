@@ -121,10 +121,12 @@ void media::avc_switch_chroma ( const avc_decoder& decoder, const int32_t* predi
 	int32_t back_scale = 16 * avc_norm4 [ qs % 6 ] [ 0 ];
 
 	for ( int32_t k = 0; k < 4; k++ ) {
+		int32_t level = dc_levels [ k ];
+
 		if ( switching )
-			quantized [ k ] = avc_requantize ( transformed [ k ], qs, 0, 0, 1 ) + dc_levels [ k ];
+			quantized [ k ] = avc_requantize ( transformed [ k ], qs, 0, 0, 1 ) + level;
 		else
-			quantized [ k ] = avc_requantize ( transformed [ k ] + ( ( ( dc_levels [ k ] * dc_scale * 16 ) << ( qp / 6 ) ) >> 9 ), qs, 0, 0, 1 );
+			quantized [ k ] = avc_requantize ( transformed [ k ] + ( ( ( level * dc_scale * 16 ) << ( qp / 6 ) ) >> 9 ), qs, 0, 0, 1 );
 	}
 
 	int32_t f [ 4 ] = {
