@@ -91,6 +91,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers. |
 | `slate_caption_add` | Adds one caption: `text`, `time`, `seconds`. |
 | `slate_caption_export` | Writes the composition's captions as .srt or .vtt. |
+| `slate_speech_find` | Listens to the composition and returns the stretches of speech with their times, and how much is spoken and silent. Optional `gap` and `shortest`. |
+| `slate_caption_detect` | Adds a caption for each stretch of speech. With `words` (everything said, in order) the words are spread over the speech, at most `per` to a caption; without, each caption is a placeholder. Slate times captions but does not recognize words. |
+| `slate_beat_markers` | Puts a marker on each beat or sharp hit in the sound: optional `sensitivity` 0 to 100, `clear` and `text`. Returns the beats per minute. |
 | `slate_marker_add` | Puts a marker on the time ruler at `time`, with optional `text`. |
 | `slate_marker_remove` | Removes the marker at `time`, or all with `all=true`. |
 | `slate_marker_list` | Lists markers. |

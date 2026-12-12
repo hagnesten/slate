@@ -76,7 +76,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | --- | --- | --- |
 | Track timeline: insert, overwrite, ripple, roll, slip, slide | Missing | |
 | Multicam, nested sequences, J and L cuts | Missing | |
-| Captions, silence removal, beat markers, auto-reframe | Missing | |
+| Captions, silence removal, beat markers, auto-reframe | Partial | `src/media/sound/listen`, `src/actions/listen_actions`; `speech_find` reports where speech and silence are, `caption_detect` adds a caption for each stretch of speech and spreads the words you give over them in order, and `beat_markers` puts a marker on each beat. Slate does not recognize the words itself: there is no speech-to-text model. No silence removal or auto-reframe yet |
 
 ## Color, audio and output
 
