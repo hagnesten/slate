@@ -25,6 +25,8 @@ namespace draw {
 
 	bool gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs, int32_t input_count, const float* params, int32_t param_count );
 
+	bool gpu_passes ( void* const* kernels, int32_t count, canvas& picture, const canvas& table, const float* params, int32_t param_count );
+
 	bool gpu_ready ( bool software );
 
 	void gpu_forget ( );

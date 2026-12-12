@@ -40,4 +40,6 @@ namespace host {
 	bool gpu_run ( void* kernel, gpu_buffer& constants, gpu_buffer* reads, int32_t read_count, gpu_buffer& target, int32_t groups );
 
 	bool gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes );
+
+	bool gpu_copy ( gpu_buffer& to, const gpu_buffer& from );
 }

@@ -185,6 +185,19 @@ bool host::gpu_run ( void* kernel, gpu_buffer& constants, gpu_buffer* reads, int
 #endif
 }
 
+bool host::gpu_copy ( gpu_buffer& to, const gpu_buffer& from ) {
+#if defined ( _WIN32 )
+	if ( !gpu_now.ready || !to.buffer || !from.buffer || to.bytes != from.bytes )
+		return false;
+
+	reinterpret_cast < d3d11::copy_call > ( gpu_table ( gpu_now.context ) [ d3d11::context_copy_resource ] ) ( gpu_now.context, to.buffer, from.buffer );
+
+	return true;
+#else
+	return false;
+#endif
+}
+
 bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 #if defined ( _WIN32 )
 	d3d11::buffer_desc desc;

@@ -69,11 +69,8 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 		return false;
 
 	const shade_kernel* found = shading_kernel ( of );
-	draw::canvas source;
-	draw::canvas original = picture;
 	draw::canvas table;
 	base::list < float > entries;
-	const draw::canvas* inputs [ 3 ] = { &source, &original, &table };
 	float params [ 60 ] = { };
 
 	if ( !found )
@@ -94,12 +91,5 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 	params [ 56 ] = static_cast < float > ( when.time );
 	base::copy ( &params [ 57 ], &when.seed, 4 );
 
-	for ( void* pass : found->passes ) {
-		source = picture;
-
-		if ( !draw::gpu_shade ( pass, picture, inputs, 3, params, 60 ) )
-			return false;
-	}
-
-	return true;
+	return draw::gpu_passes ( found->passes.data ( ), found->passes.count ( ), picture, table, params, 60 );
 }

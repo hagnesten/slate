@@ -64,6 +64,50 @@ bool draw::gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs
 	return fine;
 }
 
+bool draw::gpu_passes ( void* const* kernels, int32_t count, canvas& picture, const canvas& table, const float* params, int32_t param_count ) {
+	host::gpu_buffer front;
+	host::gpu_buffer back;
+	host::gpu_buffer original;
+	host::gpu_buffer extra;
+	host::gpu_buffer settings;
+	shade_settings values;
+	int32_t pixels = picture.width * picture.height;
+	bool fine = pixels > 0 && count > 0 && param_count <= 60 && table.width * table.height > 0;
+
+	if ( !fine )
+		return false;
+
+	values.count = static_cast < uint32_t > ( pixels );
+	values.spare [ 0 ] = static_cast < uint32_t > ( picture.width );
+	values.spare [ 1 ] = static_cast < uint32_t > ( picture.height );
+
+	for ( int32_t i = 0; i < param_count; i++ )
+		values.params [ i ] = params [ i ];
+
+	fine = host::gpu_make ( front, picture.rgba.data ( ), pixels, 16, true ) && host::gpu_make ( back, nullptr, pixels, 16, true ) && host::gpu_make ( original, picture.rgba.data ( ), pixels, 16, false );
+	fine = fine && host::gpu_make ( extra, table.rgba.data ( ), table.width * table.height, 16, false ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
+
+	for ( int32_t i = 0; fine && i < count; i++ ) {
+		host::gpu_buffer reads [ 3 ] = { front, original, extra };
+
+		fine = host::gpu_copy ( back, front ) && host::gpu_run ( kernels [ i ], settings, reads, 3, back, ( pixels + kernel_group - 1 ) / kernel_group );
+
+		host::gpu_buffer swapped = front;
+
+		front = back;
+		back = swapped;
+	}
+
+	fine = fine && host::gpu_fetch ( front, picture.rgba.data ( ), pixels * 16 );
+	host::gpu_free ( front );
+	host::gpu_free ( back );
+	host::gpu_free ( original );
+	host::gpu_free ( extra );
+	host::gpu_free ( settings );
+
+	return fine;
+}
+
 bool draw::gpu_over ( canvas& target, const canvas& layer, float opacity ) {
 	host::gpu_buffer under;
 	host::gpu_buffer over;
