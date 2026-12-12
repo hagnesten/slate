@@ -38,6 +38,7 @@ SOURCES = \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/script/script.cpp \
+	src/actions/template_actions/template_actions.cpp \
 	src/actions/time_actions/time_actions.cpp \
 	src/anim/expressions/lexer/lexer.cpp \
 	src/anim/expressions/parser/parser.cpp \
@@ -135,6 +136,7 @@ SOURCES = \
 	src/studio/widgets/tabs/tabs.cpp \
 	src/studio/widgets/tool/tool.cpp \
 	src/studio/workspaces/workspaces.cpp \
+	src/templates/library/library.cpp \
 	src/workbench/dock/dock.cpp \
 	src/workbench/playback/playback.cpp \
 	src/workbench/timecode/timecode.cpp \
@@ -157,6 +159,7 @@ HEADERS = \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
 	src/actions/script/script.h \
+	src/actions/template_actions/template_actions.h \
 	src/actions/time_actions/time_actions.h \
 	src/anim/expressions/lexer/lexer.h \
 	src/anim/expressions/parser/parser.h \
@@ -260,6 +263,7 @@ HEADERS = \
 	src/studio/widgets/tabs/tabs.h \
 	src/studio/widgets/tool/tool.h \
 	src/studio/workspaces/workspaces.h \
+	src/templates/library/library.h \
 	src/workbench/dock/dock.h \
 	src/workbench/playback/playback.h \
 	src/workbench/timecode/timecode.h \

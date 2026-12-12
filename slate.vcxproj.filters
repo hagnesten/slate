@@ -46,6 +46,9 @@
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\template_actions">
+      <UniqueIdentifier>{CB18092B-0217-4F86-864B-A997BBD3E0DA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\time_actions">
       <UniqueIdentifier>{8F84A41E-401F-4CA0-84EB-99973AC16DDA}</UniqueIdentifier>
     </Filter>
@@ -409,6 +412,12 @@
     <Filter Include="src\studio\workspaces">
       <UniqueIdentifier>{1640B680-714C-499B-8E38-ABA6DD74A254}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\templates">
+      <UniqueIdentifier>{969CB470-8582-4FA8-B99F-6BD8AF09B5D8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\templates\library">
+      <UniqueIdentifier>{21285066-4C7E-4E39-B64A-0B1CA9CD1A42}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench">
       <UniqueIdentifier>{C2846C32-F8D7-4125-90A4-21C74658D77D}</UniqueIdentifier>
     </Filter>
@@ -476,6 +485,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\template_actions\template_actions.cpp">
+      <Filter>src\actions\template_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\time_actions\time_actions.cpp">
       <Filter>src\actions\time_actions</Filter>
@@ -768,6 +780,9 @@
     <ClCompile Include="src\studio\workspaces\workspaces.cpp">
       <Filter>src\studio\workspaces</Filter>
     </ClCompile>
+    <ClCompile Include="src\templates\library\library.cpp">
+      <Filter>src\templates\library</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\dock\dock.cpp">
       <Filter>src\workbench\dock</Filter>
     </ClCompile>
@@ -827,6 +842,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\template_actions\template_actions.h">
+      <Filter>src\actions\template_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\time_actions\time_actions.h">
       <Filter>src\actions\time_actions</Filter>
@@ -1136,6 +1154,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\workspaces\workspaces.h">
       <Filter>src\studio\workspaces</Filter>
+    </ClInclude>
+    <ClInclude Include="src\templates\library\library.h">
+      <Filter>src\templates\library</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\dock\dock.h">
       <Filter>src\workbench\dock</Filter>

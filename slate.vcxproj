@@ -39,6 +39,7 @@
     <ClCompile Include="src\actions\registry\registry.cpp" />
     <ClCompile Include="src\actions\render_actions\render_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
+    <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
     <ClCompile Include="src\actions\time_actions\time_actions.cpp" />
     <ClCompile Include="src\anim\expressions\lexer\lexer.cpp" />
     <ClCompile Include="src\anim\expressions\parser\parser.cpp" />
@@ -136,6 +137,7 @@
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp" />
     <ClCompile Include="src\studio\widgets\tool\tool.cpp" />
     <ClCompile Include="src\studio\workspaces\workspaces.cpp" />
+    <ClCompile Include="src\templates\library\library.cpp" />
     <ClCompile Include="src\workbench\dock\dock.cpp" />
     <ClCompile Include="src\workbench\playback\playback.cpp" />
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
@@ -158,6 +160,7 @@
     <ClInclude Include="src\actions\registry\registry.h" />
     <ClInclude Include="src\actions\render_actions\render_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
+    <ClInclude Include="src\actions\template_actions\template_actions.h" />
     <ClInclude Include="src\actions\time_actions\time_actions.h" />
     <ClInclude Include="src\anim\expressions\lexer\lexer.h" />
     <ClInclude Include="src\anim\expressions\parser\parser.h" />
@@ -261,6 +264,7 @@
     <ClInclude Include="src\studio\widgets\tabs\tabs.h" />
     <ClInclude Include="src\studio\widgets\tool\tool.h" />
     <ClInclude Include="src\studio\workspaces\workspaces.h" />
+    <ClInclude Include="src\templates\library\library.h" />
     <ClInclude Include="src\workbench\dock\dock.h" />
     <ClInclude Include="src\workbench\playback\playback.h" />
     <ClInclude Include="src\workbench\timecode\timecode.h" />
