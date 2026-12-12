@@ -80,6 +80,7 @@
     <ClCompile Include="src\host\environment\environment.cpp" />
     <ClCompile Include="src\host\files\files.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
+    <ClCompile Include="src\host\speaker\speaker.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\host\x11\x11.cpp" />
     <ClCompile Include="src\mcp\server\server.cpp" />
@@ -194,9 +195,11 @@
     <ClInclude Include="src\host\environment\environment.h" />
     <ClInclude Include="src\host\files\files.h" />
     <ClInclude Include="src\host\heap\heap.h" />
+    <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />
     <ClInclude Include="src\host\win32\win32.h" />
     <ClInclude Include="src\host\win32_desktop\win32_desktop.h" />
+    <ClInclude Include="src\host\win32_sound\win32_sound.h" />
     <ClInclude Include="src\host\window\window.h" />
     <ClInclude Include="src\host\x11\x11.h" />
     <ClInclude Include="src\mcp\server\server.h" />

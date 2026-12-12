@@ -196,6 +196,9 @@
     <Filter Include="src\host\heap">
       <UniqueIdentifier>{E784B0AB-0DAB-469D-8F95-09313B526F57}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\speaker">
+      <UniqueIdentifier>{A433590D-F3F5-4275-B35B-4FA10C0A63FF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\syscalls">
       <UniqueIdentifier>{E10C7EB3-03F5-455A-84A7-493C4AD8F284}</UniqueIdentifier>
     </Filter>
@@ -204,6 +207,9 @@
     </Filter>
     <Filter Include="src\host\win32_desktop">
       <UniqueIdentifier>{57F56BD2-E834-4D7D-B5C5-76A4ED9A701E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\win32_sound">
+      <UniqueIdentifier>{C2E2E322-D94F-4D50-BC9D-2997B28888B1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\window">
       <UniqueIdentifier>{FA0F4331-7FAF-41F3-ACD4-A1C01CF9E3D0}</UniqueIdentifier>
@@ -573,6 +579,9 @@
     <ClCompile Include="src\host\heap\heap.cpp">
       <Filter>src\host\heap</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\speaker\speaker.cpp">
+      <Filter>src\host\speaker</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\window\window.cpp">
       <Filter>src\host\window</Filter>
     </ClCompile>
@@ -909,6 +918,9 @@
     <ClInclude Include="src\host\heap\heap.h">
       <Filter>src\host\heap</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\speaker\speaker.h">
+      <Filter>src\host\speaker</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\syscalls\syscalls.h">
       <Filter>src\host\syscalls</Filter>
     </ClInclude>
@@ -917,6 +929,9 @@
     </ClInclude>
     <ClInclude Include="src\host\win32_desktop\win32_desktop.h">
       <Filter>src\host\win32_desktop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\win32_sound\win32_sound.h">
+      <Filter>src\host\win32_sound</Filter>
     </ClInclude>
     <ClInclude Include="src\host\window\window.h">
       <Filter>src\host\window</Filter>

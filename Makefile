@@ -79,6 +79,7 @@ SOURCES = \
 	src/host/environment/environment.cpp \
 	src/host/files/files.cpp \
 	src/host/heap/heap.cpp \
+	src/host/speaker/speaker.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
 	src/mcp/server/server.cpp \
@@ -193,9 +194,11 @@ HEADERS = \
 	src/host/environment/environment.h \
 	src/host/files/files.h \
 	src/host/heap/heap.h \
+	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
 	src/host/win32/win32.h \
 	src/host/win32_desktop/win32_desktop.h \
+	src/host/win32_sound/win32_sound.h \
 	src/host/window/window.h \
 	src/host/x11/x11.h \
 	src/mcp/server/server.h \
