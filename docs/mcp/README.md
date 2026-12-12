@@ -126,14 +126,14 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
 | `slate_draw_stroke` | Draws a freehand stroke through points as its own layer. |
-| `slate_footage_import` | Brings a PNG or JPEG picture, a TIFF, a still or animated GIF, a WAV sound, an AVI movie (Motion-JPEG or uncompressed), a QuickTime MOV or MP4 movie (Motion-JPEG, or H.264 as Slate renders it, with 16-bit sound) or a .cube lookup table into the project. JPEG may be baseline or progressive, and its EXIF orientation is applied. |
+| `slate_footage_import` | Brings a PNG or JPEG picture, a TIFF, a still or animated GIF, a WAV or FLAC sound, an AVI movie (Motion-JPEG or uncompressed), a QuickTime MOV or MP4 movie (Motion-JPEG, or H.264 as Slate renders it, with 16-bit sound) or a .cube lookup table into the project. JPEG may be baseline or progressive, and its EXIF orientation is applied. |
 | `slate_footage_list` | Lists imported files. |
 | `slate_layer_add_footage` | Adds an imported picture or sound as a layer. For sound, `start` says where it begins. |
 | `slate_audio_level` | Measures the mixed sound of a composition over `from` to `to`: peak, per-side peaks, average and whether it is silent or clipping. |
 | `slate_view_graph` | Switches the timeline between layer bars and the graph editor. |
 | `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, and the share that is pure black or clipped. |
 | `slate_play_sound` | Turns sound during playback on or off (`on`), and reports whether the composition has sound and whether the speaker is in use. |
-| `slate_audio_export` | Writes the mixed sound as a WAV file, with `bits` 16, 24 or 32 and an optional `rate`. |
+| `slate_audio_export` | Writes the mixed sound as a WAV or FLAC file (by the ending of `path`), with `bits` 16, 24 or, for WAV, 32, and an optional `rate`. |
 
 Sound layers have `volume` in decibels (0 is unchanged, -6 is about half) and `pan` from -100 (left) to 100 (right). Both take keyframes and expressions like any property. `slate_layer_set` with `start` slides a sound or a nested composition in time, and `shown=false` mutes it.
 | `slate_layer_add_comp` | Nests one composition in another. |
