@@ -95,6 +95,7 @@
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\crafts\crafts.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
+    <ClCompile Include="src\fx\distort_shaders\distort_shaders.cpp" />
     <ClCompile Include="src\fx\extras\extras.cpp" />
     <ClCompile Include="src\fx\finals\finals.cpp" />
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
@@ -279,6 +280,7 @@
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\crafts\crafts.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
+    <ClInclude Include="src\fx\distort_shaders\distort_shaders.h" />
     <ClInclude Include="src\fx\extras\extras.h" />
     <ClInclude Include="src\fx\finals\finals.h" />
     <ClInclude Include="src\fx\finishes\finishes.h" />
