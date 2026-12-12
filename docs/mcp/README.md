@@ -102,6 +102,8 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_split` | Cuts a layer in two at `time`. |
 | `slate_layer_trim` | Moves the `in` or `out` point (`side`) to `time`. |
 | `slate_layer_slide` | Moves a layer and its keyframes in time, `by` seconds or `to` a time. |
+| `slate_edit_insert` | Puts `footage` in at `time`, optionally only `seconds` of it, and pushes everything after later; clips it lands inside are split and the composition grows. |
+| `slate_edit_overwrite` | Puts `footage` in at `time` and cuts away the footage and audio layers in its way, moving nothing else. |
 | `slate_edit_ripple` | Trims the `in` or `out` edge (`side`) of a layer to `time` or `by` seconds and moves everything after it to keep the timeline closed. |
 | `slate_edit_roll` | Moves the cut between a layer and the one that starts where it ends, to `time` or `by` seconds. |
 | `slate_edit_slip` | Shows a different part of the source, `by` seconds, without moving the layer. |
