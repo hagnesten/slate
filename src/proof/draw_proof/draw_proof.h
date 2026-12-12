@@ -22,4 +22,6 @@ namespace proof {
 	bool svg_pictures_draw_their_shapes ( );
 
 	bool gpu_matches_the_processor ( );
+
+	bool gpu_blends_match_the_processor ( );
 }

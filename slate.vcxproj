@@ -76,6 +76,7 @@
     <ClCompile Include="src\draw\affine\affine.cpp" />
     <ClCompile Include="src\draw\blend\blend.cpp" />
     <ClCompile Include="src\draw\canvas\canvas.cpp" />
+    <ClCompile Include="src\draw\gpu_blend\gpu_blend.cpp" />
     <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp" />
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
@@ -271,6 +272,7 @@
     <ClInclude Include="src\draw\affine\affine.h" />
     <ClInclude Include="src\draw\blend\blend.h" />
     <ClInclude Include="src\draw\canvas\canvas.h" />
+    <ClInclude Include="src\draw\gpu_blend\gpu_blend.h" />
     <ClInclude Include="src\draw\gpu_compose\gpu_compose.h" />
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h" />
     <ClInclude Include="src\draw\icons\icons.h" />

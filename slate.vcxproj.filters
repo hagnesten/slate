@@ -178,6 +178,9 @@
     <Filter Include="src\draw\canvas">
       <UniqueIdentifier>{D87B16FE-BEA0-42A4-AF42-7B5281B06AF9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_blend">
+      <UniqueIdentifier>{B6D916C7-CAC3-4B66-8CDF-CA57FB42C713}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\gpu_compose">
       <UniqueIdentifier>{2A714523-761D-42A7-A807-823C16231C40}</UniqueIdentifier>
     </Filter>
@@ -822,6 +825,9 @@
     <ClCompile Include="src\draw\canvas\canvas.cpp">
       <Filter>src\draw\canvas</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_blend\gpu_blend.cpp">
+      <Filter>src\draw\gpu_blend</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp">
       <Filter>src\draw\gpu_compose</Filter>
     </ClCompile>
@@ -1400,6 +1406,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\canvas\canvas.h">
       <Filter>src\draw\canvas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\gpu_blend\gpu_blend.h">
+      <Filter>src\draw\gpu_blend</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\gpu_compose\gpu_compose.h">
       <Filter>src\draw\gpu_compose</Filter>

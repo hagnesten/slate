@@ -2,6 +2,7 @@
 #include "draw/svg/svg.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_kernels/gpu_kernels.h"
+#include "draw/gpu_blend/gpu_blend.h"
 #include "draw/shader_tree/shader_tree.h"
 #include "base/digest/digest.h"
 #include "base/memory/memory.h"
@@ -142,6 +143,54 @@ bool proof::gpu_matches_the_processor ( ) {
 	draw::gpu_forget ( );
 
 	return hashed && packed && ran && worst < 1.0e-5f && shaded_fine && blend_worst < 1.0e-5f && busy_worst < 2.0e-4f && refused;
+}
+
+bool proof::gpu_blends_match_the_processor ( ) {
+	draw::canvas under;
+	draw::canvas over;
+	uint32_t seed = 5;
+	bool fine = true;
+	int32_t tested = 0;
+
+	if ( !draw::gpu_ready ( true ) )
+		return !host::gpu_now.ready;
+
+	draw::canvas_size ( under, 29, 17 );
+	draw::canvas_size ( over, 29, 17 );
+
+	for ( int32_t i = 0; i < 29 * 17; i++ ) {
+		for ( int32_t layer = 0; layer < 2; layer++ ) {
+			draw::canvas& into = layer ? over : under;
+
+			seed = seed * 1664525u + 1013904223u;
+
+			float alpha = i % 9 == 0 ? 0.0f : i % 11 == 0 ? 1.0f : static_cast < float > ( seed >> 24 ) / 255.0f;
+
+			for ( int32_t c = 0; c < 3; c++ ) {
+				seed = seed * 1664525u + 1013904223u;
+				into.rgba [ i * 4 + c ] = static_cast < float > ( seed >> 20 ) / 4096.0f * alpha;
+			}
+
+			into.rgba [ i * 4 + 3 ] = alpha;
+		}
+	}
+
+	for ( int32_t mode = 0; mode < draw::blend_count && fine; mode++ ) {
+		draw::canvas processor = under;
+		draw::canvas graphics = under;
+
+		draw::canvas_merge ( processor, over, 0.7f, static_cast < draw::blend_mode > ( mode ), 4242u );
+		fine = draw::gpu_merge ( graphics, over, 0.7f, static_cast < draw::blend_mode > ( mode ), 4242u );
+
+		for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ )
+			fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.002f;
+
+		tested += fine ? 1 : 0;
+	}
+
+	draw::gpu_forget ( );
+
+	return fine && tested == draw::blend_count;
 }
 
 float proof::cover_sum ( const draw::cover& from ) {

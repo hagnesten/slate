@@ -75,6 +75,7 @@ SOURCES = \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
 	src/draw/canvas/canvas.cpp \
+	src/draw/gpu_blend/gpu_blend.cpp \
 	src/draw/gpu_compose/gpu_compose.cpp \
 	src/draw/gpu_kernels/gpu_kernels.cpp \
 	src/draw/icons/icons.cpp \
@@ -270,6 +271,7 @@ HEADERS = \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
 	src/draw/canvas/canvas.h \
+	src/draw/gpu_blend/gpu_blend.h \
 	src/draw/gpu_compose/gpu_compose.h \
 	src/draw/gpu_kernels/gpu_kernels.h \
 	src/draw/icons/icons.h \

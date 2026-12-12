@@ -1,4 +1,6 @@
 #include "comp/compose/compose.h"
+#include "draw/gpu_blend/gpu_blend.h"
+#include "fx/shading/shading.h"
 #include "comp/letters/letters.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
@@ -578,7 +580,8 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 					streak.rgba [ p ] += picture.rgba [ p ] * share;
 			}
 
-			draw::canvas_merge ( out, streak, opacity, mode, seed );
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, streak, opacity, mode, seed ) )
+				draw::canvas_merge ( out, streak, opacity, mode, seed );
 
 			continue;
 		}
@@ -600,6 +603,8 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		}
 
 		layer_picture ( in, each, time, picture, depth );
-		draw::canvas_merge ( out, picture, opacity, mode, seed );
+
+		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) )
+			draw::canvas_merge ( out, picture, opacity, mode, seed );
 	}
 }
