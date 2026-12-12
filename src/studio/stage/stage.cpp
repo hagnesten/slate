@@ -88,6 +88,36 @@ uint32_t studio::stage_letter ( ) {
 	return 0;
 }
 
+void studio::stage_mark ( uint64_t id, draw::rect area ) {
+	stage_spot made;
+
+	made.id = id;
+	made.area = stage_now.target ? draw::overlap ( area, stage_now.target->clip ) : area;
+	stage_now.spots.push ( made );
+}
+
+bool studio::stage_find ( uint64_t id, draw::rect& out ) {
+	for ( const stage_spot& each : stage_now.spots ) {
+		if ( each.id != id )
+			continue;
+
+		out = each.area;
+
+		return true;
+	}
+
+	for ( const stage_spot& each : stage_now.spots_before ) {
+		if ( each.id != id )
+			continue;
+
+		out = each.area;
+
+		return true;
+	}
+
+	return false;
+}
+
 bool studio::stage_drag ( uint64_t id, draw::rect area ) {
 	stage_now.touched.push ( area );
 
@@ -128,6 +158,8 @@ void studio::stage_begin ( draw::surface& target, const pointer& mouse, double t
 	stage_now.target = &target;
 	stage_now.mouse = mouse;
 	stage_now.touched.clear ( );
+	stage_now.spots_before = stage_now.spots;
+	stage_now.spots.clear ( );
 	target.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
 	motion_begin ( time );
 }
@@ -144,6 +176,8 @@ void studio::stage_end ( ) {
 
 void studio::stage_forget ( ) {
 	stage_now.slots.clear ( );
+	stage_now.spots.clear ( );
+	stage_now.spots_before.clear ( );
 	stage_now.keys.clear ( );
 	stage_now.focus = 0;
 	stage_now.held = 0;

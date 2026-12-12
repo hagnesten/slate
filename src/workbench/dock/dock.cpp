@@ -18,6 +18,7 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		return;
 
 	target.clip = draw::overlap ( kept, area );
+	studio::stage_mark ( studio::stage_id ( static_cast < int64_t > ( kind ), studio::stage_id ( "spot_view" ) ), area );
 
 	if ( kind == studio::view_kind::VIEWER )
 		viewer_view ( area );

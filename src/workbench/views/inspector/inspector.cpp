@@ -42,6 +42,7 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	float now [ 4 ] = { };
 	base::writer title;
 
+	studio::stage_mark ( studio::stage_id ( path, studio::stage_id ( "spot_property" ) ), row );
 	anim::property_value ( in, on, which, in.time, now );
 	title.add ( which.expression.empty ( ) ? "" : "= " ).letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
 

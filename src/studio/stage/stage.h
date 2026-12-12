@@ -20,12 +20,19 @@ namespace studio {
 		motion_value value;
 	};
 
+	struct stage_spot {
+		uint64_t id = 0;
+		draw::rect area;
+	};
+
 	struct stage {
 		draw::surface* target = nullptr;
 		pointer mouse;
 		uint64_t held = 0;
 		base::list < stage_slot > slots;
 		base::list < draw::rect > touched;
+		base::list < stage_spot > spots;
+		base::list < stage_spot > spots_before;
 		base::list < host::window_key > keys;
 		uint64_t focus = 0;
 	};
@@ -47,6 +54,10 @@ namespace studio {
 	bool stage_key ( host::key code, bool ctrl = false, bool shift = false );
 
 	uint32_t stage_letter ( );
+
+	void stage_mark ( uint64_t id, draw::rect area );
+
+	bool stage_find ( uint64_t id, draw::rect& out );
 
 	bool stage_drag ( uint64_t id, draw::rect area );
 

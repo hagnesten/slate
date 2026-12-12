@@ -93,6 +93,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	float seen = studio::stage_fade ( studio::stage_id ( "seen", id ), each.shown, studio::motion_normal );
 	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
 
+	studio::stage_mark ( studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "spot_layer" ) ), whole );
 	draw::fill ( target, whole, studio::ink ( studio::tone::HOVER, glow * 0.6f * ( 1.0f - picked ) ) );
 	draw::fill ( target, whole, studio::ink ( studio::tone::RAISED, picked ) );
 	draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT, picked ) );
