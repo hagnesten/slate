@@ -18,6 +18,10 @@ Properties can be driven by expressions written in Slate's own expression langua
 
 ![Pattern and distortion effects](docs/media/effects_patterns.png)
 
+Motion blur is a per-layer switch. The gray disc below has it off, the yellow disc and the bar have it on:
+
+![Motion blur](docs/media/export_blur.gif)
+
 ![Shapes, text and blend modes](docs/media/title.png)
 
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)

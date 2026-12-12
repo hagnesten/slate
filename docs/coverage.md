@@ -38,7 +38,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Graph editor with value and speed graphs | Missing | |
 | Expressions with the After Effects vocabulary | Partial | `src/anim/expressions`; Slate's own lexer, parser and evaluator. Variables, arithmetic on numbers and arrays, comparisons, `if`, `for`, `while`, ternary; `time`, `value`, `index`, `thisComp`, `thisLayer`, `thisProperty`, `transform`, `layer()`, `comp()`, `effect()()`, `parent`, `valueAtTime`, `key`, `nearestKey`, `numKeys`, `wiggle`, `loopIn`, `loopOut`, `linear`, `ease`, `easeIn`, `easeOut`, `clamp`, `random`, `seedRandom`, `noise`, `length`, `normalize`, `dot`, `cross`, `lookAt`, `posterizeTime`, time and angle conversions and `Math`. No function definitions, objects, text source expressions, layer space transforms (`toComp`) or expressions on mask and effect properties yet; set through the finder or tools, with no editor in the timeline |
 | Motion sketch, smoother, wiggler, keyframe assistants | Missing | |
-| Time remap, frame blending, optical-flow retiming, motion blur | Partial | `src/comp/compose`, `src/comp/mix`; a keyframable `time_remap` property and freeze frame for movies, sounds and nested compositions, with sound following the remapped time. No frame blending, optical flow or motion blur yet |
+| Time remap, frame blending, optical-flow retiming, motion blur | Partial | `src/comp/compose`, `src/comp/mix`; a keyframable `time_remap` property and freeze frame for movies, sounds and nested compositions, with sound following the remapped time; frame blending for retimed movies; motion blur per layer with the composition's shutter angle and sample count. No optical-flow retiming yet |
 | Puppet pins | Missing | |
 
 ## Effects

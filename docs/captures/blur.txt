@@ -1,0 +1,14 @@
+comp_create name=Blur width=640 height=360 rate=24 duration=2
+comp_set background=#14181d shutter=270 blur_samples=24
+layer_add_shape name=Sharp shape=ellipse width=70 color=#6b737c
+property_set property=position value=320,110
+expression_set property=position expression="[320 + Math.sin(time * Math.PI * 2) * 240, 110]"
+layer_add_shape name=Soft shape=ellipse width=70 color=#e6c34a
+expression_set property=position expression="[320 + Math.sin(time * Math.PI * 2) * 240, 250]"
+layer_set motion_blur=true
+layer_add_shape name=Spinner shape=rectangle width=220 height=14 color=#ffffff
+property_set property=position value=320,180
+expression_set property=rotation expression="time * 540"
+layer_set motion_blur=true
+render_add path=docs/media/export_blur.gif
+render_start

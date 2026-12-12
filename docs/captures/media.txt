@@ -21,6 +21,7 @@ masks.png       slate --script docs/captures/masks.txt --capture docs/media/mask
 effects.png     slate --script docs/captures/effects.txt --capture docs/media/effects.png
 effect_menu.png slate --script docs/captures/effects.txt --capture docs/media/effect_menu.png --menu effect
 effects_patterns.png slate --script docs/captures/patterns.txt
+export_blur.gif      slate --script docs/captures/blur.txt
 
 help.png        slate --run "comp_create name=A; layer_add_solid name=Card; view_help" --capture docs/media/help.png
 queue.png       slate --script docs/captures/bounce.txt (plus the render_add and render_start lines below) --capture docs/media/queue.png --workspace deliver
