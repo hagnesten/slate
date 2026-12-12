@@ -3,6 +3,8 @@
 
 const char* const comp::layer_kind_names [ static_cast < int32_t > ( layer_kind::COUNT ) ] = { "solid", "null", "adjustment", "footage", "text", "shape", "camera", "light", "audio", "nested" };
 
+bool comp::layer_guides_now = true;
+
 comp::layer_kind comp::layer_kind_from ( const char* name ) {
 	for ( int32_t i = 0; i < static_cast < int32_t > ( layer_kind::COUNT ); i++ )
 		if ( base::equal_loose ( name, layer_kind_names [ i ] ) )
@@ -128,6 +130,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	base::json_put ( out, "shown", from.shown );
 	base::json_put ( out, "solo", from.solo );
 	base::json_put ( out, "locked", from.locked );
+
+	if ( from.guide )
+		base::json_put ( out, "guide", true );
 	base::json_put ( out, "deep", from.deep );
 	base::json_put ( out, "blend", static_cast < double > ( from.blend ) );
 	base::json_put ( out, "label", static_cast < double > ( from.label ) );
@@ -196,6 +201,7 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.shown = base::json_flag ( from, "shown", true );
 	out.solo = base::json_flag ( from, "solo", false );
 	out.locked = base::json_flag ( from, "locked", false );
+	out.guide = base::json_flag ( from, "guide", false );
 	out.deep = base::json_flag ( from, "deep", false );
 	out.blend = static_cast < int32_t > ( base::json_number ( from, "blend", 0.0 ) );
 	out.label = static_cast < int32_t > ( base::json_number ( from, "label", 0.0 ) );

@@ -120,6 +120,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_align` | Moves a layer against an `edge` of the frame: `left`, `right`, `top`, `bottom`, `center` or `middle`. Layers without a size of their own, such as text, align by their position point. |
 | `slate_layer_distribute` | Spaces the visible, unlocked layers evenly `across` or `down` between the two outermost ones. |
 | `slate_layer_solo_only` | Shows one layer alone; called again it brings the others back. |
+| `slate_layer_guide` | Marks a layer as a guide or clears the mark (`on`). A guide shows in the viewer but is left out of the render queue, of `render_frame` unless `guides=true`, and of compositions that nest this one. |
 | `slate_layer_unlock_all` | Unlocks every layer. |
 | `slate_layer_show_all` | Turns every layer on and clears every solo. |
 | `slate_layer_flip` | Mirrors a layer `across` or `down`. |

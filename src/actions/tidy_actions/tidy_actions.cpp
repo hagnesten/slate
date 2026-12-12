@@ -187,6 +187,20 @@ bool actions::layer_solo_only ( const base::json& args, base::json& result, base
 	return true;
 }
 
+bool actions::layer_guide ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* found = in ? args_layer ( *in, args, error ) : nullptr;
+
+	if ( !found )
+		return false;
+
+	found->guide = base::json_flag ( args, "on", !found->guide );
+	base::json_put ( result, "layer", found->name.get ( ) );
+	base::json_put ( result, "guide", found->guide );
+
+	return true;
+}
+
 bool actions::layer_unlock_all ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = args_comp ( args, error );
 	int32_t changed = 0;
@@ -719,6 +733,11 @@ void actions::tidy_actions_add ( ) {
 
 	with_text ( only, "comp", false, "Composition name; the open one when left out" );
 	with_text ( only, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	action& guide = registry_add ( "layer_guide", "Guide layer", "Layer", "Marks a layer as a guide, or clears the mark: it shows while you work but is left out of renders and of compositions that nest this one.", layer_guide, true );
+
+	with_text ( guide, "comp", false, "Composition name; the open one when left out" );
+	with_text ( guide, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_flag ( guide, "on", false, "true or false; switches when left out" );
 	with_text ( registry_add ( "layer_unlock_all", "Unlock all layers", "Layer", "Unlocks every layer in the composition.", layer_unlock_all, true ), "comp", false, "Composition name; the open one when left out" );
 	with_text ( registry_add ( "layer_show_all", "Show all layers", "Layer", "Turns every layer on and clears every solo.", layer_show_all, true ), "comp", false, "Composition name; the open one when left out" );
 

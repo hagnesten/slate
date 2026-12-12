@@ -20,6 +20,8 @@ namespace actions {
 
 	bool layer_solo_only ( const base::json& args, base::json& result, base::writer& error );
 
+	bool layer_guide ( const base::json& args, base::json& result, base::writer& error );
+
 	bool layer_unlock_all ( const base::json& args, base::json& result, base::writer& error );
 
 	bool layer_show_all ( const base::json& args, base::json& result, base::writer& error );

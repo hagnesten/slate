@@ -349,6 +349,38 @@ bool proof::queue_writes_float_frames ( ) {
 	return finished && frames;
 }
 
+bool proof::guides_stay_out_of_renders ( ) {
+	base::writer out;
+	draw::canvas seen;
+	draw::canvas outer;
+	draw::canvas final;
+	int32_t middle = ( 40 * 120 + 60 ) * 4;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Shot width=120 height=80 rate=10 duration=1\ncomp_set background=#000000\nlayer_add_solid name=Frame color=#ff0000 width=120 height=80\nlayer_guide layer=Frame\ncomp_create name=Outer width=120 height=80\nlayer_add_comp source=Shot\ncomp_open comp=Shot", out ) != 0 )
+		return false;
+
+	comp::composition* shot = comp::project_find ( "Shot" );
+	comp::layer* frame = shot ? comp::composition_find ( *shot, "Frame" ) : nullptr;
+
+	if ( !frame || !frame->guide )
+		return false;
+
+	comp::compose_frame ( *shot, 0.0, seen );
+	comp::compose_frame ( *comp::project_find ( "Outer" ), 0.0, outer );
+	comp::layer_guides_now = false;
+	comp::compose_frame ( *shot, 0.0, final );
+	comp::layer_guides_now = true;
+
+	bool hidden = seen.rgba [ middle ] > 0.9f && outer.rgba [ middle ] < 0.1f && final.rgba [ middle ] < 0.1f;
+	bool cleared = actions::script_run ( "layer_guide layer=Frame on=false\nlayer_set layer=Frame guide=true\nlayer_guide layer=Frame", out ) == 0 && !frame->guide && comp::layer_guides_now;
+
+	comp::project_reset ( );
+
+	return hidden && cleared;
+}
+
 bool proof::movies_export_and_import_back ( ) {
 	media::sound made;
 	base::list < uint8_t > file;

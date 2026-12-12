@@ -17,6 +17,8 @@ namespace proof {
 
 	bool queue_writes_float_frames ( );
 
+	bool guides_stay_out_of_renders ( );
+
 	bool movies_export_and_import_back ( );
 
 	bool queue_renders_while_the_interface_runs ( );

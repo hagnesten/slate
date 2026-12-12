@@ -462,6 +462,7 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 	found->shown = base::json_flag ( args, "shown", found->shown );
 	found->solo = base::json_flag ( args, "solo", found->solo );
 	found->locked = base::json_flag ( args, "locked", found->locked );
+	found->guide = base::json_flag ( args, "guide", found->guide );
 
 	if ( found->out_point <= found->in_point ) {
 		error.add ( "'out' must be after 'in'" );
@@ -564,6 +565,7 @@ void actions::layer_actions_add ( ) {
 	with_flag ( set, "shown", false, "Whether the layer is visible" );
 	with_flag ( set, "solo", false, "Show only solo layers" );
 	with_flag ( set, "locked", false, "Protect the layer from edits in the interface" );
+	with_flag ( set, "guide", false, "A guide layer shows while you work but is left out of renders and of compositions that nest this one" );
 	with_text ( set, "parent", false, "Layer to follow; empty text removes the parent" );
 	with_text ( set, "color", false, "Solid color, for example #e6c34a" );
 	with_text ( set, "blend", false, "Blend mode, for example multiply or screen" );

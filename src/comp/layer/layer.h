@@ -36,6 +36,7 @@ namespace comp {
 		bool shown = true;
 		bool solo = false;
 		bool locked = false;
+		bool guide = false;
 		bool deep = false;
 		int32_t blend = 0;
 		int32_t label = 0;
@@ -55,6 +56,8 @@ namespace comp {
 	};
 
 	extern const char* const layer_kind_names [ static_cast < int32_t > ( layer_kind::COUNT ) ];
+
+	extern bool layer_guides_now;
 
 	layer_kind layer_kind_from ( const char* name );
 

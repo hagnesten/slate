@@ -29,7 +29,9 @@ bool actions::render_frame ( const base::json& args, base::json& result, base::w
 	double time = base::clamp ( number >= 0.0 ? number / in->rate : base::json_number ( args, "time", in->time ), 0.0, in->duration );
 	const char* path = base::json_text ( args, "path", "" );
 
+	comp::layer_guides_now = base::json_flag ( args, "guides", false );
 	comp::compose_frame ( *in, time, frame );
+	comp::layer_guides_now = true;
 	image.width = frame.width;
 	image.height = frame.height;
 	draw::canvas_pack ( frame, image.rgba );
@@ -116,7 +118,9 @@ bool actions::render_pixel ( const base::json& args, base::json& result, base::w
 		return false;
 	}
 
+	comp::layer_guides_now = false;
 	comp::compose_frame ( *in, time, frame );
+	comp::layer_guides_now = true;
 
 	uint32_t pixel = draw::canvas_pixel ( frame, x, y );
 	base::writer hex;
@@ -352,6 +356,7 @@ void actions::render_actions_add ( ) {
 	with_number ( frame, "time", false, "Time in seconds; the playhead when left out" );
 	with_number ( frame, "frame", false, "Frame number, starting at 0" );
 	with_text ( frame, "path", false, "File to write, ending in .png, .jpg, .tif, .exr, .psd or .webp" );
+	with_flag ( frame, "guides", false, "true keeps guide layers in the picture; they are left out by default, as in a render" );
 	with_flag ( frame, "full", false, "true writes an .exr with 32-bit float channels instead of 16-bit half" );
 	with_number ( frame, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
 	with_flag ( frame, "progressive", false, "true writes a progressive JPEG" );

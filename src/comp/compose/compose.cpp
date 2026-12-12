@@ -79,7 +79,7 @@ bool comp::layer_drawn ( const composition& in, const layer& which, double time 
 		if ( each.solo )
 			any_solo = true;
 
-	return layer_live ( which, time ) && ( !any_solo || which.solo );
+	return layer_live ( which, time ) && ( !any_solo || which.solo ) && ( !which.guide || layer_guides_now );
 }
 
 float comp::layer_opacity ( const composition& in, const layer& which, double time ) {
@@ -402,7 +402,11 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		draw::canvas frame;
 
 		if ( inner && inner != &in && depth < compose_depth ) {
+			bool guides = layer_guides_now;
+
+			layer_guides_now = false;
 			compose_frame ( *inner, base::clamp ( layer_time ( in, which, time ), 0.0, inner->duration ), frame, depth + 1, false );
+			layer_guides_now = guides;
 			draw::canvas_place ( picture, frame, place );
 		}
 	}

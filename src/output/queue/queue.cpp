@@ -90,7 +90,9 @@ bool output::queue_frame ( job& which ) {
 		return false;
 	}
 
+	comp::layer_guides_now = false;
 	comp::compose_frame ( *source, which.from + static_cast < double > ( which.done ) / source->rate, frame );
+	comp::layer_guides_now = true;
 
 	if ( which.scale < 100 ) {
 		float factor = static_cast < float > ( which.scale ) / 100.0f;
@@ -176,7 +178,9 @@ bool output::queue_frame ( job& which ) {
 		if ( loud ) {
 			media::sound mixed;
 
+			comp::layer_guides_now = false;
 			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
+			comp::layer_guides_now = true;
 
 			if ( boxed )
 				media::mkv_sound ( which.bundle, mixed.samples.data ( ), media::sound_frames ( mixed ) );
