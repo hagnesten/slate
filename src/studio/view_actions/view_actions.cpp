@@ -9,6 +9,7 @@
 #include "workbench/playback/playback.h"
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/scopes/scopes.h"
+#include "workbench/views/graph/graph.h"
 #include "comp/compose/compose.h"
 #include "base/math/math.h"
 #include "comp/project/project.h"
@@ -112,6 +113,13 @@ bool studio::play_sound ( const base::json& args, base::json& result, base::writ
 	base::json_put ( result, "playing", workbench::playback_now.playing );
 	base::json_put ( result, "has_sound", open && comp::mix_heard ( *open ) );
 	base::json_put ( result, "speaker", host::speaker_now.device ? "open" : host::speaker_now.failed ? "unavailable" : "idle" );
+
+	return true;
+}
+
+bool studio::view_graph ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::graph_now.on = base::json_flag ( args, "on", !workbench::graph_now.on );
+	base::json_put ( result, "graph", workbench::graph_now.on );
 
 	return true;
 }
@@ -225,6 +233,7 @@ void studio::view_actions_add ( ) {
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );
 	actions::with_keys ( actions::registry_add ( "play_toggle", "Play or pause", "Composition", "Starts playback of the open composition from the playhead, or pauses it.", play_toggle, false ), "Space" );
 	actions::with_number ( actions::registry_add ( "scope_read", "Read scopes", "Composition", "Measures a frame the way the scopes do: average, darkest and brightest level, and how much is pure black or clipped.", scope_read, false ), "time", false, "Time in seconds; the playhead when left out" );
+	actions::with_keys ( actions::with_flag ( actions::registry_add ( "view_graph", "Graph editor", "View", "Switches the timeline between layer bars and the value curves of the selected layer's animated properties.", view_graph, false ), "on", false, "true shows the curves, false the layer bars; switches when left out" ), "Shift+F3" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );
 	actions::with_keys ( actions::registry_add ( "play_back", "Step back", "Composition", "Moves the playhead one frame back.", play_back, false ), "Ctrl+Left" );

@@ -1,5 +1,7 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/timecode/timecode.h"
+#include "workbench/views/graph/graph.h"
+#include "studio/widgets/button/button.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
@@ -200,10 +202,17 @@ void workbench::timeline_view ( draw::rect area ) {
 
 	draw::rect kept = target.clip;
 	float tall = studio::px ( 28.0f );
+	draw::rect swap { clock.x + studio::px ( 120.0f ), clock.y + studio::px ( 2.0f ), studio::px ( 72.0f ), clock.h - studio::px ( 4.0f ) };
+
+	if ( open && !open->layers.empty ( ) && studio::button ( studio::stage_id ( "timeline_graph" ), swap, "Graph", graph_now.on ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		graph_now.on = !graph_now.on;
 
 	target.clip = draw::overlap ( kept, draw::rect { names.x, names.y, names.w + body.w, names.h } );
 
-	for ( int32_t i = 0; open && i < open->layers.count ( ) && static_cast < float > ( i ) * tall < names.h; i++ )
+	if ( open && graph_now.on && !open->layers.empty ( ) )
+		graph_view ( *open, names, body, pixels_per_second );
+
+	for ( int32_t i = 0; open && !graph_now.on && i < open->layers.count ( ) && static_cast < float > ( i ) * tall < names.h; i++ )
 		timeline_row ( *open, i, draw::rect { names.x, names.y + tall * static_cast < float > ( i ), names.w, tall }, draw::rect { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall }, pixels_per_second );
 
 	target.clip = kept;

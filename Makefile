@@ -149,6 +149,7 @@ SOURCES = \
 	src/workbench/timecode/timecode.cpp \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/character/character.cpp \
+	src/workbench/views/graph/graph.cpp \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
@@ -288,6 +289,7 @@ HEADERS = \
 	src/workbench/timecode/timecode.h \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/character/character.h \
+	src/workbench/views/graph/graph.h \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/queue_view/queue_view.h \

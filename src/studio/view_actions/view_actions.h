@@ -13,6 +13,8 @@ namespace studio {
 
 	bool play_toggle ( const base::json& args, base::json& result, base::writer& error );
 
+	bool view_graph ( const base::json& args, base::json& result, base::writer& error );
+
 	bool scope_read ( const base::json& args, base::json& result, base::writer& error );
 
 	bool play_sound ( const base::json& args, base::json& result, base::writer& error );
