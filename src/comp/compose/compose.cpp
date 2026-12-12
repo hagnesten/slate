@@ -1,6 +1,7 @@
 #include "comp/compose/compose.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
+#include "draw/gpu_depth/gpu_depth.h"
 #include "fx/shading/shading.h"
 #include "comp/letters/letters.h"
 #include "comp/project/project.h"
@@ -486,6 +487,29 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 	float facing [ 3 ] = { cos_x * sin_y, -sin_x, cos_x * cos_y };
 	float reach = facing [ 0 ] * ( pivot [ 0 ] - eye [ 0 ] ) + facing [ 1 ] * ( pivot [ 1 ] - eye [ 1 ] ) + facing [ 2 ] * ( pivot [ 2 ] - eye [ 2 ] );
 	float focal = base::most ( zoom [ 0 ], 1.0f );
+
+	if ( fx::shading_now.device == fx::render_device::GPU ) {
+		draw::depth_view view;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			view.pivot [ c ] = pivot [ c ];
+			view.across [ c ] = across [ c ];
+			view.down [ c ] = down [ c ];
+			view.facing [ c ] = facing [ c ];
+			view.eye [ c ] = eye [ c ];
+			view.lamp_at [ c ] = lamp_at [ c ];
+			view.lamp_tint [ c ] = draw::to_linear ( base::clamp ( lamp_tint [ c ], 0.0f, 1.0f ) );
+		}
+
+		view.reach = reach;
+		view.focal = focal;
+		view.lamp = lamp != nullptr;
+		view.lamp_power = lamp_power [ 0 ] / 100.0f;
+		view.lamp_floor = base::clamp ( lamp_floor [ 0 ] / 100.0f, 0.0f, 1.0f );
+
+		if ( draw::gpu_depth ( picture, view ) )
+			return;
+	}
 
 	flat.width = picture.width;
 	flat.height = picture.height;

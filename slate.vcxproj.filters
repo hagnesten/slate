@@ -184,6 +184,9 @@
     <Filter Include="src\draw\gpu_compose">
       <UniqueIdentifier>{2A714523-761D-42A7-A807-823C16231C40}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_depth">
+      <UniqueIdentifier>{CCAC025F-9147-49D6-ACB5-E4F3FD39F2BD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\gpu_kernels">
       <UniqueIdentifier>{1C13EBF1-E004-4D53-B365-1D7A11F12723}</UniqueIdentifier>
     </Filter>
@@ -834,6 +837,9 @@
     <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp">
       <Filter>src\draw\gpu_compose</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_depth\gpu_depth.cpp">
+      <Filter>src\draw\gpu_depth</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp">
       <Filter>src\draw\gpu_kernels</Filter>
     </ClCompile>
@@ -1418,6 +1424,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\gpu_compose\gpu_compose.h">
       <Filter>src\draw\gpu_compose</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\gpu_depth\gpu_depth.h">
+      <Filter>src\draw\gpu_depth</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h">
       <Filter>src\draw\gpu_kernels</Filter>

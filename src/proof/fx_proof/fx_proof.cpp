@@ -211,11 +211,42 @@ bool proof::golden_frames_agree ( ) {
 		compared++;
 	}
 
+	const char* scenes [ 2 ] = {
+		"comp_create name=Lit width=200 height=150 duration=1\nlayer_add_solid name=Wall color=#d08040 width=120 height=90\nlayer_3d\nproperty_set property=rotation_y value=35\nproperty_set property=rotation_x value=-20\nlayer_add_light ambient=15\nproperty_set property=position value=60,40,-260\nlayer_add_camera name=Lens\nproperty_set property=position value=130,70,-300",
+		"comp_create name=Inner width=60 height=40\nlayer_add_solid name=Dot color=#40a0ff width=30 height=20\ncomp_create name=Outer width=200 height=150\nlayer_add_comp source=Inner\nproperty_set property=rotation value=33\nproperty_set property=scale value=170,60\nlayer_add_comp source=Inner\nproperty_set property=scale value=35\nproperty_set property=position value=150,40\nlayer_set blend=screen"
+	};
+
+	for ( int32_t i = 0; i < 2 && fine; i++ ) {
+		draw::canvas processor;
+		draw::canvas graphics;
+
+		comp::project_reset ( );
+
+		if ( actions::script_run ( scenes [ i ], out ) != 0 || comp::project_now.comps.empty ( ) ) {
+			fine = false;
+
+			break;
+		}
+
+		const comp::composition& made = comp::project_now.comps.back ( );
+
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+		comp::compose_frame ( made, 0.0, processor );
+		fx::shading_now.device = fx::render_device::GPU;
+		comp::compose_frame ( made, 0.0, graphics );
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+
+		for ( int32_t p = 0; fine && p < processor.rgba.count ( ); p++ )
+			fine = base::absolute ( processor.rgba [ p ] - graphics.rgba [ p ] ) < 0.004f;
+
+		compared++;
+	}
+
 	comp::project_reset ( );
 	fx::shading_forget ( );
 	fx::shading_now = fx::shading_state { };
 
-	return fine && compared >= 10;
+	return fine && compared >= 12;
 }
 
 bool proof::effect_catalog_is_complete ( ) {
