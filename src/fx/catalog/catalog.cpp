@@ -21,6 +21,7 @@
 #include "fx/keying/keying.h"
 #include "fx/extras/extras.h"
 #include "fx/finals/finals.h"
+#include "fx/color_shaders/color_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -93,6 +94,18 @@ fx::kind& fx::with_shade ( kind& on, const char* source ) {
 	return on;
 }
 
+bool fx::shade_named ( const char* name, const char* source ) {
+	for ( kind& each : catalog_now ) {
+		if ( base::equal ( each.name, name ) ) {
+			each.shade = source;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void fx::catalog_fill ( ) {
 	if ( !catalog_now.empty ( ) )
 		return;
@@ -119,6 +132,7 @@ void fx::catalog_fill ( ) {
 	scenes_add ( );
 	transitions_add ( );
 	sounds_add ( );
+	color_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

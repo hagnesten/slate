@@ -44,6 +44,8 @@ namespace fx {
 
 	kind& with_shade ( kind& on, const char* source );
 
+	bool shade_named ( const char* name, const char* source );
+
 	void catalog_fill ( );
 
 	const kind* catalog_find ( const char* name );

@@ -220,6 +220,9 @@
     <Filter Include="src\fx\channels">
       <UniqueIdentifier>{9C633799-10EA-4F46-A5A3-B1F436E70278}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\color_shaders">
+      <UniqueIdentifier>{DD271813-23E9-4D73-8893-D9908735F3F2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
@@ -807,6 +810,9 @@
     <ClCompile Include="src\fx\channels\channels.cpp">
       <Filter>src\fx\channels</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\color_shaders\color_shaders.cpp">
+      <Filter>src\fx\color_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
@@ -1331,6 +1337,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\channels\channels.h">
       <Filter>src\fx\channels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\color_shaders\color_shaders.h">
+      <Filter>src\fx\color_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>

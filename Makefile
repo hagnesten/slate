@@ -88,6 +88,7 @@ SOURCES = \
 	src/fx/blurs/blurs.cpp \
 	src/fx/catalog/catalog.cpp \
 	src/fx/channels/channels.cpp \
+	src/fx/color_shaders/color_shaders.cpp \
 	src/fx/colors/colors.cpp \
 	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
@@ -265,6 +266,7 @@ HEADERS = \
 	src/fx/blurs/blurs.h \
 	src/fx/catalog/catalog.h \
 	src/fx/channels/channels.h \
+	src/fx/color_shaders/color_shaders.h \
 	src/fx/colors/colors.h \
 	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \

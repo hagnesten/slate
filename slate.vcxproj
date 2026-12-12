@@ -89,6 +89,7 @@
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
     <ClCompile Include="src\fx\channels\channels.cpp" />
+    <ClCompile Include="src\fx\color_shaders\color_shaders.cpp" />
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\crafts\crafts.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
@@ -266,6 +267,7 @@
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
     <ClInclude Include="src\fx\channels\channels.h" />
+    <ClInclude Include="src\fx\color_shaders\color_shaders.h" />
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\crafts\crafts.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
