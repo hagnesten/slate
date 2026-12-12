@@ -24,4 +24,6 @@ namespace proof {
 	bool layers_split_fit_and_precompose ( );
 
 	bool luts_bake_apply_and_curves_bend ( );
+
+	bool captions_and_markers_round_trip ( );
 }

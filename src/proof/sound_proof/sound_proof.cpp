@@ -4,6 +4,7 @@
 #include "comp/mix/mix.h"
 #include "templates/library/library.h"
 #include "media/color/cube/cube.h"
+#include "media/text/captions/captions.h"
 #include "workbench/playback/playback.h"
 #include "host/speaker/speaker.h"
 #include "comp/compose/compose.h"
@@ -421,6 +422,58 @@ bool proof::luts_bake_apply_and_curves_bend ( ) {
 	comp::project_reset ( );
 
 	return flipped && refused_text && matched && refused == 3 && curved;
+}
+
+bool proof::captions_and_markers_round_trip ( ) {
+	const char* film = "\xEF\xBB\xBF" "1\r\n00:00:00,500 --> 00:00:01,750\r\nHello there\r\nsecond line\r\n\r\n2\r\n00:00:02,000 --> 00:00:03,000\r\nGoodbye\r\n";
+	const char* web = "WEBVTT\n\nNOTE made here\n\n00:01.000 --> 00:02.500 align:center\nShort stamp\n";
+	base::list < media::cue > cues;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer saved;
+	base::writer script;
+	base::writer out;
+
+	bool parsed = media::captions_read ( reinterpret_cast < const uint8_t* > ( film ), base::length ( film ), cues ) && cues.count ( ) == 2 && cues [ 0 ].from == 0.5 && cues [ 0 ].to == 1.75 && cues [ 0 ].words.is ( "Hello there\nsecond line" ) && cues [ 1 ].words.is ( "Goodbye" );
+	bool webbed = media::captions_read ( reinterpret_cast < const uint8_t* > ( web ), base::length ( web ), cues ) && cues.count ( ) == 1 && cues [ 0 ].from == 1.0 && cues [ 0 ].to == 2.5 && cues [ 0 ].words.is ( "Short stamp" );
+	bool empty = !media::captions_read ( reinterpret_cast < const uint8_t* > ( "nothing here" ), 12, cues );
+
+	temp_path ( "slate_proof_words.srt", path );
+	temp_path ( "slate_proof_words.vtt", saved );
+	comp::project_reset ( );
+
+	if ( !host::write_file ( path.get ( ), film, base::length ( film ) ) )
+		return false;
+
+	script.add ( "comp_create name=Talk width=320 height=180 rate=10 duration=4\ncaption_import path=\"" ).add ( path.get ( ) ).add ( "\"\ncaption_add text=\"In between\" time=1.8 seconds=0.2\ncaption_export path=\"" ).add ( saved.get ( ) ).add ( "\"\nmarker_add time=2 text=Beat\nmarker_add time=1\nmarker_add time=3 text=End\nmarker_remove time=3\ncomp_time time=0\nmarker_go\nmarker_go\nmarker_list" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* talk = comp::project_find ( "Talk" );
+	bool placed = ran && talk && talk->layers.count ( ) == 3 && talk->layers [ 2 ].caption && talk->layers [ 2 ].in_point == 0.5 && talk->layers [ 2 ].out_point == 1.75 && talk->layers [ 0 ].words.is ( "In between" ) && talk->layers [ 1 ].name.is ( "Caption 2" );
+	bool marked = placed && talk->markers.count ( ) == 2 && talk->markers [ 0 ].time == 1.0 && talk->markers [ 1 ].words.is ( "Beat" ) && talk->time == 2.0 && base::find ( out.get ( ), "\"text\":\"Beat\"" ) >= 0;
+	bool written = host::read_file ( saved.get ( ), file ) && media::captions_read ( file.data ( ), file.count ( ), cues ) && cues.count ( ) == 3 && cues [ 1 ].words.is ( "In between" ) && cues [ 1 ].from == 1.8 && cues [ 2 ].to == 3.0 && file [ 0 ] == 'W';
+	draw::canvas shown;
+	draw::canvas hidden;
+	int32_t lit = 0;
+	int32_t dark = 0;
+
+	if ( placed ) {
+		comp::compose_frame ( *talk, 1.0, shown, 0, false );
+		comp::compose_frame ( *talk, 3.5, hidden, 0, false );
+	}
+
+	for ( int32_t i = 0; placed && i < 320 * 180; i++ ) {
+		lit += shown.rgba [ i * 4 + 3 ] > 0.5f ? 1 : 0;
+		dark += hidden.rgba [ i * 4 + 3 ] > 0.5f ? 1 : 0;
+	}
+
+	int32_t refused = actions::script_run ( "caption_import path=missing.srt\ncaption_export path=x.txt\ncaption_add text=Late time=99\nmarker_add time=99\nmarker_remove time=3.5\nmarker_go to=sideways\ncomp_time time=3.9\nmarker_go", out );
+
+	host::remove_file ( path.get ( ) );
+	host::remove_file ( saved.get ( ) );
+	comp::project_reset ( );
+
+	return parsed && webbed && empty && placed && marked && written && lit > 100 && dark == 0 && refused == 7;
 }
 
 bool proof::audio_survives_saving_and_export ( ) {

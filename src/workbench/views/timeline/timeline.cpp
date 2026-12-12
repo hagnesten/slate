@@ -180,6 +180,16 @@ void workbench::timeline_view ( draw::rect area ) {
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	timeline_ruler ( ruler, pixels_per_second, rate );
 
+	for ( int32_t i = 0; open && i < open->markers.count ( ); i++ ) {
+		float x = base::round ( ruler.x + static_cast < float > ( open->markers [ i ].time ) * pixels_per_second );
+
+		if ( x < ruler.x + studio::px ( 6.0f ) || x > ruler.x + ruler.w )
+			continue;
+
+		draw::fill ( target, draw::rect { x - studio::px ( 6.0f ), ruler.y + studio::px ( 4.0f ), studio::px ( 6.0f ), studio::px ( 6.0f ) }, studio::ink ( studio::tone::ACCENT ) );
+		draw::fill ( target, draw::rect { x, ruler.y + studio::px ( 4.0f ), 1.0f, ruler.h - studio::px ( 4.0f ) }, studio::ink ( studio::tone::ACCENT ) );
+	}
+
 	if ( open && studio::stage_drag ( studio::stage_id ( "timeline_scrub" ), ruler ) )
 		open->time = base::clamp ( static_cast < double > ( ( studio::stage_now.mouse.x - ruler.x ) / pixels_per_second ), 0.0, open->duration );
 
