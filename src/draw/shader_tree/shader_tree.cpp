@@ -43,6 +43,16 @@ const char* const draw::shader_sample =
 	"_sdx = _sl - _sp.x; _sdy = _st - _sp.y;"
 	"_out = fetch(in0, _sdx, _sdy) * ((1 - _su) * (1 - _sv)) + fetch(in0, _sdx + 1, _sdy) * (_su * (1 - _sv)) + fetch(in0, _sdx, _sdy + 1) * ((1 - _su) * _sv) + fetch(in0, _sdx + 1, _sdy + 1) * (_su * _sv);";
 
+const char* const draw::shader_angle =
+	"_ay = _arg.x; _ax = _arg.y;"
+	"_aw = abs(_ax); _at = abs(_ay);"
+	"_ar = min(_aw, _at) / max(max(_aw, _at), 0.000000000000000000000000000001);"
+	"_aq = _ar * _ar;"
+	"_aa = _ar * (0.9998660 + _aq * (-0.3302995 + _aq * (0.1801410 + _aq * (-0.0851330 + _aq * 0.0208351))));"
+	"_aa = mix(_aa, 1.5707963 - _aa, 1 - step(_at, _aw));"
+	"_aa = mix(_aa, 3.14159265 - _aa, 1 - step(0, _ax));"
+	"_out = mix(_aa, -_aa, 1 - step(0, _ay));";
+
 void draw::shader_fail ( shader_parser& in, const char* message ) {
 	if ( in.failed )
 		return;
@@ -355,6 +365,49 @@ draw::shader_value draw::shader_grain ( shader_parser& in, const shader_value& s
 	scale = shader_number ( 1.0f / 16777216.0f );
 
 	return shader_two ( in, op_mul, made, scale );
+}
+
+draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& spot ) {
+	shader_value made;
+	int32_t whole = shader_temp ( in );
+	int32_t hashed = shader_temp ( in );
+	int32_t moved = shader_temp ( in );
+
+	words_op ( in.body, op_ftoi );
+	shader_put_dest ( in, whole, 7 );
+	shader_operand ( in, spot );
+	shader_int_op ( in, op_imul, hashed, whole, 374761393u );
+	words_op ( in.body, op_imad );
+	shader_put_dest ( in, hashed, 1 );
+	shader_put_temp ( in, whole, 0x55 );
+	shader_put_ints ( in, 668265263, 668265263, 668265263, 668265263 );
+	shader_put_temp ( in, hashed, 0x00 );
+	words_op ( in.body, op_imad );
+	shader_put_dest ( in, hashed, 1 );
+	shader_put_temp ( in, whole, 0xAA );
+	shader_put_ints ( in, static_cast < int32_t > ( 2246822519u ), static_cast < int32_t > ( 2246822519u ), static_cast < int32_t > ( 2246822519u ), static_cast < int32_t > ( 2246822519u ) );
+	shader_put_temp ( in, hashed, 0x00 );
+	shader_int_op ( in, op_ushr, moved, hashed, 13u );
+	words_op ( in.body, op_xor );
+	shader_put_dest ( in, hashed, 1 );
+	shader_put_temp ( in, moved, 0x00 );
+	shader_put_temp ( in, hashed, 0x00 );
+	shader_int_op ( in, op_imul, hashed, hashed, 1274126177u );
+	shader_int_op ( in, op_ushr, moved, hashed, 16u );
+	words_op ( in.body, op_xor );
+	shader_put_dest ( in, hashed, 1 );
+	shader_put_temp ( in, moved, 0x00 );
+	shader_put_temp ( in, hashed, 0x00 );
+	shader_int_op ( in, op_and, hashed, hashed, 0xFFFFFFu );
+	words_op ( in.body, op_utof );
+	shader_put_dest ( in, hashed, 1 );
+	shader_put_temp ( in, hashed, 0x00 );
+	words_done ( in.body );
+	made.source = shader_source::TEMP;
+	made.index = hashed;
+	made.swizzle = 0x00;
+
+	return shader_two ( in, op_mul, made, shader_number ( 1.0f / 16777216.0f ) );
 }
 
 draw::shader_value draw::shader_fetch ( shader_parser& in, int32_t which, const shader_value& dx, const shader_value& dy, bool edge ) {
@@ -695,6 +748,12 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 
 	if ( base::equal ( name, "sample" ) && count == 1 )
 		return shader_inline ( in, shader_sample, args [ 0 ] );
+
+	if ( base::equal ( name, "angle" ) && count == 1 )
+		return shader_inline ( in, shader_angle, args [ 0 ] );
+
+	if ( base::equal ( name, "hash" ) && count == 1 )
+		return shader_hash ( in, args [ 0 ] );
 
 	if ( ( base::equal ( name, "to_hsl" ) || base::equal ( name, "from_hsl" ) ) && count == 1 )
 		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args [ 0 ] );

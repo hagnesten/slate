@@ -71,6 +71,8 @@ namespace draw {
 
 	extern const char* const shader_sample;
 
+	extern const char* const shader_angle;
+
 	struct shader_local {
 		char name [ 32 ] = { };
 		int32_t temp = 0;
@@ -138,6 +140,8 @@ namespace draw {
 	void shader_int_op ( shader_parser& in, uint32_t opcode, int32_t dest, int32_t a, uint32_t number );
 
 	shader_value shader_grain ( shader_parser& in, const shader_value& seed, bool layer );
+
+	shader_value shader_hash ( shader_parser& in, const shader_value& spot );
 
 	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
 
