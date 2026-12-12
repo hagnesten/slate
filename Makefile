@@ -97,6 +97,7 @@ SOURCES = \
 	src/fx/distort_shaders/distort_shaders.cpp \
 	src/fx/extras/extras.cpp \
 	src/fx/finals/finals.cpp \
+	src/fx/finish_shaders/finish_shaders.cpp \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
@@ -284,6 +285,7 @@ HEADERS = \
 	src/fx/distort_shaders/distort_shaders.h \
 	src/fx/extras/extras.h \
 	src/fx/finals/finals.h \
+	src/fx/finish_shaders/finish_shaders.h \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/grade_shaders/grade_shaders.h \

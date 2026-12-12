@@ -247,6 +247,9 @@
     <Filter Include="src\fx\finals">
       <UniqueIdentifier>{CEEDA4B1-B52F-4BD2-846A-4F9BABE511CF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\finish_shaders">
+      <UniqueIdentifier>{0A4856F6-29CD-48BC-8510-FDA558D3761B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\finishes">
       <UniqueIdentifier>{2D6747F1-F099-482E-8040-5E60FB78B0D9}</UniqueIdentifier>
     </Filter>
@@ -864,6 +867,9 @@
     <ClCompile Include="src\fx\finals\finals.cpp">
       <Filter>src\fx\finals</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\finish_shaders\finish_shaders.cpp">
+      <Filter>src\fx\finish_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\finishes\finishes.cpp">
       <Filter>src\fx\finishes</Filter>
     </ClCompile>
@@ -1418,6 +1424,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\finals\finals.h">
       <Filter>src\fx\finals</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\finish_shaders\finish_shaders.h">
+      <Filter>src\fx\finish_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\finishes\finishes.h">
       <Filter>src\fx\finishes</Filter>
