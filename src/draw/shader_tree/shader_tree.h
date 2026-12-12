@@ -33,6 +33,12 @@ namespace draw {
 	constexpr uint32_t op_loop = 48;
 	constexpr uint32_t op_udiv = 78;
 	constexpr uint32_t op_utof = 86;
+	constexpr uint32_t op_ftou = 28;
+	constexpr uint32_t op_imul = 38;
+	constexpr uint32_t op_ushr = 85;
+	constexpr uint32_t op_xor = 87;
+	constexpr uint32_t op_sincos = 77;
+	constexpr int32_t place_null = 13;
 	constexpr uint32_t saturate_result = 1u << 13;
 	constexpr uint32_t absolute_operand = 0x81;
 
@@ -125,7 +131,11 @@ namespace draw {
 
 	shader_value shader_spot ( shader_parser& in, bool size );
 
-	shader_value shader_fetch ( shader_parser& in, int32_t which, const shader_value& dx, const shader_value& dy );
+	shader_value shader_fetch ( shader_parser& in, int32_t which, const shader_value& dx, const shader_value& dy, bool edge );
+
+	void shader_int_op ( shader_parser& in, uint32_t opcode, int32_t dest, int32_t a, uint32_t number );
+
+	shader_value shader_grain ( shader_parser& in, const shader_value& seed, bool layer );
 
 	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
 
