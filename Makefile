@@ -85,6 +85,7 @@ SOURCES = \
 	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/scenes/scenes.cpp \
+	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
 	src/fx/transitions/transitions.cpp \
@@ -226,6 +227,7 @@ HEADERS = \
 	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
 	src/fx/scenes/scenes.h \
+	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
 	src/fx/transitions/transitions.h \
