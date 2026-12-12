@@ -303,6 +303,45 @@ bool proof::scopes_and_mixer_read_the_frame ( ) {
 	return told && measured && steady;
 }
 
+bool proof::character_panel_sets_type ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::TEXT;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "template_apply name=quote_card title=Cut\nlayer_select layer=Quote", out );
+	watch_frames ( page, 0.0, 1.0 );
+
+	comp::composition* card = comp::project_find ( "Quote card" );
+	comp::layer* quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
+	bool began = quote && quote->align.is ( "left" ) && !quote->bold;
+
+	pointer_click ( page, 1267.0f, 382.0f, 1.5 );
+	watch_frames ( page, 1.6, 2.0 );
+	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
+
+	bool centered = quote && quote->align.is ( "center" );
+
+	pointer_click ( page, 1160.0f, 414.0f, 2.5 );
+	watch_frames ( page, 2.6, 3.0 );
+	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
+
+	bool heavy = quote && quote->bold;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return began && centered && heavy;
+}
+
 bool proof::watch_controls_belong_to_the_person ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;

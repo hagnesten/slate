@@ -20,4 +20,6 @@ namespace proof {
 	bool shelves_add_effects_and_templates ( );
 
 	bool scopes_and_mixer_read_the_frame ( );
+
+	bool character_panel_sets_type ( );
 }

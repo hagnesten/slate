@@ -110,6 +110,7 @@ const proof::entry proof::entries [ ] = {
 	{ "watch_controls_belong_to_the_person", watch_controls_belong_to_the_person },
 	{ "shelves_add_effects_and_templates", shelves_add_effects_and_templates },
 	{ "scopes_and_mixer_read_the_frame", scopes_and_mixer_read_the_frame },
+	{ "character_panel_sets_type", character_panel_sets_type },
 	{ "expressions_parse_and_reject", expressions_parse_and_reject },
 	{ "expressions_do_arithmetic", expressions_do_arithmetic },
 	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },
