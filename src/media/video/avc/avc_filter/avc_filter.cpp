@@ -2,6 +2,7 @@
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_constants/avc_constants.h"
 #include "media/video/avc/avc_reference/avc_reference.h"
+#include "media/video/avc/avc_planes/avc_planes.h"
 #include "base/math/math.h"
 
 bool media::avc_coefficients_at ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y ) {
@@ -171,7 +172,7 @@ void media::avc_filter_edge ( avc_decoder& decoder, int32_t address, int32_t pla
 	int32_t oy = static_cast < int32_t > ( origin / stride );
 	int32_t dy = field_mode ? 2 : 1;
 	int32_t scale = 1 << ( depth - 8 );
-	uint16_t* samples = frame.planes [ plane ].data ( );
+	uint16_t* samples = frame.planes [ avc_plane_index ( decoder, plane ) ].data ( );
 	int32_t length = vertical ? height : width;
 	const avc_slice_record& slice = decoder.slices [ decoder.blocks [ address ].slice ];
 

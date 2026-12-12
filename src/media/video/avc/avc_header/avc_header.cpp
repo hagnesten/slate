@@ -62,7 +62,7 @@ bool media::avc_read_header ( avc_decoder& decoder, base::bits_in& from, int32_t
 		return false;
 
 	if ( sequence.separate )
-		base::bits_skip ( from, 2 );
+		into.colour_plane = static_cast < int32_t > ( base::bits_take ( from, 2 ) );
 
 	into.frame_num = static_cast < int32_t > ( base::bits_take ( from, sequence.frame_bits ) );
 

@@ -2,6 +2,7 @@
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_reference/avc_reference.h"
 #include "media/video/avc/avc_frames/avc_frames.h"
+#include "media/video/avc/avc_planes/avc_planes.h"
 #include "base/math/math.h"
 
 void media::avc_store_motion ( avc_block& block, int32_t list, int32_t x4, int32_t y4, int32_t w4, int32_t h4, int32_t reference, int32_t mx, int32_t my ) {
@@ -200,6 +201,8 @@ int32_t media::avc_colocated ( const avc_decoder& decoder, int32_t address, int3
 			scale_kind = 1;
 		}
 	}
+
+	place += avc_plane_offset ( decoder );
 
 	int32_t index = avc_luma_index ( cx, row / 4 );
 	int64_t at = static_cast < int64_t > ( place ) * 16 + index;

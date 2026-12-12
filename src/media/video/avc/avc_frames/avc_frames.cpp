@@ -205,12 +205,12 @@ void media::avc_output ( avc_decoder& decoder, bool all ) {
 void media::avc_open_frame ( avc_decoder& decoder, int32_t slot ) {
 	const avc_sequence& sequence = *decoder.sequence;
 	avc_frame& frame = decoder.store [ slot ];
-	int32_t format = sequence.separate ? 0 : sequence.chroma;
+	int32_t format = sequence.separate ? 3 : sequence.chroma;
 	int32_t width = sequence.width_mbs * 16;
 	int32_t height = sequence.height_mbs * 16;
 	int32_t chroma_width = format == 0 ? 0 : format == 3 ? width : width / 2;
 	int32_t chroma_height = format == 0 ? 0 : format == 1 ? height / 2 : height;
-	int32_t blocks = sequence.width_mbs * sequence.height_mbs;
+	int32_t blocks = sequence.width_mbs * sequence.height_mbs * ( sequence.separate ? 3 : 1 );
 
 	frame.width = width;
 	frame.height = height;

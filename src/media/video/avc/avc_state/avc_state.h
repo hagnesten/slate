@@ -99,6 +99,7 @@ namespace media {
 		int32_t alpha = 0;
 		int32_t beta = 0;
 		int32_t group_cycle = 0;
+		int32_t colour_plane = 0;
 		bool sp = false;
 		bool si = false;
 		bool switching = false;
@@ -206,6 +207,14 @@ namespace media {
 		int32_t serial = 0;
 		int32_t next_id = 1;
 		base::list < avc_block > blocks;
+		base::list < avc_block > plane_blocks [ 3 ];
+		bool partitioned = false;
+		bool partition_waiting = false;
+		int32_t partition_reference = 0;
+		base::list < uint8_t > partitions [ 3 ];
+		bool partition_present [ 2 ] = { };
+		base::bits_in partition_readers [ 2 ];
+		int32_t plane_id = 0;
 		base::list < uint8_t > groups;
 		base::list < avc_slice_record > slices;
 		int32_t width_mbs = 0;
