@@ -179,9 +179,12 @@ SOURCES = \
 	src/media/video/avc/avc_state/avc_state.cpp \
 	src/media/video/avc/avc_switching/avc_switching.cpp \
 	src/media/video/avc/avc_tables/avc_tables.cpp \
+	src/media/video/avc_encode/avc_arith/avc_arith.cpp \
+	src/media/video/avc_encode/avc_encoder/avc_encoder.cpp \
+	src/media/video/avc_encode/avc_quant/avc_quant.cpp \
+	src/media/video/avc_encode/avc_search/avc_search.cpp \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
-	src/media/video/h264/h264.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
@@ -406,9 +409,12 @@ HEADERS = \
 	src/media/video/avc/avc_state/avc_state.h \
 	src/media/video/avc/avc_switching/avc_switching.h \
 	src/media/video/avc/avc_tables/avc_tables.h \
+	src/media/video/avc_encode/avc_arith/avc_arith.h \
+	src/media/video/avc_encode/avc_encoder/avc_encoder.h \
+	src/media/video/avc_encode/avc_quant/avc_quant.h \
+	src/media/video/avc_encode/avc_search/avc_search.h \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \
-	src/media/video/h264/h264.h \
 	src/media/video/h264_tables/h264_tables.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \

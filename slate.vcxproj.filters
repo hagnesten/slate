@@ -541,14 +541,26 @@
     <Filter Include="src\media\video\avc\avc_tables">
       <UniqueIdentifier>{6DD500F6-DF1A-443A-9181-DBBAA5346C91}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc_encode">
+      <UniqueIdentifier>{3A7B5041-78FE-4D4C-AF90-6B221C19B384}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc_encode\avc_arith">
+      <UniqueIdentifier>{E94E2B25-D0B2-4185-8A30-ED5A930B798A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc_encode\avc_encoder">
+      <UniqueIdentifier>{DFF4325D-8F6B-41DE-98EC-C8D65A408971}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc_encode\avc_quant">
+      <UniqueIdentifier>{086A662A-372F-4751-9E5F-D65C0A395FA8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc_encode\avc_search">
+      <UniqueIdentifier>{988DA6D5-E942-4612-8872-4AA34A0A15ED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avi">
       <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\video\dct">
       <UniqueIdentifier>{FA52A2E1-17BF-483C-BF39-A4FCA59F75DC}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\media\video\h264">
-      <UniqueIdentifier>{B0CF9854-7665-4F3B-8245-96937E48AE41}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\video\h264_tables">
       <UniqueIdentifier>{10991F19-C50E-47F1-954C-5ED833D54372}</UniqueIdentifier>
@@ -1218,14 +1230,23 @@
     <ClCompile Include="src\media\video\avc\avc_tables\avc_tables.cpp">
       <Filter>src\media\video\avc\avc_tables</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc_encode\avc_arith\avc_arith.cpp">
+      <Filter>src\media\video\avc_encode\avc_arith</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc_encode\avc_encoder\avc_encoder.cpp">
+      <Filter>src\media\video\avc_encode\avc_encoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc_encode\avc_quant\avc_quant.cpp">
+      <Filter>src\media\video\avc_encode\avc_quant</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc_encode\avc_search\avc_search.cpp">
+      <Filter>src\media\video\avc_encode\avc_search</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avi\avi.cpp">
       <Filter>src\media\video\avi</Filter>
     </ClCompile>
     <ClCompile Include="src\media\video\dct\dct.cpp">
       <Filter>src\media\video\dct</Filter>
-    </ClCompile>
-    <ClCompile Include="src\media\video\h264\h264.cpp">
-      <Filter>src\media\video\h264</Filter>
     </ClCompile>
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp">
       <Filter>src\media\video\h264_tables</Filter>
@@ -1893,14 +1914,23 @@
     <ClInclude Include="src\media\video\avc\avc_tables\avc_tables.h">
       <Filter>src\media\video\avc\avc_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\avc_encode\avc_arith\avc_arith.h">
+      <Filter>src\media\video\avc_encode\avc_arith</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc_encode\avc_encoder\avc_encoder.h">
+      <Filter>src\media\video\avc_encode\avc_encoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc_encode\avc_quant\avc_quant.h">
+      <Filter>src\media\video\avc_encode\avc_quant</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc_encode\avc_search\avc_search.h">
+      <Filter>src\media\video\avc_encode\avc_search</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\avi\avi.h">
       <Filter>src\media\video\avi</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\dct\dct.h">
       <Filter>src\media\video\dct</Filter>
-    </ClInclude>
-    <ClInclude Include="src\media\video\h264\h264.h">
-      <Filter>src\media\video\h264</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h">
       <Filter>src\media\video\h264_tables</Filter>

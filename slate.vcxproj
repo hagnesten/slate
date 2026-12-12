@@ -180,9 +180,12 @@
     <ClCompile Include="src\media\video\avc\avc_state\avc_state.cpp" />
     <ClCompile Include="src\media\video\avc\avc_switching\avc_switching.cpp" />
     <ClCompile Include="src\media\video\avc\avc_tables\avc_tables.cpp" />
+    <ClCompile Include="src\media\video\avc_encode\avc_arith\avc_arith.cpp" />
+    <ClCompile Include="src\media\video\avc_encode\avc_encoder\avc_encoder.cpp" />
+    <ClCompile Include="src\media\video\avc_encode\avc_quant\avc_quant.cpp" />
+    <ClCompile Include="src\media\video\avc_encode\avc_search\avc_search.cpp" />
     <ClCompile Include="src\media\video\avi\avi.cpp" />
     <ClCompile Include="src\media\video\dct\dct.cpp" />
-    <ClCompile Include="src\media\video\h264\h264.cpp" />
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp" />
     <ClCompile Include="src\media\video\mkv\mkv.cpp" />
     <ClCompile Include="src\media\video\mov\mov.cpp" />
@@ -407,9 +410,12 @@
     <ClInclude Include="src\media\video\avc\avc_state\avc_state.h" />
     <ClInclude Include="src\media\video\avc\avc_switching\avc_switching.h" />
     <ClInclude Include="src\media\video\avc\avc_tables\avc_tables.h" />
+    <ClInclude Include="src\media\video\avc_encode\avc_arith\avc_arith.h" />
+    <ClInclude Include="src\media\video\avc_encode\avc_encoder\avc_encoder.h" />
+    <ClInclude Include="src\media\video\avc_encode\avc_quant\avc_quant.h" />
+    <ClInclude Include="src\media\video\avc_encode\avc_search\avc_search.h" />
     <ClInclude Include="src\media\video\avi\avi.h" />
     <ClInclude Include="src\media\video\dct\dct.h" />
-    <ClInclude Include="src\media\video\h264\h264.h" />
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h" />
     <ClInclude Include="src\media\video\mkv\mkv.h" />
     <ClInclude Include="src\media\video\mov\mov.h" />
