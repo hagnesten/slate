@@ -1238,6 +1238,7 @@ void proof::avc_probe ( ) {
 
 	if ( host::file_exists ( raw_path.get ( ) ) && host::read_file ( raw_path.get ( ), probe.file ) ) {
 		raw = true;
+		decoder->length_bytes = 0;
 		avc_access_units ( probe.file, units );
 	} else if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || probe.setup.empty ( ) ) {
 		delete decoder;
