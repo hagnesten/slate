@@ -396,7 +396,7 @@ draw::shader_value draw::shader_grain ( shader_parser& in, const shader_value& s
 	return shader_two ( in, op_mul, made, scale );
 }
 
-draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& spot ) {
+draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& spot, bool layer ) {
 	shader_value made;
 	int32_t whole = shader_temp ( in );
 	int32_t hashed = shader_temp ( in );
@@ -405,6 +405,15 @@ draw::shader_value draw::shader_hash ( shader_parser& in, const shader_value& sp
 	words_op ( in.body, op_ftoi );
 	shader_put_dest ( in, whole, 7 );
 	shader_operand ( in, spot );
+
+	if ( layer ) {
+		words_op ( in.body, op_iadd );
+		shader_put_dest ( in, whole, 4 );
+		shader_put_temp ( in, whole, 0xAA );
+		words_add ( in.body, words_operand ( words_select ( 1 ), place_constants, 2 ) );
+		words_add ( in.body, 0 );
+		words_add ( in.body, 1 + 14 );
+	}
 	shader_int_op ( in, op_imul, hashed, whole, 374761393u );
 	words_op ( in.body, op_imad );
 	shader_put_dest ( in, hashed, 1 );
@@ -790,8 +799,8 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 	if ( base::equal ( name, "layers" ) && count == 2 )
 		return shader_inline ( in, shader_layers, args, 2 );
 
-	if ( base::equal ( name, "hash" ) && count == 1 )
-		return shader_hash ( in, args [ 0 ] );
+	if ( ( base::equal ( name, "hash" ) || base::equal ( name, "hash_layer" ) ) && count == 1 )
+		return shader_hash ( in, args [ 0 ], base::equal ( name, "hash_layer" ) );
 
 	if ( ( base::equal ( name, "to_hsl" ) || base::equal ( name, "from_hsl" ) ) && count == 1 )
 		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args, 1 );

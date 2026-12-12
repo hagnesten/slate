@@ -145,7 +145,7 @@ namespace draw {
 
 	shader_value shader_grain ( shader_parser& in, const shader_value& seed, bool layer );
 
-	shader_value shader_hash ( shader_parser& in, const shader_value& spot );
+	shader_value shader_hash ( shader_parser& in, const shader_value& spot, bool layer );
 
 	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
 

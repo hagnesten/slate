@@ -121,6 +121,7 @@ SOURCES = \
 	src/fx/voices/voices.cpp \
 	src/fx/warp_shaders/warp_shaders.cpp \
 	src/fx/warps/warps.cpp \
+	src/fx/wipe_shaders/wipe_shaders.cpp \
 	src/fx/wipes/wipes.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
@@ -310,6 +311,7 @@ HEADERS = \
 	src/fx/voices/voices.h \
 	src/fx/warp_shaders/warp_shaders.h \
 	src/fx/warps/warps.h \
+	src/fx/wipe_shaders/wipe_shaders.h \
 	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \
 	src/host/d3d11/d3d11.h \

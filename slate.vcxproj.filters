@@ -319,6 +319,9 @@
     <Filter Include="src\fx\warps">
       <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\wipe_shaders">
+      <UniqueIdentifier>{3721F3AC-F152-42AC-AF7A-17F9AC884426}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\wipes">
       <UniqueIdentifier>{729EF770-738C-4583-BCD9-A25F7AAFE421}</UniqueIdentifier>
     </Filter>
@@ -942,6 +945,9 @@
     <ClCompile Include="src\fx\warps\warps.cpp">
       <Filter>src\fx\warps</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\wipe_shaders\wipe_shaders.cpp">
+      <Filter>src\fx\wipe_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\wipes\wipes.cpp">
       <Filter>src\fx\wipes</Filter>
     </ClCompile>
@@ -1502,6 +1508,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\warps\warps.h">
       <Filter>src\fx\warps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\wipe_shaders\wipe_shaders.h">
+      <Filter>src\fx\wipe_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\wipes\wipes.h">
       <Filter>src\fx\wipes</Filter>
