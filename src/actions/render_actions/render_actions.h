@@ -9,6 +9,8 @@ namespace actions {
 
 	bool render_add ( const base::json& args, base::json& result, base::writer& error );
 
+	bool render_preset ( const base::json& args, base::json& result, base::writer& error );
+
 	bool render_list ( const base::json& args, base::json& result, base::writer& error );
 
 	bool render_remove ( const base::json& args, base::json& result, base::writer& error );

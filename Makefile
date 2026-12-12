@@ -116,6 +116,7 @@ SOURCES = \
 	src/media/video/h264/h264.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
 	src/media/video/mov/mov.cpp \
+	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
@@ -267,6 +268,7 @@ HEADERS = \
 	src/media/video/h264/h264.h \
 	src/media/video/h264_tables/h264_tables.h \
 	src/media/video/mov/mov.h \
+	src/output/preset/preset.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \
 	src/proof/base_proof/base_proof.h \

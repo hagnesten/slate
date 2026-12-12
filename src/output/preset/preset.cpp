@@ -1,0 +1,47 @@
+#include "output/preset/preset.h"
+#include "base/strings/strings.h"
+
+output::preset_state output::preset_now;
+
+const output::preset_kind output::preset_kinds [ 7 ] = {
+	{ "mp4", "MP4 H.264", "mp4", "h264", ".mp4", "" },
+	{ "mov_h264", "QuickTime H.264", "mov", "h264", ".mov", "" },
+	{ "mov_jpeg", "QuickTime JPEG", "mov", "jpeg", ".mov", "" },
+	{ "avi", "AVI JPEG", "avi", "jpeg", ".avi", "" },
+	{ "gif", "Animated GIF", "gif", "jpeg", ".gif", "256 colors" },
+	{ "png", "PNG sequence", "png", "jpeg", "_####.png", "Lossless" },
+	{ "jpg", "JPEG sequence", "jpg", "jpeg", "_####.jpg", "" }
+};
+
+int32_t output::preset_find ( const char* key ) {
+	for ( int32_t i = 0; i < 7; i++ )
+		if ( base::equal ( preset_kinds [ i ].key, key ) )
+			return i;
+
+	return -1;
+}
+
+void output::preset_path ( const char* folder, const char* name, int32_t kind, base::writer& out ) {
+	int32_t size = base::length ( folder );
+
+	out.add ( folder );
+
+	if ( size > 0 && folder [ size - 1 ] != '/' && folder [ size - 1 ] != '\\' )
+		out.letter ( '/' );
+
+	for ( int32_t i = 0; name [ i ]; i++ ) {
+		char each = name [ i ];
+		bool plain = ( each >= 'a' && each <= 'z' ) || ( each >= 'A' && each <= 'Z' ) || ( each >= '0' && each <= '9' ) || each == '-' || each == '_';
+
+		out.letter ( plain ? each : '_' );
+	}
+
+	if ( !name [ 0 ] )
+		out.add ( "movie" );
+
+	out.add ( preset_kinds [ kind ].ending );
+}
+
+void output::preset_reset ( ) {
+	preset_now = preset_state { };
+}

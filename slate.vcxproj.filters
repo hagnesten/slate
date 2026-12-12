@@ -349,6 +349,9 @@
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\output\preset">
+      <UniqueIdentifier>{CFA2D1A9-8572-46A9-B60D-635EE8F96123}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output\queue">
       <UniqueIdentifier>{C773C15F-AA90-4D1B-B031-3F75BC1EF4F9}</UniqueIdentifier>
     </Filter>
@@ -798,6 +801,9 @@
     <ClCompile Include="src\media\video\mov\mov.cpp">
       <Filter>src\media\video\mov</Filter>
     </ClCompile>
+    <ClCompile Include="src\output\preset\preset.cpp">
+      <Filter>src\output\preset</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
     </ClCompile>
@@ -1244,6 +1250,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\mov\mov.h">
       <Filter>src\media\video\mov</Filter>
+    </ClInclude>
+    <ClInclude Include="src\output\preset\preset.h">
+      <Filter>src\output\preset</Filter>
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
