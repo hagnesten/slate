@@ -21,6 +21,8 @@ namespace studio {
 
 	void finder_ask ( const actions::action& which );
 
+	void finder_type ( const char* text );
+
 	bool finder_has ( const char* text, const char* part );
 
 	const actions::action* finder_typed ( );

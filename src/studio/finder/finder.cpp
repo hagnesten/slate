@@ -34,6 +34,11 @@ void studio::finder_ask ( const actions::action& which ) {
 	field_set ( finder_now.text, text.add ( which.name ).add ( " " ).get ( ) );
 }
 
+void studio::finder_type ( const char* text ) {
+	finder_open ( );
+	field_set ( finder_now.text, text );
+}
+
 bool studio::finder_has ( const char* text, const char* part ) {
 	for ( int32_t at = 0; text [ at ]; at++ ) {
 		int32_t i = 0;

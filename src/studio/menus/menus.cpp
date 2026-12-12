@@ -7,6 +7,7 @@
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
+#include "draw/strokes/strokes.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -31,6 +32,18 @@ void studio::menus_gather ( ) {
 
 	if ( menus_now.open >= menus_now.count )
 		menus_now.open = -1;
+}
+
+bool studio::menus_leads ( const actions::action& which ) {
+	for ( const actions::action& each : actions::registry_now ) {
+		if ( &each == &which )
+			return true;
+
+		if ( each.group && base::equal ( each.menu, which.menu ) && base::equal ( each.group, which.group ) )
+			return false;
+	}
+
+	return true;
 }
 
 float studio::menus_width ( ) {
@@ -80,11 +93,22 @@ void studio::menus_draw ( draw::rect window ) {
 	int32_t rows = 0;
 	const actions::action* picked = nullptr;
 
+	float side_wide = px ( 200.0f );
+	int32_t side_rows = 0;
+
 	for ( const actions::action& each : actions::registry_now ) {
 		if ( !base::equal ( each.menu, name ) )
 			continue;
 
-		wide = base::most ( wide, label_width ( each.title, draw::type_role::BODY ) + label_width ( each.keys ? each.keys : "", draw::type_role::BODY ) + px ( 64.0f ) );
+		if ( each.group && menus_now.group && base::equal ( each.group, menus_now.group ) ) {
+			side_wide = base::most ( side_wide, label_width ( each.title, draw::type_role::BODY ) + px ( 48.0f ) );
+			side_rows++;
+		}
+
+		if ( each.group && !menus_leads ( each ) )
+			continue;
+
+		wide = base::most ( wide, label_width ( each.group ? each.group : each.title, draw::type_role::BODY ) + label_width ( each.keys && !each.group ? each.keys : "", draw::type_role::BODY ) + px ( 64.0f ) );
 		rows++;
 	}
 
@@ -95,29 +119,68 @@ void studio::menus_draw ( draw::rect window ) {
 	float slide = base::round ( ( 1.0f - motion_read ( drop ) ) * px ( 4.0f ) );
 	draw::rect panel = snap ( draw::rect { base::least ( menus_now.anchor.x, window.x + window.w - wide - px ( 8.0f ) ), menus_now.anchor.y + menus_now.anchor.h + px ( 4.0f ) - slide, wide, tall * static_cast < float > ( rows ) + pad * 2.0f } );
 	draw::rect inner = draw::inset ( panel, pad );
+	draw::rect side { 0.0f, 0.0f, 0.0f, 0.0f };
 	int32_t index = 0;
 
 	draw::fill_round ( target, panel, px ( radius_panel ), ink ( tone::PANEL ) );
 	draw::outline_round ( target, panel, px ( radius_panel ), 1.0f, ink ( tone::LINE ) );
 
 	for ( const actions::action& each : actions::registry_now ) {
-		if ( !base::equal ( each.menu, name ) )
+		if ( !base::equal ( each.menu, name ) || ( each.group && !menus_leads ( each ) ) )
 			continue;
 
 		draw::rect row = cut_top ( inner, tall );
 		draw::rect words { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h };
 		uint64_t row_id = stage_id ( index++, id );
 		base::writer title;
+		bool branch = each.group != nullptr;
+		bool shown = branch && menus_now.group && base::equal ( each.group, menus_now.group );
+		float glow = stage_glow ( row_id, row );
 
-		title.add ( each.title ).add ( command_needs_input ( each ) ? "..." : "" );
-		draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, stage_glow ( row_id, row ) ) );
+		if ( stage_over ( row ) && stage_now.held == 0 ) {
+			menus_now.group = branch ? each.group : nullptr;
+			menus_now.group_y = row.y;
+		}
+
+		title.add ( branch ? each.group : each.title ).add ( !branch && command_needs_input ( each ) ? "..." : "" );
+		draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, shown ? 1.0f : glow ) );
 		label ( words, title.get ( ), draw::type_role::BODY, ink ( tone::INK ) );
 
-		if ( each.keys )
+		if ( branch )
+			draw::triangle ( target, row.x + row.w - px ( 14.0f ), row.y + row.h * 0.5f - px ( 4.0f ), row.x + row.w - px ( 14.0f ), row.y + row.h * 0.5f + px ( 4.0f ), row.x + row.w - px ( 9.0f ), row.y + row.h * 0.5f, ink ( tone::INK_SOFT ) );
+		else if ( each.keys )
 			label ( words, each.keys, draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
 
-		if ( stage_pressed ( row_id, row ) )
+		if ( !branch && stage_pressed ( row_id, row ) )
 			picked = &each;
+	}
+
+	if ( menus_now.group && side_rows > 0 ) {
+		float side_tall = tall * static_cast < float > ( side_rows ) + pad * 2.0f;
+		float side_x = panel.x + panel.w + px ( 4.0f ) + side_wide > window.x + window.w ? panel.x - side_wide - px ( 4.0f ) : panel.x + panel.w + px ( 4.0f );
+		float side_y = base::least ( menus_now.group_y - pad, window.y + window.h - side_tall - px ( 8.0f ) );
+		int32_t side_index = 0;
+
+		side = snap ( draw::rect { side_x, side_y, side_wide, side_tall } );
+
+		draw::rect side_inner = draw::inset ( side, pad );
+
+		draw::fill_round ( target, side, px ( radius_panel ), ink ( tone::PANEL ) );
+		draw::outline_round ( target, side, px ( radius_panel ), 1.0f, ink ( tone::LINE ) );
+
+		for ( const actions::action& each : actions::registry_now ) {
+			if ( !base::equal ( each.menu, name ) || !each.group || !base::equal ( each.group, menus_now.group ) )
+				continue;
+
+			draw::rect row = cut_top ( side_inner, tall );
+			uint64_t row_id = stage_id ( side_index++, stage_id ( menus_now.group, id ) );
+
+			draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, stage_glow ( row_id, row ) ) );
+			label ( draw::rect { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h }, each.title, draw::type_role::BODY, ink ( tone::INK ) );
+
+			if ( stage_pressed ( row_id, row ) )
+				picked = &each;
+		}
 	}
 
 	if ( picked ) {
@@ -125,6 +188,7 @@ void studio::menus_draw ( draw::rect window ) {
 
 		none.kind = base::json_kind::OBJECT;
 		menus_now.open = -1;
+		menus_now.group = nullptr;
 		motion_snap ( drop, 0.0f );
 
 		if ( command_needs_input ( *picked ) )
@@ -135,8 +199,9 @@ void studio::menus_draw ( draw::rect window ) {
 		return;
 	}
 
-	if ( stage_key ( host::key::ESCAPE ) || ( stage_now.mouse.pressed && !stage_over ( panel ) && !stage_over ( menus_now.anchor ) ) ) {
+	if ( stage_key ( host::key::ESCAPE ) || ( stage_now.mouse.pressed && !stage_over ( panel ) && !stage_over ( side ) && !stage_over ( menus_now.anchor ) ) ) {
 		menus_now.open = -1;
+		menus_now.group = nullptr;
 		motion_snap ( drop, 0.0f );
 	}
 }

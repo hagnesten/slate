@@ -2,6 +2,8 @@
 #include "workbench/views/timeline/timeline.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
+#include "studio/command/command.h"
+#include "studio/finder/finder.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/label/label.h"
@@ -27,9 +29,9 @@ void workbench::inspector_value ( draw::rect cell, const char* text ) {
 	studio::label ( cell, text, draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ), studio::align::CENTER );
 }
 
-void workbench::inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, draw::rect row ) {
+void workbench::inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row ) {
 	draw::surface& target = *studio::stage_now.target;
-	uint64_t id = studio::stage_id ( which.name.get ( ), studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_property" ) ) );
+	uint64_t id = studio::stage_id ( path, studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_property" ) ) );
 	draw::rect cells = row;
 	draw::rect key = studio::cut_left ( cells, studio::px ( 36.0f ) );
 	bool keyed_here = comp::property_key_at ( which, in.time ) >= 0;
@@ -55,7 +57,7 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 
 		layer_key.add ( "id:" ).number ( static_cast < int64_t > ( on.id ) );
 		base::json_put ( args, "layer", layer_key.get ( ) );
-		base::json_put ( args, "property", which.name.get ( ) );
+		base::json_put ( args, "property", path );
 		actions::registry_call ( keyed_here ? "key_remove" : "key_add", args, result, error );
 
 		return;
@@ -150,26 +152,110 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	studio::label ( draw::rect { head.x + studio::px ( 40.0f ), head.y, head.w - studio::px ( 52.0f ), head.h }, on.name.get ( ), draw::type_role::STRONG, studio::ink ( studio::tone::INK ) );
 	studio::label ( draw::rect { head.x + studio::px ( 40.0f ), head.y, head.w - studio::px ( 52.0f ), head.h }, kind.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	studio::divider_across ( head.x, head.y + head.h - 1.0f, head.w );
-	inspector_caption ( studio::cut_top ( body, tall ), "Transform" );
 
-	for ( comp::property& each : on.properties ) {
-		if ( body.h < tall )
-			return;
+	draw::rect kept = target.clip;
+	draw::rect column { body.x, body.y - inspector_now.scroll, body.w, 1.0e6f };
+	const comp::layer* matte = nullptr;
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_layer" ) );
 
-		inspector_property ( in, on, each, studio::cut_top ( body, tall ) );
+	for ( const comp::layer& each : in.layers )
+		if ( each.id == on.matte )
+			matte = &each;
+
+	target.clip = draw::overlap ( kept, body );
+	inspector_caption ( studio::cut_top ( column, tall ), "Transform" );
+
+	for ( comp::property& each : on.properties )
+		inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
+
+	for ( int32_t i = 0; i < on.masks.count ( ); i++ ) {
+		base::writer title;
+
+		title.add ( on.masks [ i ].name.get ( ) ).add ( "   " ).add ( on.masks [ i ].mode.get ( ) ).add ( on.masks [ i ].inverted ? ", inverted" : "" );
+		studio::cut_top ( column, studio::px ( 8.0f ) );
+		studio::divider_across ( column.x, column.y, column.w );
+		inspector_caption ( studio::cut_top ( column, tall ), title.get ( ) );
+
+		for ( comp::property& each : on.masks [ i ].properties ) {
+			base::writer path;
+
+			path.add ( "mask" ).number ( i + 1 ).add ( "." ).add ( each.name.get ( ) );
+			inspector_property ( in, on, each, path.get ( ), studio::cut_top ( column, tall ) );
+		}
 	}
 
-	if ( body.h < tall * 4.0f )
-		return;
+	for ( int32_t i = 0; i < on.effects.count ( ); i++ ) {
+		const fx::kind* known = fx::catalog_find ( on.effects [ i ].kind.get ( ) );
+		draw::rect row;
+		draw::rect eye;
+		base::json args;
+		base::writer number;
 
-	studio::cut_top ( body, studio::px ( 8.0f ) );
-	studio::divider_across ( body.x, body.y, body.w );
-	inspector_caption ( studio::cut_top ( body, tall ), "Layer" );
+		studio::cut_top ( column, studio::px ( 8.0f ) );
+		studio::divider_across ( column.x, column.y, column.w );
+		row = studio::cut_top ( column, tall );
+		eye = studio::cut_right ( row, studio::px ( 40.0f ) );
+		inspector_caption ( row, known ? known->title : on.effects [ i ].kind.get ( ) );
+		number.number ( i + 1 );
+
+		if ( studio::tool ( studio::stage_id ( i, studio::stage_id ( "fx_eye", id ) ), draw::rect { eye.x, eye.y, studio::px ( 28.0f ), eye.h }, on.effects [ i ].on ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( on.effects [ i ].on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+			base::json_put ( args, "effect", number.get ( ) );
+			base::json_put ( args, "on", !on.effects [ i ].on );
+			studio::command_run ( "effect_set", args );
+			target.clip = kept;
+
+			return;
+		}
+
+		for ( comp::property& each : on.effects [ i ].properties ) {
+			base::writer path;
+
+			path.add ( "fx" ).number ( i + 1 ).add ( "." ).add ( each.name.get ( ) );
+			inspector_property ( in, on, each, path.get ( ), studio::cut_top ( column, tall ) );
+		}
+	}
+
+	studio::cut_top ( column, studio::px ( 8.0f ) );
+	studio::divider_across ( column.x, column.y, column.w );
+	inspector_caption ( studio::cut_top ( column, tall ), "Layer" );
 	span_in.fixed ( on.in_point, 2 ).add ( " s" );
 	span_out.fixed ( on.out_point, 2 ).add ( " s" );
-	inspector_fact ( studio::cut_top ( body, tall ), "In", span_in.get ( ) );
-	inspector_fact ( studio::cut_top ( body, tall ), "Out", span_out.get ( ) );
-	inspector_fact ( studio::cut_top ( body, tall ), "Parent", parent ? parent->name.get ( ) : "None" );
+	inspector_fact ( studio::cut_top ( column, tall ), "In", span_in.get ( ) );
+	inspector_fact ( studio::cut_top ( column, tall ), "Out", span_out.get ( ) );
+	inspector_fact ( studio::cut_top ( column, tall ), "Parent", parent ? parent->name.get ( ) : "None" );
+	inspector_choice ( studio::stage_id ( "blend", id ), studio::cut_top ( column, tall ), "Blend", draw::blend_names [ base::clamp ( on.blend, 0, draw::blend_count - 1 ) ], "layer_set blend=" );
+	inspector_choice ( studio::stage_id ( "matte", id ), studio::cut_top ( column, tall ), "Matte", matte ? matte->name.get ( ) : "None", "layer_set matte=" );
+	inspector_choice ( studio::stage_id ( "add_mask", id ), studio::cut_top ( column, tall ), "Masks", "Add", "mask_add shape=ellipse " );
+	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
+	studio::cut_top ( column, studio::px ( 8.0f ) );
+
+	float total = column.y + inspector_now.scroll - body.y;
+	float most = base::most ( total - body.h, 0.0f );
+
+	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
+		inspector_now.scroll -= studio::stage_now.mouse.wheel * studio::px ( 56.0f );
+
+	inspector_now.scroll = base::clamp ( inspector_now.scroll, 0.0f, most );
+
+	if ( most > 0.0f ) {
+		float bar_tall = base::most ( body.h * body.h / total, studio::px ( 24.0f ) );
+		float bar_y = body.y + ( body.h - bar_tall ) * inspector_now.scroll / most;
+
+		draw::fill_round ( target, draw::rect { body.x + body.w - studio::px ( 6.0f ), bar_y, studio::px ( 4.0f ), bar_tall }, studio::px ( 2.0f ), studio::ink ( studio::tone::INK_FAINT, 0.6f ) );
+	}
+
+	target.clip = kept;
+}
+
+void workbench::inspector_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command ) {
+	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
+	float wide = studio::label_width ( value, draw::type_role::BODY ) + studio::px ( 24.0f );
+	draw::rect box { words.x + words.w - wide, row.y + studio::px ( 2.0f ), wide, row.h - studio::px ( 4.0f ) };
+
+	studio::label ( draw::rect { words.x, words.y, words.w - wide - studio::px ( 8.0f ), words.h }, name, draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+
+	if ( studio::button ( id, box, value, studio::button_kind::PLAIN ) )
+		studio::finder_type ( command );
 }
 
 void workbench::inspector_view ( draw::rect area ) {

@@ -9,6 +9,7 @@ namespace workbench {
 		float start_x = 0.0f;
 		float start_value = 0.0f;
 		bool marked = false;
+		float scroll = 0.0f;
 	};
 
 	extern inspector_state inspector_now;
@@ -17,7 +18,9 @@ namespace workbench {
 
 	void inspector_value ( draw::rect cell, const char* text );
 
-	void inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, draw::rect row );
+	void inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row );
+
+	void inspector_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command );
 
 	void inspector_fact ( draw::rect row, const char* name, const char* value );
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/surface/surface.h"
+#include "actions/registry/registry.h"
 
 namespace studio {
 	constexpr int32_t menu_room = 9;
@@ -10,6 +11,8 @@ namespace studio {
 		draw::rect anchor;
 		const char* names [ menu_room ] = { };
 		int32_t count = 0;
+		const char* group = nullptr;
+		float group_y = 0.0f;
 	};
 
 	extern menus_state menus_now;
@@ -17,6 +20,8 @@ namespace studio {
 	extern const char* const menu_order [ menu_room ];
 
 	void menus_gather ( );
+
+	bool menus_leads ( const actions::action& which );
 
 	float menus_width ( );
 
