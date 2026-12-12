@@ -2,6 +2,7 @@
 
 #include "media/images/jpeg/jpeg.h"
 #include "media/video/prores/prores.h"
+#include "media/video/vc3/vc3.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -53,4 +54,10 @@ namespace proof {
 	void prores_probe ( );
 
 	bool prores_round_trips ( );
+
+	void vc3_dump ( const media::vc3_frame& from, const char* name );
+
+	void vc3_probe ( );
+
+	bool vc3_round_trips ( );
 }

@@ -1022,6 +1022,138 @@ bool proof::prores_round_trips ( ) {
 	return codes && close && smaller && clear && boxed && refused && !media::prores_read ( file.data ( ), file.count ( ), again );
 }
 
+void proof::vc3_dump ( const media::vc3_frame& from, const char* name ) {
+	base::list < uint8_t > bytes;
+	base::writer path;
+	bool wide = from.depth > 8;
+
+	for ( const base::list < uint16_t >& plane : from.planes ) {
+		for ( uint16_t sample : plane ) {
+			bytes.push ( static_cast < uint8_t > ( sample ) );
+
+			if ( wide )
+				bytes.push ( static_cast < uint8_t > ( sample >> 8 ) );
+		}
+	}
+
+	temp_path ( name, path );
+	host::write_file ( path.get ( ), bytes.data ( ), bytes.count ( ) );
+}
+
+void proof::vc3_probe ( ) {
+	base::writer path;
+	base::writer out_path;
+	media::film probe;
+	media::vc3_frame planes;
+	media::vc3_frame back;
+	media::mov_writer made;
+	base::list < uint8_t > packed;
+
+	temp_path ( "slate_vc3_probe.mov", path );
+
+	if ( !host::file_exists ( path.get ( ) ) || !host::read_file ( path.get ( ), probe.file ) || !media::mov_read ( probe ) || !probe.vc3 )
+		return;
+
+	if ( !media::vc3_read ( probe.file.data ( ) + probe.frames [ 0 ].at, probe.frames [ 0 ].size, planes ) )
+		return;
+
+	vc3_dump ( planes, "slate_vc3_probe.yuv" );
+
+	if ( !media::vc3_write ( planes, packed ) )
+		return;
+
+	media::mov_begin ( made, planes.width, planes.height, probe.rate, 0, false );
+	made.vc3 = planes.id;
+	media::mov_frame ( made, packed.data ( ), packed.count ( ) );
+	media::mov_end ( made );
+	temp_path ( "slate_vc3_probe_out.mov", out_path );
+	host::write_file ( out_path.get ( ), made.file.data ( ), made.file.count ( ) );
+
+	if ( media::vc3_read ( packed.data ( ), packed.count ( ), back ) )
+		vc3_dump ( back, "slate_vc3_probe_back.yuv" );
+}
+
+bool proof::vc3_round_trips ( ) {
+	media::picture made;
+	media::picture read;
+	media::vc3_frame planes;
+	media::vc3_frame again;
+	base::list < uint8_t > high;
+	base::list < uint8_t > low;
+	base::list < uint8_t > deep;
+	base::list < uint8_t > full;
+
+	vc3_probe ( );
+	jpeg_scene ( made, 70, 38 );
+	media::vc3_from_picture ( made, 1272, planes );
+
+	bool written = media::vc3_write ( planes, high ) && high.count ( ) % 4096 == 0 && high.count ( ) >= 8192;
+	bool parsed = written && media::vc3_read ( high.data ( ), high.count ( ), again ) && again.width == 70 && again.height == 38 && again.depth == 8 && again.chroma == 422 && !again.rgb;
+
+	media::vc3_picture ( again, read );
+
+	bool close = parsed && jpeg_gap ( made, read ) >= 0 && jpeg_gap ( made, read ) <= 250;
+
+	media::vc3_from_picture ( made, 1274, planes );
+
+	bool smaller = media::vc3_write ( planes, low ) && media::vc3_read ( low.data ( ), low.count ( ), again );
+
+	media::vc3_from_picture ( made, 1271, planes );
+
+	bool ten = media::vc3_write ( planes, deep ) && media::vc3_read ( deep.data ( ), deep.count ( ), again ) && again.depth == 10;
+
+	media::vc3_picture ( again, read );
+	ten = ten && jpeg_gap ( made, read ) <= 250;
+	media::vc3_from_picture ( made, 1270, planes );
+
+	bool rgb = media::vc3_write ( planes, full ) && media::vc3_read ( full.data ( ), full.count ( ), again ) && again.rgb && again.chroma == 444;
+
+	media::vc3_picture ( again, read );
+	rgb = rgb && jpeg_gap ( made, read ) <= 250 && !again.alpha;
+
+	media::picture clear = made;
+	base::list < uint8_t > keyed;
+	base::list < uint8_t > soft;
+
+	for ( int32_t i = 0; i < 70 * 38; i++ )
+		clear.rgba [ i * 4 + 3 ] = static_cast < uint8_t > ( i % 70 < 30 ? 255 : i % 70 < 50 ? ( i % 70 ) * 5 : ( i / 70 ) * 6 );
+
+	media::vc3_from_picture ( clear, 1270, planes );
+
+	bool lossless = planes.alpha && media::vc3_write ( planes, keyed ) && media::vc3_read ( keyed.data ( ), keyed.count ( ), again ) && again.alpha && base::same ( again.planes [ 3 ].data ( ), planes.planes [ 3 ].data ( ), 70 * 38 * 2 );
+
+	media::vc3_from_picture ( made, 1272, planes );
+	planes.alpha = true;
+	planes.planes [ 3 ].resize ( 70 * 38 );
+
+	for ( int32_t i = 0; i < 70 * 38; i++ )
+		planes.planes [ 3 ] [ i ] = static_cast < uint16_t > ( i % 70 < 35 ? 255 : 0 );
+
+	bool shaded = media::vc3_write ( planes, soft ) && media::vc3_read ( soft.data ( ), soft.count ( ), again ) && again.alpha && again.planes [ 3 ] [ 10 * 70 + 10 ] > 245 && again.planes [ 3 ] [ 10 * 70 + 60 ] < 10;
+
+	rgb = rgb && lossless && shaded;
+
+	media::mov_writer reel;
+	media::film movie;
+	media::picture shown;
+
+	media::mov_begin ( reel, 70, 38, 25.0, 0, false );
+	reel.vc3 = 1272;
+
+	for ( int32_t i = 0; i < 2; i++ )
+		media::mov_frame ( reel, high.data ( ), high.count ( ) );
+
+	media::mov_end ( reel );
+	movie.file = reel.file;
+
+	bool boxed = media::mov_read ( movie ) && movie.vc3 && movie.frames.count ( ) == 2 && media::film_picture ( movie, 1, shown ) && shown.width == 70 && jpeg_gap ( made, shown ) <= 250;
+	bool refused = !media::vc3_read ( high.data ( ), 600, again ) && !media::vc3_read ( high.data ( ), high.count ( ) / 3, again );
+
+	high [ 0x2B ] = 0x01;
+
+	return close && smaller && ten && rgb && boxed && refused && !media::vc3_read ( high.data ( ), high.count ( ), again );
+}
+
 bool proof::jpeg_turns_and_rejects ( ) {
 	media::picture pair;
 	media::picture made;
