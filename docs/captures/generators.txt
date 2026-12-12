@@ -1,0 +1,15 @@
+comp_create name=Makers width=1280 height=720 duration=2
+layer_add_solid name=Burst width=640 height=360
+property_set property=position value=320,180
+fx_sunburst center=25,25 rays=14
+layer_add_solid name=Flow width=640 height=360
+property_set property=position value=960,180
+fx_plasma size=70
+layer_add_solid name=Sky width=640 height=360
+property_set property=position value=320,540
+fx_starfield spacing=28
+layer_add_solid name=Swirl width=640 height=360
+property_set property=position value=960,540
+fx_spiral center=75,75 arms=4 tightness=70
+comp_time time=0.5
+render_frame path=docs/media/effects_generators.png inline=false
