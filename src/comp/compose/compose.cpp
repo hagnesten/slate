@@ -122,6 +122,19 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 		else
 			draw::outline_rect ( out, -size [ 0 ] * 0.5f, -size [ 1 ] * 0.5f, size [ 0 ], size [ 1 ], roundness [ 0 ] );
 
+		if ( layer_property ( which, "trim_end" ) ) {
+			draw::outline whole;
+			float start [ 4 ] = { };
+			float end [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+			float offset [ 4 ] = { };
+
+			layer_value ( in, which, "trim_start", time, start );
+			layer_value ( in, which, "trim_end", time, end );
+			layer_value ( in, which, "trim_offset", time, offset );
+			draw::outline_join ( whole, out );
+			draw::outline_trim ( whole, start [ 0 ], end [ 0 ], offset [ 0 ], out );
+		}
+
 		return true;
 	}
 

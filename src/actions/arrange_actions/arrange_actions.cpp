@@ -437,7 +437,93 @@ bool actions::key_ease ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool actions::shape_trim ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	const char* const names [ 3 ] = { "trim_start", "trim_end", "trim_offset" };
+	const float starts [ 3 ] = { 0.0f, 100.0f, 0.0f };
+
+	if ( !on )
+		return false;
+
+	if ( on->kind != comp::layer_kind::SHAPE ) {
+		error.add ( "'" ).add ( on->name.get ( ) ).add ( "' is not a shape layer; trimming works on shapes and drawn paths" );
+
+		return false;
+	}
+
+	if ( base::json_flag ( args, "remove", false ) ) {
+		for ( const char* name : names )
+			for ( int32_t i = on->properties.count ( ) - 1; i >= 0; i-- )
+				if ( on->properties [ i ].name.is ( name ) )
+					on->properties.remove_at ( i );
+
+		base::json_put ( result, "layer", on->name.get ( ) );
+		base::json_put ( result, "trimmed", false );
+
+		return true;
+	}
+
+	double seconds = base::json_number ( args, "draw_seconds", 0.0 );
+
+	if ( seconds < 0.0 || seconds > on->out_point - on->in_point ) {
+		error.add ( "'draw_seconds' cannot be negative or longer than the layer" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+		comp::property* held = comp::layer_property ( *on, names [ i ] );
+		float value [ 4 ] = { starts [ i ], 0.0f, 0.0f, 0.0f };
+
+		if ( !held ) {
+			on->properties.push ( comp::property_make ( names [ i ], 1, starts [ i ] ) );
+			held = &on->properties.back ( );
+		}
+
+		if ( !base::json_find ( args, names [ i ] + 5 ) )
+			continue;
+
+		value [ 0 ] = static_cast < float > ( base::json_number ( args, names [ i ] + 5, static_cast < double > ( starts [ i ] ) ) );
+
+		if ( held->keys.empty ( ) )
+			comp::property_set ( *held, value );
+		else
+			comp::property_set_key ( *held, in->time, value );
+	}
+
+	if ( seconds > 0.0 ) {
+		comp::property* end = comp::layer_property ( *on, "trim_end" );
+		float none [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float full [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+
+		end->keys.clear ( );
+		comp::property_set_key ( *end, on->in_point, none );
+
+		comp::keyframe& last = comp::property_set_key ( *end, on->in_point + seconds, full );
+
+		last.mode_in = comp::key_mode_from ( "ease" );
+		last.mode_out = comp::key_mode_from ( "ease" );
+	}
+
+	base::json_put ( result, "layer", on->name.get ( ) );
+	base::json_put ( result, "trimmed", true );
+	base::json_put ( result, "draws_on", seconds > 0.0 );
+
+	return true;
+}
+
 void actions::arrange_actions_add ( ) {
+	action& trim_path = registry_add ( "shape_trim", "Trim path", "Layer", "Shows only part of a shape's outline, so lines can draw themselves on. Adds trim_start, trim_end and trim_offset to keyframe.", shape_trim, true );
+
+	with_text ( trim_path, "comp", false, "Composition name; the open one when left out" );
+	with_text ( trim_path, "layer", false, "Shape layer; the selected layer when left out" );
+	with_number ( trim_path, "start", false, "Where the visible part begins, in percent of the outline" );
+	with_number ( trim_path, "end", false, "Where it ends, in percent" );
+	with_number ( trim_path, "offset", false, "Slides the visible part around a closed shape, in percent" );
+	with_number ( trim_path, "draw_seconds", false, "Keyframes the outline to draw itself on over this many seconds from the layer's start" );
+	with_flag ( trim_path, "remove", false, "true takes the trim off again" );
+
 	action& split = registry_add ( "layer_split", "Split layer", "Layer", "Cuts a layer in two at a time; the later half becomes its own layer above.", layer_split, true );
 
 	with_text ( split, "comp", false, "Composition name; the open one when left out" );

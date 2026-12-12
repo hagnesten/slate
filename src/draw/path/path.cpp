@@ -158,6 +158,78 @@ void draw::outline_join ( outline& into, const outline& from ) {
 	}
 }
 
+void draw::outline_trim ( const outline& from, float start, float end, float offset, outline& out ) {
+	float low = base::clamp ( base::least ( start, end ) / 100.0f, 0.0f, 1.0f );
+	float high = base::clamp ( base::most ( start, end ) / 100.0f, 0.0f, 1.0f );
+	float slide = offset / 100.0f - base::floor ( offset / 100.0f );
+	int32_t begin = 0;
+
+	outline_clear ( out );
+
+	if ( high - low >= 0.9999f ) {
+		outline_join ( out, from );
+
+		return;
+	}
+
+	if ( high - low <= 0.00001f )
+		return;
+
+	for ( int32_t ring = 0; ring < from.ends.count ( ); ring++ ) {
+		int32_t last = from.ends [ ring ];
+		int32_t count = last - begin;
+		bool closed = !from.open [ ring ];
+		int32_t pieces = closed ? count : count - 1;
+		float total = 0.0f;
+
+		for ( int32_t i = 0; i < pieces; i++ ) {
+			int32_t next = begin + ( i + 1 ) % count;
+			float dx = from.xs [ next ] - from.xs [ begin + i ];
+			float dy = from.ys [ next ] - from.ys [ begin + i ];
+
+			total += base::root ( dx * dx + dy * dy );
+		}
+
+		float from_at = ( low + ( closed ? slide : 0.0f ) ) * total;
+		float span = ( high - low ) * total;
+		float walked = 0.0f;
+		bool drawing = false;
+
+		for ( int32_t step = 0; step < pieces * 2 && total > 0.0f && span > 0.0f; step++ ) {
+			int32_t here = begin + step % pieces % count;
+			int32_t next = begin + ( step % pieces + 1 ) % count;
+			float dx = from.xs [ next ] - from.xs [ here ];
+			float dy = from.ys [ next ] - from.ys [ here ];
+			float length = base::root ( dx * dx + dy * dy );
+			float piece_from = walked;
+			float piece_to = walked + length;
+
+			walked = piece_to;
+
+			if ( length <= 0.0f || piece_to <= from_at )
+				continue;
+
+			if ( piece_from >= from_at + span )
+				break;
+
+			float enter = base::most ( from_at, piece_from );
+			float leave = base::least ( from_at + span, piece_to );
+
+			if ( !drawing )
+				outline_point ( out, from.xs [ here ] + dx * ( enter - piece_from ) / length, from.ys [ here ] + dy * ( enter - piece_from ) / length );
+
+			outline_point ( out, from.xs [ here ] + dx * ( leave - piece_from ) / length, from.ys [ here ] + dy * ( leave - piece_from ) / length );
+			drawing = true;
+
+			if ( !closed && step + 1 >= pieces )
+				break;
+		}
+
+		outline_end ( out, true );
+		begin = last;
+	}
+}
+
 void draw::outline_stroke ( const outline& from, float width, outline& out ) {
 	float half = width * 0.5f;
 	int32_t round_steps = base::clamp ( static_cast < int32_t > ( 6.0f + half ), 8, 48 );

@@ -43,6 +43,8 @@ namespace draw {
 
 	void outline_join ( outline& into, const outline& from );
 
+	void outline_trim ( const outline& from, float start, float end, float offset, outline& out );
+
 	void outline_stroke ( const outline& from, float width, outline& out );
 
 	void outline_cover ( const outline& from, int32_t width, int32_t height, cover& out );
