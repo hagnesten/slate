@@ -2,6 +2,8 @@
 #include "proof/matte_proof/matte_proof.h"
 #include "media/sound/wav/wav.h"
 #include "comp/mix/mix.h"
+#include "workbench/playback/playback.h"
+#include "host/speaker/speaker.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
@@ -170,9 +172,16 @@ bool proof::audio_layers_mix_into_sound ( ) {
 	bool levels = measured == 0 && base::find ( out.get ( ), "\"silent\":false" ) >= 0 && base::find ( out.get ( ), "\"silent\":true" ) >= 0 && base::find ( out.get ( ), "\"clipping\":false" ) >= 0;
 	int32_t refused = actions::script_run ( "audio_export path=x.mp3\naudio_export path=x.wav bits=12\naudio_level from=5 to=1", out );
 
+	workbench::playback_set ( true );
+	workbench::playback_step ( 50.0 );
+	workbench::playback_step ( 50.1 );
+
+	bool quiet = workbench::playback_now.playing && !host::speaker_now.device && !host::speaker_now.allowed && workbench::playback_now.fed < 0.0;
+
+	workbench::playback_set ( false );
 	comp::project_reset ( );
 
-	return placed && timed && unseen && quieter && panned && muted && nested && faded && levels && refused == 3;
+	return placed && timed && unseen && quieter && panned && muted && nested && faded && levels && refused == 3 && quiet;
 }
 
 bool proof::audio_survives_saving_and_export ( ) {

@@ -7,6 +7,7 @@
 #include "studio/theme/theme.h"
 #include "draw/type/type.h"
 #include "host/clock/clock.h"
+#include "host/speaker/speaker.h"
 #include "base/math/math.h"
 
 studio::session_state studio::session_now;
@@ -100,6 +101,7 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 	session_now.open = true;
 	session_now.frame_limit = frame_limit;
+	host::speaker_now.allowed = frame_limit == 0;
 	host::window_now.redraw = session_draw;
 
 	while ( session_now.open ) {
@@ -135,6 +137,7 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 	bool shown = frame_limit == 0 || host::window_matches ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );
 
+	host::speaker_close ( );
 	host::window_close ( );
 
 	return shown ? 0 : 4;

@@ -1,5 +1,8 @@
 #include "workbench/playback/playback.h"
 #include "comp/project/project.h"
+#include "comp/mix/mix.h"
+#include "host/speaker/speaker.h"
+#include "base/math/math.h"
 
 workbench::playback_state workbench::playback_now;
 
@@ -8,9 +11,34 @@ void workbench::playback_set ( bool playing ) {
 
 	playback_now.playing = playing && open != nullptr;
 	playback_now.last = -1.0;
+	playback_now.fed = -1.0;
+	host::speaker_stop ( );
 
 	if ( playback_now.playing && open->time >= open->duration - 0.5 / open->rate )
 		open->time = 0.0;
+}
+
+void workbench::playback_feed ( const comp::composition& open ) {
+	double rate = static_cast < double > ( comp::footage_rate );
+	media::sound mixed;
+
+	if ( !host::speaker_now.allowed || playback_now.muted || !comp::mix_heard ( open ) || !host::speaker_open ( comp::footage_rate ) )
+		return;
+
+	if ( playback_now.fed < open.time - 0.02 || playback_now.fed > open.time + 0.6 ) {
+		host::speaker_stop ( );
+		playback_now.fed = open.time;
+	}
+
+	double until = base::least ( open.time + 0.2, open.duration );
+	int32_t wanted = base::least ( static_cast < int32_t > ( ( until - playback_now.fed ) * rate ), host::speaker_room ( ) );
+
+	if ( wanted <= 0 )
+		return;
+
+	comp::mix_range ( open, playback_now.fed, playback_now.fed + static_cast < double > ( wanted ) / rate, mixed );
+	host::speaker_write ( mixed.samples.data ( ), media::sound_frames ( mixed ) );
+	playback_now.fed += static_cast < double > ( media::sound_frames ( mixed ) ) / rate;
 }
 
 bool workbench::playback_step ( double now ) {
@@ -33,6 +61,8 @@ bool workbench::playback_step ( double now ) {
 
 	if ( open->time >= open->duration )
 		open->time -= open->duration * static_cast < double > ( static_cast < int64_t > ( open->time / open->duration ) );
+
+	playback_feed ( *open );
 
 	return true;
 }

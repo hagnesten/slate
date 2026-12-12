@@ -9,6 +9,8 @@
 #include "workbench/playback/playback.h"
 #include "workbench/views/inspector/inspector.h"
 #include "comp/project/project.h"
+#include "comp/mix/mix.h"
+#include "host/speaker/speaker.h"
 #include "base/strings/strings.h"
 
 bool studio::view_theme ( const base::json& args, base::json& result, base::writer& error ) {
@@ -95,6 +97,22 @@ bool studio::play_stop ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool studio::play_sound ( const base::json& args, base::json& result, base::writer& error ) {
+	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	workbench::playback_now.muted = !base::json_flag ( args, "on", workbench::playback_now.muted );
+
+	if ( workbench::playback_now.muted )
+		host::speaker_stop ( );
+
+	base::json_put ( result, "on", !workbench::playback_now.muted );
+	base::json_put ( result, "playing", workbench::playback_now.playing );
+	base::json_put ( result, "has_sound", open && comp::mix_heard ( *open ) );
+	base::json_put ( result, "speaker", host::speaker_now.device ? "open" : host::speaker_now.failed ? "unavailable" : "idle" );
+
+	return true;
+}
+
 bool studio::play_back ( const base::json& args, base::json& result, base::writer& error ) {
 	base::json step;
 
@@ -177,6 +195,7 @@ void studio::view_actions_add ( ) {
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );
 	actions::with_keys ( actions::registry_add ( "play_toggle", "Play or pause", "Composition", "Starts playback of the open composition from the playhead, or pauses it.", play_toggle, false ), "Space" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
+	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );
 	actions::with_keys ( actions::registry_add ( "play_back", "Step back", "Composition", "Moves the playhead one frame back.", play_back, false ), "Ctrl+Left" );
 	actions::with_keys ( actions::registry_add ( "play_start", "Go to start", "Composition", "Moves the playhead to the first frame.", play_start, false ), "Home" );
 	actions::with_keys ( actions::registry_add ( "play_end", "Go to end", "Composition", "Moves the playhead to the last frame.", play_end, false ), "End" );

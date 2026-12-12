@@ -13,6 +13,8 @@ namespace studio {
 
 	bool play_toggle ( const base::json& args, base::json& result, base::writer& error );
 
+	bool play_sound ( const base::json& args, base::json& result, base::writer& error );
+
 	bool play_stop ( const base::json& args, base::json& result, base::writer& error );
 
 	bool play_back ( const base::json& args, base::json& result, base::writer& error );
