@@ -165,6 +165,7 @@
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp" />
     <ClCompile Include="src\media\video\mkv\mkv.cpp" />
     <ClCompile Include="src\media\video\mov\mov.cpp" />
+    <ClCompile Include="src\media\video\prores\prores.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
@@ -368,6 +369,7 @@
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h" />
     <ClInclude Include="src\media\video\mkv\mkv.h" />
     <ClInclude Include="src\media\video\mov\mov.h" />
+    <ClInclude Include="src\media\video\prores\prores.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />

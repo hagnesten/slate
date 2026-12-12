@@ -493,6 +493,9 @@
     <Filter Include="src\media\video\mov">
       <UniqueIdentifier>{55D0B7F7-A1D2-4248-99CA-ED987FE5A5BA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\prores">
+      <UniqueIdentifier>{24C85769-B6D6-4037-A388-B5449E1D3C7A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
@@ -1098,6 +1101,9 @@
     <ClCompile Include="src\media\video\mov\mov.cpp">
       <Filter>src\media\video\mov</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\prores\prores.cpp">
+      <Filter>src\media\video\prores</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\preset\preset.cpp">
       <Filter>src\output\preset</Filter>
     </ClCompile>
@@ -1700,6 +1706,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\mov\mov.h">
       <Filter>src\media\video\mov</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\prores\prores.h">
+      <Filter>src\media\video\prores</Filter>
     </ClInclude>
     <ClInclude Include="src\output\preset\preset.h">
       <Filter>src\output\preset</Filter>
