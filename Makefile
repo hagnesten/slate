@@ -82,12 +82,14 @@ SOURCES = \
 	src/media/images/gif/gif.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
+	src/output/queue/queue.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
+	src/proof/output_proof/output_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
@@ -115,9 +117,11 @@ SOURCES = \
 	src/studio/widgets/tool/tool.cpp \
 	src/studio/workspaces/workspaces.cpp \
 	src/workbench/dock/dock.cpp \
+	src/workbench/playback/playback.cpp \
 	src/workbench/timecode/timecode.cpp \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/inspector/inspector.cpp \
+	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/timeline/timeline.cpp \
 	src/workbench/views/viewer/viewer.cpp
 
@@ -183,12 +187,14 @@ HEADERS = \
 	src/media/images/gif/gif.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
+	src/output/queue/queue.h \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
+	src/proof/output_proof/output_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/workbench_proof/workbench_proof.h \
@@ -216,9 +222,11 @@ HEADERS = \
 	src/studio/widgets/tool/tool.h \
 	src/studio/workspaces/workspaces.h \
 	src/workbench/dock/dock.h \
+	src/workbench/playback/playback.h \
 	src/workbench/timecode/timecode.h \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/inspector/inspector.h \
+	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/timeline/timeline.h \
 	src/workbench/views/viewer/viewer.h
 

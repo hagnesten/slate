@@ -223,6 +223,12 @@
     <Filter Include="src\media\pack\deflate">
       <UniqueIdentifier>{E22475FF-6BFD-4BB9-9591-2071AAE3FDC5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\output">
+      <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\output\queue">
+      <UniqueIdentifier>{C773C15F-AA90-4D1B-B031-3F75BC1EF4F9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
@@ -243,6 +249,9 @@
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\output_proof">
+      <UniqueIdentifier>{CD12CC92-C618-4618-B31D-F30D18EC76D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
@@ -334,6 +343,9 @@
     <Filter Include="src\workbench\dock">
       <UniqueIdentifier>{40DCE792-051A-48BA-A8A3-1BBBE1AAB275}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\playback">
+      <UniqueIdentifier>{281DCA00-A39D-4FE4-AC1B-B91E181E7316}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\timecode">
       <UniqueIdentifier>{4DE1EFB2-8C23-49B8-B0FE-079DA1FC57D1}</UniqueIdentifier>
     </Filter>
@@ -345,6 +357,9 @@
     </Filter>
     <Filter Include="src\workbench\views\inspector">
       <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\queue_view">
+      <UniqueIdentifier>{719A91CD-BEAF-4571-B196-184E91DC6C6B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\timeline">
       <UniqueIdentifier>{A3E0B99E-B30D-45AB-BB98-10E0C0A8B968}</UniqueIdentifier>
@@ -522,6 +537,9 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
+    <ClCompile Include="src\output\queue\queue.cpp">
+      <Filter>src\output\queue</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
     </ClCompile>
@@ -539,6 +557,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\output_proof\output_proof.cpp">
+      <Filter>src\proof\output_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
@@ -621,6 +642,9 @@
     <ClCompile Include="src\workbench\dock\dock.cpp">
       <Filter>src\workbench\dock</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\playback\playback.cpp">
+      <Filter>src\workbench\playback</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\timecode\timecode.cpp">
       <Filter>src\workbench\timecode</Filter>
     </ClCompile>
@@ -629,6 +653,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
       <Filter>src\workbench\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp">
+      <Filter>src\workbench\views\queue_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp">
       <Filter>src\workbench\views\timeline</Filter>
@@ -819,6 +846,9 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
+    <ClInclude Include="src\output\queue\queue.h">
+      <Filter>src\output\queue</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
     </ClInclude>
@@ -836,6 +866,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\output_proof\output_proof.h">
+      <Filter>src\proof\output_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
@@ -918,6 +951,9 @@
     <ClInclude Include="src\workbench\dock\dock.h">
       <Filter>src\workbench\dock</Filter>
     </ClInclude>
+    <ClInclude Include="src\workbench\playback\playback.h">
+      <Filter>src\workbench\playback</Filter>
+    </ClInclude>
     <ClInclude Include="src\workbench\timecode\timecode.h">
       <Filter>src\workbench\timecode</Filter>
     </ClInclude>
@@ -926,6 +962,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\inspector\inspector.h">
       <Filter>src\workbench\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\queue_view\queue_view.h">
+      <Filter>src\workbench\views\queue_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\timeline\timeline.h">
       <Filter>src\workbench\views\timeline</Filter>

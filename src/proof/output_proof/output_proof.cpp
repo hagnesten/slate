@@ -1,0 +1,278 @@
+#include "proof/output_proof/output_proof.h"
+#include "proof/matte_proof/matte_proof.h"
+#include "proof/studio_proof/studio_proof.h"
+#include "proof/workbench_proof/workbench_proof.h"
+#include "output/queue/queue.h"
+#include "workbench/playback/playback.h"
+#include "workbench/views/inspector/inspector.h"
+#include "comp/project/project.h"
+#include "actions/script/script.h"
+#include "studio/frame/frame.h"
+#include "studio/stage/stage.h"
+#include "studio/menus/menus.h"
+#include "studio/finder/finder.h"
+#include "studio/command/command.h"
+#include "media/images/png/png.h"
+#include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+bool proof::playback_advances_and_loops ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=Play rate=25 duration=2", out );
+
+	comp::composition* play = comp::project_find ( "Play" );
+	bool idle = !workbench::playback_step ( 1.0 ) && play->time == 0.0;
+
+	workbench::playback_set ( true );
+	workbench::playback_step ( 10.0 );
+	workbench::playback_step ( 10.5 );
+
+	bool moved = workbench::playback_now.playing && base::absolute ( static_cast < float > ( play->time - 0.5 ) ) < 0.0001f;
+
+	workbench::playback_step ( 10.9 );
+	workbench::playback_step ( 11.3 );
+	workbench::playback_step ( 11.7 );
+	workbench::playback_step ( 12.1 );
+
+	bool looped = base::absolute ( static_cast < float > ( play->time - 0.1 ) ) < 0.001f;
+
+	workbench::playback_step ( 99.0 );
+
+	bool guarded = base::absolute ( static_cast < float > ( play->time - 0.1 ) ) < 0.001f;
+
+	workbench::playback_set ( false );
+
+	bool stopped = !workbench::playback_step ( 100.0 );
+
+	comp::project_reset ( );
+	workbench::playback_set ( true );
+
+	bool refused = !workbench::playback_now.playing;
+
+	return idle && moved && looped && guarded && stopped && refused;
+}
+
+bool proof::transport_shortcuts_move_the_playhead ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Keys rate=10 duration=3\ncomp_time time=1", out );
+
+	comp::composition* keys = comp::project_find ( "Keys" );
+
+	key_frame ( page, host::key::RIGHT, 0, true, false, 0.0 );
+	key_frame ( page, host::key::RIGHT, 0, true, false, 0.1 );
+
+	bool forward = base::absolute ( static_cast < float > ( keys->time - 1.2 ) ) < 0.0001f;
+
+	key_frame ( page, host::key::LEFT, 0, true, false, 0.2 );
+
+	bool back = base::absolute ( static_cast < float > ( keys->time - 1.1 ) ) < 0.0001f;
+
+	key_frame ( page, host::key::END, 0, false, false, 0.3 );
+
+	bool ended = base::absolute ( static_cast < float > ( keys->time - 2.9 ) ) < 0.0001f;
+
+	key_frame ( page, host::key::HOME, 0, false, false, 0.4 );
+
+	bool started = keys->time == 0.0;
+
+	key_frame ( page, host::key::SPACE, 0, false, false, 0.5 );
+
+	bool playing = workbench::playback_now.playing;
+
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.75 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 1.0 );
+
+	bool ran = keys->time > 0.2 && keys->time < 0.3;
+
+	pointer_click ( page, 744.0f, 506.0f, 1.05 );
+
+	bool paused = !workbench::playback_now.playing;
+	int32_t refused = actions::script_run ( "comp_step to=middle", out );
+
+	workbench::playback_set ( false );
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return forward && back && ended && started && playing && ran && paused && refused == 1;
+}
+
+bool proof::frame_names_follow_the_pattern ( ) {
+	base::writer a;
+	base::writer b;
+	base::writer c;
+	base::writer d;
+
+	output::frame_path ( "out/shot_####.png", 7, a );
+	output::frame_path ( "shot.png", 12, b );
+	output::frame_path ( "C:/a.b/shot", 3, c );
+	output::frame_path ( "f##.png", 123, d );
+
+	return base::equal ( a.get ( ), "out/shot_0007.png" ) && base::equal ( b.get ( ), "shot_0012.png" ) && base::equal ( c.get ( ), "C:/a.b/shot_0003" ) && base::equal ( d.get ( ), "f123.png" );
+}
+
+bool proof::queue_writes_sequences_and_gifs ( ) {
+	base::writer out;
+	base::writer movie;
+	base::writer pattern;
+	base::writer script;
+	base::list < uint8_t > file;
+	media::picture read;
+	bool frames = true;
+
+	temp_path ( "slate_proof_movie.gif", movie );
+	temp_path ( "slate_proof_frame_##.png", pattern );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Out width=120 height=80 rate=10 duration=1\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nkey_add property=position time=0 value=10,40\nkey_add property=position time=1 value=110,40\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"\nrender_add path=\"" ).add ( pattern.get ( ) ).add ( "\" from=0 to=0.4 scale=50\nrender_start" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 || output::queue_now.jobs.count ( ) != 2 )
+		return false;
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].done == 10 && output::queue_now.jobs [ 1 ].state == output::job_state::DONE && output::queue_now.jobs [ 1 ].done == 4;
+	bool gif = host::read_file ( movie.get ( ), file ) && file.count ( ) > 200 && file [ 0 ] == 'G' && file [ 6 ] == 120 && file [ 8 ] == 80 && file [ file.count ( ) - 1 ] == 0x3B;
+	int32_t pictures = 0;
+
+	for ( int32_t i = 13; gif && i < file.count ( ) - 1; ) {
+		if ( file [ i ] == 0x21 ) {
+			i += 2;
+
+			while ( file [ i ] != 0 )
+				i += file [ i ] + 1;
+
+			i++;
+		} else if ( file [ i ] == 0x2C ) {
+			pictures++;
+			i += 10 + 768 + 1;
+
+			while ( file [ i ] != 0 )
+				i += file [ i ] + 1;
+
+			i++;
+		} else {
+			gif = false;
+		}
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		base::writer name;
+
+		output::frame_path ( pattern.get ( ), i, name );
+		frames = frames && host::read_file ( name.get ( ), file ) && media::png_read ( file.data ( ), file.count ( ), read ) && read.width == 60 && read.height == 40;
+
+		if ( frames && i == 0 )
+			frames = read.rgba [ ( 20 * 60 + 5 ) * 4 ] == 255 && read.rgba [ ( 20 * 60 + 5 ) * 4 + 1 ] == 0 && read.rgba [ ( 20 * 60 + 40 ) * 4 ] == 0;
+
+		host::remove_file ( name.get ( ) );
+	}
+
+	host::remove_file ( movie.get ( ) );
+
+	int32_t refused = actions::script_run ( "render_add path=movie.mp4\nrender_add path=x.gif from=2 to=1\nrender_add path=x.png format=gif\nrender_start\nrender_remove job=99", out );
+	bool cleared = actions::script_run ( "render_remove", out ) == 0 && output::queue_now.jobs.empty ( );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return finished && gif && pictures == 10 && frames && refused == 5 && cleared;
+}
+
+bool proof::queue_renders_while_the_interface_runs ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	base::writer movie;
+	base::writer script;
+
+	temp_path ( "slate_proof_live.gif", movie );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::DELIVER;
+	draw::surface_size ( page, 1440, 900 );
+	script.add ( "comp_create name=Live width=64 height=48 rate=10 duration=1\nlayer_add_solid color=#00ff00\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"" );
+	actions::script_run ( script.get ( ), out );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		pointer_frame ( page, 700.0f, 300.0f, false, false, false, static_cast < double > ( i ) );
+
+	bool waiting = output::queue_now.jobs [ 0 ].state == output::job_state::WAITING;
+
+	pointer_click ( page, 1388.0f, 854.0f, 3.0 );
+
+	bool started = output::queue_now.jobs [ 0 ].state == output::job_state::RENDERING && output::queue_now.jobs [ 0 ].done < 10;
+
+	for ( int32_t i = 0; i < 8; i++ )
+		pointer_frame ( page, 700.0f, 300.0f, false, false, false, 3.1 + i * 0.05 );
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && host::file_exists ( movie.get ( ) );
+
+	host::remove_file ( movie.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return waiting && started && finished;
+}
+
+bool proof::help_panel_lists_and_runs_actions ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	workbench::inspector_now = workbench::inspector_state { };
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+	pointer_click ( page, 1280.0f, 502.0f, 0.1 );
+
+	bool opened = workbench::inspector_now.helping;
+
+	pointer_frame ( page, 1280.0f, 136.0f, false, false, false, 0.5 );
+	pointer_click ( page, 1280.0f, 136.0f, 0.6 );
+
+	bool created = comp::project_now.comps.count ( ) == 1;
+
+	actions::script_run ( "layer_add_solid name=Card", out );
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 1.0 );
+	pointer_click ( page, 1280.0f, 314.0f, 1.2 );
+
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+	bool duplicated = open && open->layers.count ( ) == 2;
+
+	pointer_click ( page, 1280.0f, 502.0f, 1.5 );
+
+	bool closed = !workbench::inspector_now.helping;
+
+	key_frame ( page, host::key::F1, 0, false, false, 1.7 );
+
+	bool keyed = workbench::inspector_now.helping;
+
+	workbench::inspector_now = workbench::inspector_state { };
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return opened && created && duplicated && closed && keyed;
+}

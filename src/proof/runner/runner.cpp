@@ -7,6 +7,7 @@
 #include "proof/draw_proof/draw_proof.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "proof/fx_proof/fx_proof.h"
+#include "proof/output_proof/output_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -75,6 +76,12 @@ const proof::entry proof::entries [ ] = {
 	{ "effect_actions_edit_layers", effect_actions_edit_layers },
 	{ "adjustment_layers_change_what_is_below", adjustment_layers_change_what_is_below },
 	{ "effect_menu_adds_from_a_submenu", effect_menu_adds_from_a_submenu },
+	{ "playback_advances_and_loops", playback_advances_and_loops },
+	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
+	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },
+	{ "queue_writes_sequences_and_gifs", queue_writes_sequences_and_gifs },
+	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },
+	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }

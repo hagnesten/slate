@@ -1,0 +1,17 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace proof {
+	bool playback_advances_and_loops ( );
+
+	bool transport_shortcuts_move_the_playhead ( );
+
+	bool frame_names_follow_the_pattern ( );
+
+	bool queue_writes_sequences_and_gifs ( );
+
+	bool queue_renders_while_the_interface_runs ( );
+
+	bool help_panel_lists_and_runs_actions ( );
+}
