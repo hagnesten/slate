@@ -127,7 +127,7 @@ bool output::queue_frame ( job& which ) {
 		if ( which.done == 0 && coded ) {
 			base::list < uint8_t > setup;
 
-			media::h264_begin ( which.coder, frame.width, frame.height );
+			media::h264_begin ( which.coder, frame.width, frame.height, which.quality );
 			media::h264_setup ( which.coder, setup );
 			media::mov_begin ( which.reel, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
 			media::mov_coded ( which.reel, setup.data ( ), setup.count ( ) );
