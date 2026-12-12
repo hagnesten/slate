@@ -1,6 +1,7 @@
 #include "comp/mix/mix.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
+#include "fx/sounds/sounds.h"
 #include "base/math/math.h"
 
 bool comp::mix_heard ( const composition& in, int32_t depth ) {
@@ -47,9 +48,69 @@ void comp::mix_range ( const composition& in, double from, double to, media::sou
 		solo = solo || each.solo;
 
 	for ( const layer& each : in.layers ) {
+		bool treated = false;
+
 		if ( !each.shown || ( solo && !each.solo ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE ) )
 			continue;
 
+		for ( const effect& made : each.effects )
+			treated = treated || ( made.on && fx::sound_find ( made.kind.get ( ) ) );
+
+		if ( !treated ) {
+			mix_voice ( in, each, from, to, out, depth );
+
+			continue;
+		}
+
+		double start = base::most ( base::least ( each.in_point, from ), from - 3.0 );
+		int32_t lead = base::most ( static_cast < int32_t > ( ( from - start ) * rate + 0.5 ), 0 );
+		media::sound voice;
+
+		start = from - static_cast < double > ( lead ) / rate;
+		voice.rate = footage_rate;
+		voice.channels = 2;
+		voice.samples.clear ( );
+		voice.samples.resize ( ( lead + frames ) * 2 );
+		mix_voice ( in, each, start, to, voice, depth );
+
+		for ( const effect& made : each.effects ) {
+			fx::sound_apply apply = made.on ? fx::sound_find ( made.kind.get ( ) ) : nullptr;
+			const fx::kind* known = fx::catalog_find ( made.kind.get ( ) );
+			fx::sound_memory* memory = apply && known ? new ( base::allocate ( sizeof ( fx::sound_memory ) ) ) fx::sound_memory ( ) : nullptr;
+
+			for ( int32_t at = 0; memory && at < lead + frames; at += 1024 ) {
+				float values [ fx::param_room ] [ 4 ] = { };
+				double moment = start + static_cast < double > ( at ) / rate;
+
+				for ( int32_t i = 0; i < known->param_count; i++ ) {
+					values [ i ] [ 0 ] = known->params [ i ].start [ 0 ];
+
+					for ( const property& held : made.properties )
+						if ( held.name.is ( known->params [ i ].name ) )
+							property_at ( held, moment, values [ i ] );
+
+					values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], known->params [ i ].low, known->params [ i ].high );
+				}
+
+				apply ( *memory, voice.samples.data ( ) + at * 2, base::least ( 1024, lead + frames - at ), footage_rate, values, moment );
+			}
+
+			if ( memory ) {
+				memory->~sound_memory ( );
+				base::release ( memory );
+			}
+		}
+
+		for ( int32_t i = 0; i < frames * 2; i++ )
+			out.samples [ i ] += voice.samples [ lead * 2 + i ];
+	}
+}
+
+void comp::mix_voice ( const composition& in, const layer& each, double from, double to, media::sound& out, int32_t depth ) {
+	double rate = static_cast < double > ( footage_rate );
+	int32_t frames = media::sound_frames ( out );
+
+	for ( int32_t once = 0; once < 1; once++ ) {
 		double begin = base::most ( from, each.in_point );
 		double end = base::least ( to, each.out_point );
 		int32_t first = base::clamp ( static_cast < int32_t > ( ( begin - from ) * rate + 0.5 ), 0, frames );
