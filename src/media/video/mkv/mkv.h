@@ -21,6 +21,7 @@ namespace media {
 		int32_t frames = 0;
 		int64_t sound_frames = 0;
 		int32_t length_at = 0;
+		int32_t flags_at = -1;
 		bool grouped = false;
 	};
 
@@ -65,6 +66,8 @@ namespace media {
 	void mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size );
 
 	void mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size );
+
+	void mkv_not_key ( mkv_writer& into );
 
 	void mkv_sound ( mkv_writer& into, const float* stereo, int32_t frames );
 

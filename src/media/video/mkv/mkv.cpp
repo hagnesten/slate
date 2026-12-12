@@ -72,6 +72,10 @@ void media::mkv_block ( mkv_writer& into, int32_t track, const uint8_t* data, in
 	into.file.push ( static_cast < uint8_t > ( 0x80 | track ) );
 	into.file.push ( 0 );
 	into.file.push ( 0 );
+
+	if ( track == 1 )
+		into.flags_at = into.file.count ( );
+
 	into.file.push ( 0x80 );
 
 	for ( int64_t i = 0; i < size; i++ )
@@ -152,6 +156,11 @@ void media::mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size ) {
 	mkv_block ( into, 1, data, size );
 	into.grouped = true;
 	into.frames++;
+}
+
+void media::mkv_not_key ( mkv_writer& into ) {
+	if ( into.flags_at >= 0 && into.flags_at < into.file.count ( ) )
+		into.file [ into.flags_at ] = 0;
 }
 
 void media::mkv_sound ( mkv_writer& into, const float* stereo, int32_t frames ) {

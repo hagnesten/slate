@@ -76,10 +76,16 @@ void media::mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size ) {
 void media::mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size ) {
 	into.frame_at.push ( static_cast < uint32_t > ( into.file.count ( ) ) );
 	into.frame_size.push ( static_cast < uint32_t > ( size ) );
+	into.frame_delta.push ( 0 );
 	into.file.reserve ( into.file.count ( ) + size );
 
 	for ( int32_t i = 0; i < size; i++ )
 		into.file.push ( jpeg [ i ] );
+}
+
+void media::mov_not_key ( mov_writer& into ) {
+	if ( !into.frame_delta.empty ( ) )
+		into.frame_delta.back ( ) = 1;
 }
 
 void media::mov_sound ( mov_writer& into, const float* stereo, int32_t frames ) {
@@ -298,6 +304,24 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, sound ? static_cast < uint32_t > ( into.sound_frames ) : frames, 4 );
 		mov_put ( out, sound ? 1 : 1000, 4 );
 		mov_close ( into );
+
+		uint32_t keys = 0;
+
+		for ( uint8_t delta : into.frame_delta )
+			keys += delta == 0 ? 1 : 0;
+
+		if ( !sound && keys != frames ) {
+			mov_open ( into, "stss" );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, keys, 4 );
+
+			for ( int32_t i = 0; i < into.frame_delta.count ( ); i++ )
+				if ( into.frame_delta [ i ] == 0 )
+					mov_put ( out, static_cast < uint32_t > ( i + 1 ), 4 );
+
+			mov_close ( into );
+		}
+
 		mov_open ( into, "stsc" );
 		mov_put ( out, 0, 4 );
 

@@ -7,6 +7,7 @@ namespace media {
 		base::list < uint8_t > file;
 		base::list < uint32_t > frame_at;
 		base::list < uint32_t > frame_size;
+		base::list < uint8_t > frame_delta;
 		base::list < uint32_t > sound_at;
 		base::list < uint32_t > sound_count;
 		base::list < int32_t > open;
@@ -56,6 +57,8 @@ namespace media {
 	void mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size );
 
 	void mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size );
+
+	void mov_not_key ( mov_writer& into );
 
 	void mov_sound ( mov_writer& into, const float* stereo, int32_t frames );
 
