@@ -14,4 +14,8 @@ namespace proof {
 	bool audio_layers_mix_into_sound ( );
 
 	bool audio_survives_saving_and_export ( );
+
+	bool dot_at ( const char* name, double time, int32_t x );
+
+	bool layers_stretch_reverse_and_remap ( );
 }

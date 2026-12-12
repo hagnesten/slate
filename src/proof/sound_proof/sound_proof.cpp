@@ -184,6 +184,93 @@ bool proof::audio_layers_mix_into_sound ( ) {
 	return placed && timed && unseen && quieter && panned && muted && nested && faded && levels && refused == 3 && quiet;
 }
 
+bool proof::dot_at ( const char* name, double time, int32_t x ) {
+	const comp::composition* in = comp::project_find ( name );
+	draw::canvas frame;
+
+	if ( !in )
+		return false;
+
+	comp::compose_frame ( *in, time, frame );
+
+	uint32_t here = draw::canvas_pixel ( frame, x, 32 );
+	uint32_t away = draw::canvas_pixel ( frame, x > 48 ? x - 30 : x + 30, 32 );
+
+	return ( ( here >> 16 ) & 255 ) > 200 && ( ( here >> 8 ) & 255 ) < 60 && ( ( away >> 16 ) & 255 ) < 60;
+}
+
+bool proof::layers_stretch_reverse_and_remap ( ) {
+	media::sound ramp;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer saved;
+	base::writer script;
+	base::writer out;
+
+	temp_path ( "slate_proof_ramp.wav", path );
+	temp_path ( "slate_proof_time.slate", saved );
+	ramp.rate = 48000;
+	ramp.channels = 2;
+	ramp.samples.resize ( 96000 );
+
+	for ( int32_t i = 0; i < 48000; i++ ) {
+		ramp.samples [ i * 2 ] = static_cast < float > ( i ) / 48000.0f;
+		ramp.samples [ i * 2 + 1 ] = 0.5f;
+	}
+
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( ramp, 32, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Src width=96 height=64 rate=10 duration=1\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nkey_add property=position time=0 value=10,32\nkey_add property=position time=1 value=86,32\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_ramp.wav\ncomp_create name=Top width=96 height=64 rate=10 duration=4\nlayer_add_comp source=Src" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 ) {
+		host::remove_file ( path.get ( ) );
+
+		return false;
+	}
+
+	bool plain = dot_at ( "Top", 0.5, 48 ) && base::absolute ( sound_heard ( "Top", 0.5, 0 ) - 0.5f ) < 0.01f;
+
+	actions::script_run ( "layer_stretch stretch=200", out );
+
+	comp::composition* top = comp::project_find ( "Top" );
+	bool slowed = top->layers [ 0 ].out_point == 2.0 && dot_at ( "Top", 1.0, 48 ) && dot_at ( "Top", 1.5, 67 ) && base::absolute ( sound_heard ( "Top", 1.0, 0 ) - 0.5f ) < 0.01f && base::absolute ( sound_heard ( "Top", 0.5, 0 ) - 0.25f ) < 0.01f && base::absolute ( sound_heard ( "Top", 0.5, 1 ) - 0.5f ) < 0.001f;
+
+	actions::script_run ( "layer_reverse", out );
+
+	bool backward = dot_at ( "Top", 0.2, 78 ) && base::absolute ( sound_heard ( "Top", 0.5, 0 ) - 0.75f ) < 0.01f;
+
+	script.clear ( );
+	script.add ( "project_save path=\"" ).add ( saved.get ( ) ).add ( "\"\nproject_new\nproject_open path=\"" ).add ( saved.get ( ) ).add ( "\"" );
+
+	bool reopened = actions::script_run ( script.get ( ), out ) == 0;
+
+	top = comp::project_find ( "Top" );
+	host::remove_file ( saved.get ( ) );
+	host::remove_file ( path.get ( ) );
+
+	bool kept = reopened && top && top->layers.count ( ) == 1 && top->layers [ 0 ].stretch == 200.0 && top->layers [ 0 ].reversed;
+
+	actions::script_run ( "comp_open comp=Top\nlayer_select layer=1\nlayer_reverse on=false\nlayer_stretch stretch=100\nlayer_freeze time=0.25", out );
+
+	bool frozen = dot_at ( "Top", 0.05, 29 ) && dot_at ( "Top", 0.9, 29 );
+
+	actions::script_run ( "layer_remap on=false\nlayer_remap on=true", out );
+
+	bool same = dot_at ( "Top", 0.5, 48 ) && base::find ( out.get ( ), "\"remapped\":true" ) >= 0;
+
+	actions::script_run ( "key_add property=time_remap time=0.5 value=1", out );
+
+	bool keyed = dot_at ( "Top", 0.25, 48 ) && base::absolute ( sound_heard ( "Top", 0.25, 0 ) - 0.5f ) < 0.02f;
+	int32_t refused = actions::script_run ( "layer_stretch stretch=0\ncomp_open comp=Src\nlayer_reverse layer=Dot\nlayer_freeze layer=Dot\nlayer_remap layer=Dot on=true", out );
+
+	comp::project_reset ( );
+
+	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
+}
+
 bool proof::audio_survives_saving_and_export ( ) {
 	media::sound made;
 	media::sound read;
