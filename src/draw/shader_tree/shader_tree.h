@@ -73,6 +73,10 @@ namespace draw {
 
 	extern const char* const shader_angle;
 
+	extern const char* const shader_noise;
+
+	extern const char* const shader_layers;
+
 	struct shader_local {
 		char name [ 32 ] = { };
 		int32_t temp = 0;
@@ -153,7 +157,7 @@ namespace draw {
 
 	bool shader_repeat ( shader_parser& in );
 
-	shader_value shader_inline ( shader_parser& in, const char* body, const shader_value& argument );
+	shader_value shader_inline ( shader_parser& in, const char* body, const shader_value* arguments, int32_t count );
 
 	shader_value shader_call ( shader_parser& in, const char* name );
 

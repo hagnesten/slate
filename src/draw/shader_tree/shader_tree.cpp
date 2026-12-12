@@ -53,6 +53,35 @@ const char* const draw::shader_angle =
 	"_aa = mix(_aa, 3.14159265 - _aa, 1 - step(0, _ax));"
 	"_out = mix(_aa, -_aa, 1 - step(0, _ay));";
 
+const char* const draw::shader_noise =
+	"_nx = _arg.x; _ny = _arg.y; _nz = _arg.z;"
+	"_nl = floor(_nx); _nt = floor(_ny); _nb = floor(_nz);"
+	"_na = _nx - _nl; _nd = _ny - _nt; _ne = _nz - _nb;"
+	"_nslice = _arg.w + _nb * 7919;"
+	"_nex = _na * _na * _na * (_na * (_na * 6 - 15) + 10);"
+	"_ney = _nd * _nd * _nd * (_nd * (_nd * 6 - 15) + 10);"
+	"_ne = _ne * _ne * (3 - 2 * _ne);"
+	"_ng = floor(hash(vec(_nl, _nt, _nslice, 0)) * 8) * 0.78539816; _c0 = cos(_ng) * _na + sin(_ng) * _nd;"
+	"_ng = floor(hash(vec(_nl + 1, _nt, _nslice, 0)) * 8) * 0.78539816; _c1 = cos(_ng) * (_na - 1) + sin(_ng) * _nd;"
+	"_ng = floor(hash(vec(_nl, _nt + 1, _nslice, 0)) * 8) * 0.78539816; _c2 = cos(_ng) * _na + sin(_ng) * (_nd - 1);"
+	"_ng = floor(hash(vec(_nl + 1, _nt + 1, _nslice, 0)) * 8) * 0.78539816; _c3 = cos(_ng) * (_na - 1) + sin(_ng) * (_nd - 1);"
+	"_nr0 = mix(mix(_c0, _c1, _nex), mix(_c2, _c3, _nex), _ney);"
+	"_ng = floor(hash(vec(_nl, _nt, _nslice + 7919, 0)) * 8) * 0.78539816; _c0 = cos(_ng) * _na + sin(_ng) * _nd;"
+	"_ng = floor(hash(vec(_nl + 1, _nt, _nslice + 7919, 0)) * 8) * 0.78539816; _c1 = cos(_ng) * (_na - 1) + sin(_ng) * _nd;"
+	"_ng = floor(hash(vec(_nl, _nt + 1, _nslice + 7919, 0)) * 8) * 0.78539816; _c2 = cos(_ng) * _na + sin(_ng) * (_nd - 1);"
+	"_ng = floor(hash(vec(_nl + 1, _nt + 1, _nslice + 7919, 0)) * 8) * 0.78539816; _c3 = cos(_ng) * (_na - 1) + sin(_ng) * (_nd - 1);"
+	"_nr1 = mix(mix(_c0, _c1, _nex), mix(_c2, _c3, _nex), _ney);"
+	"_out = clamp(0.5 + mix(_nr0, _nr1, _ne) * 0.7071, 0, 1);";
+
+const char* const draw::shader_layers =
+	"_lx = _arg.x; _ly = _arg.y; _lz = _arg.z; _ls = _arg.w; _lc = _arg2.x;"
+	"_lsum = 0; _lw = 0.5; _ltotal = 0;"
+	"repeat _li from 0 to _lc - 1 {"
+	"  _lsum = _lsum + noise(vec(_lx, _ly, _lz, _ls + _li * 101)) * _lw;"
+	"  _ltotal = _ltotal + _lw; _lw = _lw * 0.5; _lx = _lx * 2; _ly = _ly * 2;"
+	"}"
+	"_out = _lsum / max(_ltotal, 0.000000000000000000000000000001);";
+
 void draw::shader_fail ( shader_parser& in, const char* message ) {
 	if ( in.failed )
 		return;
@@ -627,10 +656,13 @@ bool draw::shader_repeat ( shader_parser& in ) {
 	return !in.failed;
 }
 
-draw::shader_value draw::shader_inline ( shader_parser& in, const char* body, const shader_value& argument ) {
+draw::shader_value draw::shader_inline ( shader_parser& in, const char* body, const shader_value* arguments, int32_t count ) {
 	const char* kept = in.at;
 
-	shader_assign ( in, shader_local_find ( in, "_arg", true ), argument );
+	shader_assign ( in, shader_local_find ( in, "_arg", true ), arguments [ 0 ] );
+
+	if ( count > 1 )
+		shader_assign ( in, shader_local_find ( in, "_arg2", true ), arguments [ 1 ] );
 	in.at = body;
 
 	for ( ; ; ) {
@@ -747,16 +779,22 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 		return shader_grain ( in, args [ 0 ], base::equal ( name, "grain_layer" ) );
 
 	if ( base::equal ( name, "sample" ) && count == 1 )
-		return shader_inline ( in, shader_sample, args [ 0 ] );
+		return shader_inline ( in, shader_sample, args, 1 );
 
 	if ( base::equal ( name, "angle" ) && count == 1 )
-		return shader_inline ( in, shader_angle, args [ 0 ] );
+		return shader_inline ( in, shader_angle, args, 1 );
+
+	if ( base::equal ( name, "noise" ) && count == 1 )
+		return shader_inline ( in, shader_noise, args, 1 );
+
+	if ( base::equal ( name, "layers" ) && count == 2 )
+		return shader_inline ( in, shader_layers, args, 2 );
 
 	if ( base::equal ( name, "hash" ) && count == 1 )
 		return shader_hash ( in, args [ 0 ] );
 
 	if ( ( base::equal ( name, "to_hsl" ) || base::equal ( name, "from_hsl" ) ) && count == 1 )
-		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args [ 0 ] );
+		return shader_inline ( in, base::equal ( name, "to_hsl" ) ? shader_to_hsl : shader_from_hsl, args, 1 );
 
 	if ( ( base::equal ( name, "encode" ) || base::equal ( name, "decode" ) ) && count == 1 )
 		return shader_curve ( in, args [ 0 ], base::equal ( name, "encode" ) );
