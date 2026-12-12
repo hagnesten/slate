@@ -229,6 +229,9 @@
     <Filter Include="src\media\images\gif">
       <UniqueIdentifier>{66C9AB86-D977-4F85-A05C-47D7A5AAA698}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\jpeg">
+      <UniqueIdentifier>{75F36D95-4AF4-463B-B1AA-76B44B504194}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\images\png">
       <UniqueIdentifier>{43DE8A57-982E-475B-891D-C719D1C606D8}</UniqueIdentifier>
     </Filter>
@@ -564,6 +567,9 @@
     <ClCompile Include="src\media\images\gif\gif.cpp">
       <Filter>src\media\images\gif</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\jpeg\jpeg.cpp">
+      <Filter>src\media\images\jpeg</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\images\png\png.cpp">
       <Filter>src\media\images\png</Filter>
     </ClCompile>
@@ -890,6 +896,9 @@
     </ClInclude>
     <ClInclude Include="src\media\images\gif\gif.h">
       <Filter>src\media\images\gif</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\images\jpeg\jpeg.h">
+      <Filter>src\media\images\jpeg</Filter>
     </ClInclude>
     <ClInclude Include="src\media\images\png\png.h">
       <Filter>src\media\images\png</Filter>

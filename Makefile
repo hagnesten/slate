@@ -83,6 +83,7 @@ SOURCES = \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/gif/gif.cpp \
+	src/media/images/jpeg/jpeg.cpp \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/output/queue/queue.cpp \
@@ -194,6 +195,7 @@ HEADERS = \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/gif/gif.h \
+	src/media/images/jpeg/jpeg.h \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
 	src/output/queue/queue.h \
