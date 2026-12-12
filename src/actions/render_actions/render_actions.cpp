@@ -121,19 +121,21 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_jpg = ( size > 4 && base::equal_loose ( path + size - 4, ".jpg" ) ) || ( size > 5 && base::equal_loose ( path + size - 5, ".jpeg" ) );
 	bool as_avi = size > 4 && base::equal_loose ( path + size - 4, ".avi" );
 	bool as_mov = size > 4 && base::equal_loose ( path + size - 4, ".mov" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_avi ? "avi" : as_mov ? "mov" : "png" );
+	bool as_mp4 = size > 4 && base::equal_loose ( path + size - 4, ".mp4" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : "png" );
+	const char* codec = base::json_text ( args, "codec", base::equal ( format, "mp4" ) ? "h264" : "jpeg" );
 	double from = base::json_number ( args, "from", 0.0 );
 	double to = base::json_number ( args, "to", in->duration );
 	double scale = base::json_number ( args, "scale", 100.0 );
 	double quality = base::json_number ( args, "quality", 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) ) {
-		error.add ( "format must be avi or mov (a movie with sound), gif, or png or jpg (a numbered picture sequence); other video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) ) {
+		error.add ( "format must be avi, mov or mp4 (a movie with sound), gif, or png or jpg (a numbered picture sequence); other video formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) ) {
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -145,8 +147,17 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 		return false;
 	}
 
+	bool coded = base::equal ( codec, "h264" );
+
+	if ( ( !coded && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 ) || ( !coded && as_mp4 ) ) {
+		error.add ( "codec must be jpeg or h264; h264 goes in mov or mp4 files, and mp4 files only hold h264" );
+
+		return false;
+	}
+
 	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ) );
 
+	made.codec = base::text ( codec );
 	made.quality = static_cast < int32_t > ( quality );
 	made.progressive = base::json_flag ( args, "progressive", false );
 
@@ -235,7 +246,8 @@ void actions::render_actions_add ( ) {
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
 	with_text ( add, "path", true, "File to write: movie.avi, movie.mov, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
-	with_text ( add, "format", false, "avi, mov, gif, png or jpg; taken from the path when left out" );
+	with_text ( add, "format", false, "avi, mov, mp4, gif, png or jpg; taken from the path when left out" );
+	with_text ( add, "codec", false, "Picture coding for movies: jpeg or h264; h264 for mp4 and jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for avi, mov and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds" );

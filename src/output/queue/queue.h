@@ -3,6 +3,7 @@
 #include "comp/project/project.h"
 #include "media/images/gif/gif.h"
 #include "media/video/mov/mov.h"
+#include "media/video/h264/h264.h"
 
 namespace output {
 	enum class job_state : int32_t {
@@ -30,6 +31,8 @@ namespace output {
 		media::gif_writer film;
 		media::avi_writer movie;
 		media::mov_writer reel;
+		media::h264_writer coder;
+		base::text codec;
 	};
 
 	struct queue_state {

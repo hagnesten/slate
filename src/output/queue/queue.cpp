@@ -72,6 +72,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
 	which.reel = media::mov_writer { };
+	which.coder = media::h264_writer { };
 }
 
 bool output::queue_frame ( job& which ) {
@@ -112,8 +113,9 @@ bool output::queue_frame ( job& which ) {
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
 		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
-	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) ) {
-		bool quick = which.format.is ( "mov" );
+	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) ) {
+		bool quick = !which.format.is ( "avi" );
+		bool coded = quick && which.codec.is ( "h264" );
 		bool loud = comp::mix_heard ( *source );
 		media::picture image;
 		media::jpeg_choice choice;
@@ -122,8 +124,17 @@ bool output::queue_frame ( job& which ) {
 		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
 		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
 
-		if ( which.done == 0 && quick )
-			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
+		if ( which.done == 0 && coded ) {
+			base::list < uint8_t > setup;
+
+			media::h264_begin ( which.coder, frame.width, frame.height );
+			media::h264_setup ( which.coder, setup );
+			media::mov_begin ( which.reel, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
+			media::mov_coded ( which.reel, setup.data ( ), setup.count ( ) );
+		}
+
+		if ( which.done == 0 && quick && !coded )
+			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, false );
 
 		if ( which.done == 0 && !quick )
 			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
@@ -134,7 +145,10 @@ bool output::queue_frame ( job& which ) {
 		choice.quality = which.quality;
 		choice.half_color = which.quality < 95;
 
-		if ( !media::jpeg_write ( image, choice, file ) ) {
+		if ( coded )
+			media::h264_frame ( which.coder, image, file );
+
+		if ( coded ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
 			queue_fail ( which, "Could not encode the frame" );
 
 			return false;
@@ -207,8 +221,9 @@ bool output::queue_frame ( job& which ) {
 		which.movie = media::avi_writer { };
 	}
 
-	if ( which.format.is ( "mov" ) ) {
+	if ( which.format.is ( "mov" ) || which.format.is ( "mp4" ) ) {
 		media::mov_end ( which.reel );
+		which.coder = media::h264_writer { };
 
 		if ( !host::write_file ( which.path.get ( ), which.reel.file.data ( ), which.reel.file.count ( ) ) ) {
 			queue_fail ( which, "Could not write the file" );
