@@ -244,6 +244,9 @@
     <Filter Include="src\fx\distort_shaders">
       <UniqueIdentifier>{8BAFF429-1266-4D8C-B92F-C79D744506DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\extra_shaders">
+      <UniqueIdentifier>{24039E07-E67A-441D-98FB-CB3C486E6398}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\extras">
       <UniqueIdentifier>{815EE038-9617-4DA3-B1EC-1AEF0770F140}</UniqueIdentifier>
     </Filter>
@@ -873,6 +876,9 @@
     <ClCompile Include="src\fx\distort_shaders\distort_shaders.cpp">
       <Filter>src\fx\distort_shaders</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\extra_shaders\extra_shaders.cpp">
+      <Filter>src\fx\extra_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\extras\extras.cpp">
       <Filter>src\fx\extras</Filter>
     </ClCompile>
@@ -1439,6 +1445,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\distort_shaders\distort_shaders.h">
       <Filter>src\fx\distort_shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\extra_shaders\extra_shaders.h">
+      <Filter>src\fx\extra_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\extras\extras.h">
       <Filter>src\fx\extras</Filter>

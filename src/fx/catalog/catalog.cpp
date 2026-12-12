@@ -35,6 +35,7 @@
 #include "fx/scene_shaders/scene_shaders.h"
 #include "fx/wipe_shaders/wipe_shaders.h"
 #include "fx/craft_shaders/craft_shaders.h"
+#include "fx/extra_shaders/extra_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -160,6 +161,7 @@ void fx::catalog_fill ( ) {
 	wipe_shaders_add ( );
 	perspective_shaders_add ( );
 	craft_shaders_add ( );
+	extra_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

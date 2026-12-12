@@ -96,6 +96,7 @@ SOURCES = \
 	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/distort_shaders/distort_shaders.cpp \
+	src/fx/extra_shaders/extra_shaders.cpp \
 	src/fx/extras/extras.cpp \
 	src/fx/finals/finals.cpp \
 	src/fx/finish_shaders/finish_shaders.cpp \
@@ -287,6 +288,7 @@ HEADERS = \
 	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \
 	src/fx/distort_shaders/distort_shaders.h \
+	src/fx/extra_shaders/extra_shaders.h \
 	src/fx/extras/extras.h \
 	src/fx/finals/finals.h \
 	src/fx/finish_shaders/finish_shaders.h \
