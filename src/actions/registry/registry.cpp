@@ -8,6 +8,7 @@
 #include "actions/footage_actions/footage_actions.h"
 #include "actions/effect_actions/effect_actions.h"
 #include "actions/audio_actions/audio_actions.h"
+#include "actions/time_actions/time_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -70,6 +71,7 @@ void actions::registry_fill ( ) {
 	footage_actions_add ( );
 	effect_actions_add ( );
 	audio_actions_add ( );
+	time_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

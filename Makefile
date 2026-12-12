@@ -38,6 +38,7 @@ SOURCES = \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/script/script.cpp \
+	src/actions/time_actions/time_actions.cpp \
 	src/anim/expressions/lexer/lexer.cpp \
 	src/anim/expressions/parser/parser.cpp \
 	src/anim/expressions/run/run.cpp \
@@ -156,6 +157,7 @@ HEADERS = \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
 	src/actions/script/script.h \
+	src/actions/time_actions/time_actions.h \
 	src/anim/expressions/lexer/lexer.h \
 	src/anim/expressions/parser/parser.h \
 	src/anim/expressions/run/run.h \
