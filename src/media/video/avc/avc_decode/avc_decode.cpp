@@ -1,0 +1,514 @@
+#include "media/video/avc/avc_decode/avc_decode.h"
+#include "media/video/avc/avc_reader/avc_reader.h"
+#include "media/video/avc/avc_params/avc_params.h"
+#include "media/video/avc/avc_header/avc_header.h"
+#include "media/video/avc/avc_cabac/avc_cabac.h"
+#include "media/video/avc/avc_macroblock/avc_macroblock.h"
+#include "media/video/avc/avc_build/avc_build.h"
+#include "media/video/avc/avc_frames/avc_frames.h"
+#include "media/video/avc/avc_filter/avc_filter.h"
+#include "base/math/math.h"
+
+media::avc_players media::avc_players_now;
+
+bool media::avc_setup ( avc_decoder& decoder, const uint8_t* config, int32_t size ) {
+	if ( size < 7 || config [ 0 ] != 1 )
+		return false;
+
+	decoder.length_bytes = ( config [ 4 ] & 3 ) + 1;
+
+	int32_t at = 5;
+
+	for ( int32_t group = 0; group < 2 && at < size; group++ ) {
+		int32_t count = group == 0 ? config [ at ] & 31 : config [ at ];
+
+		at++;
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			if ( at + 2 > size )
+				return false;
+
+			int32_t length = config [ at ] << 8 | config [ at + 1 ];
+
+			at += 2;
+
+			if ( at + length > size )
+				return false;
+
+			avc_unit ( decoder, config + at, length );
+			at += length;
+		}
+	}
+
+	return true;
+}
+
+void media::avc_start_picture ( avc_decoder& decoder ) {
+	const avc_sequence& sequence = *decoder.sequence;
+
+	decoder.width_mbs = sequence.width_mbs;
+	decoder.height_mbs = sequence.height_mbs;
+
+	if ( decoder.head.idr ) {
+		avc_output ( decoder, true );
+
+		for ( int32_t i = 0; i < decoder.store.count ( ); i++ ) {
+			decoder.store [ i ].reference = 0;
+			avc_settle ( decoder.store [ i ] );
+		}
+	} else {
+		avc_fill_gaps ( decoder );
+	}
+
+	int32_t slot = avc_slot ( decoder );
+
+	avc_open_frame ( decoder, slot );
+	decoder.current = slot;
+	avc_order ( decoder, decoder.store [ slot ] );
+	decoder.blocks.resize ( decoder.width_mbs * decoder.height_mbs );
+
+	for ( avc_block& block : decoder.blocks )
+		block.slice = -1;
+
+	decoder.slices.clear ( );
+}
+
+void media::avc_finish ( avc_decoder& decoder ) {
+	if ( decoder.current < 0 )
+		return;
+
+	avc_frame& frame = decoder.store [ decoder.current ];
+
+	avc_filter_picture ( decoder );
+	avc_mark ( decoder );
+	frame.waiting = true;
+	frame.used = true;
+
+	if ( frame.mmco5 ) {
+		int32_t lowest = base::least ( frame.top, frame.bottom );
+
+		frame.top -= lowest;
+		frame.bottom -= lowest;
+		frame.order = 0;
+		decoder.previous_order_msb = 0;
+		decoder.previous_order_lsb = frame.top;
+		decoder.previous_frame_num = 0;
+		decoder.previous_offset = 0;
+	} else {
+		decoder.previous_frame_num = decoder.head.frame_num;
+		decoder.previous_offset = decoder.frame_num_offset;
+	}
+
+	if ( decoder.head.reference != 0 )
+		decoder.previous_reference_frame_num = frame.mmco5 ? 0 : decoder.head.frame_num;
+
+	decoder.current = -1;
+
+	if ( decoder.sequence->reorder >= 0 ) {
+		for ( int32_t guard = 0; guard < 32; guard++ ) {
+			int32_t waiting = 0;
+
+			for ( const avc_frame& each : decoder.store )
+				waiting += each.used && each.waiting ? 1 : 0;
+
+			if ( waiting <= decoder.sequence->reorder )
+				break;
+
+			avc_output ( decoder, false );
+		}
+	}
+}
+
+bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference ) {
+	base::bits_in from;
+	avc_header head;
+
+	from.data = rbsp.data ( );
+	from.size = rbsp.count ( );
+
+	if ( !avc_read_header ( decoder, from, type, reference, head ) )
+		return false;
+
+	const avc_picture_set& set = decoder.sets [ head.set ];
+	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
+
+	if ( sequence.separate || head.field || sequence.adaptive )
+		return false;
+
+	bool fresh = decoder.current < 0 || !decoder.have_previous || avc_new_picture ( head, decoder.previous_head, sequence );
+
+	if ( fresh ) {
+		avc_finish ( decoder );
+		decoder.head = head;
+		decoder.set = &set;
+		decoder.sequence = &sequence;
+		avc_start_picture ( decoder );
+	}
+
+	decoder.head = head;
+	decoder.set = &set;
+	decoder.sequence = &sequence;
+	decoder.previous_head = head;
+	decoder.have_previous = true;
+
+	avc_activate ( decoder );
+	avc_build_lists ( decoder );
+	avc_modify_lists ( decoder );
+
+	if ( head.kind == 1 && set.bipred == 2 )
+		avc_implicit_weights ( decoder );
+
+	avc_slice_record& record = decoder.slices.emplace ( );
+
+	record.filter = head.filter;
+	record.alpha = head.alpha;
+	record.beta = head.beta;
+	record.chroma_offset [ 0 ] = set.chroma_offset [ 0 ];
+	record.chroma_offset [ 1 ] = set.chroma_offset [ 1 ];
+	record.kind = head.kind;
+	decoder.slice_index = decoder.slices.count ( ) - 1;
+	decoder.qp = head.qp;
+	decoder.last_qp_delta = 0;
+	decoder.previous_address = -1;
+
+	int32_t total = decoder.width_mbs * decoder.height_mbs;
+	int32_t address = head.first;
+
+	if ( address >= total )
+		return false;
+
+	if ( set.cabac ) {
+		from.at = ( from.at + 7 ) & ~static_cast < int64_t > ( 7 );
+		avc_cabac_start ( decoder.cabac, from.data, from.size, from.at );
+		avc_cabac_contexts ( decoder.cabac, head.kind, head.init, head.qp );
+	}
+
+	bool more = true;
+
+	while ( more && address < total ) {
+		bool skipped = false;
+
+		decoder.blocks [ address ].slice = decoder.slice_index;
+
+		if ( head.kind != 2 ) {
+			if ( !set.cabac ) {
+				uint32_t run = avc_ue ( from );
+
+				for ( uint32_t r = 0; r < run && address < total; r++ ) {
+					decoder.blocks [ address ].slice = decoder.slice_index;
+
+					if ( !avc_read_macroblock ( decoder, from, address, true ) )
+						return false;
+
+					avc_build_macroblock ( decoder, address );
+					decoder.previous_address = address;
+					address++;
+				}
+
+				if ( run > 0 && !avc_more ( from ) )
+					break;
+
+				if ( address >= total )
+					break;
+
+				decoder.blocks [ address ].slice = decoder.slice_index;
+			} else {
+				int32_t increment = 0;
+
+				for ( int32_t side = 0; side < 2; side++ ) {
+					int32_t nx = 0;
+					int32_t ny = 0;
+					int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+
+					if ( neighbor >= 0 && !decoder.blocks [ neighbor ].skip )
+						increment++;
+				}
+
+				skipped = avc_decision ( decoder.cabac, ( head.kind == 0 ? 11 : 24 ) + increment ) != 0;
+			}
+		}
+
+		if ( !avc_read_macroblock ( decoder, from, address, skipped ) )
+			return false;
+
+		avc_build_macroblock ( decoder, address );
+		decoder.previous_address = address;
+		more = set.cabac ? avc_terminate ( decoder.cabac ) == 0 : avc_more ( from );
+		address++;
+	}
+
+	return true;
+}
+
+bool media::avc_unit ( avc_decoder& decoder, const uint8_t* unit, int32_t size ) {
+	base::list < uint8_t > rbsp;
+
+	if ( size < 1 )
+		return false;
+
+	int32_t type = unit [ 0 ] & 31;
+	int32_t reference = unit [ 0 ] >> 5 & 3;
+
+	avc_unescape ( unit + 1, size - 1, rbsp );
+
+	base::bits_in from;
+
+	from.data = rbsp.data ( );
+	from.size = rbsp.count ( );
+
+	if ( type == 7 )
+		return avc_read_sequence ( decoder, from );
+
+	if ( type == 8 )
+		return avc_read_set ( decoder, from );
+
+	if ( type == 1 || type == 5 )
+		return avc_slice ( decoder, rbsp, type, reference );
+
+	if ( type == 10 || type == 11 )
+		avc_finish ( decoder );
+
+	return true;
+}
+
+bool media::avc_sample ( avc_decoder& decoder, const uint8_t* data, int32_t size ) {
+	bool fine = true;
+
+	if ( decoder.length_bytes > 0 ) {
+		for ( int32_t at = 0; at + decoder.length_bytes <= size; ) {
+			int32_t length = 0;
+
+			for ( int32_t i = 0; i < decoder.length_bytes; i++ )
+				length = length << 8 | data [ at + i ];
+
+			at += decoder.length_bytes;
+
+			if ( length <= 0 || at + length > size )
+				break;
+
+			fine = avc_unit ( decoder, data + at, length ) && fine;
+			at += length;
+		}
+	} else {
+		int32_t start = -1;
+
+		for ( int32_t i = 0; i + 2 < size; i++ ) {
+			if ( data [ i ] == 0 && data [ i + 1 ] == 0 && data [ i + 2 ] == 1 ) {
+				if ( start >= 0 ) {
+					int32_t end = i;
+
+					while ( end > start && data [ end - 1 ] == 0 )
+						end--;
+
+					fine = avc_unit ( decoder, data + start, end - start ) && fine;
+				}
+
+				start = i + 3;
+				i += 2;
+			}
+		}
+
+		if ( start >= 0 && start < size )
+			fine = avc_unit ( decoder, data + start, size - start ) && fine;
+	}
+
+	avc_finish ( decoder );
+
+	return fine;
+}
+
+void media::avc_flush ( avc_decoder& decoder ) {
+	avc_finish ( decoder );
+	avc_output ( decoder, true );
+}
+
+void media::avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out ) {
+	const avc_frame& frame = decoder.store [ slot ];
+	const avc_sequence& sequence = *decoder.sequence;
+	int32_t format = sequence.separate ? 0 : sequence.chroma;
+	int32_t unit_x = format == 1 || format == 2 ? 2 : 1;
+	int32_t unit_y = format == 1 ? 2 : 1;
+	int32_t left = sequence.crop [ 0 ] * unit_x;
+	int32_t top = sequence.crop [ 2 ] * unit_y;
+	int32_t width = frame.width - ( sequence.crop [ 0 ] + sequence.crop [ 1 ] ) * unit_x;
+	int32_t height = frame.height - ( sequence.crop [ 2 ] + sequence.crop [ 3 ] ) * unit_y;
+	int32_t matrix = sequence.matrix == 2 ? ( frame.height >= 720 ? 1 : 6 ) : sequence.matrix;
+	float kr = matrix == 5 || matrix == 6 ? 0.299f : matrix == 9 || matrix == 10 ? 0.2627f : 0.2126f;
+	float kb = matrix == 5 || matrix == 6 ? 0.114f : matrix == 9 || matrix == 10 ? 0.0593f : 0.0722f;
+	float kg = 1.0f - kr - kb;
+	float unit = static_cast < float > ( 1 << ( sequence.depth - 8 ) );
+	float chroma_unit = static_cast < float > ( 1 << ( sequence.chroma_depth - 8 ) );
+
+	out.width = base::most ( width, 1 );
+	out.height = base::most ( height, 1 );
+	out.rgba.resize ( out.width * out.height * 4 );
+
+	for ( int32_t y = 0; y < out.height; y++ ) {
+		for ( int32_t x = 0; x < out.width; x++ ) {
+			int32_t lx = x + left;
+			int32_t ly = y + top;
+			float luma = static_cast < float > ( frame.planes [ 0 ] [ ly * frame.width + lx ] ) / unit;
+			float blue = 128.0f;
+			float red = 128.0f;
+
+			if ( format != 0 ) {
+				int32_t cx = format == 3 ? lx : lx / 2;
+				int32_t cy = format == 1 ? ly / 2 : ly;
+
+				blue = static_cast < float > ( frame.planes [ 1 ] [ cy * frame.chroma_width + cx ] ) / chroma_unit;
+				red = static_cast < float > ( frame.planes [ 2 ] [ cy * frame.chroma_width + cx ] ) / chroma_unit;
+			}
+
+			float l = sequence.full_range ? luma / 255.0f : ( luma - 16.0f ) / 219.0f;
+			float pb = sequence.full_range ? ( blue - 128.0f ) / 255.0f : ( blue - 128.0f ) / 224.0f;
+			float pr = sequence.full_range ? ( red - 128.0f ) / 255.0f : ( red - 128.0f ) / 224.0f;
+			float r = l + 2.0f * ( 1.0f - kr ) * pr;
+			float b = l + 2.0f * ( 1.0f - kb ) * pb;
+			float g = ( l - kr * r - kb * b ) / kg;
+			uint8_t* pixel = out.rgba.data ( ) + ( y * out.width + x ) * 4;
+
+			pixel [ 0 ] = static_cast < uint8_t > ( base::clamp ( r * 255.0f + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 1 ] = static_cast < uint8_t > ( base::clamp ( g * 255.0f + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 2 ] = static_cast < uint8_t > ( base::clamp ( b * 255.0f + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 3 ] = 255;
+		}
+	}
+}
+
+bool media::avc_is_key ( const uint8_t* data, int32_t size, int32_t length_bytes ) {
+	for ( int32_t at = 0; length_bytes > 0 && at + length_bytes < size; ) {
+		int32_t length = 0;
+
+		for ( int32_t i = 0; i < length_bytes; i++ )
+			length = length << 8 | data [ at + i ];
+
+		at += length_bytes;
+
+		if ( length <= 0 || at + length > size )
+			return false;
+
+		if ( ( data [ at ] & 31 ) == 5 )
+			return true;
+
+		at += length;
+	}
+
+	return false;
+}
+
+media::avc_player& media::avc_player_for ( const film& from ) {
+	avc_players& all = avc_players_now;
+
+	all.clock++;
+
+	for ( avc_player& each : all.players ) {
+		if ( each.key == from.file.data ( ) && each.size == from.file.count ( ) ) {
+			each.used = all.clock;
+
+			return each;
+		}
+	}
+
+	int32_t slot = -1;
+
+	all.players.reserve ( 3 );
+
+	if ( all.players.count ( ) < 3 ) {
+		all.players.emplace ( );
+		slot = all.players.count ( ) - 1;
+	} else {
+		slot = 0;
+
+		for ( int32_t i = 1; i < all.players.count ( ); i++ )
+			if ( all.players [ i ].used < all.players [ slot ].used )
+				slot = i;
+	}
+
+	avc_player& made = all.players [ slot ];
+
+	made = avc_player { };
+	made.key = from.file.data ( );
+	made.size = from.file.count ( );
+	made.used = all.clock;
+	made.keys.resize ( from.frames.count ( ) );
+
+	for ( int8_t& key : made.keys )
+		key = -1;
+
+	made.shown.resize ( 8 );
+	avc_setup ( made.decoder, from.setup.data ( ), from.setup.count ( ) );
+
+	return made;
+}
+
+bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
+	avc_player& player = avc_player_for ( from );
+	int32_t count = from.frames.count ( );
+
+	if ( index < 0 || index >= count )
+		return false;
+
+	for ( const avc_shown& each : player.shown ) {
+		if ( each.index == index ) {
+			out = each.image;
+
+			return true;
+		}
+	}
+
+	int32_t key = index;
+
+	for ( ; key > 0; key-- ) {
+		if ( player.keys [ key ] < 0 ) {
+			const film_frame& frame = from.frames [ key ];
+
+			player.keys [ key ] = avc_is_key ( from.file.data ( ) + frame.at, frame.size, player.decoder.length_bytes ) ? 1 : 0;
+		}
+
+		if ( player.keys [ key ] == 1 )
+			break;
+	}
+
+	if ( !player.started || index < player.next_display || key > player.next_sample ) {
+		avc_reset ( player.decoder );
+		player.next_sample = key;
+		player.next_display = key;
+		player.ready_at = 0;
+		player.started = true;
+	}
+
+	for ( int32_t guard = 0; guard < count * 2 + 8; guard++ ) {
+		avc_decoder& decoder = player.decoder;
+
+		while ( player.ready_at < decoder.ready.count ( ) ) {
+			int32_t slot = decoder.ready [ player.ready_at++ ];
+			avc_shown& place = player.shown [ player.shown_next ];
+
+			player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
+			place.index = player.next_display++;
+			avc_convert ( decoder, slot, place.image );
+
+			if ( place.index == index ) {
+				out = place.image;
+
+				return true;
+			}
+		}
+
+		avc_release ( decoder );
+		player.ready_at = 0;
+
+		if ( player.next_sample < count ) {
+			const film_frame& frame = from.frames [ player.next_sample++ ];
+
+			avc_sample ( decoder, from.file.data ( ) + frame.at, frame.size );
+		} else {
+			avc_flush ( decoder );
+
+			if ( decoder.ready.empty ( ) )
+				return false;
+		}
+	}
+
+	return false;
+}

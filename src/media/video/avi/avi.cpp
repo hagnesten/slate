@@ -3,6 +3,7 @@
 #include "media/video/h264_read/h264_read.h"
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
+#include "media/video/avc/avc_decode/avc_decode.h"
 #include "base/math/math.h"
 
 void media::avi_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
@@ -384,7 +385,7 @@ bool media::film_picture ( const film& from, int32_t index, picture& out ) {
 	}
 
 	if ( !from.setup.empty ( ) )
-		return h264_picture ( from.setup.data ( ), from.setup.count ( ), data, frame.size, out );
+		return avc_film_picture ( from, index, out );
 
 	if ( !from.raw )
 		return jpeg_read ( data, frame.size, out );

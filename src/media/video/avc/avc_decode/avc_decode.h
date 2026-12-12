@@ -1,0 +1,54 @@
+#pragma once
+
+#include "media/video/avc/avc_state/avc_state.h"
+#include "media/video/avi/avi.h"
+
+namespace media {
+	struct avc_shown {
+		int32_t index = -1;
+		picture image;
+	};
+
+	struct avc_player {
+		const uint8_t* key = nullptr;
+		int64_t size = 0;
+		avc_decoder decoder;
+		int32_t next_sample = 0;
+		int32_t next_display = 0;
+		int32_t ready_at = 0;
+		bool started = false;
+		base::list < int8_t > keys;
+		base::list < avc_shown > shown;
+		int32_t shown_next = 0;
+		uint64_t used = 0;
+	};
+
+	struct avc_players {
+		base::list < avc_player > players;
+		uint64_t clock = 0;
+	};
+
+	extern avc_players avc_players_now;
+
+	bool avc_setup ( avc_decoder& decoder, const uint8_t* config, int32_t size );
+
+	void avc_start_picture ( avc_decoder& decoder );
+
+	void avc_finish ( avc_decoder& decoder );
+
+	bool avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference );
+
+	bool avc_unit ( avc_decoder& decoder, const uint8_t* unit, int32_t size );
+
+	bool avc_sample ( avc_decoder& decoder, const uint8_t* data, int32_t size );
+
+	void avc_flush ( avc_decoder& decoder );
+
+	void avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out );
+
+	bool avc_is_key ( const uint8_t* data, int32_t size, int32_t length_bytes );
+
+	avc_player& avc_player_for ( const film& from );
+
+	bool avc_film_picture ( const film& from, int32_t index, picture& out );
+}
