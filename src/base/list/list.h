@@ -149,6 +149,8 @@ namespace base {
 
 		type& back ( ) { return items [ used - 1 ]; }
 
+		const type& back ( ) const { return items [ used - 1 ]; }
+
 		type* begin ( ) { return items; }
 
 		type* end ( ) { return items + used; }
