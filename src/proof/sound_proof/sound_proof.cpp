@@ -318,6 +318,53 @@ bool proof::every_template_builds_and_draws ( ) {
 	return fine && again && refused == 1;
 }
 
+bool proof::layers_split_fit_and_precompose ( ) {
+	base::writer out;
+	float value [ 4 ] = { };
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Arr width=200 height=100 rate=10 duration=8\nlayer_add_solid name=Card width=50 height=50 color=#ff0000\nkey_add property=opacity time=1 value=0\nkey_add property=opacity time=3 value=100\nlayer_split time=2", out ) != 0 )
+		return false;
+
+	comp::composition* arr = comp::project_find ( "Arr" );
+	bool split = arr->layers.count ( ) == 2 && arr->layers [ 0 ].name.is ( "Card 2" ) && arr->layers [ 0 ].in_point == 2.0 && arr->layers [ 1 ].out_point == 2.0 && arr->layers [ 0 ].id != arr->layers [ 1 ].id;
+
+	actions::script_run ( "layer_trim layer=Card side=in time=0.5\nlayer_slide layer=Card by=1\nlayer_fit layer=Card mode=cover\nlayer_center layer=\"Card 2\" axis=across", out );
+	arr = comp::project_find ( "Arr" );
+
+	comp::layer* card = comp::composition_find ( *arr, "Card" );
+
+	comp::property_at ( *comp::layer_property ( *card, "scale" ), 0.0, value );
+
+	bool moved = card->in_point == 1.5 && card->out_point == 3.0 && card->start == 1.0 && comp::layer_property ( *card, "opacity" )->keys [ 0 ].time == 2.0 && value [ 0 ] == 400.0f && value [ 1 ] == 400.0f;
+
+	actions::script_run ( "key_shift layer=Card property=opacity by=0.5\nkey_scale layer=Card property=opacity factor=2\nkey_reverse layer=Card property=opacity\nkey_ease layer=Card property=opacity ease=hold", out );
+	card = comp::composition_find ( *comp::project_find ( "Arr" ), "Card" );
+
+	const comp::property* fade = comp::layer_property ( *card, "opacity" );
+	bool keyed = fade->keys.count ( ) == 2 && fade->keys [ 0 ].time == 2.5 && fade->keys [ 1 ].time == 6.5 && fade->keys [ 0 ].value [ 0 ] == 100.0f && fade->keys [ 1 ].value [ 0 ] == 0.0f && fade->keys [ 0 ].mode_out == comp::key_mode::HOLD;
+
+	actions::script_run ( "layer_sequence overlap=0.5", out );
+	arr = comp::project_find ( "Arr" );
+
+	bool lined = arr->layers [ 1 ].in_point == 0.0 && arr->layers [ 1 ].out_point == 1.5 && arr->layers [ 0 ].in_point == 1.0 && arr->layers [ 0 ].out_point == 7.0;
+
+	actions::script_run ( "layer_precompose layer=Card name=Inside\ncomp_duplicate comp=Arr name=Twin", out );
+	arr = comp::project_find ( "Arr" );
+
+	comp::composition* inside = comp::project_find ( "Inside" );
+	comp::composition* twin = comp::project_find ( "Twin" );
+	bool nested = inside && inside->layers.count ( ) == 1 && inside->layers [ 0 ].name.is ( "Card" ) && inside->layers [ 0 ].id != arr->layers [ 1 ].id && inside->width == 200 && arr->layers [ 1 ].kind == comp::layer_kind::NESTED && arr->layers [ 1 ].source == inside->id && arr->layers [ 1 ].out_point == 1.5;
+	bool copied = twin && twin->layers.count ( ) == 2 && twin->layers [ 0 ].id != arr->layers [ 0 ].id && comp::project_now.active == twin->id && twin->layers [ 1 ].source == inside->id;
+	bool shown = dot_at ( "Arr", 1.2, 100 ) == false;
+	int32_t refused = actions::script_run ( "comp_open comp=Arr\nlayer_split layer=1 time=99\nlayer_trim layer=1 side=middle\nlayer_fit layer=1 mode=diagonal\nkey_shift layer=1 property=rotation by=1\nkey_ease layer=1 property=opacity ease=wobbly\nlayer_slide layer=1 by=500", out );
+
+	comp::project_reset ( );
+
+	return split && moved && keyed && lined && nested && copied && shown && refused == 6;
+}
+
 bool proof::audio_survives_saving_and_export ( ) {
 	media::sound made;
 	media::sound read;

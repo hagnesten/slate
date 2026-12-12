@@ -20,4 +20,6 @@ namespace proof {
 	bool layers_stretch_reverse_and_remap ( );
 
 	bool every_template_builds_and_draws ( );
+
+	bool layers_split_fit_and_precompose ( );
 }

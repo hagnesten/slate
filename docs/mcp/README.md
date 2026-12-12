@@ -77,6 +77,18 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_layer_split` | Cuts a layer in two at `time`. |
+| `slate_layer_trim` | Moves the `in` or `out` point (`side`) to `time`. |
+| `slate_layer_slide` | Moves a layer and its keyframes in time, `by` seconds or `to` a time. |
+| `slate_layer_sequence` | Lines the layers up one after another, with an optional `overlap`. |
+| `slate_layer_center` | Centers a layer in the frame, on both axes or one. |
+| `slate_layer_fit` | Scales a layer to the frame: `contain`, `cover`, `width`, `height` or `stretch`. |
+| `slate_layer_precompose` | Moves a layer into a new composition and nests it in place. |
+| `slate_comp_duplicate` | Copies a composition and opens the copy. |
+| `slate_key_shift` | Moves all keyframes of a property `by` seconds. |
+| `slate_key_scale` | Stretches a property's keyframes by `factor`, keeping the first in place. |
+| `slate_key_reverse` | Plays a property's keyframes backward. |
+| `slate_key_ease` | Sets all keyframes of a property to `ease`, `linear` or `hold`. |
 | `slate_layer_stretch` | Slows down or speeds up a movie, sound or nested composition: `stretch=200` is half speed. |
 | `slate_layer_reverse` | Plays a movie, sound or nested composition backward. |
 | `slate_layer_remap` | Turns time remapping on or off. On, the layer has a `time_remap` property in seconds of its source, to keyframe like any other. |

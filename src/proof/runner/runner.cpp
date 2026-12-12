@@ -99,6 +99,7 @@ const proof::entry proof::entries [ ] = {
 	{ "audio_survives_saving_and_export", audio_survives_saving_and_export },
 	{ "layers_stretch_reverse_and_remap", layers_stretch_reverse_and_remap },
 	{ "every_template_builds_and_draws", every_template_builds_and_draws },
+	{ "layers_split_fit_and_precompose", layers_split_fit_and_precompose },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
 	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },
