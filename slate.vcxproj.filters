@@ -268,6 +268,9 @@
     <Filter Include="src\fx\looks">
       <UniqueIdentifier>{8093F478-9530-4A4B-9F79-33A297B2A1C9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\pattern_shaders">
+      <UniqueIdentifier>{60F02D4D-D7E8-470A-97A4-8B7481B909DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\patterns">
       <UniqueIdentifier>{D2B06802-FECF-49B6-8C5A-39923DFFF9A1}</UniqueIdentifier>
     </Filter>
@@ -882,6 +885,9 @@
     <ClCompile Include="src\fx\looks\looks.cpp">
       <Filter>src\fx\looks</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp">
+      <Filter>src\fx\pattern_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\patterns\patterns.cpp">
       <Filter>src\fx\patterns</Filter>
     </ClCompile>
@@ -1433,6 +1439,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\looks\looks.h">
       <Filter>src\fx\looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h">
+      <Filter>src\fx\pattern_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\patterns\patterns.h">
       <Filter>src\fx\patterns</Filter>

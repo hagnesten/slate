@@ -104,6 +104,7 @@ SOURCES = \
 	src/fx/hue_shaders/hue_shaders.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
+	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
 	src/fx/scenes/scenes.cpp \
@@ -290,6 +291,7 @@ HEADERS = \
 	src/fx/hue_shaders/hue_shaders.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
+	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
 	src/fx/scenes/scenes.h \
