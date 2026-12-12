@@ -53,6 +53,16 @@ namespace media {
 
 	bool avc_read_inter ( avc_decoder& decoder, base::bits_in& from, int32_t address, int32_t type );
 
+	int32_t avc_cbp_increment ( const avc_decoder& decoder, int32_t address, int32_t b8, int32_t luma );
+
+	void avc_cbp_chroma_increments ( const avc_decoder& decoder, int32_t address, int32_t* increments );
+
+	int32_t avc_chroma_mode_increment ( const avc_decoder& decoder, int32_t address );
+
+	int32_t avc_type_increment ( const avc_decoder& decoder, int32_t address );
+
+	int32_t avc_qp_increment ( const avc_decoder& decoder );
+
 	int32_t avc_read_cbp ( avc_decoder& decoder, base::bits_in& from, int32_t address, bool intra );
 
 	void avc_set_qp ( avc_decoder& decoder, avc_block& block );

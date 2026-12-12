@@ -512,18 +512,7 @@ bool media::avc_read_intra ( avc_decoder& decoder, base::bits_in& from, int32_t 
 
 	if ( array == 1 || array == 2 ) {
 		if ( decoder.set->cabac ) {
-			int32_t increment = 0;
-
-			for ( int32_t side = 0; side < 2; side++ ) {
-				int32_t nx = 0;
-				int32_t ny = 0;
-				int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
-
-				if ( neighbor >= 0 && decoder.blocks [ neighbor ].intra && !decoder.blocks [ neighbor ].pcm && decoder.blocks [ neighbor ].chroma_mode != 0 )
-					increment++;
-			}
-
-			block.chroma_mode = avc_cabac_chroma_mode ( decoder.cabac, increment );
+			block.chroma_mode = avc_cabac_chroma_mode ( decoder.cabac, avc_chroma_mode_increment ( decoder, address ) );
 		} else {
 			block.chroma_mode = static_cast < int32_t > ( avc_ue ( from ) );
 		}
@@ -712,6 +701,96 @@ bool media::avc_read_inter ( avc_decoder& decoder, base::bits_in& from, int32_t 
 	return !from.failed;
 }
 
+int32_t media::avc_cbp_increment ( const avc_decoder& decoder, int32_t address, int32_t b8, int32_t luma ) {
+	int32_t increment = 0;
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+		int32_t nx = 0;
+		int32_t ny = 0;
+		int32_t neighbor = avc_locate ( decoder, address, ( b8 & 1 ) * 8 - ( side == 0 ? 1 : 0 ), ( b8 >> 1 ) * 8 - ( side == 1 ? 1 : 0 ), 16, 16, nx, ny );
+		int32_t condition = 0;
+
+		if ( neighbor == address ) {
+			condition = ( luma >> ( ( ny / 8 ) * 2 + nx / 8 ) & 1 ) != 0 ? 0 : 1;
+		} else if ( neighbor >= 0 && !decoder.blocks [ neighbor ].pcm ) {
+			const avc_block& other = decoder.blocks [ neighbor ];
+
+			condition = !other.skip && ( other.cbp >> ( ( ny / 8 ) * 2 + nx / 8 ) & 1 ) != 0 ? 0 : 1;
+		}
+
+		increment += condition << side;
+	}
+
+	return increment;
+}
+
+void media::avc_cbp_chroma_increments ( const avc_decoder& decoder, int32_t address, int32_t* increments ) {
+	increments [ 0 ] = 0;
+	increments [ 1 ] = 0;
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+		int32_t nx = 0;
+		int32_t ny = 0;
+		int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+
+		if ( neighbor < 0 )
+			continue;
+
+		const avc_block& other = decoder.blocks [ neighbor ];
+
+		if ( other.pcm || ( !other.skip && ( other.cbp >> 4 ) != 0 ) )
+			increments [ 0 ] += 1 << side;
+
+		if ( other.pcm || ( !other.skip && ( other.cbp >> 4 ) == 2 ) )
+			increments [ 1 ] += 1 << side;
+	}
+}
+
+int32_t media::avc_chroma_mode_increment ( const avc_decoder& decoder, int32_t address ) {
+	int32_t increment = 0;
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+		int32_t nx = 0;
+		int32_t ny = 0;
+		int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+
+		if ( neighbor >= 0 && decoder.blocks [ neighbor ].intra && !decoder.blocks [ neighbor ].pcm && decoder.blocks [ neighbor ].chroma_mode != 0 )
+			increment++;
+	}
+
+	return increment;
+}
+
+int32_t media::avc_type_increment ( const avc_decoder& decoder, int32_t address ) {
+	int32_t increment = 0;
+	int32_t kind = decoder.head.kind;
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+		int32_t nx = 0;
+		int32_t ny = 0;
+		int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+
+		if ( neighbor < 0 )
+			continue;
+
+		const avc_block& other = decoder.blocks [ neighbor ];
+
+		if ( kind == 2 ? other.kind != 0 && other.kind != 1 : kind == 1 ? !other.skip && !other.direct16 : false )
+			increment += 1;
+	}
+
+	return increment;
+}
+
+int32_t media::avc_qp_increment ( const avc_decoder& decoder ) {
+	if ( decoder.previous_address < 0 || decoder.last_qp_delta == 0 )
+		return 0;
+
+	const avc_block& previous = decoder.blocks [ decoder.previous_address ];
+
+	return !previous.skip && !previous.pcm && ( previous.kind == 2 || previous.cbp != 0 ) ? 1 : 0;
+}
+
 int32_t media::avc_read_cbp ( avc_decoder& decoder, base::bits_in& from, int32_t address, bool intra ) {
 	avc_block& block = decoder.blocks [ address ];
 	int32_t array = decoder.sequence->separate ? 0 : decoder.sequence->chroma;
@@ -727,50 +806,15 @@ int32_t media::avc_read_cbp ( avc_decoder& decoder, base::bits_in& from, int32_t
 
 	int32_t luma = 0;
 
-	for ( int32_t b8 = 0; b8 < 4; b8++ ) {
-		int32_t increment = 0;
-
-		for ( int32_t side = 0; side < 2; side++ ) {
-			int32_t nx = 0;
-			int32_t ny = 0;
-			int32_t neighbor = avc_locate ( decoder, address, ( b8 & 1 ) * 8 - ( side == 0 ? 1 : 0 ), ( b8 >> 1 ) * 8 - ( side == 1 ? 1 : 0 ), 16, 16, nx, ny );
-			int32_t condition = 0;
-
-			if ( neighbor == address ) {
-				condition = ( luma >> ( ( ny / 8 ) * 2 + nx / 8 ) & 1 ) != 0 ? 0 : 1;
-			} else if ( neighbor >= 0 && !decoder.blocks [ neighbor ].pcm ) {
-				const avc_block& other = decoder.blocks [ neighbor ];
-
-				condition = !other.skip && ( other.cbp >> ( ( ny / 8 ) * 2 + nx / 8 ) & 1 ) != 0 ? 0 : 1;
-			}
-
-			increment += condition << side;
-		}
-
-		luma |= static_cast < int32_t > ( avc_decision ( decoder.cabac, 73 + increment ) ) << b8;
-	}
+	for ( int32_t b8 = 0; b8 < 4; b8++ )
+		luma |= static_cast < int32_t > ( avc_decision ( decoder.cabac, 73 + avc_cbp_increment ( decoder, address, b8, luma ) ) ) << b8;
 
 	int32_t chroma = 0;
 
 	if ( array == 1 || array == 2 ) {
 		int32_t increments [ 2 ] = { };
 
-		for ( int32_t side = 0; side < 2; side++ ) {
-			int32_t nx = 0;
-			int32_t ny = 0;
-			int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
-
-			if ( neighbor < 0 )
-				continue;
-
-			const avc_block& other = decoder.blocks [ neighbor ];
-
-			if ( other.pcm || ( !other.skip && ( other.cbp >> 4 ) != 0 ) )
-				increments [ 0 ] += 1 << side;
-
-			if ( other.pcm || ( !other.skip && ( other.cbp >> 4 ) == 2 ) )
-				increments [ 1 ] += 1 << side;
-		}
+		avc_cbp_chroma_increments ( decoder, address, increments );
 
 		if ( avc_decision ( decoder.cabac, 77 + increments [ 0 ] ) )
 			chroma = 1 + static_cast < int32_t > ( avc_decision ( decoder.cabac, 77 + 4 + increments [ 1 ] ) );
@@ -832,21 +876,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 	int32_t type = 0;
 
 	if ( decoder.set->cabac ) {
-		int32_t increment = 0;
-
-		for ( int32_t side = 0; side < 2; side++ ) {
-			int32_t nx = 0;
-			int32_t ny = 0;
-			int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
-
-			if ( neighbor < 0 )
-				continue;
-
-			const avc_block& other = decoder.blocks [ neighbor ];
-
-			if ( kind == 2 ? other.kind != 0 && other.kind != 1 : kind == 1 ? !other.skip && !other.direct16 : false )
-				increment += 1;
-		}
+		int32_t increment = avc_type_increment ( decoder, address );
 
 		type = kind == 2 ? avc_cabac_intra_type ( decoder.cabac, 3, increment ) : kind == 0 ? avc_cabac_p_type ( decoder.cabac ) : avc_cabac_b_type ( decoder.cabac, increment );
 	} else {
@@ -1001,16 +1031,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 		int32_t shift = 6 * ( decoder.sequence->depth - 8 );
 
 		if ( decoder.set->cabac ) {
-			int32_t increment = 0;
-
-			if ( decoder.previous_address >= 0 && decoder.last_qp_delta != 0 ) {
-				const avc_block& previous = decoder.blocks [ decoder.previous_address ];
-
-				if ( !previous.skip && !previous.pcm && ( previous.kind == 2 || previous.cbp != 0 ) )
-					increment = 1;
-			}
-
-			delta = avc_cabac_qp_delta ( decoder.cabac, increment );
+			delta = avc_cabac_qp_delta ( decoder.cabac, avc_qp_increment ( decoder ) );
 		} else {
 			delta = avc_se ( from );
 		}
