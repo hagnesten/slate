@@ -61,6 +61,9 @@
     <Filter Include="src\actions\time_actions">
       <UniqueIdentifier>{8F84A41E-401F-4CA0-84EB-99973AC16DDA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\track_actions">
+      <UniqueIdentifier>{45842F82-50A0-4173-AB36-A4F24FB38954}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\anim">
       <UniqueIdentifier>{C1A1EC25-DA3F-4C21-B462-4B459C81DEB1}</UniqueIdentifier>
     </Filter>
@@ -481,6 +484,9 @@
     <Filter Include="src\workbench\views\timeline">
       <UniqueIdentifier>{A3E0B99E-B30D-45AB-BB98-10E0C0A8B968}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\tracker">
+      <UniqueIdentifier>{D695FFB2-C437-4C0B-9DE3-2529BD726065}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\viewer">
       <UniqueIdentifier>{22297595-6E69-4076-AAC8-9A29A0780E30}</UniqueIdentifier>
     </Filter>
@@ -536,6 +542,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\time_actions\time_actions.cpp">
       <Filter>src\actions\time_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\track_actions\track_actions.cpp">
+      <Filter>src\actions\track_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\anim\expressions\lexer\lexer.cpp">
       <Filter>src\anim\expressions\lexer</Filter>
@@ -870,6 +879,9 @@
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp">
       <Filter>src\workbench\views\timeline</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\tracker\tracker.cpp">
+      <Filter>src\workbench\views\tracker</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp">
       <Filter>src\workbench\views\viewer</Filter>
     </ClCompile>
@@ -923,6 +935,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\time_actions\time_actions.h">
       <Filter>src\actions\time_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\track_actions\track_actions.h">
+      <Filter>src\actions\track_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\anim\expressions\lexer\lexer.h">
       <Filter>src\anim\expressions\lexer</Filter>
@@ -1274,6 +1289,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\timeline\timeline.h">
       <Filter>src\workbench\views\timeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\tracker\tracker.h">
+      <Filter>src\workbench\views\tracker</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer\viewer.h">
       <Filter>src\workbench\views\viewer</Filter>

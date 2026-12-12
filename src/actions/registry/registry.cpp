@@ -13,6 +13,7 @@
 #include "actions/arrange_actions/arrange_actions.h"
 #include "actions/look_actions/look_actions.h"
 #include "actions/caption_actions/caption_actions.h"
+#include "actions/track_actions/track_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -80,6 +81,7 @@ void actions::registry_fill ( ) {
 	arrange_actions_add ( );
 	look_actions_add ( );
 	caption_actions_add ( );
+	track_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

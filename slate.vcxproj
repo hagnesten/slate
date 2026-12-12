@@ -44,6 +44,7 @@
     <ClCompile Include="src\actions\script\script.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
     <ClCompile Include="src\actions\time_actions\time_actions.cpp" />
+    <ClCompile Include="src\actions\track_actions\track_actions.cpp" />
     <ClCompile Include="src\anim\expressions\lexer\lexer.cpp" />
     <ClCompile Include="src\anim\expressions\parser\parser.cpp" />
     <ClCompile Include="src\anim\expressions\run\run.cpp" />
@@ -155,6 +156,7 @@
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp" />
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp" />
+    <ClCompile Include="src\workbench\views\tracker\tracker.cpp" />
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -175,6 +177,7 @@
     <ClInclude Include="src\actions\script\script.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
     <ClInclude Include="src\actions\time_actions\time_actions.h" />
+    <ClInclude Include="src\actions\track_actions\track_actions.h" />
     <ClInclude Include="src\anim\expressions\lexer\lexer.h" />
     <ClInclude Include="src\anim\expressions\parser\parser.h" />
     <ClInclude Include="src\anim\expressions\run\run.h" />
@@ -292,6 +295,7 @@
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />
     <ClInclude Include="src\workbench\views\shelf\shelf.h" />
     <ClInclude Include="src\workbench\views\timeline\timeline.h" />
+    <ClInclude Include="src\workbench\views\tracker\tracker.h" />
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />
   </ItemGroup>
   <ItemGroup>

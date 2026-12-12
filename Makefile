@@ -43,6 +43,7 @@ SOURCES = \
 	src/actions/script/script.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/time_actions/time_actions.cpp \
+	src/actions/track_actions/track_actions.cpp \
 	src/anim/expressions/lexer/lexer.cpp \
 	src/anim/expressions/parser/parser.cpp \
 	src/anim/expressions/run/run.cpp \
@@ -154,6 +155,7 @@ SOURCES = \
 	src/workbench/views/scopes/scopes.cpp \
 	src/workbench/views/shelf/shelf.cpp \
 	src/workbench/views/timeline/timeline.cpp \
+	src/workbench/views/tracker/tracker.cpp \
 	src/workbench/views/viewer/viewer.cpp
 
 HEADERS = \
@@ -174,6 +176,7 @@ HEADERS = \
 	src/actions/script/script.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/time_actions/time_actions.h \
+	src/actions/track_actions/track_actions.h \
 	src/anim/expressions/lexer/lexer.h \
 	src/anim/expressions/parser/parser.h \
 	src/anim/expressions/run/run.h \
@@ -291,6 +294,7 @@ HEADERS = \
 	src/workbench/views/scopes/scopes.h \
 	src/workbench/views/shelf/shelf.h \
 	src/workbench/views/timeline/timeline.h \
+	src/workbench/views/tracker/tracker.h \
 	src/workbench/views/viewer/viewer.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
