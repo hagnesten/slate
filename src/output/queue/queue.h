@@ -1,0 +1,54 @@
+#pragma once
+
+#include "comp/project/project.h"
+#include "media/images/gif/gif.h"
+
+namespace output {
+	enum class job_state : int32_t {
+		WAITING,
+		RENDERING,
+		DONE,
+		FAILED
+	};
+
+	struct job {
+		uint64_t id = 0;
+		uint64_t source = 0;
+		base::text name;
+		base::text path;
+		base::text format;
+		double from = 0.0;
+		double to = 0.0;
+		int32_t scale = 100;
+		job_state state = job_state::WAITING;
+		int32_t done = 0;
+		int32_t total = 0;
+		base::text note;
+		media::gif_writer film;
+	};
+
+	struct queue_state {
+		base::list < job > jobs;
+		uint64_t next_id = 1;
+	};
+
+	extern queue_state queue_now;
+
+	extern const char* const job_state_names [ 4 ];
+
+	void frame_path ( const char* pattern, int32_t number, base::writer& out );
+
+	job& queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale );
+
+	job* queue_find ( uint64_t id );
+
+	void queue_fail ( job& which, const char* note );
+
+	bool queue_frame ( job& which );
+
+	int32_t queue_start ( );
+
+	bool queue_step ( int32_t frames );
+
+	void queue_reset ( );
+}

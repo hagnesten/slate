@@ -2,6 +2,8 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "comp/compose/compose.h"
+#include "output/queue/queue.h"
+#include "base/strings/strings.h"
 #include "media/images/png/png.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
@@ -84,7 +86,135 @@ bool actions::render_pixel ( const base::json& args, base::json& result, base::w
 	return true;
 }
 
+bool actions::render_add ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+
+	if ( !in )
+		return false;
+
+	const char* path = base::json_text ( args, "path", "" );
+	int32_t size = base::length ( path );
+	bool as_gif = size > 4 && base::equal_loose ( path + size - 4, ".gif" );
+	bool as_png = size > 4 && base::equal_loose ( path + size - 4, ".png" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : "png" );
+	double from = base::json_number ( args, "from", 0.0 );
+	double to = base::json_number ( args, "to", in->duration );
+	double scale = base::json_number ( args, "scale", 100.0 );
+
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) ) {
+		error.add ( "format must be png (a numbered picture sequence) or gif; video formats are not built yet" );
+
+		return false;
+	}
+
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) ) {
+		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
+
+		return false;
+	}
+
+	if ( from < 0.0 || to > in->duration + 0.0001 || to <= from || scale < 5.0 || scale > 100.0 ) {
+		error.add ( "'from' and 'to' must lie inside the composition with 'to' after 'from', and scale must be 5 to 100" );
+
+		return false;
+	}
+
+	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ) );
+
+	base::json_put ( result, "job", static_cast < double > ( made.id ) );
+	base::json_put ( result, "comp", in->name.get ( ) );
+	base::json_put ( result, "format", format );
+	base::json_put ( result, "frames", static_cast < double > ( made.total ) );
+
+	return true;
+}
+
+bool actions::render_list ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json& jobs = base::json_set ( result, "jobs" );
+
+	jobs.kind = base::json_kind::ARRAY;
+
+	for ( const output::job& each : output::queue_now.jobs ) {
+		base::json& made = base::json_add ( jobs );
+
+		base::json_put ( made, "job", static_cast < double > ( each.id ) );
+		base::json_put ( made, "comp", each.name.get ( ) );
+		base::json_put ( made, "path", each.path.get ( ) );
+		base::json_put ( made, "format", each.format.get ( ) );
+		base::json_put ( made, "state", output::job_state_names [ static_cast < int32_t > ( each.state ) ] );
+		base::json_put ( made, "frames_done", static_cast < double > ( each.done ) );
+		base::json_put ( made, "frames", static_cast < double > ( each.total ) );
+
+		if ( !each.note.empty ( ) )
+			base::json_put ( made, "note", each.note.get ( ) );
+	}
+
+	return true;
+}
+
+bool actions::render_remove ( const base::json& args, base::json& result, base::writer& error ) {
+	uint64_t id = static_cast < uint64_t > ( base::json_number ( args, "job", 0.0 ) );
+	bool everything = !base::json_find ( args, "job" );
+	int32_t removed = 0;
+
+	for ( int32_t i = output::queue_now.jobs.count ( ) - 1; i >= 0; i-- ) {
+		if ( !everything && output::queue_now.jobs [ i ].id != id )
+			continue;
+
+		output::queue_now.jobs.remove_at ( i );
+		removed++;
+	}
+
+	if ( removed == 0 && !everything ) {
+		error.add ( "no render job " ).number ( static_cast < int64_t > ( id ) );
+
+		return false;
+	}
+
+	base::json_put ( result, "removed", static_cast < double > ( removed ) );
+
+	return true;
+}
+
+bool actions::render_start ( const base::json& args, base::json& result, base::writer& error ) {
+	int32_t started = output::queue_start ( );
+	int32_t failed = 0;
+
+	if ( started == 0 ) {
+		error.add ( "nothing is waiting in the render queue; add a job with render_add" );
+
+		return false;
+	}
+
+	bool wait = base::json_flag ( args, "wait", true );
+
+	while ( wait && output::queue_step ( 8 ) )
+		wait = true;
+
+	for ( const output::job& each : output::queue_now.jobs )
+		if ( each.state == output::job_state::FAILED )
+			failed++;
+
+	base::json_put ( result, "started", static_cast < double > ( started ) );
+	base::json_put ( result, "failed", static_cast < double > ( failed ) );
+
+	return true;
+}
+
 void actions::render_actions_add ( ) {
+	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as a numbered PNG sequence or an animated GIF.", render_add, false );
+
+	with_text ( add, "comp", false, "Composition name; the open one when left out" );
+	with_text ( add, "path", true, "File to write: movie.gif, or shot_####.png where # is the frame number" );
+	with_text ( add, "format", false, "png or gif; taken from the path when left out" );
+	with_number ( add, "from", false, "Start time in seconds" );
+	with_number ( add, "to", false, "End time in seconds" );
+	with_number ( add, "scale", false, "Output size in percent, 5 to 100" );
+	with_keys ( add, "Ctrl+M" );
+	registry_add ( "render_list", "List render queue", "Composition", "Lists the render jobs with their state and progress.", render_list, false );
+	with_number ( registry_add ( "render_remove", "Remove from render queue", "Composition", "Removes one render job, or every job when no number is given.", render_remove, false ), "job", false, "Job number from render_list" );
+	with_flag ( registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue.", render_start, false ), "wait", false, "true returns when rendering has finished (the default); false renders while the interface stays live" );
+
 	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG file, or returns the picture to the caller when no path is given.", render_frame, false );
 
 	with_text ( frame, "comp", false, "Composition name; the open one when left out" );
