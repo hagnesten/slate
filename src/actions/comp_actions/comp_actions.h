@@ -13,6 +13,8 @@ namespace actions {
 
 	bool comp_open ( const base::json& args, base::json& result, base::writer& error );
 
+	bool comp_step ( const base::json& args, base::json& result, base::writer& error );
+
 	bool comp_time ( const base::json& args, base::json& result, base::writer& error );
 
 	void comp_actions_add ( );

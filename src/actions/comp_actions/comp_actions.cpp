@@ -2,6 +2,7 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "comp/project/project.h"
+#include "base/strings/strings.h"
 #include "base/math/math.h"
 
 bool actions::comp_create ( const base::json& args, base::json& result, base::writer& error ) {
@@ -133,6 +134,37 @@ bool actions::comp_time ( const base::json& args, base::json& result, base::writ
 	return true;
 }
 
+bool actions::comp_step ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* found = args_comp ( args, error );
+
+	if ( !found )
+		return false;
+
+	const char* to = base::json_text ( args, "to", "" );
+	double frames = base::json_number ( args, "frames", 1.0 );
+	double frame = static_cast < double > ( static_cast < int64_t > ( found->time * found->rate + 0.5 ) ) + frames;
+	double last = static_cast < double > ( static_cast < int64_t > ( found->duration * found->rate + 0.5 ) ) - 1.0;
+
+	if ( to [ 0 ] && !base::equal ( to, "start" ) && !base::equal ( to, "end" ) ) {
+		error.add ( "'to' must be start or end" );
+
+		return false;
+	}
+
+	if ( base::equal ( to, "start" ) )
+		frame = 0.0;
+
+	if ( base::equal ( to, "end" ) )
+		frame = last;
+
+	frame = base::clamp ( frame, 0.0, base::most ( last, 0.0 ) );
+	found->time = frame / found->rate;
+	base::json_put ( result, "time", found->time );
+	base::json_put ( result, "frame", frame );
+
+	return true;
+}
+
 void actions::comp_actions_add ( ) {
 	action& create = registry_add ( "comp_create", "New composition", "Composition", "Creates a composition and opens it. Defaults: 1920 x 1080, 24 frames per second, 10 seconds.", comp_create, true );
 
@@ -156,6 +188,13 @@ void actions::comp_actions_add ( ) {
 	with_text ( set, "background", false, "Background color, for example #101820" );
 	with_keys ( set, "Ctrl+K" );
 	with_text ( registry_add ( "comp_open", "Open composition", "Composition", "Makes a composition the one shown in the viewer and timeline.", comp_open, false ), "comp", true, "Composition name" );
+
+	action& step = registry_add ( "comp_step", "Step frames", "Composition", "Moves the playhead by a number of frames, or to the start or end.", comp_step, false );
+
+	with_text ( step, "comp", false, "Composition name; the open one when left out" );
+	with_number ( step, "frames", false, "Frames to move; negative goes back; 1 when left out" );
+	with_text ( step, "to", false, "start or end" );
+	with_keys ( step, "Ctrl+Right" );
 
 	action& time = registry_add ( "comp_time", "Go to time", "Composition", "Moves the playhead. Give seconds or a frame number.", comp_time, false );
 

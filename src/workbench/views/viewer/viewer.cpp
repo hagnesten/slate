@@ -1,5 +1,7 @@
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/timecode/timecode.h"
+#include "workbench/playback/playback.h"
+#include "studio/command/command.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "studio/widgets/pane/pane.h"
@@ -48,7 +50,14 @@ void workbench::viewer_transport ( draw::rect bar ) {
 		float cy = key.y + key.h * 0.5f;
 		float half = studio::px ( 5.0f );
 
-		studio::button ( studio::stage_id ( i, id ), key, "", studio::button_kind::QUIET );
+		const char* const commands [ 5 ] = { "play_start", "play_back", "play_toggle", "comp_step", "play_end" };
+
+		if ( studio::button ( studio::stage_id ( i, id ), key, "", studio::button_kind::QUIET ) ) {
+			base::json none;
+
+			none.kind = base::json_kind::OBJECT;
+			studio::command_run ( commands [ i ], none );
+		}
 
 		if ( i == 0 || i == 4 ) {
 			float side = i == 0 ? -1.0f : 1.0f;
@@ -64,8 +73,12 @@ void workbench::viewer_transport ( draw::rect bar ) {
 			draw::triangle ( target, cx + side * half, cy, cx - side * ( half - 3.0f ), cy - half, cx - side * ( half - 3.0f ), cy + half, mark );
 		}
 
-		if ( i == 2 )
+		if ( i == 2 && playback_now.playing ) {
+			draw::fill ( target, draw::rect { base::round ( cx - half ), cy - half, studio::px ( 3.0f ), half * 2.0f }, studio::ink ( studio::tone::INK ) );
+			draw::fill ( target, draw::rect { base::round ( cx + half - studio::px ( 3.0f ) ), cy - half, studio::px ( 3.0f ), half * 2.0f }, studio::ink ( studio::tone::INK ) );
+		} else if ( i == 2 ) {
 			draw::triangle ( target, cx + half + 1.0f, cy, cx - half + 1.0f, cy - half - 1.0f, cx - half + 1.0f, cy + half + 1.0f, studio::ink ( studio::tone::INK ) );
+		}
 	}
 }
 
