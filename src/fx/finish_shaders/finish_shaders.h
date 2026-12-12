@@ -13,5 +13,7 @@ namespace fx {
 
 	extern const char* const bevel_shade;
 
+	extern const char* const roughen_shade;
+
 	void finish_shaders_add ( );
 }

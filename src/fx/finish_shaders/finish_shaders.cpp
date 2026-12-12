@@ -94,7 +94,27 @@ const char* const fx::bevel_shade =
 	"rgb = mix(in1 * (1 - min(-lit, 1)), mix(in1, in1.w, min(lit, 1)), step(0, lit));"
 	"out = vec(rgb.x, rgb.y, rgb.z, in1.w);";
 
+const char* const fx::roughen_shade =
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, k, 0); } out = sum / (r * 2 + 1);"
+	"---"
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, 0, k); } out = sum / (r * 2 + 1);"
+	"---"
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, k, 0); } out = sum / (r * 2 + 1);"
+	"---"
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, 0, k); } out = sum / (r * 2 + 1);"
+	"---"
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, k, 0); } out = sum / (r * 2 + 1);"
+	"---"
+	"r = floor(max(p0.x, 1) * 0.6 + 0.5); sum = 0; repeat k from -r to r { sum = sum + fetch(in0, 0, k); } out = sum / (r * 2 + 1);"
+	"---"
+	"cell = max(p1.x, 1);"
+	"spot = (pos + 0.5) / cell;"
+	"rough = layers(vec(spot.x, spot.y, p2.x / 360 + p14.x * p3.x, 43), 3);"
+	"out = in1 * clamp((under.w - 0.25 - rough * 0.5) * 8 + 0.5, 0, 1);";
+
 void fx::finish_shaders_add ( ) {
+	shade_named ( "roughen_edges", roughen_shade );
+
 	shade_named ( "zoom_blur",
 		"spot = pos + 0.5; area = size;"
 		"cx = area.x * p0.x / 100; cy = area.y * p0.y / 100;"

@@ -1,6 +1,14 @@
 #include "fx/pattern_shaders/pattern_shaders.h"
 
 void fx::pattern_shaders_add ( ) {
+	shade_named ( "fractal_noise",
+		"cell = max(p0.x, 1);"
+		"spot = (pos + 0.5) / cell;"
+		"cloud = layers(vec(spot.x, spot.y, p3.x / 360 + p14.x * p4.x, 3), clamp(floor(p1.x + 0.5), 1, 8));"
+		"light = decode(clamp((cloud - 0.5) * (p2.x / 100) + 0.5, 0, 1)) * under.w;"
+		"rgb = mix(under, light, clamp(p5.x / 100, 0, 1));"
+		"out = vec(rgb.x, rgb.y, rgb.z, under.w);" );
+
 	shade_named ( "stripes",
 		"spot = pos + 0.5;"
 		"a = p3.x * 3.14159265 / 180;"

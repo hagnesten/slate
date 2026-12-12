@@ -1,6 +1,14 @@
 #include "fx/warp_shaders/warp_shaders.h"
 
 void fx::warp_shaders_add ( ) {
+	shade_named ( "turbulent_displace",
+		"spot = pos + 0.5;"
+		"cell = max(p1.x, 1);"
+		"depth = p2.x / 360 + p14.x * p3.x;"
+		"px = (layers(vec(spot.x / cell, spot.y / cell, depth, 5), 3) - 0.5) * 2 * p0.x;"
+		"py = (layers(vec(spot.x / cell, spot.y / cell, depth, 911), 3) - 0.5) * 2 * p0.x;"
+		"out = sample(vec(spot.x + px, spot.y + py, 0, 0));" );
+
 	shade_named ( "polar",
 		"spot = pos + 0.5; area = size;"
 		"reach = min(area.x, area.y) * 0.5;"
