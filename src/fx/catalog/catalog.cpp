@@ -8,6 +8,7 @@
 #include "fx/warps/warps.h"
 #include "fx/patterns/patterns.h"
 #include "fx/finishes/finishes.h"
+#include "fx/looks/looks.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -87,6 +88,7 @@ void fx::catalog_fill ( ) {
 	warps_add ( );
 	patterns_add ( );
 	finishes_add ( );
+	looks_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

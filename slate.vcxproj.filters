@@ -31,6 +31,9 @@
     <Filter Include="src\actions\layer_actions">
       <UniqueIdentifier>{8641A80C-21A6-453B-ADB1-E5FA0B78C94D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\look_actions">
+      <UniqueIdentifier>{D2C2F72B-0078-4A32-9E84-FF3A4DE358E2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\mask_actions">
       <UniqueIdentifier>{517C8F6E-3214-49CF-B789-AAC034CB2D51}</UniqueIdentifier>
     </Filter>
@@ -187,6 +190,9 @@
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\looks">
+      <UniqueIdentifier>{8093F478-9530-4A4B-9F79-33A297B2A1C9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\patterns">
       <UniqueIdentifier>{D2B06802-FECF-49B6-8C5A-39923DFFF9A1}</UniqueIdentifier>
     </Filter>
@@ -246,6 +252,12 @@
     </Filter>
     <Filter Include="src\media">
       <UniqueIdentifier>{2BEFD6CF-9B07-4904-8E0B-9F6579D8D34A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\color">
+      <UniqueIdentifier>{83457C29-11CE-4445-87B8-FE3DD07ED038}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\color\cube">
+      <UniqueIdentifier>{03D62051-4B66-492E-B4A0-1F8420749034}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\fonts">
       <UniqueIdentifier>{8CA326C7-29C9-4818-AA95-6DD12568D69F}</UniqueIdentifier>
@@ -474,6 +486,9 @@
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp">
       <Filter>src\actions\layer_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\look_actions\look_actions.cpp">
+      <Filter>src\actions\look_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp">
       <Filter>src\actions\mask_actions</Filter>
     </ClCompile>
@@ -606,6 +621,9 @@
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\looks\looks.cpp">
+      <Filter>src\fx\looks</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\patterns\patterns.cpp">
       <Filter>src\fx\patterns</Filter>
     </ClCompile>
@@ -644,6 +662,9 @@
     </ClCompile>
     <ClCompile Include="src\mcp\server\server.cpp">
       <Filter>src\mcp\server</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\color\cube\cube.cpp">
+      <Filter>src\media\color\cube</Filter>
     </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
@@ -834,6 +855,9 @@
     <ClInclude Include="src\actions\layer_actions\layer_actions.h">
       <Filter>src\actions\layer_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\look_actions\look_actions.h">
+      <Filter>src\actions\look_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\mask_actions\mask_actions.h">
       <Filter>src\actions\mask_actions</Filter>
     </ClInclude>
@@ -972,6 +996,9 @@
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\looks\looks.h">
+      <Filter>src\fx\looks</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\patterns\patterns.h">
       <Filter>src\fx\patterns</Filter>
     </ClInclude>
@@ -1022,6 +1049,9 @@
     </ClInclude>
     <ClInclude Include="src\mcp\server\server.h">
       <Filter>src\mcp\server</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\color\cube\cube.h">
+      <Filter>src\media\color\cube</Filter>
     </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>

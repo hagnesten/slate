@@ -34,6 +34,7 @@
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp" />
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
+    <ClCompile Include="src\actions\look_actions\look_actions.cpp" />
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
@@ -78,6 +79,7 @@
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
+    <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
@@ -91,6 +93,7 @@
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\host\x11\x11.cpp" />
     <ClCompile Include="src\mcp\server\server.cpp" />
+    <ClCompile Include="src\media\color\cube\cube.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
     <ClCompile Include="src\media\images\gif\gif.cpp" />
@@ -156,6 +159,7 @@
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
     <ClInclude Include="src\actions\footage_actions\footage_actions.h" />
     <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
+    <ClInclude Include="src\actions\look_actions\look_actions.h" />
     <ClInclude Include="src\actions\mask_actions\mask_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
@@ -202,6 +206,7 @@
     <ClInclude Include="src\fx\finishes\finishes.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\grades\grades.h" />
+    <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\tools\tools.h" />
@@ -219,6 +224,7 @@
     <ClInclude Include="src\host\window\window.h" />
     <ClInclude Include="src\host\x11\x11.h" />
     <ClInclude Include="src\mcp\server\server.h" />
+    <ClInclude Include="src\media\color\cube\cube.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
     <ClInclude Include="src\media\images\gif\gif.h" />

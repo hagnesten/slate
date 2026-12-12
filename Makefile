@@ -33,6 +33,7 @@ SOURCES = \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
+	src/actions/look_actions/look_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
@@ -77,6 +78,7 @@ SOURCES = \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grades/grades.cpp \
+	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
@@ -90,6 +92,7 @@ SOURCES = \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
 	src/mcp/server/server.cpp \
+	src/media/color/cube/cube.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/gif/gif.cpp \
@@ -155,6 +158,7 @@ HEADERS = \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
+	src/actions/look_actions/look_actions.h \
 	src/actions/mask_actions/mask_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
@@ -201,6 +205,7 @@ HEADERS = \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/grades/grades.h \
+	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
@@ -218,6 +223,7 @@ HEADERS = \
 	src/host/window/window.h \
 	src/host/x11/x11.h \
 	src/mcp/server/server.h \
+	src/media/color/cube/cube.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/gif/gif.h \
