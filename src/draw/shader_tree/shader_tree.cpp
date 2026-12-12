@@ -101,6 +101,12 @@ const char* const draw::shader_sample_one =
 	"_sdx = _sl - _sp.x; _sdy = _st - _sp.y;"
 	"_out = fetch(in1, _sdx, _sdy) * ((1 - _su) * (1 - _sv)) + fetch(in1, _sdx + 1, _sdy) * (_su * (1 - _sv)) + fetch(in1, _sdx, _sdy + 1) * ((1 - _su) * _sv) + fetch(in1, _sdx + 1, _sdy + 1) * (_su * _sv);";
 
+const char* const draw::shader_sample_in =
+	"_qx = _arg.x - 0.5; _qy = _arg.y - 0.5;"
+	"_ql = floor(_qx); _qt = floor(_qy);"
+	"_qu = _qx - _ql; _qv = _qy - _qt;"
+	"_out = pick(in0, vec(_ql, _qt, _arg.z, _arg.w)) * ((1 - _qu) * (1 - _qv)) + pick(in0, vec(_ql + 1, _qt, _arg.z, _arg.w)) * (_qu * (1 - _qv)) + pick(in0, vec(_ql, _qt + 1, _arg.z, _arg.w)) * ((1 - _qu) * _qv) + pick(in0, vec(_ql + 1, _qt + 1, _arg.z, _arg.w)) * (_qu * _qv);";
+
 const char* const draw::shader_layers =
 	"_lx = _arg.x; _ly = _arg.y; _lz = _arg.z; _ls = _arg.w; _lc = _arg2.x;"
 	"_lsum = 0; _lw = 0.5; _ltotal = 0;"
@@ -447,6 +453,76 @@ draw::shader_value draw::shader_item ( shader_parser& in, const shader_value& in
 	words_add ( in.body, 2 );
 	words_done ( in.body );
 	in.inputs = in.inputs > 3 ? in.inputs : 3;
+
+	return made;
+}
+
+draw::shader_value draw::shader_pick ( shader_parser& in, int32_t which, const shader_value& spot ) {
+	shader_value made;
+	int32_t whole = shader_temp ( in );
+	int32_t inside = shader_temp ( in );
+	int32_t below = shader_temp ( in );
+	int32_t last = shader_temp ( in );
+	int32_t got = shader_temp ( in );
+
+	words_op ( in.body, op_ftoi );
+	shader_put_dest ( in, whole, 15 );
+	shader_operand ( in, spot );
+	words_op ( in.body, op_ige );
+	shader_put_dest ( in, inside, 3 );
+	shader_put_temp ( in, whole, 0x54 );
+	shader_put_ints ( in, 0, 0, 0, 0 );
+	words_op ( in.body, op_ilt );
+	shader_put_dest ( in, below, 3 );
+	shader_put_temp ( in, whole, 0x54 );
+	shader_put_temp ( in, whole, 0xFE );
+	words_op ( in.body, op_and );
+	shader_put_dest ( in, inside, 3 );
+	shader_put_temp ( in, inside, 0x54 );
+	shader_put_temp ( in, below, 0x54 );
+	words_op ( in.body, op_and );
+	shader_put_dest ( in, inside, 1 );
+	shader_put_temp ( in, inside, 0x00 );
+	shader_put_temp ( in, inside, 0x55 );
+	words_op ( in.body, op_iadd );
+	shader_put_dest ( in, last, 3 );
+	shader_put_temp ( in, whole, 0xFE );
+	shader_put_ints ( in, -1, -1, -1, -1 );
+	words_op ( in.body, op_imax );
+	shader_put_dest ( in, whole, 3 );
+	shader_put_temp ( in, whole, 0x54 );
+	shader_put_ints ( in, 0, 0, 0, 0 );
+	words_op ( in.body, op_imin );
+	shader_put_dest ( in, whole, 3 );
+	shader_put_temp ( in, whole, 0x54 );
+	shader_put_temp ( in, last, 0x54 );
+	words_op ( in.body, op_imad );
+	shader_put_dest ( in, whole, 1 );
+	shader_put_temp ( in, whole, 0x55 );
+	shader_put_temp ( in, whole, 0xAA );
+	shader_put_temp ( in, whole, 0x00 );
+	words_op ( in.body, op_ld_structured | 1u << 31 );
+	words_add ( in.body, 0x80008302u );
+	words_add ( in.body, 0x00199983u );
+	shader_put_dest ( in, got, 15 );
+	words_add ( in.body, words_operand ( words_select ( 0 ), place_temp, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( whole ) );
+	words_add ( in.body, words_operand ( 1, place_immediate, 0 ) );
+	words_add ( in.body, 0 );
+	words_add ( in.body, words_operand ( words_swizzle ( 0, 1, 2, 3 ), place_resource, 1 ) );
+	words_add ( in.body, static_cast < uint32_t > ( which ) );
+	shader_int_op ( in, op_and, inside, inside, 0x3f800000u );
+	in.inputs = in.inputs > which + 1 ? in.inputs : which + 1;
+
+	shader_value loaded;
+	shader_value scale;
+
+	loaded.source = shader_source::TEMP;
+	loaded.index = got;
+	scale.source = shader_source::TEMP;
+	scale.index = inside;
+	scale.swizzle = 0x00;
+	made = shader_two ( in, op_mul, loaded, scale );
 
 	return made;
 }
@@ -862,6 +938,9 @@ draw::shader_value draw::shader_call ( shader_parser& in, const char* name ) {
 	if ( base::equal ( name, "sample1" ) && count == 1 )
 		return shader_inline ( in, shader_sample_one, args, 1 );
 
+	if ( base::equal ( name, "sample_in" ) && count == 1 )
+		return shader_inline ( in, shader_sample_in, args, 1 );
+
 	if ( base::equal ( name, "layers" ) && count == 2 )
 		return shader_inline ( in, shader_layers, args, 2 );
 
@@ -937,7 +1016,25 @@ draw::shader_value draw::shader_primary ( shader_parser& in ) {
 		for ( int32_t i = 1; numbered && name [ i ]; i++ )
 			number = name [ i ] >= '0' && name [ i ] <= '9' ? number * 10 + ( name [ i ] - '0' ) : 1000;
 
-		if ( shader_take ( in, '(' ) && ( base::equal ( name, "fetch" ) || base::equal ( name, "fetch_edge" ) ) ) {
+		if ( in.at [ -1 ] != '(' && base::equal ( name, "pick" ) && shader_take ( in, '(' ) ) {
+			char source [ 8 ];
+
+			if ( shader_name ( in, source, 8 ) != 3 || !base::starts ( source, "in" ) || source [ 2 ] < '0' || source [ 2 ] > '7' || !shader_take ( in, ',' ) ) {
+				shader_fail ( in, "write pick(in0, vec(x, y, width, height))" );
+
+				return shader_number ( 0.0f );
+			}
+
+			shader_value spot = shader_expr ( in );
+
+			if ( !shader_take ( in, ')' ) || in.failed ) {
+				shader_fail ( in, "write pick(in0, vec(x, y, width, height))" );
+
+				return shader_number ( 0.0f );
+			}
+
+			made = shader_pick ( in, source [ 2 ] - '0', spot );
+		} else if ( shader_take ( in, '(' ) && ( base::equal ( name, "fetch" ) || base::equal ( name, "fetch_edge" ) ) ) {
 			char source [ 8 ];
 
 			if ( shader_name ( in, source, 8 ) != 3 || !base::starts ( source, "in" ) || source [ 2 ] < '0' || source [ 2 ] > '7' || !shader_take ( in, ',' ) ) {

@@ -81,6 +81,8 @@ namespace draw {
 
 	extern const char* const shader_sample_one;
 
+	extern const char* const shader_sample_in;
+
 	struct shader_local {
 		char name [ 32 ] = { };
 		int32_t temp = 0;
@@ -152,6 +154,8 @@ namespace draw {
 	shader_value shader_hash ( shader_parser& in, const shader_value& spot, bool layer );
 
 	shader_value shader_item ( shader_parser& in, const shader_value& index );
+
+	shader_value shader_pick ( shader_parser& in, int32_t which, const shader_value& spot );
 
 	int32_t shader_local_find ( shader_parser& in, const char* name, bool make );
 
