@@ -576,6 +576,41 @@ bool proof::layers_have_depth_and_cameras ( ) {
 	return flat && far && turned && panned && closer && zoomed && listed && refused == 2 && back;
 }
 
+bool proof::lights_shade_3d_layers ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Lit width=200 height=200 duration=1\nlayer_add_solid name=Wall color=#ffffff width=120 height=120\nlayer_3d\nlayer_add_solid name=Flat color=#ffffff width=20 height=20\nproperty_set property=position value=20,20\nlayer_add_light ambient=0\nproperty_set property=position value=100,100,-300", out ) != 0 )
+		return false;
+
+	const comp::composition* lit = comp::project_find ( "Lit" );
+
+	comp::compose_frame ( *lit, 0.0, frame );
+
+	float center = frame.rgba [ ( 100 * 200 + 100 ) * 4 ];
+	float corner = frame.rgba [ ( 45 * 200 + 45 ) * 4 ];
+	bool falls = center > 0.98f && corner < center - 0.01f && corner > 0.8f && frame.rgba [ ( 20 * 200 + 20 ) * 4 ] == 1.0f;
+
+	actions::script_run ( "property_set layer=Wall property=rotation_y value=60", out );
+	comp::compose_frame ( *lit, 0.0, frame );
+
+	float turned = frame.rgba [ ( 100 * 200 + 100 ) * 4 ];
+	bool dimmer = base::absolute ( turned - 0.5f ) < 0.03f;
+
+	actions::script_run ( "property_set layer=1 property=ambient value=100\nproperty_set layer=1 property=color value=#ff0000", out );
+	comp::compose_frame ( *lit, 0.0, frame );
+
+	bool tinted = frame.rgba [ ( 100 * 200 + 100 ) * 4 ] > 0.98f && frame.rgba [ ( 100 * 200 + 100 ) * 4 + 1 ] < 0.01f && frame.rgba [ ( 100 * 200 + 100 ) * 4 + 3 ] == 1.0f;
+	int32_t refused = actions::script_run ( "layer_add_light intensity=-5\nlayer_3d layer=1", out );
+	bool kind = lit->layers [ 0 ].kind == comp::layer_kind::LIGHT;
+
+	comp::project_reset ( );
+
+	return falls && dimmer && tinted && kind && refused == 2;
+}
+
 bool proof::transitions_bring_layers_in_and_out ( ) {
 	base::writer out;
 

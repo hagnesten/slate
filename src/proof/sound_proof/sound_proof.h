@@ -34,4 +34,6 @@ namespace proof {
 	bool layers_have_depth_and_cameras ( );
 
 	bool transitions_bring_layers_in_and_out ( );
+
+	bool lights_shade_3d_layers ( );
 }

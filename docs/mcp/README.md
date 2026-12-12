@@ -79,6 +79,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
 | `slate_layer_3d` | Gives a layer depth: `position` takes a third value and the layer gains `rotation_x` and `rotation_y`. |
 | `slate_layer_add_camera` | Adds a camera with `position` and `zoom` that 3D layers are seen through. |
+| `slate_layer_add_light` | Adds a point light with `color`, `intensity` and `ambient` that shades 3D layers. |
 | `slate_track_point` | Follows a spot in the picture from `x`,`y` over `from` to `to` and records its path on a new null layer. Returns a confidence from 0 to 1. |
 | `slate_track_stabilize` | Moves a layer against a `track` so the tracked spot stays still. |
 | `slate_track_attach` | Makes a layer follow a `track`, keeping where it sits on the first tracked frame. |
