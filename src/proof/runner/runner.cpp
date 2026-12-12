@@ -107,6 +107,7 @@ const proof::entry proof::entries [ ] = {
 	{ "audio_survives_saving_and_export", audio_survives_saving_and_export },
 	{ "layers_stretch_reverse_and_remap", layers_stretch_reverse_and_remap },
 	{ "more_audio_effects_shape_sound", more_audio_effects_shape_sound },
+	{ "insert_and_overwrite_place_clips", insert_and_overwrite_place_clips },
 	{ "tidy_tools_arrange_and_key", tidy_tools_arrange_and_key },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
 	{ "speech_and_beats_are_found", speech_and_beats_are_found },

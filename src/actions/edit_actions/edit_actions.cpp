@@ -1,5 +1,6 @@
 #include "actions/edit_actions/edit_actions.h"
 #include "actions/arrange_actions/arrange_actions.h"
+#include "actions/footage_actions/footage_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "base/strings/strings.h"
@@ -220,7 +221,137 @@ bool actions::edit_gap ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool actions::edit_place ( const base::json& args, base::json& result, base::writer& error, bool insert ) {
+	comp::composition* in = args_comp ( args, error );
+	base::json made;
+
+	if ( !in )
+		return false;
+
+	double at = base::json_number ( args, "time", in->time );
+
+	if ( at < 0.0 || at > in->duration ) {
+		error.add ( "time must lie inside the composition" );
+
+		return false;
+	}
+
+	made.kind = base::json_kind::OBJECT;
+
+	if ( !layer_add_footage ( args, made, error ) )
+		return false;
+
+	uint64_t fresh = static_cast < uint64_t > ( base::json_number ( made, "id", 0.0 ) );
+	comp::layer* placed = comp::composition_layer ( *in, fresh );
+
+	if ( !placed ) {
+		error.add ( "the footage layer could not be placed" );
+
+		return false;
+	}
+
+	double length = base::json_number ( args, "seconds", placed->out_point - placed->in_point );
+
+	if ( length < 1.0 / in->rate ) {
+		error.add ( "seconds must be at least one frame" );
+
+		return false;
+	}
+
+	edit_move ( *placed, at - placed->in_point );
+	placed->out_point = placed->in_point + length;
+
+	base::list < comp::layer > rebuilt;
+	double end = at + length;
+	int32_t touched = 0;
+
+	for ( const comp::layer& each : in->layers ) {
+		bool clip = each.id != fresh && !each.locked && ( insert || each.kind == comp::layer_kind::FOOTAGE || each.kind == comp::layer_kind::AUDIO );
+		double edge = 0.5 / in->rate;
+
+		if ( !clip || each.out_point <= at + edge || ( !insert && each.in_point >= end - edge ) ) {
+			rebuilt.push ( each );
+
+			continue;
+		}
+
+		touched++;
+
+		if ( insert && each.in_point < at - edge && each.kind != comp::layer_kind::FOOTAGE && each.kind != comp::layer_kind::AUDIO ) {
+			comp::layer& longer = rebuilt.push ( each );
+
+			longer.out_point += length;
+
+			continue;
+		}
+
+		if ( insert && each.in_point >= at - edge ) {
+			edit_move ( rebuilt.push ( each ), length );
+
+			continue;
+		}
+
+		if ( each.in_point < at - edge ) {
+			comp::layer& head = rebuilt.push ( each );
+
+			head.out_point = at;
+		}
+
+		if ( insert || each.out_point > end + edge ) {
+			comp::layer& tail = rebuilt.push ( each );
+			base::writer name;
+
+			if ( each.in_point < at - edge ) {
+				name.add ( each.name.get ( ) ).add ( " 2" );
+				tail.id = comp::project_id ( );
+				tail.name = base::text ( name.get ( ) );
+			}
+
+			if ( insert ) {
+				tail.in_point = at;
+				edit_move ( tail, length );
+			} else {
+				tail.in_point = end;
+			}
+		}
+	}
+
+	in->layers = rebuilt;
+
+	if ( insert )
+		in->duration = base::most ( in->duration, 0.0 ) + length;
+
+	placed = comp::composition_layer ( *in, fresh );
+	describe_layer ( *placed, comp::composition_index ( *in, fresh ), result );
+	base::json_put ( result, "changed_layers", static_cast < double > ( touched ) );
+	base::json_put ( result, "length", length );
+
+	return true;
+}
+
+bool actions::edit_insert ( const base::json& args, base::json& result, base::writer& error ) {
+	return edit_place ( args, result, error, true );
+}
+
+bool actions::edit_overwrite ( const base::json& args, base::json& result, base::writer& error ) {
+	return edit_place ( args, result, error, false );
+}
+
 void actions::edit_actions_add ( ) {
+	action& insert = registry_add ( "edit_insert", "Insert footage", "Edit", "Puts a clip in at a time and pushes everything from there on later to make room, splitting any layer it lands inside. The composition grows by the clip's length.", edit_insert, true );
+
+	with_text ( insert, "comp", false, "Composition name; the open one when left out" );
+	with_text ( insert, "footage", true, "Name of the footage in the bin" );
+	with_number ( insert, "time", false, "Where it goes, in seconds; the playhead when left out" );
+	with_number ( insert, "seconds", false, "How much of the clip to use; all of it when left out" );
+
+	action& over = registry_add ( "edit_overwrite", "Overwrite with footage", "Edit", "Puts a clip in at a time and cuts away whatever footage and audio layers were in its way, without moving anything else.", edit_overwrite, true );
+
+	with_text ( over, "comp", false, "Composition name; the open one when left out" );
+	with_text ( over, "footage", true, "Name of the footage in the bin" );
+	with_number ( over, "time", false, "Where it goes, in seconds; the playhead when left out" );
+	with_number ( over, "seconds", false, "How much of the clip to use; all of it when left out" );
+
 	action& ripple = registry_add ( "edit_ripple", "Ripple trim", "Edit", "Trims the start or end of a layer and moves everything after it so no gap or overlap is left.", edit_ripple, true );
 
 	with_text ( ripple, "comp", false, "Composition name; the open one when left out" );

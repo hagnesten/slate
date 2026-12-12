@@ -391,6 +391,54 @@ bool proof::more_audio_effects_shape_sound ( ) {
 	return sound_ok && tuned && gated && held && raised && boosted && stepped;
 }
 
+bool proof::insert_and_overwrite_place_clips ( ) {
+	media::sound tone;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+
+	voice_tone ( tone, 440.0f, 0.5f );
+	temp_path ( "slate_proof_clip.wav", path );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( tone, 16, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Cut width=64 height=64 rate=10 duration=4\nlayer_add_solid name=Back\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_clip.wav\nlayer_rename name=First\nlayer_add_footage footage=slate_proof_clip.wav\nlayer_rename name=Second\nlayer_slide by=1\nedit_insert footage=slate_proof_clip.wav time=0.5 seconds=0.4" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* cut = comp::project_find ( "Cut" );
+
+	host::remove_file ( path.get ( ) );
+
+	if ( !ran || !cut )
+		return false;
+
+	const comp::layer* back = comp::composition_find ( *cut, "Back" );
+	const comp::layer* first = comp::composition_find ( *cut, "First" );
+	const comp::layer* rest = comp::composition_find ( *cut, "First 2" );
+	const comp::layer* second = comp::composition_find ( *cut, "Second" );
+	const comp::layer* fresh = &cut->layers [ 0 ];
+	bool inserted = cut->layers.count ( ) == 5 && cut->duration == 4.4 && back && back->out_point == 4.4 && first && first->out_point == 0.5 && rest && base::absolute ( static_cast < float > ( rest->in_point - 0.9 ) ) < 0.0001f && base::absolute ( static_cast < float > ( rest->out_point - 1.4 ) ) < 0.0001f && base::absolute ( static_cast < float > ( rest->start - 0.4 ) ) < 0.0001f && second && base::absolute ( static_cast < float > ( second->in_point - 1.4 ) ) < 0.0001f && fresh->in_point == 0.5 && base::absolute ( static_cast < float > ( fresh->out_point - 0.9 ) ) < 0.0001f;
+
+	actions::script_run ( "edit_overwrite footage=slate_proof_clip.wav time=1.2 seconds=0.5", out );
+	back = comp::composition_find ( *cut, "Back" );
+	rest = comp::composition_find ( *cut, "First 2" );
+	second = comp::composition_find ( *cut, "Second" );
+
+	bool placed = cut->layers.count ( ) == 6 && cut->duration == 4.4 && back && back->out_point == 4.4 && rest && base::absolute ( static_cast < float > ( rest->out_point - 1.2 ) ) < 0.0001f && second && base::absolute ( static_cast < float > ( second->in_point - 1.7 ) ) < 0.0001f && base::absolute ( static_cast < float > ( second->out_point - 2.4 ) ) < 0.0001f && base::absolute ( static_cast < float > ( cut->layers [ 0 ].in_point - 1.2 ) ) < 0.0001f;
+
+	actions::script_run ( "edit_overwrite footage=slate_proof_clip.wav time=0 seconds=1.2", out );
+
+	bool swallowed = cut->layers.count ( ) == 4 && !comp::composition_find ( *cut, "First" ) && !comp::composition_find ( *cut, "First 2" ) && comp::composition_find ( *cut, "Second" ) && comp::composition_find ( *cut, "Back" );
+	int32_t refused = actions::script_run ( "edit_insert footage=nothing\nedit_insert footage=slate_proof_clip.wav time=99\nedit_overwrite footage=slate_proof_clip.wav seconds=0", out );
+
+	comp::project_reset ( );
+
+	return inserted && placed && swallowed && refused == 3;
+}
+
 bool proof::tidy_tools_arrange_and_key ( ) {
 	base::writer out;
 

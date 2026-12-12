@@ -21,5 +21,11 @@ namespace actions {
 
 	bool edit_gap ( const base::json& args, base::json& result, base::writer& error );
 
+	bool edit_place ( const base::json& args, base::json& result, base::writer& error, bool insert );
+
+	bool edit_insert ( const base::json& args, base::json& result, base::writer& error );
+
+	bool edit_overwrite ( const base::json& args, base::json& result, base::writer& error );
+
 	void edit_actions_add ( );
 }
