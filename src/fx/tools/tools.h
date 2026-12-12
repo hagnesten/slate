@@ -32,4 +32,8 @@ namespace fx {
 	void copy_canvas ( const draw::canvas& from, draw::canvas& out );
 
 	float noise_at ( uint32_t x, uint32_t y, uint32_t seed );
+
+	float noise_smooth ( float x, float y, float z, uint32_t seed );
+
+	float noise_layers ( float x, float y, float z, int32_t layers, uint32_t seed );
 }

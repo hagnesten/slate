@@ -177,6 +177,54 @@ void fx::copy_canvas ( const draw::canvas& from, draw::canvas& out ) {
 	out.rgba = from.rgba;
 }
 
+float fx::noise_smooth ( float x, float y, float z, uint32_t seed ) {
+	float left = base::floor ( x );
+	float top = base::floor ( y );
+	float back = base::floor ( z );
+	float across = x - left;
+	float down = y - top;
+	float deep = z - back;
+	uint32_t cell_x = static_cast < uint32_t > ( static_cast < int32_t > ( left ) );
+	uint32_t cell_y = static_cast < uint32_t > ( static_cast < int32_t > ( top ) );
+	uint32_t slice = seed + static_cast < uint32_t > ( static_cast < int32_t > ( back ) ) * 7919u;
+	float result [ 2 ];
+	float ease_x = across * across * across * ( across * ( across * 6.0f - 15.0f ) + 10.0f );
+	float ease_y = down * down * down * ( down * ( down * 6.0f - 15.0f ) + 10.0f );
+	const float slopes [ 8 ] [ 2 ] = { { 1.0f, 0.0f }, { 0.7071f, 0.7071f }, { 0.0f, 1.0f }, { -0.7071f, 0.7071f }, { -1.0f, 0.0f }, { -0.7071f, -0.7071f }, { 0.0f, -1.0f }, { 0.7071f, -0.7071f } };
+
+	deep = deep * deep * ( 3.0f - 2.0f * deep );
+
+	for ( uint32_t k = 0; k < 2; k++ ) {
+		float corner [ 4 ];
+
+		for ( uint32_t i = 0; i < 4; i++ ) {
+			const float* slope = slopes [ static_cast < int32_t > ( noise_at ( cell_x + ( i & 1 ), cell_y + ( i >> 1 ), slice + k * 7919u ) * 8.0f ) & 7 ];
+
+			corner [ i ] = slope [ 0 ] * ( across - static_cast < float > ( i & 1 ) ) + slope [ 1 ] * ( down - static_cast < float > ( i >> 1 ) );
+		}
+
+		result [ k ] = base::mix ( base::mix ( corner [ 0 ], corner [ 1 ], ease_x ), base::mix ( corner [ 2 ], corner [ 3 ], ease_x ), ease_y );
+	}
+
+	return base::clamp ( 0.5f + base::mix ( result [ 0 ], result [ 1 ], deep ) * 0.7071f, 0.0f, 1.0f );
+}
+
+float fx::noise_layers ( float x, float y, float z, int32_t layers, uint32_t seed ) {
+	float sum = 0.0f;
+	float weight = 0.5f;
+	float total = 0.0f;
+
+	for ( int32_t i = 0; i < layers; i++ ) {
+		sum += noise_smooth ( x, y, z, seed + static_cast < uint32_t > ( i ) * 101u ) * weight;
+		total += weight;
+		weight *= 0.5f;
+		x *= 2.0f;
+		y *= 2.0f;
+	}
+
+	return total > 0.0f ? sum / total : 0.0f;
+}
+
 float fx::noise_at ( uint32_t x, uint32_t y, uint32_t seed ) {
 	uint32_t mixed = x * 374761393u + y * 668265263u + seed * 2246822519u;
 

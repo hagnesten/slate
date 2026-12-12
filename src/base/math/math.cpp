@@ -46,6 +46,26 @@ float base::cosine ( float value ) {
 	return sine ( value + pi * 0.5f );
 }
 
+float base::angle_of ( float y, float x ) {
+	float wide = absolute ( x );
+	float tall = absolute ( y );
+
+	if ( wide == 0.0f && tall == 0.0f )
+		return 0.0f;
+
+	float ratio = least ( wide, tall ) / most ( wide, tall );
+	float squared = ratio * ratio;
+	float angle = ratio * ( 0.9998660f + squared * ( -0.3302995f + squared * ( 0.1801410f + squared * ( -0.0851330f + squared * 0.0208351f ) ) ) );
+
+	if ( tall > wide )
+		angle = pi * 0.5f - angle;
+
+	if ( x < 0.0f )
+		angle = pi - angle;
+
+	return y < 0.0f ? -angle : angle;
+}
+
 float base::logarithm ( float value ) {
 	if ( value <= 0.0f )
 		return -1.0e30f;

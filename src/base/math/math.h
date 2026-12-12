@@ -30,6 +30,8 @@ namespace base {
 
 	float cosine ( float turns_in_radians );
 
+	float angle_of ( float y, float x );
+
 	float power ( float value, float exponent );
 
 	float exponent ( float value );
