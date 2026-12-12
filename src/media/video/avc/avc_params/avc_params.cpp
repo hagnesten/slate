@@ -173,8 +173,41 @@ bool media::avc_read_set ( avc_decoder& decoder, base::bits_in& from ) {
 	made.bottom_order = base::bits_take ( from, 1 ) != 0;
 	made.groups = static_cast < int32_t > ( avc_ue ( from ) ) + 1;
 
-	if ( made.groups > 1 )
+	if ( made.groups > 8 )
 		return false;
+
+	if ( made.groups > 1 ) {
+		made.group_type = static_cast < int32_t > ( avc_ue ( from ) );
+
+		if ( made.group_type == 0 ) {
+			for ( int32_t i = 0; i < made.groups; i++ )
+				made.run_lengths [ i ] = static_cast < int32_t > ( avc_ue ( from ) ) + 1;
+		} else if ( made.group_type == 2 ) {
+			for ( int32_t i = 0; i + 1 < made.groups; i++ ) {
+				made.top_left [ i ] = static_cast < int32_t > ( avc_ue ( from ) );
+				made.bottom_right [ i ] = static_cast < int32_t > ( avc_ue ( from ) );
+			}
+		} else if ( made.group_type >= 3 && made.group_type <= 5 ) {
+			made.group_direction = base::bits_take ( from, 1 ) != 0;
+			made.group_rate = static_cast < int32_t > ( avc_ue ( from ) ) + 1;
+		} else if ( made.group_type == 6 ) {
+			int32_t units = static_cast < int32_t > ( avc_ue ( from ) ) + 1;
+			int32_t bits = 0;
+
+			while ( ( 1 << bits ) < made.groups )
+				bits++;
+
+			if ( units > 139264 )
+				return false;
+
+			made.group_ids.resize ( units );
+
+			for ( int32_t i = 0; i < units; i++ )
+				made.group_ids [ i ] = static_cast < uint8_t > ( base::bits_take ( from, bits ) );
+		} else if ( made.group_type != 1 ) {
+			return false;
+		}
+	}
 
 	made.references [ 0 ] = static_cast < int32_t > ( avc_ue ( from ) ) + 1;
 	made.references [ 1 ] = static_cast < int32_t > ( avc_ue ( from ) ) + 1;

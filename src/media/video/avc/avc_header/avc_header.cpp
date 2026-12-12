@@ -168,6 +168,16 @@ bool media::avc_read_header ( avc_decoder& decoder, base::bits_in& from, int32_t
 		}
 	}
 
+	if ( set.groups > 1 && set.group_type >= 3 && set.group_type <= 5 ) {
+		int32_t units = sequence.width_mbs * sequence.map_height;
+		int32_t bits = 0;
+
+		while ( ( static_cast < int64_t > ( 1 ) << bits ) * set.group_rate < units + set.group_rate )
+			bits++;
+
+		into.group_cycle = static_cast < int32_t > ( base::bits_take ( from, bits ) );
+	}
+
 	return !from.failed && into.init <= 2 && into.filter <= 2 && into.qp >= -6 * ( sequence.depth - 8 ) && into.qp <= 51;
 }
 
