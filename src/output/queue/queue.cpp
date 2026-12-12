@@ -71,6 +71,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	which.note = base::text ( note );
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
+	which.reel = media::mov_writer { };
 }
 
 bool output::queue_frame ( job& which ) {
@@ -111,7 +112,9 @@ bool output::queue_frame ( job& which ) {
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
 		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
-	} else if ( which.format.is ( "avi" ) ) {
+	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) ) {
+		bool quick = which.format.is ( "mov" );
+		bool loud = comp::mix_heard ( *source );
 		media::picture image;
 		media::jpeg_choice choice;
 		base::list < uint8_t > file;
@@ -119,8 +122,11 @@ bool output::queue_frame ( job& which ) {
 		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
 		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
 
-		if ( which.done == 0 )
-			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, comp::mix_heard ( *source ) ? comp::footage_rate : 0 );
+		if ( which.done == 0 && quick )
+			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
+
+		if ( which.done == 0 && !quick )
+			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
 
 		image.width = frame.width;
 		image.height = frame.height;
@@ -134,13 +140,20 @@ bool output::queue_frame ( job& which ) {
 			return false;
 		}
 
-		media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
+		if ( quick )
+			media::mov_frame ( which.reel, file.data ( ), file.count ( ) );
+		else
+			media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
 
-		if ( which.movie.sound_rate > 0 ) {
+		if ( loud ) {
 			media::sound mixed;
 
 			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
-			media::avi_sound ( which.movie, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+
+			if ( quick )
+				media::mov_sound ( which.reel, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+			else
+				media::avi_sound ( which.movie, mixed.samples.data ( ), media::sound_frames ( mixed ) );
 		}
 	} else {
 		media::picture image;
@@ -192,6 +205,18 @@ bool output::queue_frame ( job& which ) {
 		}
 
 		which.movie = media::avi_writer { };
+	}
+
+	if ( which.format.is ( "mov" ) ) {
+		media::mov_end ( which.reel );
+
+		if ( !host::write_file ( which.path.get ( ), which.reel.file.data ( ), which.reel.file.count ( ) ) ) {
+			queue_fail ( which, "Could not write the file" );
+
+			return false;
+		}
+
+		which.reel = media::mov_writer { };
 	}
 
 	which.state = job_state::DONE;

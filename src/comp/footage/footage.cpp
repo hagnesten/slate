@@ -87,10 +87,12 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
-	if ( media::avi_is ( file.data ( ), file.count ( ) ) ) {
+	bool quick = media::mov_is ( file.data ( ), file.count ( ) );
+
+	if ( quick || media::avi_is ( file.data ( ), file.count ( ) ) ) {
 		into.film.file = static_cast < base::list < uint8_t >&& > ( file );
 
-		if ( !media::avi_read ( into.film ) || !media::film_picture ( into.film, 0, image ) ) {
+		if ( !( quick ? media::mov_read ( into.film ) : media::avi_read ( into.film ) ) || !media::film_picture ( into.film, 0, image ) ) {
 			into.film = media::film { };
 
 			return false;

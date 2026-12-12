@@ -11,7 +11,7 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 	comp::footage made;
 
 	if ( !known && !comp::footage_load ( made, path ) ) {
-		error.add ( "could not read " ).add ( path ).add ( "; PNG, JPEG, GIF, WAV, Motion-JPEG AVI and .cube files work so far" );
+		error.add ( "could not read " ).add ( path ).add ( "; PNG, JPEG, TIFF, GIF, WAV, Motion-JPEG AVI or QuickTime and .cube files work so far" );
 
 		return false;
 	}
@@ -249,7 +249,7 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::footage_actions_add ( ) {
-	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture, sound, movie or lookup table into the project. PNG, JPEG, GIF, WAV, Motion-JPEG AVI and .cube work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
+	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture, sound, movie or lookup table into the project. PNG, JPEG, TIFF, GIF, WAV, Motion-JPEG AVI or QuickTime and .cube work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
 	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
 
 	action& footage = registry_add ( "layer_add_footage", "New footage layer", "Layer", "Adds an imported file to the composition as a layer: a picture centered at its own size, or a sound with volume and pan.", layer_add_footage, true );

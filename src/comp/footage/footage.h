@@ -2,7 +2,7 @@
 
 #include "draw/canvas/canvas.h"
 #include "media/sound/clip/clip.h"
-#include "media/video/avi/avi.h"
+#include "media/video/mov/mov.h"
 #include "media/color/cube/cube.h"
 #include "base/text/text.h"
 #include "base/json/json.h"
