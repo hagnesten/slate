@@ -232,6 +232,9 @@
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\craft_shaders">
+      <UniqueIdentifier>{295C7399-3800-49CC-B95D-748D5E4A801C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\crafts">
       <UniqueIdentifier>{0DB9681B-AD41-4B2E-890A-83E419E19745}</UniqueIdentifier>
     </Filter>
@@ -858,6 +861,9 @@
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\craft_shaders\craft_shaders.cpp">
+      <Filter>src\fx\craft_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\crafts\crafts.cpp">
       <Filter>src\fx\crafts</Filter>
     </ClCompile>
@@ -1421,6 +1427,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\craft_shaders\craft_shaders.h">
+      <Filter>src\fx\craft_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\crafts\crafts.h">
       <Filter>src\fx\crafts</Filter>

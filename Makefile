@@ -92,6 +92,7 @@ SOURCES = \
 	src/fx/channels/channels.cpp \
 	src/fx/color_shaders/color_shaders.cpp \
 	src/fx/colors/colors.cpp \
+	src/fx/craft_shaders/craft_shaders.cpp \
 	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/distort_shaders/distort_shaders.cpp \
@@ -282,6 +283,7 @@ HEADERS = \
 	src/fx/channels/channels.h \
 	src/fx/color_shaders/color_shaders.h \
 	src/fx/colors/colors.h \
+	src/fx/craft_shaders/craft_shaders.h \
 	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \
 	src/fx/distort_shaders/distort_shaders.h \

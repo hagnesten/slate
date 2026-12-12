@@ -272,7 +272,7 @@ void fx::oil_paint ( draw::canvas& picture, const float values [ param_room ] [ 
 
 				float spread = squares / count - ( light / count ) * ( light / count );
 
-				if ( spread >= best )
+				if ( spread >= best - 0.000001f )
 					continue;
 
 				best = spread;
