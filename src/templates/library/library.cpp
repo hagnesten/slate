@@ -2156,7 +2156,210 @@ const templates::design templates::designs [ ] = {
 		"layer_set align=left\n"
 		"property_set property=position value=166,142\n"
 		"layer_add_text text=\"{title}\" name=Note size=34 color=#ffffff\n"
-		"property_set property=position value=960,1000" }
+		"property_set property=position value=960,1000" },
+	{ "bokeh_night", "Bokeh night", "Backgrounds", "Soft city lights drifting out of focus on a dark backdrop.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Night color={background}\n"
+		"fx_bokeh count=70 size=110 brightness=55 color={color}" },
+	{ "retro_floor", "Retro floor", "Backgrounds", "A glowing grid rolling toward the viewer under a dark sky.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Sky color={background}\n"
+		"fx_floor_grid horizon=52 size=0.5 speed=1.5 color={color}" },
+	{ "comic_rush", "Comic rush", "Backgrounds", "Speed lines rushing inward, for a moment of impact.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Page color={color}\n"
+		"fx_speed_lines count=110 clear=55 color=#ffffff speed=14" },
+	{ "rainy_window", "Rainy window", "Backgrounds", "Rain falling over a blurred, dim view.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=View color=#808080\n"
+		"fx_four_color top_left={background} top_right=#2b3a4a bottom_left=#1d2630 bottom_right={background}\n"
+		"fx_bokeh count=18 size=120 brightness=25 color={color}\n"
+		"fx_rain amount=60 length=18 slant=12" },
+	{ "snowfall", "Snowfall", "Backgrounds", "Slow snow at three depths over a cold gradient.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Sky color=#808080\n"
+		"fx_four_color top_left=#1c2a3c top_right=#22344a bottom_left=#3d5670 bottom_right=#2c4058\n"
+		"fx_snow amount=45 size=7 speed=110" },
+	{ "woven_cloth", "Woven cloth", "Backgrounds", "A flat color with the texture of woven fabric.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Cloth color={color}\n"
+		"fx_weave size=18 depth=45\n"
+		"fx_vignette" },
+	{ "engraved_wash", "Engraved wash", "Backgrounds", "A soft gradient redrawn in swelling ruled lines, like a banknote.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Plate color=#808080\n"
+		"fx_fractal_noise size=420 contrast=120\n"
+		"fx_line_screen spacing=10 paper={background} ink={color}" },
+	{ "mirror_hall", "Mirror hall", "Backgrounds", "A pattern of color mirrored in every direction and slowly sliding.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
+		"layer_add_solid name=Hall color=#808080\n"
+		"fx_four_color top_left={color} top_right={background} bottom_left={background} bottom_right={color}\n"
+		"fx_mirror_tile scale=30\n"
+		"key_add property=fx2.offset time=0 value=0,0\n"
+		"key_add property=fx2.offset time=10 value=60,30" },
+	{ "celebration", "Celebration", "Promo", "Confetti falling over a big word of congratulations.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Word size=200 bold=true color=#ffffff\n"
+		"property_set property=position value=960,600\n"
+		"key_add property=scale time=0 value=60,60\n"
+		"key_add property=scale time=0.35 value=106,106 ease=ease\n"
+		"key_add property=scale time=0.5 value=100,100 ease=ease\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=50 color={color}\n"
+		"property_set property=position value=960,730\n"
+		"key_add property=opacity time=0.5 value=0\n"
+		"key_add property=opacity time=1 value=100\n"
+		"layer_add_adjustment name=Confetti\n"
+		"fx_confetti count=420 size=22 speed=320" },
+	{ "winter_sale", "Winter sale", "Promo", "An offer card with snow falling in front of it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background=#1c2a3c\n"
+		"layer_add_shape name=Card shape=rectangle width=1100 height=460 color={color}\n"
+		"key_add property=scale time=0 value=0,0\n"
+		"key_add property=scale time=0.4 value=104,104 ease=ease\n"
+		"key_add property=scale time=0.55 value=100,100 ease=ease\n"
+		"layer_add_text text=\"{title}\" name=Offer size=170 bold=true color=#14181d\n"
+		"property_set property=position value=960,570\n"
+		"key_add property=opacity time=0.4 value=0\n"
+		"key_add property=opacity time=0.8 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=50 bold=true color=#14181d\n"
+		"property_set property=position value=960,690\n"
+		"key_add property=opacity time=0.6 value=0\n"
+		"key_add property=opacity time=1 value=100\n"
+		"layer_add_adjustment name=Snow\n"
+		"fx_snow amount=35 size=8 speed=120" },
+	{ "neon_sign", "Neon sign", "Titles", "The words drawn as glowing neon tubing on a dark wall.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background=#0b0e12\n"
+		"layer_add_text text=\"{title}\" name=Sign size=220 bold=true color=#ffffff\n"
+		"property_set property=position value=960,612\n"
+		"fx_neon_edges color={color} strength=260 glow=14\n"
+		"expression_set property=opacity expression=\"time < 0.6 ? (Math.sin(time * 40) > 0 ? 100 : 20) : 100\"" },
+	{ "impact_title", "Impact title", "Titles", "A title that slams in while speed lines burst out behind it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=4\n"
+		"layer_add_solid name=Burst color={color}\n"
+		"fx_speed_lines count=100 clear=70 color=#ffffff speed=14\n"
+		"layer_add_text text=\"{title}\" name=Title size=230 bold=true color=#14181d\n"
+		"property_set property=position value=960,618\n"
+		"key_add property=scale time=0 value=320,320\n"
+		"key_add property=scale time=0.25 value=100,100 ease=ease\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.12 value=100\n"
+		"layer_set motion_blur=true" },
+	{ "arcade_title", "Arcade title", "Titles", "Chunky lettering over a rolling grid floor, straight from an old game.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=6\n"
+		"layer_add_solid name=Floor color=#0b0e12\n"
+		"fx_floor_grid horizon=58 size=0.5 speed=1.5 color={color}\n"
+		"layer_add_text text=\"{title}\" name=Title size=210 bold=true color=#ffffff\n"
+		"property_set property=position value=960,470\n"
+		"fx_extrude depth=18 angle=90 shade=55\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.8 value=100" },
+	{ "etched_title", "Etched title", "Titles", "A title on a plate of fine engraved lines.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Plate color=#808080\n"
+		"fx_fractal_noise size=500 contrast=110\n"
+		"fx_hatch spacing=9 paper={background} ink=#3a4048\n"
+		"layer_add_text text=\"{title}\" name=Title size=170 bold=true color={color}\n"
+		"property_set property=position value=960,600\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.9 value=100" },
+	{ "shaky_cam", "Hand-held camera", "Frames", "An adjustment layer that makes what is under it sway like a hand-held shot.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color=#808080\n"
+		"fx_four_color\n"
+		"layer_add_shape name=Subject shape=ellipse width=300 color={color}\n"
+		"layer_add_adjustment name=Shake\n"
+		"fx_camera_shake amount=14 speed=3" },
+	{ "bad_signal", "Bad signal", "Frames", "An adjustment layer that breaks what is under it up like a failing broadcast.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color=#808080\n"
+		"fx_four_color\n"
+		"layer_add_shape name=Subject shape=ellipse width=300 color={color}\n"
+		"layer_add_adjustment name=Signal\n"
+		"fx_jitter_rows amount=22 height=4 speed=14\n"
+		"fx_scanlines" },
+	{ "comic_page", "Comic page", "Frames", "An adjustment layer that inks what is under it in cross-hatching, with a border.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_solid name=Sample color=#808080\n"
+		"fx_four_color\n"
+		"layer_add_shape name=Subject shape=ellipse width=420 color=#14181d\n"
+		"layer_add_adjustment name=Ink\n"
+		"fx_hatch spacing=10\n"
+		"fx_frame thickness=14 inset=36 color=#14181d" },
+	{ "plain_border", "Plain border", "Frames", "A thin border set in from the edge of the frame.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"layer_add_adjustment name=Border\n"
+		"fx_frame thickness=6 inset=48 color={color}" },
+	{ "shake_cut", "Shake cut", "Transitions", "An adjustment layer that jolts the picture hard for a moment, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.6\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Jolt\n"
+		"fx_camera_shake amount=0 speed=30\n"
+		"key_add property=fx1.amount time=0 value=0\n"
+		"key_add property=fx1.amount time=0.3 value=90\n"
+		"key_add property=fx1.amount time=0.6 value=0" },
+	{ "stretch_cut", "Stretch cut", "Transitions", "An adjustment layer that smears the picture off to one side and snaps back, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Smear\n"
+		"fx_pixel_stretch line=100 right=1\n"
+		"key_add property=fx1.line time=0 value=100\n"
+		"key_add property=fx1.line time=0.4 value=0 ease=ease\n"
+		"key_add property=fx1.line time=0.8 value=100 ease=ease" },
+	{ "tile_cut", "Tile cut", "Transitions", "An adjustment layer that shatters the picture into shifted squares and puts it back, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Shatter\n"
+		"fx_tiles_shuffle size=120 amount=0\n"
+		"key_add property=fx1.amount time=0 value=0\n"
+		"key_add property=fx1.amount time=0.4 value=260 ease=ease\n"
+		"key_add property=fx1.amount time=0.8 value=0 ease=ease" },
+	{ "party_post", "Party post", "Social", "A square post with a headline under a shower of confetti.",
+		"comp_create name=\"{comp}\" width=1080 height=1080 rate=30 duration=5\n"
+		"comp_set background={background}\n"
+		"layer_add_text text=\"{title}\" name=Headline size=140 bold=true color=#ffffff\n"
+		"property_set property=position value=540,560\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=50 color={color}\n"
+		"property_set property=position value=540,680\n"
+		"layer_add_adjustment name=Confetti\n"
+		"fx_confetti count=260 size=24 speed=300" },
+	{ "glow_story", "Glow story", "Social", "A vertical card with soft lights behind a short headline.",
+		"comp_create name=\"{comp}\" width=1080 height=1920 rate=30 duration=6\n"
+		"layer_add_solid name=Lights color={background}\n"
+		"fx_bokeh count=40 size=120 brightness=50 color={color}\n"
+		"layer_add_text text=\"{title}\" name=Headline size=130 bold=true color=#ffffff\n"
+		"property_set property=position value=540,960\n"
+		"key_add property=opacity time=0.2 value=0\n"
+		"key_add property=opacity time=0.9 value=100\n"
+		"layer_add_text text=\"{subtitle}\" name=Line size=52 color=#ffffff\n"
+		"property_set property=position value=540,1090\n"
+		"key_add property=opacity time=0.7 value=0\n"
+		"key_add property=opacity time=1.3 value=100" },
+	{ "logo_neon", "Neon logo", "Logos", "The name flickers on as a neon sign.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=5\n"
+		"comp_set background=#0b0e12\n"
+		"layer_add_text text=\"{title}\" name=Name size=200 bold=true color=#ffffff\n"
+		"property_set property=position value=960,600\n"
+		"fx_neon_edges color={color} strength=240 glow=16\n"
+		"expression_set property=opacity expression=\"time < 0.9 ? (Math.sin(time * 33) > 0.2 ? 100 : 10) : 100\"\n"
+		"layer_add_text text=\"{subtitle}\" name=Tagline size=40 color=#c8ced6\n"
+		"property_set property=position value=960,740\n"
+		"key_add property=opacity time=1 value=0\n"
+		"key_add property=opacity time=1.6 value=100" },
+	{ "logo_bokeh", "Logo in lights", "Logos", "The name fades up in front of drifting lights.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=6\n"
+		"layer_add_solid name=Lights color={background}\n"
+		"fx_bokeh count=50 size=100 brightness=45 color={color}\n"
+		"layer_add_text text=\"{title}\" name=Name size=180 bold=true color=#ffffff\n"
+		"property_set property=position value=960,596\n"
+		"key_add property=opacity time=0.3 value=0\n"
+		"key_add property=opacity time=1.3 value=100\n"
+		"key_add property=scale time=0.3 value=94,94\n"
+		"key_add property=scale time=6 value=102,102" }
 };
 
 const int32_t templates::design_count = static_cast < int32_t > ( sizeof ( designs ) / sizeof ( designs [ 0 ] ) );
