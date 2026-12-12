@@ -77,6 +77,7 @@
     <ClCompile Include="src\draw\type\type.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
+    <ClCompile Include="src\fx\channels\channels.cpp" />
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
@@ -84,6 +85,7 @@
     <ClCompile Include="src\fx\grades\grades.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
+    <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
     <ClCompile Include="src\fx\warps\warps.cpp" />
@@ -214,6 +216,7 @@
     <ClInclude Include="src\draw\type\type.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
+    <ClInclude Include="src\fx\channels\channels.h" />
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
     <ClInclude Include="src\fx\finishes\finishes.h" />
@@ -221,6 +224,7 @@
     <ClInclude Include="src\fx\grades\grades.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
+    <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\tools\tools.h" />
     <ClInclude Include="src\fx\warps\warps.h" />

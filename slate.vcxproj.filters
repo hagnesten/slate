@@ -184,6 +184,9 @@
     <Filter Include="src\fx\catalog">
       <UniqueIdentifier>{64D94D88-30BE-4A25-AF55-A68DB2A6E705}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\channels">
+      <UniqueIdentifier>{9C633799-10EA-4F46-A5A3-B1F436E70278}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
@@ -204,6 +207,9 @@
     </Filter>
     <Filter Include="src\fx\patterns">
       <UniqueIdentifier>{D2B06802-FECF-49B6-8C5A-39923DFFF9A1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\scenes">
+      <UniqueIdentifier>{B5C903B1-6932-432B-A658-D26F4F38D93C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
@@ -648,6 +654,9 @@
     <ClCompile Include="src\fx\catalog\catalog.cpp">
       <Filter>src\fx\catalog</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\channels\channels.cpp">
+      <Filter>src\fx\channels</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
@@ -668,6 +677,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\patterns\patterns.cpp">
       <Filter>src\fx\patterns</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\scenes\scenes.cpp">
+      <Filter>src\fx\scenes</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
@@ -1053,6 +1065,9 @@
     <ClInclude Include="src\fx\catalog\catalog.h">
       <Filter>src\fx\catalog</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\channels\channels.h">
+      <Filter>src\fx\channels</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>
     </ClInclude>
@@ -1073,6 +1088,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\patterns\patterns.h">
       <Filter>src\fx\patterns</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\scenes\scenes.h">
+      <Filter>src\fx\scenes</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>

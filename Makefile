@@ -76,6 +76,7 @@ SOURCES = \
 	src/draw/type/type.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/catalog/catalog.cpp \
+	src/fx/channels/channels.cpp \
 	src/fx/colors/colors.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/finishes/finishes.cpp \
@@ -83,6 +84,7 @@ SOURCES = \
 	src/fx/grades/grades.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/patterns/patterns.cpp \
+	src/fx/scenes/scenes.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
 	src/fx/warps/warps.cpp \
@@ -213,6 +215,7 @@ HEADERS = \
 	src/draw/type/type.h \
 	src/fx/blurs/blurs.h \
 	src/fx/catalog/catalog.h \
+	src/fx/channels/channels.h \
 	src/fx/colors/colors.h \
 	src/fx/distort/distort.h \
 	src/fx/finishes/finishes.h \
@@ -220,6 +223,7 @@ HEADERS = \
 	src/fx/grades/grades.h \
 	src/fx/looks/looks.h \
 	src/fx/patterns/patterns.h \
+	src/fx/scenes/scenes.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
 	src/fx/warps/warps.h \

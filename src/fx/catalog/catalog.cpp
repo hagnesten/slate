@@ -9,6 +9,8 @@
 #include "fx/patterns/patterns.h"
 #include "fx/finishes/finishes.h"
 #include "fx/looks/looks.h"
+#include "fx/channels/channels.h"
+#include "fx/scenes/scenes.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -89,6 +91,8 @@ void fx::catalog_fill ( ) {
 	patterns_add ( );
 	finishes_add ( );
 	looks_add ( );
+	channels_add ( );
+	scenes_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {
