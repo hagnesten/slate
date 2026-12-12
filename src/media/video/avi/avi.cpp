@@ -1,6 +1,7 @@
 #include "media/video/avi/avi.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/video/h264_read/h264_read.h"
+#include "media/video/prores/prores.h"
 #include "base/math/math.h"
 
 void media::avi_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
@@ -358,6 +359,17 @@ bool media::film_picture ( const film& from, int32_t index, picture& out ) {
 
 	const film_frame& frame = from.frames [ index ];
 	const uint8_t* data = from.file.data ( ) + frame.at;
+
+	if ( from.prores ) {
+		prores_frame planes;
+
+		if ( !prores_read ( data, frame.size, planes ) )
+			return false;
+
+		prores_picture ( planes, out );
+
+		return true;
+	}
 
 	if ( !from.setup.empty ( ) )
 		return h264_picture ( from.setup.data ( ), from.setup.count ( ), data, frame.size, out );

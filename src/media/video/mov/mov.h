@@ -12,6 +12,7 @@ namespace media {
 		base::list < int32_t > open;
 		base::list < uint8_t > setup;
 		bool plain = false;
+		int32_t prores = -1;
 		int32_t width = 0;
 		int32_t height = 0;
 		double rate = 0.0;

@@ -1,5 +1,7 @@
 #include "media/video/mov/mov.h"
+#include "media/video/prores/prores.h"
 #include "base/math/math.h"
+#include "base/strings/strings.h"
 
 void media::mov_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
 	for ( int32_t i = bytes - 1; i >= 0; i-- )
@@ -232,10 +234,11 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 1, 4 );
 		bool coded = !into.setup.empty ( );
-		const char* title = coded ? "H.264" : "Photo JPEG";
-		int32_t title_size = coded ? 5 : 10;
+		bool prores = into.prores >= 0 && into.prores < 6;
+		const char* title = prores ? prores_names [ into.prores ] : coded ? "H.264" : "Photo JPEG";
+		int32_t title_size = prores ? base::length ( title ) : coded ? 5 : 10;
 
-		mov_open ( into, sound ? "sowt" : coded ? "avc1" : "jpeg" );
+		mov_open ( into, sound ? "sowt" : prores ? prores_tags [ into.prores ] : coded ? "avc1" : "jpeg" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 0, 2 );
 		mov_put ( out, 1, 2 );
@@ -273,10 +276,10 @@ void media::mov_end ( mov_writer& into ) {
 			for ( int32_t i = 0; i < 31; i++ )
 				out.push ( i < title_size ? static_cast < uint8_t > ( title [ i ] ) : 0 );
 
-			mov_put ( out, 24, 2 );
+			mov_put ( out, prores && into.prores >= 4 ? 32 : 24, 2 );
 			mov_put ( out, 0xFFFF, 2 );
 
-			if ( coded ) {
+			if ( coded && !prores ) {
 				mov_open ( into, "avcC" );
 
 				for ( uint8_t each : into.setup )
@@ -452,6 +455,7 @@ bool media::mov_read ( film& into ) {
 	into.width = 0;
 	into.height = 0;
 	into.raw = false;
+	into.prores = false;
 
 	if ( !mov_is ( data, size ) )
 		return false;
@@ -460,7 +464,8 @@ bool media::mov_read ( film& into ) {
 
 	for ( const mov_track& track : tracks ) {
 		bool coded = track.format == mov_name ( "avc1" ) && !track.setup.empty ( );
-		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
+		bool prores = prores_profile ( track.format ) >= 0;
+		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || prores || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
 		bool sounds = track.handler == mov_name ( "soun" ) && ( track.format == mov_name ( "sowt" ) || track.format == mov_name ( "twos" ) ) && track.bits == 16 && track.channels >= 1 && track.channels <= 16;
 		int32_t sample = 0;
 
@@ -511,7 +516,8 @@ bool media::mov_read ( film& into ) {
 
 		if ( pictures ) {
 			seen = true;
-			into.setup = track.setup;
+			into.prores = prores;
+			into.setup = prores ? base::list < uint8_t > ( ) : track.setup;
 			into.width = track.width;
 			into.height = track.height;
 			into.rate = static_cast < double > ( track.scale ) / static_cast < double > ( track.delta );
