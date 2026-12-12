@@ -72,6 +72,7 @@
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
+    <ClCompile Include="src\fx\finishes\finishes.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="src\fx\catalog\catalog.h" />
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
+    <ClInclude Include="src\fx\finishes\finishes.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\grades\grades.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />

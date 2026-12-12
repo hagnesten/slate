@@ -7,6 +7,7 @@
 #include "fx/grades/grades.h"
 #include "fx/warps/warps.h"
 #include "fx/patterns/patterns.h"
+#include "fx/finishes/finishes.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -85,6 +86,7 @@ void fx::catalog_fill ( ) {
 	grades_add ( );
 	warps_add ( );
 	patterns_add ( );
+	finishes_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

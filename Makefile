@@ -71,6 +71,7 @@ SOURCES = \
 	src/fx/catalog/catalog.cpp \
 	src/fx/colors/colors.cpp \
 	src/fx/distort/distort.cpp \
+	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/patterns/patterns.cpp \
@@ -189,6 +190,7 @@ HEADERS = \
 	src/fx/catalog/catalog.h \
 	src/fx/colors/colors.h \
 	src/fx/distort/distort.h \
+	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/grades/grades.h \
 	src/fx/patterns/patterns.h \
