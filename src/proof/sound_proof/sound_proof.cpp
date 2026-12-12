@@ -277,7 +277,7 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 
 bool proof::every_template_builds_and_draws ( ) {
 	base::writer out;
-	bool fine = templates::design_count >= 30;
+	bool fine = templates::design_count >= 62;
 
 	comp::project_reset ( );
 

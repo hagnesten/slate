@@ -104,4 +104,4 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Item | State | Where |
 | --- | --- | --- |
 | Template format with exposed controls | Partial | `src/templates/library`, `src/actions/template_actions`; a template is a script of ordinary actions with a title, second line, accent color and background to fill in, and the result is a normal editable composition. The Templates panel in the Text workspace lists them by group and builds one on a click. No per-template controls beyond those four yet |
-| Built-in templates in ten groups | Partial | 30 templates in nine groups: Titles, Social, Logos, Callouts, Backgrounds, Promo, Lists, Frames, Transitions |
+| Built-in templates in ten groups | Partial | 62 templates in ten groups: Titles, Social, Logos, Callouts, Backgrounds, Promo, Lists, Frames, Transitions, Countdowns |
