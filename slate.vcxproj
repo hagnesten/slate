@@ -173,6 +173,7 @@
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp" />
+    <ClCompile Include="src\workbench\views\thumbs\thumbs.cpp" />
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp" />
     <ClCompile Include="src\workbench\views\tracker\tracker.cpp" />
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
@@ -330,6 +331,7 @@
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />
     <ClInclude Include="src\workbench\views\shelf\shelf.h" />
+    <ClInclude Include="src\workbench\views\thumbs\thumbs.h" />
     <ClInclude Include="src\workbench\views\timeline\timeline.h" />
     <ClInclude Include="src\workbench\views\tracker\tracker.h" />
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />

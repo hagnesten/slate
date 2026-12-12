@@ -17,6 +17,7 @@
 #include "actions/script/script.h"
 #include "host/files/files.h"
 #include "templates/custom/custom.h"
+#include "workbench/views/thumbs/thumbs.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -109,6 +110,8 @@ int32_t studio::run ( const host::arguments& given ) {
 
 	if ( capture ) {
 		const char* wanted = argument_after ( given, "--workspace" );
+
+		workbench::thumbs_now.eager = true;
 
 		theme_set ( !argument_has ( given, "--light" ) );
 		scale_set ( static_cast < float > ( argument_number ( given, "--scale", 1.0 ) ) );

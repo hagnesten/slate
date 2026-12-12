@@ -13,6 +13,7 @@
 #include "comp/project/project.h"
 #include "output/queue/queue.h"
 #include "output/preset/preset.h"
+#include "workbench/views/thumbs/thumbs.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "actions/script/script.h"
 #include "base/strings/strings.h"
@@ -402,6 +403,54 @@ bool proof::deliver_panel_sets_output ( ) {
 	studio::frame_now = kept;
 
 	return refused && began && found && cycled && tuned && queued;
+}
+
+bool proof::template_thumbnails_leave_the_project_alone ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::TEXT;
+	workbench::thumbs_now = workbench::thumbs_state { };
+	draw::surface_size ( page, 1440, 900 );
+	actions::script_run ( "comp_create name=Mine width=320 height=180\nlayer_add_solid name=Card", out );
+
+	int32_t past = comp::history_now.past.count ( );
+	uint64_t stamp = comp::project_stamp;
+	uint64_t next = comp::project_now.next_id;
+
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.0 );
+
+	bool one = workbench::thumbs_now.made.count ( ) == 1;
+
+	watch_frames ( page, 0.05, 0.3 );
+
+	const workbench::thumb* first = workbench::thumb_find ( "lower_third" );
+	bool several = workbench::thumbs_now.made.count ( ) == 7 && first && first->picture.width == 128 && first->picture.height == 72;
+	bool untouched = comp::project_now.comps.count ( ) == 1 && comp::project_now.comps [ 0 ].name.is ( "Mine" ) && comp::project_now.comps [ 0 ].layers.count ( ) == 1 && comp::history_now.past.count ( ) == past && comp::project_stamp == stamp && comp::project_now.next_id == next;
+	float gold = 0.0f;
+
+	for ( int32_t i = 0; first && i < first->picture.width * first->picture.height; i++ )
+		gold = base::most ( gold, first->picture.rgba [ i * 4 ] - first->picture.rgba [ i * 4 + 2 ] );
+
+	workbench::thumbs_now.eager = true;
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 0.4 );
+	workbench::thumbs_now.eager = false;
+
+	bool filled = workbench::thumbs_now.made.count ( ) >= 9 && comp::project_now.comps.count ( ) == 1 && comp::history_now.past.count ( ) == past;
+
+	workbench::thumbs_now = workbench::thumbs_state { };
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return one && several && untouched && gold > 0.3f && filled;
 }
 
 bool proof::graph_editor_drags_keys ( ) {

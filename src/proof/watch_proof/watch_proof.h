@@ -25,5 +25,7 @@ namespace proof {
 
 	bool deliver_panel_sets_output ( );
 
+	bool template_thumbnails_leave_the_project_alone ( );
+
 	bool graph_editor_drags_keys ( );
 }

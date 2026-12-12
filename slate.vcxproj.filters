@@ -535,6 +535,9 @@
     <Filter Include="src\workbench\views\shelf">
       <UniqueIdentifier>{A65877F9-C464-42B9-B5C4-3A5FF7368F8E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\thumbs">
+      <UniqueIdentifier>{38DA7A5A-4FA6-41E2-B31F-C4FAD454F566}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\timeline">
       <UniqueIdentifier>{A3E0B99E-B30D-45AB-BB98-10E0C0A8B968}</UniqueIdentifier>
     </Filter>
@@ -983,6 +986,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp">
       <Filter>src\workbench\views\shelf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\thumbs\thumbs.cpp">
+      <Filter>src\workbench\views\thumbs</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp">
       <Filter>src\workbench\views\timeline</Filter>
@@ -1448,6 +1454,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\shelf\shelf.h">
       <Filter>src\workbench\views\shelf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\thumbs\thumbs.h">
+      <Filter>src\workbench\views\thumbs</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\timeline\timeline.h">
       <Filter>src\workbench\views\timeline</Filter>

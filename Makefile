@@ -172,6 +172,7 @@ SOURCES = \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
 	src/workbench/views/shelf/shelf.cpp \
+	src/workbench/views/thumbs/thumbs.cpp \
 	src/workbench/views/timeline/timeline.cpp \
 	src/workbench/views/tracker/tracker.cpp \
 	src/workbench/views/viewer/viewer.cpp
@@ -329,6 +330,7 @@ HEADERS = \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \
 	src/workbench/views/shelf/shelf.h \
+	src/workbench/views/thumbs/thumbs.h \
 	src/workbench/views/timeline/timeline.h \
 	src/workbench/views/tracker/tracker.h \
 	src/workbench/views/viewer/viewer.h
