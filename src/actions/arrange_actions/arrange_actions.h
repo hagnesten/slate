@@ -31,6 +31,8 @@ namespace actions {
 
 	bool key_ease ( const base::json& args, base::json& result, base::writer& error );
 
+	bool shape_repeat ( const base::json& args, base::json& result, base::writer& error );
+
 	bool shape_trim ( const base::json& args, base::json& result, base::writer& error );
 
 	void arrange_actions_add ( );

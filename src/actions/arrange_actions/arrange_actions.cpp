@@ -513,7 +513,93 @@ bool actions::shape_trim ( const base::json& args, base::json& result, base::wri
 	return true;
 }
 
+bool actions::shape_repeat ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	const char* const names [ 4 ] = { "repeat_copies", "repeat_offset", "repeat_rotation", "repeat_scale" };
+	const char* const keys [ 4 ] = { "copies", "offset", "rotation", "scale" };
+	const int32_t sizes [ 4 ] = { 1, 2, 1, 1 };
+	const float starts [ 4 ] = { 3.0f, 0.0f, 0.0f, 100.0f };
+
+	if ( !on )
+		return false;
+
+	if ( on->kind != comp::layer_kind::SHAPE ) {
+		error.add ( "'" ).add ( on->name.get ( ) ).add ( "' is not a shape layer; the repeater works on shapes and drawn paths" );
+
+		return false;
+	}
+
+	if ( base::json_flag ( args, "remove", false ) ) {
+		for ( const char* name : names )
+			for ( int32_t i = on->properties.count ( ) - 1; i >= 0; i-- )
+				if ( on->properties [ i ].name.is ( name ) )
+					on->properties.remove_at ( i );
+
+		base::json_put ( result, "layer", on->name.get ( ) );
+		base::json_put ( result, "repeated", false );
+
+		return true;
+	}
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		comp::property* held = comp::layer_property ( *on, names [ i ] );
+		float value [ 4 ] = { starts [ i ], i == 1 ? 0.0f : 0.0f, 0.0f, 0.0f };
+		const base::json* given = base::json_find ( args, keys [ i ] );
+		int32_t count = 0;
+
+		if ( !held ) {
+			on->properties.push ( comp::property_make ( names [ i ], sizes [ i ], starts [ i ], i == 1 ? 0.0f : 0.0f ) );
+			held = &on->properties.back ( );
+
+			if ( i == 1 ) {
+				float apart [ 4 ] = { on->width * 1.2f, 0.0f, 0.0f, 0.0f };
+
+				comp::property_set ( *held, apart );
+			}
+		}
+
+		if ( !given )
+			continue;
+
+		if ( given->kind == base::json_kind::NUMBER ) {
+			value [ 0 ] = static_cast < float > ( given->number );
+			count = 1;
+		} else if ( !args_values ( given->string.get ( ), value, count ) || count > sizes [ i ] ) {
+			error.add ( "'" ).add ( keys [ i ] ).add ( i == 1 ? "' takes two numbers such as 120,0" : "' takes a number" );
+
+			return false;
+		}
+
+		if ( i == 0 && ( value [ 0 ] < 1.0f || value [ 0 ] > 500.0f ) ) {
+			error.add ( "copies must be 1 to 500" );
+
+			return false;
+		}
+
+		if ( held->keys.empty ( ) )
+			comp::property_set ( *held, value );
+		else
+			comp::property_set_key ( *held, in->time, value );
+	}
+
+	base::json_put ( result, "layer", on->name.get ( ) );
+	base::json_put ( result, "repeated", true );
+
+	return true;
+}
+
 void actions::arrange_actions_add ( ) {
+	action& again = registry_add ( "shape_repeat", "Repeater", "Layer", "Draws copies of a shape, each moved, turned and scaled a step further than the last. Adds repeat_copies, repeat_offset, repeat_rotation and repeat_scale to keyframe.", shape_repeat, true );
+
+	with_text ( again, "comp", false, "Composition name; the open one when left out" );
+	with_text ( again, "layer", false, "Shape layer; the selected layer when left out" );
+	with_number ( again, "copies", false, "How many in all, 1 to 500; 3 when left out" );
+	with_text ( again, "offset", false, "Step between copies as x,y in pixels" );
+	with_number ( again, "rotation", false, "Extra turn per copy in degrees, around the layer's own center" );
+	with_number ( again, "scale", false, "Size of each copy relative to the one before, in percent" );
+	with_flag ( again, "remove", false, "true takes the repeater off again" );
+
 	action& trim_path = registry_add ( "shape_trim", "Trim path", "Layer", "Shows only part of a shape's outline, so lines can draw themselves on. Adds trim_start, trim_end and trim_offset to keyframe.", shape_trim, true );
 
 	with_text ( trim_path, "comp", false, "Composition name; the open one when left out" );

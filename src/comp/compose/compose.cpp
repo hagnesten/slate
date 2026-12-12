@@ -135,6 +135,39 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 			draw::outline_trim ( whole, start [ 0 ], end [ 0 ], offset [ 0 ], out );
 		}
 
+		if ( layer_property ( which, "repeat_copies" ) ) {
+			draw::outline one;
+			float copies [ 4 ] = { 1.0f, 0.0f, 0.0f, 0.0f };
+			float shift [ 4 ] = { };
+			float turn [ 4 ] = { };
+			float grow [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+
+			layer_value ( in, which, "repeat_copies", time, copies );
+			layer_value ( in, which, "repeat_offset", time, shift );
+			layer_value ( in, which, "repeat_rotation", time, turn );
+			layer_value ( in, which, "repeat_scale", time, grow );
+			draw::outline_join ( one, out );
+
+			int32_t count = base::clamp ( static_cast < int32_t > ( copies [ 0 ] + 0.5f ), 1, 500 );
+
+			for ( int32_t copy = 1; copy < count; copy++ ) {
+				float step = static_cast < float > ( copy );
+				float angle = turn [ 0 ] * step * base::pi / 180.0f;
+				float size = base::power ( base::most ( grow [ 0 ], 0.01f ) / 100.0f, step );
+				float turn_x = base::cosine ( angle ) * size;
+				float turn_y = base::sine ( angle ) * size;
+				int32_t shift_at = out.xs.count ( );
+
+				for ( int32_t i = 0; i < one.xs.count ( ); i++ )
+					draw::outline_point ( out, one.xs [ i ] * turn_x - one.ys [ i ] * turn_y + shift [ 0 ] * step, one.xs [ i ] * turn_y + one.ys [ i ] * turn_x + shift [ 1 ] * step );
+
+				for ( int32_t i = 0; i < one.ends.count ( ); i++ ) {
+					out.ends.push ( one.ends [ i ] + shift_at );
+					out.open.push ( one.open [ i ] );
+				}
+			}
+		}
+
 		return true;
 	}
 
