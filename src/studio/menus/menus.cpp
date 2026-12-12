@@ -117,7 +117,14 @@ void studio::menus_draw ( draw::rect window ) {
 	motion_aim ( drop, 1.0f, motion_quick );
 
 	float slide = base::round ( ( 1.0f - motion_read ( drop ) ) * px ( 4.0f ) );
-	draw::rect panel = snap ( draw::rect { base::least ( menus_now.anchor.x, window.x + window.w - wide - px ( 8.0f ) ), menus_now.anchor.y + menus_now.anchor.h + px ( 4.0f ) - slide, wide, tall * static_cast < float > ( rows ) + pad * 2.0f } );
+	float top = menus_now.anchor.y + menus_now.anchor.h + px ( 4.0f );
+	int32_t fit = base::most ( static_cast < int32_t > ( ( window.y + window.h - top - px ( 8.0f ) - pad * 2.0f ) / tall ), 1 );
+	int32_t columns = base::most ( ( rows + fit - 1 ) / fit, 1 );
+	int32_t deep = ( rows + columns - 1 ) / columns;
+	float column_wide = wide - pad * 2.0f;
+	float gap = px ( 4.0f );
+	float whole = column_wide * static_cast < float > ( columns ) + gap * static_cast < float > ( columns - 1 ) + pad * 2.0f;
+	draw::rect panel = snap ( draw::rect { base::most ( base::least ( menus_now.anchor.x, window.x + window.w - whole - px ( 8.0f ) ), window.x + px ( 8.0f ) ), top - slide, whole, tall * static_cast < float > ( deep ) + pad * 2.0f } );
 	draw::rect inner = draw::inset ( panel, pad );
 	draw::rect side { 0.0f, 0.0f, 0.0f, 0.0f };
 	int32_t index = 0;
@@ -129,7 +136,7 @@ void studio::menus_draw ( draw::rect window ) {
 		if ( !base::equal ( each.menu, name ) || ( each.group && !menus_leads ( each ) ) )
 			continue;
 
-		draw::rect row = cut_top ( inner, tall );
+		draw::rect row { inner.x + ( column_wide + gap ) * static_cast < float > ( index / deep ), inner.y + tall * static_cast < float > ( index % deep ), column_wide, tall };
 		draw::rect words { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h };
 		uint64_t row_id = stage_id ( index++, id );
 		base::writer title;
