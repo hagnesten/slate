@@ -232,6 +232,8 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_choice ( studio::stage_id ( "matte", id ), studio::cut_top ( column, tall ), "Matte", matte ? matte->name.get ( ) : "None", "layer_set matte=" );
 	inspector_choice ( studio::stage_id ( "add_mask", id ), studio::cut_top ( column, tall ), "Masks", "Add", "mask_add shape=ellipse " );
 	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
+	inspector_choice ( studio::stage_id ( "smooth_keys", id ), studio::cut_top ( column, tall ), "Keyframes", "Smooth", "key_smooth property=" );
+	inspector_choice ( studio::stage_id ( "sketch_path", id ), studio::cut_top ( column, tall ), "Motion", "Sketch", "motion_sketch points=" );
 	studio::cut_top ( column, studio::px ( 8.0f ) );
 
 	float total = column.y + inspector_now.scroll - body.y;
