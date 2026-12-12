@@ -123,6 +123,7 @@ SOURCES = \
 	src/media/video/h264/h264.cpp \
 	src/media/video/h264_read/h264_read.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
+	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
@@ -285,6 +286,7 @@ HEADERS = \
 	src/media/video/h264/h264.h \
 	src/media/video/h264_read/h264_read.h \
 	src/media/video/h264_tables/h264_tables.h \
+	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \

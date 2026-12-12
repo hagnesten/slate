@@ -124,6 +124,7 @@
     <ClCompile Include="src\media\video\h264\h264.cpp" />
     <ClCompile Include="src\media\video\h264_read\h264_read.cpp" />
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp" />
+    <ClCompile Include="src\media\video\mkv\mkv.cpp" />
     <ClCompile Include="src\media\video\mov\mov.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
@@ -286,6 +287,7 @@
     <ClInclude Include="src\media\video\h264\h264.h" />
     <ClInclude Include="src\media\video\h264_read\h264_read.h" />
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h" />
+    <ClInclude Include="src\media\video\mkv\mkv.h" />
     <ClInclude Include="src\media\video\mov\mov.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />

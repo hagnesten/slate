@@ -7,6 +7,7 @@
 #include "media/video/h264_tables/h264_tables.h"
 #include "media/video/h264_read/h264_read.h"
 #include "media/sound/flac/flac.h"
+#include "media/video/mkv/mkv.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "base/math/math.h"
@@ -542,6 +543,60 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	bool flat = media::h264_read_setup ( plain_stream, plain_setup.data ( ), plain_setup.count ( ) ) && media::h264_read_unit ( plain_stream, plain_sample.data ( ) + 4, plain_sample.count ( ) - 4 ) && base::same ( plain_stream.luma.data ( ), plain_coder.shown_luma.data ( ), plain_stream.luma.count ( ) ) && base::same ( plain_stream.red.data ( ), plain_coder.shown_red.data ( ), plain_stream.red.count ( ) );
 
 	return exact && close && flat;
+}
+
+bool proof::mkv_round_trips ( ) {
+	media::mkv_writer made;
+	media::mkv_writer coded;
+	media::h264_writer coder;
+	media::film read;
+	media::picture frame;
+	media::picture back;
+	base::list < uint8_t > packed;
+	base::list < uint8_t > setup;
+	base::list < float > tone;
+	bool wrote = true;
+
+	media::mkv_begin ( made, 48, 32, 12.5, 8000, nullptr, 0 );
+	media::h264_begin ( coder, 48, 32, 90 );
+	media::h264_setup ( coder, setup );
+	media::mkv_begin ( coded, 48, 32, 25.0, 0, setup.data ( ), setup.count ( ) );
+	tone.resize ( 640 * 2 );
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+		jpeg_scene ( frame, 48, 32 );
+
+		for ( int32_t p = 0; p < 48 * 32; p++ )
+			frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( i * 50 );
+
+		wrote = wrote && media::jpeg_write ( frame, media::jpeg_choice { }, packed );
+		media::mkv_frame ( made, packed.data ( ), packed.count ( ) );
+
+		for ( int32_t s = 0; s < 640; s++ ) {
+			tone [ s * 2 ] = static_cast < float > ( i ) * 0.125f;
+			tone [ s * 2 + 1 ] = -0.25f;
+		}
+
+		media::mkv_sound ( made, tone.data ( ), 640 );
+		media::h264_frame ( coder, frame, packed );
+		media::mkv_frame ( coded, packed.data ( ), packed.count ( ) );
+	}
+
+	media::mkv_end ( made );
+	media::mkv_end ( coded );
+	read.file = made.file;
+
+	bool parsed = wrote && made.open.empty ( ) && media::mkv_is ( read.file.data ( ), read.file.count ( ) ) && !media::mov_is ( read.file.data ( ), read.file.count ( ) ) && media::mkv_read ( read ) && read.width == 48 && read.height == 32 && read.frames.count ( ) == 5 && read.rate == 12.5 && read.setup.empty ( );
+	bool seen = parsed && media::film_picture ( read, 3, back ) && back.width == 48 && base::absolute ( static_cast < float > ( back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] ) - 150.0f ) < 8.0f;
+	bool heard = parsed && read.audio.rate == 8000 && read.audio.channels == 2 && read.audio.samples.count ( ) == 6400 && base::absolute ( read.audio.samples [ 2 * 1280 + 100 ] - 0.25f ) < 0.001f && base::absolute ( read.audio.samples [ 2 * 1280 + 101 ] + 0.25f ) < 0.001f;
+
+	read.file = coded.file;
+
+	bool deep = media::mkv_read ( read ) && read.frames.count ( ) == 5 && read.rate == 25.0 && !read.setup.empty ( ) && read.audio.samples.empty ( ) && media::film_picture ( read, 4, back ) && back.width == 48 && back.height == 32 && base::absolute ( static_cast < float > ( back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] ) - 200.0f ) < 10.0f;
+
+	read.file.resize ( 40 );
+
+	return parsed && seen && heard && deep && !media::mkv_read ( read );
 }
 
 bool proof::flac_round_trips_exactly ( ) {

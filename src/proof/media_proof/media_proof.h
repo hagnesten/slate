@@ -35,6 +35,8 @@ namespace proof {
 
 	bool flac_round_trips_exactly ( );
 
+	bool mkv_round_trips ( );
+
 	bool gif_reads_back_its_frames ( );
 
 	bool tiff_reads_its_packings ( );

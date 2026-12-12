@@ -1,0 +1,400 @@
+#include "media/video/mkv/mkv.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+void media::mkv_id ( base::list < uint8_t >& out, uint32_t id ) {
+	bool started = false;
+
+	for ( int32_t i = 3; i >= 0; i-- ) {
+		uint8_t part = static_cast < uint8_t > ( id >> ( i * 8 ) );
+
+		started = started || part != 0;
+
+		if ( started )
+			out.push ( part );
+	}
+}
+
+void media::mkv_open ( mkv_writer& into, uint32_t id ) {
+	mkv_id ( into.file, id );
+	into.open.push ( into.file.count ( ) );
+	into.file.push ( 0x01 );
+
+	for ( int32_t i = 0; i < 7; i++ )
+		into.file.push ( 0 );
+}
+
+void media::mkv_close ( mkv_writer& into ) {
+	int32_t at = into.open.back ( );
+	uint64_t size = static_cast < uint64_t > ( into.file.count ( ) - at - 8 );
+
+	into.open.pop ( );
+
+	for ( int32_t i = 0; i < 7; i++ )
+		into.file [ at + 1 + i ] = static_cast < uint8_t > ( size >> ( ( 6 - i ) * 8 ) );
+}
+
+void media::mkv_number ( mkv_writer& into, uint32_t id, uint64_t value ) {
+	mkv_id ( into.file, id );
+	into.file.push ( 0x88 );
+
+	for ( int32_t i = 7; i >= 0; i-- )
+		into.file.push ( static_cast < uint8_t > ( value >> ( i * 8 ) ) );
+}
+
+void media::mkv_words ( mkv_writer& into, uint32_t id, const char* text ) {
+	int32_t size = base::length ( text );
+
+	mkv_id ( into.file, id );
+	into.file.push ( static_cast < uint8_t > ( 0x80 | size ) );
+
+	for ( int32_t i = 0; i < size; i++ )
+		into.file.push ( static_cast < uint8_t > ( text [ i ] ) );
+}
+
+void media::mkv_real ( mkv_writer& into, uint32_t id, double value ) {
+	mkv_bits bits;
+
+	bits.real = value;
+	mkv_number ( into, id, bits.whole );
+}
+
+void media::mkv_block ( mkv_writer& into, int32_t track, const uint8_t* data, int64_t size ) {
+	uint64_t whole = static_cast < uint64_t > ( size + 4 );
+
+	into.file.reserve ( into.file.count ( ) + static_cast < int32_t > ( size ) + 16 );
+	into.file.push ( 0xA3 );
+	into.file.push ( 0x01 );
+
+	for ( int32_t i = 6; i >= 0; i-- )
+		into.file.push ( static_cast < uint8_t > ( whole >> ( i * 8 ) ) );
+
+	into.file.push ( static_cast < uint8_t > ( 0x80 | track ) );
+	into.file.push ( 0 );
+	into.file.push ( 0 );
+	into.file.push ( 0x80 );
+
+	for ( int64_t i = 0; i < size; i++ )
+		into.file.push ( data [ i ] );
+}
+
+void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size ) {
+	into = mkv_writer { };
+	into.width = width;
+	into.height = height;
+	into.rate = rate > 0.0 ? rate : 24.0;
+	into.sound_rate = sound_rate;
+	mkv_open ( into, 0x1A45DFA3 );
+	mkv_number ( into, 0x4286, 1 );
+	mkv_number ( into, 0x42F7, 1 );
+	mkv_number ( into, 0x42F2, 4 );
+	mkv_number ( into, 0x42F3, 8 );
+	mkv_words ( into, 0x4282, "matroska" );
+	mkv_number ( into, 0x4287, 4 );
+	mkv_number ( into, 0x4285, 2 );
+	mkv_close ( into );
+	mkv_open ( into, 0x18538067 );
+	mkv_open ( into, 0x1549A966 );
+	mkv_number ( into, 0x2AD7B1, 1000000 );
+	mkv_words ( into, 0x4D80, "Slate" );
+	mkv_words ( into, 0x5741, "Slate" );
+	into.length_at = into.file.count ( ) + 3;
+	mkv_real ( into, 0x4489, 0.0 );
+	mkv_close ( into );
+	mkv_open ( into, 0x1654AE6B );
+	mkv_open ( into, 0xAE );
+	mkv_number ( into, 0xD7, 1 );
+	mkv_number ( into, 0x73C5, 1 );
+	mkv_number ( into, 0x83, 1 );
+	mkv_number ( into, 0x9C, 0 );
+	mkv_words ( into, 0x86, setup_size > 0 ? "V_MPEG4/ISO/AVC" : "V_MJPEG" );
+
+	if ( setup_size > 0 ) {
+		mkv_id ( into.file, 0x63A2 );
+		into.file.push ( 0x40 | static_cast < uint8_t > ( setup_size >> 8 ) );
+		into.file.push ( static_cast < uint8_t > ( setup_size ) );
+
+		for ( int32_t i = 0; i < setup_size; i++ )
+			into.file.push ( setup [ i ] );
+	}
+
+	mkv_number ( into, 0x23E383, static_cast < uint64_t > ( 1000000000.0 / into.rate + 0.5 ) );
+	mkv_open ( into, 0xE0 );
+	mkv_number ( into, 0xB0, static_cast < uint64_t > ( width ) );
+	mkv_number ( into, 0xBA, static_cast < uint64_t > ( height ) );
+	mkv_close ( into );
+	mkv_close ( into );
+
+	if ( sound_rate > 0 ) {
+		mkv_open ( into, 0xAE );
+		mkv_number ( into, 0xD7, 2 );
+		mkv_number ( into, 0x73C5, 2 );
+		mkv_number ( into, 0x83, 2 );
+		mkv_number ( into, 0x9C, 0 );
+		mkv_words ( into, 0x86, "A_PCM/INT/LIT" );
+		mkv_open ( into, 0xE1 );
+		mkv_real ( into, 0xB5, static_cast < double > ( sound_rate ) );
+		mkv_number ( into, 0x9F, 2 );
+		mkv_number ( into, 0x6264, 16 );
+		mkv_close ( into );
+		mkv_close ( into );
+	}
+
+	mkv_close ( into );
+}
+
+void media::mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size ) {
+	if ( into.grouped )
+		mkv_close ( into );
+
+	mkv_open ( into, 0x1F43B675 );
+	mkv_number ( into, 0xE7, static_cast < uint64_t > ( static_cast < double > ( into.frames ) * 1000.0 / into.rate + 0.5 ) );
+	mkv_block ( into, 1, data, size );
+	into.grouped = true;
+	into.frames++;
+}
+
+void media::mkv_sound ( mkv_writer& into, const float* stereo, int32_t frames ) {
+	base::list < uint8_t > packed;
+
+	if ( into.sound_rate < 1 || frames < 1 || !into.grouped )
+		return;
+
+	packed.reserve ( frames * 4 );
+
+	for ( int32_t i = 0; i < frames * 2; i++ ) {
+		float scaled = base::clamp ( stereo [ i ], -1.0f, 1.0f ) * 32767.0f;
+		int32_t whole = static_cast < int32_t > ( scaled < 0.0f ? scaled - 0.5f : scaled + 0.5f );
+
+		packed.push ( static_cast < uint8_t > ( whole ) );
+		packed.push ( static_cast < uint8_t > ( whole >> 8 ) );
+	}
+
+	mkv_block ( into, 2, packed.data ( ), packed.count ( ) );
+	into.sound_frames += frames;
+}
+
+void media::mkv_end ( mkv_writer& into ) {
+	mkv_bits bits;
+
+	if ( into.grouped )
+		mkv_close ( into );
+
+	into.grouped = false;
+	mkv_close ( into );
+	bits.real = static_cast < double > ( into.frames ) * 1000.0 / into.rate;
+
+	for ( int32_t i = 0; i < 8; i++ )
+		into.file [ into.length_at + i ] = static_cast < uint8_t > ( bits.whole >> ( ( 7 - i ) * 8 ) );
+}
+
+bool media::mkv_is ( const uint8_t* data, int64_t size ) {
+	return size > 32 && data [ 0 ] == 0x1A && data [ 1 ] == 0x45 && data [ 2 ] == 0xDF && data [ 3 ] == 0xA3;
+}
+
+uint64_t media::mkv_whole ( const uint8_t* at, int64_t size ) {
+	uint64_t value = 0;
+
+	for ( int64_t i = 0; i < size && i < 8; i++ )
+		value = value << 8 | at [ i ];
+
+	return value;
+}
+
+bool media::mkv_head ( const uint8_t* data, int64_t to, int64_t& at, uint32_t& id, int64_t& size ) {
+	int32_t id_size = 1;
+	int32_t size_size = 1;
+
+	if ( at >= to || data [ at ] == 0 )
+		return false;
+
+	while ( id_size < 4 && !( data [ at ] & 0x80 >> ( id_size - 1 ) ) )
+		id_size++;
+
+	if ( !( data [ at ] & 0x80 >> ( id_size - 1 ) ) || at + id_size >= to )
+		return false;
+
+	id = static_cast < uint32_t > ( mkv_whole ( data + at, id_size ) );
+	at += id_size;
+
+	if ( data [ at ] == 0 )
+		return false;
+
+	while ( size_size < 8 && !( data [ at ] & 0x80 >> ( size_size - 1 ) ) )
+		size_size++;
+
+	if ( at + size_size > to )
+		return false;
+
+	uint64_t raw = mkv_whole ( data + at, size_size ) & ( ( 1ull << ( size_size * 7 ) ) - 1 );
+
+	at += size_size;
+	size = raw == ( 1ull << ( size_size * 7 ) ) - 1 ? to - at : static_cast < int64_t > ( raw );
+
+	return size >= 0 && at + size <= to;
+}
+
+void media::mkv_take_block ( mkv_reader& state, const uint8_t* data, int64_t at, int64_t size ) {
+	if ( size < 5 || !( data [ at ] & 0x80 ) )
+		return;
+
+	uint64_t number = data [ at ] & 0x7F;
+	int32_t offset = static_cast < int16_t > ( data [ at + 1 ] << 8 | data [ at + 2 ] );
+	bool laced = ( data [ at + 3 ] & 0x06 ) != 0;
+	uint64_t time = state.group_time + static_cast < uint64_t > ( offset );
+
+	if ( laced )
+		return;
+
+	if ( number == state.picture_track && at + 4 < 0x7FFFFFF0 ) {
+		film_frame& made = state.into->frames.emplace ( );
+
+		made.at = static_cast < int32_t > ( at + 4 );
+		made.size = static_cast < int32_t > ( size - 4 );
+
+		if ( state.into->frames.count ( ) == 1 )
+			state.first_time = time;
+
+		state.last_time = time;
+	}
+
+	if ( number != state.sound_track )
+		return;
+
+	for ( const mkv_track& each : state.tracks ) {
+		if ( each.number != number )
+			continue;
+
+		int32_t bytes = each.bits / 8;
+
+		for ( int64_t i = 4; i + bytes <= size; i += bytes ) {
+			const uint8_t* part = data + at + i;
+			int32_t value = bytes == 2 ? static_cast < int16_t > ( part [ 0 ] | part [ 1 ] << 8 ) : static_cast < int32_t > ( static_cast < uint32_t > ( part [ 0 ] | part [ 1 ] << 8 | part [ 2 ] << 16 ) << 8 ) >> 8;
+
+			state.into->audio.samples.push ( static_cast < float > ( value ) / ( bytes == 2 ? 32768.0f : 8388608.0f ) );
+		}
+	}
+}
+
+void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int64_t to, int32_t depth ) {
+	for ( int64_t at = from; at < to; ) {
+		uint32_t id = 0;
+		int64_t size = 0;
+		mkv_bits bits;
+
+		if ( !mkv_head ( data, to, at, id, size ) )
+			return;
+
+		const uint8_t* in = data + at;
+		bool inside = id == 0x18538067 || id == 0x1654AE6B || id == 0xAE || id == 0xE0 || id == 0xE1 || id == 0x1F43B675 || id == 0xA0 || id == 0x1549A966;
+
+		if ( id == 0xAE )
+			state.tracks.emplace ( );
+
+		if ( id == 0x1F43B675 && state.picture_track == 0 && state.sound_track == 0 ) {
+			for ( const mkv_track& each : state.tracks ) {
+				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || ( each.codec.is ( "V_MPEG4/ISO/AVC" ) && !each.setup.empty ( ) ) );
+				bool sounds = each.kind == 2 && each.codec.is ( "A_PCM/INT/LIT" ) && ( each.bits == 16 || each.bits == 24 ) && each.channels >= 1;
+
+				if ( pictures && state.picture_track == 0 )
+					state.picture_track = each.number;
+
+				if ( sounds && state.sound_track == 0 )
+					state.sound_track = each.number;
+			}
+		}
+
+		if ( inside && depth < 8 )
+			mkv_walk ( state, data, at, at + size, depth + 1 );
+
+		if ( id == 0x2AD7B1 )
+			state.scale = mkv_whole ( in, size );
+
+		if ( id == 0xE7 )
+			state.group_time = mkv_whole ( in, size );
+
+		if ( ( id == 0xA3 || id == 0xA1 ) && ( state.picture_track != 0 || state.sound_track != 0 ) )
+			mkv_take_block ( state, data, at, size );
+
+		if ( !state.tracks.empty ( ) && depth >= 2 ) {
+			mkv_track& track = state.tracks.back ( );
+
+			if ( id == 0xD7 )
+				track.number = mkv_whole ( in, size );
+
+			if ( id == 0x83 )
+				track.kind = mkv_whole ( in, size );
+
+			if ( id == 0x86 )
+				track.codec = base::text ( reinterpret_cast < const char* > ( in ), static_cast < int32_t > ( base::least ( size, static_cast < int64_t > ( 60 ) ) ) );
+
+			for ( int64_t i = 0; id == 0x63A2 && track.setup.count ( ) < size && i < size; i++ )
+				track.setup.push ( in [ i ] );
+
+			if ( id == 0x23E383 )
+				track.each = mkv_whole ( in, size );
+
+			if ( id == 0xB0 )
+				track.width = static_cast < int32_t > ( mkv_whole ( in, size ) );
+
+			if ( id == 0xBA )
+				track.height = static_cast < int32_t > ( mkv_whole ( in, size ) );
+
+			if ( id == 0x9F )
+				track.channels = static_cast < int32_t > ( mkv_whole ( in, size ) );
+
+			if ( id == 0x6264 )
+				track.bits = static_cast < int32_t > ( mkv_whole ( in, size ) );
+
+			if ( id == 0xB5 && size == 8 ) {
+				bits.whole = mkv_whole ( in, 8 );
+				track.sound_rate = bits.real;
+			}
+
+			if ( id == 0xB5 && size == 4 ) {
+				bits.small_whole = static_cast < uint32_t > ( mkv_whole ( in, 4 ) );
+				track.sound_rate = static_cast < double > ( bits.small_real );
+			}
+		}
+
+		at += size;
+	}
+}
+
+bool media::mkv_read ( film& into ) {
+	const uint8_t* data = into.file.data ( );
+	int64_t size = into.file.count ( );
+	mkv_reader state;
+
+	into.frames.clear ( );
+	into.setup.clear ( );
+	into.audio = sound ( );
+	into.audio.samples.clear ( );
+	into.width = 0;
+	into.height = 0;
+	into.raw = false;
+
+	if ( !mkv_is ( data, size ) )
+		return false;
+
+	state.into = &into;
+	mkv_walk ( state, data, 0, size, 0 );
+
+	for ( const mkv_track& each : state.tracks ) {
+		if ( each.number == state.picture_track && each.number != 0 ) {
+			double span = static_cast < double > ( state.last_time - state.first_time ) * static_cast < double > ( state.scale ) / 1000000000.0;
+
+			into.width = each.width;
+			into.height = each.height;
+			into.setup = each.setup;
+			into.rate = each.each > 0 ? 1000000000.0 / static_cast < double > ( each.each ) : span > 0.0 ? static_cast < double > ( into.frames.count ( ) - 1 ) / span : 24.0;
+		}
+
+		if ( each.number == state.sound_track && each.number != 0 ) {
+			into.audio.channels = each.channels;
+			into.audio.rate = static_cast < int32_t > ( each.sound_rate + 0.5 );
+		}
+	}
+
+	return into.width > 0 && into.height > 0 && !into.frames.empty ( );
+}
