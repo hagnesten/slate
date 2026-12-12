@@ -1,8 +1,13 @@
 #pragma once
 
 #include "draw/canvas/canvas.h"
+#include "media/color/cube/cube.h"
 
 namespace proof {
+	extern media::lut proof_look;
+
+	const media::lut* proof_look_find ( uint64_t id );
+
 	void fx_picture ( draw::canvas& out );
 
 	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f );

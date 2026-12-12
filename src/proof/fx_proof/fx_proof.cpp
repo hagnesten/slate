@@ -3,6 +3,7 @@
 #include "fx/catalog/catalog.h"
 #include "fx/tools/tools.h"
 #include "fx/shading/shading.h"
+#include "fx/looks/looks.h"
 #include "host/gpu/gpu.h"
 #include "host/files/files.h"
 #include "proof/matte_proof/matte_proof.h"
@@ -63,14 +64,32 @@ bool proof::fx_run ( const char* name, draw::canvas& picture, const char* settin
 	return true;
 }
 
+media::lut proof::proof_look;
+
+const media::lut* proof::proof_look_find ( uint64_t id ) {
+	return &proof_look;
+}
+
 bool proof::gpu_effects_match_the_processor ( ) {
 	draw::canvas start;
 	uint32_t seed = 77;
 	int32_t shaded = 0;
 	bool fine = true;
+	fx::look_find kept_looks = fx::looks_source;
 
 	fx::catalog_fill ( );
 	fx::tones_ready ( );
+	media::lut_identity ( proof_look, 5 );
+
+	for ( int32_t i = 0; i < 125; i++ ) {
+		float red = proof_look.rgb [ i * 3 ];
+
+		proof_look.rgb [ i * 3 ] = proof_look.rgb [ i * 3 + 2 ] * 0.8f + 0.1f;
+		proof_look.rgb [ i * 3 + 1 ] = proof_look.rgb [ i * 3 + 1 ] * proof_look.rgb [ i * 3 + 1 ];
+		proof_look.rgb [ i * 3 + 2 ] = red;
+	}
+
+	fx::looks_source = proof_look_find;
 	draw::canvas_size ( start, 41, 23 );
 
 	for ( int32_t i = 0; i < 41 * 23; i++ ) {
@@ -91,6 +110,7 @@ bool proof::gpu_effects_match_the_processor ( ) {
 	if ( !fx::shading_ready ( ) ) {
 		fx::shading_forget ( );
 		fx::shading_now = fx::shading_state { };
+		fx::looks_source = kept_looks;
 
 		return !host::gpu_now.ready;
 	}
@@ -145,8 +165,9 @@ bool proof::gpu_effects_match_the_processor ( ) {
 
 	fx::shading_forget ( );
 	fx::shading_now = fx::shading_state { };
+	fx::looks_source = kept_looks;
 
-	return fine && shaded >= 4;
+	return fine && shaded >= 229;
 }
 
 bool proof::effect_catalog_is_complete ( ) {

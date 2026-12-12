@@ -106,6 +106,7 @@ SOURCES = \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/hue_shaders/hue_shaders.cpp \
+	src/fx/key_shaders/key_shaders.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
@@ -117,6 +118,7 @@ SOURCES = \
 	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/stylize_shaders/stylize_shaders.cpp \
+	src/fx/table_shaders/table_shaders.cpp \
 	src/fx/tone_shaders/tone_shaders.cpp \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
@@ -299,6 +301,7 @@ HEADERS = \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
 	src/fx/hue_shaders/hue_shaders.h \
+	src/fx/key_shaders/key_shaders.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
 	src/fx/pattern_shaders/pattern_shaders.h \
@@ -310,6 +313,7 @@ HEADERS = \
 	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \
 	src/fx/stylize_shaders/stylize_shaders.h \
+	src/fx/table_shaders/table_shaders.h \
 	src/fx/tone_shaders/tone_shaders.h \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \
