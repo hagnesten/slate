@@ -242,13 +242,13 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 }
 
 void actions::render_actions_add ( ) {
-	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an AVI or QuickTime movie with sound, an animated GIF, or a numbered PNG or JPEG sequence.", render_add, false );
+	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an MP4, QuickTime or AVI movie with sound, an animated GIF, or a numbered PNG or JPEG sequence.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "path", true, "File to write: movie.avi, movie.mov, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
+	with_text ( add, "path", true, "File to write: movie.mp4, movie.mov, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number" );
 	with_text ( add, "format", false, "avi, mov, mp4, gif, png or jpg; taken from the path when left out" );
 	with_text ( add, "codec", false, "Picture coding for movies: jpeg or h264; h264 for mp4 and jpeg otherwise when left out" );
-	with_number ( add, "quality", false, "Picture quality for avi, mov and jpg, 1 to 100; 90 when left out" );
+	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds" );
 	with_number ( add, "to", false, "End time in seconds" );

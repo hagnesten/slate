@@ -11,6 +11,8 @@ namespace proof {
 
 	bool queue_writes_sequences_and_gifs ( );
 
+	bool queue_writes_h264_movies ( );
+
 	bool queue_writes_jpeg_frames ( );
 
 	bool movies_export_and_import_back ( );

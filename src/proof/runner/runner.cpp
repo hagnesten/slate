@@ -94,6 +94,7 @@ const proof::entry proof::entries [ ] = {
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },
 	{ "queue_writes_sequences_and_gifs", queue_writes_sequences_and_gifs },
+	{ "queue_writes_h264_movies", queue_writes_h264_movies },
 	{ "queue_writes_jpeg_frames", queue_writes_jpeg_frames },
 	{ "movies_export_and_import_back", movies_export_and_import_back },
 	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },

@@ -193,6 +193,41 @@ bool proof::queue_writes_sequences_and_gifs ( ) {
 	return finished && gif && pictures == 10 && frames && refused == 5 && cleared;
 }
 
+bool proof::queue_writes_h264_movies ( ) {
+	base::writer out;
+	base::writer plain;
+	base::writer quick;
+	base::writer script;
+	base::list < uint8_t > file;
+	base::list < uint8_t > other;
+
+	temp_path ( "slate_proof_coded.mp4", plain );
+	temp_path ( "slate_proof_coded.mov", quick );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Out width=97 height=64 rate=10 duration=0.5\ncomp_set background=#102030\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nrender_add path=\"" ).add ( plain.get ( ) ).add ( "\" quality=70\nrender_add path=\"" ).add ( quick.get ( ) ).add ( "\" codec=h264\nrender_start" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 2 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 1 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].coder.luma.empty ( );
+	bool boxed = ran && host::read_file ( plain.get ( ), file ) && file.count ( ) > 600 && file.count ( ) < 20000 && media::mov_number ( file.data ( ) + 8, 4 ) == media::mov_name ( "isom" ) && host::read_file ( quick.get ( ), other ) && other.count ( ) > 600 && media::mov_number ( other.data ( ) + 8, 4 ) == media::mov_name ( "qt  " );
+	int32_t tracks = 0;
+	int32_t sized = 0;
+
+	for ( int32_t i = 0; boxed && i + 32 < file.count ( ); i++ ) {
+		tracks += media::mov_number ( file.data ( ) + i, 4 ) == media::mov_name ( "avc1" ) && media::mov_number ( file.data ( ) + i + 28, 2 ) == 98 && media::mov_number ( file.data ( ) + i + 30, 2 ) == 64 ? 1 : 0;
+		sized += media::mov_number ( file.data ( ) + i, 4 ) == media::mov_name ( "stsz" ) && media::mov_number ( file.data ( ) + i + 12, 4 ) == 5 ? 1 : 0;
+	}
+
+	host::remove_file ( plain.get ( ) );
+	host::remove_file ( quick.get ( ) );
+
+	int32_t refused = actions::script_run ( "render_add path=x.avi codec=h264\nrender_add path=x.mp4 codec=jpeg\nrender_add path=x.mov codec=vp9", out );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return ran && boxed && tracks == 1 && sized == 1 && refused == 3;
+}
+
 bool proof::queue_writes_jpeg_frames ( ) {
 	base::writer out;
 	base::writer pattern;
