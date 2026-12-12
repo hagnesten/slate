@@ -116,6 +116,7 @@ SOURCES = \
 	src/fx/tools/tools.cpp \
 	src/fx/transitions/transitions.cpp \
 	src/fx/voices/voices.cpp \
+	src/fx/warp_shaders/warp_shaders.cpp \
 	src/fx/warps/warps.cpp \
 	src/fx/wipes/wipes.cpp \
 	src/host/clock/clock.cpp \
@@ -301,6 +302,7 @@ HEADERS = \
 	src/fx/tools/tools.h \
 	src/fx/transitions/transitions.h \
 	src/fx/voices/voices.h \
+	src/fx/warp_shaders/warp_shaders.h \
 	src/fx/warps/warps.h \
 	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \

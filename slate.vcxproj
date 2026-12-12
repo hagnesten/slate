@@ -117,6 +117,7 @@
     <ClCompile Include="src\fx\tools\tools.cpp" />
     <ClCompile Include="src\fx\transitions\transitions.cpp" />
     <ClCompile Include="src\fx\voices\voices.cpp" />
+    <ClCompile Include="src\fx\warp_shaders\warp_shaders.cpp" />
     <ClCompile Include="src\fx\warps\warps.cpp" />
     <ClCompile Include="src\fx\wipes\wipes.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
@@ -302,6 +303,7 @@
     <ClInclude Include="src\fx\tools\tools.h" />
     <ClInclude Include="src\fx\transitions\transitions.h" />
     <ClInclude Include="src\fx\voices\voices.h" />
+    <ClInclude Include="src\fx\warp_shaders\warp_shaders.h" />
     <ClInclude Include="src\fx\warps\warps.h" />
     <ClInclude Include="src\fx\wipes\wipes.h" />
     <ClInclude Include="src\host\clock\clock.h" />

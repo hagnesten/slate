@@ -304,6 +304,9 @@
     <Filter Include="src\fx\voices">
       <UniqueIdentifier>{EFF90613-AEE7-4B3D-A685-D64FCC3CDEBE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\warp_shaders">
+      <UniqueIdentifier>{643E4798-29CB-4A69-AD5B-1E474D2E8080}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\warps">
       <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
     </Filter>
@@ -915,6 +918,9 @@
     <ClCompile Include="src\fx\voices\voices.cpp">
       <Filter>src\fx\voices</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\warp_shaders\warp_shaders.cpp">
+      <Filter>src\fx\warp_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\warps\warps.cpp">
       <Filter>src\fx\warps</Filter>
     </ClCompile>
@@ -1463,6 +1469,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\voices\voices.h">
       <Filter>src\fx\voices</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\warp_shaders\warp_shaders.h">
+      <Filter>src\fx\warp_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\warps\warps.h">
       <Filter>src\fx\warps</Filter>

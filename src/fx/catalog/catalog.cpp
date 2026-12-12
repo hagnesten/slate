@@ -29,6 +29,7 @@
 #include "fx/hue_shaders/hue_shaders.h"
 #include "fx/stylize_shaders/stylize_shaders.h"
 #include "fx/distort_shaders/distort_shaders.h"
+#include "fx/warp_shaders/warp_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -147,6 +148,7 @@ void fx::catalog_fill ( ) {
 	hue_shaders_add ( );
 	stylize_shaders_add ( );
 	distort_shaders_add ( );
+	warp_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {
