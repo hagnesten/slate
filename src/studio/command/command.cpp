@@ -75,6 +75,14 @@ studio::shortcut studio::shortcut_parse ( const char* keys ) {
 
 	if ( base::equal ( keys, "Delete" ) )
 		made.code = host::key::REMOVE;
+	else if ( base::equal ( keys, "Left" ) )
+		made.code = host::key::LEFT;
+	else if ( base::equal ( keys, "Right" ) )
+		made.code = host::key::RIGHT;
+	else if ( base::equal ( keys, "Home" ) )
+		made.code = host::key::HOME;
+	else if ( base::equal ( keys, "End" ) )
+		made.code = host::key::END;
 	else if ( base::equal ( keys, "Enter" ) )
 		made.code = host::key::ENTER;
 	else if ( base::equal ( keys, "Space" ) )

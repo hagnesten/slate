@@ -265,11 +265,71 @@ void workbench::inspector_view ( draw::rect area ) {
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
 	comp::layer* chosen = open ? comp::composition_layer ( *open, comp::project_now.selected ) : nullptr;
 
-	if ( chosen )
+	if ( inspector_now.helping )
+		inspector_help ( open, chosen, body );
+	else if ( chosen )
 		inspector_layer ( *open, *chosen, body );
 	else
 		studio::pane_hint ( body, "Nothing selected", "Select a clip, layer or keyframe" );
 
 	studio::divider_across ( foot.x, foot.y, foot.w );
-	studio::button ( studio::stage_id ( "inspector_ask" ), ask, "What can I do here?", studio::button_kind::PLAIN, draw::icon::INFO );
+
+	if ( studio::button ( studio::stage_id ( "inspector_ask" ), ask, inspector_now.helping ? "Back to properties" : "What can I do here?", studio::button_kind::PLAIN, draw::icon::INFO ) )
+		inspector_now.helping = !inspector_now.helping;
+}
+
+void workbench::inspector_help ( comp::composition* open, comp::layer* chosen, draw::rect body ) {
+	const char* const starting [ 4 ] = { "comp_create", "footage_import", "project_open", "view_finder" };
+	const char* const composing [ 10 ] = { "layer_add_solid", "layer_add_shape", "layer_add_text", "layer_add_path", "footage_import", "layer_add_adjustment", "layer_add_null", "play_toggle", "comp_set", "render_add" };
+	const char* const layering [ 10 ] = { "key_add", "mask_add", "effect_add", "layer_set", "layer_duplicate", "layer_move", "layer_remove", "effect_kinds", "play_toggle", "render_add" };
+	const char* const* names = chosen ? layering : open ? composing : starting;
+	int32_t count = chosen || open ? 10 : 4;
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	draw::rect head = studio::cut_top ( body, studio::px ( 40.0f ) );
+	float tall = studio::px ( 44.0f );
+	float arrived = studio::stage_arrive ( studio::stage_id ( chosen ? "help_layer" : open ? "help_comp" : "help_start" ) );
+	base::writer title;
+	base::json none;
+
+	none.kind = base::json_kind::OBJECT;
+
+	if ( chosen )
+		title.add ( "With " ).add ( chosen->name.get ( ) ).add ( " selected" );
+	else
+		title.add ( open ? "In this composition" : "To get started" );
+
+	studio::label ( draw::rect { head.x + studio::px ( 12.0f ), head.y, head.w - studio::px ( 24.0f ), head.h }, title.get ( ), draw::type_role::STRONG, studio::ink ( studio::tone::INK, arrived ) );
+	studio::divider_across ( head.x, head.y + head.h - 1.0f, head.w );
+	target.clip = draw::overlap ( kept, body );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		const actions::action* each = actions::registry_find ( names [ i ] );
+		draw::rect row { body.x + studio::px ( 4.0f ), body.y + studio::px ( 4.0f ) + tall * static_cast < float > ( i ), body.w - studio::px ( 8.0f ), tall };
+		draw::rect words { row.x + studio::px ( 8.0f ), row.y + studio::px ( 4.0f ), row.w - studio::px ( 16.0f ), studio::px ( 20.0f ) };
+		uint64_t id = studio::stage_id ( i, studio::stage_id ( "inspector_help" ) );
+
+		if ( !each || row.y + row.h > body.y + body.h )
+			continue;
+
+		float keys_wide = each->keys ? studio::label_width ( each->keys, draw::type_role::BODY ) + studio::px ( 12.0f ) : 0.0f;
+
+		draw::fill_round ( target, row, studio::px ( studio::radius_control ), studio::ink ( studio::tone::HOVER, studio::stage_glow ( id, row ) ) );
+		studio::label ( draw::rect { words.x, words.y, words.w - keys_wide, words.h }, each->title, draw::type_role::BODY, studio::ink ( studio::tone::INK, arrived ) );
+
+		if ( each->keys )
+			studio::label ( words, each->keys, draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT, arrived ), studio::align::RIGHT );
+
+		studio::label ( draw::rect { words.x, words.y + studio::px ( 18.0f ), words.w, studio::px ( 16.0f ) }, each->about, draw::type_role::SMALL, studio::ink ( studio::tone::INK_FAINT, arrived ) );
+
+		if ( !studio::stage_pressed ( id, row ) )
+			continue;
+
+		if ( studio::command_needs_input ( *each ) || each->open )
+			studio::finder_ask ( *each );
+		else
+			studio::command_run ( each->name, none );
+	}
+
+	target.clip = kept;
 }

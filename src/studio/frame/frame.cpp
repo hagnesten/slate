@@ -13,6 +13,8 @@
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
 #include "workbench/dock/dock.h"
+#include "workbench/playback/playback.h"
+#include "output/queue/queue.h"
 #include "draw/strokes/strokes.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
@@ -149,6 +151,12 @@ void studio::frame_draw ( ) {
 
 	theme_step ( );
 	menus_gather ( );
+
+	if ( workbench::playback_step ( motion_shared.time ) )
+		motion_shared.moving++;
+
+	if ( output::queue_step ( 2 ) )
+		motion_shared.moving++;
 
 	if ( menus_now.open >= 0 || finder_now.open ) {
 		stage_now.mouse.inside = false;

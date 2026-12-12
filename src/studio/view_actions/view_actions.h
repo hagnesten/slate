@@ -11,6 +11,18 @@ namespace studio {
 
 	bool view_finder ( const base::json& args, base::json& result, base::writer& error );
 
+	bool play_toggle ( const base::json& args, base::json& result, base::writer& error );
+
+	bool play_stop ( const base::json& args, base::json& result, base::writer& error );
+
+	bool play_back ( const base::json& args, base::json& result, base::writer& error );
+
+	bool play_start ( const base::json& args, base::json& result, base::writer& error );
+
+	bool play_end ( const base::json& args, base::json& result, base::writer& error );
+
+	bool view_help ( const base::json& args, base::json& result, base::writer& error );
+
 	bool view_state ( const base::json& args, base::json& result, base::writer& error );
 
 	void view_actions_add ( );
