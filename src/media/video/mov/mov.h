@@ -34,6 +34,7 @@ namespace media {
 		base::list < uint32_t > sizes;
 		base::list < uint64_t > chunks;
 		base::list < uint32_t > runs;
+		base::list < uint8_t > setup;
 	};
 
 	void mov_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes );

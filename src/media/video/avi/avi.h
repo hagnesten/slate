@@ -19,6 +19,7 @@ namespace media {
 		int32_t bits = 24;
 		base::list < film_frame > frames;
 		base::list < uint8_t > file;
+		base::list < uint8_t > setup;
 		sound audio;
 	};
 

@@ -397,6 +397,20 @@ void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list
 				track.channels = static_cast < int32_t > ( mov_number ( in + 32, 2 ) );
 				track.bits = static_cast < int32_t > ( mov_number ( in + 34, 2 ) );
 				track.sound_rate = static_cast < int32_t > ( mov_number ( in + 40, 2 ) );
+
+				for ( int64_t inner = 94; track.format == mov_name ( "avc1" ) && inner + 8 <= room; ) {
+					int64_t size = mov_number ( in + inner, 4 );
+
+					if ( size < 8 || inner + size > room )
+						break;
+
+					bool wanted = mov_number ( in + inner + 4, 4 ) == mov_name ( "avcC" ) && track.setup.empty ( );
+
+					for ( int64_t i = 8; wanted && i < size; i++ )
+						track.setup.push ( in [ inner + i ] );
+
+					inner += size;
+				}
 			}
 
 			if ( kind == mov_name ( "stts" ) && room >= 16 )
@@ -432,6 +446,7 @@ bool media::mov_read ( film& into ) {
 	bool seen = false;
 
 	into.frames.clear ( );
+	into.setup.clear ( );
 	into.audio = sound ( );
 	into.audio.samples.clear ( );
 	into.width = 0;
@@ -444,7 +459,8 @@ bool media::mov_read ( film& into ) {
 	mov_walk ( data, 0, size, tracks, 0 );
 
 	for ( const mov_track& track : tracks ) {
-		bool pictures = track.handler == mov_name ( "vide" ) && ( track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
+		bool coded = track.format == mov_name ( "avc1" ) && !track.setup.empty ( );
+		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
 		bool sounds = track.handler == mov_name ( "soun" ) && ( track.format == mov_name ( "sowt" ) || track.format == mov_name ( "twos" ) ) && track.bits == 16 && track.channels >= 1 && track.channels <= 16;
 		int32_t sample = 0;
 
@@ -495,6 +511,7 @@ bool media::mov_read ( film& into ) {
 
 		if ( pictures ) {
 			seen = true;
+			into.setup = track.setup;
 			into.width = track.width;
 			into.height = track.height;
 			into.rate = static_cast < double > ( track.scale ) / static_cast < double > ( track.delta );

@@ -34,6 +34,7 @@ const proof::entry proof::entries [ ] = {
 	{ "avi_round_trips", avi_round_trips },
 	{ "mov_round_trips", mov_round_trips },
 	{ "h264_stream_is_well_formed", h264_stream_is_well_formed },
+	{ "h264_decodes_what_it_encodes", h264_decodes_what_it_encodes },
 	{ "gif_reads_back_its_frames", gif_reads_back_its_frames },
 	{ "tiff_reads_its_packings", tiff_reads_its_packings },
 	{ "fonts_load_and_rasterize", fonts_load_and_rasterize },

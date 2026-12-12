@@ -5,6 +5,7 @@
 #include "media/video/mov/mov.h"
 #include "media/video/h264/h264.h"
 #include "media/video/h264_tables/h264_tables.h"
+#include "media/video/h264_read/h264_read.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "base/math/math.h"
@@ -464,6 +465,82 @@ bool proof::h264_stream_is_well_formed ( ) {
 		named = named || ( media::mov_number ( made.file.data ( ) + i, 4 ) == media::mov_name ( "avcC" ) && made.file [ i + 4 ] == 1 && made.file [ i + 5 ] == 66 );
 
 	return sized && described && framed && clean && boxed && named;
+}
+
+bool proof::h264_decodes_what_it_encodes ( ) {
+	const int32_t qualities [ 4 ] = { 100, 80, 45, 5 };
+	media::picture frame;
+	media::picture back;
+	bool exact = true;
+	bool close = true;
+	uint32_t seed = 12345;
+
+	frame.width = 77;
+	frame.height = 50;
+	frame.rgba.resize ( 77 * 50 * 4 );
+
+	for ( int32_t y = 0; y < 50; y++ ) {
+		for ( int32_t x = 0; x < 77; x++ ) {
+			uint8_t* pixel = frame.rgba.data ( ) + ( y * 77 + x ) * 4;
+
+			seed = seed * 1664525u + 1013904223u;
+			pixel [ 0 ] = static_cast < uint8_t > ( x < 30 ? seed >> 24 : x * 3 );
+			pixel [ 1 ] = static_cast < uint8_t > ( y < 20 ? seed >> 16 & 255 : y * 5 );
+			pixel [ 2 ] = static_cast < uint8_t > ( ( x / 8 + y / 8 ) & 1 ? 240 : 20 );
+			pixel [ 3 ] = 255;
+		}
+	}
+
+	for ( int32_t quality : qualities ) {
+		media::h264_writer coder;
+		media::h264_stream stream;
+		base::list < uint8_t > setup;
+		base::list < uint8_t > sample;
+		int64_t gap = 0;
+
+		media::h264_begin ( coder, 77, 50, quality );
+		media::h264_setup ( coder, setup );
+		media::h264_frame ( coder, frame, sample );
+		exact = exact && sample.count ( ) > 8 && media::h264_read_setup ( stream, setup.data ( ), setup.count ( ) ) && stream.width == 78 && stream.height == 50 && stream.wide == 5 && media::h264_read_unit ( stream, sample.data ( ) + 4, sample.count ( ) - 4 );
+		exact = exact && base::same ( stream.luma.data ( ), coder.shown_luma.data ( ), stream.luma.count ( ) ) && base::same ( stream.blue.data ( ), coder.shown_blue.data ( ), stream.blue.count ( ) ) && base::same ( stream.red.data ( ), coder.shown_red.data ( ), stream.red.count ( ) );
+		close = close && media::h264_picture ( setup.data ( ), setup.count ( ), sample.data ( ), sample.count ( ), back ) && back.width == 78 && back.height == 50;
+
+		for ( int32_t y = 20; close && y < 50; y++ )
+			for ( int32_t x = 32; x < 77; x++ )
+				gap += base::absolute ( static_cast < int32_t > ( back.rgba [ ( y * 78 + x ) * 4 + 1 ] ) - static_cast < int32_t > ( frame.rgba [ ( y * 77 + x ) * 4 + 1 ] ) );
+
+		close = close && ( quality < 80 || gap < 30 * 45 * 6 );
+
+		if ( quality == 80 ) {
+			base::list < uint8_t > cut = sample;
+
+			cut.resize ( sample.count ( ) / 2 );
+			cut [ 3 ] = static_cast < uint8_t > ( cut.count ( ) - 4 );
+			cut [ 2 ] = static_cast < uint8_t > ( ( cut.count ( ) - 4 ) >> 8 );
+			close = close && !media::h264_picture ( setup.data ( ), setup.count ( ), cut.data ( ), cut.count ( ), back ) && !media::h264_picture ( setup.data ( ), 5, sample.data ( ), sample.count ( ), back );
+		}
+	}
+
+	media::h264_writer plain_coder;
+	media::h264_stream plain_stream;
+	base::list < uint8_t > plain_setup;
+	base::list < uint8_t > plain_sample;
+
+	for ( int32_t p = 0; p < 77 * 50; p++ ) {
+		bool dot = p % 77 > 30 && p % 77 < 50 && p / 77 > 15 && p / 77 < 35;
+
+		frame.rgba [ p * 4 ] = dot ? 255 : 16;
+		frame.rgba [ p * 4 + 1 ] = dot ? 0 : 32;
+		frame.rgba [ p * 4 + 2 ] = dot ? 0 : 48;
+	}
+
+	media::h264_begin ( plain_coder, 77, 50, 70 );
+	media::h264_setup ( plain_coder, plain_setup );
+	media::h264_frame ( plain_coder, frame, plain_sample );
+
+	bool flat = media::h264_read_setup ( plain_stream, plain_setup.data ( ), plain_setup.count ( ) ) && media::h264_read_unit ( plain_stream, plain_sample.data ( ) + 4, plain_sample.count ( ) - 4 ) && base::same ( plain_stream.luma.data ( ), plain_coder.shown_luma.data ( ), plain_stream.luma.count ( ) ) && base::same ( plain_stream.red.data ( ), plain_coder.shown_red.data ( ), plain_stream.red.count ( ) );
+
+	return exact && close && flat;
 }
 
 bool proof::gif_reads_back_its_frames ( ) {
