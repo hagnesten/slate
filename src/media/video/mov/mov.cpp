@@ -235,10 +235,11 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, 1, 4 );
 		bool coded = !into.setup.empty ( );
 		bool prores = into.prores >= 0 && into.prores < 6;
-		const char* title = prores ? prores_names [ into.prores ] : coded ? "H.264" : "Photo JPEG";
-		int32_t title_size = prores ? base::length ( title ) : coded ? 5 : 10;
+		bool vc3 = into.vc3 > 0;
+		const char* title = prores ? prores_names [ into.prores ] : vc3 ? "Avid DNxHR" : coded ? "H.264" : "Photo JPEG";
+		int32_t title_size = base::length ( title );
 
-		mov_open ( into, sound ? "sowt" : prores ? prores_tags [ into.prores ] : coded ? "avc1" : "jpeg" );
+		mov_open ( into, sound ? "sowt" : prores ? prores_tags [ into.prores ] : vc3 ? into.vc3 >= 1270 ? "AVdh" : "AVdn" : coded ? "avc1" : "jpeg" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 0, 2 );
 		mov_put ( out, 1, 2 );
@@ -456,6 +457,7 @@ bool media::mov_read ( film& into ) {
 	into.height = 0;
 	into.raw = false;
 	into.prores = false;
+	into.vc3 = false;
 
 	if ( !mov_is ( data, size ) )
 		return false;
@@ -465,7 +467,8 @@ bool media::mov_read ( film& into ) {
 	for ( const mov_track& track : tracks ) {
 		bool coded = track.format == mov_name ( "avc1" ) && !track.setup.empty ( );
 		bool prores = prores_profile ( track.format ) >= 0;
-		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || prores || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
+		bool vc3 = track.format == mov_name ( "AVdn" ) || track.format == mov_name ( "AVdh" );
+		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || prores || vc3 || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
 		bool sounds = track.handler == mov_name ( "soun" ) && ( track.format == mov_name ( "sowt" ) || track.format == mov_name ( "twos" ) ) && track.bits == 16 && track.channels >= 1 && track.channels <= 16;
 		int32_t sample = 0;
 
@@ -517,7 +520,8 @@ bool media::mov_read ( film& into ) {
 		if ( pictures ) {
 			seen = true;
 			into.prores = prores;
-			into.setup = prores ? base::list < uint8_t > ( ) : track.setup;
+			into.vc3 = vc3;
+			into.setup = prores || vc3 ? base::list < uint8_t > ( ) : track.setup;
 			into.width = track.width;
 			into.height = track.height;
 			into.rate = static_cast < double > ( track.scale ) / static_cast < double > ( track.delta );

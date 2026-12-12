@@ -18,6 +18,7 @@ namespace media {
 		bool clear = false;
 		bool stills = false;
 		bool prores = false;
+		bool vc3 = false;
 		int32_t bits = 24;
 		base::list < film_frame > frames;
 		base::list < uint8_t > file;

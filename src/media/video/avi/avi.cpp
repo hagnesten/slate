@@ -2,6 +2,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/video/h264_read/h264_read.h"
 #include "media/video/prores/prores.h"
+#include "media/video/vc3/vc3.h"
 #include "base/math/math.h"
 
 void media::avi_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
@@ -367,6 +368,17 @@ bool media::film_picture ( const film& from, int32_t index, picture& out ) {
 			return false;
 
 		prores_picture ( planes, out );
+
+		return true;
+	}
+
+	if ( from.vc3 ) {
+		vc3_frame planes;
+
+		if ( !vc3_read ( data, frame.size, planes ) )
+			return false;
+
+		vc3_picture ( planes, out );
 
 		return true;
 	}
