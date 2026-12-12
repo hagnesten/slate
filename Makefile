@@ -87,6 +87,7 @@ SOURCES = \
 	src/fx/scenes/scenes.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
+	src/fx/transitions/transitions.cpp \
 	src/fx/warps/warps.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entry/entry.cpp \
@@ -226,6 +227,7 @@ HEADERS = \
 	src/fx/scenes/scenes.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
+	src/fx/transitions/transitions.h \
 	src/fx/warps/warps.h \
 	src/host/clock/clock.h \
 	src/host/entry/entry.h \

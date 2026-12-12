@@ -217,6 +217,9 @@
     <Filter Include="src\fx\tools">
       <UniqueIdentifier>{AF170362-DD7A-4DC9-975D-6DB5E0235F5B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\transitions">
+      <UniqueIdentifier>{51BD5040-D557-49DA-933B-3A533046C600}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\warps">
       <UniqueIdentifier>{B348936F-2C86-420C-9F23-80423F7F40FD}</UniqueIdentifier>
     </Filter>
@@ -687,6 +690,9 @@
     <ClCompile Include="src\fx\tools\tools.cpp">
       <Filter>src\fx\tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\transitions\transitions.cpp">
+      <Filter>src\fx\transitions</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\warps\warps.cpp">
       <Filter>src\fx\warps</Filter>
     </ClCompile>
@@ -1097,6 +1103,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\tools\tools.h">
       <Filter>src\fx\tools</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\transitions\transitions.h">
+      <Filter>src\fx\transitions</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\warps\warps.h">
       <Filter>src\fx\warps</Filter>

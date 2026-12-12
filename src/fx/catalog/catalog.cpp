@@ -11,6 +11,7 @@
 #include "fx/looks/looks.h"
 #include "fx/channels/channels.h"
 #include "fx/scenes/scenes.h"
+#include "fx/transitions/transitions.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -93,6 +94,7 @@ void fx::catalog_fill ( ) {
 	looks_add ( );
 	channels_add ( );
 	scenes_add ( );
+	transitions_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

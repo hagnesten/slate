@@ -88,6 +88,7 @@
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
+    <ClCompile Include="src\fx\transitions\transitions.cpp" />
     <ClCompile Include="src\fx\warps\warps.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
@@ -227,6 +228,7 @@
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\tools\tools.h" />
+    <ClInclude Include="src\fx\transitions\transitions.h" />
     <ClInclude Include="src\fx\warps\warps.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\entry\entry.h" />
