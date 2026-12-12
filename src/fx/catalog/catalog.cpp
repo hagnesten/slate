@@ -4,6 +4,7 @@
 #include "fx/stylize/stylize.h"
 #include "fx/distort/distort.h"
 #include "fx/generate/generate.h"
+#include "fx/grades/grades.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -79,6 +80,7 @@ void fx::catalog_fill ( ) {
 	stylize_add ( );
 	distort_add ( );
 	generate_add ( );
+	grades_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

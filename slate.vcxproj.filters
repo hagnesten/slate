@@ -172,6 +172,9 @@
     <Filter Include="src\fx\generate">
       <UniqueIdentifier>{32AB62A1-EEB4-4EAA-AB45-E362E5E10630}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\grades">
+      <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
     </Filter>
@@ -558,6 +561,9 @@
     <ClCompile Include="src\fx\generate\generate.cpp">
       <Filter>src\fx\generate</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\grades\grades.cpp">
+      <Filter>src\fx\grades</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
     </ClCompile>
@@ -896,6 +902,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\generate\generate.h">
       <Filter>src\fx\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grades\grades.h">
+      <Filter>src\fx\grades</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>

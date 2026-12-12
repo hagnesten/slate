@@ -72,6 +72,7 @@ SOURCES = \
 	src/fx/colors/colors.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/generate/generate.cpp \
+	src/fx/grades/grades.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/tools/tools.cpp \
 	src/host/clock/clock.cpp \
@@ -187,6 +188,7 @@ HEADERS = \
 	src/fx/colors/colors.h \
 	src/fx/distort/distort.h \
 	src/fx/generate/generate.h \
+	src/fx/grades/grades.h \
 	src/fx/stylize/stylize.h \
 	src/fx/tools/tools.h \
 	src/host/clock/clock.h \
