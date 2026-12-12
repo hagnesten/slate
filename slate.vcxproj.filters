@@ -103,6 +103,9 @@
     <Filter Include="src\base\base64">
       <UniqueIdentifier>{7A817551-41DA-49D1-AEAC-759906FBBB3D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\bits">
+      <UniqueIdentifier>{EEB363E6-0D33-48E3-AA44-D4E8F3256558}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\digest">
       <UniqueIdentifier>{A239B516-A524-4579-BF29-492C0838A7C1}</UniqueIdentifier>
     </Filter>
@@ -478,6 +481,9 @@
     <Filter Include="src\media\video\avi">
       <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\dct">
+      <UniqueIdentifier>{FA52A2E1-17BF-483C-BF39-A4FCA59F75DC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\h264">
       <UniqueIdentifier>{B0CF9854-7665-4F3B-8245-96937E48AE41}</UniqueIdentifier>
     </Filter>
@@ -495,6 +501,9 @@
     </Filter>
     <Filter Include="src\media\video\prores">
       <UniqueIdentifier>{24C85769-B6D6-4037-A388-B5449E1D3C7A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vc3_tables">
+      <UniqueIdentifier>{58190F59-6277-4B0C-9FFC-97BB57199C51}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
@@ -770,6 +779,9 @@
     </ClCompile>
     <ClCompile Include="src\base\base64\base64.cpp">
       <Filter>src\base\base64</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\bits\bits.cpp">
+      <Filter>src\base\bits</Filter>
     </ClCompile>
     <ClCompile Include="src\base\digest\digest.cpp">
       <Filter>src\base\digest</Filter>
@@ -1086,6 +1098,9 @@
     <ClCompile Include="src\media\video\avi\avi.cpp">
       <Filter>src\media\video\avi</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\dct\dct.cpp">
+      <Filter>src\media\video\dct</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\h264\h264.cpp">
       <Filter>src\media\video\h264</Filter>
     </ClCompile>
@@ -1103,6 +1118,9 @@
     </ClCompile>
     <ClCompile Include="src\media\video\prores\prores.cpp">
       <Filter>src\media\video\prores</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp">
+      <Filter>src\media\video\vc3_tables</Filter>
     </ClCompile>
     <ClCompile Include="src\output\preset\preset.cpp">
       <Filter>src\output\preset</Filter>
@@ -1355,6 +1373,9 @@
     </ClInclude>
     <ClInclude Include="src\base\base64\base64.h">
       <Filter>src\base\base64</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\bits\bits.h">
+      <Filter>src\base\bits</Filter>
     </ClInclude>
     <ClInclude Include="src\base\digest\digest.h">
       <Filter>src\base\digest</Filter>
@@ -1692,6 +1713,9 @@
     <ClInclude Include="src\media\video\avi\avi.h">
       <Filter>src\media\video\avi</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\dct\dct.h">
+      <Filter>src\media\video\dct</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\h264\h264.h">
       <Filter>src\media\video\h264</Filter>
     </ClInclude>
@@ -1709,6 +1733,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\prores\prores.h">
       <Filter>src\media\video\prores</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h">
+      <Filter>src\media\video\vc3_tables</Filter>
     </ClInclude>
     <ClInclude Include="src\output\preset\preset.h">
       <Filter>src\output\preset</Filter>

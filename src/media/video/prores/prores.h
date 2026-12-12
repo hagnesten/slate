@@ -1,21 +1,9 @@
 #pragma once
 
 #include "media/images/png/png.h"
+#include "base/bits/bits.h"
 
 namespace media {
-	struct prores_bits {
-		const uint8_t* data = nullptr;
-		int64_t size = 0;
-		int64_t at = 0;
-		bool failed = false;
-	};
-
-	struct prores_put {
-		base::list < uint8_t >* out = nullptr;
-		uint64_t held = 0;
-		int32_t count = 0;
-	};
-
 	struct prores_code {
 		int32_t last = 0;
 		int32_t rice = 0;
@@ -59,8 +47,6 @@ namespace media {
 
 	extern const uint8_t prores_field_scan [ 64 ];
 
-	extern const double prores_cosines [ 8 ];
-
 	extern const char* const prores_tags [ 6 ];
 
 	extern const char* const prores_names [ 6 ];
@@ -69,33 +55,15 @@ namespace media {
 
 	uint32_t prores_number ( const uint8_t* at, int32_t bytes );
 
-	uint32_t prores_peek ( const prores_bits& from, int32_t count );
+	bool prores_ended ( const base::bits_in& from );
 
-	uint32_t prores_take ( prores_bits& from, int32_t count );
+	uint32_t prores_read_code ( base::bits_in& from, const prores_code& code );
 
-	bool prores_ended ( const prores_bits& from );
-
-	uint32_t prores_read_code ( prores_bits& from, const prores_code& code );
-
-	void prores_give ( prores_put& into, uint32_t value, int32_t count );
-
-	void prores_zeros ( prores_put& into, int32_t count );
-
-	void prores_finish ( prores_put& into );
-
-	void prores_write_code ( prores_put& into, const prores_code& code, uint32_t value );
+	void prores_write_code ( base::bits_out& into, const prores_code& code, uint32_t value );
 
 	int32_t prores_signed ( uint32_t symbol );
 
 	uint32_t prores_symbol ( int32_t value );
-
-	double prores_cosine ( int32_t step );
-
-	void prores_basis ( double* into );
-
-	void prores_inverse ( const double* basis, const double* in, double* out );
-
-	void prores_forward ( const double* basis, const double* in, double* out );
 
 	int32_t prores_scale ( int32_t index );
 

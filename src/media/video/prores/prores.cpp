@@ -1,4 +1,5 @@
 #include "media/video/prores/prores.h"
+#include "media/video/dct/dct.h"
 #include "base/math/math.h"
 
 const media::prores_code media::prores_first_code = { 0, 5, 6 };
@@ -34,8 +35,6 @@ const uint8_t media::prores_field_scan [ 64 ] = {
 	22, 28, 29, 31, 54, 60, 61, 63
 };
 
-const double media::prores_cosines [ 8 ] = { 1.0, 0.98078528040323043, 0.92387953251128674, 0.83146961230254524, 0.70710678118654752, 0.55557023301960218, 0.38268343236508977, 0.19509032201612826 };
-
 const char* const media::prores_tags [ 6 ] = { "apco", "apcs", "apcn", "apch", "ap4h", "ap4x" };
 
 const char* const media::prores_names [ 6 ] = { "Apple ProRes 422 Proxy", "Apple ProRes 422 LT", "Apple ProRes 422", "Apple ProRes 422 HQ", "Apple ProRes 4444", "Apple ProRes 4444 XQ" };
@@ -51,49 +50,23 @@ uint32_t media::prores_number ( const uint8_t* at, int32_t bytes ) {
 	return value;
 }
 
-uint32_t media::prores_peek ( const prores_bits& from, int32_t count ) {
-	uint64_t window = 0;
-	int64_t byte = from.at >> 3;
-
-	if ( count <= 0 )
-		return 0;
-
-	for ( int32_t i = 0; i < 8; i++ )
-		window = window << 8 | ( byte + i < from.size ? from.data [ byte + i ] : 0 );
-
-	window <<= from.at & 7;
-
-	return static_cast < uint32_t > ( window >> ( 64 - count ) );
-}
-
-uint32_t media::prores_take ( prores_bits& from, int32_t count ) {
-	uint32_t value = prores_peek ( from, count );
-
-	from.at += count;
-
-	if ( from.at > from.size * 8 )
-		from.failed = true;
-
-	return value;
-}
-
-bool media::prores_ended ( const prores_bits& from ) {
+bool media::prores_ended ( const base::bits_in& from ) {
 	int64_t left = from.size * 8 - from.at;
 
-	return left <= 0 || ( left < 32 && prores_peek ( from, static_cast < int32_t > ( left ) ) == 0 );
+	return left <= 0 || ( left < 32 && base::bits_peek ( from, static_cast < int32_t > ( left ) ) == 0 );
 }
 
-uint32_t media::prores_read_code ( prores_bits& from, const prores_code& code ) {
-	uint32_t window = prores_peek ( from, 32 );
+uint32_t media::prores_read_code ( base::bits_in& from, const prores_code& code ) {
+	uint32_t window = base::bits_peek ( from, 32 );
 	int32_t zeros = 0;
 
 	while ( zeros < 32 && !( window & ( 0x80000000u >> zeros ) ) )
 		zeros++;
 
 	if ( zeros <= code.last ) {
-		from.at += zeros + 1;
+		base::bits_skip ( from, zeros + 1 );
 
-		return static_cast < uint32_t > ( zeros ) << code.rice | prores_take ( from, code.rice );
+		return static_cast < uint32_t > ( zeros ) << code.rice | base::bits_take ( from, code.rice );
 	}
 
 	int32_t level = zeros - code.last - 1;
@@ -104,55 +77,19 @@ uint32_t media::prores_read_code ( prores_bits& from, const prores_code& code ) 
 		return 0;
 	}
 
-	from.at += zeros;
+	base::bits_skip ( from, zeros );
 
-	uint32_t word = prores_take ( from, level + code.exp + 1 );
+	uint32_t word = base::bits_take ( from, level + code.exp + 1 );
 
 	return word - ( 1u << code.exp ) + ( static_cast < uint32_t > ( code.last + 1 ) << code.rice );
 }
 
-void media::prores_give ( prores_put& into, uint32_t value, int32_t count ) {
-	if ( count <= 0 )
-		return;
-
-	if ( count > 24 ) {
-		prores_give ( into, value >> 16, count - 16 );
-		prores_give ( into, value & 0xFFFF, 16 );
-
-		return;
-	}
-
-	into.held = into.held << count | ( value & ( ( 1u << count ) - 1 ) );
-	into.count += count;
-
-	while ( into.count >= 8 ) {
-		into.out->push ( static_cast < uint8_t > ( into.held >> ( into.count - 8 ) ) );
-		into.count -= 8;
-	}
-
-	into.held &= ( 1ull << into.count ) - 1;
-}
-
-void media::prores_zeros ( prores_put& into, int32_t count ) {
-	while ( count > 0 ) {
-		int32_t part = base::least ( count, 24 );
-
-		prores_give ( into, 0, part );
-		count -= part;
-	}
-}
-
-void media::prores_finish ( prores_put& into ) {
-	if ( into.count > 0 )
-		prores_give ( into, 0, 8 - into.count );
-}
-
-void media::prores_write_code ( prores_put& into, const prores_code& code, uint32_t value ) {
+void media::prores_write_code ( base::bits_out& into, const prores_code& code, uint32_t value ) {
 	uint32_t edge = static_cast < uint32_t > ( code.last + 1 ) << code.rice;
 
 	if ( value < edge ) {
-		prores_give ( into, 1, static_cast < int32_t > ( value >> code.rice ) + 1 );
-		prores_give ( into, value & ( ( 1u << code.rice ) - 1 ), code.rice );
+		base::bits_put ( into, 1, static_cast < int32_t > ( value >> code.rice ) + 1 );
+		base::bits_put ( into, value & ( ( 1u << code.rice ) - 1 ), code.rice );
 
 		return;
 	}
@@ -163,8 +100,8 @@ void media::prores_write_code ( prores_put& into, const prores_code& code, uint3
 	while ( width < 32 && ( word >> width ) != 0 )
 		width++;
 
-	prores_zeros ( into, code.last + 1 + width - 1 - code.exp );
-	prores_give ( into, word, width );
+	base::bits_zeros ( into, code.last + 1 + width - 1 - code.exp );
+	base::bits_put ( into, word, width );
 }
 
 int32_t media::prores_signed ( uint32_t symbol ) {
@@ -173,76 +110,6 @@ int32_t media::prores_signed ( uint32_t symbol ) {
 
 uint32_t media::prores_symbol ( int32_t value ) {
 	return value >= 0 ? static_cast < uint32_t > ( value ) * 2 : static_cast < uint32_t > ( -value ) * 2 - 1;
-}
-
-double media::prores_cosine ( int32_t step ) {
-	step &= 31;
-
-	if ( step > 16 )
-		step = 32 - step;
-
-	if ( step > 8 )
-		return -prores_cosines [ 16 - step ];
-
-	return step == 8 ? 0.0 : prores_cosines [ step ];
-}
-
-void media::prores_basis ( double* into ) {
-	for ( int32_t x = 0; x < 8; x++ )
-		for ( int32_t u = 0; u < 8; u++ )
-			into [ x * 8 + u ] = ( u == 0 ? prores_cosines [ 4 ] : 1.0 ) * prores_cosine ( ( 2 * x + 1 ) * u ) * 0.5;
-}
-
-void media::prores_inverse ( const double* basis, const double* in, double* out ) {
-	double middle [ 64 ];
-
-	for ( int32_t v = 0; v < 8; v++ ) {
-		for ( int32_t x = 0; x < 8; x++ ) {
-			double sum = 0.0;
-
-			for ( int32_t u = 0; u < 8; u++ )
-				sum += basis [ x * 8 + u ] * in [ v * 8 + u ];
-
-			middle [ v * 8 + x ] = sum;
-		}
-	}
-
-	for ( int32_t y = 0; y < 8; y++ ) {
-		for ( int32_t x = 0; x < 8; x++ ) {
-			double sum = 0.0;
-
-			for ( int32_t v = 0; v < 8; v++ )
-				sum += basis [ y * 8 + v ] * middle [ v * 8 + x ];
-
-			out [ y * 8 + x ] = sum;
-		}
-	}
-}
-
-void media::prores_forward ( const double* basis, const double* in, double* out ) {
-	double middle [ 64 ];
-
-	for ( int32_t y = 0; y < 8; y++ ) {
-		for ( int32_t u = 0; u < 8; u++ ) {
-			double sum = 0.0;
-
-			for ( int32_t x = 0; x < 8; x++ )
-				sum += basis [ x * 8 + u ] * in [ y * 8 + x ];
-
-			middle [ y * 8 + u ] = sum;
-		}
-	}
-
-	for ( int32_t v = 0; v < 8; v++ ) {
-		for ( int32_t u = 0; u < 8; u++ ) {
-			double sum = 0.0;
-
-			for ( int32_t y = 0; y < 8; y++ )
-				sum += basis [ y * 8 + v ] * middle [ y * 8 + u ];
-
-			out [ v * 8 + u ] = sum;
-		}
-	}
 }
 
 int32_t media::prores_scale ( int32_t index ) {
@@ -278,7 +145,7 @@ int32_t media::prores_slices ( int32_t width_mb, int32_t log2_size, base::list <
 }
 
 bool media::prores_read_coefficients ( const uint8_t* data, int64_t size, int32_t blocks, int32_t* out ) {
-	prores_bits from;
+	base::bits_in from;
 	int32_t total = blocks * 64;
 	int32_t before = 3;
 	int32_t run_before = 4;
@@ -307,7 +174,7 @@ bool media::prores_read_coefficients ( const uint8_t* data, int64_t size, int32_
 	while ( !from.failed && !prores_ended ( from ) ) {
 		uint32_t run = prores_read_code ( from, prores_run_codes [ base::least ( run_before, 15 ) ] );
 		uint32_t level = prores_read_code ( from, prores_level_codes [ base::least ( level_before, 8 ) ] );
-		uint32_t sign = prores_take ( from, 1 );
+		uint32_t sign = base::bits_take ( from, 1 );
 
 		if ( run >= static_cast < uint32_t > ( total ) || level >= 0x100000 )
 			return false;
@@ -326,7 +193,7 @@ bool media::prores_read_coefficients ( const uint8_t* data, int64_t size, int32_
 }
 
 bool media::prores_read_alpha ( const uint8_t* data, int64_t size, int32_t type, int32_t count, uint16_t* out ) {
-	prores_bits from;
+	base::bits_in from;
 	int32_t mask = type == 1 ? 0xFF : 0xFFFF;
 	int32_t small = type == 1 ? 3 : 6;
 	int32_t wide = type == 1 ? 8 : 16;
@@ -337,21 +204,21 @@ bool media::prores_read_alpha ( const uint8_t* data, int64_t size, int32_t type,
 	from.size = size;
 
 	while ( n < count && !from.failed ) {
-		if ( prores_take ( from, 1 ) == 0 ) {
-			int32_t amount = static_cast < int32_t > ( prores_take ( from, small ) ) + 1;
+		if ( base::bits_take ( from, 1 ) == 0 ) {
+			int32_t amount = static_cast < int32_t > ( base::bits_take ( from, small ) ) + 1;
 
-			alpha += prores_take ( from, 1 ) ? -amount : amount;
+			alpha += base::bits_take ( from, 1 ) ? -amount : amount;
 		} else {
-			alpha += static_cast < int32_t > ( prores_take ( from, wide ) );
+			alpha += static_cast < int32_t > ( base::bits_take ( from, wide ) );
 		}
 
 		alpha &= mask;
 
 		int32_t run = 1;
 
-		if ( prores_take ( from, 1 ) == 0 ) {
-			run = static_cast < int32_t > ( prores_take ( from, 4 ) );
-			run = run != 0 ? run + 1 : static_cast < int32_t > ( prores_take ( from, 11 ) ) + 1;
+		if ( base::bits_take ( from, 1 ) == 0 ) {
+			run = static_cast < int32_t > ( base::bits_take ( from, 4 ) );
+			run = run != 0 ? run + 1 : static_cast < int32_t > ( base::bits_take ( from, 11 ) ) + 1;
 		}
 
 		for ( int32_t m = 0; m < run && n < count; m++ )
@@ -402,7 +269,7 @@ bool media::prores_read_picture ( const uint8_t* data, int64_t size, const uint8
 	if ( header < 8 || picture_size > size || at > picture_size )
 		return false;
 
-	prores_basis ( basis );
+	dct_basis ( basis );
 
 	for ( int32_t i = 0; i < height_mb; i++ ) {
 		int32_t first = 0;
@@ -459,7 +326,7 @@ bool media::prores_read_picture ( const uint8_t* data, int64_t size, const uint8
 					for ( int32_t k = 0; k < 64; k++ )
 						spread [ k ] = static_cast < double > ( coefficients [ blocks * scan [ k ] + b ] ) * static_cast < double > ( weights [ k ] ) * static_cast < double > ( scale ) / 8.0;
 
-					prores_inverse ( basis, spread, block );
+					dct_inverse ( basis, spread, block );
 
 					if ( c == 0 ) {
 						x = ( first + m ) * 16 + ( inside & 1 ) * 8;
@@ -583,7 +450,7 @@ void media::prores_gather ( const base::list < uint16_t >& plane, int32_t width,
 			block [ r * 8 + c ] = static_cast < double > ( plane [ row * width + base::least ( x + c, width - 1 ) ] ) * 0.5 - 256.0;
 	}
 
-	prores_forward ( basis, block, out );
+	dct_forward ( basis, block, out );
 }
 
 void media::prores_quantize ( const double* blocks, int32_t count, const uint8_t* weights, int32_t scale, int32_t* out ) {
@@ -598,7 +465,7 @@ void media::prores_quantize ( const double* blocks, int32_t count, const uint8_t
 }
 
 void media::prores_pack ( const int32_t* scanned, int32_t blocks, base::list < uint8_t >& out ) {
-	prores_put into;
+	base::bits_out into;
 	int32_t before = 3;
 	int32_t run = 0;
 	int32_t run_before = 4;
@@ -627,17 +494,17 @@ void media::prores_pack ( const int32_t* scanned, int32_t blocks, base::list < u
 
 		prores_write_code ( into, prores_run_codes [ base::least ( run_before, 15 ) ], static_cast < uint32_t > ( run ) );
 		prores_write_code ( into, prores_level_codes [ base::least ( level_before, 8 ) ], static_cast < uint32_t > ( level ) );
-		prores_give ( into, value < 0 ? 1 : 0, 1 );
+		base::bits_put ( into, value < 0 ? 1 : 0, 1 );
 		run_before = run;
 		level_before = level;
 		run = 0;
 	}
 
-	prores_finish ( into );
+	base::bits_align ( into );
 }
 
 void media::prores_pack_alpha ( const uint16_t* values, int32_t count, int32_t type, base::list < uint8_t >& out ) {
-	prores_put into;
+	base::bits_out into;
 	int32_t mask = type == 1 ? 0xFF : 0xFFFF;
 	int32_t small = type == 1 ? 3 : 6;
 	int32_t wide = type == 1 ? 8 : 16;
@@ -657,28 +524,28 @@ void media::prores_pack_alpha ( const uint16_t* values, int32_t count, int32_t t
 		int32_t amount = change < 0 ? -change : change;
 
 		if ( amount >= 1 && amount <= limit ) {
-			prores_give ( into, 0, 1 );
-			prores_give ( into, static_cast < uint32_t > ( amount - 1 ), small );
-			prores_give ( into, change < 0 ? 1 : 0, 1 );
+			base::bits_put ( into, 0, 1 );
+			base::bits_put ( into, static_cast < uint32_t > ( amount - 1 ), small );
+			base::bits_put ( into, change < 0 ? 1 : 0, 1 );
 		} else {
-			prores_give ( into, 1, 1 );
-			prores_give ( into, static_cast < uint32_t > ( change & mask ), wide );
+			base::bits_put ( into, 1, 1 );
+			base::bits_put ( into, static_cast < uint32_t > ( change & mask ), wide );
 		}
 
 		if ( run == 1 ) {
-			prores_give ( into, 1, 1 );
+			base::bits_put ( into, 1, 1 );
 		} else if ( run <= 16 ) {
-			prores_give ( into, static_cast < uint32_t > ( run - 1 ), 5 );
+			base::bits_put ( into, static_cast < uint32_t > ( run - 1 ), 5 );
 		} else {
-			prores_give ( into, 0, 5 );
-			prores_give ( into, static_cast < uint32_t > ( run - 1 ), 11 );
+			base::bits_put ( into, 0, 5 );
+			base::bits_put ( into, static_cast < uint32_t > ( run - 1 ), 11 );
 		}
 
 		before = value;
 		n += run;
 	}
 
-	prores_finish ( into );
+	base::bits_align ( into );
 }
 
 void media::prores_weights ( int32_t profile, uint8_t* weights ) {
@@ -706,7 +573,7 @@ bool media::prores_write ( const prores_frame& from, int32_t profile, base::list
 		return false;
 
 	prores_weights ( profile, weights );
-	prores_basis ( basis );
+	dct_basis ( basis );
 
 	for ( uint8_t each : weights )
 		loaded = loaded || each != 4;

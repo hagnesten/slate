@@ -54,6 +54,7 @@ SOURCES = \
 	src/anim/expressions/parser/parser.cpp \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
+	src/base/bits/bits.cpp \
 	src/base/digest/digest.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
@@ -159,12 +160,14 @@ SOURCES = \
 	src/media/sound/wav/wav.cpp \
 	src/media/text/captions/captions.cpp \
 	src/media/video/avi/avi.cpp \
+	src/media/video/dct/dct.cpp \
 	src/media/video/h264/h264.cpp \
 	src/media/video/h264_read/h264_read.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
 	src/media/video/prores/prores.cpp \
+	src/media/video/vc3_tables/vc3_tables.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
@@ -251,6 +254,7 @@ HEADERS = \
 	src/anim/expressions/parser/parser.h \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
+	src/base/bits/bits.h \
 	src/base/digest/digest.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
@@ -363,12 +367,14 @@ HEADERS = \
 	src/media/sound/wav/wav.h \
 	src/media/text/captions/captions.h \
 	src/media/video/avi/avi.h \
+	src/media/video/dct/dct.h \
 	src/media/video/h264/h264.h \
 	src/media/video/h264_read/h264_read.h \
 	src/media/video/h264_tables/h264_tables.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
 	src/media/video/prores/prores.h \
+	src/media/video/vc3_tables/vc3_tables.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \

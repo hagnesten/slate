@@ -955,8 +955,8 @@ bool proof::prores_round_trips ( ) {
 	base::list < uint8_t > file;
 	base::list < uint8_t > small;
 	base::list < uint8_t > bits;
-	media::prores_put into;
-	media::prores_bits from;
+	base::bits_out into;
+	base::bits_in from;
 	bool codes = true;
 
 	prores_probe ( );
@@ -969,7 +969,7 @@ bool proof::prores_round_trips ( ) {
 		media::prores_write_code ( into, media::prores_level_codes [ value % 9 ], value * 31 );
 	}
 
-	media::prores_finish ( into );
+	base::bits_align ( into );
 	from.data = bits.data ( );
 	from.size = bits.count ( );
 
