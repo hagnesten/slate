@@ -96,6 +96,7 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\media\sound\clip\clip.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
+    <ClCompile Include="src\media\video\avi\avi.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
@@ -219,6 +220,7 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\media\sound\clip\clip.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
+    <ClInclude Include="src\media\video\avi\avi.h" />
     <ClInclude Include="src\output\queue\queue.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />

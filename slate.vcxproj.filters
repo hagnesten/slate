@@ -274,6 +274,12 @@
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video">
+      <UniqueIdentifier>{C679BB85-6DFB-451D-9BE1-294DBA52CA0B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avi">
+      <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
@@ -639,6 +645,9 @@
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avi\avi.cpp">
+      <Filter>src\media\video\avi</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
     </ClCompile>
@@ -1001,6 +1010,9 @@
     </ClInclude>
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avi\avi.h">
+      <Filter>src\media\video\avi</Filter>
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
