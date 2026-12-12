@@ -92,6 +92,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_footage_list` | Lists imported files. |
 | `slate_layer_add_footage` | Adds an imported picture or sound as a layer. For sound, `start` says where it begins. |
 | `slate_audio_level` | Measures the mixed sound of a composition over `from` to `to`: peak, per-side peaks, average and whether it is silent or clipping. |
+| `slate_play_sound` | Turns sound during playback on or off (`on`), and reports whether the composition has sound and whether the speaker is in use. |
 | `slate_audio_export` | Writes the mixed sound as a WAV file, with `bits` 16, 24 or 32 and an optional `rate`. |
 
 Sound layers have `volume` in decibels (0 is unchanged, -6 is about half) and `pan` from -100 (left) to 100 (right). Both take keyframes and expressions like any property. `slate_layer_set` with `start` slides a sound or a nested composition in time, and `shown=false` mutes it.
