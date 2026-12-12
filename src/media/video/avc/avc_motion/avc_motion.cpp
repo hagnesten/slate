@@ -1,5 +1,7 @@
 #include "media/video/avc/avc_motion/avc_motion.h"
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
+#include "media/video/avc/avc_reference/avc_reference.h"
+#include "media/video/avc/avc_frames/avc_frames.h"
 #include "base/math/math.h"
 
 void media::avc_store_motion ( avc_block& block, int32_t list, int32_t x4, int32_t y4, int32_t w4, int32_t h4, int32_t reference, int32_t mx, int32_t my ) {
@@ -142,27 +144,59 @@ int32_t media::avc_colocated ( const avc_decoder& decoder, int32_t address, int3
 
 	const avc_frame& column = decoder.store [ decoder.lists [ 1 ] [ 0 ] ];
 	const avc_frame& now = decoder.store [ decoder.current ];
+	int32_t column_parity = decoder.list_parity [ 1 ] [ 0 ];
+	int32_t width = decoder.width_mbs;
+	int32_t half = width * ( decoder.sequence->height_mbs / 2 );
 	int32_t cx = decoder.sequence->direct8 ? ( x4 >> 1 ) * 3 : x4;
 	int32_t cy = decoder.sequence->direct8 ? ( y4 >> 1 ) * 3 : y4;
+	int32_t y_col = cy * 4;
 	int32_t place = address;
-	int32_t row = cy * 4;
+	int32_t row = y_col;
+	int32_t top_gap = column.top - now.order;
+	int32_t bottom_gap = column.bottom - now.order;
+	int32_t nearest = ( top_gap < 0 ? -top_gap : top_gap ) < ( bottom_gap < 0 ? -bottom_gap : bottom_gap ) ? 0 : 1;
+	bool field = decoder.blocks [ address ].field;
 
 	scale_kind = 0;
 
-	if ( decoder.mbaff && column.adaptive && !column.fields.empty ( ) ) {
-		bool field = decoder.blocks [ address ].field;
+	if ( decoder.field_picture ) {
+		if ( column.field_coded ) {
+			place = column_parity * half + address;
+		} else if ( column.adaptive ) {
+			if ( column.fields [ 2 * address ] != 0 ) {
+				place = 2 * address + decoder.parity;
+			} else {
+				place = 2 * address + y_col / 8;
+				row = ( 2 * y_col ) % 16;
+				scale_kind = 1;
+			}
+		} else {
+			place = 2 * width * ( address / width ) + ( address % width ) + width * ( y_col / 8 );
+			row = ( 2 * y_col ) % 16;
+			scale_kind = 1;
+		}
+	} else if ( column.field_coded ) {
+		if ( !decoder.mbaff ) {
+			place = nearest * half + width * ( address / ( 2 * width ) ) + ( address % width );
+			row = 8 * ( ( address / width ) % 2 ) + 4 * ( y_col / 8 );
+			scale_kind = 2;
+		} else if ( field ) {
+			place = ( address % 2 ) * half + address / 2;
+		} else {
+			place = nearest * half + address / 2;
+			row = 8 * ( address % 2 ) + 4 * ( y_col / 8 );
+			scale_kind = 2;
+		}
+	} else if ( decoder.mbaff && column.adaptive ) {
 		bool column_field = column.fields [ address ] != 0;
 
 		if ( !field && column_field ) {
-			int32_t top_gap = column.top - now.order;
-			int32_t bottom_gap = column.bottom - now.order;
-
-			place = 2 * ( address / 2 ) + ( ( top_gap < 0 ? -top_gap : top_gap ) < ( bottom_gap < 0 ? -bottom_gap : bottom_gap ) ? 0 : 1 );
-			row = 8 * ( address % 2 ) + 4 * ( cy * 4 / 8 );
+			place = 2 * ( address / 2 ) + nearest;
+			row = 8 * ( address % 2 ) + 4 * ( y_col / 8 );
 			scale_kind = 2;
 		} else if ( field && !column_field ) {
-			place = 2 * ( address / 2 ) + cy * 4 / 8;
-			row = ( 2 * cy * 4 ) % 16;
+			place = 2 * ( address / 2 ) + y_col / 8;
+			row = ( 2 * y_col ) % 16;
 			scale_kind = 1;
 		}
 	}
@@ -170,15 +204,16 @@ int32_t media::avc_colocated ( const avc_decoder& decoder, int32_t address, int3
 	int32_t index = avc_luma_index ( cx, row / 4 );
 	int64_t at = static_cast < int64_t > ( place ) * 16 + index;
 
-	if ( column.intra.empty ( ) || column.intra [ place ] )
+	if ( column.intra.empty ( ) || place >= column.intra.count ( ) || column.intra [ place ] )
 		return -1;
 
 	int32_t list = column.indexes [ at * 2 ] >= 0 ? 0 : 1;
+	bool short_term = column_parity >= 0 ? column.marks [ column_parity ] == 1 : avc_frame_kind ( column, 1 );
 
 	reference = column.indexes [ at * 2 + list ];
 	mx = column.vectors [ at * 4 + list * 2 ];
 	my = column.vectors [ at * 4 + list * 2 + 1 ];
-	moving = !( column.reference == 1 && reference == 0 && mx >= -1 && mx <= 1 && my >= -1 && my <= 1 );
+	moving = !( short_term && reference == 0 && mx >= -1 && mx <= 1 && my >= -1 && my <= 1 );
 
 	return column.targets [ at * 2 + list ];
 }
@@ -251,8 +286,6 @@ void media::avc_temporal_direct ( avc_decoder& decoder, int32_t address, int32_t
 	if ( decoder.list_count [ 0 ] < 1 || decoder.list_count [ 1 ] < 1 || decoder.lists [ 0 ] [ 0 ] < 0 || decoder.lists [ 1 ] [ 0 ] < 0 )
 		return;
 
-	const avc_frame& later = decoder.store [ decoder.lists [ 1 ] [ 0 ] ];
-
 	for ( int32_t i8 = 0; i8 < 4; i8++ ) {
 		if ( sub >= 0 && i8 != sub )
 			continue;
@@ -266,17 +299,17 @@ void media::avc_temporal_direct ( avc_decoder& decoder, int32_t address, int32_t
 			int32_t scale_kind = 0;
 			bool moving = true;
 			int32_t target = avc_colocated ( decoder, address, x4, y4, mx, my, reference, moving, scale_kind );
-			bool field = decoder.mbaff && block.field;
-			int32_t parity = address % 2;
-			int32_t frame_index = 0;
+			int32_t now_parity = avc_now_parity ( decoder, address );
+			int32_t target_id = target >= 0 ? target >> 2 : -1;
 			int32_t target_parity = target >= 0 ? ( target & 3 ) - 1 : -1;
+			int32_t first = 0;
 
-			for ( int32_t i = 0; reference >= 0 && i < decoder.list_count [ 0 ]; i++ ) {
-				if ( decoder.lists [ 0 ] [ i ] >= 0 && decoder.store [ decoder.lists [ 0 ] [ i ] ].id == target >> 2 ) {
-					frame_index = i;
+			if ( reference >= 0 && decoder.field_picture ) {
+				first = base::most ( avc_find_reference ( decoder, 0, target_id, scale_kind == 1 ? decoder.parity : target_parity ), 0 );
+			} else if ( reference >= 0 ) {
+				int32_t frame_index = base::most ( avc_find_reference ( decoder, 0, target_id, -1 ), 0 );
 
-					break;
-				}
+				first = now_parity < 0 ? frame_index : scale_kind == 1 || target_parity == now_parity ? frame_index << 1 : ( frame_index << 1 ) + 1;
 			}
 
 			if ( scale_kind == 1 )
@@ -284,19 +317,25 @@ void media::avc_temporal_direct ( avc_decoder& decoder, int32_t address, int32_t
 			else if ( scale_kind == 2 )
 				my *= 2;
 
-			int32_t first = !field || reference < 0 ? frame_index : scale_kind == 1 || target_parity == parity ? frame_index << 1 : ( frame_index << 1 ) + 1;
-			int32_t entry = field ? first >> 1 : first;
-			const avc_frame& earlier = decoder.store [ decoder.lists [ 0 ] [ entry ] >= 0 ? decoder.lists [ 0 ] [ entry ] : decoder.lists [ 0 ] [ 0 ] ];
-			int32_t earlier_parity = ( first & 1 ) != 0 ? 1 - parity : parity;
-			int32_t now_order = field ? ( parity ? now.bottom : now.top ) : now.order;
-			int32_t later_order = field ? ( parity ? later.bottom : later.top ) : later.order;
-			int32_t earlier_order = field ? ( earlier_parity ? earlier.bottom : earlier.top ) : earlier.order;
+			int32_t earlier_slot = -1;
+			int32_t earlier_parity = -1;
+			int32_t later_slot = -1;
+			int32_t later_parity = -1;
+
+			if ( !avc_reference_of ( decoder, address, 0, first, earlier_slot, earlier_parity ) || !avc_reference_of ( decoder, address, 1, 0, later_slot, later_parity ) )
+				continue;
+
+			const avc_frame& earlier = decoder.store [ earlier_slot ];
+			const avc_frame& later = decoder.store [ later_slot ];
+			int32_t now_order = avc_field_order ( now, now_parity );
+			int32_t earlier_order = avc_field_order ( earlier, earlier_parity );
+			int32_t later_order = avc_field_order ( later, later_parity );
 			int32_t tb = base::clamp ( now_order - earlier_order, -128, 127 );
 			int32_t td = base::clamp ( later_order - earlier_order, -128, 127 );
 			int32_t vx [ 2 ] = { mx, 0 };
 			int32_t vy [ 2 ] = { my, 0 };
 
-			if ( earlier.reference != 2 && td != 0 ) {
+			if ( !avc_long_term ( earlier, earlier_parity ) && td != 0 ) {
 				int32_t tx = ( 16384 + ( td < 0 ? -td : td ) / 2 ) / td;
 				int32_t scale = base::clamp ( ( tb * tx + 32 ) >> 6, -1024, 1023 );
 
