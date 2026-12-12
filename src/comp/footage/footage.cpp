@@ -2,6 +2,7 @@
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
+#include "media/images/gif_read/gif_read.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -64,6 +65,22 @@ bool comp::footage_load ( footage& into, const char* path ) {
 			return false;
 
 		footage_hear ( into, read );
+		into.missing = false;
+
+		return true;
+	}
+
+	if ( media::gif_is ( file.data ( ), file.count ( ) ) ) {
+		if ( !media::gif_read ( file.data ( ), file.count ( ), into.film ) || !media::film_picture ( into.film, 0, image ) ) {
+			into.film = media::film { };
+
+			return false;
+		}
+
+		if ( into.film.frames.count ( ) == 1 )
+			into.film.frames.clear ( );
+
+		footage_fill ( image, into.pixels );
 		into.missing = false;
 
 		return true;

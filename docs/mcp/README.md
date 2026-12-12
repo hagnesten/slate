@@ -120,7 +120,7 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
 | `slate_draw_stroke` | Draws a freehand stroke through points as its own layer. |
-| `slate_footage_import` | Brings a PNG or JPEG picture, a WAV sound or an AVI movie (Motion-JPEG or uncompressed) into the project. JPEG may be baseline or progressive, and its EXIF orientation is applied. |
+| `slate_footage_import` | Brings a PNG or JPEG picture, a still or animated GIF, a WAV sound, an AVI movie (Motion-JPEG or uncompressed) or a .cube lookup table into the project. JPEG may be baseline or progressive, and its EXIF orientation is applied. |
 | `slate_footage_list` | Lists imported files. |
 | `slate_layer_add_footage` | Adds an imported picture or sound as a layer. For sound, `start` says where it begins. |
 | `slate_audio_level` | Measures the mixed sound of a composition over `from` to `to`: peak, per-side peaks, average and whether it is silent or clipping. |

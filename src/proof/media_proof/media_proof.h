@@ -26,4 +26,6 @@ namespace proof {
 	bool jpeg_turns_and_rejects ( );
 
 	bool avi_round_trips ( );
+
+	bool gif_reads_back_its_frames ( );
 }

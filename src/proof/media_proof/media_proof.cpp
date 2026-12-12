@@ -3,6 +3,7 @@
 #include "media/images/png/png.h"
 #include "media/images/gif/gif.h"
 #include "media/video/avi/avi.h"
+#include "media/images/gif_read/gif_read.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -340,6 +341,41 @@ bool proof::avi_round_trips ( ) {
 	bool partial = media::avi_read ( cut ) && cut.frames.count ( ) >= 2 && cut.frames.count ( ) < 5;
 
 	return parsed && sized && seen && heard && refused && partial;
+}
+
+bool proof::gif_reads_back_its_frames ( ) {
+	media::gif_writer made;
+	media::film read;
+	media::picture frame;
+	base::list < uint32_t > pixels;
+
+	pixels.resize ( 64 * 48 );
+	media::gif_begin ( made, 64, 48 );
+
+	for ( int32_t step = 0; step < 3; step++ ) {
+		for ( int32_t i = 0; i < 64 * 48; i++ )
+			pixels [ i ] = 0xFF000000u | static_cast < uint32_t > ( ( i % 64 ) / 8 * 32 ) << 16 | static_cast < uint32_t > ( ( i / 64 ) / 8 * 40 ) << 8 | 0x40u;
+
+		for ( int32_t y = 10; y < 20; y++ )
+			for ( int32_t x = 10 + step * 15; x < 20 + step * 15; x++ )
+				pixels [ y * 64 + x ] = 0xFFE6C34Au;
+
+		media::gif_frame ( made, pixels.data ( ), 5 );
+	}
+
+	media::gif_end ( made );
+
+	bool parsed = media::gif_is ( made.file.data ( ), made.file.count ( ) ) && media::gif_read ( made.file.data ( ), made.file.count ( ), read ) && read.width == 64 && read.height == 48 && read.frames.count ( ) == 3 && read.rate == 20.0;
+	bool first = parsed && media::film_picture ( read, 0, frame ) && frame.rgba [ ( 15 * 64 + 15 ) * 4 ] == 0xE6 && frame.rgba [ ( 15 * 64 + 15 ) * 4 + 2 ] == 0x4A && frame.rgba [ ( 15 * 64 + 45 ) * 4 ] != 0xE6 && frame.rgba [ ( 40 * 64 + 60 ) * 4 ] == 224 && frame.rgba [ ( 40 * 64 + 60 ) * 4 + 1 ] == 200 && frame.rgba [ ( 40 * 64 + 60 ) * 4 + 3 ] == 255;
+	bool last = parsed && media::film_picture ( read, 2, frame ) && frame.rgba [ ( 15 * 64 + 45 ) * 4 ] == 0xE6 && frame.rgba [ ( 15 * 64 + 15 ) * 4 ] != 0xE6;
+
+	made.file.resize ( made.file.count ( ) / 2 );
+
+	bool cut = media::gif_read ( made.file.data ( ), made.file.count ( ), read ) && read.frames.count ( ) >= 1 && read.frames.count ( ) < 3;
+
+	made.file [ 0 ] = 'X';
+
+	return first && last && cut && !media::gif_read ( made.file.data ( ), made.file.count ( ), read );
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {
