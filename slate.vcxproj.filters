@@ -343,6 +343,9 @@
     <Filter Include="src\media\images\png">
       <UniqueIdentifier>{43DE8A57-982E-475B-891D-C719D1C606D8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\psd">
+      <UniqueIdentifier>{20919754-3A93-4007-A0A5-1AA59747FC8E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\images\tiff">
       <UniqueIdentifier>{29C4EEAE-FC37-4543-8454-FA399A62CBF2}</UniqueIdentifier>
     </Filter>
@@ -864,6 +867,9 @@
     <ClCompile Include="src\media\images\png\png.cpp">
       <Filter>src\media\images\png</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\psd\psd.cpp">
+      <Filter>src\media\images\psd</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\images\tiff\tiff.cpp">
       <Filter>src\media\images\tiff</Filter>
     </ClCompile>
@@ -1367,6 +1373,9 @@
     </ClInclude>
     <ClInclude Include="src\media\images\png\png.h">
       <Filter>src\media\images\png</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\images\psd\psd.h">
+      <Filter>src\media\images\psd</Filter>
     </ClInclude>
     <ClInclude Include="src\media\images\tiff\tiff.h">
       <Filter>src\media\images\tiff</Filter>

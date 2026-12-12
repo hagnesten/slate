@@ -42,4 +42,6 @@ namespace proof {
 	bool tiff_reads_its_packings ( );
 
 	bool exr_keeps_bright_values ( );
+
+	bool psd_reads_flat_pictures ( );
 }

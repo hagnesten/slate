@@ -11,6 +11,7 @@
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
+#include "media/images/psd/psd.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -789,6 +790,57 @@ bool proof::exr_keeps_bright_values ( ) {
 	media::exr_unfilter ( mixed.data ( ), 7, back );
 
 	return halves && full && cut && half && spans && back.count ( ) == 7 && base::same ( back.data ( ), odd, 7 ) && mixed [ 0 ] == 9;
+}
+
+bool proof::psd_reads_flat_pictures ( ) {
+	media::picture made;
+	media::picture read;
+	base::list < uint8_t > file;
+	base::list < uint8_t > runs;
+	base::list < uint8_t > gray;
+
+	jpeg_scene ( made, 23, 11 );
+
+	for ( int32_t i = 0; i < 23 * 11; i++ )
+		made.rgba [ i * 4 + 3 ] = static_cast < uint8_t > ( i * 5 );
+
+	bool plain = media::psd_write ( made, file ) && media::psd_is ( file.data ( ), file.count ( ) ) && media::psd_read ( file.data ( ), file.count ( ), read ) && read.width == 23 && read.height == 11 && base::same ( read.rgba.data ( ), made.rgba.data ( ), 23 * 11 * 4 );
+	bool cut = !media::psd_read ( file.data ( ), file.count ( ) - 3, read );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		runs.push ( file [ i ] );
+
+	runs [ 39 ] = 1;
+
+	for ( int32_t i = 0; i < 4 * 11; i++ ) {
+		runs.push ( 0 );
+		runs.push ( 24 );
+	}
+
+	for ( int32_t i = 0; i < 4 * 11; i++ ) {
+		runs.push ( 22 );
+
+		for ( int32_t x = 0; x < 23; x++ )
+			runs.push ( file [ 40 + i * 23 + x ] );
+	}
+
+	bool packed = media::psd_read ( runs.data ( ), runs.count ( ), read ) && base::same ( read.rgba.data ( ), made.rgba.data ( ), 23 * 11 * 4 );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		gray.push ( file [ i ] );
+
+	gray [ 13 ] = 1;
+	gray [ 23 ] = 16;
+	gray [ 25 ] = 1;
+
+	for ( int32_t i = 0; i < 23 * 11; i++ ) {
+		gray.push ( static_cast < uint8_t > ( i ) );
+		gray.push ( 7 );
+	}
+
+	bool deep = media::psd_read ( gray.data ( ), gray.count ( ), read ) && read.rgba [ 40 ] == 10 && read.rgba [ 41 ] == 10 && read.rgba [ 42 ] == 10 && read.rgba [ 43 ] == 255;
+
+	return plain && cut && packed && deep;
 }
 
 bool proof::jpeg_turns_and_rejects ( ) {

@@ -6,6 +6,7 @@
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
+#include "media/images/psd/psd.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -132,7 +133,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
-	bool read = media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::tiff_is ( file.data ( ), file.count ( ) ) ? media::tiff_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image );
+	bool read = media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::psd_is ( file.data ( ), file.count ( ) ) ? media::psd_read ( file.data ( ), file.count ( ), image ) :media::tiff_is ( file.data ( ), file.count ( ) ) ? media::tiff_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image );
 
 	if ( !read || image.width < 1 || image.height < 1 )
 		return false;
