@@ -77,6 +77,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
+| `slate_text_animate` | Brings a text layer in or out letter by letter: `preset` type, pop, rise or spin, `at` in or out, `seconds`. It adds `range_start`, `range_end`, `range_soft`, `char_offset`, `char_scale` and `char_rotation`, which keyframe like any property. |
 | `slate_layer_3d` | Gives a layer depth: `position` takes a third value and the layer gains `rotation_x` and `rotation_y`. |
 | `slate_layer_add_camera` | Adds a camera with `position` and `zoom` that 3D layers are seen through. |
 | `slate_layer_add_light` | Adds a point light with `color`, `intensity` and `ambient` that shades 3D layers. |

@@ -108,6 +108,7 @@ const proof::entry proof::entries [ ] = {
 	{ "transitions_bring_layers_in_and_out", transitions_bring_layers_in_and_out },
 	{ "lights_shade_3d_layers", lights_shade_3d_layers },
 	{ "audio_effects_shape_sound", audio_effects_shape_sound },
+	{ "text_animates_letter_by_letter", text_animates_letter_by_letter },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
 	{ "watch_off_runs_calls_at_once", watch_off_runs_calls_at_once },
 	{ "watch_shows_each_step_in_order", watch_shows_each_step_in_order },

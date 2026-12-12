@@ -658,6 +658,58 @@ bool proof::audio_effects_shape_sound ( ) {
 	return pulsing && filtered && repeated && narrowed && driven && squeezed && roomy && plain && stacked && frame.width == 64;
 }
 
+int32_t proof::ink_in ( const char* name, double time, int32_t from_x, int32_t to_x ) {
+	const comp::composition* in = comp::project_find ( name );
+	draw::canvas frame;
+	int32_t lit = 0;
+
+	if ( !in )
+		return -1;
+
+	comp::compose_frame ( *in, time, frame, 0, false );
+
+	for ( int32_t y = 0; y < frame.height; y++ )
+		for ( int32_t x = from_x; x < to_x && x < frame.width; x++ )
+			lit += frame.rgba [ ( y * frame.width + x ) * 4 + 3 ] > 0.5f ? 1 : 0;
+
+	return lit;
+}
+
+bool proof::text_animates_letter_by_letter ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Type width=400 height=120 rate=20 duration=4\nlayer_add_text text=HHHHHHHH size=60 bold=true", out ) != 0 )
+		return false;
+
+	int32_t whole = ink_in ( "Type", 2.0, 0, 400 );
+	int32_t left = ink_in ( "Type", 2.0, 0, 200 );
+
+	actions::script_run ( "text_animate preset=type seconds=2", out );
+
+	bool typed = whole > 1500 && ink_in ( "Type", 0.0, 0, 400 ) == 0 && ink_in ( "Type", 1.0, 0, 200 ) == left && ink_in ( "Type", 1.0, 200, 400 ) == 0 && ink_in ( "Type", 2.5, 0, 400 ) == whole;
+
+	actions::script_run ( "text_animate preset=pop seconds=2", out );
+
+	int32_t growing = ink_in ( "Type", 1.0, 0, 400 );
+	bool popped = ink_in ( "Type", 0.0, 0, 400 ) == 0 && growing > whole / 5 && growing < whole * 4 / 5 && ink_in ( "Type", 2.0, 0, 400 ) == whole;
+
+	actions::script_run ( "text_animate preset=spin at=out seconds=1", out );
+
+	bool leaving = ink_in ( "Type", 2.5, 0, 400 ) == whole && ink_in ( "Type", 4.0, 0, 400 ) == 0 && ink_in ( "Type", 3.5, 0, 400 ) < whole;
+
+	actions::script_run ( "text_animate preset=none", out );
+
+	const comp::composition* type = comp::project_find ( "Type" );
+	bool cleared = !comp::layer_property ( type->layers [ 0 ], "range_start" ) && !comp::layer_property ( type->layers [ 0 ], "char_scale" ) && ink_in ( "Type", 0.0, 0, 400 ) == whole;
+	int32_t refused = actions::script_run ( "text_animate preset=wobble\ntext_animate seconds=99\nlayer_add_solid name=Card\ntext_animate layer=Card", out );
+
+	comp::project_reset ( );
+
+	return typed && popped && leaving && cleared && refused == 3;
+}
+
 bool proof::transitions_bring_layers_in_and_out ( ) {
 	base::writer out;
 

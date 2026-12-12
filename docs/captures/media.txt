@@ -23,6 +23,7 @@ effect_menu.png slate --script docs/captures/effects.txt --capture docs/media/ef
 effects_patterns.png slate --script docs/captures/patterns.txt
 export_blur.gif      slate --script docs/captures/blur.txt
 effects_generators.png slate --script docs/captures/generators.txt
+export_type.gif      slate --script docs/captures/type.txt
 export_depth.gif     slate --script docs/captures/depth.txt
 graph.png            slate --script docs/captures/graph.txt --capture docs/media/graph.png --width 1920 --height 1080 --workspace motion
 captions.png         slate --run "comp_create name=Talk width=1280 height=720 duration=6; comp_set background=#2c3136; layer_add_shape name=Disc shape=ellipse width=260 color=#e6c34a; caption_add text=Captions-sit-here\nwith-an-outline time=0 seconds=4; marker_add time=1 text=Beat; marker_add time=3.5; comp_time time=2" --capture docs/media/captions.png --width 1920 --height 1080

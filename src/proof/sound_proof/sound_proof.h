@@ -37,6 +37,10 @@ namespace proof {
 
 	bool lights_shade_3d_layers ( );
 
+	int32_t ink_in ( const char* name, double time, int32_t from_x, int32_t to_x );
+
+	bool text_animates_letter_by_letter ( );
+
 	float sound_with ( const char* name, const char* effect, double time, int32_t channel );
 
 	bool audio_effects_shape_sound ( );

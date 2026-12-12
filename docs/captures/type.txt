@@ -1,0 +1,13 @@
+comp_create name=Letters width=640 height=300 rate=24 duration=3
+comp_set background=#14181d
+layer_add_text text="Typed out" name=Typed size=56 bold=true color=#ffffff
+property_set property=position value=320,90
+text_animate preset=type seconds=1.2
+layer_add_text text="Popped in" name=Popped size=56 bold=true color=#e6c34a
+property_set property=position value=320,170
+text_animate preset=pop seconds=1.2
+layer_add_text text="Spun up" name=Spun size=56 bold=true color=#5ba8d9
+property_set property=position value=320,250
+text_animate preset=spin seconds=1.2
+render_add path=docs/media/export_type.gif
+render_start

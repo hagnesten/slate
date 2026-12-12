@@ -24,6 +24,10 @@ The timeline switches to a graph editor that shows value curves, expressions inc
 
 ![Graph editor](docs/media/graph.png)
 
+Text animates letter by letter:
+
+![Text typed, popped and spun in](docs/media/export_type.gif)
+
 Layers can be 3D, seen in perspective through a camera that moves and zooms:
 
 ![3D layers and a camera](docs/media/export_depth.gif)
