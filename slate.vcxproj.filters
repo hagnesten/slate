@@ -220,6 +220,9 @@
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\tones">
+      <UniqueIdentifier>{89FB5146-1C61-4856-831D-DDFCE37C973C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\tools">
       <UniqueIdentifier>{AF170362-DD7A-4DC9-975D-6DB5E0235F5B}</UniqueIdentifier>
     </Filter>
@@ -720,6 +723,9 @@
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\tones\tones.cpp">
+      <Filter>src\fx\tones</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\tools\tools.cpp">
       <Filter>src\fx\tools</Filter>
     </ClCompile>
@@ -1160,6 +1166,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\tones\tones.h">
+      <Filter>src\fx\tones</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\tools\tools.h">
       <Filter>src\fx\tools</Filter>

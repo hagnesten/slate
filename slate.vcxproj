@@ -89,6 +89,7 @@
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\sounds\sounds.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
+    <ClCompile Include="src\fx\tones\tones.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
     <ClCompile Include="src\fx\transitions\transitions.cpp" />
     <ClCompile Include="src\fx\warps\warps.cpp" />
@@ -238,6 +239,7 @@
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\sounds\sounds.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
+    <ClInclude Include="src\fx\tones\tones.h" />
     <ClInclude Include="src\fx\tools\tools.h" />
     <ClInclude Include="src\fx\transitions\transitions.h" />
     <ClInclude Include="src\fx\warps\warps.h" />
