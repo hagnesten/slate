@@ -150,6 +150,7 @@
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
+    <ClCompile Include="src\workbench\views\shelf\shelf.cpp" />
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp" />
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
   </ItemGroup>
@@ -283,6 +284,7 @@
     <ClInclude Include="src\workbench\views\bin\bin.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
+    <ClInclude Include="src\workbench\views\shelf\shelf.h" />
     <ClInclude Include="src\workbench\views\timeline\timeline.h" />
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />
   </ItemGroup>
