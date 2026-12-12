@@ -3,6 +3,9 @@
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "templates/library/library.h"
+#include "templates/custom/custom.h"
+#include "studio/finder/finder.h"
+#include "studio/widgets/button/button.h"
 #include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/audit/audit.h"
@@ -122,31 +125,55 @@ void workbench::effects_view ( draw::rect area ) {
 }
 
 void workbench::templates_view ( draw::rect area ) {
+	base::list < shelf_item > every;
 	base::list < shelf_item > items;
 	base::writer note;
 	base::json args;
 
 	for ( int32_t i = 0; i < templates::design_count; i++ ) {
+		shelf_item& made = every.emplace ( );
+
+		made.title = templates::designs [ i ].title;
+		made.group = templates::designs [ i ].group;
+		made.name = templates::designs [ i ].name;
+	}
+
+	for ( const templates::custom& each : templates::custom_now.items ) {
+		shelf_item& made = every.emplace ( );
+
+		made.title = each.title.get ( );
+		made.group = each.group.get ( );
+		made.name = each.name.get ( );
+	}
+
+	for ( int32_t i = 0; i < every.count ( ); i++ ) {
 		bool first = true;
 
 		for ( int32_t k = 0; k < i; k++ )
-			first = first && !base::equal ( templates::designs [ k ].group, templates::designs [ i ].group );
+			first = first && !base::equal_loose ( every [ k ].group, every [ i ].group );
 
-		for ( int32_t k = i; first && k < templates::design_count; k++ ) {
-			if ( !base::equal ( templates::designs [ k ].group, templates::designs [ i ].group ) )
+		for ( int32_t k = i; first && k < every.count ( ); k++ ) {
+			if ( !base::equal_loose ( every [ k ].group, every [ i ].group ) )
 				continue;
 
 			shelf_item& made = items.emplace ( );
 
-			made.title = templates::designs [ k ].title;
-			made.group = templates::designs [ k ].group;
-			made.name = templates::designs [ k ].name;
+			made = every [ k ];
+			made.group = every [ i ].group;
 		}
 	}
 
 	note.number ( items.count ( ) );
 
 	draw::rect body = studio::pane ( area, "Templates", note.get ( ), draw::icon::TEMPLATES );
+	draw::rect foot = studio::cut_bottom ( body, studio::px ( 44.0f ) );
+
+	studio::divider_across ( foot.x, foot.y, foot.w );
+	studio::stage_mark ( studio::stage_id ( "spot_template_save" ), foot );
+
+	if ( studio::button ( studio::stage_id ( "template_save" ), draw::inset ( foot, studio::px ( 8.0f ) ), "Save as template", studio::button_kind::PLAIN, draw::icon::PLUS ) )
+		studio::finder_type ( comp::project_comp ( comp::project_now.active ) ? "template_save group=Mine title=" : "comp_create name=" );
+
 	int32_t picked = shelf_draw ( studio::stage_id ( "templates_shelf" ), body, items, draw::icon::TEMPLATES, shelf_now.templates_scroll );
 
 	if ( picked < 0 )
