@@ -7,6 +7,7 @@
 #include "media/color/cube/cube.h"
 #include "base/text/text.h"
 #include "base/json/json.h"
+#include "base/writer/writer.h"
 
 namespace comp {
 	struct footage {
@@ -48,6 +49,16 @@ namespace comp {
 	constexpr int32_t footage_peak_span = 256;
 
 	float footage_peak ( const footage& from, double begin, double end );
+
+	constexpr double footage_still_rate = 24.0;
+
+	constexpr int64_t footage_still_room = 0x70000000;
+
+	bool footage_still ( const uint8_t* data, int64_t size, draw::canvas& out );
+
+	void footage_numbered ( const char* pattern, int32_t number, base::writer& out );
+
+	bool footage_load_stills ( footage& into, const char* pattern );
 
 	bool footage_load ( footage& into, const char* path );
 

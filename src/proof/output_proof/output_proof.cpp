@@ -321,6 +321,24 @@ bool proof::queue_writes_float_frames ( ) {
 		frames = frames && host::read_file ( name.get ( ), file ) && media::exr_read ( file.data ( ), file.count ( ), width, height, read ) && width == 120 && height == 80;
 		frames = frames && read [ ( 40 * 120 + 60 ) * 4 ] > 0.99f && read [ ( 40 * 120 + 60 ) * 4 + 1 ] < 0.01f && read [ ( 5 * 120 + 5 ) * 4 + 2 ] > 0.02f && read [ ( 5 * 120 + 5 ) * 4 + 2 ] < 0.04f;
 		frames = frames && host::read_file ( other.get ( ), file ) && media::tiff_read ( file.data ( ), file.count ( ), flat ) && flat.width == 120 && flat.rgba [ ( 40 * 120 + 60 ) * 4 ] > 250 && flat.rgba [ ( 5 * 120 + 5 ) * 4 + 2 ] == 0x30;
+	}
+
+	base::writer again;
+
+	comp::project_reset ( );
+	again.add ( "footage_import rate=10 path=\"" ).add ( bright.get ( ) ).add ( "\"" );
+
+	bool back = actions::script_run ( again.get ( ), out ) == 0 && comp::project_now.media.count ( ) == 1 && comp::project_now.media [ 0 ].film.stills && comp::project_now.media [ 0 ].film.frames.count ( ) == 2 && comp::project_now.media [ 0 ].film.rate == 10.0 && comp::footage_length ( comp::project_now.media [ 0 ] ) > 0.19;
+
+	back = back && comp::footage_frame ( comp::project_now.media [ 0 ], 0.1 ).width == 120 && comp::footage_frame ( comp::project_now.media [ 0 ], 0.1 ).rgba [ ( 40 * 120 + 60 ) * 4 ] > 0.99f;
+	frames = frames && back;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+		base::writer name;
+		base::writer other;
+
+		output::frame_path ( bright.get ( ), i, name );
+		output::frame_path ( plain.get ( ), i, other );
 		host::remove_file ( name.get ( ) );
 		host::remove_file ( other.get ( ) );
 	}

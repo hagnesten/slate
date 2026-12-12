@@ -11,12 +11,15 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 	comp::footage made;
 
 	if ( !known && !comp::footage_load ( made, path ) ) {
-		error.add ( "could not read " ).add ( path ).add ( "; PNG, JPEG, TIFF, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube files work so far" );
+		error.add ( "could not read " ).add ( path ).add ( "; PNG, JPEG, TIFF, OpenEXR, PSD, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube files work so far, and a numbered sequence is given as shot_####.png starting at 0 or 1" );
 
 		return false;
 	}
 
 	if ( !known ) {
+		if ( made.film.stills )
+			made.film.rate = base::clamp ( base::json_number ( args, "rate", comp::footage_still_rate ), 1.0, 240.0 );
+
 		made.id = comp::project_id ( );
 		comp::footage_name ( path, made.name );
 		comp::project_now.media.push ( made );
@@ -249,7 +252,10 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 }
 
 void actions::footage_actions_add ( ) {
-	with_keys ( with_text ( registry_add ( "footage_import", "Import", "File", "Brings a picture, sound, movie or lookup table into the project. PNG, JPEG, TIFF, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true ), "path", true, "File to import" ), "Ctrl+I" );
+	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
+
+	with_keys ( with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" ), "Ctrl+I" );
+	with_number ( bring, "rate", false, "Frames per second for a picture sequence; 24 when left out" );
 	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
 
 	action& footage = registry_add ( "layer_add_footage", "New footage layer", "Layer", "Adds an imported file to the composition as a layer: a picture centered at its own size, or a sound with volume and pan.", layer_add_footage, true );

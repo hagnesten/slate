@@ -51,6 +51,100 @@ void comp::footage_hear ( footage& into, const media::sound& read ) {
 	}
 }
 
+bool comp::footage_still ( const uint8_t* data, int64_t size, draw::canvas& out ) {
+	media::picture image;
+
+	if ( media::exr_is ( data, size ) )
+		return media::exr_read ( data, size, out.width, out.height, out.rgba );
+
+	bool read = media::jpeg_is ( data, size ) ? media::jpeg_read ( data, size, image ) : media::psd_is ( data, size ) ? media::psd_read ( data, size, image ) : media::tiff_is ( data, size ) ? media::tiff_read ( data, size, image ) : media::png_read ( data, size, image );
+
+	if ( !read || image.width < 1 || image.height < 1 )
+		return false;
+
+	footage_fill ( image, out );
+
+	return true;
+}
+
+void comp::footage_numbered ( const char* pattern, int32_t number, base::writer& out ) {
+	for ( int32_t i = 0; pattern [ i ]; ) {
+		if ( pattern [ i ] != '#' ) {
+			out.letter ( pattern [ i++ ] );
+
+			continue;
+		}
+
+		int32_t wide = 0;
+		int32_t digits = 1;
+
+		while ( pattern [ i ] == '#' ) {
+			wide++;
+			i++;
+		}
+
+		for ( int32_t left = number / 10; left > 0; left /= 10 )
+			digits++;
+
+		for ( int32_t place = base::most ( wide, digits ) - 1; place >= 0; place-- ) {
+			int32_t shown = number;
+
+			for ( int32_t step = 0; step < place; step++ )
+				shown /= 10;
+
+			out.letter ( static_cast < char > ( '0' + shown % 10 ) );
+		}
+	}
+}
+
+bool comp::footage_load_stills ( footage& into, const char* pattern ) {
+	base::list < uint8_t > file;
+	int32_t first = 0;
+
+	for ( ; first < 2; first++ ) {
+		base::writer name;
+
+		footage_numbered ( pattern, first, name );
+
+		if ( host::read_file ( name.get ( ), file ) )
+			break;
+	}
+
+	if ( first > 1 || !footage_still ( file.data ( ), file.count ( ), into.pixels ) )
+		return false;
+
+	into.film = media::film { };
+	into.film.stills = true;
+	into.film.rate = footage_still_rate;
+	into.film.width = into.pixels.width;
+	into.film.height = into.pixels.height;
+
+	for ( int32_t number = first; ; number++ ) {
+		base::writer name;
+
+		footage_numbered ( pattern, number, name );
+
+		if ( number > first && !host::read_file ( name.get ( ), file ) )
+			break;
+
+		if ( file.empty ( ) || static_cast < int64_t > ( into.film.file.count ( ) ) + file.count ( ) > footage_still_room )
+			break;
+
+		media::film_frame& made = into.film.frames.emplace ( );
+
+		made.at = into.film.file.count ( );
+		made.size = file.count ( );
+		into.film.file.reserve ( made.at + made.size );
+
+		for ( int32_t i = 0; i < made.size; i++ )
+			into.film.file.push ( file [ i ] );
+	}
+
+	into.missing = false;
+
+	return true;
+}
+
 bool comp::footage_load ( footage& into, const char* path ) {
 	base::list < uint8_t > file;
 	media::picture image;
@@ -58,6 +152,10 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	into.path = base::text ( path );
 	into.missing = true;
 	footage_cache_now.clear ( );
+
+	for ( int32_t i = 0; path [ i ]; i++ )
+		if ( path [ i ] == '#' )
+			return footage_load_stills ( into, path );
 
 	if ( !host::read_file ( path, file ) )
 		return false;
@@ -124,21 +222,9 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
-	if ( media::exr_is ( file.data ( ), file.count ( ) ) ) {
-		if ( !media::exr_read ( file.data ( ), file.count ( ), into.pixels.width, into.pixels.height, into.pixels.rgba ) )
-			return false;
-
-		into.missing = false;
-
-		return true;
-	}
-
-	bool read = media::jpeg_is ( file.data ( ), file.count ( ) ) ? media::jpeg_read ( file.data ( ), file.count ( ), image ) : media::psd_is ( file.data ( ), file.count ( ) ) ? media::psd_read ( file.data ( ), file.count ( ), image ) :media::tiff_is ( file.data ( ), file.count ( ) ) ? media::tiff_read ( file.data ( ), file.count ( ), image ) : media::png_read ( file.data ( ), file.count ( ), image );
-
-	if ( !read || image.width < 1 || image.height < 1 )
+	if ( !footage_still ( file.data ( ), file.count ( ), into.pixels ) )
 		return false;
 
-	footage_fill ( image, into.pixels );
 	into.missing = false;
 
 	return true;
@@ -172,7 +258,10 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	slot.id = from.id;
 	slot.frame = frame;
 
-	if ( media::film_picture ( from.film, frame, image ) && image.width == from.film.width && image.height == from.film.height ) {
+	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
+		return slot.pixels;
+
+	if ( !from.film.stills && media::film_picture ( from.film, frame, image ) && image.width == from.film.width && image.height == from.film.height ) {
 		footage_fill ( image, slot.pixels );
 	} else {
 		slot.pixels.width = from.pixels.width;
@@ -209,6 +298,9 @@ void comp::footage_write ( const footage& from, base::json& out ) {
 	base::json_put ( out, "id", static_cast < double > ( from.id ) );
 	base::json_put ( out, "name", from.name.get ( ) );
 	base::json_put ( out, "path", from.path.get ( ) );
+
+	if ( from.film.stills )
+		base::json_put ( out, "rate", from.film.rate );
 }
 
 void comp::footage_read ( const base::json& from, footage& out ) {
@@ -216,4 +308,7 @@ void comp::footage_read ( const base::json& from, footage& out ) {
 	out.id = static_cast < uint64_t > ( base::json_number ( from, "id", 0.0 ) );
 	footage_load ( out, base::json_text ( from, "path", "" ) );
 	out.name = base::text ( base::json_text ( from, "name", "" ) );
+
+	if ( out.film.stills )
+		out.film.rate = base::clamp ( base::json_number ( from, "rate", footage_still_rate ), 1.0, 240.0 );
 }
