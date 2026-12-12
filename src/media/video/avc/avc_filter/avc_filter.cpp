@@ -1,6 +1,7 @@
 #include "media/video/avc/avc_filter/avc_filter.h"
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_constants/avc_constants.h"
+#include "media/video/avc/avc_reference/avc_reference.h"
 #include "base/math/math.h"
 
 bool media::avc_coefficients_at ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y ) {
@@ -21,8 +22,8 @@ bool media::avc_coefficients_at ( const avc_decoder& decoder, int32_t address, i
 int32_t media::avc_strength ( const avc_decoder& decoder, int32_t q_address, int32_t xq, int32_t yq, int32_t p_address, int32_t xp, int32_t yp, bool edge, bool vertical ) {
 	const avc_block& p = decoder.blocks [ p_address ];
 	const avc_block& q = decoder.blocks [ q_address ];
-	bool p_field = decoder.mbaff && p.field;
-	bool q_field = decoder.mbaff && q.field;
+	bool p_field = p.field;
+	bool q_field = q.field;
 	bool mixed = decoder.mbaff && p_address / 2 != q_address / 2 && p_field != q_field;
 
 	if ( p.intra || q.intra )
@@ -37,8 +38,8 @@ int32_t media::avc_strength ( const avc_decoder& decoder, int32_t q_address, int
 	int32_t limit = q_field ? 2 : 4;
 
 	const avc_frame& frame = decoder.store [ decoder.current ];
-	int64_t pi = static_cast < int64_t > ( p_address ) * 16 + avc_luma_index ( xp / 4, yp / 4 );
-	int64_t qi = static_cast < int64_t > ( q_address ) * 16 + avc_luma_index ( xq / 4, yq / 4 );
+	int64_t pi = static_cast < int64_t > ( avc_motion_address ( decoder, p_address ) ) * 16 + avc_luma_index ( xp / 4, yp / 4 );
+	int64_t qi = static_cast < int64_t > ( avc_motion_address ( decoder, q_address ) ) * 16 + avc_luma_index ( xq / 4, yq / 4 );
 	bool pu [ 2 ] = { frame.indexes [ pi * 2 ] >= 0, frame.indexes [ pi * 2 + 1 ] >= 0 };
 	bool qu [ 2 ] = { frame.indexes [ qi * 2 ] >= 0, frame.indexes [ qi * 2 + 1 ] >= 0 };
 	int32_t pt [ 2 ] = { frame.targets [ pi * 2 ], frame.targets [ pi * 2 + 1 ] };
@@ -214,7 +215,7 @@ void media::avc_filter_picture ( avc_decoder& decoder ) {
 		if ( slice.filter == 1 )
 			continue;
 
-		bool field = decoder.mbaff && block.field;
+		bool field = block.field;
 		int32_t place = decoder.mbaff ? address / 2 : address;
 		int32_t left_address = decoder.mbaff ? 2 * ( place - 1 ) : address - 1;
 		int32_t top_address = !decoder.mbaff ? address - columns : !field && address % 2 == 1 ? address - 1 : 2 * ( place - columns ) + 1;
