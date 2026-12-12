@@ -174,6 +174,7 @@
     <ClCompile Include="src\media\video\avc\avc_marking\avc_marking.cpp" />
     <ClCompile Include="src\media\video\avc\avc_motion\avc_motion.cpp" />
     <ClCompile Include="src\media\video\avc\avc_params\avc_params.cpp" />
+    <ClCompile Include="src\media\video\avc\avc_planes\avc_planes.cpp" />
     <ClCompile Include="src\media\video\avc\avc_reader\avc_reader.cpp" />
     <ClCompile Include="src\media\video\avc\avc_reference\avc_reference.cpp" />
     <ClCompile Include="src\media\video\avc\avc_state\avc_state.cpp" />
@@ -400,6 +401,7 @@
     <ClInclude Include="src\media\video\avc\avc_marking\avc_marking.h" />
     <ClInclude Include="src\media\video\avc\avc_motion\avc_motion.h" />
     <ClInclude Include="src\media\video\avc\avc_params\avc_params.h" />
+    <ClInclude Include="src\media\video\avc\avc_planes\avc_planes.h" />
     <ClInclude Include="src\media\video\avc\avc_reader\avc_reader.h" />
     <ClInclude Include="src\media\video\avc\avc_reference\avc_reference.h" />
     <ClInclude Include="src\media\video\avc\avc_state\avc_state.h" />

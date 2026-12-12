@@ -173,6 +173,7 @@ SOURCES = \
 	src/media/video/avc/avc_marking/avc_marking.cpp \
 	src/media/video/avc/avc_motion/avc_motion.cpp \
 	src/media/video/avc/avc_params/avc_params.cpp \
+	src/media/video/avc/avc_planes/avc_planes.cpp \
 	src/media/video/avc/avc_reader/avc_reader.cpp \
 	src/media/video/avc/avc_reference/avc_reference.cpp \
 	src/media/video/avc/avc_state/avc_state.cpp \
@@ -399,6 +400,7 @@ HEADERS = \
 	src/media/video/avc/avc_marking/avc_marking.h \
 	src/media/video/avc/avc_motion/avc_motion.h \
 	src/media/video/avc/avc_params/avc_params.h \
+	src/media/video/avc/avc_planes/avc_planes.h \
 	src/media/video/avc/avc_reader/avc_reader.h \
 	src/media/video/avc/avc_reference/avc_reference.h \
 	src/media/video/avc/avc_state/avc_state.h \

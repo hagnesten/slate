@@ -523,6 +523,9 @@
     <Filter Include="src\media\video\avc\avc_params">
       <UniqueIdentifier>{6DB5CC9A-D43B-4E9A-A53B-74F258C767C0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc\avc_planes">
+      <UniqueIdentifier>{4474A7B2-9D5F-46A3-AFF5-5F5BDB6F98CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avc\avc_reader">
       <UniqueIdentifier>{E0284085-D50C-4F93-BF8A-E03D6CFCA1F7}</UniqueIdentifier>
     </Filter>
@@ -1197,6 +1200,9 @@
     <ClCompile Include="src\media\video\avc\avc_params\avc_params.cpp">
       <Filter>src\media\video\avc\avc_params</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_planes\avc_planes.cpp">
+      <Filter>src\media\video\avc\avc_planes</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_reader\avc_reader.cpp">
       <Filter>src\media\video\avc\avc_reader</Filter>
     </ClCompile>
@@ -1868,6 +1874,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_params\avc_params.h">
       <Filter>src\media\video\avc\avc_params</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_planes\avc_planes.h">
+      <Filter>src\media\video\avc\avc_planes</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_reader\avc_reader.h">
       <Filter>src\media\video\avc\avc_reader</Filter>

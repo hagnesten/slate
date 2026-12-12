@@ -1,4 +1,5 @@
 #include "media/video/avc/avc_reference/avc_reference.h"
+#include "media/video/avc/avc_planes/avc_planes.h"
 
 int32_t media::avc_now_parity ( const avc_decoder& decoder, int32_t address ) {
 	if ( decoder.field_picture )
@@ -37,7 +38,7 @@ bool media::avc_reference_of ( const avc_decoder& decoder, int32_t address, int3
 }
 
 int32_t media::avc_motion_address ( const avc_decoder& decoder, int32_t address ) {
-	return decoder.field_picture ? decoder.parity * decoder.width_mbs * decoder.height_mbs + address : address;
+	return avc_plane_offset ( decoder ) + ( decoder.field_picture ? decoder.parity * decoder.width_mbs * decoder.height_mbs + address : address );
 }
 
 int32_t media::avc_target ( const avc_decoder& decoder, int32_t slot, int32_t parity ) {
