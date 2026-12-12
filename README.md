@@ -22,6 +22,10 @@ Motion blur is a per-layer switch. The gray disc below has it off, the yellow di
 
 ![Motion blur](docs/media/export_blur.gif)
 
+Built-in templates make a finished, editable composition from one command, for example `template_apply name=logo_reveal title=Slate`:
+
+![Logo reveal template](docs/media/template_logo.png)
+
 ![Shapes, text and blend modes](docs/media/title.png)
 
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)

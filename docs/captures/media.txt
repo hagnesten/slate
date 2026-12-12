@@ -22,6 +22,8 @@ effects.png     slate --script docs/captures/effects.txt --capture docs/media/ef
 effect_menu.png slate --script docs/captures/effects.txt --capture docs/media/effect_menu.png --menu effect
 effects_patterns.png slate --script docs/captures/patterns.txt
 export_blur.gif      slate --script docs/captures/blur.txt
+template_logo.png    slate --run "template_apply name=logo_reveal title=Slate subtitle=Made-from-scratch; render_frame time=3 path=docs/media/template_logo.png inline=false"
+template_quote.png   slate --run "template_apply name=quote_card title=Cut-on-the-action subtitle=Every-editor-ever; render_frame time=3 path=docs/media/template_quote.png inline=false"
 
 help.png        slate --run "comp_create name=A; layer_add_solid name=Card; view_help" --capture docs/media/help.png
 queue.png       slate --script docs/captures/bounce.txt (plus the render_add and render_start lines below) --capture docs/media/queue.png --workspace deliver

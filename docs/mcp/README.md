@@ -49,6 +49,8 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_edit_redo` | Reapplies the last undone change. |
 | `slate_edit_history` | Lists the changes that can be undone. |
 | `slate_action_list` | Lists every action with its menu and description. |
+| `slate_template_list` | Lists the built-in templates, optionally one `group`. |
+| `slate_template_apply` | Builds a new composition from a template: `name`, and optionally `title`, `subtitle`, `color`, `background` and `comp`. |
 
 ### Compositions
 
