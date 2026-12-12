@@ -36,6 +36,8 @@ namespace media {
 
 	void avc_start_picture ( avc_decoder& decoder );
 
+	void avc_take_partitions ( avc_decoder& decoder );
+
 	void avc_finish ( avc_decoder& decoder );
 
 	bool avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference );

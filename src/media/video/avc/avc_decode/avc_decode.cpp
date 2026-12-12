@@ -9,6 +9,7 @@
 #include "media/video/avc/avc_marking/avc_marking.h"
 #include "media/video/avc/avc_lists/avc_lists.h"
 #include "media/video/avc/avc_groups/avc_groups.h"
+#include "media/video/avc/avc_planes/avc_planes.h"
 #include "media/video/avc/avc_filter/avc_filter.h"
 #include "base/math/math.h"
 
@@ -83,21 +84,43 @@ void media::avc_start_picture ( avc_decoder& decoder ) {
 	decoder.current = slot;
 	decoder.store [ slot ].present |= decoder.field_picture ? 1 << decoder.parity : 3;
 	avc_order ( decoder, decoder.store [ slot ] );
-	decoder.blocks.resize ( decoder.width_mbs * decoder.height_mbs );
 
-	for ( avc_block& block : decoder.blocks )
-		block.slice = -1;
+	for ( int32_t plane = sequence.separate ? 2 : 0; plane >= 0; plane-- ) {
+		avc_select_plane ( decoder, plane );
+		decoder.blocks.resize ( decoder.width_mbs * decoder.height_mbs );
+
+		for ( avc_block& block : decoder.blocks )
+			block.slice = -1;
+	}
 
 	decoder.slices.clear ( );
 }
 
+void media::avc_take_partitions ( avc_decoder& decoder ) {
+	if ( !decoder.partition_waiting )
+		return;
+
+	decoder.partition_waiting = false;
+	decoder.partitioned = true;
+	avc_slice ( decoder, decoder.partitions [ 0 ], 2, decoder.partition_reference );
+	decoder.partitioned = false;
+	decoder.partitions [ 1 ].clear ( );
+	decoder.partitions [ 2 ].clear ( );
+}
+
 void media::avc_finish ( avc_decoder& decoder ) {
+	avc_take_partitions ( decoder );
+
 	if ( decoder.current < 0 )
 		return;
 
 	avc_frame& frame = decoder.store [ decoder.current ];
 
-	avc_filter_picture ( decoder );
+	for ( int32_t plane = decoder.sequence->separate ? 2 : 0; plane >= 0; plane-- ) {
+		avc_select_plane ( decoder, plane );
+		avc_filter_picture ( decoder );
+	}
+
 	avc_mark ( decoder );
 	frame.waiting = true;
 	frame.used = true;
@@ -113,6 +136,7 @@ void media::avc_finish ( avc_decoder& decoder ) {
 		frame.top -= lowest;
 		frame.bottom -= lowest;
 		frame.order = 0;
+		frame.frame_num = 0;
 		decoder.previous_order_msb = 0;
 		decoder.previous_order_lsb = decoder.field_picture && decoder.parity == 1 ? 0 : frame.top;
 		decoder.previous_frame_num = 0;
@@ -155,8 +179,32 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	const avc_picture_set& set = decoder.sets [ head.set ];
 	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
 
-	if ( sequence.separate || ( head.field && sequence.frames_only ) )
+	if ( head.field && sequence.frames_only )
 		return false;
+
+	if ( decoder.partitioned ) {
+		avc_ue ( from );
+
+		for ( int32_t k = 0; k < 2; k++ ) {
+			base::bits_in& reader = decoder.partition_readers [ k ];
+
+			reader = base::bits_in { };
+			reader.data = decoder.partitions [ 1 + k ].data ( );
+			reader.size = decoder.partitions [ 1 + k ].count ( );
+			decoder.partition_present [ k ] = !decoder.partitions [ 1 + k ].empty ( );
+
+			if ( !decoder.partition_present [ k ] )
+				continue;
+
+			avc_ue ( reader );
+
+			if ( sequence.separate )
+				base::bits_skip ( reader, 2 );
+
+			if ( set.redundant )
+				avc_ue ( reader );
+		}
+	}
 
 	bool fresh = decoder.current < 0 || !decoder.have_previous || avc_new_picture ( head, decoder.previous_head, sequence );
 
@@ -177,6 +225,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	decoder.previous_head = head;
 	decoder.have_previous = true;
 
+	avc_select_plane ( decoder, sequence.separate ? head.colour_plane : 0 );
 	avc_activate ( decoder );
 	avc_group_map ( decoder );
 	avc_build_lists ( decoder );
@@ -353,6 +402,26 @@ bool media::avc_unit ( avc_decoder& decoder, const uint8_t* unit, int32_t size )
 	from.data = rbsp.data ( );
 	from.size = rbsp.count ( );
 
+	if ( decoder.partition_waiting && type != 3 && type != 4 )
+		avc_take_partitions ( decoder );
+
+	if ( type == 2 ) {
+		decoder.partitions [ 0 ] = static_cast < base::list < uint8_t >&& > ( rbsp );
+		decoder.partitions [ 1 ].clear ( );
+		decoder.partitions [ 2 ].clear ( );
+		decoder.partition_reference = reference;
+		decoder.partition_waiting = true;
+
+		return true;
+	}
+
+	if ( type == 3 || type == 4 ) {
+		if ( decoder.partition_waiting )
+			decoder.partitions [ type - 2 ] = static_cast < base::list < uint8_t >&& > ( rbsp );
+
+		return true;
+	}
+
 	if ( type == 7 )
 		return avc_read_sequence ( decoder, from );
 
@@ -424,7 +493,7 @@ void media::avc_flush ( avc_decoder& decoder ) {
 void media::avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out ) {
 	const avc_frame& frame = decoder.store [ slot ];
 	const avc_sequence& sequence = *decoder.sequence;
-	int32_t format = sequence.separate ? 0 : sequence.chroma;
+	int32_t format = sequence.separate ? 3 : sequence.chroma;
 	int32_t unit_x = format == 1 || format == 2 ? 2 : 1;
 	int32_t unit_y = ( format == 1 ? 2 : 1 ) * ( sequence.frames_only ? 1 : 2 );
 	int32_t left = sequence.crop [ 0 ] * unit_x;

@@ -875,9 +875,10 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 				for ( int32_t i = 0; i < 16; i++ )
 					block.counts [ c ] [ i ] = 16;
 
-			int64_t at = decoder.set->cabac ? decoder.cabac.at : from.at;
-			const uint8_t* data = decoder.set->cabac ? decoder.cabac.data : from.data;
-			int64_t size = decoder.set->cabac ? decoder.cabac.size : from.size;
+			base::bits_in& source = decoder.partitioned ? decoder.partition_readers [ 0 ] : from;
+			int64_t at = decoder.set->cabac ? decoder.cabac.at : source.at;
+			const uint8_t* data = decoder.set->cabac ? decoder.cabac.data : source.data;
+			int64_t size = decoder.set->cabac ? decoder.cabac.size : source.size;
 			base::bits_in samples;
 
 			samples.data = data;
@@ -896,7 +897,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 			if ( decoder.set->cabac )
 				avc_cabac_start ( decoder.cabac, data, size, samples.at );
 			else
-				from.at = samples.at;
+				source.at = samples.at;
 
 			decoder.last_qp_delta = 0;
 
@@ -1021,7 +1022,12 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 		decoder.qp = ( ( decoder.qp + delta + 52 + 2 * shift ) % ( 52 + shift ) ) - shift;
 		avc_set_qp ( decoder, block );
 
-		return avc_read_residual ( decoder, from, address );
+		if ( !decoder.partitioned )
+			return avc_read_residual ( decoder, from, address );
+
+		int32_t part = block.intra ? 0 : 1;
+
+		return !decoder.partition_present [ part ] || avc_read_residual ( decoder, decoder.partition_readers [ part ], address );
 	}
 
 	decoder.last_qp_delta = 0;
