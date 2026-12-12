@@ -11,6 +11,7 @@ namespace media {
 		bool has_left = false;
 		bool has_corner = false;
 		bool has_right = false;
+		bool left_open [ 16 ] = { };
 	};
 
 	int32_t avc_edge ( const avc_edges& edges, int32_t x, int32_t y );

@@ -1,6 +1,7 @@
 #include "media/video/avc/avc_build/avc_build.h"
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_constants/avc_constants.h"
+#include "media/video/avc/avc_reference/avc_reference.h"
 #include "base/math/math.h"
 
 int32_t media::avc_edge ( const avc_edges& edges, int32_t x, int32_t y ) {
@@ -42,7 +43,12 @@ void media::avc_gather ( const avc_decoder& decoder, int32_t address, int32_t pl
 
 	into = avc_edges { };
 	into.has_top = avc_intra_neighbor ( decoder, address, bx, by - 1, mb_w, mb_h );
-	into.has_left = avc_intra_neighbor ( decoder, address, bx - 1, by, mb_w, mb_h );
+	into.has_left = true;
+
+	for ( int32_t y = 0; y < size_h; y++ ) {
+		into.left_open [ y ] = avc_intra_neighbor ( decoder, address, bx - 1, by + y, mb_w, mb_h );
+		into.has_left = into.has_left && into.left_open [ y ];
+	}
 	into.has_corner = avc_intra_neighbor ( decoder, address, bx - 1, by - 1, mb_w, mb_h );
 	into.has_right = right_open && avc_intra_neighbor ( decoder, address, bx + size_w, by - 1, mb_w, mb_h );
 
@@ -52,8 +58,9 @@ void media::avc_gather ( const avc_decoder& decoder, int32_t address, int32_t pl
 	for ( int32_t x = size_w; into.has_top && x < size_w * 2 && size_w <= 8; x++ )
 		into.top [ x ] = into.has_right ? avc_edge_sample ( decoder, address, plane, bx + x, by - 1, mb_w, mb_h ) : into.top [ size_w - 1 ];
 
-	for ( int32_t y = 0; into.has_left && y < size_h; y++ )
-		into.left [ y ] = avc_edge_sample ( decoder, address, plane, bx - 1, by + y, mb_w, mb_h );
+	for ( int32_t y = 0; y < size_h; y++ )
+		if ( into.left_open [ y ] )
+			into.left [ y ] = avc_edge_sample ( decoder, address, plane, bx - 1, by + y, mb_w, mb_h );
 
 	if ( into.has_corner )
 		into.corner = avc_edge_sample ( decoder, address, plane, bx - 1, by - 1, mb_w, mb_h );
@@ -221,22 +228,24 @@ void media::avc_predict_chroma ( const avc_edges& edges, int32_t width, int32_t 
 				int32_t top = 0;
 				int32_t left = 0;
 				int32_t value = 1 << ( depth - 1 );
+				bool has_left = true;
 
 				for ( int32_t k = 0; k < 4; k++ ) {
 					top += edges.has_top ? edges.top [ bx + k ] : 0;
-					left += edges.has_left ? edges.left [ by + k ] : 0;
+					left += edges.left_open [ by + k ] ? edges.left [ by + k ] : 0;
+					has_left = has_left && edges.left_open [ by + k ];
 				}
 
 				bool prefer_top = bx > 0 && by == 0;
 				bool prefer_left = bx == 0 && by > 0;
 
-				if ( !prefer_top && !prefer_left && edges.has_top && edges.has_left )
+				if ( !prefer_top && !prefer_left && edges.has_top && has_left )
 					value = ( top + left + 4 ) >> 3;
 				else if ( prefer_top && edges.has_top )
 					value = ( top + 2 ) >> 2;
-				else if ( prefer_left && edges.has_left )
+				else if ( prefer_left && has_left )
 					value = ( left + 2 ) >> 2;
-				else if ( edges.has_left )
+				else if ( has_left )
 					value = ( left + 2 ) >> 2;
 				else if ( edges.has_top )
 					value = ( top + 2 ) >> 2;
@@ -589,17 +598,23 @@ int32_t media::avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_
 
 void media::avc_implicit_weights ( avc_decoder& decoder ) {
 	const avc_frame& now = decoder.store [ decoder.current ];
+	int32_t now_order = avc_field_order ( now, decoder.field_picture ? decoder.parity : -1 );
 
 	for ( int32_t i = 0; i < decoder.list_count [ 0 ]; i++ ) {
 		for ( int32_t k = 0; k < decoder.list_count [ 1 ]; k++ ) {
+			if ( decoder.lists [ 0 ] [ i ] < 0 || decoder.lists [ 1 ] [ k ] < 0 )
+				continue;
+
 			const avc_frame& first = decoder.store [ decoder.lists [ 0 ] [ i ] ];
 			const avc_frame& second = decoder.store [ decoder.lists [ 1 ] [ k ] ];
-			int32_t tb = base::clamp ( now.order - first.order, -128, 127 );
-			int32_t td = base::clamp ( second.order - first.order, -128, 127 );
+			int32_t first_parity = decoder.list_parity [ 0 ] [ i ];
+			int32_t second_parity = decoder.list_parity [ 1 ] [ k ];
+			int32_t tb = base::clamp ( now_order - avc_field_order ( first, first_parity ), -128, 127 );
+			int32_t td = base::clamp ( avc_field_order ( second, second_parity ) - avc_field_order ( first, first_parity ), -128, 127 );
 			int32_t w0 = 32;
 			int32_t w1 = 32;
 
-			if ( td != 0 && first.reference != 2 && second.reference != 2 ) {
+			if ( td != 0 && !avc_long_term ( first, first_parity ) && !avc_long_term ( second, second_parity ) ) {
 				int32_t tx = ( 16384 + ( td < 0 ? -td : td ) / 2 ) / td;
 				int32_t scale = base::clamp ( ( tb * tx + 32 ) >> 6, -1024, 1023 );
 
@@ -631,7 +646,7 @@ void media::avc_field_weights ( const avc_decoder& decoder, int32_t address, int
 	w0 = 32;
 	w1 = 32;
 
-	if ( td == 0 || first.reference == 2 || second.reference == 2 )
+	if ( td == 0 || avc_long_term ( first, first_parity ) || avc_long_term ( second, second_parity ) )
 		return;
 
 	int32_t tx = ( 16384 + ( td < 0 ? -td : td ) / 2 ) / td;
@@ -653,11 +668,12 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 	int32_t sub_h = format == 1 ? 2 : 1;
 	int32_t cw = 4 / sub_w;
 	int32_t ch = 4 / sub_h;
-	bool field = decoder.mbaff && block.field;
-	int32_t now_parity = address % 2;
+	int32_t now_parity = avc_now_parity ( decoder, address );
+	bool field = now_parity >= 0;
+	bool pair_field = decoder.mbaff && block.field;
 	int32_t pair = address / 2;
 	int32_t px = decoder.mbaff ? ( pair % decoder.width_mbs ) * 16 + x4 * 4 : ( address % decoder.width_mbs ) * 16 + x4 * 4;
-	int32_t py = !decoder.mbaff ? ( address / decoder.width_mbs ) * 16 + y4 * 4 : field ? ( pair / decoder.width_mbs ) * 16 + y4 * 4 : ( pair / decoder.width_mbs ) * 32 + now_parity * 16 + y4 * 4;
+	int32_t py = !decoder.mbaff ? ( address / decoder.width_mbs ) * 16 + y4 * 4 : pair_field ? ( pair / decoder.width_mbs ) * 16 + y4 * 4 : ( pair / decoder.width_mbs ) * 32 + ( address % 2 ) * 16 + y4 * 4;
 	int32_t predictions [ 2 ] [ 3 ] [ 16 ] = { };
 	bool used [ 2 ] = { };
 	int32_t refs [ 2 ] = { -1, -1 };
@@ -665,15 +681,15 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 	for ( int32_t list = 0; list < 2; list++ ) {
 		refs [ list ] = block.refs [ list ] [ part ];
 
-		int32_t entry = field ? refs [ list ] >> 1 : refs [ list ];
+		int32_t slot = -1;
+		int32_t parity = -1;
 
-		if ( refs [ list ] < 0 || entry >= decoder.list_count [ list ] || decoder.lists [ list ] [ entry ] < 0 )
+		if ( !avc_reference_of ( decoder, address, list, refs [ list ], slot, parity ) )
 			continue;
 
 		used [ list ] = true;
 
-		const avc_frame& frame = decoder.store [ decoder.lists [ list ] [ entry ] ];
-		int32_t parity = field ? ( ( refs [ list ] & 1 ) != 0 ? 1 - now_parity : now_parity ) : -1;
+		const avc_frame& frame = decoder.store [ slot ];
 		int32_t mx = block.vectors [ list ] [ index ] [ 0 ];
 		int32_t my = block.vectors [ list ] [ index ] [ 1 ];
 		int32_t chroma_my = my + ( field && format == 1 ? ( parity == 1 && now_parity == 0 ? -2 : parity == 0 && now_parity == 1 ? 2 : 0 ) : 0 );
@@ -704,7 +720,7 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 		}
 	}
 
-	int32_t weight_refs [ 2 ] = { field ? refs [ 0 ] >> 1 : refs [ 0 ], field ? refs [ 1 ] >> 1 : refs [ 1 ] };
+	int32_t weight_refs [ 2 ] = { pair_field ? refs [ 0 ] >> 1 : refs [ 0 ], pair_field ? refs [ 1 ] >> 1 : refs [ 1 ] };
 
 	bool explicit_weights = ( decoder.head.kind == 0 && decoder.set->weighted ) || ( decoder.head.kind == 1 && decoder.set->bipred == 1 );
 	bool implicit_weights = decoder.head.kind == 1 && decoder.set->bipred == 2 && used [ 0 ] && used [ 1 ];
@@ -736,7 +752,7 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 				int32_t w0 = 32;
 				int32_t w1 = 32;
 
-				if ( field ) {
+				if ( pair_field ) {
 					avc_field_weights ( decoder, address, refs [ 0 ], refs [ 1 ], w0, w1 );
 				} else {
 					w0 = decoder.implicit [ refs [ 0 ] ] [ refs [ 1 ] ] [ 0 ];
@@ -978,7 +994,7 @@ void media::avc_build_macroblock ( avc_decoder& decoder, int32_t address ) {
 	int32_t format = sequence.separate ? 0 : sequence.chroma;
 	int32_t width = format == 0 ? 0 : avc_chroma_width ( decoder );
 	int32_t height = format == 0 ? 0 : avc_chroma_height ( decoder );
-	decoder.scan = decoder.mbaff && block.field ? 1 : 0;
+	decoder.scan = block.field ? 1 : 0;
 
 	if ( block.pcm ) {
 		int32_t samples [ 256 ];
@@ -1049,23 +1065,23 @@ void media::avc_build_macroblock ( avc_decoder& decoder, int32_t address ) {
 		}
 	}
 
-	int64_t base = static_cast < int64_t > ( address ) * 16;
+	int32_t place = avc_motion_address ( decoder, address );
+	int64_t base = static_cast < int64_t > ( place ) * 16;
 
-	frame.intra [ address ] = block.intra ? 1 : 0;
-	frame.fields [ address ] = decoder.mbaff && block.field ? 1 : 0;
-
-	bool field = decoder.mbaff && block.field;
+	frame.intra [ place ] = block.intra ? 1 : 0;
+	frame.fields [ place ] = block.field ? 1 : 0;
 
 	for ( int32_t blk = 0; blk < 16; blk++ ) {
 		int32_t part = ( avc_block_y [ blk ] >> 1 ) * 2 + ( avc_block_x [ blk ] >> 1 );
 
 		for ( int32_t list = 0; list < 2; list++ ) {
 			int32_t reference = block.intra ? -1 : block.refs [ list ] [ part ];
-			int32_t entry = field && reference >= 0 ? reference >> 1 : reference;
-			int32_t parity = field ? ( ( reference & 1 ) != 0 ? 1 - address % 2 : address % 2 ) : -1;
+			int32_t slot = -1;
+			int32_t parity = -1;
+			bool found = avc_reference_of ( decoder, address, list, reference, slot, parity );
 
 			frame.indexes [ ( base + blk ) * 2 + list ] = static_cast < int8_t > ( reference );
-			frame.targets [ ( base + blk ) * 2 + list ] = entry >= 0 && entry < decoder.list_count [ list ] && decoder.lists [ list ] [ entry ] >= 0 ? decoder.store [ decoder.lists [ list ] [ entry ] ].id * 4 + parity + 1 : -1;
+			frame.targets [ ( base + blk ) * 2 + list ] = found ? avc_target ( decoder, slot, parity ) : -1;
 			frame.vectors [ ( base + blk ) * 4 + list * 2 ] = block.intra ? 0 : block.vectors [ list ] [ blk ] [ 0 ];
 			frame.vectors [ ( base + blk ) * 4 + list * 2 + 1 ] = block.intra ? 0 : block.vectors [ list ] [ blk ] [ 1 ];
 		}
