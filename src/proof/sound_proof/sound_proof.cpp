@@ -4,6 +4,7 @@
 #include "comp/mix/mix.h"
 #include "templates/library/library.h"
 #include "templates/custom/custom.h"
+#include "media/sound/listen/listen.h"
 #include "media/color/cube/cube.h"
 #include "proof/fx_proof/fx_proof.h"
 #include "draw/path/path.h"
@@ -275,6 +276,77 @@ bool proof::layers_stretch_reverse_and_remap ( ) {
 	comp::project_reset ( );
 
 	return plain && slowed && backward && kept && frozen && same && keyed && refused == 4;
+}
+
+bool proof::speech_and_beats_are_found ( ) {
+	media::sound talk;
+	media::sound drum;
+	base::list < media::span > spans;
+	base::list < double > beats;
+	base::list < uint8_t > file;
+	base::writer talk_path;
+	base::writer drum_path;
+	base::writer script;
+	base::writer out;
+	uint32_t seed = 99;
+	bool timed = true;
+
+	talk.rate = 48000;
+	talk.channels = 2;
+	talk.samples.resize ( 48000 * 4 * 2 );
+	drum = talk;
+
+	for ( int32_t i = 0; i < 48000 * 4; i++ ) {
+		float time = static_cast < float > ( i ) / 48000.0f;
+		bool spoken = ( time >= 0.5f && time < 1.5f ) || ( time >= 2.4f && time < 3.4f );
+		float since = time - base::floor ( time * 2.0f ) * 0.5f;
+
+		seed = seed * 1664525u + 1013904223u;
+
+		float hiss = ( static_cast < float > ( seed >> 16 & 1023 ) - 512.0f ) / 512.0f;
+		float voice = spoken ? base::sine ( time * 200.0f * base::pi * 2.0f ) * 0.3f * ( 0.6f + 0.4f * base::sine ( time * 6.0f * base::pi * 2.0f ) ) : hiss * 0.001f;
+		float hit = time >= 0.45f ? hiss * 0.8f * base::exponent ( -since * 40.0f ) : 0.0f;
+
+		talk.samples [ i * 2 ] = talk.samples [ i * 2 + 1 ] = voice;
+		drum.samples [ i * 2 ] = drum.samples [ i * 2 + 1 ] = hit;
+	}
+
+	media::speech_spans ( talk, 0.35, 0.25, spans );
+	media::beat_times ( drum, 50.0, beats );
+
+	bool heard = spans.count ( ) == 2 && base::absolute ( static_cast < float > ( spans [ 0 ].from - 0.47 ) ) < 0.08f && base::absolute ( static_cast < float > ( spans [ 0 ].to - 1.55 ) ) < 0.08f && base::absolute ( static_cast < float > ( spans [ 1 ].from - 2.37 ) ) < 0.08f;
+
+	for ( int32_t i = 0; i < beats.count ( ); i++ )
+		timed = timed && base::absolute ( static_cast < float > ( beats [ i ] - 0.5 - 0.5 * i ) ) < 0.03f;
+
+	timed = timed && beats.count ( ) == 7;
+	media::speech_spans ( drum, 0.35, 0.25, spans );
+	temp_path ( "slate_proof_talk.wav", talk_path );
+	temp_path ( "slate_proof_drum.wav", drum_path );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( talk, 16, file ) || !host::write_file ( talk_path.get ( ), file.data ( ), file.count ( ) ) || !media::wav_write ( drum, 16, file ) || !host::write_file ( drum_path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Talk width=320 height=180 duration=4\nfootage_import path=\"" ).add ( talk_path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_talk.wav\nspeech_find\ncaption_detect words=\"one two three four five six seven eight nine ten\" per=3\ncomp_create name=Drum width=320 height=180 duration=4\nfootage_import path=\"" ).add ( drum_path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_drum.wav\nbeat_markers" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0 && base::find ( out.get ( ), "\"count\":2" ) > 0 && base::find ( out.get ( ), "\"captions\":4" ) > 0 && base::find ( out.get ( ), "\"words\":10" ) > 0 && base::find ( out.get ( ), "\"beats\":7" ) > 0;
+	comp::composition* said = comp::project_find ( "Talk" );
+	comp::composition* hits = comp::project_find ( "Drum" );
+	const comp::layer* opening = said ? comp::composition_find ( *said, "Caption 1" ) : nullptr;
+	const comp::layer* closing = said ? comp::composition_find ( *said, "Caption 4" ) : nullptr;
+	bool placed = ran && opening && closing && opening->words.is ( "one two three" ) && closing->words.is ( "nine ten" ) && base::absolute ( static_cast < float > ( opening->in_point - 0.47 ) ) < 0.08f && closing->out_point > 3.3 && closing->out_point < 3.6 && hits && hits->markers.count ( ) == 7 && base::absolute ( static_cast < float > ( hits->markers [ 2 ].time - 1.5 ) ) < 0.03f && hits->markers [ 0 ].words.is ( "Beat" );
+
+	actions::script_run ( "comp_open comp=Talk\ncaption_detect", out );
+
+	bool plain = said && comp::composition_find ( *comp::project_find ( "Talk" ), "Caption 6" ) && comp::composition_find ( *comp::project_find ( "Talk" ), "Caption 6" )->words.is ( "Caption 2" );
+	int32_t refused = actions::script_run ( "comp_create name=Mute width=64 height=64\nspeech_find\ncaption_detect\nbeat_markers\ncomp_open comp=Talk\nbeat_markers sensitivity=200", out );
+
+	host::remove_file ( talk_path.get ( ) );
+	host::remove_file ( drum_path.get ( ) );
+	comp::project_reset ( );
+
+	return heard && timed && spans.count ( ) <= 7 && placed && plain && refused == 4;
 }
 
 bool proof::own_templates_save_and_return ( ) {

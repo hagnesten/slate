@@ -19,6 +19,8 @@ namespace proof {
 
 	bool layers_stretch_reverse_and_remap ( );
 
+	bool speech_and_beats_are_found ( );
+
 	bool own_templates_save_and_return ( );
 
 	bool every_template_builds_and_draws ( );
