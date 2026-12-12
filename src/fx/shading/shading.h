@@ -28,5 +28,5 @@ namespace fx {
 
 	const shade_kernel* shading_kernel ( const kind& of );
 
-	bool shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], double time );
+	bool shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
 }

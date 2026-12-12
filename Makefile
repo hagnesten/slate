@@ -109,6 +109,7 @@ SOURCES = \
 	src/fx/shading/shading.cpp \
 	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
+	src/fx/stylize_shaders/stylize_shaders.cpp \
 	src/fx/tone_shaders/tone_shaders.cpp \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
@@ -292,6 +293,7 @@ HEADERS = \
 	src/fx/shading/shading.h \
 	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \
+	src/fx/stylize_shaders/stylize_shaders.h \
 	src/fx/tone_shaders/tone_shaders.h \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \

@@ -118,7 +118,7 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			when.time = 0.5;
 			when.seed = 11;
 			each.apply ( processor, values, when );
-			fine = fx::shade_apply ( each, graphics, values, when.time );
+			fine = fx::shade_apply ( each, graphics, values, when );
 
 			for ( int32_t i = 0; fine && i < processor.rgba.count ( ); i++ )
 				fine = base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) < 0.003f;

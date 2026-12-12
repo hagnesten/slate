@@ -2,6 +2,7 @@
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
 #include "base/strings/strings.h"
+#include "base/memory/memory.h"
 #include "host/gpu/gpu.h"
 
 fx::shading_state fx::shading_now;
@@ -62,13 +63,14 @@ const fx::shade_kernel* fx::shading_kernel ( const kind& of ) {
 	return made.failed ? nullptr : &made;
 }
 
-bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], double time ) {
+bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
 	if ( !of.shade || !shading_ready ( ) )
 		return false;
 
 	const shade_kernel* found = shading_kernel ( of );
 	draw::canvas source;
-	const draw::canvas* inputs [ 1 ] = { &source };
+	draw::canvas original = picture;
+	const draw::canvas* inputs [ 2 ] = { &source, &original };
 	float params [ 60 ] = { };
 
 	if ( !found )
@@ -78,12 +80,13 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 		for ( int32_t c = 0; c < 4; c++ )
 			params [ i * 4 + c ] = values [ i ] [ c ];
 
-	params [ 56 ] = static_cast < float > ( time );
+	params [ 56 ] = static_cast < float > ( when.time );
+	base::copy ( &params [ 57 ], &when.seed, 4 );
 
 	for ( void* pass : found->passes ) {
 		source = picture;
 
-		if ( !draw::gpu_shade ( pass, picture, inputs, 1, params, 60 ) )
+		if ( !draw::gpu_shade ( pass, picture, inputs, 2, params, 60 ) )
 			return false;
 	}
 
