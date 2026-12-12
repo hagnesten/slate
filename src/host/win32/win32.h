@@ -27,6 +27,9 @@ extern "C" {
 	__declspec ( dllimport ) void* HeapReAlloc ( void* heap, uint32_t flags, void* block, size_t bytes );
 	__declspec ( dllimport ) int32_t HeapFree ( void* heap, uint32_t flags, void* block );
 	__declspec ( dllimport ) void* GetProcessHeap ( );
+	__declspec ( dllimport ) void* LoadLibraryW ( const wchar_t* name );
+	__declspec ( dllimport ) void* GetProcAddress ( void* module, const char* name );
+	__declspec ( dllimport ) int32_t FreeLibrary ( void* module );
 	__declspec ( dllimport ) void* CreateFileW ( const wchar_t* path, uint32_t access, uint32_t share, void* security, uint32_t creation, uint32_t flags, void* pattern );
 	__declspec ( dllimport ) int32_t ReadFile ( void* file, void* data, uint32_t bytes, uint32_t* got, void* overlapped );
 	__declspec ( dllimport ) int32_t WriteFile ( void* file, const void* data, uint32_t bytes, uint32_t* put, void* overlapped );

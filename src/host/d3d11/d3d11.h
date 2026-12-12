@@ -1,0 +1,69 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace d3d11 {
+	constexpr uint32_t sdk_version = 7;
+	constexpr uint32_t driver_hardware = 1;
+	constexpr uint32_t driver_software = 5;
+	constexpr uint32_t usage_default = 0;
+	constexpr uint32_t usage_dynamic = 2;
+	constexpr uint32_t usage_staging = 3;
+	constexpr uint32_t bind_constants = 0x4;
+	constexpr uint32_t bind_shader_resource = 0x8;
+	constexpr uint32_t bind_unordered_access = 0x80;
+	constexpr uint32_t cpu_write = 0x10000;
+	constexpr uint32_t cpu_read = 0x20000;
+	constexpr uint32_t misc_structured = 0x40;
+	constexpr uint32_t map_read = 1;
+
+	constexpr int32_t device_release = 2;
+	constexpr int32_t device_create_buffer = 3;
+	constexpr int32_t device_create_resource_view = 7;
+	constexpr int32_t device_create_access_view = 8;
+	constexpr int32_t device_create_compute = 18;
+	constexpr int32_t context_map = 14;
+	constexpr int32_t context_unmap = 15;
+	constexpr int32_t context_dispatch = 41;
+	constexpr int32_t context_copy_resource = 47;
+	constexpr int32_t context_update = 48;
+	constexpr int32_t context_cs_resources = 67;
+	constexpr int32_t context_cs_access = 68;
+	constexpr int32_t context_cs_shader = 69;
+	constexpr int32_t context_cs_constants = 71;
+
+	struct buffer_desc {
+		uint32_t bytes = 0;
+		uint32_t usage = 0;
+		uint32_t bind = 0;
+		uint32_t cpu = 0;
+		uint32_t misc = 0;
+		uint32_t stride = 0;
+	};
+
+	struct initial_data {
+		const void* data = nullptr;
+		uint32_t pitch = 0;
+		uint32_t slice = 0;
+	};
+
+	struct mapped {
+		void* data = nullptr;
+		uint32_t pitch = 0;
+		uint32_t depth = 0;
+	};
+
+	using create_device = int32_t ( * ) ( void* adapter, uint32_t driver, void* software, uint32_t flags, const uint32_t* levels, uint32_t level_count, uint32_t version, void** device, uint32_t* level, void** context );
+	using release_call = uint32_t ( * ) ( void* self );
+	using create_buffer_call = int32_t ( * ) ( void* self, const buffer_desc* desc, const initial_data* data, void** out );
+	using create_view_call = int32_t ( * ) ( void* self, void* resource, const void* desc, void** out );
+	using create_compute_call = int32_t ( * ) ( void* self, const void* code, size_t size, void* linkage, void** out );
+	using map_call = int32_t ( * ) ( void* self, void* resource, uint32_t sub, uint32_t kind, uint32_t flags, mapped* out );
+	using unmap_call = void ( * ) ( void* self, void* resource, uint32_t sub );
+	using dispatch_call = void ( * ) ( void* self, uint32_t x, uint32_t y, uint32_t z );
+	using copy_call = void ( * ) ( void* self, void* to, void* from );
+	using update_call = void ( * ) ( void* self, void* resource, uint32_t sub, const void* box, const void* data, uint32_t pitch, uint32_t slice );
+	using set_views_call = void ( * ) ( void* self, uint32_t start, uint32_t count, void* const* views );
+	using set_access_call = void ( * ) ( void* self, uint32_t start, uint32_t count, void* const* views, const uint32_t* counts );
+	using set_shader_call = void ( * ) ( void* self, void* shader, void* const* instances, uint32_t count );
+}
