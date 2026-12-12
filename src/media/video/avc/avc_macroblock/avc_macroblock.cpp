@@ -156,6 +156,9 @@ int64_t media::avc_sample_at ( const avc_decoder& decoder, int32_t address, int3
 	int32_t mb_h = chroma ? avc_chroma_height ( decoder ) : 16;
 	int32_t stride = plane == 0 ? frame.width : frame.chroma_width;
 
+	if ( decoder.field_picture )
+		return static_cast < int64_t > ( 2 * ( ( address / decoder.width_mbs ) * mb_h + y ) + decoder.parity ) * stride + ( address % decoder.width_mbs ) * mb_w + x;
+
 	if ( !decoder.mbaff )
 		return static_cast < int64_t > ( ( address / decoder.width_mbs ) * mb_h + y ) * stride + ( address % decoder.width_mbs ) * mb_w + x;
 
@@ -173,6 +176,12 @@ int32_t media::avc_owner ( const avc_decoder& decoder, int32_t plane, int32_t px
 	int32_t mb_h = chroma ? avc_chroma_height ( decoder ) : 16;
 
 	x = px % mb_w;
+
+	if ( decoder.field_picture ) {
+		y = ( py / 2 ) % mb_h;
+
+		return ( ( py / 2 ) / mb_h ) * decoder.width_mbs + px / mb_w;
+	}
 
 	if ( !decoder.mbaff ) {
 		y = py % mb_h;
@@ -338,7 +347,7 @@ bool media::avc_read_levels ( avc_decoder& decoder, base::bits_in& from, int32_t
 	}
 
 	int32_t increment = wide && array != 3 ? -1 : avc_flag_increment ( decoder, address, category, component, x, y, chroma );
-	bool coded = avc_cabac_residual ( decoder.cabac, category, increment, decoder.mbaff && block.field, array == 1 ? 1 : 2, start, end, count, levels );
+	bool coded = avc_cabac_residual ( decoder.cabac, category, increment, block.field, array == 1 ? 1 : 2, start, end, count, levels );
 	int32_t position = category == 0 || category == 3 || category == 6 || category == 10 ? 16 + component : component == 0 ? index : component == 1 ? 19 + index : 35 + index;
 
 	for ( int32_t i = 0; i < count; i++ )
@@ -630,16 +639,18 @@ bool media::avc_read_inter ( avc_decoder& decoder, base::bits_in& from, int32_t 
 				continue;
 
 			if ( ( uses [ p ] >> list & 1 ) != 0 ) {
+				int32_t limit = decoder.head.active [ list ] * ( decoder.mbaff && block.field ? 2 : 1 );
+
 				reference = 0;
 
-				if ( decoder.head.active [ list ] > 1 && !( !bipredictive && type == 4 ) ) {
+				if ( limit > 1 && !( !bipredictive && type == 4 ) ) {
 					if ( decoder.set->cabac )
 						reference = avc_cabac_reference ( decoder.cabac, avc_reference_increment ( decoder, address, list, x4, y4 ) );
 					else
-						reference = avc_te ( from, decoder.head.active [ list ] - 1 );
+						reference = avc_te ( from, limit - 1 );
 				}
 
-				if ( reference >= decoder.head.active [ list ] )
+				if ( reference >= limit )
 					return false;
 			}
 
@@ -690,8 +701,8 @@ bool media::avc_read_inter ( avc_decoder& decoder, base::bits_in& from, int32_t 
 					for ( int32_t x = 0; x < piece_w; x++ ) {
 						int32_t index = avc_luma_index ( x4 + x, y4 + y );
 
-						block.differences [ list ] [ index ] [ 0 ] = static_cast < uint8_t > ( base::least ( mvd [ 0 ] < 0 ? -mvd [ 0 ] : mvd [ 0 ], 64 ) );
-						block.differences [ list ] [ index ] [ 1 ] = static_cast < uint8_t > ( base::least ( mvd [ 1 ] < 0 ? -mvd [ 1 ] : mvd [ 1 ], 64 ) );
+						block.differences [ list ] [ index ] [ 0 ] = static_cast < uint8_t > ( base::least ( mvd [ 0 ] < 0 ? -mvd [ 0 ] : mvd [ 0 ], 255 ) );
+						block.differences [ list ] [ index ] [ 1 ] = static_cast < uint8_t > ( base::least ( mvd [ 1 ] < 0 ? -mvd [ 1 ] : mvd [ 1 ], 255 ) );
 					}
 				}
 			}
@@ -792,7 +803,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 
 	block = avc_block { };
 	block.slice = decoder.slice_index;
-	block.field = decoder.mbaff && field;
+	block.field = decoder.field_picture || ( decoder.mbaff && field );
 	work = avc_residual { };
 
 	for ( int32_t list = 0; list < 2; list++ )
