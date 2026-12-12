@@ -1142,7 +1142,155 @@ const templates::design templates::designs [ ] = {
 		"fx_four_color\n"
 		"layer_add_adjustment name=Grade\n"
 		"fx_teal_orange amount=80\n"
-		"fx_vignette" }
+		"fx_vignette" },
+	{ "wipe_across", "Wipe across", "Transitions", "A panel wipes in from one side, holds, and wipes on out the other.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_linear_wipe progress=100 angle=180 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.5 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.7 value=0\n"
+		"key_add property=fx1.progress time=1.2 value=100 ease=ease\n"
+		"key_add property=fx1.angle time=0 value=180 ease=hold\n"
+		"key_add property=fx1.angle time=0.6 value=0 ease=hold" },
+	{ "wipe_down", "Wipe down", "Transitions", "A panel drops over the frame from the top and carries on out the bottom.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_linear_wipe progress=100 angle=270 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.5 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.7 value=0\n"
+		"key_add property=fx1.progress time=1.2 value=100 ease=ease\n"
+		"key_add property=fx1.angle time=0 value=270 ease=hold\n"
+		"key_add property=fx1.angle time=0.6 value=90 ease=hold" },
+	{ "diagonal_wipe", "Diagonal wipe", "Transitions", "A slanted, slightly soft edge crosses the frame corner to corner and back out.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_linear_wipe progress=100 angle=225 feather=120\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.5 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.7 value=0\n"
+		"key_add property=fx1.progress time=1.2 value=100 ease=ease\n"
+		"key_add property=fx1.angle time=0 value=225 ease=hold\n"
+		"key_add property=fx1.angle time=0.6 value=45 ease=hold" },
+	{ "soft_wipe", "Soft wipe", "Transitions", "A wide, feathered edge that washes a color over the frame and off again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_linear_wipe progress=100 angle=180 feather=600\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100\n"
+		"key_add property=fx1.angle time=0 value=180 ease=hold\n"
+		"key_add property=fx1.angle time=0.8 value=0 ease=hold" },
+	{ "iris_through", "Iris through", "Transitions", "A circle of color grows from the center to fill the frame, then closes again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_iris_wipe progress=100 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "iris_corner", "Corner iris", "Transitions", "A circle of color swells out of the top left corner and shrinks back into it.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_iris_wipe progress=100 center=0,0 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "blinds_through", "Blinds through", "Transitions", "Upright strips turn shut over the frame and turn open again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_blinds progress=100 width=120 angle=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "checker_through", "Checker through", "Transitions", "Squares fill in like a checkerboard until the frame is covered, then clear the same way.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_checker_wipe progress=100 size=160\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100" },
+	{ "pixel_dissolve", "Pixel dissolve", "Transitions", "Small blocks of color pile up over the frame and scatter away.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_dissolve progress=100 size=12\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100" },
+	{ "barn_close", "Barn doors", "Transitions", "Two doors of color close from the sides, meet in the middle, and open again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.4\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_barn_doors progress=100 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.6 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.8 value=0\n"
+		"key_add property=fx1.progress time=1.4 value=100 ease=ease" },
+	{ "shutter", "Shutter", "Transitions", "Color closes in from the top and bottom like an eyelid and opens again.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_barn_doors progress=100 vertical=1 feather=0\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.4 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.6 value=0\n"
+		"key_add property=fx1.progress time=1 value=100 ease=ease" },
+	{ "clock_through", "Clock through", "Transitions", "A hand sweeps color around the frame until it is full, then sweeps it away.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_radial_wipe progress=100\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.7 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.9 value=0\n"
+		"key_add property=fx1.progress time=1.6 value=100 ease=ease" },
+	{ "push_through", "Push through", "Transitions", "A panel slides in from the left, fills the frame, and slides out to the right.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.2\n"
+		"layer_add_solid name=Panel color={color}\n"
+		"fx_slide progress=100 angle=180\n"
+		"key_add property=fx1.progress time=0 value=100\n"
+		"key_add property=fx1.progress time=0.5 value=0 ease=ease\n"
+		"key_add property=fx1.progress time=0.7 value=0\n"
+		"key_add property=fx1.progress time=1.2 value=100 ease=ease\n"
+		"key_add property=fx1.angle time=0 value=180 ease=hold\n"
+		"key_add property=fx1.angle time=0.6 value=0 ease=hold" },
+	{ "dip_to_color", "Dip to color", "Transitions", "The frame fades to a color and back, the classic way to end one scene and start the next.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.6\n"
+		"layer_add_solid name=Panel color={background}\n"
+		"key_add property=opacity time=0 value=0\n"
+		"key_add property=opacity time=0.7 value=100 ease=ease\n"
+		"key_add property=opacity time=0.9 value=100\n"
+		"key_add property=opacity time=1.6 value=0 ease=ease" },
+	{ "glitch_cut", "Glitch cut", "Transitions", "An adjustment layer that tears the picture apart for a moment, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Tear\n"
+		"fx_glitch amount=0 bands=18 speed=24\n"
+		"key_add property=fx1.amount time=0 value=0\n"
+		"key_add property=fx1.amount time=0.4 value=420\n"
+		"key_add property=fx1.amount time=0.8 value=0" },
+	{ "color_split_cut", "Color split cut", "Transitions", "An adjustment layer that pulls the colors apart and snaps them back, to cover a cut.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=0.8\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Split\n"
+		"fx_rgb_split distance=0\n"
+		"key_add property=fx1.distance time=0 value=0\n"
+		"key_add property=fx1.distance time=0.4 value=120 ease=ease\n"
+		"key_add property=fx1.distance time=0.8 value=0 ease=ease" },
+	{ "blur_through", "Blur through", "Transitions", "An adjustment layer that melts the picture into a blur and brings it back sharp.",
+		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=1.2\n"
+		"layer_add_solid name=Sample color={color}\n"
+		"fx_four_color\n"
+		"layer_add_adjustment name=Melt\n"
+		"fx_gaussian_blur radius=0\n"
+		"key_add property=fx1.radius time=0 value=0\n"
+		"key_add property=fx1.radius time=0.6 value=90 ease=ease\n"
+		"key_add property=fx1.radius time=1.2 value=0 ease=ease" }
 };
 
 const int32_t templates::design_count = static_cast < int32_t > ( sizeof ( designs ) / sizeof ( designs [ 0 ] ) );
