@@ -44,6 +44,13 @@ bool media::avc_read_header ( avc_decoder& decoder, base::bits_in& from, int32_t
 	into.first = static_cast < int32_t > ( avc_ue ( from ) );
 	into.kind = static_cast < int32_t > ( avc_ue ( from ) ) % 5;
 	into.set = static_cast < int32_t > ( avc_ue ( from ) );
+	into.sp = into.kind == 3;
+	into.si = into.kind == 4;
+
+	if ( into.kind == 3 )
+		into.kind = 0;
+	else if ( into.kind == 4 )
+		into.kind = 2;
 
 	if ( into.set > 255 || !decoder.sets [ into.set ].present )
 		return false;
@@ -51,7 +58,7 @@ bool media::avc_read_header ( avc_decoder& decoder, base::bits_in& from, int32_t
 	const avc_picture_set& set = decoder.sets [ into.set ];
 	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
 
-	if ( !sequence.present || into.kind > 2 )
+	if ( !sequence.present )
 		return false;
 
 	if ( sequence.separate )
@@ -158,6 +165,13 @@ bool media::avc_read_header ( avc_decoder& decoder, base::bits_in& from, int32_t
 		into.init = static_cast < int32_t > ( avc_ue ( from ) );
 
 	into.qp = set.qp + avc_se ( from );
+
+	if ( into.sp || into.si ) {
+		if ( into.sp )
+			into.switching = base::bits_take ( from, 1 ) != 0;
+
+		into.qs = set.qs + avc_se ( from );
+	}
 
 	if ( set.deblock ) {
 		into.filter = static_cast < int32_t > ( avc_ue ( from ) );

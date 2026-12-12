@@ -214,7 +214,7 @@ bool media::avc_read_set ( avc_decoder& decoder, base::bits_in& from ) {
 	made.weighted = base::bits_take ( from, 1 ) != 0;
 	made.bipred = static_cast < int32_t > ( base::bits_take ( from, 2 ) );
 	made.qp = 26 + avc_se ( from );
-	avc_se ( from );
+	made.qs = 26 + avc_se ( from );
 	made.chroma_offset [ 0 ] = avc_se ( from );
 	made.chroma_offset [ 1 ] = made.chroma_offset [ 0 ];
 	made.deblock = base::bits_take ( from, 1 ) != 0;

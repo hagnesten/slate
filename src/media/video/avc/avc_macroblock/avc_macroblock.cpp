@@ -853,8 +853,10 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 		type = static_cast < int32_t > ( avc_ue ( from ) );
 	}
 
-	int32_t intra_type = kind == 2 ? type : kind == 0 ? type - 5 : type - 23;
+	bool si_type = decoder.head.si && type == 0;
+	int32_t intra_type = kind == 2 ? ( decoder.head.si ? base::most ( type - 1, 0 ) : type ) : kind == 0 ? type - 5 : type - 23;
 
+	block.si = si_type;
 	work.mb_type = type;
 
 	if ( intra_type > 25 || from.failed )
@@ -911,7 +913,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 		if ( intra_type == 0 ) {
 			bool wide = false;
 
-			if ( decoder.set->transform8 ) {
+			if ( decoder.set->transform8 && !si_type ) {
 				if ( decoder.set->cabac ) {
 					int32_t increment = 0;
 

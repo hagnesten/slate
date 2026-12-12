@@ -55,6 +55,7 @@ namespace media {
 		bool weighted = false;
 		int32_t bipred = 0;
 		int32_t qp = 26;
+		int32_t qs = 26;
 		int32_t chroma_offset [ 2 ] = { };
 		bool deblock = false;
 		bool constrained = false;
@@ -98,6 +99,10 @@ namespace media {
 		int32_t alpha = 0;
 		int32_t beta = 0;
 		int32_t group_cycle = 0;
+		bool sp = false;
+		bool si = false;
+		bool switching = false;
+		int32_t qs = 26;
 	};
 
 	struct avc_frame {
@@ -142,6 +147,7 @@ namespace media {
 		bool wide = false;
 		bool pcm = false;
 		bool direct16 = false;
+		bool si = false;
 		int32_t qp = 0;
 		int32_t chroma_qp [ 2 ] = { };
 		int32_t cbp = 0;
@@ -161,6 +167,7 @@ namespace media {
 		int32_t beta = 0;
 		int32_t chroma_offset [ 2 ] = { };
 		int32_t kind = 0;
+		bool switched = false;
 		base::list < int32_t > targets [ 2 ];
 	};
 
