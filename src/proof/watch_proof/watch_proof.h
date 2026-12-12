@@ -23,5 +23,7 @@ namespace proof {
 
 	bool character_panel_sets_type ( );
 
+	bool deliver_panel_sets_output ( );
+
 	bool graph_editor_drags_keys ( );
 }

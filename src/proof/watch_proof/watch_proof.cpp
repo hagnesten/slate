@@ -12,6 +12,8 @@
 #include "studio/capture/capture.h"
 #include "comp/project/project.h"
 #include "output/queue/queue.h"
+#include "output/preset/preset.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "actions/script/script.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -341,6 +343,65 @@ bool proof::character_panel_sets_type ( ) {
 	studio::frame_now = kept;
 
 	return began && centered && heavy;
+}
+
+bool proof::deliver_panel_sets_output ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	draw::rect rows;
+	draw::rect add;
+	base::writer out;
+	base::writer folder;
+	base::writer script;
+
+	temp_path ( "slate_proof_out", folder );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	studio::watch_reset ( );
+	studio::stage_forget ( );
+	studio::finder_close ( );
+	studio::menus_now.open = -1;
+	studio::frame_now.active = studio::workspace::DELIVER;
+	draw::surface_size ( page, 1440, 900 );
+	script.add ( "comp_create name=\"Promo cut\" width=64 height=48 rate=10 duration=0.3\nlayer_add_solid color=#ff0000\nrender_preset folder=\"" ).add ( folder.get ( ) ).add ( "\"" );
+
+	bool refused = actions::script_run ( "comp_create name=Bare width=64 height=48\nrender_add", out ) == 1 && output::queue_now.jobs.empty ( );
+
+	comp::project_reset ( );
+
+	bool began = actions::script_run ( script.get ( ), out ) == 0 && output::preset_now.kind == 0 && output::preset_now.quality == 90;
+
+	watch_frames ( page, 0.0, 1.0 );
+
+	bool found = studio::stage_find ( studio::stage_id ( "spot_output" ), rows ) && studio::stage_find ( studio::stage_id ( "spot_queue_add" ), add ) && rows.w > 200.0f;
+	float tall = 28.0f;
+
+	pointer_click ( page, rows.x + rows.w - 40.0f, rows.y + tall * 0.5f, 1.5 );
+	watch_frames ( page, 1.6, 2.0 );
+
+	bool cycled = output::preset_now.kind == 1;
+
+	pointer_click ( page, rows.x + rows.w - 104.0f, rows.y + tall * 1.5f, 2.5 );
+	watch_frames ( page, 2.6, 3.0 );
+	pointer_click ( page, rows.x + rows.w - 30.0f, rows.y + tall * 2.5f, 3.5 );
+	watch_frames ( page, 3.6, 4.0 );
+
+	bool tuned = output::preset_now.quality == 85 && output::preset_now.scale == 50;
+
+	pointer_click ( page, add.x + add.w * 0.5f, add.y + add.h * 0.5f, 4.5 );
+	watch_frames ( page, 4.6, 5.0 );
+
+	bool queued = output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].format.is ( "mov" ) && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].quality == 85 && output::queue_now.jobs [ 0 ].scale == 50 && base::find ( output::queue_now.jobs [ 0 ].path.get ( ), "slate_proof_out/Promo_cut.mov" ) > 0;
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	studio::stage_forget ( );
+	studio::command_now = studio::command_state { };
+	studio::frame_now = kept;
+
+	return refused && began && found && cycled && tuned && queued;
 }
 
 bool proof::graph_editor_drags_keys ( ) {

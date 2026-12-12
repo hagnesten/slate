@@ -1,4 +1,7 @@
 #include "workbench/views/queue_view/queue_view.h"
+#include "workbench/views/inspector/inspector.h"
+#include "output/preset/preset.h"
+#include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
 #include "studio/widgets/pane/pane.h"
@@ -38,6 +41,98 @@ void workbench::queue_row ( const output::job& each, draw::rect row ) {
 	draw::fill_round ( target, draw::rect { track.x, track.y, base::round ( track.w * base::clamp ( studio::motion_read ( filled ), 0.0f, 1.0f ) ), track.h }, studio::px ( 2.0f ), studio::ink ( failed ? studio::tone::WARN : studio::tone::ACCENT, born ) );
 }
 
+bool workbench::queue_setting ( uint64_t id, draw::rect row, const char* name, const char* value ) {
+	draw::rect words { row.x + studio::px ( 12.0f ), row.y, row.w - studio::px ( 24.0f ), row.h };
+	float wide = base::least ( studio::label_width ( value, draw::type_role::BODY ) + studio::px ( 24.0f ), words.w - studio::px ( 72.0f ) );
+	draw::rect box { words.x + words.w - wide, row.y + studio::px ( 2.0f ), wide, row.h - studio::px ( 4.0f ) };
+
+	studio::label ( draw::rect { words.x, words.y, words.w - wide - studio::px ( 8.0f ), words.h }, name, draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+
+	return studio::button ( id, box, value, studio::button_kind::PLAIN );
+}
+
+int32_t workbench::queue_stepper ( uint64_t id, draw::rect row, const char* name, const char* value ) {
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect words { row.x + studio::px ( 12.0f ), row.y, row.w - studio::px ( 24.0f ), row.h };
+	float small = studio::px ( 24.0f );
+	float gap = studio::px ( 4.0f );
+	draw::rect more { words.x + words.w - small, row.y + studio::px ( 2.0f ), small, row.h - studio::px ( 4.0f ) };
+	draw::rect cell { more.x - gap - studio::px ( 48.0f ), more.y, studio::px ( 48.0f ), more.h };
+	draw::rect less { cell.x - gap - small, more.y, small, more.h };
+	int32_t turn = 0;
+
+	studio::label ( draw::rect { words.x, words.y, less.x - words.x - studio::px ( 8.0f ), words.h }, name, draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+	draw::fill_round ( target, cell, studio::px ( studio::radius_control ), studio::ink ( studio::tone::SUNKEN ) );
+	draw::outline_round ( target, cell, studio::px ( studio::radius_control ), 1.0f, studio::ink ( studio::tone::LINE ) );
+	studio::label ( cell, value, draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ), studio::align::CENTER );
+
+	if ( studio::button ( studio::stage_id ( "less", id ), less, "-", studio::button_kind::PLAIN ) )
+		turn = -1;
+
+	if ( studio::button ( studio::stage_id ( "more", id ), more, "+", studio::button_kind::PLAIN ) )
+		turn = 1;
+
+	return turn;
+}
+
+void workbench::queue_output ( draw::rect area ) {
+	uint64_t id = studio::stage_id ( "queue_output" );
+	const output::preset_kind& kind = output::preset_kinds [ output::preset_now.kind ];
+	float tall = studio::px ( 28.0f );
+	base::json change;
+	base::writer quality;
+	base::writer scale;
+	base::writer folder;
+	const char* place = output::preset_now.folder.get ( );
+	int32_t from = 0;
+	bool changed = false;
+
+	change.kind = base::json_kind::OBJECT;
+	quality.number ( output::preset_now.quality );
+	scale.number ( output::preset_now.scale ).add ( "%" );
+
+	for ( int32_t i = 0; place [ i ] && place [ i + 1 ]; i++ )
+		if ( place [ i ] == '/' || place [ i ] == '\\' )
+			from = i + 1;
+
+	for ( int32_t i = from; place [ i ] && i < from + 18; i++ )
+		if ( place [ i ] != '/' && place [ i ] != '\\' )
+			folder.letter ( place [ i ] );
+
+	inspector_caption ( studio::cut_top ( area, tall ), "Output" );
+	studio::stage_mark ( studio::stage_id ( "spot_output" ), area );
+
+	if ( queue_setting ( studio::stage_id ( "format", id ), studio::cut_top ( area, tall ), "Format", kind.title ) ) {
+		base::json_put ( change, "format", output::preset_kinds [ ( output::preset_now.kind + 1 ) % 7 ].key );
+		changed = true;
+	}
+
+	if ( kind.grade [ 0 ] ) {
+		draw::rect row = studio::cut_top ( area, tall );
+
+		studio::label ( draw::rect { row.x + studio::px ( 12.0f ), row.y, row.w - studio::px ( 24.0f ), row.h }, "Quality", draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+		studio::label ( draw::rect { row.x + studio::px ( 12.0f ), row.y, row.w - studio::px ( 24.0f ), row.h }, kind.grade, draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	} else {
+		int32_t turn = queue_stepper ( studio::stage_id ( "quality", id ), studio::cut_top ( area, tall ), "Quality", quality.get ( ) );
+
+		if ( turn != 0 ) {
+			base::json_put ( change, "quality", static_cast < double > ( base::clamp ( output::preset_now.quality + turn * 5, 5, 100 ) ) );
+			changed = true;
+		}
+	}
+
+	if ( queue_setting ( studio::stage_id ( "scale", id ), studio::cut_top ( area, tall ), "Size", scale.get ( ) ) ) {
+		base::json_put ( change, "scale", output::preset_now.scale > 50 ? 50.0 : output::preset_now.scale > 25 ? 25.0 : 100.0 );
+		changed = true;
+	}
+
+	if ( queue_setting ( studio::stage_id ( "folder", id ), studio::cut_top ( area, tall ), "Folder", folder.get ( ) [ 0 ] ? folder.get ( ) : comp::project_now.path.get ( ) [ 0 ] ? "Beside project" : "Choose" ) )
+		studio::finder_type ( "render_preset folder=" );
+
+	if ( changed )
+		studio::command_run ( "render_preset", change );
+}
+
 void workbench::queue_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
 	int32_t count = output::queue_now.jobs.count ( );
@@ -54,8 +149,15 @@ void workbench::queue_view ( draw::rect area ) {
 	draw::rect go = studio::cut_right ( buttons, studio::button_width ( "Render", draw::icon::DELIVER ) );
 	draw::rect kept = target.clip;
 	float tall = studio::px ( 56.0f );
+	bool roomy = body.h >= studio::px ( 28.0f * 5.0f + 8.0f + 56.0f );
+	draw::rect settings = roomy ? studio::cut_bottom ( body, studio::px ( 28.0f * 5.0f + 8.0f ) ) : draw::rect { };
 
 	studio::cut_right ( buttons, studio::px ( 8.0f ) );
+
+	if ( roomy ) {
+		studio::divider_across ( settings.x, settings.y, settings.w );
+		queue_output ( settings );
+	}
 
 	if ( count == 0 )
 		studio::pane_hint ( body, "Nothing queued", "Add a composition to export it" );
@@ -72,8 +174,16 @@ void workbench::queue_view ( draw::rect area ) {
 	target.clip = kept;
 	studio::divider_across ( foot.x, foot.y, foot.w );
 
-	if ( studio::button ( studio::stage_id ( "add", id ), buttons, "Add to queue", studio::button_kind::PLAIN, draw::icon::PLUS ) )
-		studio::finder_type ( "render_add path=" );
+	studio::stage_mark ( studio::stage_id ( "spot_queue_add" ), buttons );
+
+	if ( studio::button ( studio::stage_id ( "add", id ), buttons, "Add to queue", studio::button_kind::PLAIN, draw::icon::PLUS ) ) {
+		if ( !comp::project_comp ( comp::project_now.active ) )
+			studio::finder_type ( "render_add path=" );
+		else if ( !output::preset_now.folder.get ( ) [ 0 ] && !comp::project_now.path.get ( ) [ 0 ] )
+			studio::finder_type ( "render_preset folder=" );
+		else
+			studio::command_run ( "render_add", none );
+	}
 
 	if ( studio::button ( studio::stage_id ( "go", id ), go, "Render", studio::button_kind::PRIMARY, draw::icon::DELIVER ) ) {
 		base::json_put ( none, "wait", false );
