@@ -132,7 +132,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	const avc_picture_set& set = decoder.sets [ head.set ];
 	const avc_sequence& sequence = decoder.sequences [ set.sequence ];
 
-	if ( sequence.separate || head.field || sequence.adaptive )
+	if ( sequence.separate || head.field )
 		return false;
 
 	bool fresh = decoder.current < 0 || !decoder.have_previous || avc_new_picture ( head, decoder.previous_head, sequence );
@@ -142,6 +142,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 		decoder.head = head;
 		decoder.set = &set;
 		decoder.sequence = &sequence;
+		decoder.mbaff = sequence.adaptive && !head.field;
 		avc_start_picture ( decoder );
 	}
 
@@ -172,7 +173,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	decoder.previous_address = -1;
 
 	int32_t total = decoder.width_mbs * decoder.height_mbs;
-	int32_t address = head.first;
+	int32_t address = head.first * ( decoder.mbaff ? 2 : 1 );
 
 	if ( address >= total )
 		return false;
@@ -184,18 +185,23 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	}
 
 	bool more = true;
+	bool field_read = false;
+	int32_t early_skip = -1;
 
 	while ( more && address < total ) {
 		bool skipped = false;
 
-		decoder.blocks [ address ].slice = decoder.slice_index;
+		avc_enter_block ( decoder, address, field_read );
 
 		if ( head.kind != 2 ) {
 			if ( !set.cabac ) {
 				uint32_t run = avc_ue ( from );
 
 				for ( uint32_t r = 0; r < run && address < total; r++ ) {
-					decoder.blocks [ address ].slice = decoder.slice_index;
+					avc_enter_block ( decoder, address, field_read );
+
+					if ( decoder.mbaff && address % 2 == 0 && r + 1 == run && avc_more ( from ) )
+						avc_set_field ( decoder, address, base::bits_take ( from, 1 ) != 0, field_read );
 
 					if ( !avc_read_macroblock ( decoder, from, address, true ) )
 						return false;
@@ -211,21 +217,30 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 				if ( address >= total )
 					break;
 
-				decoder.blocks [ address ].slice = decoder.slice_index;
+				avc_enter_block ( decoder, address, field_read );
 			} else {
-				int32_t increment = 0;
+				if ( early_skip >= 0 && address % 2 == 1 )
+					skipped = early_skip != 0;
+				else
+					skipped = avc_decision ( decoder.cabac, ( head.kind == 0 ? 11 : 24 ) + avc_skip_increment ( decoder, address ) ) != 0;
 
-				for ( int32_t side = 0; side < 2; side++ ) {
-					int32_t nx = 0;
-					int32_t ny = 0;
-					int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+				early_skip = -1;
 
-					if ( neighbor >= 0 && !decoder.blocks [ neighbor ].skip )
-						increment++;
+				if ( decoder.mbaff && address % 2 == 0 && skipped ) {
+					decoder.blocks [ address ].skip = true;
+					decoder.blocks [ address + 1 ].slice = decoder.slice_index;
+					early_skip = static_cast < int32_t > ( avc_decision ( decoder.cabac, ( head.kind == 0 ? 11 : 24 ) + avc_skip_increment ( decoder, address + 1 ) ) );
+
+					if ( early_skip == 0 )
+						avc_set_field ( decoder, address, avc_decision ( decoder.cabac, 70 + avc_field_increment ( decoder, address ) ) != 0, field_read );
 				}
-
-				skipped = avc_decision ( decoder.cabac, ( head.kind == 0 ? 11 : 24 ) + increment ) != 0;
 			}
+		}
+
+		if ( !skipped && decoder.mbaff && !field_read ) {
+			bool field = set.cabac ? avc_decision ( decoder.cabac, 70 + avc_field_increment ( decoder, address ) ) != 0 : base::bits_take ( from, 1 ) != 0;
+
+			avc_set_field ( decoder, address, field, field_read );
 		}
 
 		if ( !avc_read_macroblock ( decoder, from, address, skipped ) )
@@ -233,11 +248,63 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 
 		avc_build_macroblock ( decoder, address );
 		decoder.previous_address = address;
-		more = set.cabac ? avc_terminate ( decoder.cabac ) == 0 : avc_more ( from );
+
+		if ( set.cabac )
+			more = decoder.mbaff && address % 2 == 0 ? true : avc_terminate ( decoder.cabac ) == 0;
+		else
+			more = avc_more ( from );
+
 		address++;
 	}
 
 	return true;
+}
+
+void media::avc_enter_block ( avc_decoder& decoder, int32_t address, bool& field_read ) {
+	bool fresh = decoder.blocks [ address ].slice != decoder.slice_index;
+
+	decoder.blocks [ address ].slice = decoder.slice_index;
+
+	if ( !decoder.mbaff || address % 2 != 0 || !fresh )
+		return;
+
+	bool field = avc_infer_field ( decoder, address );
+
+	decoder.blocks [ address ].field = field;
+	decoder.blocks [ address ].skip = false;
+	decoder.blocks [ address + 1 ].field = field;
+	field_read = false;
+}
+
+void media::avc_set_field ( avc_decoder& decoder, int32_t address, bool field, bool& field_read ) {
+	int32_t top = address - address % 2;
+
+	decoder.blocks [ top ].field = field;
+	decoder.blocks [ top + 1 ].field = field;
+	field_read = true;
+}
+
+int32_t media::avc_skip_increment ( const avc_decoder& decoder, int32_t address ) {
+	int32_t increment = 0;
+
+	for ( int32_t side = 0; side < 2; side++ ) {
+		int32_t nx = 0;
+		int32_t ny = 0;
+		int32_t neighbor = avc_locate ( decoder, address, side == 0 ? -1 : 0, side == 1 ? -1 : 0, 16, 16, nx, ny );
+
+		if ( neighbor >= 0 && !decoder.blocks [ neighbor ].skip )
+			increment++;
+	}
+
+	return increment;
+}
+
+int32_t media::avc_field_increment ( const avc_decoder& decoder, int32_t address ) {
+	int32_t top = address - address % 2;
+	int32_t left = avc_pair_neighbor ( decoder, top, -1, 0 );
+	int32_t above = avc_pair_neighbor ( decoder, top, 0, -1 );
+
+	return ( left >= 0 && decoder.blocks [ left ].field ? 1 : 0 ) + ( above >= 0 && decoder.blocks [ above ].field ? 1 : 0 );
 }
 
 bool media::avc_unit ( avc_decoder& decoder, const uint8_t* unit, int32_t size ) {
@@ -327,7 +394,7 @@ void media::avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out
 	const avc_sequence& sequence = *decoder.sequence;
 	int32_t format = sequence.separate ? 0 : sequence.chroma;
 	int32_t unit_x = format == 1 || format == 2 ? 2 : 1;
-	int32_t unit_y = format == 1 ? 2 : 1;
+	int32_t unit_y = ( format == 1 ? 2 : 1 ) * ( sequence.frames_only ? 1 : 2 );
 	int32_t left = sequence.crop [ 0 ] * unit_x;
 	int32_t top = sequence.crop [ 2 ] * unit_y;
 	int32_t width = frame.width - ( sequence.crop [ 0 ] + sequence.crop [ 1 ] ) * unit_x;
