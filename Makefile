@@ -37,6 +37,9 @@ SOURCES = \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/script/script.cpp \
+	src/anim/expressions/lexer/lexer.cpp \
+	src/anim/expressions/parser/parser.cpp \
+	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
@@ -83,6 +86,7 @@ SOURCES = \
 	src/media/images/png/png.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/output/queue/queue.cpp \
+	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
@@ -137,6 +141,9 @@ HEADERS = \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
 	src/actions/script/script.h \
+	src/anim/expressions/lexer/lexer.h \
+	src/anim/expressions/parser/parser.h \
+	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
@@ -188,6 +195,7 @@ HEADERS = \
 	src/media/images/png/png.h \
 	src/media/pack/deflate/deflate.h \
 	src/output/queue/queue.h \
+	src/proof/anim_proof/anim_proof.h \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \

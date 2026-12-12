@@ -1,0 +1,21 @@
+#pragma once
+
+#include "base/types/types.h"
+
+namespace proof {
+	bool expression_value ( const char* layer, const char* property, const char* source, double time, float* out );
+
+	bool expressions_parse_and_reject ( );
+
+	bool expressions_do_arithmetic ( );
+
+	bool expressions_know_the_vocabulary ( );
+
+	bool expressions_link_layers ( );
+
+	bool expressions_loop_and_wiggle ( );
+
+	bool expressions_drive_the_frame ( );
+
+	bool expression_actions_check_first ( );
+}

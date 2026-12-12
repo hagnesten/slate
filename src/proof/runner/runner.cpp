@@ -8,6 +8,7 @@
 #include "proof/matte_proof/matte_proof.h"
 #include "proof/fx_proof/fx_proof.h"
 #include "proof/output_proof/output_proof.h"
+#include "proof/anim_proof/anim_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -82,6 +83,13 @@ const proof::entry proof::entries [ ] = {
 	{ "queue_writes_sequences_and_gifs", queue_writes_sequences_and_gifs },
 	{ "queue_renders_while_the_interface_runs", queue_renders_while_the_interface_runs },
 	{ "help_panel_lists_and_runs_actions", help_panel_lists_and_runs_actions },
+	{ "expressions_parse_and_reject", expressions_parse_and_reject },
+	{ "expressions_do_arithmetic", expressions_do_arithmetic },
+	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },
+	{ "expressions_link_layers", expressions_link_layers },
+	{ "expressions_loop_and_wiggle", expressions_loop_and_wiggle },
+	{ "expressions_drive_the_frame", expressions_drive_the_frame },
+	{ "expression_actions_check_first", expression_actions_check_first },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }

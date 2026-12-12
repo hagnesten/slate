@@ -1,0 +1,197 @@
+#include "proof/anim_proof/anim_proof.h"
+#include "anim/expressions/run/run.h"
+#include "comp/project/project.h"
+#include "comp/compose/compose.h"
+#include "actions/script/script.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+bool proof::expression_value ( const char* layer, const char* property, const char* source, double time, float* out ) {
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+	comp::layer* on = open ? comp::composition_find ( *open, layer ) : nullptr;
+	comp::property* which = on ? comp::layer_property ( *on, property ) : nullptr;
+	base::text error;
+
+	return which && anim::expression_try ( *open, *on, *which, source, time, out, error );
+}
+
+bool proof::expressions_parse_and_reject ( ) {
+	const char* good [ 6 ] = { "1 + 2 * 3", "var a = 4; a * 2", "x = [1, 2]\nx[0] + x[1]", "if (time > 1) { 5 } else { 6 }", "for (var i = 0, s = 0; i < 4; i++) { s += i }\ns", "/* note */ 7 // tail" };
+	const char* bad [ 7 ] = { "", "1 +", "(2", "[1, 2", "3 = 4", "a ? 1", "function f() { 1 }" };
+	anim::program code;
+
+	for ( int32_t i = 0; i < 6; i++ )
+		if ( !anim::parse_program ( good [ i ], code ) )
+			return false;
+
+	for ( int32_t i = 0; i < 7; i++ )
+		if ( anim::parse_program ( bad [ i ], code ) || code.error.empty ( ) )
+			return false;
+
+	return true;
+}
+
+bool proof::expressions_do_arithmetic ( ) {
+	base::writer out;
+	float v [ 4 ] = { };
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=X width=400 height=200 rate=20 duration=4\nlayer_add_solid name=A\nproperty_set property=opacity value=40", out );
+
+	bool sums = expression_value ( "A", "opacity", "1 + 2 * 3 - 4 / 2", 0.0, v ) && v [ 0 ] == 5.0f;
+	bool grouped = expression_value ( "A", "opacity", "(1 + 2) * -3 % 5", 0.0, v ) && v [ 0 ] == -4.0f;
+	bool vectors = expression_value ( "A", "position", "[10, 20] + [1, 2] * 3", 0.0, v ) && v [ 0 ] == 13.0f && v [ 1 ] == 26.0f;
+	bool indexed = expression_value ( "A", "opacity", "var p = [3, 4]; p[1] = p[1] * 2; length(p) + p.length", 0.0, v ) && base::absolute ( v [ 0 ] - 10.544f ) < 0.001f;
+	bool chosen = expression_value ( "A", "opacity", "time > 1 && value == 40 ? 10 : 20", 2.0, v ) && v [ 0 ] == 10.0f && expression_value ( "A", "opacity", "!(3 < 2) || 0", 0.0, v ) && v [ 0 ] == 1.0f;
+	bool looped = expression_value ( "A", "opacity", "var s = 0\nfor (var i = 1; i <= 10; i++) { s += i }\ns", 0.0, v ) && v [ 0 ] == 55.0f;
+	bool branched = expression_value ( "A", "opacity", "var r = 1\nif (time >= 2) { r = 7 } else { r = 9 }\nr", 3.0, v ) && v [ 0 ] == 7.0f;
+	bool spread = expression_value ( "A", "position", "value + [5, 5]", 0.0, v ) && v [ 0 ] == 205.0f && v [ 1 ] == 105.0f && expression_value ( "A", "position", "value * 2", 0.0, v ) && v [ 0 ] == 400.0f && v [ 1 ] == 200.0f;
+	bool lined = expression_value ( "A", "position", "s = 7 * 2\n[s, s + 1]", 0.0, v ) && v [ 0 ] == 14.0f && v [ 1 ] == 15.0f && expression_value ( "A", "opacity", "a = 3\n(a + 1) * 2", 0.0, v ) && v [ 0 ] == 8.0f;
+	bool endless = lined &&!expression_value ( "A", "opacity", "while (true) { 1 }", 0.0, v );
+	bool sized = !expression_value ( "A", "opacity", "[1, 2, 3]", 0.0, v ) && !expression_value ( "A", "opacity", "nothingHere + 1", 0.0, v );
+
+	comp::project_reset ( );
+
+	return sums && grouped && vectors && indexed && chosen && looped && branched && spread && endless && sized;
+}
+
+bool proof::expressions_know_the_vocabulary ( ) {
+	base::writer out;
+	float v [ 4 ] = { };
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=V width=400 height=200 rate=20 duration=4\nlayer_add_solid name=A\nlayer_add_solid name=B\nlayer_set layer=B in=1 out=3", out );
+
+	bool timed = expression_value ( "A", "opacity", "time * 10", 2.5, v ) && v [ 0 ] == 25.0f;
+	bool comped = expression_value ( "A", "position", "[thisComp.width, thisComp.height] / 2", 0.0, v ) && v [ 0 ] == 200.0f && v [ 1 ] == 100.0f && expression_value ( "A", "opacity", "thisComp.duration + thisComp.frameDuration * 20 + thisComp.numLayers", 0.0, v ) && v [ 0 ] == 7.0f;
+	bool layered = expression_value ( "B", "opacity", "index * 10 + inPoint + outPoint", 0.0, v ) && v [ 0 ] == 14.0f && expression_value ( "A", "opacity", "thisLayer.index + thisLayer.width", 0.0, v ) && v [ 0 ] == 402.0f;
+	bool mathed = expression_value ( "A", "opacity", "Math.round(Math.sin(Math.PI / 2) * 100) + Math.max(1, 7, 3) + Math.abs(-2) + Math.floor(2.9) + Math.pow(2, 3) + Math.sqrt(16)", 0.0, v ) && v [ 0 ] == 123.0f;
+	bool arc = expression_value ( "A", "opacity", "radiansToDegrees(Math.atan2(1, 1))", 0.0, v ) && base::absolute ( v [ 0 ] - 45.0f ) < 0.01f;
+	bool mapped = expression_value ( "A", "opacity", "linear(time, 0, 4, 0, 100)", 1.0, v ) && v [ 0 ] == 25.0f && expression_value ( "A", "opacity", "linear(time, 0, 4, 0, 100)", 9.0, v ) && v [ 0 ] == 100.0f && expression_value ( "A", "position", "linear(0.5, [0, 0], [100, 50])", 0.0, v ) && v [ 0 ] == 50.0f && v [ 1 ] == 25.0f;
+	bool eased = expression_value ( "A", "opacity", "ease(time, 0, 4, 0, 100)", 1.0, v ) && v [ 0 ] > 14.0f && v [ 0 ] < 17.0f && expression_value ( "A", "opacity", "clamp(250, 0, 100) + clamp(-5, 0, 100)", 0.0, v ) && v [ 0 ] == 100.0f;
+	bool framed = expression_value ( "A", "opacity", "timeToFrames(time) + framesToTime(40)", 1.5, v ) && v [ 0 ] == 32.0f;
+	bool noisy = expression_value ( "A", "opacity", "seedRandom(4, true); random(10, 20)", 0.0, v ) && v [ 0 ] >= 10.0f && v [ 0 ] < 20.0f;
+	float first = v [ 0 ];
+	bool steady = expression_value ( "A", "opacity", "seedRandom(4, true); random(10, 20)", 3.0, v ) && v [ 0 ] == first;
+	bool worded = expression_value ( "A", "opacity", "name == \"A\" ? 1 : 2", 0.0, v ) && v [ 0 ] == 1.0f && expression_value ( "A", "opacity", "(\"ab\" + \"c\").length", 0.0, v ) && v [ 0 ] == 3.0f;
+
+	comp::project_reset ( );
+
+	return timed && comped && layered && mathed && arc && mapped && eased && framed && noisy && steady && worded;
+}
+
+bool proof::expressions_link_layers ( ) {
+	base::writer out;
+	float v [ 4 ] = { };
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=L width=400 height=200 rate=20 duration=4\nlayer_add_solid name=Lead\nkey_add layer=Lead property=position time=0 value=0,100\nkey_add layer=Lead property=position time=4 value=400,100\nfx_gaussian_blur radius=12\nlayer_add_null name=Rig\nlayer_add_solid name=Tail\nlayer_set layer=Tail parent=Rig\ncomp_create name=Other width=640 height=360", out );
+
+	comp::project_now.active = comp::project_find ( "L" )->id;
+
+	bool followed = failed == 0 && expression_value ( "Tail", "position", "thisComp.layer(\"Lead\").transform.position + [0, 50]", 1.0, v ) && v [ 0 ] == 100.0f && v [ 1 ] == 150.0f;
+	bool delayed = expression_value ( "Tail", "position", "thisComp.layer(\"Lead\").position.valueAtTime(time - 1)", 3.0, v ) && v [ 0 ] == 200.0f;
+	bool numbered = expression_value ( "Tail", "opacity", "thisComp.layer(3).position[0] + thisComp.layer(index + 1).name.length", 2.0, v ) && v [ 0 ] == 203.0f;
+	bool keyed = expression_value ( "Lead", "position", "[key(2).time, numKeys] * 10 + key(1).value", 0.0, v ) && v [ 0 ] == 40.0f && v [ 1 ] == 120.0f;
+	bool affected = expression_value ( "Lead", "opacity", "effect(\"Gaussian blur\")(\"radius\") + effect(1)(\"radius\")", 0.0, v ) && v [ 0 ] == 24.0f;
+	bool parented = expression_value ( "Tail", "opacity", "hasParent ? parent.name.length : 0", 0.0, v ) && v [ 0 ] == 3.0f && expression_value ( "Lead", "opacity", "hasParent ? 1 : 0", 0.0, v ) && v [ 0 ] == 0.0f;
+	bool across = expression_value ( "Tail", "opacity", "comp(\"Other\").width", 0.0, v ) && v [ 0 ] == 640.0f;
+	bool missing = !expression_value ( "Tail", "opacity", "thisComp.layer(\"Ghost\").opacity", 0.0, v ) && !expression_value ( "Tail", "opacity", "effect(\"Glow\")(\"radius\")", 0.0, v ) && !expression_value ( "Tail", "opacity", "comp(\"Nowhere\").width", 0.0, v );
+
+	failed = actions::script_run ( "expression_set layer=Lead property=opacity expression=\"thisComp.layer('Tail').opacity\"", out );
+
+	bool circular = failed == 0 && !expression_value ( "Tail", "opacity", "thisComp.layer(\"Lead\").opacity", 0.0, v ) && actions::script_run ( "expression_set layer=Tail property=opacity expression=\"thisComp.layer('Lead').opacity\"", out ) == 1;
+
+	comp::project_reset ( );
+
+	return followed && delayed && numbered && keyed && affected && parented && across && missing && circular;
+}
+
+bool proof::expressions_loop_and_wiggle ( ) {
+	base::writer out;
+	float v [ 4 ] = { };
+	float w [ 4 ] = { };
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=W width=400 height=200 rate=20 duration=20\nlayer_add_solid name=A\nkey_add property=rotation time=1 value=0\nkey_add property=rotation time=3 value=90", out );
+
+	bool inside = expression_value ( "A", "rotation", "loopOut()", 2.0, v ) && v [ 0 ] == 45.0f;
+	bool cycled = expression_value ( "A", "rotation", "loopOut(\"cycle\")", 4.0, v ) && base::absolute ( v [ 0 ] - 45.0f ) < 0.01f && expression_value ( "A", "rotation", "loopOut()", 7.5, v ) && base::absolute ( v [ 0 ] - 22.5f ) < 0.01f;
+	bool bounced = expression_value ( "A", "rotation", "loopOut(\"pingpong\")", 3.5, v ) && base::absolute ( v [ 0 ] - 67.5f ) < 0.01f && expression_value ( "A", "rotation", "loopOut(\"pingpong\")", 5.5, v ) && base::absolute ( v [ 0 ] - 22.5f ) < 0.01f;
+	bool offset = expression_value ( "A", "rotation", "loopOut(\"offset\")", 4.0, v ) && base::absolute ( v [ 0 ] - 135.0f ) < 0.01f;
+	bool carried = expression_value ( "A", "rotation", "loopOut(\"continue\")", 5.0, v ) && base::absolute ( v [ 0 ] - 180.0f ) < 0.5f;
+	bool before = expression_value ( "A", "rotation", "loopIn()", 0.0, v ) && base::absolute ( v [ 0 ] - 45.0f ) < 0.01f;
+	bool shaken = expression_value ( "A", "position", "wiggle(3, 20)", 1.3, v ) && expression_value ( "A", "position", "wiggle(3, 20)", 1.3, w ) && v [ 0 ] == w [ 0 ] && v [ 1 ] == w [ 1 ] && base::absolute ( v [ 0 ] - 200.0f ) <= 20.0f && base::absolute ( v [ 1 ] - 100.0f ) <= 20.0f && v [ 0 ] - 200.0f != v [ 1 ] - 100.0f;
+	float most = 0.0f;
+	float jump = 0.0f;
+	float last = 0.0f;
+
+	for ( int32_t i = 0; i < 200; i++ ) {
+		expression_value ( "A", "opacity", "wiggle(2, 30)", static_cast < double > ( i ) * 0.05, v );
+		most = base::most ( most, base::absolute ( v [ 0 ] - 100.0f ) );
+		jump = i > 0 ? base::most ( jump, base::absolute ( v [ 0 ] - last ) ) : 0.0f;
+		last = v [ 0 ];
+	}
+
+	comp::project_reset ( );
+
+	return inside && cycled && bounced && offset && carried && before && shaken && most > 12.0f && most <= 30.0f && jump < 12.0f;
+}
+
+bool proof::expressions_drive_the_frame ( ) {
+	base::writer out;
+	draw::canvas frame;
+	base::json first;
+	base::json second;
+	base::writer text;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=D width=400 height=200 rate=20 duration=4\nlayer_add_solid name=Dot color=#ff0000 width=20 height=20\nexpression_set property=position expression=\"[time * 100, 100]\"\nlayer_add_solid name=Echo color=#00ff00 width=20 height=20\nexpression_set property=position expression=\"thisComp.layer('Dot').position + [0, 60]\"\nexpression_set property=opacity expression=\"time < 1 ? 0 : 100\"", out );
+	comp::composition* d = comp::project_find ( "D" );
+
+	if ( failed != 0 || !d )
+		return false;
+
+	comp::compose_frame ( *d, 2.0, frame );
+
+	bool moved = draw::canvas_pixel ( frame, 200, 100 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 200, 160 ) == 0xFF00FF00u && draw::canvas_pixel ( frame, 100, 100 ) == 0xFF000000u;
+
+	comp::compose_frame ( *d, 0.5, frame );
+
+	bool hidden = draw::canvas_pixel ( frame, 50, 100 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 50, 160 ) == 0xFF000000u;
+
+	comp::project_write ( first );
+	base::json_write ( first, text );
+	comp::project_reset ( );
+
+	bool kept = base::json_parse ( text.get ( ), text.size ( ), second ) && comp::project_read ( second ) && comp::layer_property ( comp::project_find ( "D" )->layers [ 0 ], "opacity" )->expression.is ( "time < 1 ? 0 : 100" );
+
+	comp::project_reset ( );
+
+	return moved && hidden && kept;
+}
+
+bool proof::expression_actions_check_first ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=C width=400 height=200\nlayer_add_solid name=A\nexpression_set property=rotation expression=\"time * 90\"\ncomp_time time=2\nproperty_get property=rotation\nexpression_eval property=opacity expression=\"value / 2\"\nexpression_list", out );
+	bool listed = failed == 0 && base::find ( out.get ( ), "\"value\":[180]" ) >= 0 && base::find ( out.get ( ), "\"value\":[50]" ) >= 0 && base::find ( out.get ( ), "\"expression\":\"time * 90\"" ) >= 0;
+	int32_t steps = comp::history_now.past.count ( );
+	int32_t refused = actions::script_run ( "expression_set property=rotation expression=\"time *\"\nexpression_set property=rotation expression=\"[1, 2, 3]\"\nexpression_set property=rotation expression=\"thisComp.layer('Ghost').rotation\"\nexpression_set property=spin expression=\"1\"", out );
+	bool worded = base::find ( out.get ( ), "the expression does not work" ) >= 0 && base::find ( out.get ( ), "there is no layer 'Ghost'" ) >= 0;
+	comp::composition* c = comp::project_find ( "C" );
+	bool untouched = c && comp::layer_property ( c->layers [ 0 ], "rotation" )->expression.is ( "time * 90" ) && comp::history_now.past.count ( ) == steps;
+
+	failed = actions::script_run ( "expression_clear property=rotation\nedit_undo", out );
+	c = comp::project_find ( "C" );
+
+	bool undone = failed == 0 && c && comp::layer_property ( c->layers [ 0 ], "rotation" )->expression.is ( "time * 90" );
+
+	comp::project_reset ( );
+
+	return listed && refused == 4 && worded && untouched && undone;
+}

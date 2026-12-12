@@ -43,6 +43,21 @@
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\anim">
+      <UniqueIdentifier>{C1A1EC25-DA3F-4C21-B462-4B459C81DEB1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions">
+      <UniqueIdentifier>{54B4A6D5-8C63-440C-A138-30539E532520}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions\lexer">
+      <UniqueIdentifier>{C138F27C-73E0-49EF-A7DB-3C91C4F48690}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions\parser">
+      <UniqueIdentifier>{1F7249C7-CE0B-48C7-A56B-77624A43EA76}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions\run">
+      <UniqueIdentifier>{96E35578-B14A-4613-A093-0C2DB2EF2E16}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base">
       <UniqueIdentifier>{D5B7E1E0-00D0-4119-9B3A-4735A877DACB}</UniqueIdentifier>
     </Filter>
@@ -232,6 +247,9 @@
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\anim_proof">
+      <UniqueIdentifier>{C7550B9E-941A-4C96-ABF6-87F3158D5700}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\base_proof">
       <UniqueIdentifier>{3C933A01-D6F2-4557-B613-0CEDA69FC9C4}</UniqueIdentifier>
     </Filter>
@@ -402,6 +420,15 @@
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
     </ClCompile>
+    <ClCompile Include="src\anim\expressions\lexer\lexer.cpp">
+      <Filter>src\anim\expressions\lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\anim\expressions\parser\parser.cpp">
+      <Filter>src\anim\expressions\parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\anim\expressions\run\run.cpp">
+      <Filter>src\anim\expressions\run</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\base64\base64.cpp">
       <Filter>src\base\base64</Filter>
     </ClCompile>
@@ -539,6 +566,9 @@
     </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\anim_proof\anim_proof.cpp">
+      <Filter>src\proof\anim_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
@@ -696,6 +726,15 @@
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
     </ClInclude>
+    <ClInclude Include="src\anim\expressions\lexer\lexer.h">
+      <Filter>src\anim\expressions\lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\anim\expressions\parser\parser.h">
+      <Filter>src\anim\expressions\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\anim\expressions\run\run.h">
+      <Filter>src\anim\expressions\run</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\base64\base64.h">
       <Filter>src\base\base64</Filter>
     </ClInclude>
@@ -848,6 +887,9 @@
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\anim_proof\anim_proof.h">
+      <Filter>src\proof\anim_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
