@@ -35,9 +35,34 @@ void workbench::bin_row ( const comp::composition& each, draw::rect row ) {
 		comp::project_now.active = each.id;
 }
 
+void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
+	draw::surface& target = *studio::stage_now.target;
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "bin_media" ) );
+	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
+	bool heard = !each.audio.samples.empty ( );
+	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
+	base::writer size;
+
+	if ( each.missing )
+		size.add ( "Missing" );
+	else if ( heard )
+		size.fixed ( media::sound_length ( each.audio ), 2 ).add ( " s" );
+	else
+		size.number ( each.pixels.width ).add ( " x " ).number ( each.pixels.height );
+
+	draw::fill ( target, row, studio::ink ( studio::tone::HOVER, studio::stage_glow ( id, row ) * 0.6f ) );
+	draw::icon_draw ( target, heard ? draw::icon::AUDIO : draw::icon::VIEWER, row.x + studio::px ( 12.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( studio::tone::INK_SOFT ) );
+
+	float note = studio::label_width ( size.get ( ), draw::type_role::NUMBERS );
+
+	studio::label ( draw::rect { words.x, words.y, words.w - note - studio::px ( 12.0f ), words.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK, born ) );
+	studio::label ( words, size.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT, born ), studio::align::RIGHT );
+}
+
 void workbench::bin_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	int32_t count = comp::project_now.comps.count ( );
+	int32_t comps = comp::project_now.comps.count ( );
+	int32_t count = comps + comp::project_now.media.count ( );
 	base::writer note;
 
 	note.number ( count ).add ( count == 1 ? " item" : " items" );
@@ -61,8 +86,14 @@ void workbench::bin_view ( draw::rect area ) {
 	if ( count == 0 )
 		studio::pane_hint ( body, "No media yet", "Import files or make a composition" );
 
-	for ( int32_t i = 0; i < count && static_cast < float > ( i + 1 ) * tall <= body.h; i++ )
-		bin_row ( comp::project_now.comps [ i ], draw::rect { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall } );
+	for ( int32_t i = 0; i < count && static_cast < float > ( i + 1 ) * tall <= body.h; i++ ) {
+		draw::rect line { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall };
+
+		if ( i < comps )
+			bin_row ( comp::project_now.comps [ i ], line );
+		else
+			bin_media_row ( comp::project_now.media [ i - comps ], line );
+	}
 
 	studio::divider_across ( foot.x, foot.y, foot.w );
 

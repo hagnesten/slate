@@ -73,6 +73,9 @@ draw::icon workbench::timeline_icon ( comp::layer_kind kind ) {
 	if ( kind == comp::layer_kind::AUDIO )
 		return draw::icon::AUDIO;
 
+	if ( kind == comp::layer_kind::FOOTAGE )
+		return draw::icon::VIEWER;
+
 	return draw::icon::COMP;
 }
 
@@ -128,6 +131,15 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	target.clip = draw::overlap ( kept, lane );
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
+
+	const comp::footage* heard = each.kind == comp::layer_kind::AUDIO ? comp::project_footage ( each.source ) : nullptr;
+
+	for ( float x = base::most ( bar.x, lane.x ); heard && x < bar.x + bar.w && x < lane.x + lane.w; x += 1.0f ) {
+		double from = static_cast < double > ( ( x - lane.x ) / pixels_per_second ) - each.start;
+		float tall = base::round ( base::clamp ( comp::footage_peak ( *heard, from, from + static_cast < double > ( 1.0f / pixels_per_second ) ), 0.0f, 1.0f ) * ( bar.h - studio::px ( 4.0f ) ) );
+
+		draw::fill ( target, draw::rect { x, base::round ( bar.y + ( bar.h - tall ) * 0.5f ), 1.0f, base::most ( tall, 1.0f ) }, studio::ink ( studio::tone::INK, ( 0.3f + 0.4f * seen ) * born ) );
+	}
 
 	for ( const comp::property& property : each.properties ) {
 		for ( const comp::keyframe& key : property.keys ) {

@@ -165,10 +165,13 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 			matte = &each;
 
 	target.clip = draw::overlap ( kept, body );
-	inspector_caption ( studio::cut_top ( column, tall ), "Transform" );
+	bool heard = on.kind == comp::layer_kind::AUDIO;
+
+	inspector_caption ( studio::cut_top ( column, tall ), heard ? "Audio" : "Transform" );
 
 	for ( comp::property& each : on.properties )
-		inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
+		if ( !heard || each.name.is ( "volume" ) || each.name.is ( "pan" ) )
+			inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
 
 	for ( int32_t i = 0; i < on.masks.count ( ); i++ ) {
 		base::writer title;
