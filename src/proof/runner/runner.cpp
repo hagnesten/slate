@@ -117,6 +117,7 @@ const proof::entry proof::entries [ ] = {
 	{ "mcp_lists_and_calls_tools", mcp_lists_and_calls_tools },
 	{ "every_action_is_complete", every_action_is_complete },
 	{ "blend_modes_match_their_formulas", blend_modes_match_their_formulas },
+	{ "unscaled_places_stay_sharp", unscaled_places_stay_sharp },
 	{ "paths_cover_the_right_area", paths_cover_the_right_area },
 	{ "strokes_have_their_width", strokes_have_their_width },
 	{ "shape_layers_draw_and_animate", shape_layers_draw_and_animate },

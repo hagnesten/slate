@@ -231,6 +231,62 @@ float proof::cover_sum ( const draw::cover& from ) {
 	return sum;
 }
 
+bool proof::unscaled_places_stay_sharp ( ) {
+	draw::canvas source;
+	draw::canvas target;
+	draw::canvas shifted;
+	draw::affine near;
+	draw::affine half;
+	bool fine = true;
+
+	draw::canvas_size ( source, 64, 48 );
+	draw::canvas_size ( target, 80, 60 );
+	draw::canvas_size ( shifted, 80, 60 );
+
+	for ( int32_t i = 0; i < 64 * 48; i++ ) {
+		float value = static_cast < float > ( ( i * 37 ) % 101 ) / 100.0f;
+
+		source.rgba [ i * 4 ] = value * 0.5f;
+		source.rgba [ i * 4 + 1 ] = value * 0.25f;
+		source.rgba [ i * 4 + 2 ] = value;
+		source.rgba [ i * 4 + 3 ] = 1.0f;
+	}
+
+	for ( float& each : target.rgba )
+		each = 0.0f;
+
+	for ( float& each : shifted.rgba )
+		each = 0.0f;
+
+	near.a = 0.99999994f;
+	near.d = 1.0000001f;
+	near.x = 10.0002f;
+	near.y = 3.9998f;
+	draw::canvas_place ( target, source, near );
+
+	for ( int32_t y = 0; y < 60 && fine; y++ ) {
+		for ( int32_t x = 0; x < 80 && fine; x++ ) {
+			int32_t sx = x - 10;
+			int32_t sy = y - 4;
+			bool inside = sx >= 0 && sy >= 0 && sx < 64 && sy < 48;
+
+			for ( int32_t c = 0; c < 4 && fine; c++ )
+				fine = target.rgba [ ( y * 80 + x ) * 4 + c ] == ( inside ? source.rgba [ ( sy * 64 + sx ) * 4 + c ] : 0.0f );
+		}
+	}
+
+	half.x = 10.5f;
+	half.y = 4.0f;
+	draw::canvas_place ( shifted, source, half );
+
+	bool blended = false;
+
+	for ( int32_t x = 12; x < 60 && !blended; x++ )
+		blended = shifted.rgba [ ( 20 * 80 + x ) * 4 + 2 ] != source.rgba [ ( 16 * 64 + x - 10 ) * 4 + 2 ];
+
+	return fine && blended;
+}
+
 bool proof::blend_modes_match_their_formulas ( ) {
 	float under [ 3 ] = { 0.5f, 0.25f, 0.8f };
 	float over [ 3 ] = { 0.5f, 0.6f, 0.1f };

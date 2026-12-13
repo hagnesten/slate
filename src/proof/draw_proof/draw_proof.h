@@ -7,6 +7,8 @@ namespace proof {
 
 	bool blend_modes_match_their_formulas ( );
 
+	bool unscaled_places_stay_sharp ( );
+
 	bool paths_cover_the_right_area ( );
 
 	bool strokes_have_their_width ( );
