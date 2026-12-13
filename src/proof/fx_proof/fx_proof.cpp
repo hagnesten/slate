@@ -41,7 +41,7 @@ void proof::fx_picture ( draw::canvas& out ) {
 	}
 }
 
-bool proof::fx_run ( const char* name, draw::canvas& picture, const char* setting, float value ) {
+bool proof::fx_run ( const char* name, draw::canvas& picture, const char* setting, float value, double time ) {
 	const fx::kind* known = fx::catalog_find ( name );
 	float values [ fx::param_room ] [ 4 ] = { };
 	fx::context when;
@@ -57,12 +57,67 @@ bool proof::fx_run ( const char* name, draw::canvas& picture, const char* settin
 			values [ i ] [ 0 ] = value;
 	}
 
-	when.time = 0.5;
+	when.time = time;
 	when.seed = 11;
 	fx::tones_ready ( );
 	known->apply ( picture, values, when );
 
 	return true;
+}
+
+float proof::fx_alpha_total ( const draw::canvas& from ) {
+	float total = 0.0f;
+
+	for ( int32_t i = 3; i < from.rgba.count ( ); i += 4 )
+		total += from.rgba [ i ];
+
+	return total;
+}
+
+bool proof::simulation_effects_move ( ) {
+	const char* names [ 6 ] = { "particles", "star_burst", "shatter", "drizzle", "caustics", "ball_action" };
+	draw::canvas plain;
+	bool moving = true;
+
+	fx_picture ( plain );
+
+	for ( int32_t i = 0; i < 6; i++ ) {
+		draw::canvas early = plain;
+		draw::canvas late = plain;
+		draw::canvas again = plain;
+		bool changed = false;
+
+		fx_run ( names [ i ], early, nullptr, 0.0f, 0.55 );
+		fx_run ( names [ i ], again, nullptr, 0.0f, 0.55 );
+		fx_run ( names [ i ], late, i == 5 ? "scatter" : nullptr, 6.0f, 0.6 );
+
+		for ( int32_t k = 0; k < early.rgba.count ( ) && !changed; k++ )
+			changed = base::absolute ( early.rgba [ k ] - late.rgba [ k ] ) > 0.001f;
+
+		for ( int32_t k = 0; k < early.rgba.count ( ); k++ )
+			if ( early.rgba [ k ] != again.rgba [ k ] || !base::finite ( early.rgba [ k ] ) || early.rgba [ k ] < -0.0001f || early.rgba [ k ] > 1.0001f )
+				moving = false;
+
+		if ( !changed )
+			moving = false;
+	}
+
+	draw::canvas spray;
+	draw::canvas whole = plain;
+
+	draw::canvas_size ( spray, 64, 48 );
+	fx_run ( "particles", spray, "velocity", 0.0f, 0.0 );
+	fx_run ( "shatter", whole, nullptr, 0.0f, 0.4 );
+
+	bool born = draw::canvas_pixel ( spray, 32, 19 ) != 0u && fx_alpha_total ( spray ) > 30.0f && fx_alpha_total ( spray ) < 70.0f;
+	bool held = fx_alpha_total ( whole ) == fx_alpha_total ( plain );
+	draw::canvas rippled = plain;
+
+	fx_run ( "drizzle", rippled, "displacement", 30.0f, 1.0 );
+
+	bool kept = base::absolute ( fx_alpha_total ( rippled ) - fx_alpha_total ( plain ) ) < fx_alpha_total ( plain ) * 0.1f;
+
+	return moving && born && held && kept && fx::catalog_now.count ( ) >= 260;
 }
 
 media::lut proof::proof_look;

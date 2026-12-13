@@ -10,7 +10,11 @@ namespace proof {
 
 	void fx_picture ( draw::canvas& out );
 
-	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f );
+	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f, double time = 0.5 );
+
+	float fx_alpha_total ( const draw::canvas& from );
+
+	bool simulation_effects_move ( );
 
 	bool effect_catalog_is_complete ( );
 

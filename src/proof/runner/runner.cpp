@@ -95,6 +95,7 @@ const proof::entry proof::entries [ ] = {
 	{ "gpu_effects_match_the_processor", gpu_effects_match_the_processor },
 	{ "golden_frames_agree", golden_frames_agree },
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
+	{ "simulation_effects_move", simulation_effects_move },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
 	{ "grade_effects_do_their_math", grade_effects_do_their_math },
 	{ "warps_and_patterns_work", warps_and_patterns_work },
