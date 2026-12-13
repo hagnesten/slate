@@ -57,7 +57,7 @@ void fx::brush_strokes_prepare ( const draw::canvas& picture, const float values
 	extra [ 0 ] = static_cast < float > ( static_cast < uint32_t > ( values [ 4 ] [ 0 ] ) );
 }
 
-bool fx::compound_blur_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
+bool fx::compound_blur_rounds ( const draw::canvas& picture, const draw::canvas& now, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
 	int32_t source = static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f );
 	float most = values [ 1 ] [ 0 ];
 	draw::canvas map;

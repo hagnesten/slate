@@ -32,7 +32,7 @@ void fx::time_difference_prepare ( const draw::canvas& picture, const float valu
 	table = other.rgba;
 }
 
-bool fx::time_echo_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
+bool fx::time_echo_rounds ( const draw::canvas& picture, const draw::canvas& now, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
 	double gap = values [ 0 ] [ 0 ];
 	int32_t echoes = static_cast < int32_t > ( values [ 1 ] [ 0 ] + 0.5f );
 	float first = values [ 2 ] [ 0 ] / 100.0f;
@@ -69,7 +69,7 @@ bool fx::time_echo_rounds ( const draw::canvas& picture, const float values [ pa
 	return true;
 }
 
-bool fx::time_displacement_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
+bool fx::time_displacement_rounds ( const draw::canvas& picture, const draw::canvas& now, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
 	double shift = values [ 0 ] [ 0 ];
 	int32_t slices = base::clamp ( static_cast < int32_t > ( values [ 1 ] [ 0 ] + 0.5f ), 2, 64 );
 	int32_t pixels = picture.width * picture.height;

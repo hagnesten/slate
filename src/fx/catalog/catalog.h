@@ -32,7 +32,7 @@ namespace fx {
 
 	using prepare_type = void ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table );
 
-	using round_type = bool ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table );
+	using round_type = bool ( * ) ( const draw::canvas& picture, const draw::canvas& now, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table );
 
 	struct param {
 		const char* name = nullptr;
