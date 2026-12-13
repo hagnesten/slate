@@ -1,0 +1,12 @@
+comp_create name=Promo width=1280 height=720 duration=6
+comp_set background=#1b2330
+layer_add_shape name=Badge shape=ellipse width=220 color=#e6c34a
+key_add property=position time=0 value=240,360
+key_add property=position time=5 value=1040,360 ease=ease
+layer_add_text text="Spring sale" name=Title
+property_set property=position value=640,200
+layer_set in=1 out=5
+marker_add time=1 text=Title
+marker_add time=4.5 text=Out
+comp_work_area from=1.5 to=4.5
+comp_time time=2.5
