@@ -59,6 +59,7 @@ namespace media {
 		int64_t padding = 0;
 		bool sound_last = false;
 		bool picture_vp8 = false;
+		bool picture_vp9 = false;
 		film* into = nullptr;
 	};
 
