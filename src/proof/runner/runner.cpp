@@ -14,6 +14,7 @@
 #include "proof/solve_proof/solve_proof.h"
 #include "proof/font_proof/font_proof.h"
 #include "proof/look_proof/look_proof.h"
+#include "proof/grade_proof/grade_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -145,6 +146,7 @@ const proof::entry proof::entries [ ] = {
 	{ "curves_and_shapers_grade", curves_and_shapers_grade },
 	{ "captions_keep_their_style", captions_keep_their_style },
 	{ "color_spaces_convert_and_manage", color_spaces_convert_and_manage },
+	{ "point_curves_grade_by_hand", point_curves_grade_by_hand },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
