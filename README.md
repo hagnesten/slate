@@ -70,6 +70,10 @@ Captions keep the bold, italic, underline, color and placement written in their 
 
 ![Styled captions](docs/media/styled_captions.png)
 
+Speech becomes word-timed captions through Slate's own speech recognizer. It runs open Whisper model weights (any size, English-only or multilingual, in safetensors form) on its own mel front end, encoder, decoder and timestamp rules, and times each word by aligning the decoder's attention to the sound. Its output matches OpenAI's reference implementation token for token and word time for word time. Point `model` at the model folder once, or set `SLATE_SPEECH_MODEL`:
+
+![Captions transcribed from speech](docs/media/transcribe.png)
+
 The project blends in a working color space such as ACEScg, and footage shot in a camera log curve is interpreted back to its real colors:
 
 ![S-Log3 footage in an ACEScg project](docs/media/color_spaces.png)

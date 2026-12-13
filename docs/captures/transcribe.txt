@@ -1,0 +1,7 @@
+comp_create name="Transcribed captions" width=1920 height=1080 duration=11
+comp_set background=#1b2330
+footage_import path=docs/captures/jfk.wav
+layer_add_footage footage=jfk.wav name=Speech
+caption_transcribe size=72 per=6
+layer_select layer=Speech
+comp_time time=5
