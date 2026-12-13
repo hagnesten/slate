@@ -1,0 +1,7 @@
+comp_create name="AV1" width=1920 height=1080 rate=24 duration=4
+comp_set background=#14181d
+footage_import path=docs/captures/av1.mp4
+layer_add_footage footage=av1.mp4 name=Mandelbrot
+property_set property=scale value=300,300
+comp_time time=2.5
+layer_select layer=Mandelbrot
