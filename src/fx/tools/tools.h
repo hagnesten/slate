@@ -9,6 +9,28 @@ namespace fx {
 		bool ready = false;
 	};
 
+	struct blur_job {
+		const float* from = nullptr;
+		float* to = nullptr;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t reach = 0;
+		int32_t x0 = 0;
+		int32_t x1 = 0;
+		int32_t y0 = 0;
+		int32_t y1 = 0;
+		int32_t* lows = nullptr;
+		int32_t* highs = nullptr;
+	};
+
+	struct blur_state {
+		base::list < float > spare;
+		base::list < int32_t > lows;
+		base::list < int32_t > highs;
+	};
+
+	extern blur_state blur_now;
+
 	extern tone_tables tones_shared;
 
 	void tones_ready ( );
@@ -26,6 +48,12 @@ namespace fx {
 	void to_hsl ( const float* rgb, float* hsl );
 
 	void from_hsl ( const float* hsl, float* rgb );
+
+	void blur_bounds ( void* context, int32_t first, int32_t last );
+
+	void blur_across ( void* context, int32_t first, int32_t last );
+
+	void blur_down ( void* context, int32_t first, int32_t last );
 
 	void blur_canvas ( draw::canvas& picture, float radius_x, float radius_y );
 

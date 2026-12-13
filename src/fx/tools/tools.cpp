@@ -1,7 +1,11 @@
 #include "fx/tools/tools.h"
 #include "base/math/math.h"
+#include "base/memory/memory.h"
+#include "host/threads/threads.h"
 
 fx::tone_tables fx::tones_shared;
+
+fx::blur_state fx::blur_now;
 
 void fx::tones_ready ( ) {
 	if ( tones_shared.ready )
@@ -111,63 +115,175 @@ void fx::from_hsl ( const float* hsl, float* rgb ) {
 	rgb [ 2 ] = base::clamp ( b + base_value, 0.0f, 1.0f );
 }
 
+void fx::blur_bounds ( void* context, int32_t first, int32_t last ) {
+	blur_job& job = *static_cast < blur_job* > ( context );
+
+	for ( int32_t y = first; y < last; y++ ) {
+		const float* row = job.from + static_cast < int64_t > ( y ) * job.width * 4;
+		int32_t low = -1;
+		int32_t high = -1;
+
+		for ( int32_t i = 0; i < job.width * 4; i++ ) {
+			if ( row [ i ] == 0.0f )
+				continue;
+
+			low = low < 0 ? i / 4 : low;
+			high = i / 4;
+		}
+
+		job.lows [ y ] = low;
+		job.highs [ y ] = high;
+	}
+}
+
 void fx::blur_canvas ( draw::canvas& picture, float radius_x, float radius_y ) {
-	base::list < float > spare;
 	int32_t width = picture.width;
 	int32_t height = picture.height;
 	int32_t reach_x = static_cast < int32_t > ( radius_x * 0.6f + 0.5f );
 	int32_t reach_y = static_cast < int32_t > ( radius_y * 0.6f + 0.5f );
 
+	reach_x = reach_x < 0 ? 0 : reach_x;
+	reach_y = reach_y < 0 ? 0 : reach_y;
+
 	if ( width < 1 || height < 1 || ( reach_x < 1 && reach_y < 1 ) )
 		return;
 
-	spare.resize ( width * height * 4 );
+	blur_job job;
+	int32_t left = width;
+	int32_t right = -1;
+	int32_t top = height;
+	int32_t bottom = -1;
+
+	job.from = picture.rgba.data ( );
+	job.width = width;
+	job.height = height;
+	blur_now.lows.resize ( height );
+	blur_now.highs.resize ( height );
+	job.lows = blur_now.lows.data ( );
+	job.highs = blur_now.highs.data ( );
+	host::share_rows ( blur_bounds, &job, height );
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		if ( job.lows [ y ] < 0 )
+			continue;
+
+		left = base::least ( left, job.lows [ y ] );
+		right = base::most ( right, job.highs [ y ] );
+		top = base::least ( top, y );
+		bottom = y;
+	}
+
+	if ( right < 0 )
+		return;
+
+	job.x0 = base::most ( left - reach_x * 3 - 1, 0 );
+	job.x1 = base::least ( right + reach_x * 3 + 2, width );
+	job.y0 = base::most ( top - reach_y * 3 - 1, 0 );
+	job.y1 = base::least ( bottom + reach_y * 3 + 2, height );
+
+	if ( blur_now.spare.count ( ) < width * height * 4 )
+		blur_now.spare.resize ( width * height * 4 );
+
+	float* here = picture.rgba.data ( );
+	float* there = blur_now.spare.data ( );
 
 	for ( int32_t pass = 0; pass < 3; pass++ ) {
-		for ( int32_t y = 0; y < height && reach_x > 0; y++ ) {
-			const float* row = picture.rgba.data ( ) + y * width * 4;
-			float sum [ 4 ] = { };
-			float scale = 1.0f / static_cast < float > ( reach_x * 2 + 1 );
-
-			for ( int32_t x = -reach_x; x <= reach_x; x++ )
-				for ( int32_t c = 0; c < 4 && x >= 0 && x < width; c++ )
-					sum [ c ] += row [ x * 4 + c ];
-
-			for ( int32_t x = 0; x < width; x++ ) {
-				int32_t add = x + reach_x + 1;
-				int32_t drop = x - reach_x;
-
-				for ( int32_t c = 0; c < 4; c++ ) {
-					spare [ ( y * width + x ) * 4 + c ] = sum [ c ] * scale;
-					sum [ c ] += ( add < width ? row [ add * 4 + c ] : 0.0f ) - ( drop >= 0 ? row [ drop * 4 + c ] : 0.0f );
-				}
-			}
+		if ( reach_x > 0 ) {
+			job.from = here;
+			job.to = there;
+			job.reach = reach_x;
+			host::share_rows ( blur_across, &job, job.y1 - job.y0 );
+			there = here;
+			here = job.to;
 		}
 
-		if ( reach_x > 0 )
-			base::copy ( picture.rgba.data ( ), spare.data ( ), static_cast < size_t > ( width * height * 4 ) * sizeof ( float ) );
+		if ( reach_y > 0 ) {
+			job.from = here;
+			job.to = there;
+			job.reach = reach_y;
+			host::share_rows ( blur_down, &job, ( job.x1 - job.x0 + 15 ) / 16, 1 );
+			there = here;
+			here = job.to;
+		}
+	}
 
-		for ( int32_t x = 0; x < width && reach_y > 0; x++ ) {
-			float sum [ 4 ] = { };
-			float scale = 1.0f / static_cast < float > ( reach_y * 2 + 1 );
+	if ( here != picture.rgba.data ( ) )
+		for ( int32_t y = job.y0; y < job.y1; y++ )
+			base::copy ( picture.rgba.data ( ) + ( static_cast < int64_t > ( y ) * width + job.x0 ) * 4, here + ( static_cast < int64_t > ( y ) * width + job.x0 ) * 4, static_cast < size_t > ( job.x1 - job.x0 ) * 4 * sizeof ( float ) );
+}
 
-			for ( int32_t y = -reach_y; y <= reach_y; y++ )
-				for ( int32_t c = 0; c < 4 && y >= 0 && y < height; c++ )
-					sum [ c ] += picture.rgba [ ( y * width + x ) * 4 + c ];
+void fx::blur_across ( void* context, int32_t first, int32_t last ) {
+	blur_job& job = *static_cast < blur_job* > ( context );
+	int32_t width = job.width;
+	int32_t reach = job.reach;
+	int32_t x0 = job.x0;
+	int32_t x1 = job.x1;
+	float scale = 1.0f / static_cast < float > ( reach * 2 + 1 );
 
-			for ( int32_t y = 0; y < height; y++ ) {
-				int32_t add = y + reach_y + 1;
-				int32_t drop = y - reach_y;
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		const float* row = job.from + static_cast < int64_t > ( y ) * width * 4;
+		float* out = job.to + static_cast < int64_t > ( y ) * width * 4;
+		float sum [ 4 ] = { };
 
-				for ( int32_t c = 0; c < 4; c++ ) {
-					spare [ ( y * width + x ) * 4 + c ] = sum [ c ] * scale;
-					sum [ c ] += ( add < height ? picture.rgba [ ( add * width + x ) * 4 + c ] : 0.0f ) - ( drop >= 0 ? picture.rgba [ ( drop * width + x ) * 4 + c ] : 0.0f );
-				}
+		for ( int32_t x = x0 - reach; x <= x0 + reach; x++ )
+			for ( int32_t c = 0; c < 4 && x >= x0 && x < x1; c++ )
+				sum [ c ] += row [ x * 4 + c ];
+
+		for ( int32_t x = x0; x < x1; x++ ) {
+			int32_t add = x + reach + 1;
+			int32_t drop = x - reach;
+
+			for ( int32_t c = 0; c < 4; c++ ) {
+				out [ x * 4 + c ] = sum [ c ] * scale;
+				sum [ c ] += ( add < x1 ? row [ add * 4 + c ] : 0.0f ) - ( drop >= x0 ? row [ drop * 4 + c ] : 0.0f );
 			}
 		}
+	}
+}
 
-		if ( reach_y > 0 )
-			base::copy ( picture.rgba.data ( ), spare.data ( ), static_cast < size_t > ( width * height * 4 ) * sizeof ( float ) );
+void fx::blur_down ( void* context, int32_t first, int32_t last ) {
+	blur_job& job = *static_cast < blur_job* > ( context );
+	int32_t width = job.width;
+	int32_t y0 = job.y0;
+	int32_t height = job.y1;
+	int32_t reach = job.reach;
+	int32_t x0 = job.x0 + first * 16;
+	int32_t x1 = base::least ( job.x0 + last * 16, job.x1 );
+	int32_t span = ( x1 - x0 ) * 4;
+	float scale = 1.0f / static_cast < float > ( reach * 2 + 1 );
+	base::list < float > sums;
+
+	if ( span <= 0 )
+		return;
+
+	sums.resize ( span );
+
+	float* sum = sums.data ( );
+
+	for ( int32_t i = 0; i < span; i++ )
+		sum [ i ] = 0.0f;
+
+	for ( int32_t y = y0 - reach; y <= y0 + reach; y++ ) {
+		if ( y < y0 || y >= height )
+			continue;
+
+		const float* row = job.from + ( static_cast < int64_t > ( y ) * width + x0 ) * 4;
+
+		for ( int32_t i = 0; i < span; i++ )
+			sum [ i ] += row [ i ];
+	}
+
+	for ( int32_t y = y0; y < height; y++ ) {
+		int32_t add = y + reach + 1;
+		int32_t drop = y - reach;
+		float* out = job.to + ( static_cast < int64_t > ( y ) * width + x0 ) * 4;
+		const float* added = add < height ? job.from + ( static_cast < int64_t > ( add ) * width + x0 ) * 4 : nullptr;
+		const float* dropped = drop >= y0 ? job.from + ( static_cast < int64_t > ( drop ) * width + x0 ) * 4 : nullptr;
+
+		for ( int32_t i = 0; i < span; i++ ) {
+			out [ i ] = sum [ i ] * scale;
+			sum [ i ] += ( added ? added [ i ] : 0.0f ) - ( dropped ? dropped [ i ] : 0.0f );
+		}
 	}
 }
 
