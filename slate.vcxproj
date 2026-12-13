@@ -246,6 +246,7 @@
     <ClCompile Include="src\media\video\vc3\vc3.cpp" />
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp" />
     <ClCompile Include="src\media\video\vp8\vp8.cpp" />
+    <ClCompile Include="src\media\video\vp8_film\vp8_film.cpp" />
     <ClCompile Include="src\media\video\vp8_filter\vp8_filter.cpp" />
     <ClCompile Include="src\media\video\vp8_predict\vp8_predict.cpp" />
     <ClCompile Include="src\output\keep\keep.cpp" />
@@ -564,6 +565,7 @@
     <ClInclude Include="src\media\video\vc3\vc3.h" />
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h" />
     <ClInclude Include="src\media\video\vp8\vp8.h" />
+    <ClInclude Include="src\media\video\vp8_film\vp8_film.h" />
     <ClInclude Include="src\media\video\vp8_filter\vp8_filter.h" />
     <ClInclude Include="src\media\video\vp8_predict\vp8_predict.h" />
     <ClInclude Include="src\media\video\vp8_tables\vp8_tables.h" />
@@ -608,6 +610,7 @@
     <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
     <ClInclude Include="src\proof\text_proof\text_proof.h" />
     <ClInclude Include="src\proof\vp8_proof\vp8_proof.h" />
+    <ClInclude Include="src\proof\vp8_samples\vp8_samples.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />
     <ClInclude Include="src\proof\webp_samples\webp_samples.h" />
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />

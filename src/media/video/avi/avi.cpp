@@ -3,6 +3,7 @@
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
 #include "media/video/avc/avc_decode/avc_decode.h"
+#include "media/video/vp8_film/vp8_film.h"
 #include "base/math/math.h"
 
 void media::avi_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes ) {
@@ -394,6 +395,9 @@ bool media::film_picture ( const film& from, int32_t index, picture& out ) {
 
 		return true;
 	}
+
+	if ( from.vp8 )
+		return vp8_film_picture ( from, index, out );
 
 	if ( !from.setup.empty ( ) )
 		return avc_film_picture ( from, index, out );

@@ -245,6 +245,7 @@ SOURCES = \
 	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
 	src/media/video/vp8/vp8.cpp \
+	src/media/video/vp8_film/vp8_film.cpp \
 	src/media/video/vp8_filter/vp8_filter.cpp \
 	src/media/video/vp8_predict/vp8_predict.cpp \
 	src/output/keep/keep.cpp \
@@ -563,6 +564,7 @@ HEADERS = \
 	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
 	src/media/video/vp8/vp8.h \
+	src/media/video/vp8_film/vp8_film.h \
 	src/media/video/vp8_filter/vp8_filter.h \
 	src/media/video/vp8_predict/vp8_predict.h \
 	src/media/video/vp8_tables/vp8_tables.h \
@@ -607,6 +609,7 @@ HEADERS = \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
 	src/proof/vp8_proof/vp8_proof.h \
+	src/proof/vp8_samples/vp8_samples.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/webp_samples/webp_samples.h \
 	src/proof/workbench_proof/workbench_proof.h \

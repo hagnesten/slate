@@ -751,6 +751,9 @@
     <Filter Include="src\media\video\vp8">
       <UniqueIdentifier>{275590A9-78CF-4055-806F-47BC07716D82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\vp8_film">
+      <UniqueIdentifier>{98F12BF0-48FC-4095-9F22-5F97BA735B58}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\vp8_filter">
       <UniqueIdentifier>{7DF2C1B9-336E-48D8-BE3F-5557B3582C7E}</UniqueIdentifier>
     </Filter>
@@ -888,6 +891,9 @@
     </Filter>
     <Filter Include="src\proof\vp8_proof">
       <UniqueIdentifier>{779E8726-0FC4-4A75-BE8E-F995EC8E79C7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vp8_samples">
+      <UniqueIdentifier>{A92CAD4E-482B-4FC9-82A5-C3612A8C0D23}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\watch_proof">
       <UniqueIdentifier>{635E9B97-AE74-4F62-AA19-0C94A32C5EB1}</UniqueIdentifier>
@@ -1709,6 +1715,9 @@
     </ClCompile>
     <ClCompile Include="src\media\video\vp8\vp8.cpp">
       <Filter>src\media\video\vp8</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp8_film\vp8_film.cpp">
+      <Filter>src\media\video\vp8_film</Filter>
     </ClCompile>
     <ClCompile Include="src\media\video\vp8_filter\vp8_filter.cpp">
       <Filter>src\media\video\vp8_filter</Filter>
@@ -2658,6 +2667,9 @@
     <ClInclude Include="src\media\video\vp8\vp8.h">
       <Filter>src\media\video\vp8</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\vp8_film\vp8_film.h">
+      <Filter>src\media\video\vp8_film</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\vp8_filter\vp8_filter.h">
       <Filter>src\media\video\vp8_filter</Filter>
     </ClInclude>
@@ -2789,6 +2801,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\vp8_proof\vp8_proof.h">
       <Filter>src\proof\vp8_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vp8_samples\vp8_samples.h">
+      <Filter>src\proof\vp8_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\watch_proof\watch_proof.h">
       <Filter>src\proof\watch_proof</Filter>
