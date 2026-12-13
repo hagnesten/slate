@@ -387,7 +387,7 @@ int32_t media::avc_intra4_cost ( avc_decoder& decoder, int32_t address, const av
 
 		avc_core4 ( difference, coefficients );
 		avc_quant4 ( coefficients, qp, true, 0, false, plan.levels [ blk ] );
-		avc_scale4 ( decoder, plan.levels [ blk ], 0, qp, false, residual );
+		avc_scale4 ( decoder, decoder.scan, plan.levels [ blk ], 0, qp, false, residual );
 		avc_transform4 ( residual );
 		avc_store_block ( decoder, address, 0, bx, by, 4, 4, chosen, residual, 8 );
 		block.modes [ blk ] = static_cast < int8_t > ( best_mode );
@@ -462,7 +462,7 @@ int32_t media::avc_intra8_cost ( avc_decoder& decoder, int32_t address, const av
 
 		avc_core8 ( difference, coefficients );
 		avc_quant8 ( coefficients, qp, true, plan.wide_levels [ b8 ] );
-		avc_scale8 ( decoder, plan.wide_levels [ b8 ], 0, qp, residual );
+		avc_scale8 ( decoder, decoder.scan, plan.wide_levels [ b8 ], 0, qp, residual );
 		avc_transform8 ( residual );
 		avc_store_block ( decoder, address, 0, bx, by, 8, 8, chosen, residual, 8 );
 

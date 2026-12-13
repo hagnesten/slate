@@ -14,6 +14,11 @@ namespace media {
 		bool left_open [ 16 ] = { };
 	};
 
+	struct avc_lane {
+		const avc_residual* work = nullptr;
+		int32_t scan = 0;
+	};
+
 	int32_t avc_edge ( const avc_edges& edges, int32_t x, int32_t y );
 
 	int32_t avc_clip ( int32_t value, int32_t depth );
@@ -38,11 +43,11 @@ namespace media {
 
 	void avc_transform8 ( int32_t* block );
 
-	void avc_scale4 ( const avc_decoder& decoder, const int32_t* levels, int32_t list, int32_t qp, bool skip_dc, int32_t* out );
+	void avc_scale4 ( const avc_decoder& decoder, int32_t scan, const int32_t* levels, int32_t list, int32_t qp, bool skip_dc, int32_t* out );
 
-	void avc_scale8 ( const avc_decoder& decoder, const int32_t* levels, int32_t list, int32_t qp, int32_t* out );
+	void avc_scale8 ( const avc_decoder& decoder, int32_t scan, const int32_t* levels, int32_t list, int32_t qp, int32_t* out );
 
-	void avc_luma_dc ( const avc_decoder& decoder, const int32_t* levels, int32_t list, int32_t qp, int32_t* out );
+	void avc_luma_dc ( const avc_decoder& decoder, int32_t scan, const int32_t* levels, int32_t list, int32_t qp, int32_t* out );
 
 	void avc_chroma_dc ( const avc_decoder& decoder, const int32_t* levels, int32_t list, int32_t qp, int32_t format, int32_t* out );
 
@@ -74,11 +79,13 @@ namespace media {
 
 	void avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4, int32_t y4, int32_t* luma, int32_t* blue, int32_t* red );
 
-	void avc_build_intra_plane ( avc_decoder& decoder, int32_t address, int32_t plane );
+	void avc_build_intra_plane ( avc_decoder& decoder, int32_t address, int32_t plane, const avc_lane& lane );
 
-	void avc_build_chroma ( avc_decoder& decoder, int32_t address, const int32_t* blue_prediction, const int32_t* red_prediction );
+	void avc_build_chroma ( avc_decoder& decoder, int32_t address, const int32_t* blue_prediction, const int32_t* red_prediction, const avc_lane& lane );
 
-	void avc_residual_plane ( avc_decoder& decoder, int32_t address, int32_t plane, int32_t* residual );
+	void avc_residual_plane ( avc_decoder& decoder, int32_t address, int32_t plane, int32_t* residual, const avc_lane& lane );
 
 	void avc_build_macroblock ( avc_decoder& decoder, int32_t address );
+
+	void avc_build_lane ( avc_decoder& decoder, int32_t address, const avc_lane& lane );
 }
