@@ -196,6 +196,7 @@
     <ClCompile Include="src\host\screen\screen.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
     <ClCompile Include="src\host\threads\threads.cpp" />
+    <ClCompile Include="src\host\vdec\vdec.cpp" />
     <ClCompile Include="src\host\vulkan\vulkan.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\host\x11\x11.cpp" />
@@ -284,6 +285,7 @@
     <ClCompile Include="src\media\video\avc\avc_cavlc\avc_cavlc.cpp" />
     <ClCompile Include="src\media\video\avc\avc_constants\avc_constants.cpp" />
     <ClCompile Include="src\media\video\avc\avc_decode\avc_decode.cpp" />
+    <ClCompile Include="src\media\video\avc\avc_dxva\avc_dxva.cpp" />
     <ClCompile Include="src\media\video\avc\avc_filter\avc_filter.cpp" />
     <ClCompile Include="src\media\video\avc\avc_frames\avc_frames.cpp" />
     <ClCompile Include="src\media\video\avc\avc_groups\avc_groups.cpp" />
@@ -613,6 +615,7 @@
     <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />
     <ClInclude Include="src\host\threads\threads.h" />
+    <ClInclude Include="src\host\vdec\vdec.h" />
     <ClInclude Include="src\host\vulkan\vulkan.h" />
     <ClInclude Include="src\host\win32\win32.h" />
     <ClInclude Include="src\host\win32_desktop\win32_desktop.h" />
@@ -717,6 +720,7 @@
     <ClInclude Include="src\media\video\avc\avc_cavlc\avc_cavlc.h" />
     <ClInclude Include="src\media\video\avc\avc_constants\avc_constants.h" />
     <ClInclude Include="src\media\video\avc\avc_decode\avc_decode.h" />
+    <ClInclude Include="src\media\video\avc\avc_dxva\avc_dxva.h" />
     <ClInclude Include="src\media\video\avc\avc_filter\avc_filter.h" />
     <ClInclude Include="src\media\video\avc\avc_frames\avc_frames.h" />
     <ClInclude Include="src\media\video\avc\avc_groups\avc_groups.h" />

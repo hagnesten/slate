@@ -209,6 +209,7 @@ SOURCES = \
 	src/host/screen/screen.cpp \
 	src/host/speaker/speaker.cpp \
 	src/host/threads/threads.cpp \
+	src/host/vdec/vdec.cpp \
 	src/host/vulkan/vulkan.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
@@ -297,6 +298,7 @@ SOURCES = \
 	src/media/video/avc/avc_cavlc/avc_cavlc.cpp \
 	src/media/video/avc/avc_constants/avc_constants.cpp \
 	src/media/video/avc/avc_decode/avc_decode.cpp \
+	src/media/video/avc/avc_dxva/avc_dxva.cpp \
 	src/media/video/avc/avc_filter/avc_filter.cpp \
 	src/media/video/avc/avc_frames/avc_frames.cpp \
 	src/media/video/avc/avc_groups/avc_groups.cpp \
@@ -626,6 +628,7 @@ HEADERS = \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
 	src/host/threads/threads.h \
+	src/host/vdec/vdec.h \
 	src/host/vulkan/vulkan.h \
 	src/host/win32/win32.h \
 	src/host/win32_desktop/win32_desktop.h \
@@ -730,6 +733,7 @@ HEADERS = \
 	src/media/video/avc/avc_cavlc/avc_cavlc.h \
 	src/media/video/avc/avc_constants/avc_constants.h \
 	src/media/video/avc/avc_decode/avc_decode.h \
+	src/media/video/avc/avc_dxva/avc_dxva.h \
 	src/media/video/avc/avc_filter/avc_filter.h \
 	src/media/video/avc/avc_frames/avc_frames.h \
 	src/media/video/avc/avc_groups/avc_groups.h \

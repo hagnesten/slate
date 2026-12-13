@@ -550,6 +550,9 @@
     <Filter Include="src\host\threads">
       <UniqueIdentifier>{623586F3-CD6D-4D75-8159-44E6173F6EFA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\vdec">
+      <UniqueIdentifier>{C2C86FDC-0308-4D5E-A520-E0A40F4BDF72}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\vulkan">
       <UniqueIdentifier>{99DFE77F-3D3B-4F8C-A1BF-320A2A7A086C}</UniqueIdentifier>
     </Filter>
@@ -900,6 +903,9 @@
     </Filter>
     <Filter Include="src\media\video\avc\avc_decode">
       <UniqueIdentifier>{AA6E11E8-A554-4C88-BB3F-685F282AD839}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\avc\avc_dxva">
+      <UniqueIdentifier>{58DC3437-3C36-43C2-AB2E-03B55C662788}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\video\avc\avc_filter">
       <UniqueIdentifier>{904D4C35-065E-49FB-ADCF-2020219A7E67}</UniqueIdentifier>
@@ -1956,6 +1962,9 @@
     <ClCompile Include="src\host\threads\threads.cpp">
       <Filter>src\host\threads</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\vdec\vdec.cpp">
+      <Filter>src\host\vdec</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\vulkan\vulkan.cpp">
       <Filter>src\host\vulkan</Filter>
     </ClCompile>
@@ -2219,6 +2228,9 @@
     </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_decode\avc_decode.cpp">
       <Filter>src\media\video\avc\avc_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_dxva\avc_dxva.cpp">
+      <Filter>src\media\video\avc\avc_dxva</Filter>
     </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_filter\avc_filter.cpp">
       <Filter>src\media\video\avc\avc_filter</Filter>
@@ -3201,6 +3213,9 @@
     <ClInclude Include="src\host\threads\threads.h">
       <Filter>src\host\threads</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\vdec\vdec.h">
+      <Filter>src\host\vdec</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\vulkan\vulkan.h">
       <Filter>src\host\vulkan</Filter>
     </ClInclude>
@@ -3512,6 +3527,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_decode\avc_decode.h">
       <Filter>src\media\video\avc\avc_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_dxva\avc_dxva.h">
+      <Filter>src\media\video\avc\avc_dxva</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_filter\avc_filter.h">
       <Filter>src\media\video\avc\avc_filter</Filter>
