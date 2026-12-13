@@ -54,7 +54,18 @@ namespace media {
 		uint64_t clock = 0;
 	};
 
+	struct avc_quick_state {
+		bool wanted = false;
+		bool rough = false;
+	};
+
+	constexpr int32_t avc_quick_reach = 6;
+
 	extern avc_players avc_players_now;
+
+	extern avc_quick_state avc_quick_now;
+
+	bool avc_film_key ( avc_player& player, const film& from, int32_t key, picture& out );
 
 	bool avc_setup ( avc_decoder& decoder, const uint8_t* config, int32_t size );
 
@@ -101,6 +112,8 @@ namespace media {
 	bool avc_shown_ready ( avc_player& player, int32_t place );
 
 	void avc_shown_copy ( const avc_shown& from, picture& out );
+
+	void avc_shown_hand ( avc_player& player, avc_shown& from, picture& out );
 
 	void avc_shown_trim ( avc_player& player, int32_t skip );
 

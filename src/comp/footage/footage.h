@@ -13,6 +13,8 @@
 namespace comp {
 	struct footage_scratch {
 		media::picture image;
+		bool quick = false;
+		bool rough = false;
 	};
 
 	extern footage_scratch footage_scratch_now;
@@ -69,6 +71,8 @@ namespace comp {
 	void footage_fill_half ( const media::picture& from, draw::canvas& out, int32_t space );
 
 	void footage_half_rows ( void* context, int32_t first, int32_t last );
+
+	bool footage_picture ( const footage& from, int32_t frame, media::picture& image, bool& rough );
 
 	const draw::canvas* footage_half_frame ( const footage& from, double seconds );
 

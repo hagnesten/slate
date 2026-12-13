@@ -325,7 +325,7 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_panel_reset` | Puts a workspace's panels back where they started, or every workspace's with `workspace=all`. |
 | `slate_panel_layout` | Reports a workspace's panels and their sizes. |
 | `slate_view_finder` | Opens the finder. |
-| `slate_preview_render` | Renders the work area, or `from` to `to`, into the preview cache in memory at the viewer's size (or `width` and `height`) so it plays in real time; cached frames show as a green line on the time ruler. |
+| `slate_preview_render` | Renders the work area, or `from` to `to`, into the preview cache in memory at the viewer's size (or `width` and `height`) so it plays in real time; cached frames show as a green line on the time ruler. `quick=true` renders the way the viewer does while the playhead is dragged: a long-GOP H.264 frame more than six decodes away shows its group's key frame, and those rough frames are counted in `rough` and never cached. |
 | `slate_preview_clear` | Empties the preview cache. |
 | `slate_preview_cache` | Sets the cache's memory `budget_mb` (0 turns it off) and reports frames, megabytes and the viewer size. |
 | `slate_viewer_region` | Renders only the rectangle `x`, `y`, `width`, `height` of the composition in the viewer, or the whole frame with `on=false`. Final renders are never cut. |

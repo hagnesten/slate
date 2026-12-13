@@ -17,6 +17,7 @@
 #include "media/images/exr/exr.h"
 #include "media/images/psd/psd.h"
 #include "media/images/webp/webp.h"
+#include "media/video/avc/avc_decode/avc_decode.h"
 #include "draw/svg/svg.h"
 #include "draw/working/working.h"
 #include "media/color/spaces/spaces.h"
@@ -468,6 +469,20 @@ void comp::footage_half_rows ( void* context, int32_t first, int32_t last ) {
 	}
 }
 
+bool comp::footage_picture ( const footage& from, int32_t frame, media::picture& image, bool& rough ) {
+	media::avc_quick_now.wanted = footage_scratch_now.quick;
+	media::avc_quick_now.rough = false;
+
+	bool got = media::film_picture ( from.film, frame, image );
+
+	rough = got && media::avc_quick_now.rough;
+	media::avc_quick_now.wanted = false;
+	media::avc_quick_now.rough = false;
+	footage_scratch_now.rough = footage_scratch_now.rough || rough;
+
+	return got;
+}
+
 const draw::canvas* comp::footage_half_frame ( const footage& from, double seconds ) {
 	media::picture& image = footage_scratch_now.image;
 
@@ -480,7 +495,9 @@ const draw::canvas* comp::footage_half_frame ( const footage& from, double secon
 		if ( each.id == from.id && each.frame == frame && !each.proxy && each.half )
 			return &each.pixels;
 
-	if ( !media::film_picture ( from.film, frame, image ) || image.width != from.film.width || image.height != from.film.height )
+	bool rough = false;
+
+	if ( !footage_picture ( from, frame, image, rough ) || image.width != from.film.width || image.height != from.film.height )
 		return nullptr;
 
 	if ( footage_cache_now.count ( ) < footage_kept )
@@ -490,7 +507,7 @@ const draw::canvas* comp::footage_half_frame ( const footage& from, double secon
 
 	footage_cache_next = ( footage_cache_next + 1 ) % footage_kept;
 	slot.id = from.id;
-	slot.frame = frame;
+	slot.frame = rough ? -1 : frame;
 	slot.proxy = false;
 	slot.half = true;
 	footage_fill_half ( image, slot.pixels, from.space );
@@ -524,8 +541,11 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
 		return slot.pixels;
 
-	if ( !from.film.stills && media::film_picture ( from.film, frame, image ) && image.width == from.film.width && image.height == from.film.height ) {
+	bool rough = false;
+
+	if ( !from.film.stills && footage_picture ( from, frame, image, rough ) && image.width == from.film.width && image.height == from.film.height ) {
 		footage_fill ( image, slot.pixels, from.space );
+		slot.frame = rough ? -1 : frame;
 	} else {
 		slot.pixels.width = from.pixels.width;
 		slot.pixels.height = from.pixels.height;

@@ -11,6 +11,7 @@ namespace workbench {
 		uint64_t stamp = 0;
 		double time = -1.0;
 		bool angles = false;
+		bool rough = false;
 	};
 
 	extern viewer_state viewer_now;

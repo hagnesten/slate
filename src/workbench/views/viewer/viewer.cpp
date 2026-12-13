@@ -10,6 +10,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
+#include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -222,16 +223,23 @@ void workbench::viewer_view ( draw::rect area ) {
 
 			if ( !cached ) {
 				double moment = static_cast < double > ( index ) / open->rate;
+				bool scrubbing = studio::stage_now.held == studio::stage_id ( "timeline_scrub" );
 
-				if ( viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment ) {
+				if ( viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment || ( viewer_now.rough && !scrubbing ) ) {
+					comp::footage_scratch_now.quick = scrubbing;
+					comp::footage_scratch_now.rough = false;
 					preview_compose ( *open, moment, viewer_now.frame );
+					comp::footage_scratch_now.quick = false;
+					viewer_now.rough = comp::footage_scratch_now.rough;
 					viewer_now.shown = open->id;
 					viewer_now.stamp = preview_key ( );
 					viewer_now.time = moment;
 				}
 
-				preview_store ( *open, index, viewer_now.frame, view_w, view_h );
-				cached = preview_find ( *open, index, view_w, view_h );
+				if ( !viewer_now.rough ) {
+					preview_store ( *open, index, viewer_now.frame, view_w, view_h );
+					cached = preview_find ( *open, index, view_w, view_h );
+				}
 			}
 
 			if ( cached )

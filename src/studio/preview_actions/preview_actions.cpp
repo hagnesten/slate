@@ -63,16 +63,30 @@ bool studio::preview_render ( const base::json& args, base::json& result, base::
 	workbench::preview_now.view_w = width;
 	workbench::preview_now.view_h = height;
 
+	bool quick = base::json_flag ( args, "quick", false );
+	int32_t rough = 0;
+
 	for ( int64_t index = first; index <= last; index++ ) {
 		if ( workbench::preview_find ( *open, index, width, height ) )
 			continue;
 
+		comp::footage_scratch_now.quick = quick;
+		comp::footage_scratch_now.rough = false;
 		workbench::preview_compose ( *open, static_cast < double > ( index ) / open->rate, frame );
-		workbench::preview_store ( *open, index, frame, width, height );
+		comp::footage_scratch_now.quick = false;
 		made++;
+
+		if ( comp::footage_scratch_now.rough ) {
+			rough++;
+
+			continue;
+		}
+
+		workbench::preview_store ( *open, index, frame, width, height );
 	}
 
 	base::json_put ( result, "rendered", static_cast < double > ( made ) );
+	base::json_put ( result, "rough", static_cast < double > ( rough ) );
 	base::json_put ( result, "cached_in_range", static_cast < double > ( workbench::preview_cached ( *open, first, last ) ) );
 	base::json_put ( result, "range_frames", static_cast < double > ( last - first + 1 ) );
 	base::json_put ( result, "seconds", host::seconds_now ( ) - started );
@@ -245,6 +259,7 @@ void studio::preview_actions_add ( ) {
 	actions::with_number ( render, "to", false, "End time in seconds; the work area end when left out" );
 	actions::with_number ( render, "width", false, "Picture width in pixels; the viewer's when left out" );
 	actions::with_number ( render, "height", false, "Picture height in pixels; the viewer's when left out" );
+	actions::with_flag ( render, "quick", false, "Renders as while the playhead is dragged: a long-GOP H.264 frame more than six decodes away shows its group's key frame instead, and such rough frames are reported and never cached" );
 	actions::with_keys ( render, "Ctrl+0" );
 	actions::registry_add ( "preview_clear", "Clear preview cache", "Composition", "Empties the preview cache in memory.", preview_drop, false );
 	actions::with_number ( actions::registry_add ( "preview_cache", "Preview cache size", "Composition", "Sets how much memory the preview cache may use and reports what it holds.", preview_cache, false ), "budget_mb", false, "Memory for cached frames in megabytes; 0 turns the cache off" );
