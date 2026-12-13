@@ -4,6 +4,7 @@
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "comp/proxy/proxy.h"
+#include "comp/compose/compose.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -155,6 +156,17 @@ bool studio::preview_proxies ( const base::json& args, base::json& result, base:
 	return true;
 }
 
+bool studio::preview_drafts ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	workbench::preview_now.drafts = base::json_flag ( args, "on", !workbench::preview_now.drafts );
+	base::json_put ( result, "on", workbench::preview_now.drafts );
+	base::json_put ( result, "scale", static_cast < double > ( open ? workbench::preview_draft ( *open ) : 1.0f ) );
+	base::json_put ( result, "eligible", open ? comp::compose_draftable ( *open ) : false );
+
+	return true;
+}
+
 bool studio::footage_proxy ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* name = base::json_text ( args, "footage", "" );
 	const char* size = base::json_text ( args, "size", "half" );
@@ -225,6 +237,8 @@ void studio::preview_actions_add ( ) {
 	actions::with_number ( region, "width", false, "Width in composition pixels" );
 	actions::with_number ( region, "height", false, "Height in composition pixels" );
 	actions::with_flag ( actions::registry_add ( "preview_proxies", "Use proxies", "View", "Shows movie footage from its smaller proxy files in the viewer when it has them. Final renders always use the full footage.", preview_proxies, false ), "on", false, "true uses proxies, false the full footage; switches when left out" );
+
+	actions::with_flag ( actions::registry_add ( "preview_drafts", "Draft resolution", "View", "Composes the viewer at a half or a quarter of the composition size when the viewer is that much smaller and nothing in the frame is measured in pixels: no effects, masks, paint, pins, roto, fills, 3D or adjustment layers. Final renders are always full size.", preview_drafts, false ), "on", false, "true allows draft resolution, false always composes at full size; switches when left out" );
 
 	actions::action& proxy = actions::registry_add ( "footage_proxy", "Make proxy", "File", "Writes a smaller Motion-JPEG copy of a movie and links it to the footage, for faster previews. size=none unlinks it.", footage_proxy, true );
 

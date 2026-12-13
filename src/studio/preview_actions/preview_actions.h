@@ -18,6 +18,8 @@ namespace studio {
 
 	bool preview_proxies ( const base::json& args, base::json& result, base::writer& error );
 
+	bool preview_drafts ( const base::json& args, base::json& result, base::writer& error );
+
 	bool footage_proxy ( const base::json& args, base::json& result, base::writer& error );
 
 	void preview_actions_add ( );

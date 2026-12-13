@@ -330,6 +330,7 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_preview_cache` | Sets the cache's memory `budget_mb` (0 turns it off) and reports frames, megabytes and the viewer size. |
 | `slate_viewer_region` | Renders only the rectangle `x`, `y`, `width`, `height` of the composition in the viewer, or the whole frame with `on=false`. Final renders are never cut. |
 | `slate_preview_proxies` | Shows movie footage from its proxy files in the viewer when `on`. |
+| `slate_preview_drafts` | Lets the viewer compose at a half or a quarter of the composition size when the viewer is that much smaller and nothing in the frame is measured in pixels (no effects, masks, paint, pins, roto, fills, 3D or adjustment layers); `on` switches it, and the result gives `on`, the `scale` in use and whether the open composition is `eligible`. Final renders are always full size. |
 | `slate_footage_proxy` | Writes a `half`, `quarter` or `eighth` size Motion-JPEG proxy of a movie to `path` and links it to the footage; `size=none` unlinks it. |
 | `slate_view_state` | Reports workspace, theme, motion level and whether the finder is open. |
 

@@ -48,15 +48,15 @@ void workbench::viewer_transport ( draw::rect bar ) {
 
 	float right = words.x + words.w - studio::label_width ( "Fit   Full", draw::type_role::BODY ) - studio::px ( 12.0f );
 	float floor_x = keys.x + keys.w + studio::px ( 12.0f );
-	const char* const names [ 3 ] = { "Proxy", "Region", "Angles" };
-	const char* const actions_named [ 2 ] = { "preview_proxies", "viewer_region" };
-	bool lit [ 3 ] = { preview_now.proxies, preview_now.region, viewer_now.angles };
+	const char* const names [ 4 ] = { "Proxy", "Region", "Draft", "Angles" };
+	const char* const actions_named [ 3 ] = { "preview_proxies", "viewer_region", "preview_drafts" };
+	bool lit [ 4 ] = { preview_now.proxies, preview_now.region, preview_now.drafts, viewer_now.angles };
 
-	for ( int32_t i = 0; i < 3 && open; i++ ) {
+	for ( int32_t i = 0; i < 4 && open; i++ ) {
 		float wide = studio::button_width ( names [ i ], draw::icon::NONE );
 		draw::rect toggle { right - wide, bar.y + ( bar.h - cell ) * 0.5f, wide, cell };
 
-		if ( i == 2 && open->angles.count ( ) < 2 )
+		if ( i == 3 && open->angles.count ( ) < 2 )
 			continue;
 
 		if ( toggle.x < floor_x )
@@ -67,7 +67,7 @@ void workbench::viewer_transport ( draw::rect bar ) {
 		if ( !studio::button ( studio::stage_id ( names [ i ], id ), toggle, names [ i ], lit [ i ] ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
 			continue;
 
-		if ( i == 2 ) {
+		if ( i == 3 ) {
 			viewer_now.angles = !viewer_now.angles;
 
 			continue;
