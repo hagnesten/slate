@@ -30,6 +30,7 @@ namespace workbench {
 		int32_t view_w = 0;
 		int32_t view_h = 0;
 		draw::canvas scratch;
+		bool drafts = true;
 	};
 
 	extern preview_state preview_now;
@@ -47,6 +48,8 @@ namespace workbench {
 	void preview_store ( const comp::composition& open, int64_t frame, const draw::canvas& picture, int32_t width, int32_t height );
 
 	void preview_show ( const preview_frame& cached, draw::surface& target, draw::rect area );
+
+	float preview_draft ( const comp::composition& open );
 
 	void preview_compose ( const comp::composition& open, double time, draw::canvas& out );
 

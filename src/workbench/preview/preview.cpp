@@ -20,6 +20,9 @@ uint64_t workbench::preview_key ( ) {
 	if ( preview_now.proxies )
 		key ^= 0x9e3779b97f4a7c15ull;
 
+	if ( !preview_now.drafts )
+		key ^= 0xc2b2ae3d27d4eb4full;
+
 	return key;
 }
 
@@ -104,6 +107,22 @@ void workbench::preview_show ( const preview_frame& cached, draw::surface& targe
 		base::copy ( target.pixels.data ( ) + y * target.width + x0, cached.pixels.data ( ) + ( y - top ) * cached.width + ( x0 - left ), static_cast < size_t > ( x1 - x0 ) * 4 );
 }
 
+float workbench::preview_draft ( const comp::composition& open ) {
+	int32_t width = preview_now.view_w;
+	int32_t height = preview_now.view_h;
+
+	if ( !preview_now.drafts || preview_now.region || width <= 0 || height <= 0 || !comp::compose_draftable ( open ) )
+		return 1.0f;
+
+	if ( width * 4 <= open.width && height * 4 <= open.height )
+		return 0.25f;
+
+	if ( width * 2 <= open.width && height * 2 <= open.height )
+		return 0.5f;
+
+	return 1.0f;
+}
+
 void workbench::preview_compose ( const comp::composition& open, double time, draw::canvas& out ) {
 	draw::region kept = draw::region_now;
 	bool proxies = comp::footage_proxies_now;
@@ -119,7 +138,9 @@ void workbench::preview_compose ( const comp::composition& open, double time, dr
 	}
 
 	comp::footage_proxies_now = preview_now.proxies;
+	comp::compose_now.draft = preview_draft ( open );
 	comp::compose_frame ( open, time, out );
+	comp::compose_now.draft = 1.0f;
 	comp::footage_proxies_now = proxies;
 	draw::region_now = kept;
 }

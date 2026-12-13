@@ -22,6 +22,27 @@
 
 comp::compose_state comp::compose_now;
 
+bool comp::compose_draftable ( const composition& in ) {
+	for ( const layer& each : in.layers ) {
+		bool fixed = each.kind == layer_kind::ADJUSTMENT || each.kind == layer_kind::CAMERA || each.kind == layer_kind::LIGHT || each.deep;
+
+		if ( fixed || !each.effects.empty ( ) || !each.masks.empty ( ) || !each.strokes.empty ( ) || !each.pins.empty ( ) || !each.fills.empty ( ) || each.cutout.on )
+			return false;
+	}
+
+	return true;
+}
+
+float comp::compose_draft ( int32_t depth ) {
+	return depth == 0 ? compose_now.draft : 1.0f;
+}
+
+int32_t comp::compose_size ( int32_t full, int32_t depth ) {
+	float draft = compose_draft ( depth );
+
+	return draft == 1.0f ? full : base::most ( static_cast < int32_t > ( static_cast < float > ( full ) * draft + 0.5f ), 1 );
+}
+
 const comp::layer* comp::compose_layer ( const composition& in, uint64_t id ) {
 	for ( const layer& each : in.layers )
 		if ( each.id == id )
@@ -798,8 +819,10 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( framed )
 		place = draw::affine_join ( draw::affine_scale ( flat_frame_now.scale, flat_frame_now.scale ), draw::affine_join ( draw::affine_move ( -flat_frame_now.origin [ 0 ], -flat_frame_now.origin [ 1 ] ), place ) );
+	else if ( compose_draft ( depth ) != 1.0f )
+		place = draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), place );
 
-	draw::canvas_size ( picture, framed ? flat_frame_now.width : in.width, framed ? flat_frame_now.height : in.height );
+	draw::canvas_size ( picture, framed ? flat_frame_now.width : compose_size ( in.width, depth ), framed ? flat_frame_now.height : compose_size ( in.height, depth ) );
 	draw::canvas_clear ( picture, clear );
 
 	if ( text_pieced ( which ) ) {
@@ -1143,7 +1166,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	if ( depth > 0 )
 		draw::region_now.on = false;
 
-	draw::canvas_size ( out, in.width, in.height );
+	draw::canvas_size ( out, compose_size ( in.width, depth ), compose_size ( in.height, depth ) );
 	draw::canvas_clear ( out, backdrop ? in.background : clear );
 
 	bool resident = depth == 0 && fx::shading_now.device == fx::render_device::GPU && host::gpu_now.ready;
@@ -1210,7 +1233,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
 			float share = 1.0f / static_cast < float > ( samples );
 
-			draw::canvas_size ( streak, in.width, in.height );
+			draw::canvas_size ( streak, out.width, out.height );
 			draw::canvas_clear ( streak, clear );
 
 			for ( int32_t k = 0; k < samples; k++ ) {
@@ -1238,7 +1261,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 				continue;
 
 			layer_value ( in, each,"fill", time, fill );
-			draw::outline_place ( shape, layer_place ( in, each, time ) );
+			draw::outline_place ( shape, draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), layer_place ( in, each, time ) ) );
 			if ( fx::shading_now.device == fx::render_device::GPU && draw::gpu_cover_fill ( out, shape, fill, opacity, mode, seed ) )
 				continue;
 

@@ -9,6 +9,7 @@ namespace comp {
 	struct compose_state {
 		draw::canvas pictures [ 16 ];
 		draw::cover covers [ 16 ];
+		float draft = 1.0f;
 	};
 
 	extern compose_state compose_now;
@@ -83,4 +84,10 @@ namespace comp {
 	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
 
 	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
+
+	bool compose_draftable ( const composition& in );
+
+	float compose_draft ( int32_t depth );
+
+	int32_t compose_size ( int32_t full, int32_t depth );
 }
