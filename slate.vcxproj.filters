@@ -352,6 +352,9 @@
     <Filter Include="src\fx\blurs">
       <UniqueIdentifier>{56492524-45B6-4895-8E60-8E5D93773B4B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\brush_shaders">
+      <UniqueIdentifier>{11AD4AE8-C5B5-454A-A434-8A596D264185}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\brushes">
       <UniqueIdentifier>{B515E9DD-2E90-43A1-837C-388B3F2BC360}</UniqueIdentifier>
     </Filter>
@@ -1773,6 +1776,9 @@
     <ClCompile Include="src\fx\blurs\blurs.cpp">
       <Filter>src\fx\blurs</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp">
+      <Filter>src\fx\brush_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\brushes\brushes.cpp">
       <Filter>src\fx\brushes</Filter>
     </ClCompile>
@@ -3017,6 +3023,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\blurs\blurs.h">
       <Filter>src\fx\blurs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\brush_shaders\brush_shaders.h">
+      <Filter>src\fx\brush_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\brushes\brushes.h">
       <Filter>src\fx\brushes</Filter>

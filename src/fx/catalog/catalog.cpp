@@ -46,6 +46,7 @@
 #include "fx/final_shaders/final_shaders.h"
 #include "fx/table_shaders/table_shaders.h"
 #include "fx/key_shaders/key_shaders.h"
+#include "fx/brush_shaders/brush_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -214,6 +215,7 @@ void fx::catalog_fill ( ) {
 	final_shaders_add ( );
 	table_shaders_add ( );
 	key_shaders_add ( );
+	brush_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

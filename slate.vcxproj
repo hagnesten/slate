@@ -133,6 +133,7 @@
     <ClCompile Include="src\draw\working\working.cpp" />
     <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
+    <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp" />
     <ClCompile Include="src\fx\brushes\brushes.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
     <ClCompile Include="src\fx\channel_shaders\channel_shaders.cpp" />
@@ -550,6 +551,7 @@
     <ClInclude Include="src\draw\working\working.h" />
     <ClInclude Include="src\fx\blur_shaders\blur_shaders.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
+    <ClInclude Include="src\fx\brush_shaders\brush_shaders.h" />
     <ClInclude Include="src\fx\brushes\brushes.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
     <ClInclude Include="src\fx\channel_shaders\channel_shaders.h" />
