@@ -8,6 +8,7 @@ namespace draw {
 	struct gpu_mask_state {
 		void* cover = nullptr;
 		void* apply = nullptr;
+		void* fill = nullptr;
 		bool failed = false;
 		int32_t applied = 0;
 	};
@@ -17,6 +18,10 @@ namespace draw {
 	extern const char* const mask_cover_shade;
 
 	extern const char* const mask_apply_shade;
+
+	extern const char* const fill_shade;
+
+	void gpu_edges ( const outline& shape, canvas& edges, int32_t& count, float* box );
 
 	void gpu_mask_forget ( );
 
