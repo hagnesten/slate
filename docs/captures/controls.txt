@@ -1,0 +1,3 @@
+template_apply name=lower_third comp="Speaker name" title="Ada Lovelace" subtitle="Lead engineer" color=#e6c34a
+comp_expose layer=Bar property=opacity label="Bar fade"
+comp_control_set label=Background value=#1b2330

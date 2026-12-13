@@ -52,6 +52,10 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_template_list` | Lists the built-in templates and your own (marked `own`), optionally one `group`. |
 | `slate_template_apply` | Builds a new composition from a template: `name`, and optionally `title`, `subtitle`, `color`, `background` and `comp`. For a template of your own, `title` and `subtitle` replace the text of layers named Title and Subtitle. |
 | `slate_template_save` | Keeps a composition as a template of your own: optional `comp`, `title`, `group` (for example Transitions) and `about`. It appears in the Templates panel of every project. Compositions that use footage or other compositions cannot be saved as templates yet. |
+| `slate_comp_expose` | Adds a control to a composition: `property` (a property name such as `opacity` or `fx1.color`, `text` for a text layer's words, `color` for a solid's color, or `background`), optional `layer`, `label` and `comp`. Templates expose their title, second line, accent and background this way. |
+| `slate_comp_unexpose` | Takes the control named `label` off the list; the property stays. |
+| `slate_comp_controls` | Lists a composition's controls with their kinds (`text`, `color`, `number`, `point`) and current values. |
+| `slate_comp_control_set` | Changes the control named `label` to `value`: new words, a color such as `#e6c34a`, a number, or numbers separated by commas. An animated property gets a keyframe at the current time. |
 | `slate_template_remove` | Removes one of your own templates by `name`. Built-in templates stay. |
 
 ### Compositions

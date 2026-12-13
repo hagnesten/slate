@@ -40,6 +40,10 @@ Built-in templates make a finished, editable composition from one command, for e
 
 ![Logo reveal template](docs/media/template_logo.png)
 
+Each template comes with controls for its words, accent and background, listed in the inspector when no layer is selected. `comp_expose` adds any property of your own:
+
+![Template controls](docs/media/controls.png)
+
 Captions import from .srt and .vtt as timed text layers and export back, and compositions carry markers on the time ruler:
 
 ![Captions and markers](docs/media/captions.png)
