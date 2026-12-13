@@ -598,6 +598,15 @@
     <Filter Include="src\media\sound">
       <UniqueIdentifier>{1B164A84-2A92-4790-A4EE-B4449074C2F8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\aac">
+      <UniqueIdentifier>{B97C9E63-F72E-4D9A-9C4E-5BD02EDD9D45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_filter">
+      <UniqueIdentifier>{2407108D-FEA4-4353-AAA9-620038C03C0A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_tables">
+      <UniqueIdentifier>{84EE39FA-5660-49F9-A55B-152A159BD7CB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\clip">
       <UniqueIdentifier>{AF7772C0-F621-47A8-8DD6-7B8C638FD8D4}</UniqueIdentifier>
     </Filter>
@@ -765,6 +774,12 @@
     </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\aac_proof">
+      <UniqueIdentifier>{809620CB-8C39-4E31-84B4-5613EC0A0C7B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\aac_samples">
+      <UniqueIdentifier>{2D7A2A37-A008-401B-9739-456A6B468D5D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\angle_proof">
       <UniqueIdentifier>{9E3DE99A-B8BD-406A-8631-2D1B972E4906}</UniqueIdentifier>
@@ -1563,6 +1578,12 @@
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\aac\aac.cpp">
+      <Filter>src\media\sound\aac</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_filter\aac_filter.cpp">
+      <Filter>src\media\sound\aac_filter</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\clip\clip.cpp">
       <Filter>src\media\sound\clip</Filter>
     </ClCompile>
@@ -1703,6 +1724,9 @@
     </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\aac_proof\aac_proof.cpp">
+      <Filter>src\proof\aac_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\angle_proof\angle_proof.cpp">
       <Filter>src\proof\angle_proof</Filter>
@@ -2493,6 +2517,15 @@
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\aac\aac.h">
+      <Filter>src\media\sound\aac</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_filter\aac_filter.h">
+      <Filter>src\media\sound\aac_filter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_tables\aac_tables.h">
+      <Filter>src\media\sound\aac_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\clip\clip.h">
       <Filter>src\media\sound\clip</Filter>
     </ClInclude>
@@ -2642,6 +2675,12 @@
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\aac_proof\aac_proof.h">
+      <Filter>src\proof\aac_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\aac_samples\aac_samples.h">
+      <Filter>src\proof\aac_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\angle_proof\angle_proof.h">
       <Filter>src\proof\angle_proof</Filter>
