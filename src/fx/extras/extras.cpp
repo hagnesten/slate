@@ -471,8 +471,13 @@ void fx::confetti ( draw::canvas& picture, const float values [ param_room ] [ 4
 		float speed = 0.6f + noise_at ( each, 2u, seed ) * 0.8f;
 		float drop = noise_at ( each, 3u, seed ) * tall + fall * speed;
 		float cy = drop - base::floor ( drop / tall ) * tall - size * 2.0f;
-		float cx = noise_at ( each, 1u, seed ) * static_cast < float > ( picture.width ) + base::sine ( static_cast < float > ( when.time ) * 2.0f + static_cast < float > ( i ) ) * size;
+		float sway = static_cast < float > ( when.time ) * 2.0f + static_cast < float > ( i );
 		float turn = static_cast < float > ( when.time ) * ( 2.0f + noise_at ( each, 4u, seed ) * 4.0f ) + static_cast < float > ( i );
+
+		sway -= base::floor ( sway / 6.2831853f ) * 6.2831853f;
+		turn -= base::floor ( turn / 6.2831853f ) * 6.2831853f;
+
+		float cx = noise_at ( each, 1u, seed ) * static_cast < float > ( picture.width ) + base::sine ( sway ) * size;
 		float half_wide = size * 0.5f;
 		float half_tall = size * 0.3f * base::absolute ( base::cosine ( turn ) ) + 1.0f;
 		const float* shade = shades [ i % 5 ];
