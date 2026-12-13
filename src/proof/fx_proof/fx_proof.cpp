@@ -189,6 +189,30 @@ bool proof::puppet_pins_bend_layers ( ) {
 	return bends && slides && rests && kept && removed && refused == 3 && cleared;
 }
 
+bool proof::refine_matte_snaps_to_edges ( ) {
+	draw::canvas picture;
+
+	draw::canvas_size ( picture, 64, 48 );
+
+	for ( int32_t y = 0; y < 48; y++ ) {
+		for ( int32_t x = 0; x < 64; x++ ) {
+			float* pixel = picture.rgba.data ( ) + ( y * 64 + x ) * 4;
+			float alpha = x < 35 ? 1.0f : 0.0f;
+			float tone = x < 32 ? 1.0f : 0.0f;
+
+			pixel [ 0 ] = tone * alpha;
+			pixel [ 1 ] = tone * alpha;
+			pixel [ 2 ] = tone * alpha;
+			pixel [ 3 ] = alpha;
+		}
+	}
+
+	if ( !fx_run ( "refine_matte", picture, "radius", 4.0f ) )
+		return false;
+
+	return pixel_channel ( picture, 20, 24, 3 ) > 0.95f && pixel_channel ( picture, 33, 24, 3 ) < 0.5f && pixel_channel ( picture, 50, 24, 3 ) < 0.05f && fx::catalog_now.count ( ) >= 261;
+}
+
 bool proof::roto_brush_follows_a_subject ( ) {
 	base::writer out;
 	draw::canvas early;
