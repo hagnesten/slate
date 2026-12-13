@@ -121,6 +121,7 @@
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\shading\shading.cpp" />
+    <ClCompile Include="src\fx\simulate\simulate.cpp" />
     <ClCompile Include="src\fx\sounds\sounds.cpp" />
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\stylize_shaders\stylize_shaders.cpp" />
@@ -348,6 +349,7 @@
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\shading\shading.h" />
+    <ClInclude Include="src\fx\simulate\simulate.h" />
     <ClInclude Include="src\fx\sounds\sounds.h" />
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\stylize_shaders\stylize_shaders.h" />

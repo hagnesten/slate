@@ -120,6 +120,7 @@ SOURCES = \
 	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
+	src/fx/simulate/simulate.cpp \
 	src/fx/sounds/sounds.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/stylize_shaders/stylize_shaders.cpp \
@@ -347,6 +348,7 @@ HEADERS = \
 	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \
+	src/fx/simulate/simulate.h \
 	src/fx/sounds/sounds.h \
 	src/fx/stylize/stylize.h \
 	src/fx/stylize_shaders/stylize_shaders.h \

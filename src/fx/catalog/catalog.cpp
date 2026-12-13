@@ -20,6 +20,7 @@
 #include "fx/wipes/wipes.h"
 #include "fx/keying/keying.h"
 #include "fx/time/time.h"
+#include "fx/simulate/simulate.h"
 #include "fx/extras/extras.h"
 #include "fx/finals/finals.h"
 #include "fx/color_shaders/color_shaders.h"
@@ -157,6 +158,7 @@ void fx::catalog_fill ( ) {
 	wipes_add ( );
 	keying_add ( );
 	time_add ( );
+	simulate_add ( );
 	extras_add ( );
 	finals_add ( );
 	channels_add ( );
