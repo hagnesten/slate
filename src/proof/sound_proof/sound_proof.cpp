@@ -11,6 +11,7 @@
 #include "draw/path/path.h"
 #include "media/text/captions/captions.h"
 #include "workbench/playback/playback.h"
+#include "output/queue/queue.h"
 #include "host/speaker/speaker.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
@@ -529,6 +530,50 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	comp::project_reset ( );
 
 	return sketched && smoothed && grown && refused == 5;
+}
+
+bool proof::work_area_bounds_playback_and_renders ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+	output::queue_now = output::queue_state { };
+
+	bool built = actions::script_run ( "comp_create name=Span width=64 height=48 rate=10 duration=4\nlayer_add_solid name=Fill\ncomp_work_area from=1 to=2\nrender_add path=span.png", out ) == 0;
+	comp::composition* span = comp::project_find ( "Span" );
+
+	if ( !built || !span || output::queue_now.jobs.empty ( ) )
+		return false;
+
+	bool queued = output::queue_now.jobs.back ( ).from == 1.0 && output::queue_now.jobs.back ( ).to == 2.0;
+
+	span->time = 0.0;
+	workbench::playback_set ( true );
+
+	bool started = span->time == 1.0;
+
+	for ( int32_t i = 0; i <= 5; i++ )
+		workbench::playback_step ( 10.0 + static_cast < double > ( i ) * 0.3 );
+
+	bool wrapped = base::absolute ( static_cast < float > ( span->time - 1.5 ) ) < 0.001f;
+
+	workbench::playback_set ( false );
+
+	base::json saved;
+	comp::composition again;
+
+	comp::composition_write ( *span, saved );
+
+	bool kept = comp::composition_read ( saved, again ) && again.work_from == 1.0 && again.work_to == 2.0;
+	int32_t refused = actions::script_run ( "comp_work_area from=3 to=2\ncomp_work_area from=0 to=9", out );
+
+	actions::script_run ( "comp_work_area clear=true", out );
+
+	bool whole = comp::composition_work_start ( *span ) == 0.0 && comp::composition_work_end ( *span ) == 4.0;
+
+	output::queue_now = output::queue_state { };
+	comp::project_reset ( );
+
+	return queued && started && wrapped && kept && refused == 2 && whole;
 }
 
 float proof::time_sample ( const draw::canvas& from, int32_t x, int32_t channel ) {

@@ -32,6 +32,8 @@ namespace proof {
 
 	bool keyframe_assistants_shape_motion ( );
 
+	bool work_area_bounds_playback_and_renders ( );
+
 	float time_sample ( const draw::canvas& from, int32_t x, int32_t channel );
 
 	bool time_effects_reach_other_frames ( );
