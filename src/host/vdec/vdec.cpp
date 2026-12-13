@@ -107,6 +107,17 @@ bool host::vdec_open ( int32_t width, int32_t height ) {
 	staging.cpu = d3d11::cpu_read;
 	fine = fine && reinterpret_cast < d3d11::create_texture_call > ( gpu_table ( vdec_now.device ) [ d3d11::device_create_texture ] ) ( vdec_now.device, &staging, nullptr, &vdec_now.staging ) >= 0;
 
+	vdec_texture_desc kept;
+
+	kept.width = static_cast < uint32_t > ( width );
+	kept.height = static_cast < uint32_t > ( height );
+	kept.array = vdec_kept;
+	kept.format = d3d11::format_nv12;
+	kept.bind = d3d11::bind_decoder;
+
+	if ( fine && reinterpret_cast < d3d11::create_texture_call > ( gpu_table ( vdec_now.device ) [ d3d11::device_create_texture ] ) ( vdec_now.device, &kept, nullptr, &vdec_now.kept ) < 0 )
+		vdec_now.kept = nullptr;
+
 	if ( !fine ) {
 		vdec_close ( );
 		vdec_now.tried = true;
@@ -118,6 +129,7 @@ bool host::vdec_open ( int32_t width, int32_t height ) {
 	vdec_now.height = height;
 	vdec_now.raw = static_cast < int32_t > ( chosen.raw );
 	vdec_now.ready = true;
+	vdec_now.generation++;
 
 	return true;
 }
@@ -130,7 +142,7 @@ void host::vdec_close ( ) {
 		view = nullptr;
 	}
 
-	void* const owned [ 7 ] = { vdec_now.staging, vdec_now.surfaces, vdec_now.decoder, vdec_now.video_context, vdec_now.video_device, vdec_now.context, vdec_now.device };
+	void* const owned [ 8 ] = { vdec_now.kept, vdec_now.staging, vdec_now.surfaces, vdec_now.decoder, vdec_now.video_context, vdec_now.video_device, vdec_now.context, vdec_now.device };
 
 	for ( void* each : owned )
 		if ( each )
@@ -141,10 +153,12 @@ void host::vdec_close ( ) {
 
 	bool enabled = vdec_now.enabled;
 	int64_t decoded = vdec_now.decoded;
+	int32_t generation = vdec_now.generation;
 
 	vdec_now = vdec_state { };
 	vdec_now.enabled = enabled;
 	vdec_now.decoded = decoded;
+	vdec_now.generation = generation + 1;
 }
 
 bool host::vdec_decode ( int32_t surface, const void* params, int32_t params_size, const void* matrix, int32_t matrix_size, const void* slices, int32_t slices_size, const uint8_t* stream, int32_t stream_size, int32_t blocks ) {
@@ -235,11 +249,31 @@ bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t
 	if ( !vdec_now.ready || surface < 0 || surface >= vdec_surfaces )
 		return false;
 
+	return vdec_unpack ( vdec_now.surfaces, surface, luma, blue, red );
+}
+
+bool host::vdec_keep ( int32_t surface, int32_t place ) {
+	if ( !vdec_now.ready || !vdec_now.kept || surface < 0 || surface >= vdec_surfaces || place < 0 || place >= vdec_kept )
+		return false;
+
+	reinterpret_cast < d3d11::copy_region_call > ( gpu_table ( vdec_now.context ) [ d3d11::context_copy_region ] ) ( vdec_now.context, vdec_now.kept, static_cast < uint32_t > ( place ), 0, 0, 0, vdec_now.surfaces, static_cast < uint32_t > ( surface ), nullptr );
+
+	return true;
+}
+
+bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
+	if ( !vdec_now.ready || !vdec_now.kept || place < 0 || place >= vdec_kept )
+		return false;
+
+	return vdec_unpack ( vdec_now.kept, place, luma, blue, red );
+}
+
+bool host::vdec_unpack ( void* texture, int32_t sub, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
 	d3d11::mapped mapped;
 	int32_t width = vdec_now.width;
 	int32_t height = vdec_now.height;
 
-	reinterpret_cast < d3d11::copy_region_call > ( gpu_table ( vdec_now.context ) [ d3d11::context_copy_region ] ) ( vdec_now.context, vdec_now.staging, 0, 0, 0, 0, vdec_now.surfaces, static_cast < uint32_t > ( surface ), nullptr );
+	reinterpret_cast < d3d11::copy_region_call > ( gpu_table ( vdec_now.context ) [ d3d11::context_copy_region ] ) ( vdec_now.context, vdec_now.staging, 0, 0, 0, 0, texture, static_cast < uint32_t > ( sub ), nullptr );
 
 	if ( reinterpret_cast < d3d11::map_call > ( gpu_table ( vdec_now.context ) [ d3d11::context_map ] ) ( vdec_now.context, vdec_now.staging, 0, d3d11::map_read, 0, &mapped ) < 0 || !mapped.data )
 		return false;
@@ -281,6 +315,18 @@ bool host::vdec_decode ( int32_t surface, const void* params, int32_t params_siz
 }
 
 bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
+	return false;
+}
+
+bool host::vdec_keep ( int32_t surface, int32_t place ) {
+	return false;
+}
+
+bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
+	return false;
+}
+
+bool host::vdec_unpack ( void* texture, int32_t sub, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
 	return false;
 }
 

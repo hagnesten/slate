@@ -5,6 +5,8 @@
 namespace host {
 	constexpr int32_t vdec_surfaces = 24;
 
+	constexpr int32_t vdec_kept = 24;
+
 	struct vdec_guid {
 		uint32_t a = 0;
 		uint16_t b = 0;
@@ -98,7 +100,9 @@ namespace host {
 		void* decoder = nullptr;
 		void* surfaces = nullptr;
 		void* staging = nullptr;
+		void* kept = nullptr;
 		void* views [ vdec_surfaces ] = { };
+		int32_t generation = 0;
 		int32_t width = 0;
 		int32_t height = 0;
 		int32_t raw = 0;
@@ -117,6 +121,12 @@ namespace host {
 	bool vdec_decode ( int32_t surface, const void* params, int32_t params_size, const void* matrix, int32_t matrix_size, const void* slices, int32_t slices_size, const uint8_t* stream, int32_t stream_size, int32_t blocks );
 
 	bool vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red );
+
+	bool vdec_keep ( int32_t surface, int32_t place );
+
+	bool vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red );
+
+	bool vdec_unpack ( void* texture, int32_t sub, uint16_t* luma, uint16_t* blue, uint16_t* red );
 
 	void vdec_read_rows ( void* context, int32_t first, int32_t last );
 }
