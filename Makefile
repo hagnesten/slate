@@ -46,6 +46,7 @@ SOURCES = \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/puppet_actions/puppet_actions.cpp \
+	src/actions/reframe_actions/reframe_actions.cpp \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/roto_actions/roto_actions.cpp \
@@ -283,6 +284,7 @@ HEADERS = \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/puppet_actions/puppet_actions.h \
+	src/actions/reframe_actions/reframe_actions.h \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
 	src/actions/roto_actions/roto_actions.h \

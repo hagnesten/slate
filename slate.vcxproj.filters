@@ -70,6 +70,9 @@
     <Filter Include="src\actions\puppet_actions">
       <UniqueIdentifier>{8152A84C-89CB-4F39-BB2B-32E1D54D01D9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\reframe_actions">
+      <UniqueIdentifier>{764135AE-D942-4B4A-8FC9-2DCEA8CB79D7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\registry">
       <UniqueIdentifier>{984530BC-9DED-4CFE-A8A9-0A8E4AF98CBD}</UniqueIdentifier>
     </Filter>
@@ -873,6 +876,9 @@
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp">
       <Filter>src\actions\puppet_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\reframe_actions\reframe_actions.cpp">
+      <Filter>src\actions\reframe_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\registry\registry.cpp">
       <Filter>src\actions\registry</Filter>
     </ClCompile>
@@ -1577,6 +1583,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h">
       <Filter>src\actions\puppet_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\reframe_actions\reframe_actions.h">
+      <Filter>src\actions\reframe_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\registry\registry.h">
       <Filter>src\actions\registry</Filter>
