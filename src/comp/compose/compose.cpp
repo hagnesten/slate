@@ -274,6 +274,9 @@ void comp::layer_masks ( const layer& which, double time, const draw::affine& pl
 			}
 		}
 
+		if ( !each.point_feather.empty ( ) && each.form.is ( "path" ) )
+			mask_feather_cover ( each, time, place, picture.width, picture.height, one );
+
 		if ( feather > 0.0f )
 			draw::blur_alpha ( one, picture.width, picture.height, feather );
 

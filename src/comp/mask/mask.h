@@ -6,6 +6,11 @@
 namespace comp {
 	constexpr int32_t mask_mode_count = 7;
 
+	struct mask_shape {
+		double time = 0.0;
+		bezier path;
+	};
+
 	struct mask {
 		base::text name;
 		base::text form;
@@ -13,6 +18,8 @@ namespace comp {
 		bool inverted = false;
 		base::list < property > properties;
 		bezier path;
+		base::list < mask_shape > shapes;
+		base::list < float > point_feather;
 	};
 
 	extern const char* const mask_modes [ mask_mode_count ];
@@ -26,6 +33,12 @@ namespace comp {
 	const property* mask_property ( const mask& in, const char* name );
 
 	float mask_value ( const mask& in, const char* name, double time, int32_t part = 0 );
+
+	void mask_path_at ( const mask& from, double time, bezier& out );
+
+	void mask_set_shape ( mask& into, double time, const bezier& path );
+
+	void mask_feather_cover ( const mask& from, double time, const draw::affine& place, int32_t width, int32_t height, base::list < float >& one );
 
 	void mask_outline ( const mask& from, double time, draw::outline& out );
 
