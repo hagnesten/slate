@@ -7,6 +7,7 @@
 #include "media/images/exr/exr.h"
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
+#include "media/video/vp8_encode/vp8_encode.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -59,7 +60,7 @@ int32_t output::queue_prores ( const char* codec ) {
 	return -1;
 }
 
-output::job& output::queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale ) {
+output::job& output::queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale, int32_t width, int32_t height, double rate, int32_t fit ) {
 	job& made = queue_now.jobs.emplace ( );
 
 	made.id = queue_now.next_id++;
@@ -70,9 +71,55 @@ output::job& output::queue_add ( const comp::composition& from, const char* path
 	made.from = start;
 	made.to = end;
 	made.scale = base::clamp ( scale, 5, 100 );
-	made.total = base::most ( static_cast < int32_t > ( ( end - start ) * from.rate + 0.5 ), 1 );
+	made.width = width > 0 && height > 0 ? base::clamp ( width, 16, 8192 ) : 0;
+	made.height = width > 0 && height > 0 ? base::clamp ( height, 16, 8192 ) : 0;
+	made.rate = rate > 0.0 ? base::clamp ( rate, 1.0, 240.0 ) : 0.0;
+	made.fit = base::clamp ( fit, 0, 2 );
+	made.total = base::most ( static_cast < int32_t > ( ( end - start ) * queue_rate ( made, from ) + 0.5 ), 1 );
 
 	return made;
+}
+
+double output::queue_rate ( const job& which, const comp::composition& source ) {
+	return which.rate > 0.0 ? which.rate : source.rate;
+}
+
+void output::queue_shape ( const job& which, draw::canvas& frame ) {
+	draw::canvas small;
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	int32_t wide = which.width;
+	int32_t tall = which.height;
+
+	if ( wide <= 0 || tall <= 0 ) {
+		if ( which.scale >= 100 )
+			return;
+
+		float factor = static_cast < float > ( which.scale ) / 100.0f;
+
+		wide = base::most ( static_cast < int32_t > ( static_cast < float > ( frame.width ) * factor + 0.5f ), 1 );
+		tall = base::most ( static_cast < int32_t > ( static_cast < float > ( frame.height ) * factor + 0.5f ), 1 );
+	}
+
+	if ( wide == frame.width && tall == frame.height )
+		return;
+
+	float across = static_cast < float > ( wide ) / static_cast < float > ( frame.width );
+	float down = static_cast < float > ( tall ) / static_cast < float > ( frame.height );
+
+	if ( which.width > 0 && which.fit == 0 )
+		across = down = base::least ( across, down );
+	else if ( which.width > 0 && which.fit == 1 )
+		across = down = base::most ( across, down );
+
+	float left = ( static_cast < float > ( wide ) - static_cast < float > ( frame.width ) * across ) * 0.5f;
+	float top = ( static_cast < float > ( tall ) - static_cast < float > ( frame.height ) * down ) * 0.5f;
+
+	draw::canvas_size ( small, wide, tall );
+	draw::canvas_clear ( small, clear );
+	draw::canvas_place ( small, frame, draw::affine_join ( draw::affine_move ( left, top ), draw::affine_scale ( across, down ) ) );
+	frame.width = small.width;
+	frame.height = small.height;
+	frame.rgba = static_cast < base::list < float >&& > ( small.rgba );
 }
 
 output::job* output::queue_find ( uint64_t id ) {
@@ -119,8 +166,6 @@ void output::queue_fail ( job& which, const char* note ) {
 bool output::queue_frame ( job& which ) {
 	const comp::composition* source = comp::project_comp ( which.source );
 	draw::canvas frame;
-	draw::canvas small;
-	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 	if ( !source ) {
 		queue_fail ( which, "The composition no longer exists" );
@@ -128,20 +173,12 @@ bool output::queue_frame ( job& which ) {
 		return false;
 	}
 
+	double rate = queue_rate ( which, *source );
+
 	comp::layer_guides_now = false;
-	comp::compose_frame ( *source, which.from + static_cast < double > ( which.done ) / source->rate, frame );
+	comp::compose_frame ( *source, which.from + static_cast < double > ( which.done ) / rate, frame );
 	comp::layer_guides_now = true;
-
-	if ( which.scale < 100 ) {
-		float factor = static_cast < float > ( which.scale ) / 100.0f;
-
-		draw::canvas_size ( small, base::most ( static_cast < int32_t > ( static_cast < float > ( frame.width ) * factor + 0.5f ), 1 ), base::most ( static_cast < int32_t > ( static_cast < float > ( frame.height ) * factor + 0.5f ), 1 ) );
-		draw::canvas_clear ( small, clear );
-		draw::canvas_place ( small, frame, draw::affine_scale ( static_cast < float > ( small.width ) / static_cast < float > ( frame.width ), static_cast < float > ( small.height ) / static_cast < float > ( frame.height ) ) );
-		frame.width = small.width;
-		frame.height = small.height;
-		frame.rgba = small.rgba;
-	}
+	queue_shape ( which, frame );
 
 	if ( which.format.is ( "gif" ) ) {
 		base::list < uint32_t > pixels;
@@ -162,7 +199,7 @@ bool output::queue_frame ( job& which ) {
 			for ( int32_t x = 0; x < frame.width; x++ )
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
-		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
+		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / rate + 0.5 ), 2 ) );
 	} else if ( which.format.is ( "mxf" ) ) {
 		int32_t cid = media::vc3_named ( which.codec.get ( ) );
 		bool loud = comp::mix_heard ( *source );
@@ -170,12 +207,12 @@ bool output::queue_frame ( job& which ) {
 		media::vc3_frame planes;
 		media::sound mixed;
 		base::list < uint8_t > file;
-		double per_frame = static_cast < double > ( comp::footage_rate ) / source->rate;
+		double per_frame = static_cast < double > ( comp::footage_rate ) / rate;
 		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
 		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
 
 		if ( which.done == 0 ) {
-			media::mxf_begin ( which.package, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, cid );
+			media::mxf_begin ( which.package, frame.width, frame.height, rate, loud ? comp::footage_rate : 0, cid );
 
 			if ( !media::spill_start ( which.package.disk, which.path.get ( ) ) ) {
 				queue_fail ( which, "Could not create the file" );
@@ -203,17 +240,18 @@ bool output::queue_frame ( job& which ) {
 		}
 
 		media::mxf_frame ( which.package, file.data ( ), file.count ( ), loud ? mixed.samples.data ( ) : nullptr, loud ? media::sound_frames ( mixed ) : 0 );
-	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) || which.format.is ( "mkv" ) ) {
-		bool boxed = which.format.is ( "mkv" );
+	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) || which.format.is ( "mkv" ) || which.format.is ( "webm" ) ) {
+		bool webbed = which.format.is ( "webm" );
+		bool boxed = which.format.is ( "mkv" ) || webbed;
 		bool quick = which.format.is ( "mov" ) || which.format.is ( "mp4" );
 		bool coded = ( quick || boxed ) && which.codec.is ( "h264" );
 		int32_t profile = quick ? queue_prores ( which.codec.get ( ) ) : -1;
 		int32_t cid = quick ? media::vc3_named ( which.codec.get ( ) ) : 0;
-		bool loud = comp::mix_heard ( *source );
+		bool loud = comp::mix_heard ( *source ) && !webbed;
 		media::picture image;
 		media::jpeg_choice choice;
 		base::list < uint8_t > file;
-		double per_frame = static_cast < double > ( comp::footage_rate ) / source->rate;
+		double per_frame = static_cast < double > ( comp::footage_rate ) / rate;
 		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
 		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
 
@@ -224,24 +262,24 @@ bool output::queue_frame ( job& which ) {
 			media::avc_encode_setup ( which.coder, setup );
 
 			if ( boxed ) {
-				media::mkv_begin ( which.bundle, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, setup.data ( ), setup.count ( ) );
+				media::mkv_begin ( which.bundle, which.coder.width, which.coder.height, rate, loud ? comp::footage_rate : 0, setup.data ( ), setup.count ( ) );
 			} else {
-				media::mov_begin ( which.reel, which.coder.width, which.coder.height, source->rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
+				media::mov_begin ( which.reel, which.coder.width, which.coder.height, rate, loud ? comp::footage_rate : 0, which.format.is ( "mp4" ) );
 				media::mov_coded ( which.reel, setup.data ( ), setup.count ( ) );
 			}
 		}
 
 		if ( which.done == 0 && boxed && !coded )
-			media::mkv_begin ( which.bundle, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, nullptr, 0 );
+			media::mkv_begin ( which.bundle, frame.width, frame.height, rate, loud ? comp::footage_rate : 0, nullptr, 0, webbed );
 
 		if ( which.done == 0 && quick && !coded ) {
-			media::mov_begin ( which.reel, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, false );
+			media::mov_begin ( which.reel, frame.width, frame.height, rate, loud ? comp::footage_rate : 0, false );
 			which.reel.prores = profile;
 			which.reel.vc3 = cid;
 		}
 
 		if ( which.done == 0 && !quick && !boxed )
-			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
+			media::avi_begin ( which.movie, frame.width, frame.height, rate, loud ? comp::footage_rate : 0 );
 
 		if ( which.done == 0 && !media::spill_start ( boxed ? which.bundle.disk : quick ? which.reel.disk : which.movie.disk, which.path.get ( ) ) ) {
 			queue_fail ( which, "Could not create the file" );
@@ -276,7 +314,10 @@ bool output::queue_frame ( job& which ) {
 			media::vc3_write ( planes, file );
 		}
 
-		if ( coded ? false : profile >= 0 || cid > 0 ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
+		if ( webbed && !media::vp8_encode ( image, which.quality, file ) )
+			file.clear ( );
+
+		if ( coded ? false : profile >= 0 || cid > 0 || webbed ? file.empty ( ) : !media::jpeg_write ( image, choice, file ) ) {
 			queue_fail ( which, "Could not encode the frame" );
 
 			return false;
@@ -376,7 +417,7 @@ bool output::queue_frame ( job& which ) {
 		queue_write_units ( which, units );
 	}
 
-	if ( which.format.is ( "mkv" ) ) {
+	if ( which.format.is ( "mkv" ) || which.format.is ( "webm" ) ) {
 		media::mkv_end ( which.bundle );
 		which.coder = media::avc_encoder { };
 

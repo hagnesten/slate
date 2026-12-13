@@ -240,22 +240,29 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_mp4 = size > 4 && base::equal_loose ( path + size - 4, ".mp4" );
 	bool as_mkv = size > 4 && base::equal_loose ( path + size - 4, ".mkv" );
 	bool as_mxf = size > 4 && base::equal_loose ( path + size - 4, ".mxf" );
+	bool as_webm = size > 5 && base::equal_loose ( path + size - 5, ".webm" );
 	bool as_exr = size > 4 && base::equal_loose ( path + size - 4, ".exr" );
 	bool as_tif = size > 4 && base::equal_loose ( path + size - 4, ".tif" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : as_mxf ? "mxf" : "png" );
-	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : base::equal ( format, "mxf" ) ? "dnxhr_hq" : "jpeg" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : as_mxf ? "mxf" : as_webm ? "webm" : "png" );
+	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : base::equal ( format, "mxf" ) ? "dnxhr_hq" : base::equal ( format, "webm" ) ? "vp8" : "jpeg" );
 	double from = base::json_number ( args, "from", comp::composition_work_start ( *in ) );
 	double to = base::json_number ( args, "to", comp::composition_work_end ( *in ) );
 	double scale = base::json_number ( args, "scale", preset ? static_cast < double > ( output::preset_now.scale ) : 100.0 );
 	double quality = base::json_number ( args, "quality", preset ? static_cast < double > ( output::preset_now.quality ) : 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) && !base::equal ( format, "mxf" ) ) {
-		error.add ( "format must be mp4, mov, mkv, mxf or avi (a movie with sound), gif, or png, jpg, tif or exr (a numbered picture sequence); other video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) && !base::equal ( format, "mxf" ) && !base::equal ( format, "webm" ) ) {
+		error.add ( "format must be mp4, mov, mkv, mxf or avi (a movie with sound), webm (VP8 picture only), gif, or png, jpg, tif or exr (a numbered picture sequence)" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) || ( base::equal ( format, "mxf" ) && !as_mxf ) ) {
+	if ( base::equal ( format, "webm" ) && !base::equal ( codec, "vp8" ) ) {
+		error.add ( "webm files are written with codec=vp8" );
+
+		return false;
+	}
+
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) || ( base::equal ( format, "mxf" ) && !as_mxf ) || ( base::equal ( format, "webm" ) && !as_webm ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -271,8 +278,10 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool vc3 = media::vc3_named ( codec ) > 0;
 	bool prores = output::queue_prores ( codec ) >= 0 || vc3;
 
-	if ( ( !coded && !prores && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov && !( vc3 && as_mxf ) ) || ( as_mxf && !vc3 ) ) {
-		error.add ( "codec must be jpeg, h264, prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq) or dnxhr (dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx, dnxhr_444); h264 goes in mp4, mov or mkv files, prores only in mov, dnxhr in mov or mxf, mp4 files only hold h264 and mxf files only dnxhr" );
+	bool vp8 = base::equal ( codec, "vp8" );
+
+	if ( ( !coded && !prores && !vp8 && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov && !( vc3 && as_mxf ) ) || ( as_mxf && !vc3 ) || vp8 != as_webm ) {
+		error.add ( "codec must be jpeg, h264, prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq), dnxhr (dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx, dnxhr_444) or vp8; h264 goes in mp4, mov or mkv files, prores only in mov, dnxhr in mov or mxf, vp8 only in webm, mp4 files only hold h264 and mxf files only dnxhr" );
 
 		return false;
 	}
@@ -285,7 +294,22 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 		return false;
 	}
 
-	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ) );
+	int32_t width = preset ? output::preset_now.width : 0;
+	int32_t height = preset ? output::preset_now.height : 0;
+	double rate = preset ? output::preset_now.rate : 0.0;
+	int32_t fit = preset ? output::preset_now.fit : 0;
+	bool still = base::equal ( format, "png" ) || base::equal ( format, "jpg" ) || base::equal ( format, "exr" ) || base::equal ( format, "tif" ) || base::equal ( format, "gif" );
+
+	if ( !render_shape_args ( args, width, height, rate, fit, error ) )
+		return false;
+
+	if ( !still && ( width % 2 != 0 || height % 2 != 0 ) ) {
+		error.add ( "movies need an even width and height" );
+
+		return false;
+	}
+
+	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ), width, height, rate, fit );
 
 	made.space = space;
 	made.codec = base::text ( codec );
@@ -296,9 +320,63 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	base::json_put ( result, "comp", in->name.get ( ) );
 	base::json_put ( result, "format", format );
 	base::json_put ( result, "frames", static_cast < double > ( made.total ) );
+	render_shape_put ( result, made.width, made.height, output::queue_rate ( made, *in ), made.fit );
 	base::json_put ( result, "path", made.path.get ( ) );
 
 	return true;
+}
+
+bool actions::render_shape_args ( const base::json& args, int32_t& width, int32_t& height, double& rate, int32_t& fit, base::writer& error ) {
+	if ( base::json_find ( args, "resolution" ) ) {
+		int32_t picked = output::resolution_find ( base::json_text ( args, "resolution", "" ) );
+
+		if ( picked < 0 ) {
+			error.add ( "resolution must be comp, 4k, 1440p, 1080p, 720p, vertical or square; or give width and height" );
+
+			return false;
+		}
+
+		width = output::resolution_choices [ picked ].width;
+		height = output::resolution_choices [ picked ].height;
+	}
+
+	if ( base::json_find ( args, "width" ) || base::json_find ( args, "height" ) ) {
+		width = static_cast < int32_t > ( base::json_number ( args, "width", 0.0 ) );
+		height = static_cast < int32_t > ( base::json_number ( args, "height", 0.0 ) );
+
+		if ( width < 16 || height < 16 || width > 8192 || height > 8192 ) {
+			error.add ( "width and height go together, each 16 to 8192 pixels" );
+
+			return false;
+		}
+	}
+
+	rate = base::json_number ( args, "rate", rate );
+
+	if ( rate != 0.0 && ( rate < 1.0 || rate > 240.0 ) ) {
+		error.add ( "rate is frames a second, 1 to 240, or 0 for the composition's own rate" );
+
+		return false;
+	}
+
+	if ( base::json_find ( args, "fit" ) ) {
+		fit = output::fit_find ( base::json_text ( args, "fit", "" ) );
+
+		if ( fit < 0 ) {
+			error.add ( "fit must be fit (letterbox), fill (crop) or stretch" );
+
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void actions::render_shape_put ( base::json& result, int32_t width, int32_t height, double rate, int32_t fit ) {
+	base::json_put ( result, "width", static_cast < double > ( width ) );
+	base::json_put ( result, "height", static_cast < double > ( height ) );
+	base::json_put ( result, "rate", rate );
+	base::json_put ( result, "fit", output::fit_names [ base::clamp ( fit, 0, 2 ) ] );
 }
 
 bool actions::render_preset ( const base::json& args, base::json& result, base::writer& error ) {
@@ -307,9 +385,16 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	double scale = base::json_number ( args, "scale", static_cast < double > ( output::preset_now.scale ) );
 	int32_t kind = output::preset_find ( format );
 	int32_t space = media::space_find ( base::json_text ( args, "space", media::spaces [ output::preset_now.space ].name ) );
+	int32_t width = output::preset_now.width;
+	int32_t height = output::preset_now.height;
+	double rate = output::preset_now.rate;
+	int32_t fit = output::preset_now.fit;
+
+	if ( !render_shape_args ( args, width, height, rate, fit, error ) )
+		return false;
 
 	if ( kind < 0 || quality < 1.0 || quality > 100.0 || scale < 5.0 || scale > 100.0 || space < 0 ) {
-		error.add ( "format must be mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100, scale 5 to 100 and space a name from color_spaces" );
+		error.add ( "format must be mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, webm, mxf_dnxhr, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100, scale 5 to 100 and space a name from color_spaces" );
 
 		return false;
 	}
@@ -318,6 +403,10 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	output::preset_now.kind = kind;
 	output::preset_now.quality = static_cast < int32_t > ( quality );
 	output::preset_now.scale = static_cast < int32_t > ( scale );
+	output::preset_now.width = width;
+	output::preset_now.height = height;
+	output::preset_now.rate = rate;
+	output::preset_now.fit = fit;
 
 	if ( base::json_find ( args, "folder" ) )
 		output::preset_now.folder = base::text ( base::json_text ( args, "folder", "" ) );
@@ -326,6 +415,7 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	base::json_put ( result, "title", output::preset_kinds [ kind ].title );
 	base::json_put ( result, "quality", static_cast < double > ( output::preset_now.quality ) );
 	base::json_put ( result, "scale", static_cast < double > ( output::preset_now.scale ) );
+	render_shape_put ( result, output::preset_now.width, output::preset_now.height, output::preset_now.rate, output::preset_now.fit );
 	base::json_put ( result, "folder", output::preset_now.folder.get ( ) );
 	base::json_put ( result, "space", media::spaces [ output::preset_now.space ].name );
 
@@ -411,22 +501,32 @@ void actions::render_actions_add ( ) {
 	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an MP4, QuickTime, Matroska, MXF or AVI movie with sound, an animated GIF, or a numbered PNG, JPEG, TIFF or OpenEXR sequence.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.mxf, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
-	with_text ( add, "format", false, "mp4, mov, mkv, mxf, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
-	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, and for mov or mxf dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444; h264 for mp4 and mkv, dnxhr_hq for mxf, jpeg otherwise when left out" );
+	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.mxf, movie.webm, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
+	with_text ( add, "format", false, "mp4, mov, mkv, mxf, webm, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
+	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, and for mov or mxf dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444, and vp8 for webm; h264 for mp4 and mkv, dnxhr_hq for mxf, vp8 for webm, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds; the work area's start when left out" );
 	with_number ( add, "to", false, "End time in seconds; the work area's end when left out" );
 	with_number ( add, "scale", false, "Output size in percent, 5 to 100" );
+	with_text ( add, "resolution", false, "comp, 4k, 1440p, 1080p, 720p, vertical (1080 x 1920) or square (1080 x 1080)" );
+	with_number ( add, "width", false, "Output width in pixels, with height; overrides resolution" );
+	with_number ( add, "height", false, "Output height in pixels, with width" );
+	with_number ( add, "rate", false, "Output frames a second, such as 23.976, 25, 29.97 or 60; the composition's rate when left out" );
+	with_text ( add, "fit", false, "How a different shape is filled: fit (letterbox, the default), fill (crop) or stretch" );
 	with_text ( add, "space", false, "Output color space from color_spaces, such as srgb, rec709, rec2020_pq or p3; the output settings' space when left out. OpenEXR keeps the working space" );
 	with_keys ( add, "Ctrl+M" );
 
 	action& preset = registry_add ( "render_preset", "Output settings", "Composition", "Sets or reads the output settings the render queue uses when a job is added without a path: format, quality, size and folder.", render_preset, false );
 
-	with_text ( preset, "format", false, "mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mxf_dnxhr, mov_jpeg, avi, gif, png, jpg, exr or tif" );
+	with_text ( preset, "format", false, "mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, webm, mxf_dnxhr, mov_jpeg, avi, gif, png, jpg, exr or tif" );
 	with_number ( preset, "quality", false, "Picture quality, 1 to 100" );
 	with_number ( preset, "scale", false, "Output size in percent, 5 to 100" );
+	with_text ( preset, "resolution", false, "comp, 4k, 1440p, 1080p, 720p, vertical (1080 x 1920) or square (1080 x 1080)" );
+	with_number ( preset, "width", false, "Output width in pixels, with height" );
+	with_number ( preset, "height", false, "Output height in pixels, with width" );
+	with_number ( preset, "rate", false, "Output frames a second; 0 keeps the composition's rate" );
+	with_text ( preset, "fit", false, "fit (letterbox), fill (crop) or stretch" );
 	with_text ( preset, "folder", false, "Folder the files are written to; empty writes beside the saved project" );
 	with_text ( preset, "space", false, "Output color space for new jobs, such as srgb, rec709, rec2020, rec2020_pq or p3" );
 	registry_add ( "render_list", "List render queue", "Composition", "Lists the render jobs with their state and progress.", render_list, false );

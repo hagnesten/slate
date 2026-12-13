@@ -24,6 +24,10 @@ namespace output {
 		double from = 0.0;
 		double to = 0.0;
 		int32_t scale = 100;
+		int32_t width = 0;
+		int32_t height = 0;
+		double rate = 0.0;
+		int32_t fit = 0;
 		int32_t quality = 90;
 		bool progressive = false;
 		int32_t space = 0;
@@ -53,7 +57,11 @@ namespace output {
 
 	int32_t queue_prores ( const char* codec );
 
-	job& queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale );
+	job& queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale, int32_t width = 0, int32_t height = 0, double rate = 0.0, int32_t fit = 0 );
+
+	double queue_rate ( const job& which, const comp::composition& source );
+
+	void queue_shape ( const job& which, draw::canvas& frame );
 
 	job* queue_find ( uint64_t id );
 

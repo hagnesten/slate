@@ -1,5 +1,6 @@
 #include "output/keep/keep.h"
 #include "output/queue/queue.h"
+#include "output/preset/preset.h"
 #include "media/color/spaces/spaces.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -20,6 +21,10 @@ void output::queue_keep_write ( base::json& out ) {
 		base::json_put ( made, "from", each.from );
 		base::json_put ( made, "to", each.to );
 		base::json_put ( made, "scale", static_cast < double > ( each.scale ) );
+		base::json_put ( made, "width", static_cast < double > ( each.width ) );
+		base::json_put ( made, "height", static_cast < double > ( each.height ) );
+		base::json_put ( made, "rate", each.rate );
+		base::json_put ( made, "fit", fit_names [ base::clamp ( each.fit, 0, 2 ) ] );
 		base::json_put ( made, "quality", static_cast < double > ( each.quality ) );
 		base::json_put ( made, "progressive", each.progressive );
 		base::json_put ( made, "space", media::spaces [ base::clamp ( each.space, 0, media::space_count - 1 ) ].name );
@@ -44,7 +49,8 @@ void output::queue_keep_read ( const base::json& from ) {
 		if ( !source )
 			continue;
 
-		job& made = queue_add ( *source, base::json_text ( each, "path", "" ), base::json_text ( each, "format", "png" ), base::json_number ( each, "from", 0.0 ), base::json_number ( each, "to", source->duration ), static_cast < int32_t > ( base::json_number ( each, "scale", 100.0 ) ) );
+		int32_t fit = fit_find ( base::json_text ( each, "fit", "fit" ) );
+		job& made = queue_add ( *source, base::json_text ( each, "path", "" ), base::json_text ( each, "format", "png" ), base::json_number ( each, "from", 0.0 ), base::json_number ( each, "to", source->duration ), static_cast < int32_t > ( base::json_number ( each, "scale", 100.0 ) ), static_cast < int32_t > ( base::json_number ( each, "width", 0.0 ) ), static_cast < int32_t > ( base::json_number ( each, "height", 0.0 ) ), base::json_number ( each, "rate", 0.0 ), fit >= 0 ? fit : 0 );
 
 		made.codec = base::text ( base::json_text ( each, "codec", "jpeg" ) );
 		made.quality = static_cast < int32_t > ( base::clamp ( base::json_number ( each, "quality", 90.0 ), 1.0, 100.0 ) );

@@ -11,6 +11,10 @@ namespace actions {
 
 	bool render_add ( const base::json& args, base::json& result, base::writer& error );
 
+	bool render_shape_args ( const base::json& args, int32_t& width, int32_t& height, double& rate, int32_t& fit, base::writer& error );
+
+	void render_shape_put ( base::json& result, int32_t width, int32_t height, double rate, int32_t fit );
+
 	bool render_preset ( const base::json& args, base::json& result, base::writer& error );
 
 	bool render_list ( const base::json& args, base::json& result, base::writer& error );

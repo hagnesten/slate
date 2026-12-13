@@ -122,8 +122,36 @@ void workbench::queue_output ( draw::rect area ) {
 		}
 	}
 
-	if ( queue_setting ( studio::stage_id ( "scale", id ), studio::cut_top ( area, tall ), "Size", scale.get ( ) ) ) {
+	int32_t shape = output::resolution_index ( output::preset_now.width, output::preset_now.height );
+	base::writer custom;
+
+	custom.number ( output::preset_now.width ).add ( " x " ).number ( output::preset_now.height );
+
+	if ( queue_setting ( studio::stage_id ( "resolution", id ), studio::cut_top ( area, tall ), "Resolution", shape >= 0 ? output::resolution_choices [ shape ].title : custom.get ( ) ) ) {
+		base::json_put ( change, "resolution", output::resolution_choices [ ( base::most ( shape, 0 ) + 1 ) % output::resolution_count ].key );
+		changed = true;
+	}
+
+	if ( output::preset_now.width > 0 && queue_setting ( studio::stage_id ( "fit", id ), studio::cut_top ( area, tall ), "Fit", output::preset_now.fit == 0 ? "Letterbox" : output::preset_now.fit == 1 ? "Fill and crop" : "Stretch" ) ) {
+		base::json_put ( change, "fit", output::fit_names [ ( output::preset_now.fit + 1 ) % 3 ] );
+		changed = true;
+	}
+
+	if ( output::preset_now.width <= 0 && queue_setting ( studio::stage_id ( "scale", id ), studio::cut_top ( area, tall ), "Size", scale.get ( ) ) ) {
 		base::json_put ( change, "scale", output::preset_now.scale > 50 ? 50.0 : output::preset_now.scale > 25 ? 25.0 : 100.0 );
+		changed = true;
+	}
+
+	int32_t paced = output::rate_index ( output::preset_now.rate );
+	base::writer pace;
+
+	if ( output::preset_now.rate <= 0.0 )
+		pace.add ( "Composition" );
+	else
+		pace.fixed ( output::preset_now.rate, output::preset_now.rate == static_cast < double > ( static_cast < int32_t > ( output::preset_now.rate ) ) ? 0 : 3 ).add ( " fps" );
+
+	if ( queue_setting ( studio::stage_id ( "rate", id ), studio::cut_top ( area, tall ), "Frame rate", pace.get ( ) ) ) {
+		base::json_put ( change, "rate", output::rate_choices [ ( base::most ( paced, 0 ) + 1 ) % output::rate_count ] );
 		changed = true;
 	}
 
@@ -162,8 +190,8 @@ void workbench::queue_view ( draw::rect area ) {
 	draw::rect go = studio::cut_right ( buttons, studio::button_width ( "Render", draw::icon::DELIVER ) );
 	draw::rect kept = target.clip;
 	float tall = studio::px ( 56.0f );
-	bool roomy = body.h >= studio::px ( 28.0f * 6.0f + 8.0f + 56.0f );
-	draw::rect settings = roomy ? studio::cut_bottom ( body, studio::px ( 28.0f * 6.0f + 8.0f ) ) : draw::rect { };
+	bool roomy = body.h >= studio::px ( 28.0f * 8.0f + 8.0f + 56.0f );
+	draw::rect settings = roomy ? studio::cut_bottom ( body, studio::px ( 28.0f * 8.0f + 8.0f ) ) : draw::rect { };
 
 	studio::cut_right ( buttons, studio::px ( 8.0f ) );
 
