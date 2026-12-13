@@ -252,6 +252,12 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 			return;
 		}
 
+		if ( on.effects [ i ].kind.is ( "point_curves" ) ) {
+			inspector_choice ( studio::stage_id ( i, studio::stage_id ( "fx_curves", id ) ), studio::cut_top ( column, tall ), "Points", "Edit", "curves_set channel=master points=" );
+
+			continue;
+		}
+
 		for ( comp::property& each : on.effects [ i ].properties ) {
 			base::writer path;
 

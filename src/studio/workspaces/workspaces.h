@@ -26,7 +26,8 @@ namespace studio {
 		TEMPLATES,
 		CHARACTER,
 		TRACKER,
-		QUEUE
+		QUEUE,
+		CURVES
 	};
 
 	struct workspace_plan {
