@@ -2,6 +2,7 @@
 
 #include "draw/canvas/canvas.h"
 #include "draw/blend/blend.h"
+#include "media/fonts/truetype/truetype.h"
 
 namespace draw {
 	struct outline {
@@ -49,7 +50,11 @@ namespace draw {
 
 	void outline_stroke ( const outline& from, float width, outline& out );
 
-	void outline_cover ( const outline& from, int32_t width, int32_t height, cover& out );
+	void outline_font_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, outline& out );
+
+	void outline_dash ( const outline& from, const float* pattern, int32_t count, float offset, outline& out );
+
+	void outline_cover ( const outline& from, int32_t width, int32_t height, cover& out, bool even = false );
 
 	void cover_span ( float* row, int32_t width, float from, float to, float weight );
 

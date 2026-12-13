@@ -35,62 +35,6 @@ bool comp::letters_system_family ( base::writer& out ) {
 	return at && media::names_family ( face.file.data ( ) + at, media::font_table_size ( face, "name" ), out, style );
 }
 
-void comp::letters_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, draw::outline& out ) {
-	media::font_point first = ring [ 0 ];
-	int32_t offset = 1;
-	int32_t steps = count - 1;
-	float hold_x = 0.0f;
-	float hold_y = 0.0f;
-	bool waiting = false;
-
-	if ( count < 2 )
-		return;
-
-	if ( !ring [ 0 ].on && ring [ count - 1 ].on ) {
-		first = ring [ count - 1 ];
-		offset = 0;
-	} else if ( !ring [ 0 ].on ) {
-		first.x = ( ring [ 0 ].x + ring [ count - 1 ].x ) * 0.5f;
-		first.y = ( ring [ 0 ].y + ring [ count - 1 ].y ) * 0.5f;
-		offset = 0;
-		steps = count;
-	}
-
-	float home_x = pen_x + first.x * scale;
-	float home_y = pen_y - first.y * scale;
-
-	draw::outline_point ( out, home_x, home_y );
-
-	for ( int32_t i = 0; i < steps; i++ ) {
-		const media::font_point& here = ring [ offset + i ];
-		float x = pen_x + here.x * scale;
-		float y = pen_y - here.y * scale;
-
-		if ( here.on ) {
-			if ( waiting )
-				draw::outline_quad ( out, hold_x, hold_y, x, y );
-			else
-				draw::outline_point ( out, x, y );
-
-			waiting = false;
-
-			continue;
-		}
-
-		if ( waiting )
-			draw::outline_quad ( out, hold_x, hold_y, ( hold_x + x ) * 0.5f, ( hold_y + y ) * 0.5f );
-
-		hold_x = x;
-		hold_y = y;
-		waiting = true;
-	}
-
-	if ( waiting )
-		draw::outline_quad ( out, hold_x, hold_y, home_x, home_y );
-
-	draw::outline_close ( out );
-}
-
 float comp::letters_line_width ( const media::font_face& face, const char* words, int32_t size, const letters_style& style ) {
 	float scale = style.size / static_cast < float > ( face.units );
 	float wide = 0.0f;
@@ -275,7 +219,7 @@ void comp::letters_outline ( const char* given, const letters_style& style, draw
 					if ( !points [ i ].last )
 						continue;
 
-					letters_ring ( points.data ( ) + ring, i + 1 - ring, scale, pen_x, pen_y, out );
+					draw::outline_font_ring ( points.data ( ) + ring, i + 1 - ring, scale, pen_x, pen_y, out );
 					ring = i + 1;
 				}
 			}

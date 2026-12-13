@@ -35,8 +35,6 @@ namespace comp {
 
 	bool letters_system_family ( base::writer& out );
 
-	void letters_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, draw::outline& out );
-
 	float letters_line_width ( const media::font_face& face, const char* words, int32_t size, const letters_style& style );
 
 	int32_t letters_units ( const char* words, int32_t unit );

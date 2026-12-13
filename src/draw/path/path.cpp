@@ -290,7 +290,135 @@ void draw::outline_stroke ( const outline& from, float width, outline& out ) {
 	}
 }
 
-void draw::outline_cover ( const outline& from, int32_t width, int32_t height, cover& out ) {
+void draw::outline_font_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, outline& out ) {
+	media::font_point first = ring [ 0 ];
+	int32_t offset = 1;
+	int32_t steps = count - 1;
+	float hold_x = 0.0f;
+	float hold_y = 0.0f;
+	bool waiting = false;
+
+	if ( count < 2 )
+		return;
+
+	if ( !ring [ 0 ].on && ring [ count - 1 ].on ) {
+		first = ring [ count - 1 ];
+		offset = 0;
+	} else if ( !ring [ 0 ].on ) {
+		first.x = ( ring [ 0 ].x + ring [ count - 1 ].x ) * 0.5f;
+		first.y = ( ring [ 0 ].y + ring [ count - 1 ].y ) * 0.5f;
+		offset = 0;
+		steps = count;
+	}
+
+	float home_x = pen_x + first.x * scale;
+	float home_y = pen_y - first.y * scale;
+
+	outline_point ( out, home_x, home_y );
+
+	for ( int32_t i = 0; i < steps; i++ ) {
+		const media::font_point& here = ring [ offset + i ];
+		float x = pen_x + here.x * scale;
+		float y = pen_y - here.y * scale;
+
+		if ( here.on ) {
+			if ( waiting )
+				outline_quad ( out, hold_x, hold_y, x, y );
+			else
+				outline_point ( out, x, y );
+
+			waiting = false;
+
+			continue;
+		}
+
+		if ( waiting )
+			outline_quad ( out, hold_x, hold_y, ( hold_x + x ) * 0.5f, ( hold_y + y ) * 0.5f );
+
+		hold_x = x;
+		hold_y = y;
+		waiting = true;
+	}
+
+	if ( waiting )
+		outline_quad ( out, hold_x, hold_y, home_x, home_y );
+
+	outline_close ( out );
+}
+
+void draw::outline_dash ( const outline& from, const float* pattern, int32_t count, float offset, outline& out ) {
+	float cycle = 0.0f;
+	int32_t begin = 0;
+
+	outline_clear ( out );
+
+	for ( int32_t i = 0; i < count; i++ )
+		cycle += base::most ( pattern [ i ], 0.0f );
+
+	if ( count <= 0 || cycle <= 0.0001f ) {
+		outline_join ( out, from );
+
+		return;
+	}
+
+	for ( int32_t ring = 0; ring < from.ends.count ( ); ring++ ) {
+		int32_t last = from.ends [ ring ];
+		int32_t points = last - begin;
+		int32_t pieces = from.open [ ring ] ? points - 1 : points;
+		float phase = offset - cycle * base::floor ( offset / cycle );
+		int32_t slot = 0;
+		bool drawing = false;
+
+		while ( phase >= base::most ( pattern [ slot ], 0.0f ) ) {
+			phase -= base::most ( pattern [ slot ], 0.0f );
+			slot = ( slot + 1 ) % count;
+		}
+
+		float left = base::most ( pattern [ slot ], 0.0f ) - phase;
+
+		for ( int32_t i = 0; i < pieces; i++ ) {
+			int32_t here = begin + i;
+			int32_t next = begin + ( i + 1 ) % points;
+			float dx = from.xs [ next ] - from.xs [ here ];
+			float dy = from.ys [ next ] - from.ys [ here ];
+			float length = base::root ( dx * dx + dy * dy );
+			float walked = 0.0f;
+
+			while ( length > 0.0f && walked < length ) {
+				float step = base::least ( left, length - walked );
+				bool on = slot % 2 == 0;
+
+				if ( on && !drawing ) {
+					outline_point ( out, from.xs [ here ] + dx * walked / length, from.ys [ here ] + dy * walked / length );
+					drawing = true;
+				}
+
+				walked += step;
+				left -= step;
+
+				if ( on )
+					outline_point ( out, from.xs [ here ] + dx * walked / length, from.ys [ here ] + dy * walked / length );
+
+				if ( left <= 0.0001f ) {
+					if ( on && drawing ) {
+						outline_end ( out, true );
+						drawing = false;
+					}
+
+					slot = ( slot + 1 ) % count;
+					left = base::most ( pattern [ slot ], 0.0f );
+				}
+			}
+		}
+
+		if ( drawing )
+			outline_end ( out, true );
+
+		begin = last;
+	}
+}
+
+void draw::outline_cover ( const outline& from, int32_t width, int32_t height, cover& out, bool even ) {
 	media::glyph_edges edges;
 	float low_x = 1.0e30f;
 	float low_y = 1.0e30f;
@@ -345,7 +473,15 @@ void draw::outline_cover ( const outline& from, int32_t width, int32_t height, c
 
 		for ( int32_t x = 0; x < out.width; x++ ) {
 			running += row [ x ];
-			out.alpha [ y * out.width + x ] = base::least ( base::absolute ( running ), 1.0f );
+
+			float folded = base::absolute ( running );
+
+			if ( even ) {
+				folded -= 2.0f * base::floor ( folded * 0.5f );
+				folded = folded > 1.0f ? 2.0f - folded : folded;
+			}
+
+			out.alpha [ y * out.width + x ] = base::least ( folded, 1.0f );
 		}
 	}
 }
