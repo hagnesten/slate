@@ -7,5 +7,9 @@ namespace actions {
 
 	bool track_plane ( const base::json& args, base::json& result, base::writer& error );
 
+	bool frame_motion ( const base::list < float >& before, const base::list < float >& after, int32_t width, int32_t height, double* h );
+
+	bool stabilize_warp ( const base::json& args, base::json& result, base::writer& error );
+
 	void plane_actions_add ( );
 }

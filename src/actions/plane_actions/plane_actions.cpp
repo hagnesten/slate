@@ -193,7 +193,201 @@ bool actions::track_plane ( const base::json& args, base::json& result, base::wr
 	return true;
 }
 
+bool actions::frame_motion ( const base::list < float >& before, const base::list < float >& after, int32_t width, int32_t height, double* h ) {
+	base::list < float > found;
+	base::list < float > start;
+	base::list < float > end;
+	base::list < uint8_t > used;
+
+	solve_corners ( before, width, height, 32, 120, static_cast < float > ( base::most ( width, height ) ) / 20.0f, found );
+
+	for ( int32_t i = 0; i < found.count ( ); i += 2 ) {
+		float next_x = found [ i ];
+		float next_y = found [ i + 1 ];
+		float sure = track_match ( before, after, width, height, found [ i ], found [ i + 1 ], 8, 16, next_x, next_y );
+
+		if ( sure < 0.5f )
+			continue;
+
+		start.push ( found [ i ] );
+		start.push ( found [ i + 1 ] );
+		end.push ( next_x );
+		end.push ( next_y );
+		used.push ( 1 );
+	}
+
+	if ( used.count ( ) < 8 )
+		return false;
+
+	for ( int32_t pass = 0; pass < 2; pass++ ) {
+		if ( !comp::solve_homography ( start.data ( ), end.data ( ), used.data ( ), used.count ( ), h ) )
+			return false;
+
+		base::list < float > misses;
+		base::list < float > sorted;
+
+		for ( int32_t p = 0; p < used.count ( ); p++ ) {
+			float mx = 0.0f;
+			float my = 0.0f;
+
+			comp::solve_map ( h, start [ p * 2 ], start [ p * 2 + 1 ], mx, my );
+			misses.push ( base::root ( ( mx - end [ p * 2 ] ) * ( mx - end [ p * 2 ] ) + ( my - end [ p * 2 + 1 ] ) * ( my - end [ p * 2 + 1 ] ) ) );
+
+			if ( used [ p ] )
+				sorted.push ( misses.back ( ) );
+		}
+
+		float limit = base::most ( base::middle_of ( sorted ) * 3.0f, 1.0f );
+
+		for ( int32_t p = 0; p < used.count ( ); p++ )
+			used [ p ] = used [ p ] && misses [ p ] <= limit ? 1 : 0;
+	}
+
+	return true;
+}
+
+bool actions::stabilize_warp ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+
+	if ( !on )
+		return false;
+
+	double smooth = base::json_number ( args, "smoothness", 1.0 );
+	double from = base::json_number ( args, "from", base::most ( on->in_point, 0.0 ) );
+	double to = base::json_number ( args, "to", base::least ( on->out_point, in->duration ) );
+	int32_t first = static_cast < int32_t > ( from * in->rate + 0.5 );
+	int32_t last = base::least ( static_cast < int32_t > ( to * in->rate + 0.5 ), static_cast < int32_t > ( in->duration * in->rate - 0.0001 ) );
+	int32_t frames = last - first + 1;
+
+	if ( smooth < 0.05 || smooth > 20.0 || frames < 3 || frames > 3000 ) {
+		error.add ( "smoothness must be 0.05 to 20 seconds and the stretch 3 to 3000 frames" );
+
+		return false;
+	}
+
+	comp::layer plain = *on;
+	draw::canvas frame;
+	base::list < float > before;
+	base::list < float > after;
+	base::list < float > path;
+	float cx = static_cast < float > ( in->width ) * 0.5f;
+	float cy = static_cast < float > ( in->height ) * 0.5f;
+	float arm = static_cast < float > ( base::least ( in->width, in->height ) ) * 0.25f;
+	int32_t lost = 0;
+
+	plain.cutout = comp::roto { };
+	path.resize ( frames * 4 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		path [ i ] = 0.0f;
+
+	comp::layer_picture ( *in, plain, static_cast < double > ( first ) / in->rate, frame, 0, 0 );
+	track_light ( frame, before );
+
+	for ( int32_t f = 1; f < frames; f++ ) {
+		double h [ 9 ];
+		float mx = cx;
+		float my = cy;
+		float ax = cx + arm;
+		float ay = cy;
+
+		comp::layer_picture ( *in, plain, static_cast < double > ( first + f ) / in->rate, frame, 0, 0 );
+		track_light ( frame, after );
+
+		if ( frame_motion ( before, after, frame.width, frame.height, h ) ) {
+			comp::solve_map ( h, cx, cy, mx, my );
+			comp::solve_map ( h, cx + arm, cy, ax, ay );
+		} else {
+			lost++;
+		}
+
+		float turn = base::angle_of ( ay - my, ax - mx );
+		float grow = base::root ( ( ax - mx ) * ( ax - mx ) + ( ay - my ) * ( ay - my ) ) / arm;
+
+		path [ f * 4 ] = path [ ( f - 1 ) * 4 ] + ( mx - cx );
+		path [ f * 4 + 1 ] = path [ ( f - 1 ) * 4 + 1 ] + ( my - cy );
+		path [ f * 4 + 2 ] = path [ ( f - 1 ) * 4 + 2 ] + turn;
+		path [ f * 4 + 3 ] = path [ ( f - 1 ) * 4 + 3 ] + base::logarithm ( base::most ( grow, 0.01f ) );
+		before = static_cast < base::list < float >&& > ( after );
+	}
+
+	int32_t reach = base::most ( static_cast < int32_t > ( smooth * in->rate * 0.5 + 0.5 ), 1 );
+	base::list < float > settled;
+	float widest = 0.0f;
+
+	settled.resize ( frames * 4 );
+
+	for ( int32_t f = 0; f < frames; f++ ) {
+		float sum [ 4 ] = { };
+		float weight = 0.0f;
+
+		for ( int32_t k = base::most ( f - reach, 0 ); k <= base::least ( f + reach, frames - 1 ); k++ ) {
+			float w = 1.0f - base::absolute ( static_cast < float > ( k - f ) ) / static_cast < float > ( reach + 1 );
+
+			for ( int32_t c = 0; c < 4; c++ )
+				sum [ c ] += path [ k * 4 + c ] * w;
+
+			weight += w;
+		}
+
+		for ( int32_t c = 0; c < 4; c++ )
+			settled [ f * 4 + c ] = sum [ c ] / weight;
+
+		widest = base::most ( widest, base::most ( base::absolute ( settled [ f * 4 ] - path [ f * 4 ] ) / cx, base::absolute ( settled [ f * 4 + 1 ] - path [ f * 4 + 1 ] ) / cy ) );
+	}
+
+	float zoom = base::json_flag ( args, "crop", true ) ? 1.0f + base::least ( widest * 1.1f, 0.25f ) : 1.0f;
+
+	in = args_comp ( args, error );
+	on = args_layer ( *in, args, error );
+
+	comp::property* anchor = comp::layer_property ( *on, "anchor" );
+	comp::property* position = comp::layer_property ( *on, "position" );
+	comp::property* spin = comp::layer_property ( *on, "rotation" );
+	comp::property* size = comp::layer_property ( *on, "scale" );
+	float rest_anchor [ 4 ] = { };
+	float rest_place [ 4 ] = { };
+
+	comp::property_at ( *anchor, from, rest_anchor );
+	comp::property_at ( *position, from, rest_place );
+	anchor->keys.clear ( );
+	position->keys.clear ( );
+	spin->keys.clear ( );
+	size->keys.clear ( );
+
+	for ( int32_t f = 0; f < frames; f++ ) {
+		double time = static_cast < double > ( first + f ) / in->rate;
+		float pin [ 4 ] = { rest_anchor [ 0 ] + path [ f * 4 ], rest_anchor [ 1 ] + path [ f * 4 + 1 ], rest_anchor [ 2 ], 0.0f };
+		float place [ 4 ] = { rest_place [ 0 ] + settled [ f * 4 ], rest_place [ 1 ] + settled [ f * 4 + 1 ], rest_place [ 2 ], 0.0f };
+		float angle [ 4 ] = { ( settled [ f * 4 + 2 ] - path [ f * 4 + 2 ] ) * 180.0f / base::pi, 0.0f, 0.0f, 0.0f };
+		float ratio = base::exponent ( settled [ f * 4 + 3 ] - path [ f * 4 + 3 ] ) * zoom * 100.0f;
+		float scale [ 4 ] = { ratio, ratio, 100.0f, 0.0f };
+
+		comp::property_set_key ( *anchor, time, pin );
+		comp::property_set_key ( *position, time, place );
+		comp::property_set_key ( *spin, time, angle );
+		comp::property_set_key ( *size, time, scale );
+	}
+
+	base::json_put ( result, "layer", on->name.get ( ) );
+	base::json_put ( result, "frames", static_cast < double > ( frames ) );
+	base::json_put ( result, "lost", static_cast < double > ( lost ) );
+	base::json_put ( result, "crop", static_cast < double > ( zoom * 100.0f ) );
+
+	return true;
+}
+
 void actions::plane_actions_add ( ) {
+	action& warp = registry_add ( "stabilize_warp", "Warp stabilizer", "Animation", "Measures how the whole picture shakes from frame to frame, smooths that path and keys the layer to follow the smooth one, zooming in just enough to hide the edges.", stabilize_warp, true );
+
+	with_text ( warp, "comp", false, "Composition name; the open one when left out" );
+	with_text ( warp, "layer", false, "Layer to steady; the selected layer when left out" );
+	with_number ( warp, "smoothness", false, "Seconds the camera path is smoothed over, 0.05 to 20; 1 when left out" );
+	with_number ( warp, "from", false, "Start of the shot in seconds; the layer's start when left out" );
+	with_number ( warp, "to", false, "End of the shot; the layer's end when left out" );
+	with_flag ( warp, "crop", false, "Zoom in to hide the moving edges; true when left out" );
+
 	action& plane = registry_add ( "track_plane", "Track plane", "Animation", "Follows a flat surface such as a screen, sign or wall through the shot from four corners and pins another layer onto it with a keyed corner pin.", track_plane, true );
 
 	with_text ( plane, "comp", false, "Composition name; the open one when left out" );
