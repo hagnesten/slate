@@ -12,6 +12,7 @@
 #include "media/video/avc/avc_planes/avc_planes.h"
 #include "media/video/avc/avc_filter/avc_filter.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 media::avc_players media::avc_players_now;
 
@@ -513,15 +514,39 @@ void media::avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out
 	float unit = static_cast < float > ( 1 << ( sequence.depth - 8 ) );
 	float chroma_unit = static_cast < float > ( 1 << ( sequence.chroma_depth - 8 ) );
 
+	avc_convert_job job;
+
 	out.width = base::most ( width, 1 );
 	out.height = base::most ( height, 1 );
 	out.rgba.resize ( out.width * out.height * 4 );
+	job.frame = &frame;
+	job.out = &out;
+	job.left = left;
+	job.top = top;
+	job.format = format;
+	job.full = sequence.full_range;
+	job.kr = kr;
+	job.kb = kb;
+	job.kg = kg;
+	job.unit = unit;
+	job.chroma_unit = chroma_unit;
+	host::share_rows ( avc_convert_rows, &job, out.height );
+}
 
-	for ( int32_t y = 0; y < out.height; y++ ) {
+void media::avc_convert_rows ( void* context, int32_t first, int32_t last ) {
+	avc_convert_job& job = *static_cast < avc_convert_job* > ( context );
+	const avc_frame& frame = *job.frame;
+	picture& out = *job.out;
+	int32_t format = job.format;
+	float kr = job.kr;
+	float kb = job.kb;
+	float kg = job.kg;
+
+	for ( int32_t y = first; y < last; y++ ) {
 		for ( int32_t x = 0; x < out.width; x++ ) {
-			int32_t lx = x + left;
-			int32_t ly = y + top;
-			float luma = static_cast < float > ( frame.planes [ 0 ] [ ly * frame.width + lx ] ) / unit;
+			int32_t lx = x + job.left;
+			int32_t ly = y + job.top;
+			float luma = static_cast < float > ( frame.planes [ 0 ] [ ly * frame.width + lx ] ) / job.unit;
 			float blue = 128.0f;
 			float red = 128.0f;
 
@@ -529,13 +554,13 @@ void media::avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out
 				int32_t cx = format == 3 ? lx : lx / 2;
 				int32_t cy = format == 1 ? ly / 2 : ly;
 
-				blue = static_cast < float > ( frame.planes [ 1 ] [ cy * frame.chroma_width + cx ] ) / chroma_unit;
-				red = static_cast < float > ( frame.planes [ 2 ] [ cy * frame.chroma_width + cx ] ) / chroma_unit;
+				blue = static_cast < float > ( frame.planes [ 1 ] [ cy * frame.chroma_width + cx ] ) / job.chroma_unit;
+				red = static_cast < float > ( frame.planes [ 2 ] [ cy * frame.chroma_width + cx ] ) / job.chroma_unit;
 			}
 
-			float l = sequence.full_range ? luma / 255.0f : ( luma - 16.0f ) / 219.0f;
-			float pb = sequence.full_range ? ( blue - 128.0f ) / 255.0f : ( blue - 128.0f ) / 224.0f;
-			float pr = sequence.full_range ? ( red - 128.0f ) / 255.0f : ( red - 128.0f ) / 224.0f;
+			float l = job.full ? luma / 255.0f : ( luma - 16.0f ) / 219.0f;
+			float pb = job.full ? ( blue - 128.0f ) / 255.0f : ( blue - 128.0f ) / 224.0f;
+			float pr = job.full ? ( red - 128.0f ) / 255.0f : ( red - 128.0f ) / 224.0f;
 			float r = l + 2.0f * ( 1.0f - kr ) * pr;
 			float b = l + 2.0f * ( 1.0f - kb ) * pb;
 			float g = ( l - kr * r - kb * b ) / kg;
@@ -656,10 +681,16 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 
 		while ( player.ready_at < decoder.ready.count ( ) ) {
 			int32_t slot = decoder.ready [ player.ready_at++ ];
+			int32_t shown_index = player.next_display++;
+
+			if ( index - shown_index >= player.shown.count ( ) )
+				continue;
+
 			avc_shown& place = player.shown [ player.shown_next ];
 
 			player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
-			place.index = player.next_display++;
+			place.index = shown_index;
+
 			avc_convert ( decoder, slot, place.image );
 
 			if ( place.index == index ) {

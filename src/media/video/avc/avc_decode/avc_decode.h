@@ -23,6 +23,20 @@ namespace media {
 		uint64_t used = 0;
 	};
 
+	struct avc_convert_job {
+		const avc_frame* frame = nullptr;
+		picture* out = nullptr;
+		int32_t left = 0;
+		int32_t top = 0;
+		int32_t format = 1;
+		bool full = false;
+		float kr = 0.0f;
+		float kb = 0.0f;
+		float kg = 1.0f;
+		float unit = 1.0f;
+		float chroma_unit = 1.0f;
+	};
+
 	struct avc_players {
 		base::list < avc_player > players;
 		uint64_t clock = 0;
@@ -59,6 +73,8 @@ namespace media {
 	void avc_flush ( avc_decoder& decoder );
 
 	void avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out );
+
+	void avc_convert_rows ( void* context, int32_t first, int32_t last );
 
 	bool avc_is_key ( const uint8_t* data, int32_t size, int32_t length_bytes );
 
