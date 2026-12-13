@@ -1,4 +1,5 @@
 #include "draw/path/path.h"
+#include "host/threads/threads.h"
 #include "draw/working/working.h"
 #include "media/fonts/glyphs/glyphs.h"
 #include "base/math/math.h"
@@ -630,8 +631,29 @@ void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, ble
 	region_rows ( target, y0, y1 );
 	region_columns ( target, x0, x1 );
 
-	for ( int32_t y = y0; y < y1; y++ ) {
-		for ( int32_t x = x0; x < x1; x++ ) {
+	if ( y1 <= y0 || x1 <= x0 )
+		return;
+
+	merge_job job;
+
+	job.target = &target;
+	job.from = &from;
+	job.alpha = opacity;
+	job.mode = mode;
+	job.seed = seed;
+	job.x0 = x0;
+	job.x1 = x1;
+	job.y0 = y0;
+	host::share_rows ( merge_rows, &job, y1 - y0 );
+}
+
+void draw::merge_rows ( void* context, int32_t first, int32_t last ) {
+	merge_job& job = *static_cast < merge_job* > ( context );
+	const canvas& from = *job.from;
+	canvas& target = *job.target;
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		for ( int32_t x = job.x0; x < job.x1; x++ ) {
 			const float* over = from.rgba.data ( ) + ( y * from.width + x ) * 4;
 
 			if ( over [ 3 ] <= 0.0f )
@@ -639,7 +661,22 @@ void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, ble
 
 			float straight [ 3 ] = { over [ 0 ] / over [ 3 ], over [ 1 ] / over [ 3 ], over [ 2 ] / over [ 3 ] };
 
-			blend_over ( target.rgba.data ( ) + ( y * target.width + x ) * 4, straight, over [ 3 ] * opacity, mode, static_cast < uint32_t > ( x ), static_cast < uint32_t > ( y ), seed );
+			blend_over ( target.rgba.data ( ) + ( y * target.width + x ) * 4, straight, over [ 3 ] * job.alpha, job.mode, static_cast < uint32_t > ( x ), static_cast < uint32_t > ( y ), job.seed );
+		}
+	}
+}
+
+void draw::cover_rows ( void* context, int32_t first, int32_t last ) {
+	merge_job& job = *static_cast < merge_job* > ( context );
+	const cover& from = *job.covered;
+	canvas& target = *job.target;
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		for ( int32_t x = job.x0; x < job.x1; x++ ) {
+			float amount = from.alpha [ y * from.width + x ] * job.alpha;
+
+			if ( amount > 0.0f )
+				blend_over ( target.rgba.data ( ) + ( ( from.y + y ) * target.width + from.x + x ) * 4, job.tint, amount, job.mode, static_cast < uint32_t > ( from.x + x ), static_cast < uint32_t > ( from.y + y ), job.seed );
 		}
 	}
 }
@@ -661,12 +698,21 @@ void draw::canvas_cover ( canvas& target, const cover& from, const float* encode
 	region_rows ( target, y0, y1 );
 	region_columns ( target, x0, x1 );
 
-	for ( int32_t y = y0 - from.y; y < y1 - from.y; y++ ) {
-		for ( int32_t x = x0 - from.x; x < x1 - from.x; x++ ) {
-			float amount = from.alpha [ y * from.width + x ] * alpha;
+	if ( y1 <= y0 || x1 <= x0 )
+		return;
 
-			if ( amount > 0.0f )
-				blend_over ( target.rgba.data ( ) + ( ( from.y + y ) * target.width + from.x + x ) * 4, tint, amount, mode, static_cast < uint32_t > ( from.x + x ), static_cast < uint32_t > ( from.y + y ), seed );
-		}
-	}
+	merge_job job;
+
+	job.target = &target;
+	job.covered = &from;
+	job.tint [ 0 ] = tint [ 0 ];
+	job.tint [ 1 ] = tint [ 1 ];
+	job.tint [ 2 ] = tint [ 2 ];
+	job.alpha = alpha;
+	job.mode = mode;
+	job.seed = seed;
+	job.x0 = x0 - from.x;
+	job.x1 = x1 - from.x;
+	job.y0 = y0 - from.y;
+	host::share_rows ( cover_rows, &job, y1 - y0 );
 }

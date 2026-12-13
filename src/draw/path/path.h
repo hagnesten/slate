@@ -20,6 +20,19 @@ namespace draw {
 		base::list < float > alpha;
 	};
 
+	struct merge_job {
+		canvas* target = nullptr;
+		const canvas* from = nullptr;
+		const cover* covered = nullptr;
+		float tint [ 3 ] = { };
+		float alpha = 0.0f;
+		blend_mode mode = blend_mode::NORMAL;
+		uint32_t seed = 0;
+		int32_t x0 = 0;
+		int32_t x1 = 0;
+		int32_t y0 = 0;
+	};
+
 	void outline_clear ( outline& out );
 
 	void outline_point ( outline& out, float x, float y );
@@ -59,6 +72,10 @@ namespace draw {
 	void cover_span ( float* row, int32_t width, float from, float to, float weight );
 
 	void outline_cover_union ( const outline& from, int32_t width, int32_t height, cover& out );
+
+	void merge_rows ( void* context, int32_t first, int32_t last );
+
+	void cover_rows ( void* context, int32_t first, int32_t last );
 
 	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed );
 
