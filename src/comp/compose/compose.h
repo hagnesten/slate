@@ -47,6 +47,10 @@ namespace comp {
 
 	bool layer_inner_expressions ( const layer& which );
 
+	void shape_operators ( const composition& in, const layer& which, double time, draw::outline& path );
+
+	void shape_cover ( const composition& in, const layer& which, double time, const draw::affine& place, int32_t width, int32_t height, draw::cover& out );
+
 	void layer_bake_inner ( const composition& in, layer& into, double time, int32_t depth );
 
 	void text_words ( const composition& in, const layer& which, double time, base::text& out );

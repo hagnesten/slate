@@ -57,6 +57,7 @@ SOURCES = \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/roto_actions/roto_actions.cpp \
 	src/actions/script/script.cpp \
+	src/actions/shape_actions/shape_actions.cpp \
 	src/actions/solve_actions/solve_actions.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/text_actions/text_actions.cpp \
@@ -88,6 +89,8 @@ SOURCES = \
 	src/comp/letters/letters.cpp \
 	src/comp/mask/mask.cpp \
 	src/comp/mix/mix.cpp \
+	src/comp/operators/operators.cpp \
+	src/comp/parts/parts.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
 	src/comp/puppet/puppet.cpp \
@@ -245,6 +248,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/runner/runner.cpp \
+	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
 	src/proof/stream_proof/stream_proof.cpp \
@@ -328,6 +332,7 @@ HEADERS = \
 	src/actions/render_actions/render_actions.h \
 	src/actions/roto_actions/roto_actions.h \
 	src/actions/script/script.h \
+	src/actions/shape_actions/shape_actions.h \
 	src/actions/solve_actions/solve_actions.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/text_actions/text_actions.h \
@@ -361,6 +366,8 @@ HEADERS = \
 	src/comp/letters/letters.h \
 	src/comp/mask/mask.h \
 	src/comp/mix/mix.h \
+	src/comp/operators/operators.h \
+	src/comp/parts/parts.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
 	src/comp/puppet/puppet.h \
@@ -523,6 +530,7 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/runner/runner.h \
+	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
 	src/proof/stream_proof/stream_proof.h \

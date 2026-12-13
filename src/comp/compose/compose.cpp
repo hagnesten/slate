@@ -1,6 +1,7 @@
 #include "comp/compose/compose.h"
 #include "draw/working/working.h"
 #include "draw/flow/flow.h"
+#include "comp/operators/operators.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
@@ -122,14 +123,28 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 		if ( size [ 0 ] <= 0.0f || size [ 1 ] <= 0.0f )
 			return false;
 
-		if ( which.form.is ( "path" ) )
-			bezier_outline ( which.path, out );
-		else if ( which.form.is ( "ellipse" ) )
+		if ( which.form.is ( "path" ) ) {
+			bezier shape;
+
+			path_at ( which.path, which.path_keys, time, shape );
+			bezier_outline ( shape, out );
+		} else if ( which.form.is ( "ellipse" ) ) {
 			draw::outline_ellipse ( out, 0.0f, 0.0f, size [ 0 ] * 0.5f, size [ 1 ] * 0.5f );
-		else if ( which.form.is ( "star" ) || which.form.is ( "polygon" ) )
+		} else if ( which.form.is ( "star" ) || which.form.is ( "polygon" ) ) {
 			draw::outline_star ( out, 0.0f, 0.0f, static_cast < int32_t > ( points [ 0 ] + 0.5f ), size [ 0 ] * 0.5f, which.form.is ( "star" ) ? size [ 0 ] * 0.5f * base::clamp ( inner [ 0 ], 1.0f, 100.0f ) / 100.0f : 0.0f );
-		else
+		} else {
 			draw::outline_rect ( out, -size [ 0 ] * 0.5f, -size [ 1 ] * 0.5f, size [ 0 ], size [ 1 ], roundness [ 0 ] );
+		}
+
+		shape_operators ( in, which, time, out );
+
+		for ( const shape_part& each : which.parts ) {
+			draw::outline piece;
+
+			part_outline ( each, piece );
+			shape_operators ( in, which, time, piece );
+			draw::outline_join ( out, piece );
+		}
 
 		if ( layer_property ( which, "trim_end" ) ) {
 			draw::outline whole;
@@ -237,6 +252,58 @@ void comp::text_style ( const composition& in, const layer& which, double time, 
 		style.shift_y = shift [ 1 ];
 		style.grow = base::most ( grow [ 0 ], 0.0f );
 		style.turn = turn [ 0 ];
+	}
+}
+
+void comp::shape_operators ( const composition& in, const layer& which, double time, draw::outline& path ) {
+	float offset [ 4 ] = { };
+	float zig [ 4 ] = { };
+	float ridges [ 4 ] = { 5.0f, 0.0f, 0.0f, 0.0f };
+	float twist [ 4 ] = { };
+	float wiggle [ 4 ] = { };
+	float detail [ 4 ] = { 2.0f, 0.0f, 0.0f, 0.0f };
+
+	if ( !layer_property ( which, "offset_path" ) && !layer_property ( which, "zig_size" ) && !layer_property ( which, "twist" ) && !layer_property ( which, "wiggle_size" ) )
+		return;
+
+	layer_value ( in, which, "offset_path", time, offset );
+	layer_value ( in, which, "zig_size", time, zig );
+	layer_value ( in, which, "zig_ridges", time, ridges );
+	layer_value ( in, which, "twist", time, twist );
+	layer_value ( in, which, "wiggle_size", time, wiggle );
+	layer_value ( in, which, "wiggle_detail", time, detail );
+
+	if ( offset [ 0 ] != 0.0f )
+		path_offset ( path, offset [ 0 ] );
+
+	if ( zig [ 0 ] != 0.0f )
+		path_zigzag ( path, zig [ 0 ], static_cast < int32_t > ( base::clamp ( ridges [ 0 ], 1.0f, 100.0f ) + 0.5f ) );
+
+	if ( twist [ 0 ] != 0.0f )
+		path_twist ( path, twist [ 0 ] );
+
+	if ( wiggle [ 0 ] != 0.0f )
+		path_wiggle ( path, wiggle [ 0 ], detail [ 0 ], time, static_cast < uint32_t > ( which.id ) );
+}
+
+void comp::shape_cover ( const composition& in, const layer& which, double time, const draw::affine& place, int32_t width, int32_t height, draw::cover& out ) {
+	draw::outline main;
+	layer bare = which;
+
+	bare.parts.clear ( );
+	layer_outline ( in, bare, time, main );
+	draw::outline_place ( main, place );
+	draw::outline_cover ( main, width, height, out );
+
+	for ( const shape_part& each : which.parts ) {
+		draw::outline piece;
+		draw::cover covered;
+
+		part_outline ( each, piece );
+		shape_operators ( in, which, time, piece );
+		draw::outline_place ( piece, place );
+		draw::outline_cover ( piece, width, height, covered );
+		cover_merge ( out, covered, base::most ( merge_find ( each.merge.get ( ) ), 0 ) );
 	}
 }
 
@@ -706,7 +773,11 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
 		}
 
-		draw::outline_cover ( shape, picture.width, picture.height, covered );
+		if ( which.parts.empty ( ) )
+			draw::outline_cover ( shape, picture.width, picture.height, covered );
+		else
+			shape_cover ( in, which, time, place, picture.width, picture.height, covered );
+
 		draw::canvas_cover ( picture, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
 
 		if ( !which.caption ) {
@@ -1062,7 +1133,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			continue;
 		}
 
-		if ( layer_vector ( each ) && !text_pieced ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
+		if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( )&& each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
 			draw::outline shape;
 			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };

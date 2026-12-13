@@ -103,6 +103,9 @@
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\shape_actions">
+      <UniqueIdentifier>{145FBFFD-5B8B-4256-8F4A-3B6A6CB95920}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\solve_actions">
       <UniqueIdentifier>{B2756033-7D23-426E-85E3-4D5A5FF3759E}</UniqueIdentifier>
     </Filter>
@@ -213,6 +216,12 @@
     </Filter>
     <Filter Include="src\comp\mix">
       <UniqueIdentifier>{36988592-E90B-4735-89C0-DECF80373255}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\operators">
+      <UniqueIdentifier>{59BFE9D5-2F87-491D-B96E-942475324CE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\parts">
+      <UniqueIdentifier>{C62A240A-EAF2-43A8-8432-D6298F114BE7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\project">
       <UniqueIdentifier>{51494754-77A2-412E-9DF7-AD893E70BB21}</UniqueIdentifier>
@@ -748,6 +757,9 @@
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\shape_proof">
+      <UniqueIdentifier>{CCFAE667-4196-4618-A3C3-4EE4751BF661}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\solve_proof">
       <UniqueIdentifier>{7EBF061D-FEB9-48AB-8937-A9731FD7EDD9}</UniqueIdentifier>
     </Filter>
@@ -1008,6 +1020,9 @@
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\shape_actions\shape_actions.cpp">
+      <Filter>src\actions\shape_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\solve_actions\solve_actions.cpp">
       <Filter>src\actions\solve_actions</Filter>
     </ClCompile>
@@ -1100,6 +1115,12 @@
     </ClCompile>
     <ClCompile Include="src\comp\mix\mix.cpp">
       <Filter>src\comp\mix</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\operators\operators.cpp">
+      <Filter>src\comp\operators</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\parts\parts.cpp">
+      <Filter>src\comp\parts</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\project\project.cpp">
       <Filter>src\comp\project</Filter>
@@ -1572,6 +1593,9 @@
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\shape_proof\shape_proof.cpp">
+      <Filter>src\proof\shape_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\solve_proof\solve_proof.cpp">
       <Filter>src\proof\solve_proof</Filter>
     </ClCompile>
@@ -1815,6 +1839,9 @@
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\shape_actions\shape_actions.h">
+      <Filter>src\actions\shape_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\solve_actions\solve_actions.h">
       <Filter>src\actions\solve_actions</Filter>
     </ClInclude>
@@ -1913,6 +1940,12 @@
     </ClInclude>
     <ClInclude Include="src\comp\mix\mix.h">
       <Filter>src\comp\mix</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\operators\operators.h">
+      <Filter>src\comp\operators</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\parts\parts.h">
+      <Filter>src\comp\parts</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\project\project.h">
       <Filter>src\comp\project</Filter>
@@ -2399,6 +2432,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\shape_proof\shape_proof.h">
+      <Filter>src\proof\shape_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\solve_proof\solve_proof.h">
       <Filter>src\proof\solve_proof</Filter>
