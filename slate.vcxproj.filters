@@ -1075,6 +1075,9 @@
     <Filter Include="src\media\video\vp8">
       <UniqueIdentifier>{275590A9-78CF-4055-806F-47BC07716D82}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\vp8_encode">
+      <UniqueIdentifier>{63F9B182-645D-43FB-A770-CCC2F5C02ED9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\vp8_film">
       <UniqueIdentifier>{98F12BF0-48FC-4095-9F22-5F97BA735B58}</UniqueIdentifier>
     </Filter>
@@ -2406,6 +2409,9 @@
     <ClCompile Include="src\media\video\vp8\vp8.cpp">
       <Filter>src\media\video\vp8</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\vp8_encode\vp8_encode.cpp">
+      <Filter>src\media\video\vp8_encode</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\vp8_film\vp8_film.cpp">
       <Filter>src\media\video\vp8_film</Filter>
     </ClCompile>
@@ -3734,6 +3740,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\vp8\vp8.h">
       <Filter>src\media\video\vp8</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp8_encode\vp8_encode.h">
+      <Filter>src\media\video\vp8_encode</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\vp8_film\vp8_film.h">
       <Filter>src\media\video\vp8_film</Filter>
