@@ -228,7 +228,7 @@ Points are written `"x,y x,y x,y"`. A curved point is `x,y,in_x,in_y,out_x,out_y
 
 | Tool | Does |
 | --- | --- |
-| `slate_expression_set` | Drives a property with an expression. It is parsed and run once first; if it fails, nothing changes and the reply says why. |
+| `slate_expression_set` | Drives a property with an expression. It is parsed and run once first; if it fails, nothing changes and the reply says why. `property` may be a mask or effect setting such as `mask1.feather` or `fx1.radius`, or `text` for a text layer's words. Expressions can define functions with `function name(a) { return ... }`, build objects such as `{x: 1, y: 2}`, and turn points between a layer and the composition with `toComp` and `fromComp`. |
 | `slate_expression_eval` | Runs an expression against a property without changing anything and returns the value. |
 | `slate_expression_list` | Lists every expression in a composition with its value or error. |
 | `slate_expression_clear` | Removes an expression. |

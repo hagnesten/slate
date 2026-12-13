@@ -1,0 +1,15 @@
+comp_create name="Expressions" width=1920 height=1080 duration=6
+comp_set background=#14181d
+layer_add_shape name=Orbit shape=ellipse width=120 height=120 color=#e6c34a
+expression_set property=position expression="function orbit(t, r) { return [960 + Math.cos(t) * r, 540 + Math.sin(t) * r] }\nvar o = {speed: 1.5, radius: 260}\norbit(time * o.speed, o.radius)"
+layer_add_text text="Clock" name=Clock size=72 color=#f2f2f2
+property_set property=position value=960,560
+expression_set property=text expression="'Frame ' + Math.round(time * 24)"
+layer_add_solid name=Haze color=#3e7bd6 width=1920 height=1080
+property_set property=opacity value=20
+fx_gaussian_blur
+expression_set property=fx1.radius expression="10 + Math.sin(time * 3) * 8"
+layer_move layer=Haze to=3
+comp_time time=1.2
+layer_select layer=Orbit
+inspector_open list=expression property=position

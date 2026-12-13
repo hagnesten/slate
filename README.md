@@ -82,6 +82,10 @@ Slowed footage can build its in-between frames from optical flow, so motion slid
 
 ![Frame blend beside pixel motion](docs/media/pixel_motion.png)
 
+Expressions define functions and objects, drive text and effect settings, and are written in an editor that opens under the property:
+
+![Expression editor](docs/media/expressions_code.png)
+
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)
 
 ![Edit workspace](docs/media/edit.png)
