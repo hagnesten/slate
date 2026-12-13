@@ -1,9 +1,11 @@
 #include "fx/sounds/sounds.h"
 #include "fx/voices/voices.h"
+#include "base/fourier/fourier.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const fx::sound_entry fx::sound_entries [ 8 ] = {
+const fx::sound_entry fx::sound_entries [ 9 ] = {
+	{ "noise_reduction", sound_denoise },
 	{ "high_cut", low_pass },
 	{ "low_cut", high_pass },
 	{ "echo", echo },
@@ -179,7 +181,110 @@ void fx::stereo_width ( sound_memory& memory, float* stereo, int32_t frames, int
 	}
 }
 
+void fx::denoise_frame ( float* input, float* gathered, float* noise, float strength, float floor_gain ) {
+	base::list < float > real;
+	base::list < float > imaginary;
+
+	real.resize ( denoise_size );
+	imaginary.resize ( denoise_size );
+
+	for ( int32_t i = 0; i < denoise_size; i++ ) {
+		float window = base::root ( 0.5f - 0.5f * base::cosine ( 2.0f * base::pi * static_cast < float > ( i ) / static_cast < float > ( denoise_size ) ) );
+
+		real [ i ] = input [ i ] * window;
+		imaginary [ i ] = 0.0f;
+	}
+
+	base::fourier_transform ( real, imaginary );
+
+	for ( int32_t k = 0; k <= denoise_size / 2; k++ ) {
+		float size = base::root ( real [ k ] * real [ k ] + imaginary [ k ] * imaginary [ k ] );
+		float& level = noise [ k ];
+
+		if ( level <= 0.0f )
+			level = size;
+		else if ( size < level * 2.0f )
+			level = level * 0.95f + size * 0.05f;
+		else
+			level *= 1.0005f;
+
+		float ratio = size > 0.0000001f ? strength * level / size : 1.0f;
+		float gain = base::most ( 1.0f - ratio * ratio, floor_gain );
+
+		real [ k ] *= gain;
+		imaginary [ k ] *= gain;
+
+		if ( k > 0 && k < denoise_size / 2 ) {
+			real [ denoise_size - k ] *= gain;
+			imaginary [ denoise_size - k ] *= gain;
+		}
+	}
+
+	for ( int32_t i = 0; i < denoise_size; i++ )
+		imaginary [ i ] = -imaginary [ i ];
+
+	base::fourier_transform ( real, imaginary );
+
+	for ( int32_t i = 0; i < denoise_size; i++ ) {
+		float window = base::root ( 0.5f - 0.5f * base::cosine ( 2.0f * base::pi * static_cast < float > ( i ) / static_cast < float > ( denoise_size ) ) );
+
+		gathered [ i ] += real [ i ] / static_cast < float > ( denoise_size ) * window;
+	}
+}
+
+void fx::sound_denoise ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time ) {
+	const int32_t hop = denoise_size / 2;
+	const int32_t lane = denoise_size * 2 + denoise_size / 2 + 1;
+	float strength = base::clamp ( values [ 0 ] [ 0 ] / 100.0f, 0.0f, 4.0f );
+	float floor_gain = base::exponent ( -base::clamp ( values [ 1 ] [ 0 ], 0.0f, 60.0f ) / 20.0f * 2.302585f );
+
+	if ( memory.line.count ( ) != lane * 2 ) {
+		memory.line.resize ( lane * 2 );
+
+		for ( int32_t i = 0; i < memory.line.count ( ); i++ )
+			memory.line [ i ] = 0.0f;
+
+		memory.at = 0;
+	}
+
+	for ( int32_t f = 0; f < frames; f++ ) {
+		for ( int32_t c = 0; c < 2; c++ ) {
+			float* input = memory.line.data ( ) + c * lane;
+			float* gathered = input + denoise_size;
+
+			input [ hop + memory.at ] = stereo [ f * 2 + c ];
+			stereo [ f * 2 + c ] = gathered [ memory.at ];
+		}
+
+		memory.at++;
+
+		if ( memory.at < hop )
+			continue;
+
+		memory.at = 0;
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			float* input = memory.line.data ( ) + c * lane;
+			float* gathered = input + denoise_size;
+			float* noise = gathered + denoise_size;
+
+			for ( int32_t i = 0; i < denoise_size; i++ )
+				gathered [ i ] = i + hop < denoise_size ? gathered [ i + hop ] : 0.0f;
+
+			denoise_frame ( input, gathered, noise, strength, floor_gain );
+
+			for ( int32_t i = 0; i < hop; i++ )
+				input [ i ] = input [ i + hop ];
+		}
+	}
+}
+
 void fx::sounds_add ( ) {
+	kind& clean = catalog_add ( "noise_reduction", "Noise reduction", "Audio", "Takes steady background noise, hiss and hum out of a sound by learning its level in each frequency and turning those bands down where nothing louder is playing.", sound_silent );
+
+	with_number ( clean, "strength", 150.0f, 0.0f, 400.0f, "How hard the learned noise is pushed down, in percent" );
+	with_number ( clean, "reduction", 18.0f, 0.0f, 60.0f, "Most the noise is turned down, in decibels" );
+
 	with_number ( catalog_add ( "high_cut", "High cut", "Audio", "Removes the high end of a sound above a frequency, for a muffled or distant feel.", sound_silent ), "cutoff", 1200.0f, 10.0f, 20000.0f, "Frequency above which sound fades away, in hertz" );
 	with_number ( catalog_add ( "low_cut", "Low cut", "Audio", "Removes the low end of a sound below a frequency, to clear rumble or thin it out.", sound_silent ), "cutoff", 200.0f, 10.0f, 20000.0f, "Frequency below which sound fades away, in hertz" );
 	with_number ( with_number ( with_number ( catalog_add ( "echo", "Echo", "Audio", "Repeats the sound after a delay, each repeat quieter than the last.", sound_silent ), "delay", 0.3f, 0.001f, 4.0f, "Time between repeats in seconds" ), "feedback", 40.0f, 0.0f, 95.0f, "How much of each repeat feeds the next, in percent" ), "mix", 50.0f, 0.0f, 100.0f, "Loudness of the repeats in percent" );

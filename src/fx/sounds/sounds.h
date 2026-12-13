@@ -16,7 +16,9 @@ namespace fx {
 		sound_apply apply = nullptr;
 	};
 
-	extern const sound_entry sound_entries [ 8 ];
+	constexpr int32_t denoise_size = 1024;
+
+	extern const sound_entry sound_entries [ 9 ];
 
 	sound_apply sound_find ( const char* name );
 
@@ -37,6 +39,10 @@ namespace fx {
 	void tremolo ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );
 
 	void stereo_width ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );
+
+	void denoise_frame ( float* input, float* gathered, float* noise, float strength, float floor_gain );
+
+	void sound_denoise ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );
 
 	void sounds_add ( );
 }
