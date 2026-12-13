@@ -1,0 +1,11 @@
+comp_create name=Glide width=1280 height=720 duration=4
+comp_set background=#1d2228
+layer_add_shape name=Puck shape=ellipse width=90 color=#e6c34a
+key_add property=position time=0 value=160,520
+key_add property=position time=0.6 value=260,300
+key_add property=position time=1.2 value=700,260
+key_add property=position time=2.6 value=820,420
+key_add property=position time=3.4 value=1120,360
+key_rove property=position
+comp_time time=1.6
+view_graph on=true
