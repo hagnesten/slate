@@ -1,0 +1,15 @@
+comp_create name=Trails width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_shape name=Comet shape=ellipse width=90 color=#f2b134
+key_add property=position time=0 value=160,560
+key_add property=position time=1 value=560,200 ease=ease
+key_add property=position time=2 value=980,480 ease=ease
+key_add property=position time=3 value=1140,180 ease=ease
+fx_time_echo echo_time=-0.04 echoes=14 decay=82 operator=4
+layer_add_shape name=Step shape=rectangle width=70 color=#5fb3c9
+key_add property=position time=0 value=160,640
+key_add property=position time=3 value=1120,640
+key_add property=rotation time=0 value=0
+key_add property=rotation time=3 value=360
+fx_posterize_time frame_rate=4
+comp_time time=1.6
