@@ -1,4 +1,6 @@
 #include "media/fonts/truetype/truetype.h"
+#include "media/fonts/compact/compact.h"
+#include "media/fonts/kerning/kerning.h"
 
 uint32_t media::font_u16 ( const font_face& face, uint32_t at ) {
 	if ( at + 2 > static_cast < uint32_t > ( face.file.count ( ) ) )
@@ -15,25 +17,53 @@ uint32_t media::font_u32 ( const font_face& face, uint32_t at ) {
 	return ( font_u16 ( face, at ) << 16 ) | font_u16 ( face, at + 2 );
 }
 
-uint32_t media::font_table ( const font_face& face, const char* tag ) {
-	uint32_t count = font_u16 ( face, 4 );
+uint32_t media::font_table_size ( const font_face& face, const char* tag ) {
+	uint32_t count = font_u16 ( face, face.start + 4 );
 
 	for ( uint32_t i = 0; i < count; i++ ) {
-		uint32_t at = 12 + i * 16;
+		uint32_t at = face.start + 12 + i * 16;
 		bool match = true;
 
 		for ( uint32_t k = 0; k < 4; k++ )
 			match = match && at + k < static_cast < uint32_t > ( face.file.count ( ) ) && face.file [ static_cast < int32_t > ( at + k ) ] == static_cast < uint8_t > ( tag [ k ] );
 
-		if ( match )
+		if ( match && font_u32 ( face, at + 8 ) + font_u32 ( face, at + 12 ) <= static_cast < uint32_t > ( face.file.count ( ) ) )
+			return font_u32 ( face, at + 12 );
+	}
+
+	return 0;
+}
+
+uint32_t media::font_table ( const font_face& face, const char* tag ) {
+	uint32_t count = font_u16 ( face, face.start + 4 );
+
+	for ( uint32_t i = 0; i < count; i++ ) {
+		uint32_t at = face.start + 12 + i * 16;
+		bool match = true;
+
+		for ( uint32_t k = 0; k < 4; k++ )
+			match = match && at + k < static_cast < uint32_t > ( face.file.count ( ) ) && face.file [ static_cast < int32_t > ( at + k ) ] == static_cast < uint8_t > ( tag [ k ] );
+
+		if ( match && font_u32 ( face, at + 8 ) + font_u32 ( face, at + 12 ) <= static_cast < uint32_t > ( face.file.count ( ) ) )
 			return font_u32 ( face, at + 8 );
 	}
 
 	return 0;
 }
 
-bool media::font_read ( font_face& face ) {
+bool media::font_read ( font_face& face, int32_t index ) {
 	face.ready = false;
+	face.start = 0;
+	face.faces = 1;
+
+	if ( font_u32 ( face, 0 ) == 0x74746366u ) {
+		face.faces = static_cast < int32_t > ( font_u32 ( face, 8 ) );
+
+		if ( index < 0 || index >= face.faces )
+			return false;
+
+		face.start = font_u32 ( face, 12 + static_cast < uint32_t > ( index ) * 4 );
+	}
 
 	uint32_t head = font_table ( face, "head" );
 	uint32_t hhea = font_table ( face, "hhea" );
@@ -45,8 +75,12 @@ bool media::font_read ( font_face& face ) {
 	face.glyf_at = font_table ( face, "glyf" );
 	face.hmtx_at = font_table ( face, "hmtx" );
 
-	if ( !head || !hhea || !maxp || !cmap || !face.loca_at || !face.glyf_at || !face.hmtx_at )
+	face.compact = !face.glyf_at && compact_read ( face );
+
+	if ( !head || !hhea || !maxp || !cmap || !face.hmtx_at || ( !face.compact && ( !face.loca_at || !face.glyf_at ) ) )
 		return false;
+
+	kerning_read ( face );
 
 	face.units = static_cast < int32_t > ( font_u16 ( face, head + 18 ) );
 	face.long_offsets = font_s16 ( face, head + 50 ) != 0;
@@ -149,6 +183,9 @@ float media::font_advance ( const font_face& face, int32_t glyph ) {
 bool media::font_outline ( const font_face& face, int32_t glyph, base::list < font_point >& out, int32_t depth ) {
 	if ( !face.ready || glyph < 0 || glyph >= face.glyph_count || depth > font_nesting )
 		return false;
+
+	if ( face.compact )
+		return compact_outline ( face, glyph, out );
 
 	uint32_t index = static_cast < uint32_t > ( glyph );
 	uint32_t from = face.long_offsets ? font_u32 ( face, face.loca_at + index * 4 ) : font_u16 ( face, face.loca_at + index * 2 ) * 2;

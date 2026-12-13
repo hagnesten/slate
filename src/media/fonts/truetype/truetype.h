@@ -7,6 +7,16 @@ namespace media {
 
 	struct font_face {
 		base::list < uint8_t > file;
+		uint32_t start = 0;
+		int32_t faces = 1;
+		bool compact = false;
+		uint32_t glyphs_at = 0;
+		uint32_t global_at = 0;
+		uint32_t select_at = 0;
+		base::list < uint32_t > locals;
+		base::list < uint32_t > pairs;
+		uint32_t kern_at = 0;
+		uint32_t kern_count = 0;
 		int32_t units = 1000;
 		int32_t ascent = 800;
 		int32_t descent = -200;
@@ -38,7 +48,9 @@ namespace media {
 
 	uint32_t font_table ( const font_face& face, const char* tag );
 
-	bool font_read ( font_face& face );
+	uint32_t font_table_size ( const font_face& face, const char* tag );
+
+	bool font_read ( font_face& face, int32_t index = 0 );
 
 	int32_t font_glyph ( const font_face& face, uint32_t code );
 
