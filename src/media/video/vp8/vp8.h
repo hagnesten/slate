@@ -7,6 +7,29 @@ namespace media {
 
 	constexpr int32_t vp8_border = 32;
 
+	constexpr int32_t vp8_b_pred = 4;
+
+	constexpr int32_t vp8_nearest = 5;
+
+	constexpr int32_t vp8_near = 6;
+
+	constexpr int32_t vp8_zero = 7;
+
+	constexpr int32_t vp8_new = 8;
+
+	constexpr int32_t vp8_split = 9;
+
+	constexpr int32_t vp8_last_frame = 1;
+
+	constexpr int32_t vp8_golden_frame = 2;
+
+	constexpr int32_t vp8_altref_frame = 3;
+
+	struct vp8_mv {
+		int32_t x = 0;
+		int32_t y = 0;
+	};
+
 	struct vp8_bools {
 		const uint8_t* data = nullptr;
 		const uint8_t* end = nullptr;
@@ -31,6 +54,9 @@ namespace media {
 		bool skip = false;
 		bool inner = false;
 		uint8_t bmodes [ 16 ] = { };
+		uint8_t ref = 0;
+		vp8_mv mv;
+		vp8_mv mvs [ 16 ];
 	};
 
 	struct vp8_picture {
@@ -73,6 +99,32 @@ namespace media {
 		uint8_t left_nz [ 9 ] = { };
 		base::list < vp8_block > blocks;
 		vp8_picture picture;
+		bool key = true;
+		bool started = false;
+		bool show = true;
+		int32_t version = 0;
+		uint8_t ymode_probs [ 4 ] = { };
+		uint8_t uvmode_probs [ 3 ] = { };
+		uint8_t mv_probs [ 2 ] [ 19 ] = { };
+		uint8_t saved_probs [ 4 ] [ 8 ] [ 3 ] [ 11 ] = { };
+		uint8_t saved_ymode [ 4 ] = { };
+		uint8_t saved_uvmode [ 3 ] = { };
+		uint8_t saved_mv [ 2 ] [ 19 ] = { };
+		int32_t prob_intra = 0;
+		int32_t prob_last = 0;
+		int32_t prob_golden = 0;
+		bool sign_bias [ 4 ] = { };
+		bool refresh_golden = false;
+		bool refresh_alt = false;
+		bool refresh_last = false;
+		bool refresh_probs = false;
+		int32_t copy_golden = 0;
+		int32_t copy_alt = 0;
+		vp8_picture last;
+		vp8_picture golden;
+		vp8_picture altref;
+		vp8_block outside;
+		bool keep_references = true;
 	};
 
 	void vp8_bools_start ( vp8_bools& into, const uint8_t* data, int64_t size );
@@ -90,6 +142,30 @@ namespace media {
 	void vp8_quant_setup ( vp8_decoder& into );
 
 	void vp8_macro_header ( vp8_decoder& into, int32_t mx, vp8_block& info );
+
+	int32_t vp8_mv_part ( vp8_bools& from, const uint8_t* probs );
+
+	vp8_mv vp8_mv_read ( vp8_bools& from, const vp8_decoder& with );
+
+	vp8_mv vp8_mv_clamp ( vp8_mv raw, int32_t mx, int32_t my, const vp8_picture& picture );
+
+	const vp8_block& vp8_neighbor ( const vp8_decoder& with, int32_t mx, int32_t my );
+
+	void vp8_near_mvs ( const vp8_decoder& with, int32_t mx, int32_t my, const vp8_block& info, vp8_mv* near, int32_t* counts );
+
+	vp8_mv vp8_edge_mv ( const vp8_block& neighbor, int32_t sub );
+
+	void vp8_split_read ( vp8_decoder& into, int32_t mx, int32_t my, vp8_block& info, vp8_mv best );
+
+	void vp8_inter_header ( vp8_decoder& into, int32_t mx, int32_t my, vp8_block& info );
+
+	void vp8_predict_block ( const vp8_picture& reference, int32_t plane, int32_t x, int32_t y, int32_t size, vp8_mv mv, const int32_t ( *filters ) [ 6 ], uint8_t* out, int32_t stride );
+
+	void vp8_predict_inter ( vp8_decoder& into, int32_t mx, int32_t my, const vp8_block& info );
+
+	bool vp8_frame ( vp8_decoder& into, const uint8_t* data, int64_t size );
+
+	void vp8_references ( vp8_decoder& into );
 
 	int32_t vp8_coefficients ( vp8_bools& from, const vp8_decoder& with, int32_t type, int32_t context, int32_t first, int32_t dc, int32_t ac, int16_t* out );
 
