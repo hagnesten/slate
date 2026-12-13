@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/canvas/canvas.h"
+#include "draw/path/path.h"
 #include "media/color/cube/cube.h"
 
 namespace proof {
@@ -13,6 +14,10 @@ namespace proof {
 	bool proof_moment ( const void* from, double time, draw::canvas& out );
 
 	bool proof_layer ( const void* from, int32_t index, double time, draw::canvas& out );
+
+	bool proof_mask ( const void* from, int32_t index, double time, draw::outline& out );
+
+	bool proof_sound ( const void* from, double start, double end, base::list < float >& out );
 
 	void fx_picture ( draw::canvas& out );
 

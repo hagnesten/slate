@@ -577,6 +577,37 @@ const media::lut* proof::proof_look_find ( uint64_t id ) {
 
 draw::canvas proof::proof_frames;
 
+bool proof::proof_mask ( const void* from, int32_t index, double time, draw::outline& out ) {
+	float turn = static_cast < float > ( index % 7 ) * 0.4f + static_cast < float > ( time );
+
+	out = draw::outline { };
+
+	for ( int32_t i = 0; i < 7; i++ ) {
+		float angle = turn + static_cast < float > ( i ) * 2.0f * base::pi / 7.0f;
+		float reach = i % 2 == 0 ? 9.0f : 5.5f;
+
+		draw::outline_point ( out, 20.3f + base::cosine ( angle ) * reach * 1.6f, 11.7f + base::sine ( angle ) * reach );
+	}
+
+	draw::outline_close ( out );
+
+	return true;
+}
+
+bool proof::proof_sound ( const void* from, double start, double end, base::list < float >& out ) {
+	int32_t count = static_cast < int32_t > ( ( end - start ) * 48000.0 + 0.5 );
+
+	out.clear ( );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		float t = static_cast < float > ( i ) / 48000.0f;
+
+		out.push ( 0.4f * base::sine ( 2.0f * base::pi * 440.0f * t ) + 0.2f * base::sine ( 2.0f * base::pi * 2500.0f * t ) + 0.05f * base::sine ( 2.0f * base::pi * 90.0f * t ) );
+	}
+
+	return true;
+}
+
 bool proof::proof_moment ( const void* from, double time, draw::canvas& out ) {
 	return proof_layer ( from, 0, time, out );
 }
@@ -677,6 +708,8 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			when.length = 2.0;
 			when.fetch = proof_moment;
 			when.fetch_layer = proof_layer;
+			when.fetch_mask = proof_mask;
+			when.fetch_sound = proof_sound;
 			proof_frames = start;
 			each.apply ( processor, values, when );
 			fine = fx::shade_apply ( each, graphics, values, when );
