@@ -130,6 +130,9 @@
     <Filter Include="src\base\digest">
       <UniqueIdentifier>{A239B516-A524-4579-BF29-492C0838A7C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\fourier">
+      <UniqueIdentifier>{0B2DC387-B18E-4B81-9D32-F476FF2D753D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\json">
       <UniqueIdentifier>{85F78C17-B774-4F20-B15A-CF167A0313BD}</UniqueIdentifier>
     </Filter>
@@ -357,6 +360,9 @@
     </Filter>
     <Filter Include="src\fx\sounds">
       <UniqueIdentifier>{5212681A-1F34-4434-9D8C-D4B67DF2B900}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\strokes">
+      <UniqueIdentifier>{14868250-DE8A-43C2-97A8-2F06717BA492}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\stylize">
       <UniqueIdentifier>{C68C3BD2-0D38-42B6-8324-EAB7E65660FD}</UniqueIdentifier>
@@ -930,6 +936,9 @@
     <ClCompile Include="src\base\digest\digest.cpp">
       <Filter>src\base\digest</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\fourier\fourier.cpp">
+      <Filter>src\base\fourier</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\json\json.cpp">
       <Filter>src\base\json</Filter>
     </ClCompile>
@@ -1142,6 +1151,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\sounds\sounds.cpp">
       <Filter>src\fx\sounds</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\strokes\strokes.cpp">
+      <Filter>src\fx\strokes</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\stylize\stylize.cpp">
       <Filter>src\fx\stylize</Filter>
@@ -1641,6 +1653,9 @@
     <ClInclude Include="src\base\digest\digest.h">
       <Filter>src\base\digest</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\fourier\fourier.h">
+      <Filter>src\base\fourier</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\json\json.h">
       <Filter>src\base\json</Filter>
     </ClInclude>
@@ -1859,6 +1874,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\sounds\sounds.h">
       <Filter>src\fx\sounds</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\strokes\strokes.h">
+      <Filter>src\fx\strokes</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\stylize\stylize.h">
       <Filter>src\fx\stylize</Filter>

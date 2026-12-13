@@ -22,6 +22,7 @@
 #include "fx/time/time.h"
 #include "fx/simulate/simulate.h"
 #include "fx/maps/maps.h"
+#include "fx/strokes/strokes.h"
 #include "fx/extras/extras.h"
 #include "fx/finals/finals.h"
 #include "fx/color_shaders/color_shaders.h"
@@ -161,6 +162,7 @@ void fx::catalog_fill ( ) {
 	time_add ( );
 	simulate_add ( );
 	maps_add ( );
+	strokes_add ( );
 	extras_add ( );
 	finals_add ( );
 	channels_add ( );

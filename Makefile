@@ -63,6 +63,7 @@ SOURCES = \
 	src/base/base64/base64.cpp \
 	src/base/bits/bits.cpp \
 	src/base/digest/digest.cpp \
+	src/base/fourier/fourier.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/memory/memory.cpp \
@@ -134,6 +135,7 @@ SOURCES = \
 	src/fx/shading/shading.cpp \
 	src/fx/simulate/simulate.cpp \
 	src/fx/sounds/sounds.cpp \
+	src/fx/strokes/strokes.cpp \
 	src/fx/stylize/stylize.cpp \
 	src/fx/stylize_shaders/stylize_shaders.cpp \
 	src/fx/table_shaders/table_shaders.cpp \
@@ -302,6 +304,7 @@ HEADERS = \
 	src/base/base64/base64.h \
 	src/base/bits/bits.h \
 	src/base/digest/digest.h \
+	src/base/fourier/fourier.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
 	src/base/math/math.h \
@@ -375,6 +378,7 @@ HEADERS = \
 	src/fx/shading/shading.h \
 	src/fx/simulate/simulate.h \
 	src/fx/sounds/sounds.h \
+	src/fx/strokes/strokes.h \
 	src/fx/stylize/stylize.h \
 	src/fx/stylize_shaders/stylize_shaders.h \
 	src/fx/table_shaders/table_shaders.h \
