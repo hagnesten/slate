@@ -1,0 +1,23 @@
+comp_create name="Shapes" width=1920 height=1080 duration=4
+comp_set background=#14181d
+layer_add_shape name=Ring shape=ellipse width=260 height=260 color=#e6c34a
+property_set property=position value=360,330
+shape_part_add shape=ellipse width=150 merge=subtract
+layer_add_shape name=Badge shape=rectangle width=240 height=240 roundness=30 color=#3e7bd6
+property_set property=position value=760,330
+shape_part_add shape=ellipse width=240 x=110 y=-110 merge=exclude
+layer_add_shape name=Cog shape=polygon points=12 width=240 color=#3ec7a0
+property_set property=position value=1160,330
+shape_operator zig_size=10 zig_ridges=3
+layer_add_shape name=Spiral shape=star points=6 width=240 color=#e5484d
+property_set property=position value=1560,330
+shape_operator twist=120
+layer_add_shape name=Grow shape=star points=5 width=200 color=#a3aab2
+property_set property=position value=560,760
+shape_operator offset=20
+layer_add_path name=Morph points="-120,-80 120,-80 120,80 -120,80" color=#e6c34a
+property_set property=position value=1160,760
+shape_path_key time=0 points="-120,-80 120,-80 120,80 -120,80"
+shape_path_key time=2 points="0,-140 140,0 0,140 -140,0"
+comp_time time=1
+layer_select layer=Badge

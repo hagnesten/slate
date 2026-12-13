@@ -85,6 +85,10 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
 | `slate_shape_trim` | Shows part of a shape's outline with `start`, `end` and `offset` in percent; `draw_seconds=1` keyframes it to draw itself on. Adds `trim_start`, `trim_end` and `trim_offset`. |
 | `slate_shape_repeat` | Draws `copies` of a shape, each stepped by `offset`, `rotation` and `scale`. Adds `repeat_copies`, `repeat_offset`, `repeat_rotation` and `repeat_scale`. |
+| `slate_shape_part_add` | Adds another `shape` (rectangle, ellipse, star, polygon or path with `points_list`) to a shape layer at `x`, `y` with `width` and `height`, merged by `merge` add, subtract, intersect or exclude. |
+| `slate_shape_part_remove` | Takes one added shape off, or all with `part=0`. |
+| `slate_shape_operator` | Sets path operators on a shape layer: `offset`, `zig_size` with `zig_ridges`, `twist`, `wiggle_size` with `wiggle_detail`. Each becomes a keyframable property. |
+| `slate_shape_path_key` | Keyframes a pen path layer's `points` at `time`; keys with the same number of points blend. |
 | `slate_text_animate` | Brings a text layer in or out letter by letter: `preset` type, pop, rise, spin or fade, `at` in or out, `seconds`. It adds `range_start`, `range_end`, `range_soft`, `char_offset`, `char_scale`, `char_rotation` and for fade `char_opacity`, which keyframe like any property. |
 | `slate_text_range` | Sets a text layer's range selector: `unit` letters, words or lines, `start`, `end` and `soft` in percent, and what the selected part gets: `opacity`, `color`, `offset` as x,y, `scale` and `rotation`. |
 | `slate_text_box` | Turns a text layer into paragraph text that wraps inside a `width` by `height` box, or back to point text with width 0. |

@@ -50,6 +50,10 @@ Captions import from .srt and .vtt as timed text layers and export back, and com
 
 ![Shapes, text and blend modes](docs/media/title.png)
 
+Shape layers group shapes with boolean merges and reshape them with offset, zig zag, twist and wiggle operators; pen paths morph between keyframes:
+
+![Shape merges, operators and a morph](docs/media/shape_ops.png)
+
 Text uses any installed TrueType or OpenType family, read and kerned by Slate's own font reader:
 
 ![Text in three installed families](docs/media/fonts.png)
