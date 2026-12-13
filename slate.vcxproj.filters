@@ -244,6 +244,9 @@
     <Filter Include="src\draw\canvas">
       <UniqueIdentifier>{D87B16FE-BEA0-42A4-AF42-7B5281B06AF9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\flow">
+      <UniqueIdentifier>{85A999EF-CF07-4D6F-A95C-A94F308C1C9F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\gpu_blend">
       <UniqueIdentifier>{B6D916C7-CAC3-4B66-8CDF-CA57FB42C713}</UniqueIdentifier>
     </Filter>
@@ -715,6 +718,9 @@
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\flow_proof">
+      <UniqueIdentifier>{173B8255-9185-4840-84B1-013E5225B89E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\font_proof">
       <UniqueIdentifier>{396EFC68-4A3E-4968-BA76-4D3910C87330}</UniqueIdentifier>
     </Filter>
@@ -1121,6 +1127,9 @@
     </ClCompile>
     <ClCompile Include="src\draw\canvas\canvas.cpp">
       <Filter>src\draw\canvas</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\flow\flow.cpp">
+      <Filter>src\draw\flow</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\gpu_blend\gpu_blend.cpp">
       <Filter>src\draw\gpu_blend</Filter>
@@ -1533,6 +1542,9 @@
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\flow_proof\flow_proof.cpp">
+      <Filter>src\proof\flow_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\font_proof\font_proof.cpp">
       <Filter>src\proof\font_proof</Filter>
     </ClCompile>
@@ -1928,6 +1940,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\canvas\canvas.h">
       <Filter>src\draw\canvas</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\flow\flow.h">
+      <Filter>src\draw\flow</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\gpu_blend\gpu_blend.h">
       <Filter>src\draw\gpu_blend</Filter>
@@ -2354,6 +2369,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\flow_proof\flow_proof.h">
+      <Filter>src\proof\flow_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\font_proof\font_proof.h">
       <Filter>src\proof\font_proof</Filter>

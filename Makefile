@@ -97,6 +97,7 @@ SOURCES = \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
 	src/draw/canvas/canvas.cpp \
+	src/draw/flow/flow.cpp \
 	src/draw/gpu_blend/gpu_blend.cpp \
 	src/draw/gpu_compose/gpu_compose.cpp \
 	src/draw/gpu_depth/gpu_depth.cpp \
@@ -234,6 +235,7 @@ SOURCES = \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/flow_proof/flow_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
@@ -368,6 +370,7 @@ HEADERS = \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
 	src/draw/canvas/canvas.h \
+	src/draw/flow/flow.h \
 	src/draw/gpu_blend/gpu_blend.h \
 	src/draw/gpu_compose/gpu_compose.h \
 	src/draw/gpu_depth/gpu_depth.h \
@@ -510,6 +513,7 @@ HEADERS = \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/flow_proof/flow_proof.h \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/grade_proof/grade_proof.h \
