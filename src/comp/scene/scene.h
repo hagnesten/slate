@@ -64,6 +64,9 @@ namespace comp {
 		base::list < float > mesh_depth;
 		base::list < float > mesh_color;
 		base::list < float > mesh_normal;
+		base::list < float > mesh_world;
+		float mesh_low [ 3 ] = { };
+		float mesh_high [ 3 ] = { };
 	};
 
 	struct scene_lamp {
@@ -119,6 +122,10 @@ namespace comp {
 	void scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32_t width, int32_t height );
 
 	bool scene_mesh_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out );
+
+	void scene_texel ( const media::picture& image, float u, float v, float* out );
+
+	bool scene_mesh_blocks ( const scene_plane& plane, const float* point, const float* toward );
 
 	bool scene_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out );
 

@@ -213,6 +213,7 @@ const proof::entry proof::entries [ ] = {
 	{ "undo_survives_saving", undo_survives_saving },
 	{ "screen_records_into_footage", screen_records_into_footage },
 	{ "models_load_and_draw_in_depth", models_load_and_draw_in_depth },
+	{ "models_take_textures_and_cast_shadows", models_take_textures_and_cast_shadows },
 	{ "speech_transcribes_like_whisper", speech_transcribes_like_whisper },
 	{ "aac_encodes_and_decodes", aac_encodes_and_decodes },
 	{ "webp_animations_play", webp_animations_play },

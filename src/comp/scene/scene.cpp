@@ -322,6 +322,25 @@ void comp::scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32
 
 	plane.mesh_width = width;
 	plane.mesh_height = height;
+	plane.mesh_world.clear ( );
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		plane.mesh_low [ c ] = 1.0e30f;
+		plane.mesh_high [ c ] = -1.0e30f;
+	}
+
+	for ( int32_t i = 0; i + 2 < model.points.count ( ); i += 3 ) {
+		float placed [ 3 ];
+
+		scene_model_point ( plane, model.points.data ( ) + i, placed );
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			plane.mesh_world.push ( placed [ c ] );
+			plane.mesh_low [ c ] = base::least ( plane.mesh_low [ c ], placed [ c ] );
+			plane.mesh_high [ c ] = base::most ( plane.mesh_high [ c ], placed [ c ] );
+		}
+	}
+
 	plane.mesh_depth.resize ( width * height );
 	plane.mesh_color.resize ( width * height * 4 );
 	plane.mesh_normal.resize ( width * height * 3 );
@@ -337,7 +356,8 @@ void comp::scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32
 		bool behind = false;
 
 		for ( int32_t k = 0; k < 3; k++ ) {
-			scene_model_point ( plane, model.points.data ( ) + t * 9 + k * 3, points [ k ] );
+			for ( int32_t c = 0; c < 3; c++ )
+				points [ k ] [ c ] = plane.mesh_world [ t * 9 + k * 3 + c ];
 
 			float rx = points [ k ] [ 0 ] - view.eye [ 0 ];
 			float ry = points [ k ] [ 1 ] - view.eye [ 1 ];
@@ -402,17 +422,108 @@ void comp::scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32
 				if ( plane.mesh_depth [ at ] > 0.0f && plane.mesh_depth [ at ] <= depth )
 					continue;
 
+				float texel [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+				int32_t look = t < model.looks.count ( ) ? model.looks [ t ] : -1;
+
+				if ( look >= 0 && look < model.images.count ( ) && t * 6 + 5 < model.uvs.count ( ) ) {
+					const float* spot = model.uvs.data ( ) + t * 6;
+					float u = ( w0 * spot [ 0 ] * inverse [ 0 ] + w1 * spot [ 2 ] * inverse [ 1 ] + w2 * spot [ 4 ] * inverse [ 2 ] ) / near;
+					float v = ( w0 * spot [ 1 ] * inverse [ 0 ] + w1 * spot [ 3 ] * inverse [ 1 ] + w2 * spot [ 5 ] * inverse [ 2 ] ) / near;
+
+					scene_texel ( model.images [ look ], u, v, texel );
+				}
+
+				float alpha = tint [ 3 ] * texel [ 3 ];
+
+				if ( alpha <= 0.0f )
+					continue;
+
 				plane.mesh_depth [ at ] = depth;
 
 				for ( int32_t c = 0; c < 3; c++ ) {
-					plane.mesh_color [ at * 4 + c ] = tint [ c ] * tint [ 3 ];
+					plane.mesh_color [ at * 4 + c ] = tint [ c ] * texel [ c ] * alpha;
 					plane.mesh_normal [ at * 3 + c ] = normal [ c ];
 				}
 
-				plane.mesh_color [ at * 4 + 3 ] = tint [ 3 ];
+				plane.mesh_color [ at * 4 + 3 ] = alpha;
 			}
 		}
 	}
+}
+
+void comp::scene_texel ( const media::picture& image, float u, float v, float* out ) {
+	if ( image.width < 1 || image.height < 1 || image.rgba.count ( ) < image.width * image.height * 4 ) {
+		out [ 0 ] = 1.0f;
+		out [ 1 ] = 1.0f;
+		out [ 2 ] = 1.0f;
+		out [ 3 ] = 1.0f;
+
+		return;
+	}
+
+	float wrapped_u = u - base::floor ( u );
+	float wrapped_v = v - base::floor ( v );
+	int32_t x = base::clamp ( static_cast < int32_t > ( wrapped_u * static_cast < float > ( image.width ) ), 0, image.width - 1 );
+	int32_t y = base::clamp ( static_cast < int32_t > ( wrapped_v * static_cast < float > ( image.height ) ), 0, image.height - 1 );
+	const uint8_t* pixel = image.rgba.data ( ) + ( y * image.width + x ) * 4;
+	float encoded [ 4 ] = { pixel [ 0 ] / 255.0f, pixel [ 1 ] / 255.0f, pixel [ 2 ] / 255.0f, pixel [ 3 ] / 255.0f };
+
+	draw::working_color ( encoded, out );
+	out [ 3 ] = encoded [ 3 ];
+}
+
+bool comp::scene_mesh_blocks ( const scene_plane& plane, const float* point, const float* toward ) {
+	float near = 0.0f;
+	float far = 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		if ( base::absolute ( toward [ c ] ) < 1.0e-9f ) {
+			if ( point [ c ] < plane.mesh_low [ c ] || point [ c ] > plane.mesh_high [ c ] )
+				return false;
+
+			continue;
+		}
+
+		float a = ( plane.mesh_low [ c ] - point [ c ] ) / toward [ c ];
+		float b = ( plane.mesh_high [ c ] - point [ c ] ) / toward [ c ];
+
+		near = base::most ( near, base::least ( a, b ) );
+		far = base::least ( far, base::most ( a, b ) );
+
+		if ( near > far )
+			return false;
+	}
+
+	for ( int32_t i = 0; i + 8 < plane.mesh_world.count ( ); i += 9 ) {
+		const float* p = plane.mesh_world.data ( ) + i;
+		float e1 [ 3 ] = { p [ 3 ] - p [ 0 ], p [ 4 ] - p [ 1 ], p [ 5 ] - p [ 2 ] };
+		float e2 [ 3 ] = { p [ 6 ] - p [ 0 ], p [ 7 ] - p [ 1 ], p [ 8 ] - p [ 2 ] };
+		float h [ 3 ] = { toward [ 1 ] * e2 [ 2 ] - toward [ 2 ] * e2 [ 1 ], toward [ 2 ] * e2 [ 0 ] - toward [ 0 ] * e2 [ 2 ], toward [ 0 ] * e2 [ 1 ] - toward [ 1 ] * e2 [ 0 ] };
+		float a = e1 [ 0 ] * h [ 0 ] + e1 [ 1 ] * h [ 1 ] + e1 [ 2 ] * h [ 2 ];
+
+		if ( base::absolute ( a ) < 1.0e-9f )
+			continue;
+
+		float f = 1.0f / a;
+		float s [ 3 ] = { point [ 0 ] - p [ 0 ], point [ 1 ] - p [ 1 ], point [ 2 ] - p [ 2 ] };
+		float u = f * ( s [ 0 ] * h [ 0 ] + s [ 1 ] * h [ 1 ] + s [ 2 ] * h [ 2 ] );
+
+		if ( u < 0.0f || u > 1.0f )
+			continue;
+
+		float q [ 3 ] = { s [ 1 ] * e1 [ 2 ] - s [ 2 ] * e1 [ 1 ], s [ 2 ] * e1 [ 0 ] - s [ 0 ] * e1 [ 2 ], s [ 0 ] * e1 [ 1 ] - s [ 1 ] * e1 [ 0 ] };
+		float v = f * ( toward [ 0 ] * q [ 0 ] + toward [ 1 ] * q [ 1 ] + toward [ 2 ] * q [ 2 ] );
+
+		if ( v < 0.0f || u + v > 1.0f )
+			continue;
+
+		float t = f * ( e2 [ 0 ] * q [ 0 ] + e2 [ 1 ] * q [ 1 ] + e2 [ 2 ] * q [ 2 ] );
+
+		if ( t > 0.0001f && t < 1.0f )
+			return true;
+	}
+
+	return false;
 }
 
 bool comp::scene_mesh_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out ) {
@@ -563,8 +674,15 @@ float comp::scene_shadow ( const scene_plane* planes, int32_t count, int32_t sel
 	for ( int32_t i = 0; i < count && lit > 0.0f; i++ ) {
 		const scene_plane& other = planes [ i ];
 
-		if ( i == self || !other.which->casts_shadows || other.model )
+		if ( i == self || !other.which->casts_shadows )
 			continue;
+
+		if ( other.model ) {
+			if ( scene_mesh_blocks ( other, point, toward ) )
+				lit *= 1.0f - lamp.darkness;
+
+			continue;
+		}
 
 		float denom = other.facing [ 0 ] * toward [ 0 ] + other.facing [ 1 ] * toward [ 1 ] + other.facing [ 2 ] * toward [ 2 ];
 

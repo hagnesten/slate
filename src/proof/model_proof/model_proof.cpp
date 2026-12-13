@@ -86,3 +86,87 @@ bool proof::models_load_and_draw_in_depth ( ) {
 
 	return parsed && binary && built && drawn;
 }
+
+bool proof::models_take_textures_and_cast_shadows ( ) {
+	base::list < uint8_t > buffer;
+	base::list < uint8_t > png;
+	base::writer encoded;
+	base::writer image;
+	base::writer text;
+	base::writer path;
+	media::picture swatch;
+	const float spots [ 8 ] = { 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f };
+
+	model_square ( buffer );
+	buffer.resize ( 92 );
+	base::copy ( buffer.data ( ) + 60, spots, 32 );
+	swatch.width = 2;
+	swatch.height = 1;
+	swatch.rgba.resize ( 8 );
+
+	const uint8_t colors [ 8 ] = { 255, 0, 0, 255, 0, 255, 0, 255 };
+
+	base::copy ( swatch.rgba.data ( ), colors, 8 );
+
+	if ( !media::png_write ( swatch, true, png ) )
+		return false;
+
+	base::base64_write ( buffer.data ( ), buffer.count ( ), encoded );
+	base::base64_write ( png.data ( ), png.count ( ), image );
+	text.add ( "{\"asset\":{\"version\":\"2.0\"},\"nodes\":[{\"mesh\":0}],\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"TEXCOORD_0\":2},\"indices\":1,\"material\":0}]}],\"materials\":[{\"pbrMetallicRoughness\":{\"baseColorTexture\":{\"index\":0}}}],\"textures\":[{\"source\":0}],\"images\":[{\"uri\":\"data:image/png;base64," ).add ( image.get ( ) );
+	text.add ( "\"}],\"accessors\":[{\"bufferView\":0,\"componentType\":5126,\"count\":4,\"type\":\"VEC3\"},{\"bufferView\":1,\"componentType\":5123,\"count\":6,\"type\":\"SCALAR\"},{\"bufferView\":2,\"componentType\":5126,\"count\":4,\"type\":\"VEC2\"}],\"bufferViews\":[{\"buffer\":0,\"byteOffset\":0,\"byteLength\":48},{\"buffer\":0,\"byteOffset\":48,\"byteLength\":12},{\"buffer\":0,\"byteOffset\":60,\"byteLength\":32}],\"buffers\":[{\"byteLength\":92,\"uri\":\"data:application/octet-stream;base64," ).add ( encoded.get ( ) ).add ( "\"}]}" );
+	temp_path ( "slate_proof_painted.gltf", path );
+
+	if ( !host::write_file ( path.get ( ), text.get ( ), text.size ( ) ) )
+		return false;
+
+	base::writer script;
+	base::writer out;
+	draw::canvas plain;
+	draw::canvas lit;
+	draw::canvas shaded;
+
+	comp::project_reset ( );
+	script.add ( "comp_create name=Painted width=200 height=200 duration=1\ncomp_set background=#000000\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_painted.gltf name=Card" );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* in = comp::project_find ( "Painted" );
+	bool painted = false;
+	bool darker = false;
+
+	if ( built && in ) {
+		comp::compose_frame ( *in, 0.0, plain );
+
+		const float* left = plain.rgba.data ( ) + ( 100 * 200 + 70 ) * 4;
+		const float* right = plain.rgba.data ( ) + ( 100 * 200 + 130 ) * 4;
+
+		painted = left [ 0 ] > 0.8f && left [ 1 ] < 0.05f && right [ 1 ] > 0.8f && right [ 0 ] < 0.05f;
+	}
+
+	built = built && actions::script_run ( "layer_add_solid name=Floor color=#ffffff width=400 height=400\nlayer_3d\nproperty_set property=position value=100,100,300\nlayer_add_light ambient=10\nproperty_set property=position value=100,-150,-300\nlight_set shadows=true", out ) == 0;
+	in = comp::project_find ( "Painted" );
+
+	if ( built && in ) {
+		comp::compose_frame ( *in, 0.0, lit );
+		actions::script_run ( "layer_material layer=Card casts_shadows=true", out );
+		in = comp::project_find ( "Painted" );
+		comp::compose_frame ( *in, 0.0, shaded );
+
+		double before = 0.0;
+		double after = 0.0;
+		int32_t changed = 0;
+
+		for ( int32_t i = 0; i < 200 * 200; i++ ) {
+			before += lit.rgba [ i * 4 ];
+			after += shaded.rgba [ i * 4 ];
+			changed += lit.rgba [ i * 4 + 2 ] - shaded.rgba [ i * 4 + 2 ] > 0.2f ? 1 : 0;
+		}
+
+		darker = after < before - 50.0 && changed > 200;
+	}
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return built && painted && darker;
+}
