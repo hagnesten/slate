@@ -32,6 +32,9 @@ void workbench::tracker_view ( draw::rect area ) {
 	inspector_choice ( studio::stage_id ( "point", id ), studio::cut_top ( body, tall ), "Follow a spot", "Track", "track_point x= y=" );
 	inspector_choice ( studio::stage_id ( "steady", id ), studio::cut_top ( body, tall ), "Hold a layer still", "Stabilize", "track_stabilize track=" );
 	inspector_choice ( studio::stage_id ( "attach", id ), studio::cut_top ( body, tall ), "Make a layer follow", "Attach", "track_attach track=" );
+	inspector_choice ( studio::stage_id ( "plane", id ), studio::cut_top ( body, tall ), "Pin onto a surface", "Plane", "track_plane corners=" );
+	inspector_choice ( studio::stage_id ( "warp", id ), studio::cut_top ( body, tall ), "Smooth a shaky shot", "Warp", "stabilize_warp smoothness=" );
+	inspector_choice ( studio::stage_id ( "camera", id ), studio::cut_top ( body, tall ), "Solve the camera", "Camera", "camera_track points=" );
 	studio::cut_top ( body, studio::px ( 8.0f ) );
 	studio::divider_across ( body.x, body.y, body.w );
 	inspector_caption ( studio::cut_top ( body, tall ), "Tracks" );
