@@ -39,11 +39,46 @@ namespace studio {
 		float bottom_share = 0.0f;
 	};
 
+	enum class dock_slot : int32_t {
+		LEFT,
+		RIGHT,
+		BOTTOM,
+		COUNT
+	};
+
 	constexpr int32_t workspace_count = static_cast < int32_t > ( workspace::COUNT );
+
+	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::CURVES ) + 1;
+
+	constexpr int32_t dock_slot_count = static_cast < int32_t > ( dock_slot::COUNT );
 
 	extern const char* const workspace_names [ workspace_count ];
 
-	extern const workspace_plan workspace_plans [ workspace_count ];
+	extern const char* const view_names [ view_count ];
+
+	extern const char* const dock_slot_names [ dock_slot_count ];
+
+	constexpr workspace_plan workspace_plans [ workspace_count ] = {
+		{ view_kind::BIN, view_kind::INSPECTOR, view_kind::TIMELINE, 304.0f, 320.0f, 0.42f },
+		{ view_kind::EFFECTS, view_kind::INSPECTOR, view_kind::TIMELINE, 264.0f, 344.0f, 0.46f },
+		{ view_kind::SCOPES, view_kind::CURVES, view_kind::TIMELINE, 360.0f, 360.0f, 0.30f },
+		{ view_kind::BIN, view_kind::MIXER, view_kind::TIMELINE, 264.0f, 416.0f, 0.50f },
+		{ view_kind::TEMPLATES, view_kind::CHARACTER, view_kind::TIMELINE, 304.0f, 344.0f, 0.36f },
+		{ view_kind::TRACKER, view_kind::INSPECTOR, view_kind::TIMELINE, 304.0f, 320.0f, 0.30f },
+		{ view_kind::BIN, view_kind::QUEUE, view_kind::NONE, 304.0f, 440.0f, 0.0f }
+	};
+
+	extern workspace_plan workspace_layouts [ workspace_count ];
+
+	bool view_named ( const char* name, view_kind& out );
+
+	bool dock_slot_named ( const char* name, dock_slot& out );
+
+	view_kind& workspace_slot ( workspace_plan& plan, dock_slot slot );
+
+	void workspace_place ( workspace which, dock_slot slot, view_kind kind );
+
+	void workspace_reset ( workspace which );
 
 	extern const draw::icon workspace_icons [ workspace_count ];
 
