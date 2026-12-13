@@ -478,7 +478,7 @@ bool proof::golden_frames_agree ( ) {
 	}
 
 	const char* scenes [ 2 ] = {
-		"comp_create name=Lit width=200 height=150 duration=1\nlayer_add_solid name=Wall color=#d08040 width=120 height=90\nlayer_3d\nproperty_set property=rotation_y value=35\nproperty_set property=rotation_x value=-20\nlayer_add_light ambient=15\nproperty_set property=position value=60,40,-260\nlayer_add_camera name=Lens\nproperty_set property=position value=130,70,-300",
+		"comp_create name=Lit width=200 height=150 duration=1\nlayer_add_solid name=Wall color=#d08040 width=120 height=90\nlayer_3d\nproperty_set property=rotation_y value=35\nproperty_set property=rotation_x value=-20\nlayer_add_light ambient=15\nproperty_set property=position value=60,40,-260\nlayer_add_camera name=Lens\nproperty_set property=position value=130,70,-300\nproperty_set property=rotation_y value=6\nproperty_set property=rotation_x value=-4\nproperty_set property=rotation value=3",
 		"comp_create name=Inner width=60 height=40\nlayer_add_solid name=Dot color=#40a0ff width=30 height=20\ncomp_create name=Outer width=200 height=150\nlayer_add_comp source=Inner\nproperty_set property=rotation value=33\nproperty_set property=scale value=170,60\nlayer_add_comp source=Inner\nproperty_set property=scale value=35\nproperty_set property=position value=150,40\nlayer_set blend=screen"
 	};
 

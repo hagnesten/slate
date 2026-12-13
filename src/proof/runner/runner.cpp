@@ -11,6 +11,7 @@
 #include "proof/anim_proof/anim_proof.h"
 #include "proof/watch_proof/watch_proof.h"
 #include "proof/sound_proof/sound_proof.h"
+#include "proof/solve_proof/solve_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -130,6 +131,8 @@ const proof::entry proof::entries [ ] = {
 	{ "tidy_tools_arrange_and_key", tidy_tools_arrange_and_key },
 	{ "keyframe_assistants_shape_motion", keyframe_assistants_shape_motion },
 	{ "time_effects_reach_other_frames", time_effects_reach_other_frames },
+	{ "camera_solver_recovers_a_known_move", camera_solver_recovers_a_known_move },
+	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
 	{ "speech_and_beats_are_found", speech_and_beats_are_found },
 	{ "own_templates_save_and_return", own_templates_save_and_return },
