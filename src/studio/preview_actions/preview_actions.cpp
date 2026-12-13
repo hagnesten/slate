@@ -5,6 +5,9 @@
 #include "comp/project/project.h"
 #include "comp/proxy/proxy.h"
 #include "comp/compose/compose.h"
+#include "comp/footage/footage.h"
+#include "media/video/avc/avc_decode/avc_decode.h"
+#include "host/vdec/vdec.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -167,6 +170,22 @@ bool studio::preview_drafts ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool studio::video_hardware ( const base::json& args, base::json& result, base::writer& error ) {
+	host::vdec_now.enabled = base::json_flag ( args, "on", host::vdec_now.enabled );
+
+	if ( !host::vdec_now.enabled )
+		host::vdec_close ( );
+
+	media::avc_players_now.players.clear ( );
+	comp::footage_cache_now.clear ( );
+	workbench::preview_clear ( );
+	base::json_put ( result, "on", host::vdec_now.enabled );
+	base::json_put ( result, "available", host::vdec_available ( ) );
+	base::json_put ( result, "decoded", static_cast < double > ( host::vdec_now.decoded ) );
+
+	return true;
+}
+
 bool studio::footage_proxy ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* name = base::json_text ( args, "footage", "" );
 	const char* size = base::json_text ( args, "size", "half" );
@@ -239,6 +258,8 @@ void studio::preview_actions_add ( ) {
 	actions::with_flag ( actions::registry_add ( "preview_proxies", "Use proxies", "View", "Shows movie footage from its smaller proxy files in the viewer when it has them. Final renders always use the full footage.", preview_proxies, false ), "on", false, "true uses proxies, false the full footage; switches when left out" );
 
 	actions::with_flag ( actions::registry_add ( "preview_drafts", "Draft resolution", "View", "Composes the viewer at a half or a quarter of the composition size when the viewer is that much smaller and nothing in the frame is measured in pixels: no effects, masks, paint, pins, roto, fills, 3D or adjustment layers. Final renders are always full size.", preview_drafts, false ), "on", false, "true allows draft resolution, false always composes at full size; switches when left out" );
+
+	actions::with_flag ( actions::registry_add ( "video_hardware", "Hardware video decoding", "View", "Decodes H.264 footage on the graphics card when it can, through Direct3D 11 video decoding, and falls back to the processor for anything it cannot take. Reports whether it is on, whether the card offers it and how many frames it has decoded.", video_hardware, false ), "on", false, "true decodes on the graphics card where possible, false always on the processor; reports the setting when left out" );
 
 	actions::action& proxy = actions::registry_add ( "footage_proxy", "Make proxy", "File", "Writes a smaller Motion-JPEG copy of a movie and links it to the footage, for faster previews. size=none unlinks it.", footage_proxy, true );
 
