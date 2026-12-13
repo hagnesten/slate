@@ -7,5 +7,7 @@ namespace proof {
 
 	bool vorbis_lacing_splits ( );
 
+	bool vorbis_lsp_floor_matches ( );
+
 	bool vorbis_decodes_like_ffmpeg ( );
 }

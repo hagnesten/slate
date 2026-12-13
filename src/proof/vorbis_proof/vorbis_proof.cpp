@@ -1,5 +1,6 @@
 #include "proof/vorbis_proof/vorbis_proof.h"
 #include "proof/vorbis_samples/vorbis_samples.h"
+#include "proof/vorbis_lsp_samples/vorbis_lsp_samples.h"
 #include "media/sound/ogg/ogg.h"
 #include "media/video/mkv/mkv.h"
 #include "base/math/math.h"
@@ -131,5 +132,20 @@ bool proof::vorbis_decodes_like_ffmpeg ( ) {
 	bool level = read && base::absolute ( static_cast < float > ( energy / vorbis_sample_energy - 1.0 ) ) < 1.0e-4f;
 	bool refused = !media::ogg_read ( vorbis_sample, 200, decoded );
 
-	return close && level && refused && vorbis_lacing_splits ( );
+	return close && level && refused && vorbis_lacing_splits ( ) && vorbis_lsp_floor_matches ( );
+}
+
+bool proof::vorbis_lsp_floor_matches ( ) {
+	media::sound decoded;
+	bool read = media::ogg_read ( vorbis_lsp_sample, vorbis_lsp_sample_size, decoded ) && decoded.rate == 44100 && decoded.channels == 1 && decoded.samples.count ( ) == vorbis_lsp_sample_values;
+	bool close = read;
+	double energy = 0.0;
+
+	for ( int32_t i = 0; close && i < 6; i++ )
+		close = base::absolute ( decoded.samples [ vorbis_lsp_sample_picks [ i ] ] - vorbis_lsp_sample_expected [ i ] ) < 1.0e-5f;
+
+	for ( int32_t i = 0; read && i < decoded.samples.count ( ); i++ )
+		energy += static_cast < double > ( decoded.samples [ i ] ) * decoded.samples [ i ];
+
+	return close && base::absolute ( static_cast < float > ( energy / vorbis_lsp_sample_energy - 1.0 ) ) < 1.0e-4f;
 }
