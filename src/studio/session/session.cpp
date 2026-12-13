@@ -153,11 +153,16 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	host::speaker_close ( );
 	host::window_close ( );
 
+	bool quick = true;
+
 	if ( frame_limit > 0 ) {
 		base::writer line;
 
-		host::print ( line.add ( "first frame shown " ).number ( static_cast < int64_t > ( session_now.first_shown * 1000.0 + 0.5 ) ).add ( " ms after launch\n" ).get ( ) );
+		host::print ( line.add ( "first frame shown " ).number ( static_cast < int64_t > ( session_now.first_shown * 1000.0 + 0.5 ) ).add ( " ms after launch against the 300 ms budget\n" ).get ( ) );
+#if defined ( SLATE_RELEASE )
+		quick = session_now.first_shown < 0.3;
+#endif
 	}
 
-	return shown ? 0 : 4;
+	return !shown ? 4 : quick ? 0 : 5;
 }
