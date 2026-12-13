@@ -19,6 +19,7 @@
 #include "proof/join_proof/join_proof.h"
 #include "proof/text_proof/text_proof.h"
 #include "proof/angle_proof/angle_proof.h"
+#include "proof/flow_proof/flow_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -155,6 +156,7 @@ const proof::entry proof::entries [ ] = {
 	{ "joined_clips_blend_across_the_cut", joined_clips_blend_across_the_cut },
 	{ "text_selects_words_lines_and_boxes", text_selects_words_lines_and_boxes },
 	{ "multicam_angles_cut_live", multicam_angles_cut_live },
+	{ "pixel_motion_moves_between_frames", pixel_motion_moves_between_frames },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
