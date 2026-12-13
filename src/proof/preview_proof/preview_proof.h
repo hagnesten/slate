@@ -10,4 +10,6 @@ namespace proof {
 	bool drafts_compose_smaller ( );
 
 	bool drafts_halve_footage ( );
+
+	bool speed_budget_composition ( );
 }
