@@ -11,5 +11,7 @@ namespace actions {
 
 	bool key_from_data ( const base::json& args, base::json& result, base::writer& error );
 
+	bool audio_duck ( const base::json& args, base::json& result, base::writer& error );
+
 	void drive_actions_add ( );
 }

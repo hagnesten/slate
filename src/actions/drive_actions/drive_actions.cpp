@@ -2,6 +2,7 @@
 #include "actions/property_actions/property_actions.h"
 #include "actions/registry/registry.h"
 #include "comp/mix/mix.h"
+#include "actions/args/args.h"
 #include "comp/project/project.h"
 #include "host/files/files.h"
 #include "base/table/table.h"
@@ -161,7 +162,135 @@ bool actions::key_from_data ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool actions::audio_duck ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+
+	if ( !in )
+		return false;
+
+	comp::layer* music = args_layer ( *in, args, error );
+	comp::layer* voice = comp::composition_find ( *in, base::json_text ( args, "voice", "" ) );
+	float amount = static_cast < float > ( base::json_number ( args, "amount", -12.0 ) );
+	double fade = base::json_number ( args, "fade", 0.25 );
+	double gap = base::json_number ( args, "gap", 0.5 );
+
+	if ( !music )
+		return false;
+
+	if ( !voice || voice == music ) {
+		error.add ( "voice must name another layer whose sound sets when to duck" );
+
+		return false;
+	}
+
+	comp::property* volume = comp::layer_property ( *music, "volume" );
+
+	if ( !volume || amount > 0.0f || amount < -60.0f || fade < 0.0 || fade > 5.0 || gap < 0.0 || gap > 10.0 ) {
+		error.add ( "the ducked layer needs sound, amount must be -60 to 0 decibels, fade 0 to 5 seconds and gap 0 to 10 seconds" );
+
+		return false;
+	}
+
+	media::sound heard;
+	base::list < float > levels;
+	base::list < double > starts;
+	base::list < double > ends;
+	float loudest = 0.0f;
+
+	heard.rate = comp::footage_rate;
+	heard.channels = 2;
+	heard.samples.resize ( static_cast < int32_t > ( in->duration * comp::footage_rate + 0.5 ) * 2 );
+
+	for ( float& sample : heard.samples )
+		sample = 0.0f;
+
+	comp::mix_layer ( *in, *voice, 0.0, in->duration, heard, 0 );
+
+	int32_t channels = base::most ( heard.channels, 1 );
+	int32_t window = base::most ( heard.rate / 50, 1 );
+	int32_t frames = heard.samples.count ( ) / channels;
+
+	for ( int32_t at = 0; at < frames; at += window ) {
+		double sum = 0.0;
+		int32_t count = 0;
+
+		for ( int32_t i = at; i < at + window && i < frames; i++ ) {
+			for ( int32_t c = 0; c < channels; c++ ) {
+				float value = heard.samples [ i * channels + c ];
+
+				sum += static_cast < double > ( value ) * value;
+				count++;
+			}
+		}
+
+		float level = count ? static_cast < float > ( base::root_wide ( sum / count ) ) : 0.0f;
+
+		levels.push ( level );
+		loudest = base::most ( loudest, level );
+	}
+
+	double step = static_cast < double > ( window ) / base::most ( heard.rate, 1 );
+
+	for ( int32_t i = 0; loudest > 0.0005f && i < levels.count ( ); i++ ) {
+		if ( levels [ i ] < loudest * 0.1f )
+			continue;
+
+		double from = i * step;
+		double to = from + step;
+
+		if ( !starts.empty ( ) && from - ends.back ( ) <= gap ) {
+			ends.back ( ) = to;
+
+			continue;
+		}
+
+		starts.push ( from );
+		ends.push ( to );
+	}
+
+	if ( starts.empty ( ) ) {
+		error.add ( "no sound was heard on '" ).add ( voice->name.get ( ) ).add ( "', so nothing was ducked" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < starts.count ( ); i++ ) {
+		double low_from = starts [ i ];
+		double low_to = ends [ i ];
+		float level [ 4 ] = { };
+
+		comp::property_at ( *volume, base::most ( low_from - fade, 0.0 ), level );
+
+		float full = level [ 0 ];
+		float quiet = full + amount;
+
+		if ( low_from - fade > 0.0 )
+			drive_key ( *volume, low_from - fade, full, 0 );
+
+		drive_key ( *volume, low_from, quiet, 0 );
+		drive_key ( *volume, base::least ( low_to, in->duration ), quiet, 0 );
+
+		if ( low_to + fade < in->duration )
+			drive_key ( *volume, low_to + fade, full, 0 );
+	}
+
+	comp::property_rove ( *volume );
+	base::json_put ( result, "ducked", static_cast < double > ( starts.count ( ) ) );
+	base::json_put ( result, "keys", static_cast < double > ( volume->keys.count ( ) ) );
+
+	return true;
+}
+
 void actions::drive_actions_add ( ) {
+	action& duck = registry_add ( "audio_duck", "Duck under voice", "Layer", "Lowers a layer's volume while another layer is speaking, with short fades in and out, so music sits under the voice.", audio_duck, true );
+
+	with_text ( duck, "comp", false, "Composition name; the open one when left out" );
+	with_text ( duck, "layer", false, "Layer to lower, usually the music; the selected layer when left out" );
+	with_text ( duck, "voice", true, "Layer whose sound sets when to lower it" );
+	with_number ( duck, "amount", false, "How far to lower it, in decibels; -12 when left out" );
+	with_number ( duck, "fade", false, "Seconds to fade down and back up; 0.25 when left out" );
+	with_number ( duck, "gap", false, "Pauses shorter than this stay ducked, in seconds; 0.5 when left out" );
+
 	action& heard = registry_add ( "key_from_audio", "Keys from sound", "Animation", "Puts a keyframe on every frame of a property that follows how loud the composition's sound is: low when it is silent, high at its loudest.", key_from_audio, true );
 
 	with_text ( heard, "comp", false, "Composition name; the open one when left out" );
