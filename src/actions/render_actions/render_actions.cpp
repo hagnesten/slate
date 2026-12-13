@@ -220,8 +220,8 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_tif = size > 4 && base::equal_loose ( path + size - 4, ".tif" );
 	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : "png" );
 	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : "jpeg" );
-	double from = base::json_number ( args, "from", 0.0 );
-	double to = base::json_number ( args, "to", in->duration );
+	double from = base::json_number ( args, "from", comp::composition_work_start ( *in ) );
+	double to = base::json_number ( args, "to", comp::composition_work_end ( *in ) );
 	double scale = base::json_number ( args, "scale", preset ? static_cast < double > ( output::preset_now.scale ) : 100.0 );
 	double quality = base::json_number ( args, "quality", preset ? static_cast < double > ( output::preset_now.quality ) : 90.0 );
 
@@ -376,8 +376,8 @@ void actions::render_actions_add ( ) {
 	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444; h264 for mp4 and mkv, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
-	with_number ( add, "from", false, "Start time in seconds" );
-	with_number ( add, "to", false, "End time in seconds" );
+	with_number ( add, "from", false, "Start time in seconds; the work area's start when left out" );
+	with_number ( add, "to", false, "End time in seconds; the work area's end when left out" );
 	with_number ( add, "scale", false, "Output size in percent, 5 to 100" );
 	with_keys ( add, "Ctrl+M" );
 

@@ -711,7 +711,44 @@ bool actions::marker_move ( const base::json& args, base::json& result, base::wr
 	return true;
 }
 
+bool actions::comp_work_area ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+
+	if ( !in )
+		return false;
+
+	if ( base::json_flag ( args, "clear", false ) ) {
+		in->work_from = 0.0;
+		in->work_to = -1.0;
+	} else {
+		double from = base::json_number ( args, "from", comp::composition_work_start ( *in ) );
+		double to = base::json_number ( args, "to", comp::composition_work_end ( *in ) );
+
+		if ( from < 0.0 || to > in->duration + 0.0001 || to - from < 0.5 / in->rate ) {
+			error.add ( "the work area must lie inside the composition and last at least a frame" );
+
+			return false;
+		}
+
+		in->work_from = from;
+		in->work_to = to;
+	}
+
+	base::json_put ( result, "from", comp::composition_work_start ( *in ) );
+	base::json_put ( result, "to", comp::composition_work_end ( *in ) );
+	base::json_put ( result, "whole", in->work_to <= in->work_from );
+
+	return true;
+}
+
 void actions::tidy_actions_add ( ) {
+	action& work = registry_add ( "comp_work_area", "Set work area", "Composition", "Limits playback and new renders to a stretch of the composition, or clears it so they cover the whole length.", comp_work_area, true );
+
+	with_text ( work, "comp", false, "Composition name; the open one when left out" );
+	with_number ( work, "from", false, "Start in seconds; the current start when left out" );
+	with_number ( work, "to", false, "End in seconds; the current end when left out" );
+	with_flag ( work, "clear", false, "true clears the work area" );
+
 	action& rename = registry_add ( "layer_rename", "Rename layer", "Layer", "Gives a layer a new name.", layer_rename, true );
 
 	with_text ( rename, "comp", false, "Composition name; the open one when left out" );

@@ -56,5 +56,7 @@ namespace actions {
 
 	bool marker_move ( const base::json& args, base::json& result, base::writer& error );
 
+	bool comp_work_area ( const base::json& args, base::json& result, base::writer& error );
+
 	void tidy_actions_add ( );
 }

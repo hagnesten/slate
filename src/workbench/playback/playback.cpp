@@ -14,8 +14,8 @@ void workbench::playback_set ( bool playing ) {
 	playback_now.fed = -1.0;
 	host::speaker_stop ( );
 
-	if ( playback_now.playing && open->time >= open->duration - 0.5 / open->rate )
-		open->time = 0.0;
+	if ( playback_now.playing && ( open->time >= comp::composition_work_end ( *open ) - 0.5 / open->rate || open->time < comp::composition_work_start ( *open ) ) )
+		open->time = comp::composition_work_start ( *open );
 }
 
 void workbench::playback_feed ( const comp::composition& open ) {
@@ -59,8 +59,11 @@ bool workbench::playback_step ( double now ) {
 
 	open->time += passed;
 
-	if ( open->time >= open->duration )
-		open->time -= open->duration * static_cast < double > ( static_cast < int64_t > ( open->time / open->duration ) );
+	double start = comp::composition_work_start ( *open );
+	double span = comp::composition_work_end ( *open ) - start;
+
+	if ( open->time >= start + span && span > 0.0 )
+		open->time = start + ( open->time - start ) - span * static_cast < double > ( static_cast < int64_t > ( ( open->time - start ) / span ) );
 
 	playback_feed ( *open );
 
