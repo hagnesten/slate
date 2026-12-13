@@ -94,7 +94,22 @@ void media::mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size ) {
 		into.setup.push ( setup [ i ] );
 }
 
+void media::mov_frame_shown ( mov_writer& into, const uint8_t* data, int32_t size, int32_t display ) {
+	mov_frame ( into, data, size );
+	into.frame_display.back ( ) = display;
+}
+
+int32_t media::mov_reorder_shift ( const mov_writer& from ) {
+	int32_t shift = 0;
+
+	for ( int32_t i = 0; i < from.frame_display.count ( ); i++ )
+		shift = i - from.frame_display [ i ] > shift ? i - from.frame_display [ i ] : shift;
+
+	return shift;
+}
+
 void media::mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size ) {
+	into.frame_display.push ( into.frame_at.count ( ) );
 	into.frame_at.push ( static_cast < uint64_t > ( spill_at ( into.disk, into.file ) ) );
 	into.frame_size.push ( static_cast < uint32_t > ( size ) );
 	into.frame_delta.push ( 0 );
@@ -247,13 +262,15 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, sound ? 0 : static_cast < uint32_t > ( into.height ) << 16, 4 );
 		mov_close ( into );
 
-		if ( sound && coded ) {
+		int32_t shift = sound ? 0 : mov_reorder_shift ( into );
+
+		if ( ( sound && coded ) || shift > 0 ) {
 			mov_open ( into, "edts" );
 			mov_open ( into, "elst" );
 			mov_put ( out, 0, 4 );
 			mov_put ( out, 1, 4 );
 			mov_put ( out, shown, 4 );
-			mov_put ( out, aac_frame_lines, 4 );
+			mov_put ( out, sound ? aac_frame_lines : static_cast < uint32_t > ( shift ) * 1000, 4 );
 			mov_put ( out, 0x00010000, 4 );
 			mov_close ( into );
 			mov_close ( into );
@@ -378,6 +395,34 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, sound ? ( coded ? packet_count : static_cast < uint32_t > ( into.sound_frames ) ) : frames, 4 );
 		mov_put ( out, sound ? ( coded ? aac_frame_lines : 1 ) : 1000, 4 );
 		mov_close ( into );
+
+		if ( shift > 0 ) {
+			mov_open ( into, "ctts" );
+			mov_put ( out, 0, 4 );
+
+			int32_t count_place = out.count ( );
+			uint32_t entries = 0;
+
+			mov_put ( out, 0, 4 );
+
+			for ( int32_t i = 0; i < into.frame_display.count ( ); ) {
+				int32_t offset = into.frame_display [ i ] - i + shift;
+				int32_t run = 1;
+
+				while ( i + run < into.frame_display.count ( ) && into.frame_display [ i + run ] - ( i + run ) + shift == offset )
+					run++;
+
+				mov_put ( out, static_cast < uint32_t > ( run ), 4 );
+				mov_put ( out, static_cast < uint32_t > ( offset ) * 1000, 4 );
+				entries++;
+				i += run;
+			}
+
+			for ( int32_t i = 0; i < 4; i++ )
+				out [ count_place + i ] = static_cast < uint8_t > ( entries >> ( ( 3 - i ) * 8 ) );
+
+			mov_close ( into );
+		}
 
 		uint32_t keys = 0;
 

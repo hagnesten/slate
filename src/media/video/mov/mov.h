@@ -13,6 +13,7 @@ namespace media {
 		base::list < uint64_t > frame_at;
 		base::list < uint32_t > frame_size;
 		base::list < uint8_t > frame_delta;
+		base::list < int32_t > frame_display;
 		base::list < uint64_t > sound_at;
 		base::list < uint32_t > sound_count;
 		base::list < uint32_t > sound_sizes;
@@ -70,6 +71,10 @@ namespace media {
 	void mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size );
 
 	void mov_not_key ( mov_writer& into );
+
+	void mov_frame_shown ( mov_writer& into, const uint8_t* data, int32_t size, int32_t display );
+
+	int32_t mov_reorder_shift ( const mov_writer& from );
 
 	void mov_sound ( mov_writer& into, const float* stereo, int32_t frames );
 
