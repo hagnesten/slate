@@ -27,4 +27,14 @@ void fx::map_shaders_add ( ) {
 		"sy = mix(sy, sy - floor(sy / size.y) * size.y, wrap);"
 		"out = mix(sample(vec(sx, sy, 0, 0)), under, step(0.5, p8.x));" );
 	prepare_named ( "layer_displace", layer_displace_prepare );
+
+	shade_named ( "mesh_warp",
+		"u = (pos.x + 0.5) / size.x; v = (pos.y + 0.5) / size.y;"
+		"a0 = (1 - u) * (1 - 2 * u); a1 = 4 * u * (1 - u); a2 = u * (2 * u - 1);"
+		"b0 = (1 - v) * (1 - 2 * v); b1 = 4 * v * (1 - v); b2 = v * (2 * v - 1);"
+		"mid = (p1 + p5 + p7 + p3) * 0.5 - (p0 + p2 + p6 + p4) * 0.25;"
+		"shift = (p0 * a0 + p1 * a1 + p2 * a2) * b0 + (p7 * a0 + mid * a1 + p3 * a2) * b1 + (p6 * a0 + p5 * a1 + p4 * a2) * b2;"
+		"total = abs(p0) + abs(p1) + abs(p2) + abs(p3) + abs(p4) + abs(p5) + abs(p6) + abs(p7);"
+		"moved = step(0.0000001, total.x + total.y);"
+		"out = mix(under, sample(vec(pos.x + 0.5 - shift.x, pos.y + 0.5 - shift.y, 0, 0)), moved);" );
 }
