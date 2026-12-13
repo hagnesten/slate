@@ -1,0 +1,15 @@
+footage_import path=docs/captures/scene_dwab.exr
+footage_import path=docs/captures/bright_dwaa.exr
+comp_create name="DWA EXR" width=1920 height=1080 rate=24 duration=2
+comp_set background=#14181d
+layer_add_footage footage=scene_dwab.exr
+property_set property=position value=620,540
+property_set property=scale value=160,160
+layer_add_footage footage=bright_dwaa.exr
+property_set property=position value=1530,375
+property_set property=scale value=75,75
+layer_add_footage footage=bright_dwaa.exr
+property_set property=position value=1530,705
+property_set property=scale value=75,75
+fx_exposure stops=-2.585
+layer_select layer=1

@@ -106,6 +106,10 @@ Photoshop files import as compositions with one layer per Photoshop layer, keepi
 
 ![Photoshop layers as a composition](docs/media/psd_layers.png)
 
+OpenEXR pictures import with every compression the format defines, the lossy DWAA and DWAB included. The two small copies come from a file six times brighter than the left one; the lower one has Exposure at -2.6 stops, which brings the detail above white back:
+
+![DWA-compressed EXR pictures](docs/media/exr_dwa.png)
+
 The Mixer panel has faders for the master, each bus and each sound layer; layers are routed to buses that sum them before the master:
 
 ![Mixer with buses](docs/media/mixer.png)
