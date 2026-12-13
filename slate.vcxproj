@@ -126,6 +126,7 @@
     <ClCompile Include="src\fx\key_shaders\key_shaders.cpp" />
     <ClCompile Include="src\fx\keying\keying.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
+    <ClCompile Include="src\fx\maps\maps.cpp" />
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\perspective\perspective.cpp" />
@@ -366,6 +367,7 @@
     <ClInclude Include="src\fx\key_shaders\key_shaders.h" />
     <ClInclude Include="src\fx\keying\keying.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
+    <ClInclude Include="src\fx\maps\maps.h" />
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\perspective\perspective.h" />
