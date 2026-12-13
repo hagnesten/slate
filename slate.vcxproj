@@ -111,6 +111,7 @@
     <ClCompile Include="src\draw\gpu_compose\gpu_compose.cpp" />
     <ClCompile Include="src\draw\gpu_depth\gpu_depth.cpp" />
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp" />
+    <ClCompile Include="src\draw\gpu_mask\gpu_mask.cpp" />
     <ClCompile Include="src\draw\gpu_place\gpu_place.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\path\path.cpp" />
@@ -500,6 +501,7 @@
     <ClInclude Include="src\draw\gpu_compose\gpu_compose.h" />
     <ClInclude Include="src\draw\gpu_depth\gpu_depth.h" />
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h" />
+    <ClInclude Include="src\draw\gpu_mask\gpu_mask.h" />
     <ClInclude Include="src\draw\gpu_place\gpu_place.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\path\path.h" />

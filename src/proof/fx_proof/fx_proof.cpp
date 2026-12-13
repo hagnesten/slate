@@ -1,6 +1,8 @@
 #include "proof/fx_proof/fx_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
 #include "fx/catalog/catalog.h"
+#include "draw/gpu_compose/gpu_compose.h"
+#include "draw/gpu_mask/gpu_mask.h"
 #include "fx/tools/tools.h"
 #include "fx/shading/shading.h"
 #include "fx/looks/looks.h"
@@ -625,12 +627,15 @@ bool proof::golden_frames_agree ( ) {
 		compared++;
 	}
 
-	const char* scenes [ 2 ] = {
+	const char* scenes [ 3 ] = {
+		"comp_create name=Masked width=200 height=150 duration=1\nlayer_add_solid name=Card color=#60c0a0 width=170 height=130\nproperty_set property=rotation value=17\nmask_add shape=ellipse width=150 height=96\nmask_add shape=rectangle x=110 y=70 width=40 height=50 mode=subtract roundness=8\nmask_add shape=path points=\"20,20 150,30 120,120 30,100\" mode=intersect\nmask_add shape=ellipse x=40 y=40 width=30 height=30 mode=difference inverted=true\nlayer_add_solid name=Back color=#202840 width=200 height=150\nlayer_move layer=Back to=2",
 		"comp_create name=Lit width=200 height=150 duration=1\nlayer_add_solid name=Wall color=#d08040 width=120 height=90\nlayer_3d\nproperty_set property=rotation_y value=35\nproperty_set property=rotation_x value=-20\nlayer_add_light ambient=15\nproperty_set property=position value=60,40,-260\nlayer_add_camera name=Lens\nproperty_set property=position value=130,70,-300\nproperty_set property=rotation_y value=6\nproperty_set property=rotation_x value=-4\nproperty_set property=rotation value=3",
 		"comp_create name=Inner width=60 height=40\nlayer_add_solid name=Dot color=#40a0ff width=30 height=20\ncomp_create name=Outer width=200 height=150\nlayer_add_comp source=Inner\nproperty_set property=rotation value=33\nproperty_set property=scale value=170,60\nlayer_add_comp source=Inner\nproperty_set property=scale value=35\nproperty_set property=position value=150,40\nlayer_set blend=screen"
 	};
 
-	for ( int32_t i = 0; i < 2 && fine; i++ ) {
+	int32_t masked = draw::gpu_mask_now.applied;
+
+	for ( int32_t i = 0; i < 3 && fine; i++ ) {
 		draw::canvas processor;
 		draw::canvas graphics;
 
@@ -647,8 +652,18 @@ bool proof::golden_frames_agree ( ) {
 		fx::shading_now.device = fx::render_device::PROCESSOR;
 		comp::compose_frame ( made, 0.0, processor );
 		fx::shading_now.device = fx::render_device::GPU;
+
+		int32_t uploads = draw::gpu_hold_now.uploads;
+		int32_t fetches = draw::gpu_hold_now.fetches;
+
 		comp::compose_frame ( made, 0.0, graphics );
 		fx::shading_now.device = fx::render_device::PROCESSOR;
+
+		if ( i == 0 )
+			fine = draw::gpu_mask_now.applied > masked;
+
+		if ( i == 2 )
+			fine = draw::gpu_hold_now.uploads - uploads == 1 && draw::gpu_hold_now.fetches - fetches == 1 && !draw::gpu_hold_now.owner;
 
 		for ( int32_t p = 0; fine && p < processor.rgba.count ( ); p++ )
 			fine = base::absolute ( processor.rgba [ p ] - graphics.rgba [ p ] ) < 0.004f;

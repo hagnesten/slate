@@ -7,6 +7,9 @@
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
+#include "draw/gpu_compose/gpu_compose.h"
+#include "draw/gpu_mask/gpu_mask.h"
+#include "host/gpu/gpu.h"
 #include "fx/shading/shading.h"
 #include "fx/tools/tools.h"
 #include "comp/letters/letters.h"
@@ -435,11 +438,56 @@ bool comp::layer_vector ( const layer& which ) {
 	return which.kind == layer_kind::SOLID || which.kind == layer_kind::SHAPE || which.kind == layer_kind::TEXT;
 }
 
+bool comp::layer_masks_gpu ( const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
+	draw::canvas total;
+	bool first = true;
+
+	for ( const mask& each : which.masks )
+		if ( !each.mode.is ( "none" ) && ( mask_value ( each, "expansion", time ) != 0.0f || mask_value ( each, "feather", time ) > 0.0f || ( !each.point_feather.empty ( ) && each.form.is ( "path" ) ) ) )
+			return false;
+
+	if ( !draw::gpu_mask_built ( ) )
+		return false;
+
+	for ( const mask& each : which.masks ) {
+		draw::outline shape;
+		float strength = base::clamp ( mask_value ( each, "opacity", time ) / 100.0f, 0.0f, 1.0f );
+		int32_t mode = 6;
+
+		if ( each.mode.is ( "none" ) )
+			continue;
+
+		for ( int32_t m = 0; m < mask_mode_count; m++ )
+			if ( each.mode.is ( mask_modes [ m ] ) )
+				mode = m;
+
+		if ( first ) {
+			float start = each.mode.is ( "subtract" ) || each.mode.is ( "intersect" ) || each.mode.is ( "darken" ) ? 1.0f : 0.0f;
+			float fill [ 4 ] = { start, start, start, start };
+
+			draw::canvas_size ( total, picture.width, picture.height );
+			draw::canvas_clear ( total, fill );
+			first = false;
+		}
+
+		mask_outline ( each, time, shape );
+		draw::outline_place ( shape, place );
+
+		if ( !draw::gpu_mask_cover ( total, shape, mode, strength, each.inverted ) )
+			return false;
+	}
+
+	return first || draw::gpu_mask_apply ( picture, total );
+}
+
 void comp::layer_masks ( const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
 	base::list < float > total;
 	base::list < float > one;
 	int32_t count = picture.width * picture.height;
 	bool first = true;
+
+	if ( fx::shading_now.device == fx::render_device::GPU && layer_masks_gpu ( which, time, place, picture ) )
+		return;
 
 	for ( const mask& each : which.masks ) {
 		draw::outline shape;
@@ -1092,6 +1140,11 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	draw::canvas_size ( out, in.width, in.height );
 	draw::canvas_clear ( out, backdrop ? in.background : clear );
 
+	bool resident = depth == 0 && fx::shading_now.device == fx::render_device::GPU && host::gpu_now.ready;
+
+	if ( resident )
+		draw::gpu_keep ( out );
+
 	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- ) {
 		const layer& each = in.layers [ i ];
 
@@ -1102,6 +1155,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 				first--;
 
 			if ( scene_needed ( in, time, first, i ) ) {
+				draw::gpu_settle ( out );
 				scene_draw ( in, time, first, i, depth, out );
 				i = first;
 
@@ -1125,6 +1179,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			if ( each.effects.empty ( ) )
 				continue;
 
+			draw::gpu_settle ( out );
 			changed.width = out.width;
 			changed.height = out.height;
 			changed.rgba = out.rgba;
@@ -1161,8 +1216,10 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 					streak.rgba [ p ] += picture.rgba [ p ] * share;
 			}
 
-			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, streak, opacity, mode, seed ) )
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, streak, opacity, mode, seed ) ) {
+				draw::gpu_settle ( out );
 				draw::canvas_merge ( out, streak, opacity, mode, seed );
+			}
 
 			continue;
 		}
@@ -1177,7 +1234,11 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 			layer_value ( in, each,"fill", time, fill );
 			draw::outline_place ( shape, layer_place ( in, each, time ) );
+			if ( fx::shading_now.device == fx::render_device::GPU && draw::gpu_cover_fill ( out, shape, fill, opacity, mode, seed ) )
+				continue;
+
 			draw::outline_cover ( shape, out.width, out.height, covered );
+			draw::gpu_settle ( out );
 			draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
 
 			continue;
@@ -1185,9 +1246,14 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 		layer_picture ( in, each, time, picture, depth );
 
-		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) )
+		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
+			draw::gpu_settle ( out );
 			draw::canvas_merge ( out, picture, opacity, mode, seed );
+		}
 	}
+
+	if ( resident )
+		draw::gpu_let_go ( out );
 
 	draw::region_now = kept;
 	layer_flat_now = flat;

@@ -21,7 +21,26 @@ namespace draw {
 		float params [ 60 ] = { };
 	};
 
+	struct gpu_hold_state {
+		const canvas* owner = nullptr;
+		host::gpu_buffer buffer;
+		bool on_card = false;
+		bool card_newer = false;
+		int32_t uploads = 0;
+		int32_t fetches = 0;
+	};
+
 	extern gpu_kernels_state gpu_kernels_now;
+
+	extern gpu_hold_state gpu_hold_now;
+
+	void gpu_keep ( const canvas& picture );
+
+	void gpu_settle ( canvas& picture );
+
+	void gpu_let_go ( canvas& picture );
+
+	bool gpu_target ( canvas& target, host::gpu_buffer& out, bool& held );
 
 	bool gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs, int32_t input_count, const float* params, int32_t param_count );
 

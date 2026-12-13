@@ -3,8 +3,66 @@
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
+#include "draw/gpu_mask/gpu_mask.h"
 
 draw::gpu_kernels_state draw::gpu_kernels_now;
+
+draw::gpu_hold_state draw::gpu_hold_now;
+
+void draw::gpu_keep ( const canvas& picture ) {
+	if ( gpu_hold_now.owner && gpu_hold_now.owner != &picture )
+		return;
+
+	gpu_hold_now.owner = &picture;
+	gpu_hold_now.on_card = false;
+	gpu_hold_now.card_newer = false;
+}
+
+void draw::gpu_settle ( canvas& picture ) {
+	if ( gpu_hold_now.owner != &picture )
+		return;
+
+	if ( gpu_hold_now.card_newer ) {
+		host::gpu_fetch ( gpu_hold_now.buffer, picture.rgba.data ( ), picture.width * picture.height * 16 );
+		gpu_hold_now.fetches++;
+	}
+
+	gpu_hold_now.on_card = false;
+	gpu_hold_now.card_newer = false;
+}
+
+void draw::gpu_let_go ( canvas& picture ) {
+	if ( gpu_hold_now.owner != &picture )
+		return;
+
+	gpu_settle ( picture );
+	host::gpu_free ( gpu_hold_now.buffer );
+	gpu_hold_now.owner = nullptr;
+}
+
+bool draw::gpu_target ( canvas& target, host::gpu_buffer& out, bool& held ) {
+	int32_t count = target.width * target.height;
+
+	held = gpu_hold_now.owner == &target;
+
+	if ( !held )
+		return host::gpu_make ( out, target.rgba.data ( ), count, 16, true );
+
+	if ( !gpu_hold_now.on_card || gpu_hold_now.buffer.bytes != count * 16 ) {
+		host::gpu_free ( gpu_hold_now.buffer );
+
+		if ( !host::gpu_make ( gpu_hold_now.buffer, target.rgba.data ( ), count, 16, true ) )
+			return false;
+
+		gpu_hold_now.on_card = true;
+		gpu_hold_now.card_newer = false;
+		gpu_hold_now.uploads++;
+	}
+
+	out = gpu_hold_now.buffer;
+
+	return true;
+}
 
 bool draw::gpu_ready ( bool software ) {
 	if ( host::gpu_now.ready && host::gpu_now.software == software && gpu_kernels_now.built )
@@ -28,6 +86,9 @@ void draw::gpu_forget ( ) {
 	gpu_blend_forget ( );
 	gpu_place_forget ( );
 	gpu_depth_forget ( );
+	gpu_mask_forget ( );
+	host::gpu_free ( gpu_hold_now.buffer );
+	gpu_hold_now = gpu_hold_state { };
 	host::gpu_release ( gpu_kernels_now.over );
 	gpu_kernels_now = gpu_kernels_state { };
 	host::gpu_close ( );
@@ -54,14 +115,22 @@ bool draw::gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs
 	for ( int32_t i = 0; i < param_count; i++ )
 		values.params [ i ] = params [ i ];
 
-	fine = host::gpu_make ( under, target.rgba.data ( ), count, 16, true ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
+	bool held = false;
+
+	fine = gpu_target ( target, under, held ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
 
 	for ( int32_t i = 0; fine && i < input_count; i++ )
 		fine = host::gpu_make ( reads [ i ], inputs [ i ]->rgba.data ( ), inputs [ i ]->width * inputs [ i ]->height, 16, false );
 
 	fine = fine && host::gpu_run ( kernel, settings, reads, input_count, under, ( count + kernel_group - 1 ) / kernel_group );
-	fine = fine && host::gpu_fetch ( under, target.rgba.data ( ), count * 16 );
-	host::gpu_free ( under );
+
+	if ( held )
+		gpu_hold_now.card_newer = gpu_hold_now.card_newer || fine;
+	else {
+		fine = fine && host::gpu_fetch ( under, target.rgba.data ( ), count * 16 );
+		host::gpu_free ( under );
+	}
+
 	host::gpu_free ( settings );
 
 	for ( host::gpu_buffer& each : reads )

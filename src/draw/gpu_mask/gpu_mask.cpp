@@ -1,0 +1,153 @@
+#include "draw/gpu_mask/gpu_mask.h"
+#include "draw/gpu_compose/gpu_compose.h"
+#include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_blend/gpu_blend.h"
+#include "draw/working/working.h"
+#include "host/gpu/gpu.h"
+#include "base/math/math.h"
+
+draw::gpu_mask_state draw::gpu_mask_now;
+
+const char* const draw::mask_cover_shade =
+	"spot = pos;"
+	"sum = 0;"
+	"repeat i from 0 to p0.x - 1 {"
+	"  e = item(i);"
+	"  rise = e.w - e.y;"
+	"  flat = 1 - step(0.000001, abs(rise));"
+	"  low = min(e.y, e.w); high = max(e.y, e.w);"
+	"  t0 = clamp(spot.y, low, high); t1 = clamp(spot.y + 1, low, high);"
+	"  run = (e.z - e.x) / (rise + flat);"
+	"  a = e.x + (t0 - e.y) * run - spot.x; b = e.x + (t1 - e.y) * run - spot.x;"
+	"  ca = clamp(a, 0, 1); cb = clamp(b, 0, 1);"
+	"  ga = min(a, 0) + ca - ca * ca * 0.5; gb = min(b, 0) + cb - cb * cb * 0.5;"
+	"  wide = b - a;"
+	"  thin = 1 - step(0.000001, abs(wide));"
+	"  mid = clamp((a + b) * 0.5, 0, 1);"
+	"  share = (1 - thin) * (gb - ga) / (wide + thin) + thin * (1 - mid);"
+	"  way = step(e.y, e.w) * 2 - 1;"
+	"  sum = sum + (1 - flat) * way * (t1 - t0) * share;"
+	"}"
+	"one = min(abs(sum), 1);"
+	"one = mix(one, 1 - one, p0.w) * p0.z;"
+	"was = under.x;"
+	"got = p1.x * (was + one - was * one) + p1.y * was * (1 - one) + p1.z * was * one + p1.w * abs(was - one) + p2.x * max(was, one) + p2.y * min(was, one) + p2.z * was;"
+	"out = vec(got, got, got, got);";
+
+const char* const draw::mask_apply_shade =
+	"keep = clamp(in0.x, 0, 1);"
+	"out = under * keep;";
+
+void draw::gpu_mask_forget ( ) {
+	host::gpu_release ( gpu_mask_now.cover );
+	host::gpu_release ( gpu_mask_now.apply );
+	gpu_mask_now = gpu_mask_state { };
+}
+
+bool draw::gpu_mask_built ( ) {
+	if ( !host::gpu_now.ready || gpu_mask_now.failed )
+		return false;
+
+	if ( gpu_mask_now.cover && gpu_mask_now.apply )
+		return true;
+
+	base::list < uint8_t > code;
+	base::writer error;
+
+	if ( shader_compile ( mask_cover_shade, code, error ) )
+		gpu_mask_now.cover = host::gpu_kernel ( code.data ( ), code.count ( ) );
+
+	code.clear ( );
+
+	if ( shader_compile ( mask_apply_shade, code, error ) )
+		gpu_mask_now.apply = host::gpu_kernel ( code.data ( ), code.count ( ) );
+
+	gpu_mask_now.failed = !gpu_mask_now.cover || !gpu_mask_now.apply;
+
+	return !gpu_mask_now.failed;
+}
+
+bool draw::gpu_mask_cover ( canvas& total, const outline& shape, int32_t mode, float strength, bool inverted ) {
+	canvas edges;
+	float params [ 60 ] = { };
+	int32_t begin = 0;
+	int32_t count = 0;
+
+	if ( !gpu_mask_built ( ) )
+		return false;
+
+	canvas_size ( edges, base::most ( shape.xs.count ( ), 1 ), 1 );
+
+	for ( int32_t end : shape.ends ) {
+		int32_t points = end - begin;
+
+		for ( int32_t i = 0; i < points; i++ ) {
+			int32_t next = begin + ( i + 1 ) % points;
+
+			if ( shape.ys [ begin + i ] == shape.ys [ next ] )
+				continue;
+
+			edges.rgba [ count * 4 ] = shape.xs [ begin + i ];
+			edges.rgba [ count * 4 + 1 ] = shape.ys [ begin + i ];
+			edges.rgba [ count * 4 + 2 ] = shape.xs [ next ];
+			edges.rgba [ count * 4 + 3 ] = shape.ys [ next ];
+			count++;
+		}
+
+		begin = end;
+	}
+
+	params [ 0 ] = static_cast < float > ( count );
+	params [ 2 ] = strength;
+	params [ 3 ] = inverted ? 1.0f : 0.0f;
+
+	if ( mode >= 0 && mode < 6 )
+		params [ 4 + mode ] = 1.0f;
+	else
+		params [ 10 ] = 1.0f;
+
+	const canvas* inputs [ 3 ] = { &edges, &edges, &edges };
+
+	return gpu_shade ( gpu_mask_now.cover, total, inputs, 3, params, 60 );
+}
+
+bool draw::gpu_mask_apply ( canvas& picture, const canvas& total ) {
+	float params [ 60 ] = { };
+	const canvas* inputs [ 1 ] = { &total };
+
+	if ( !gpu_mask_built ( ) || total.width != picture.width || total.height != picture.height )
+		return false;
+
+	bool fine = gpu_shade ( gpu_mask_now.apply, picture, inputs, 1, params, 60 );
+
+	gpu_mask_now.applied += fine ? 1 : 0;
+
+	return fine;
+}
+
+bool draw::gpu_cover_fill ( canvas& target, const outline& shape, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed ) {
+	canvas total;
+	canvas picture;
+	float tint [ 3 ];
+	float alpha = base::clamp ( encoded_rgba [ 3 ], 0.0f, 1.0f );
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	if ( !gpu_mask_built ( ) )
+		return false;
+
+	if ( alpha * opacity <= 0.0f || shape.xs.empty ( ) )
+		return true;
+
+	working_color ( encoded_rgba, tint );
+
+	float fill [ 4 ] = { tint [ 0 ] * alpha, tint [ 1 ] * alpha, tint [ 2 ] * alpha, alpha };
+
+	canvas_size ( total, target.width, target.height );
+	canvas_clear ( total, clear );
+	canvas_size ( picture, target.width, target.height );
+
+	for ( int32_t i = 0; i < picture.rgba.count ( ); i++ )
+		picture.rgba [ i ] = fill [ i & 3 ];
+
+	return gpu_mask_cover ( total, shape, 0, 1.0f, false ) && gpu_mask_apply ( picture, total ) && gpu_merge ( target, picture, opacity, mode, seed );
+}

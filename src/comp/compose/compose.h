@@ -59,6 +59,8 @@ namespace comp {
 
 	bool layer_vector ( const layer& which );
 
+	bool layer_masks_gpu ( const layer& which, double time, const draw::affine& place, draw::canvas& picture );
+
 	void layer_masks ( const layer& which, double time, const draw::affine& place, draw::canvas& picture );
 
 	void layer_matte ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth );

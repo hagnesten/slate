@@ -283,6 +283,9 @@
     <Filter Include="src\draw\gpu_kernels">
       <UniqueIdentifier>{1C13EBF1-E004-4D53-B365-1D7A11F12723}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_mask">
+      <UniqueIdentifier>{A21FD13E-25A7-47BD-ACAC-8F92C6705D72}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\gpu_place">
       <UniqueIdentifier>{0FEDA1EF-423F-4759-BC52-54BD959F110C}</UniqueIdentifier>
     </Filter>
@@ -1620,6 +1623,9 @@
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp">
       <Filter>src\draw\gpu_kernels</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_mask\gpu_mask.cpp">
+      <Filter>src\draw\gpu_mask</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\gpu_place\gpu_place.cpp">
       <Filter>src\draw\gpu_place</Filter>
     </ClCompile>
@@ -2780,6 +2786,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h">
       <Filter>src\draw\gpu_kernels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\gpu_mask\gpu_mask.h">
+      <Filter>src\draw\gpu_mask</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\gpu_place\gpu_place.h">
       <Filter>src\draw\gpu_place</Filter>

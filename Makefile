@@ -110,6 +110,7 @@ SOURCES = \
 	src/draw/gpu_compose/gpu_compose.cpp \
 	src/draw/gpu_depth/gpu_depth.cpp \
 	src/draw/gpu_kernels/gpu_kernels.cpp \
+	src/draw/gpu_mask/gpu_mask.cpp \
 	src/draw/gpu_place/gpu_place.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
@@ -499,6 +500,7 @@ HEADERS = \
 	src/draw/gpu_compose/gpu_compose.h \
 	src/draw/gpu_depth/gpu_depth.h \
 	src/draw/gpu_kernels/gpu_kernels.h \
+	src/draw/gpu_mask/gpu_mask.h \
 	src/draw/gpu_place/gpu_place.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
