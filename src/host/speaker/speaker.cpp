@@ -1,5 +1,6 @@
 #include "host/speaker/speaker.h"
 #include "host/win32_sound/win32_sound.h"
+#include "host/pulse/pulse.h"
 #include "base/math/math.h"
 
 host::speaker_state host::speaker_now;
@@ -109,22 +110,65 @@ void host::speaker_close ( ) {
 #else
 
 bool host::speaker_open ( int32_t rate ) {
-	speaker_now.failed = true;
+	if ( speaker_now.device && !pulse_now.broken && speaker_now.rate == rate )
+		return true;
 
-	return false;
+	if ( speaker_now.device )
+		speaker_close ( );
+
+	if ( !speaker_now.allowed || speaker_now.failed )
+		return false;
+
+	if ( !pulse_open ( rate ) ) {
+		speaker_now.failed = true;
+
+		return false;
+	}
+
+	speaker_now.device = &pulse_now;
+	speaker_now.rate = rate;
+
+	return true;
 }
 
 int32_t host::speaker_room ( ) {
-	return 0;
+	if ( !speaker_now.device )
+		return 0;
+
+	pulse_pump ( );
+
+	if ( pulse_now.broken ) {
+		speaker_close ( );
+
+		return 0;
+	}
+
+	return static_cast < int32_t > ( base::most ( pulse_now.wanted / 4, static_cast < int64_t > ( 0 ) ) );
 }
 
 void host::speaker_write ( const float* stereo, int32_t frames ) {
+	if ( !speaker_now.device || frames <= 0 )
+		return;
+
+	speaker_now.samples.resize ( frames * 2 );
+
+	for ( int32_t i = 0; i < frames * 2; i++ )
+		speaker_now.samples [ i ] = static_cast < int16_t > ( base::clamp ( stereo [ i ], -1.0f, 1.0f ) * 32767.0f );
+
+	pulse_write ( speaker_now.samples.data ( ), frames );
 }
 
 void host::speaker_stop ( ) {
+	if ( speaker_now.device )
+		pulse_flush ( );
 }
 
 void host::speaker_close ( ) {
+	if ( !speaker_now.device )
+		return;
+
+	pulse_close ( );
+	speaker_now.device = nullptr;
 }
 
 #endif

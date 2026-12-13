@@ -18,6 +18,7 @@ namespace host {
 	constexpr long call_sleep = 35;
 	constexpr long call_socket = 41;
 	constexpr long call_connect = 42;
+	constexpr long call_pair = 53;
 	constexpr long call_wait = 271;
 	constexpr long call_clock = 228;
 	constexpr long call_exit = 231;
@@ -53,6 +54,7 @@ namespace host {
 	constexpr long call_exit = 94;
 	constexpr long call_socket = 198;
 	constexpr long call_connect = 203;
+	constexpr long call_pair = 199;
 	constexpr long call_sleep = 101;
 	constexpr long call_clock = 113;
 	constexpr long call_unmap = 215;

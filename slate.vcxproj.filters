@@ -478,6 +478,9 @@
     <Filter Include="src\host\heap">
       <UniqueIdentifier>{E784B0AB-0DAB-469D-8F95-09313B526F57}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\pulse">
+      <UniqueIdentifier>{C9678DB6-7D9D-46CE-B35A-EDFA2045230C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\speaker">
       <UniqueIdentifier>{A433590D-F3F5-4275-B35B-4FA10C0A63FF}</UniqueIdentifier>
     </Filter>
@@ -762,6 +765,9 @@
     </Filter>
     <Filter Include="src\proof\panel_proof">
       <UniqueIdentifier>{557BDE26-64EA-4D32-AF6F-F9B9F9470672}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\pulse_proof">
+      <UniqueIdentifier>{E0E78D63-0AC0-41A9-993C-65A56C08FAAD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
@@ -1377,6 +1383,9 @@
     <ClCompile Include="src\host\heap\heap.cpp">
       <Filter>src\host\heap</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\pulse\pulse.cpp">
+      <Filter>src\host\pulse</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\speaker\speaker.cpp">
       <Filter>src\host\speaker</Filter>
     </ClCompile>
@@ -1610,6 +1619,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp">
       <Filter>src\proof\panel_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp">
+      <Filter>src\proof\pulse_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
@@ -2217,6 +2229,9 @@
     <ClInclude Include="src\host\heap\heap.h">
       <Filter>src\host\heap</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\pulse\pulse.h">
+      <Filter>src\host\pulse</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\speaker\speaker.h">
       <Filter>src\host\speaker</Filter>
     </ClInclude>
@@ -2462,6 +2477,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\panel_proof\panel_proof.h">
       <Filter>src\proof\panel_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\pulse_proof\pulse_proof.h">
+      <Filter>src\proof\pulse_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>

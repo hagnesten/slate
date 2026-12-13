@@ -172,6 +172,7 @@ SOURCES = \
 	src/host/files/files.cpp \
 	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
+	src/host/pulse/pulse.cpp \
 	src/host/speaker/speaker.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
@@ -250,6 +251,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
+	src/proof/pulse_proof/pulse_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
@@ -454,6 +456,7 @@ HEADERS = \
 	src/host/files/files.h \
 	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \
+	src/host/pulse/pulse.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
 	src/host/win32/win32.h \
@@ -536,6 +539,7 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
+	src/proof/pulse_proof/pulse_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
