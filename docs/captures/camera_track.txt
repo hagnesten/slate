@@ -1,0 +1,25 @@
+comp_create name=World width=1280 height=720 rate=24 duration=2
+layer_add_solid name=Back width=1280 height=720
+fx_fractal_noise size=60 contrast=300 evolution=10
+layer_3d on=true
+property_set property=position value=640,360,900
+layer_add_solid name=Crate width=360 height=360
+fx_fractal_noise size=40 contrast=350 evolution=120
+fx_tint
+layer_3d on=true
+property_set property=position value=420,420,300
+layer_add_solid name=Box width=260 height=260
+fx_fractal_noise size=30 contrast=350 evolution=240
+layer_3d on=true
+property_set property=position value=900,300,-150
+layer_add_camera
+key_add property=position time=0 value=640,360,-1777.792
+key_add property=position time=2 value=740,340,-1700
+key_add property=rotation_y time=0 value=0
+key_add property=rotation_y time=2 value=3
+comp_create name=Match width=1280 height=720 rate=24 duration=2
+comp_set background=#1b2330
+layer_add_comp source=World name=Plate
+camera_track points=40 markers=8
+layer_select layer="Track camera"
+comp_time time=1

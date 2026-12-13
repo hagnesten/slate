@@ -153,6 +153,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_paint_list` | Lists a layer's paint strokes. |
 | `slate_paint_remove` | Removes stroke number `stroke`, the last when left out. |
 | `slate_paint_clear` | Removes every stroke from a layer. |
+| `slate_camera_track` | Solves the camera that filmed a layer between `from` and `to`: follows up to `points` corners, solves position, pan, tilt and roll with lens `zoom` and scene scale `depth`, adds a keyed camera layer (`name`) and `markers` 3D track points, and reports the solve's `error` in pixels. |
 | `slate_fill_remove` | Removes an object by filling a `region` (x,y corners) or `box` (x,y,width,height) in the layer's pixels; `method` is `time` (median of `samples` frames between `from` and `to`) or `edge` (grown in from around it), with a `soften`ed edge. |
 | `slate_fill_list` | Lists a layer's filled regions. |
 | `slate_fill_clear` | Removes every filled region from a layer. |
