@@ -1,0 +1,9 @@
+comp_create name="Opus" width=1920 height=1080 duration=6
+comp_set background=#14181d
+footage_import path=docs/captures/voice.opus
+layer_add_footage footage=voice.opus name=Voice
+footage_import path=docs/captures/talk.webm
+layer_add_footage footage=talk.webm name=Talk
+property_set property=scale value=300,300
+comp_time time=2.4
+layer_select layer=Voice
