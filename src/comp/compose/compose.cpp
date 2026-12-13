@@ -1,4 +1,5 @@
 #include "comp/compose/compose.h"
+#include "comp/proxy/proxy.h"
 #include "draw/working/working.h"
 #include "draw/flow/flow.h"
 #include "comp/operators/operators.h"
@@ -821,10 +822,16 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, mixed, place ) )
 				draw::canvas_place ( picture, mixed, place );
 		} else if ( source && !source->missing ) {
-			const draw::canvas& frame = footage_frame ( *source, at );
+			const draw::canvas* frame = footage_proxies_now ? footage_proxy_frame ( *source, at ) : nullptr;
+			draw::affine spot = place;
 
-			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, frame, place ) )
-				draw::canvas_place ( picture, frame, place );
+			if ( frame && frame->width > 0 )
+				spot = draw::affine_join ( place, draw::affine_scale ( static_cast < float > ( source->film.width ) / static_cast < float > ( frame->width ), static_cast < float > ( source->film.height ) / static_cast < float > ( frame->height ) ) );
+			else
+				frame = &footage_frame ( *source, at );
+
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, *frame, spot ) )
+				draw::canvas_place ( picture, *frame, spot );
 		}
 	}
 
@@ -1069,6 +1076,10 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::canvas picture;
+	draw::region kept = draw::region_now;
+
+	if ( depth > 0 )
+		draw::region_now.on = false;
 
 	draw::canvas_size ( out, in.width, in.height );
 	draw::canvas_clear ( out, backdrop ? in.background : clear );
@@ -1154,4 +1165,6 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) )
 			draw::canvas_merge ( out, picture, opacity, mode, seed );
 	}
+
+	draw::region_now = kept;
 }

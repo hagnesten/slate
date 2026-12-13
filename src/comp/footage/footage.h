@@ -24,11 +24,15 @@ namespace comp {
 		int32_t space = -1;
 		int32_t working = 1;
 		bool missing = false;
+		media::film proxy;
+		base::text proxy_path;
+		int32_t proxy_size = 0;
 	};
 
 	struct footage_shown {
 		uint64_t id = 0;
 		int32_t frame = -1;
+		bool proxy = false;
 		draw::canvas pixels;
 	};
 

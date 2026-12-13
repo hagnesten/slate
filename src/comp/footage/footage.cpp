@@ -1,4 +1,5 @@
 #include "comp/footage/footage.h"
+#include "comp/proxy/proxy.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
@@ -303,7 +304,7 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	int32_t frame = base::clamp ( static_cast < int32_t > ( base::most ( seconds, 0.0 ) * from.film.rate + 0.0001 ), 0, from.film.frames.count ( ) - 1 );
 
 	for ( const footage_shown& each : footage_cache_now )
-		if ( each.id == from.id && each.frame == frame )
+		if ( each.id == from.id && each.frame == frame && !each.proxy )
 			return each.pixels;
 
 	if ( footage_cache_now.count ( ) < footage_kept )
@@ -314,6 +315,7 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	footage_cache_next = ( footage_cache_next + 1 ) % footage_kept;
 	slot.id = from.id;
 	slot.frame = frame;
+	slot.proxy = false;
 
 	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
 		return slot.pixels;
@@ -361,6 +363,11 @@ void comp::footage_write ( const footage& from, base::json& out ) {
 
 	if ( from.space >= 0 )
 		base::json_put ( out, "space", media::spaces [ from.space ].name );
+
+	if ( !from.proxy_path.empty ( ) ) {
+		base::json_put ( out, "proxy", from.proxy_path.get ( ) );
+		base::json_put ( out, "proxy_size", static_cast < double > ( from.proxy_size ) );
+	}
 }
 
 void comp::footage_read ( const base::json& from, footage& out ) {
@@ -372,4 +379,9 @@ void comp::footage_read ( const base::json& from, footage& out ) {
 
 	if ( out.film.stills )
 		out.film.rate = base::clamp ( base::json_number ( from, "rate", footage_still_rate ), 1.0, 240.0 );
+
+	const char* proxy = base::json_text ( from, "proxy", "" );
+
+	if ( proxy [ 0 ] && proxy_attach ( out, proxy ) )
+		out.proxy_size = static_cast < int32_t > ( base::json_number ( from, "proxy_size", 2.0 ) );
 }
