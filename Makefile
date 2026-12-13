@@ -247,6 +247,7 @@ SOURCES = \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
+	src/proof/panel_proof/panel_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
@@ -265,6 +266,7 @@ SOURCES = \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
+	src/studio/panel_actions/panel_actions.cpp \
 	src/studio/record/record.cpp \
 	src/studio/scale/scale.cpp \
 	src/studio/session/session.cpp \
@@ -529,6 +531,7 @@ HEADERS = \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
+	src/proof/panel_proof/panel_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
@@ -547,6 +550,7 @@ HEADERS = \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
+	src/studio/panel_actions/panel_actions.h \
 	src/studio/record/record.h \
 	src/studio/scale/scale.h \
 	src/studio/session/session.h \

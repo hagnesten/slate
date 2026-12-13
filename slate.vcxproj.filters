@@ -754,6 +754,9 @@
     <Filter Include="src\proof\output_proof">
       <UniqueIdentifier>{CD12CC92-C618-4618-B31D-F30D18EC76D2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\panel_proof">
+      <UniqueIdentifier>{557BDE26-64EA-4D32-AF6F-F9B9F9470672}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
     </Filter>
@@ -810,6 +813,9 @@
     </Filter>
     <Filter Include="src\studio\motion">
       <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\panel_actions">
+      <UniqueIdentifier>{207E6CB1-721A-4C62-99D0-1B6B1179170A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\record">
       <UniqueIdentifier>{24519F2B-8819-42D4-A642-D15F1BFEC4A4}</UniqueIdentifier>
@@ -1590,6 +1596,9 @@
     <ClCompile Include="src\proof\output_proof\output_proof.cpp">
       <Filter>src\proof\output_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\panel_proof\panel_proof.cpp">
+      <Filter>src\proof\panel_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
     </ClCompile>
@@ -1643,6 +1652,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\motion\motion.cpp">
       <Filter>src\studio\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\panel_actions\panel_actions.cpp">
+      <Filter>src\studio\panel_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\record\record.cpp">
       <Filter>src\studio\record</Filter>
@@ -2430,6 +2442,9 @@
     <ClInclude Include="src\proof\output_proof\output_proof.h">
       <Filter>src\proof\output_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\panel_proof\panel_proof.h">
+      <Filter>src\proof\panel_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
     </ClInclude>
@@ -2483,6 +2498,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\motion\motion.h">
       <Filter>src\studio\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\panel_actions\panel_actions.h">
+      <Filter>src\studio\panel_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\record\record.h">
       <Filter>src\studio\record</Filter>
