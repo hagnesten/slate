@@ -240,6 +240,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform`, `layer_displace` (`map_layer` is the other layer's id), `mesh_warp` |
 | Time | `time_echo`, `posterize_time`, `time_difference`, `time_displacement`; these read the layer at other moments, so they work on ordinary layers rather than adjustment layers |
 | Simulation | `particles`, `star_burst`, `shatter`, `drizzle`, `caustics`, `ball_action` |
+| Lines and sound | `stroke` follows mask number `mask` from `start` to `end` percent; `audio_spectrum` draws `bands` bars between `start` and `end` points from the composition's sound |
 | Generate | `gradient`, `radial_gradient`, `checkerboard`, `grid`, `fractal_noise`, `stripes`, `dots`, `cells`, `circle`, `four_color` |
 
 | Tool | Does |

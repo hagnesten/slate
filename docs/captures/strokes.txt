@@ -1,0 +1,12 @@
+comp_create name=Visualizer width=1280 height=720 duration=4
+comp_set background=#1b2330
+footage_import path=docs/captures/beat.wav
+layer_add_footage footage=beat.wav
+layer_add_solid name=Bars width=1280 height=720 color=#1b2330
+fx_audio_spectrum bands=56 height=260 start=12,82 end=88,82 color=#e6c34a thickness=60
+layer_add_solid name=Frame width=1280 height=720 color=#1b2330
+mask_add shape=ellipse x=640 y=300 width=360 height=360 mode=none
+fx_stroke width=10 color=#ffffff end=70 alone=1
+key_add property=fx1.end time=0 value=0
+key_add property=fx1.end time=3 value=100
+comp_time time=2
