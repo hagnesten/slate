@@ -9,6 +9,7 @@
 #include "media/sound/flac/flac.h"
 #include "media/sound/mp3/mp3.h"
 #include "media/sound/aac/aac.h"
+#include "media/sound/ogg/ogg.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
@@ -250,11 +251,12 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 	bool lossless = media::flac_is ( file.data ( ), file.count ( ) );
 	bool advanced = !lossless && media::aac_is ( file.data ( ), file.count ( ) );
-	bool mpeg = !lossless && !advanced && !media::wav_is ( file.data ( ), file.count ( ) ) && media::mp3_is ( file.data ( ), file.count ( ) );
+	bool spoken = !lossless && media::ogg_is ( file.data ( ), file.count ( ) );
+	bool mpeg = !lossless && !advanced && !spoken && !media::wav_is ( file.data ( ), file.count ( ) ) && media::mp3_is ( file.data ( ), file.count ( ) );
 
-	if ( lossless || advanced || mpeg || media::wav_is ( file.data ( ), file.count ( ) ) ) {
+	if ( lossless || advanced || spoken || mpeg || media::wav_is ( file.data ( ), file.count ( ) ) ) {
 		media::sound read;
-		bool decoded = lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : advanced ? media::aac_read ( file.data ( ), file.count ( ), read ) : mpeg ? media::mp3_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read );
+		bool decoded = lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : advanced ? media::aac_read ( file.data ( ), file.count ( ), read ) : spoken ? media::ogg_read ( file.data ( ), file.count ( ), read ) : mpeg ? media::mp3_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read );
 
 		if ( !decoded || read.samples.empty ( ) )
 			return false;
