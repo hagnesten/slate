@@ -304,6 +304,8 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_render_preset` | Sets or reads the output settings used when a job is added without a path: `format` (`mp4`, `mov_h264`, `mov_prores`, `mov_prores4444`, `mov_dnxhr`, `mkv`, `mov_jpeg`, `avi`, `gif`, `png`, `jpg`, `exr`, `tif`), `quality`, `scale`, `folder` and the output color `space`. The Deliver workspace shows the same settings under the queue. |
 | `slate_color_spaces` | Lists the color spaces with which ones can be the working space, and the project's working space. |
 | `slate_color_working` | Sets the project's linear working `space`: `srgb_linear`, `rec2020_linear`, `p3_linear`, `acescg` or `aces`. Typed colors stay sRGB; footage and renders are converted. |
+| `slate_curves_set` | Sets a layer's point curves for a `channel` (`master`, `red`, `green` or `blue`) as up to four `points` given as input,output pairs in percent, such as `"25,15 75,90"`, adding the Point curves effect when needed. |
+| `slate_curves_reset` | Straightens a layer's point curves for one `channel` or `all`. |
 | `slate_footage_interpret` | Says which color `space` a `footage` item was recorded in, such as `slog3`, `logc3`, `vlog`, `acescct` or `rec709`, or `auto`. |
 | `slate_render_start` | Renders every waiting job. It returns when they are done unless `wait=false`. |
 | `slate_render_list` | Lists jobs with state and progress. |
