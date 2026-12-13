@@ -332,6 +332,35 @@ void comp::layer_matte ( const composition& in, const layer& which, double time,
 	}
 }
 
+void comp::layer_puppet ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
+	float rest [ puppet_most * 2 ] = { };
+	float now [ puppet_most * 2 ] = { };
+	int32_t pins = base::least ( which.pins.count ( ), puppet_most );
+	bool centered = which.kind == layer_kind::SHAPE || which.kind == layer_kind::TEXT;
+	puppet_shape shape;
+
+	for ( int32_t i = 0; i < pins; i++ ) {
+		float value [ 4 ] = { which.pins [ i ].rest [ 0 ], which.pins [ i ].rest [ 1 ], 0.0f, 0.0f };
+
+		layer_value ( in, which, which.pins [ i ].name.get ( ), time, value );
+		rest [ i * 2 ] = which.pins [ i ].rest [ 0 ];
+		rest [ i * 2 + 1 ] = which.pins [ i ].rest [ 1 ];
+		now [ i * 2 ] = value [ 0 ];
+		now [ i * 2 + 1 ] = value [ 1 ];
+	}
+
+	shape.wide = which.width;
+	shape.tall = which.height;
+	shape.left = centered ? -which.width * 0.5f : 0.0f;
+	shape.top = centered ? -which.height * 0.5f : 0.0f;
+
+	float cell = base::most ( base::most ( which.width, which.height ) / 48.0f, 4.0f );
+
+	shape.across = base::clamp ( static_cast < int32_t > ( base::ceil ( which.width / cell ) ), 1, 128 );
+	shape.down = base::clamp ( static_cast < int32_t > ( base::ceil ( which.height / cell ) ), 1, 128 );
+	puppet_warp ( rest, now, pins, shape, place, picture );
+}
+
 bool comp::layer_fetch ( const void* from, double time, draw::canvas& out ) {
 	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
 
@@ -435,6 +464,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( !which.masks.empty ( ) )
 		layer_masks ( which, time, place, picture );
 
+	if ( which.cutout.on )
+		roto_apply ( which.cutout, time, in.rate, picture );
+
 	int32_t last = upto < 0 ? which.effects.count ( ) : base::least ( upto, which.effects.count ( ) );
 
 	for ( int32_t i = 0; i < last && which.kind != layer_kind::ADJUSTMENT; i++ ) {
@@ -453,14 +485,18 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( !which.strokes.empty ( ) ) {
 		draw::canvas painted;
+		bool centered = which.kind == layer_kind::SHAPE || which.kind == layer_kind::TEXT;
 
 		for ( const stroke& each : which.strokes ) {
 			if ( each.tool == stroke_tool::CLONE && stroke_live ( each, time ) )
 				painted = picture;
 
-			stroke_draw ( each, time, place, which.width, which.height, painted, picture );
+			stroke_draw ( each, time, place, centered ? 0.0f : which.width, centered ? 0.0f : which.height, painted, picture );
 		}
 	}
+
+	if ( !which.pins.empty ( ) )
+		layer_puppet ( in, which, time, place, picture );
 
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );

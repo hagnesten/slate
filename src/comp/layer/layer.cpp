@@ -162,6 +162,12 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	for ( const stroke& each : from.strokes )
 		stroke_write ( each, base::json_add ( base::json_set ( out, "strokes" ) ) );
 
+	if ( !from.pins.empty ( ) )
+		puppet_write ( from.pins, base::json_set ( out, "pins" ) );
+
+	if ( !from.cutout.keep.empty ( ) )
+		roto_write ( from.cutout, base::json_set ( out, "roto" ) );
+
 	if ( from.kind == layer_kind::TEXT ) {
 		base::json_put ( out, "words", from.words.get ( ) );
 		base::json_put ( out, "align", from.align.get ( ) );
@@ -257,6 +263,16 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 
 		out.strokes.push ( made );
 	}
+
+	const base::json* pins = base::json_find ( from, "pins" );
+
+	if ( pins && !puppet_read ( *pins, out.pins ) )
+		return false;
+
+	const base::json* cutout = base::json_find ( from, "roto" );
+
+	if ( cutout && !roto_read ( *cutout, out.cutout ) )
+		return false;
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )
 		out.color [ i ] = static_cast < float > ( color->items [ i ].number );

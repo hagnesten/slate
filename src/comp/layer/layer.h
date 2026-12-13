@@ -4,6 +4,8 @@
 #include "comp/mask/mask.h"
 #include "comp/effect/effect.h"
 #include "comp/stroke/stroke.h"
+#include "comp/puppet/puppet.h"
+#include "comp/roto/roto.h"
 
 namespace comp {
 	enum class layer_kind : int32_t {
@@ -53,6 +55,8 @@ namespace comp {
 		base::list < mask > masks;
 		base::list < effect > effects;
 		base::list < stroke > strokes;
+		base::list < puppet_pin > pins;
+		roto cutout;
 		uint64_t matte = 0;
 		base::text matte_mode;
 		base::list < property > properties;

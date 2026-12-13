@@ -42,6 +42,8 @@ namespace comp {
 
 	void layer_depth ( const composition& in, const layer& which, double time, draw::canvas& picture );
 
+	void layer_puppet ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture );
+
 	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
 
 	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
