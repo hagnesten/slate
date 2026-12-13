@@ -37,6 +37,7 @@ namespace comp {
 		bool caption = false;
 		double in_point = 0.0;
 		double out_point = 0.0;
+		double picture_until = -1.0;
 		bool shown = true;
 		bool solo = false;
 		bool locked = false;

@@ -87,7 +87,7 @@ bool comp::layer_drawn ( const composition& in, const layer& which, double time 
 		if ( each.solo )
 			any_solo = true;
 
-	return layer_live ( which, time ) && ( !any_solo || which.solo ) && ( !which.guide || layer_guides_now );
+	return layer_live ( which, time ) && ( which.picture_until < 0.0 || time < which.picture_until ) && ( !any_solo || which.solo ) && ( !which.guide || layer_guides_now );
 }
 
 float comp::layer_opacity ( const composition& in, const layer& which, double time ) {

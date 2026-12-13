@@ -123,6 +123,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 
 	base::json_put ( out, "in", from.in_point );
 	base::json_put ( out, "out", from.out_point );
+
+	if ( from.picture_until >= 0.0 )
+		base::json_put ( out, "picture_until", from.picture_until );
 	base::json_put ( out, "shown", from.shown );
 	base::json_put ( out, "solo", from.solo );
 	base::json_put ( out, "locked", from.locked );
@@ -220,6 +223,7 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.caption = base::json_flag ( from, "caption", false );
 	out.in_point = base::json_number ( from, "in", 0.0 );
 	out.out_point = base::json_number ( from, "out", 0.0 );
+	out.picture_until = base::json_number ( from, "picture_until", -1.0 );
 	out.shown = base::json_flag ( from, "shown", true );
 	out.solo = base::json_flag ( from, "solo", false );
 	out.locked = base::json_flag ( from, "locked", false );
