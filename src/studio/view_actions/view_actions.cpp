@@ -1,5 +1,6 @@
 #include "studio/view_actions/view_actions.h"
 #include "studio/panel_actions/panel_actions.h"
+#include "studio/preview_actions/preview_actions.h"
 #include "studio/frame/frame.h"
 #include "studio/finder/finder.h"
 #include "studio/watch/watch.h"
@@ -365,4 +366,5 @@ void studio::view_actions_add ( ) {
 	actions::registry_add ( "view_state", "Interface state", "View", "Reports the workspace, theme, motion level and whether the finder is open.", view_state, false );
 	actions::with_text ( actions::registry_add ( "view_workspace", "Go to workspace", "Window", "Shows one of the workspaces: edit, motion, color, audio, text, track or deliver.", view_workspace, false ), "name", true, "Workspace name" );
 	panel_actions_add ( );
+	preview_actions_add ( );
 }
