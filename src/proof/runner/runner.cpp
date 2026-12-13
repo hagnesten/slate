@@ -134,6 +134,7 @@ const proof::entry proof::entries [ ] = {
 	{ "golden_frames_agree", golden_frames_agree },
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
 	{ "simulation_effects_move", simulation_effects_move },
+	{ "blur_matches_full_frame", blur_matches_full_frame },
 	{ "paint_strokes_brush_clone_and_erase", paint_strokes_brush_clone_and_erase },
 	{ "puppet_pins_bend_layers", puppet_pins_bend_layers },
 	{ "roto_brush_follows_a_subject", roto_brush_follows_a_subject },

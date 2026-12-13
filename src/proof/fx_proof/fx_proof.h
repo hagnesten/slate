@@ -16,6 +16,10 @@ namespace proof {
 
 	bool simulation_effects_move ( );
 
+	void blur_reference ( draw::canvas& picture, int32_t reach );
+
+	bool blur_matches_full_frame ( );
+
 	bool paint_strokes_brush_clone_and_erase ( );
 
 	float pixel_channel ( const draw::canvas& from, int32_t x, int32_t y, int32_t channel );

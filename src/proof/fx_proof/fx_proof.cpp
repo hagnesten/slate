@@ -77,6 +77,94 @@ float proof::fx_alpha_total ( const draw::canvas& from ) {
 	return total;
 }
 
+void proof::blur_reference ( draw::canvas& picture, int32_t reach ) {
+	int32_t width = picture.width;
+	int32_t height = picture.height;
+	float scale = 1.0f / static_cast < float > ( reach * 2 + 1 );
+	base::list < float > spare;
+
+	spare.resize ( width * height * 4 );
+
+	for ( int32_t pass = 0; pass < 3; pass++ ) {
+		for ( int32_t y = 0; y < height; y++ ) {
+			for ( int32_t x = 0; x < width; x++ ) {
+				for ( int32_t c = 0; c < 4; c++ ) {
+					float sum = 0.0f;
+
+					for ( int32_t k = x - reach; k <= x + reach; k++ )
+						sum += k >= 0 && k < width ? picture.rgba [ ( y * width + k ) * 4 + c ] : 0.0f;
+
+					spare [ ( y * width + x ) * 4 + c ] = sum * scale;
+				}
+			}
+		}
+
+		for ( int32_t y = 0; y < height; y++ ) {
+			for ( int32_t x = 0; x < width; x++ ) {
+				for ( int32_t c = 0; c < 4; c++ ) {
+					float sum = 0.0f;
+
+					for ( int32_t k = y - reach; k <= y + reach; k++ )
+						sum += k >= 0 && k < height ? spare [ ( k * width + x ) * 4 + c ] : 0.0f;
+
+					picture.rgba [ ( y * width + x ) * 4 + c ] = sum * scale;
+				}
+			}
+		}
+	}
+}
+
+bool proof::blur_matches_full_frame ( ) {
+	const int32_t spots [ 4 ] [ 2 ] = { { 100, 60 }, { 2, 3 }, { 197, 117 }, { 40, 110 } };
+	bool fine = true;
+
+	for ( int32_t round = 0; round < 4 && fine; round++ ) {
+		draw::canvas made;
+		draw::canvas expected;
+		int32_t reach = 2 + round * 3;
+
+		draw::canvas_size ( made, 200, 120 );
+
+		for ( float& each : made.rgba )
+			each = 0.0f;
+
+		for ( int32_t y = spots [ round ] [ 1 ] - 2; y <= spots [ round ] [ 1 ] + 2; y++ ) {
+			for ( int32_t x = spots [ round ] [ 0 ] - 3; x <= spots [ round ] [ 0 ] + 3; x++ ) {
+				if ( x < 0 || y < 0 || x >= 200 || y >= 120 )
+					continue;
+
+				float* pixel = made.rgba.data ( ) + ( y * 200 + x ) * 4;
+
+				pixel [ 0 ] = 0.25f + 0.01f * static_cast < float > ( x % 7 );
+				pixel [ 1 ] = 0.5f;
+				pixel [ 2 ] = 0.125f * static_cast < float > ( y % 5 );
+				pixel [ 3 ] = 0.75f;
+			}
+		}
+
+		expected = made;
+		blur_reference ( expected, reach );
+		fx::blur_canvas ( made, static_cast < float > ( reach ) / 0.6f, static_cast < float > ( reach ) / 0.6f );
+
+		for ( int32_t i = 0; i < made.rgba.count ( ) && fine; i++ )
+			fine = base::absolute ( made.rgba [ i ] - expected.rgba [ i ] ) < 0.00001f;
+	}
+
+	draw::canvas empty;
+
+	draw::canvas_size ( empty, 64, 32 );
+
+	for ( float& each : empty.rgba )
+		each = 0.0f;
+
+	fx::blur_canvas ( empty, 20.0f, 20.0f );
+
+	for ( float each : empty.rgba )
+		fine = fine && each == 0.0f;
+
+	return fine;
+}
+
 bool proof::simulation_effects_move ( ) {
 	const char* names [ 6 ] = { "particles", "star_burst", "shatter", "drizzle", "caustics", "ball_action" };
 	draw::canvas plain;
