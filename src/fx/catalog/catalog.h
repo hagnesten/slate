@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/canvas/canvas.h"
+#include "draw/path/path.h"
 
 namespace fx {
 	constexpr int32_t param_room = 8;
@@ -9,6 +10,10 @@ namespace fx {
 
 	using fetch_layer_type = bool ( * ) ( const void* from, int32_t index, double time, draw::canvas& out );
 
+	using fetch_mask_type = bool ( * ) ( const void* from, int32_t index, double time, draw::outline& out );
+
+	using fetch_sound_type = bool ( * ) ( const void* from, double start, double end, base::list < float >& out );
+
 	struct context {
 		double time = 0.0;
 		uint32_t seed = 0;
@@ -16,6 +21,8 @@ namespace fx {
 		double length = 0.0;
 		fetch_type fetch = nullptr;
 		fetch_layer_type fetch_layer = nullptr;
+		fetch_mask_type fetch_mask = nullptr;
+		fetch_sound_type fetch_sound = nullptr;
 		const void* from = nullptr;
 	};
 

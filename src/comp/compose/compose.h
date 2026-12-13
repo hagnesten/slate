@@ -18,6 +18,10 @@ namespace comp {
 
 	bool layer_fetch_other ( const void* from, int32_t id, double time, draw::canvas& out );
 
+	bool layer_fetch_mask ( const void* from, int32_t index, double time, draw::outline& out );
+
+	bool layer_fetch_sound ( const void* from, double start, double end, base::list < float >& out );
+
 	const layer* compose_layer ( const composition& in, uint64_t id );
 
 	void layer_value ( const composition& in, const layer& which, const char* name, double time, float* out );

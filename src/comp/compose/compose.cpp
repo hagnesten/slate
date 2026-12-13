@@ -6,6 +6,7 @@
 #include "fx/tools/tools.h"
 #include "comp/letters/letters.h"
 #include "comp/solve/solve.h"
+#include "comp/mix/mix.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
 #include "base/strings/strings.h"
@@ -353,6 +354,45 @@ bool comp::layer_fetch_other ( const void* from, int32_t id, double time, draw::
 	return true;
 }
 
+bool comp::layer_fetch_mask ( const void* from, int32_t index, double time, draw::outline& out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	draw::outline_clear ( out );
+
+	if ( !fetching || !fetching->in || !fetching->which || index < 1 || index > fetching->which->masks.count ( ) )
+		return false;
+
+	mask_outline ( fetching->which->masks [ index - 1 ], time, out );
+	draw::outline_place ( out, layer_place ( *fetching->in, *fetching->which, time ) );
+
+	return out.xs.count ( ) > 1;
+}
+
+bool comp::layer_fetch_sound ( const void* from, double start, double end, base::list < float >& out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+	media::sound mixed;
+
+	out.clear ( );
+
+	if ( !fetching || !fetching->in || end <= start || fetching->depth >= compose_depth )
+		return false;
+
+	mix_range ( *fetching->in, start, end, mixed, fetching->depth + 1 );
+
+	int32_t frames = media::sound_frames ( mixed );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+		float sum = 0.0f;
+
+		for ( int32_t c = 0; c < mixed.channels; c++ )
+			sum += mixed.samples [ i * mixed.channels + c ];
+
+		out.push ( sum / static_cast < float > ( base::most ( mixed.channels, 1 ) ) );
+	}
+
+	return !out.empty ( );
+}
+
 void comp::layer_puppet ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
 	float rest [ puppet_most * 2 ] = { };
 	float now [ puppet_most * 2 ] = { };
@@ -599,6 +639,8 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.length = in.duration;
 		start.fetch = layer_fetch;
 		start.fetch_layer = layer_fetch_other;
+		start.fetch_mask = layer_fetch_mask;
+		start.fetch_sound = layer_fetch_sound;
 		start.from = &fetching;
 		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
 	}
