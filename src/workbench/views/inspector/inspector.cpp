@@ -228,8 +228,54 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_fact ( studio::cut_top ( column, tall ), "In", span_in.get ( ) );
 	inspector_fact ( studio::cut_top ( column, tall ), "Out", span_out.get ( ) );
 	inspector_fact ( studio::cut_top ( column, tall ), "Parent", parent ? parent->name.get ( ) : "None" );
-	inspector_choice ( studio::stage_id ( "blend", id ), studio::cut_top ( column, tall ), "Blend", draw::blend_names [ base::clamp ( on.blend, 0, draw::blend_count - 1 ) ], "layer_set blend=" );
-	inspector_choice ( studio::stage_id ( "matte", id ), studio::cut_top ( column, tall ), "Matte", matte ? matte->name.get ( ) : "None", "layer_set matte=" );
+	const char* mattes [ 32 ];
+	int32_t matte_count = 0;
+	int32_t matte_at = 0;
+	const char* modes [ 4 ] = { "alpha", "alpha_inverted", "luma", "luma_inverted" };
+	int32_t mode_at = 0;
+	base::json args;
+	base::json result;
+	base::writer error;
+	base::writer key;
+
+	key.add ( "id:" ).number ( static_cast < int64_t > ( on.id ) );
+	base::json_put ( args, "layer", key.get ( ) );
+	mattes [ matte_count++ ] = "None";
+
+	for ( const comp::layer& each : in.layers ) {
+		if ( each.id == on.id || matte_count >= 32 )
+			continue;
+
+		if ( each.id == on.matte )
+			matte_at = matte_count;
+
+		mattes [ matte_count++ ] = each.name.get ( );
+	}
+
+	for ( int32_t i = 0; i < 4; i++ )
+		if ( on.matte_mode.is ( modes [ i ] ) )
+			mode_at = i;
+
+	int32_t blend_picked = inspector_pick ( studio::stage_id ( "blend", id ), column, tall, "Blend", draw::blend_names [ base::clamp ( on.blend, 0, draw::blend_count - 1 ) ], draw::blend_names, draw::blend_count, on.blend );
+	int32_t matte_picked = inspector_pick ( studio::stage_id ( "matte", id ), column, tall, "Matte", matte ? matte->name.get ( ) : "None", mattes, matte_count, matte_at );
+	int32_t mode_picked = on.matte ? inspector_pick ( studio::stage_id ( "matte_mode", id ), column, tall, "Matte uses", modes [ mode_at ], modes, 4, mode_at ) : -1;
+
+	if ( blend_picked >= 0 || matte_picked >= 0 || mode_picked >= 0 ) {
+		if ( blend_picked >= 0 )
+			base::json_put ( args, "blend", draw::blend_names [ blend_picked ] );
+
+		if ( matte_picked >= 0 )
+			base::json_put ( args, "matte", matte_picked == 0 ? "" : mattes [ matte_picked ] );
+
+		if ( mode_picked >= 0 )
+			base::json_put ( args, "matte_mode", modes [ mode_picked ] );
+
+		actions::registry_call ( "layer_set", args, result, error );
+		target.clip = kept;
+
+		return;
+	}
+
 	inspector_choice ( studio::stage_id ( "add_mask", id ), studio::cut_top ( column, tall ), "Masks", "Add", "mask_add shape=ellipse " );
 	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
 	inspector_choice ( studio::stage_id ( "smooth_keys", id ), studio::cut_top ( column, tall ), "Keyframes", "Smooth", "key_smooth property=" );
@@ -258,6 +304,54 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	}
 
 	target.clip = kept;
+}
+
+int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen ) {
+	draw::rect row = studio::cut_top ( column, tall );
+	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
+	float wide = studio::label_width ( value, draw::type_role::BODY ) + studio::px ( 24.0f );
+	draw::rect box { words.x + words.w - wide, row.y + studio::px ( 2.0f ), wide, row.h - studio::px ( 4.0f ) };
+	int32_t picked = -1;
+
+	studio::label ( draw::rect { words.x, words.y, words.w - wide - studio::px ( 8.0f ), words.h }, name, draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+
+	studio::stage_mark ( id, box );
+
+	if ( studio::button ( id, box, value, inspector_now.picking == id ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		inspector_now.picking = inspector_now.picking == id ? 0 : id;
+
+	if ( inspector_now.picking != id )
+		return -1;
+
+	int32_t across = 3;
+	float gap = studio::px ( 4.0f );
+	float cell_wide = base::floor ( ( words.w - gap * static_cast < float > ( across - 1 ) ) / static_cast < float > ( across ) );
+	float cell_tall = tall - studio::px ( 4.0f );
+
+	for ( int32_t i = 0; i < count; i += across ) {
+		draw::rect line = studio::cut_top ( column, cell_tall + gap );
+
+		for ( int32_t k = 0; k < across && i + k < count; k++ ) {
+			draw::rect cell { words.x + ( cell_wide + gap ) * static_cast < float > ( k ), line.y, cell_wide, cell_tall };
+
+			base::writer shown;
+
+			studio::stage_mark ( studio::stage_id ( i + k, id ), cell );
+
+			for ( int32_t c = 0; options [ i + k ] [ c ]; c++ )
+				shown.letter ( c == 0 ? base::upper ( options [ i + k ] [ c ] ) : options [ i + k ] [ c ] == '_' ? ' ' : options [ i + k ] [ c ] );
+
+			if ( studio::button ( studio::stage_id ( i + k, id ), cell, shown.get ( ), i + k == chosen ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+				picked = i + k;
+		}
+	}
+
+	studio::cut_top ( column, gap );
+
+	if ( picked >= 0 )
+		inspector_now.picking = 0;
+
+	return picked;
 }
 
 void workbench::inspector_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command ) {

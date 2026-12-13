@@ -11,6 +11,7 @@ namespace workbench {
 		bool marked = false;
 		float scroll = 0.0f;
 		bool helping = false;
+		uint64_t picking = 0;
 	};
 
 	extern inspector_state inspector_now;
@@ -22,6 +23,8 @@ namespace workbench {
 	void inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row );
 
 	void inspector_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command );
+
+	int32_t inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen );
 
 	void inspector_fact ( draw::rect row, const char* name, const char* value );
 
