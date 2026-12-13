@@ -1,0 +1,13 @@
+comp_create name=Edit width=1280 height=720 rate=24 duration=12
+comp_set background=#1b2330
+layer_add_solid name=Closing color=#c2412e width=1280 height=720
+layer_set in=8 out=11.5
+layer_add_solid name=Interview color=#2e6fa3 width=1280 height=720
+layer_set in=3.5 out=8
+layer_add_solid name=Opening color=#e6c34a width=1280 height=720
+layer_set in=0 out=3.5
+layer_add_text text="Opening" name=Title
+layer_set in=0.5 out=3
+timeline_tool tool=roll
+layer_select layer=Interview
+comp_time time=5
