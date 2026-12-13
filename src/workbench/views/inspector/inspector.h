@@ -20,7 +20,7 @@ namespace workbench {
 
 	void inspector_value ( draw::rect cell, const char* text );
 
-	void inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row );
+	void inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row, const char* label = nullptr );
 
 	void inspector_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command );
 
@@ -29,6 +29,8 @@ namespace workbench {
 	void inspector_fact ( draw::rect row, const char* name, const char* value );
 
 	void inspector_layer ( comp::composition& in, comp::layer& on, draw::rect body );
+
+	void inspector_controls ( comp::composition& in, draw::rect body );
 
 	void inspector_help ( comp::composition* open, comp::layer* chosen, draw::rect body );
 

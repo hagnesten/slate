@@ -2,6 +2,7 @@
 #include "actions/registry/registry.h"
 #include "actions/script/script.h"
 #include "actions/args/args.h"
+#include "actions/control_actions/control_actions.h"
 #include "templates/library/library.h"
 #include "templates/custom/custom.h"
 #include "comp/project/project.h"
@@ -78,6 +79,10 @@ bool actions::template_apply_own ( const templates::custom& from, const base::js
 			if ( other.matte == old )
 				other.matte = each.id;
 		}
+
+		for ( comp::exposed& control : made.controls )
+			if ( control.layer == old )
+				control.layer = each.id;
 
 		if ( each.kind == comp::layer_kind::TEXT && each.name.is ( "Title" ) && base::json_find ( args, "title" ) )
 			each.words = base::text ( base::json_text ( args, "title", "" ) );
@@ -229,8 +234,11 @@ bool actions::template_apply ( const base::json& args, base::json& result, base:
 	}
 
 	comp::project_now.active = made->id;
+	comp::project_now.selected = 0;
 	made->time = made->duration * 0.5;
+	control_template ( *made, with.title, with.subtitle, with.color, with.background );
 	base::json_put ( result, "template", found->name );
+	base::json_put ( result, "controls", static_cast < double > ( made->controls.count ( ) ) );
 	describe_comp ( *made, result );
 
 	return true;

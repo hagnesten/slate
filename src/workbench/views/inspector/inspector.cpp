@@ -30,7 +30,7 @@ void workbench::inspector_value ( draw::rect cell, const char* text ) {
 	studio::label ( cell, text, draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ), studio::align::CENTER );
 }
 
-void workbench::inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row ) {
+void workbench::inspector_property ( comp::composition& in, comp::layer& on, comp::property& which, const char* path, draw::rect row, const char* label ) {
 	draw::surface& target = *studio::stage_now.target;
 	uint64_t id = studio::stage_id ( path, studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_property" ) ) );
 	draw::rect cells = row;
@@ -44,9 +44,14 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 
 	studio::stage_mark ( studio::stage_id ( path, studio::stage_id ( "spot_property" ) ), row );
 	anim::property_value ( in, on, which, in.time, now );
-	title.add ( which.expression.empty ( ) ? "" : "= " ).letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
+	title.add ( which.expression.empty ( ) ? "" : "= " );
 
-	for ( int32_t i = 1; which.name.get ( ) [ i ]; i++ )
+	if ( label )
+		title.add ( label );
+	else
+		title.letter ( base::upper ( which.name.get ( ) [ 0 ] ) );
+
+	for ( int32_t i = 1; !label && which.name.get ( ) [ i ]; i++ )
 		title.letter ( which.name.get ( ) [ i ] == '_' ? ' ' : which.name.get ( ) [ i ] );
 	key.x += studio::px ( 4.0f );
 	key.w -= studio::px ( 4.0f );
@@ -400,6 +405,51 @@ void workbench::inspector_choice ( uint64_t id, draw::rect row, const char* name
 		studio::finder_type ( command );
 }
 
+void workbench::inspector_controls ( comp::composition& in, draw::rect body ) {
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	draw::rect column = body;
+	float tall = studio::px ( 32.0f );
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( in.id ), studio::stage_id ( "inspector_controls" ) );
+
+	target.clip = draw::overlap ( kept, body );
+	inspector_caption ( studio::cut_top ( column, tall ), "Controls" );
+
+	for ( int32_t i = 0; i < in.controls.count ( ) && column.h >= tall; i++ ) {
+		comp::exposed& each = in.controls [ i ];
+		comp::layer* on = comp::composition_layer ( in, each.layer );
+		comp::property* found = on ? comp::layer_property ( *on, each.property.get ( ) ) : nullptr;
+		draw::rect row = studio::cut_top ( column, tall );
+		base::writer command;
+		base::writer value;
+
+		studio::stage_mark ( studio::stage_id ( i, id ), row );
+		command.add ( "comp_control_set label=\"" ).add ( each.label.get ( ) ).add ( "\" value=" );
+
+		if ( found ) {
+			inspector_property ( in, *on, *found, each.property.get ( ), row, each.label.get ( ) );
+
+			continue;
+		}
+
+		if ( each.property.is ( "text" ) ) {
+			for ( int32_t c = 0; on && on->words.get ( ) [ c ] && c < 24; c++ )
+				value.letter ( on->words.get ( ) [ c ] == '\n' ? ' ' : on->words.get ( ) [ c ] );
+		} else {
+			const float* color = each.property.is ( "color" ) && on ? on->color : in.background;
+
+			value.add ( "#" ).hex ( draw::pack ( draw::color { color [ 0 ], color [ 1 ], color [ 2 ], 1.0f } ) & 0xFFFFFFu, 6 );
+		}
+
+		inspector_choice ( studio::stage_id ( i, studio::stage_id ( "control", id ) ), row, each.label.get ( ), value.size ( ) == 0 ? "Edit" : value.get ( ), command.get ( ) );
+	}
+
+	studio::cut_top ( column, studio::px ( 8.0f ) );
+	studio::divider_across ( column.x, column.y, column.w );
+	inspector_choice ( studio::stage_id ( "expose", id ), studio::cut_top ( column, tall ), "Add a control", "Expose", "comp_expose property=" );
+	target.clip = kept;
+}
+
 void workbench::inspector_view ( draw::rect area ) {
 	draw::rect body = studio::pane ( area, "Inspector", nullptr, draw::icon::INSPECTOR );
 	draw::rect foot = studio::cut_bottom ( body, studio::px ( 44.0f ) );
@@ -411,6 +461,8 @@ void workbench::inspector_view ( draw::rect area ) {
 		inspector_help ( open, chosen, body );
 	else if ( chosen )
 		inspector_layer ( *open, *chosen, body );
+	else if ( open && !open->controls.empty ( ) )
+		inspector_controls ( *open, body );
 	else
 		studio::pane_hint ( body, "Nothing selected", "Select a clip, layer or keyframe" );
 
