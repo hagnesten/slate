@@ -264,7 +264,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 
 | Group | Effects |
 | --- | --- |
-| Channel | `shift_channels`, `minimax`, `alpha_from_luma`, `channel_blur`, `solid_composite`, `gamma_channels`, `gain_channels` |
+| Channel | `shift_channels`, `minimax`, `alpha_from_luma`, `channel_blur`, `solid_composite`, `gamma_channels`, `gain_channels`, `arithmetic`, `channel_combiner`, `remove_color_matting`; `set_channels` (`source_layer`), `set_matte` (`matte_layer`), `layer_blend` (`blend_layer`), `calculations` and `compound_arithmetic` (`second_layer`) read another layer by its id, and 0 uses the layer itself. Channel choices are 0 red, 1 green, 2 blue, 3 alpha, 4 luminance, 5 hue, 6 lightness, 7 saturation, 8 full, 9 off |
 | More color | `hue_cycle`, `thermal`, `photo_filter`, `white_balance`, `split_tone`, `luma_contrast`, `clamp_levels`, `threshold_color` |
 | More keying | `hue_key`, `extract` |
 | More stylize | `vhs`, `crt`, `light_leak`, `spotlight`, `edge_fade`, `scatter`, `engrave`, `color_vignette` |
@@ -273,6 +273,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Audio | `high_cut`, `low_cut`, `echo`, `reverb`, `compressor`, `distortion`, `tremolo`, `stereo_width`, `noise_reduction`; these change a layer's sound, not its picture |
 | Reflection | `environment` reflects the layer with id `environment_layer` on the picture |
 | Grain | `match_grain` adds grain matching the layer with id `reference_layer` |
+| Noise | `noise_alpha`, `noise_hls` (hue, lightness and saturation noise in grains of `grain_size` pixels), `noise_hls_auto` (changes `speed` times a second), `dust_and_scratches`, `curl_noise` (swirling, non-bunching displacement) |
 | Brushes | `compound_blur` (by the layer with id `blur_layer`), `smart_blur`, `color_emboss`, `brush_strokes`, `motion_tile` |
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
