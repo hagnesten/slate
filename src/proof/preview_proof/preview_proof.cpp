@@ -1,5 +1,7 @@
 #include "proof/preview_proof/preview_proof.h"
 #include "proof/matte_proof/matte_proof.h"
+#include "proof/media_proof/media_proof.h"
+#include "comp/footage/footage.h"
 #include "workbench/preview/preview.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
@@ -156,6 +158,66 @@ bool proof::drafts_compose_smaller ( ) {
 	comp::project_reset ( );
 
 	return faithful && reported && off_full && refused;
+}
+
+bool proof::drafts_halve_footage ( ) {
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	media::film movie;
+	draw::canvas whole;
+	draw::canvas half;
+	int32_t kept_w = workbench::preview_now.view_w;
+	int32_t kept_h = workbench::preview_now.view_h;
+	bool kept_drafts = workbench::preview_now.drafts;
+
+	avc_test_movie ( 320, 176, 6, movie );
+	temp_path ( "slate_proof_draft_movie.mp4", path );
+
+	if ( movie.frames.count ( ) != 6 || !host::write_file ( path.get ( ), movie.file.data ( ), movie.file.count ( ) ) )
+		return false;
+
+	comp::project_reset ( );
+	script.add ( "comp_create name=Halves width=320 height=176 duration=0.2 rate=25\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_draft_movie.mp4" );
+
+	comp::composition* open = actions::script_run ( script.get ( ), out ) == 0 ? comp::project_find ( "Halves" ) : nullptr;
+
+	if ( !open )
+		return false;
+
+	workbench::preview_now.view_w = 160;
+	workbench::preview_now.view_h = 88;
+	workbench::preview_now.drafts = true;
+	comp::compose_frame ( *open, 0.1, whole );
+	workbench::preview_compose ( *open, 0.1, half );
+
+	bool sized = whole.width == 320 && half.width == 160 && half.height == 88;
+	bool halved = false;
+	float worst = 0.0f;
+
+	for ( const comp::footage_shown& each : comp::footage_cache_now )
+		halved = halved || ( each.half && each.pixels.width == 160 );
+
+	for ( int32_t y = 0; sized && y < 88; y++ ) {
+		for ( int32_t x = 0; x < 160; x++ ) {
+			for ( int32_t c = 0; c < 4; c++ ) {
+				float mean = 0.0f;
+
+				for ( int32_t k = 0; k < 4; k++ )
+					mean += whole.rgba [ ( ( y * 2 + k / 2 ) * 320 + x * 2 + k % 2 ) * 4 + c ] * 0.25f;
+
+				worst = base::most ( worst, base::absolute ( mean - half.rgba [ ( y * 160 + x ) * 4 + c ] ) );
+			}
+		}
+	}
+
+	workbench::preview_now.view_w = kept_w;
+	workbench::preview_now.view_h = kept_h;
+	workbench::preview_now.drafts = kept_drafts;
+	comp::project_reset ( );
+	host::remove_file ( path.get ( ) );
+
+	return sized && halved && worst < 0.001f;
 }
 
 bool proof::proxies_stand_in_for_footage ( ) {

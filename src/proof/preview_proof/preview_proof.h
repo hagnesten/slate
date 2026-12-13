@@ -8,4 +8,6 @@ namespace proof {
 	bool proxies_stand_in_for_footage ( );
 
 	bool drafts_compose_smaller ( );
+
+	bool drafts_halve_footage ( );
 }
