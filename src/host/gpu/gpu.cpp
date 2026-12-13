@@ -8,6 +8,8 @@
 
 #endif
 
+#include "host/vulkan/vulkan.h"
+
 host::gpu_state host::gpu_now;
 
 void** host::gpu_table ( void* object ) {
@@ -18,6 +20,8 @@ void host::gpu_release ( void* object ) {
 #if defined ( _WIN32 )
 	if ( object )
 		reinterpret_cast < d3d11::release_call > ( gpu_table ( object ) [ d3d11::device_release ] ) ( object );
+#elif defined ( __linux__ )
+	vulkan_release ( object );
 #endif
 }
 
@@ -51,6 +55,25 @@ bool host::gpu_open ( bool software ) {
 	gpu_now.software = software;
 
 	return true;
+#elif defined ( __linux__ )
+	if ( gpu_now.ready && gpu_now.software == software )
+		return true;
+
+	gpu_close ( );
+	gpu_now.tried = true;
+
+	if ( !vulkan_open ( software ) ) {
+		vulkan_close ( );
+
+		return false;
+	}
+
+	gpu_now.device = vulkan_now.device;
+	gpu_now.context = vulkan_now.queue;
+	gpu_now.ready = true;
+	gpu_now.software = software;
+
+	return true;
 #else
 	gpu_now.tried = true;
 
@@ -65,6 +88,8 @@ void host::gpu_close ( ) {
 
 	if ( gpu_now.library )
 		FreeLibrary ( gpu_now.library );
+#elif defined ( __linux__ )
+	vulkan_close ( );
 #endif
 
 	gpu_now = gpu_state { };
@@ -76,6 +101,9 @@ void* host::gpu_kernel ( const uint8_t* code, int32_t size ) {
 #if defined ( _WIN32 )
 	if ( !gpu_now.ready || reinterpret_cast < d3d11::create_compute_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_compute ] ) ( gpu_now.device, code, static_cast < size_t > ( size ), nullptr, &made ) < 0 )
 		return nullptr;
+#elif defined ( __linux__ )
+	if ( gpu_now.ready )
+		made = vulkan_kernel_make ( code, size );
 #endif
 
 	return made;
@@ -118,6 +146,16 @@ bool host::gpu_make ( gpu_buffer& out, const void* data, int32_t count, int32_t 
 	}
 
 	return true;
+#elif defined ( __linux__ )
+	vulkan_buffer* made = nullptr;
+
+	if ( !gpu_now.ready || count < 1 || stride < 4 || !vulkan_buffer_make ( made, data, count * stride, vk::usage_storage ) )
+		return false;
+
+	out.buffer = made;
+	out.bytes = count * stride;
+
+	return true;
 #else
 	return false;
 #endif
@@ -141,6 +179,16 @@ bool host::gpu_constants ( gpu_buffer& out, const void* data, int32_t bytes ) {
 	if ( reinterpret_cast < d3d11::create_buffer_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_buffer ] ) ( gpu_now.device, &desc, &first, &out.buffer ) < 0 )
 		return false;
 
+	out.bytes = bytes;
+
+	return true;
+#elif defined ( __linux__ )
+	vulkan_buffer* made = nullptr;
+
+	if ( !gpu_now.ready || bytes < 16 || bytes % 16 || !vulkan_buffer_make ( made, data, bytes, vk::usage_uniform ) )
+		return false;
+
+	out.buffer = made;
 	out.bytes = bytes;
 
 	return true;
@@ -180,6 +228,16 @@ bool host::gpu_run ( void* kernel, gpu_buffer& constants, gpu_buffer* reads, int
 	reinterpret_cast < d3d11::set_views_call > ( table [ d3d11::context_cs_resources ] ) ( context, 0, static_cast < uint32_t > ( read_count ), nothing );
 
 	return true;
+#elif defined ( __linux__ )
+	vulkan_buffer* inputs [ 8 ] = { };
+
+	if ( !gpu_now.ready || !kernel || !target.buffer || read_count > 8 || groups < 1 )
+		return false;
+
+	for ( int32_t i = 0; i < read_count; i++ )
+		inputs [ i ] = static_cast < vulkan_buffer* > ( reads [ i ].buffer );
+
+	return vulkan_run ( static_cast < vulkan_kernel* > ( kernel ), static_cast < vulkan_buffer* > ( constants.buffer ), inputs, read_count, static_cast < vulkan_buffer* > ( target.buffer ), groups );
 #else
 	return false;
 #endif
@@ -193,6 +251,8 @@ bool host::gpu_copy ( gpu_buffer& to, const gpu_buffer& from ) {
 	reinterpret_cast < d3d11::copy_call > ( gpu_table ( gpu_now.context ) [ d3d11::context_copy_resource ] ) ( gpu_now.context, to.buffer, from.buffer );
 
 	return true;
+#elif defined ( __linux__ )
+	return gpu_now.ready && vulkan_copy ( static_cast < vulkan_buffer* > ( to.buffer ), static_cast < const vulkan_buffer* > ( from.buffer ) );
 #else
 	return false;
 #endif
@@ -228,6 +288,15 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 	gpu_release ( staging );
 
 	return fine;
+#elif defined ( __linux__ )
+	const vulkan_buffer* held = static_cast < const vulkan_buffer* > ( from.buffer );
+
+	if ( !gpu_now.ready || !held || !held->mapped || bytes > held->bytes )
+		return false;
+
+	base::copy ( out, held->mapped, static_cast < size_t > ( bytes ) );
+
+	return true;
 #else
 	return false;
 #endif
