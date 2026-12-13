@@ -426,8 +426,8 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 		found->blend = mode;
 	}
 
-	if ( ( base::json_find ( args, "text" ) || align [ 0 ] || base::json_find ( args, "bold" ) ) && found->kind != comp::layer_kind::TEXT ) {
-		error.add ( "text, align and bold only apply to text layers" );
+	if ( ( base::json_find ( args, "text" ) || align [ 0 ] || base::json_find ( args, "bold" ) || base::json_find ( args, "underline" ) ) && found->kind != comp::layer_kind::TEXT ) {
+		error.add ( "text, align, bold and underline only apply to text layers" );
 
 		return false;
 	}
@@ -454,6 +454,7 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 		found->form = base::text ( form );
 
 	found->bold = base::json_flag ( args, "bold", found->bold );
+	found->underline = base::json_flag ( args, "underline", found->underline );
 	found->start = base::json_number ( args, "start", found->start );
 	found->blurred = base::json_flag ( args, "motion_blur", found->blurred );
 	found->blended = base::json_flag ( args, "frame_blend", found->blended );
@@ -576,6 +577,7 @@ void actions::layer_actions_add ( ) {
 	with_text ( set, "text", false, "New words for a text layer" );
 	with_text ( set, "align", false, "left, center or right, for a text layer" );
 	with_flag ( set, "bold", false, "Bold, for a text layer" );
+	with_flag ( set, "underline", false, "Underline, for a text layer" );
 	with_text ( set, "shape", false, "rectangle, ellipse, star or polygon, for a shape layer" );
 
 	action& select = registry_add ( "layer_select", "Select layer", "Layer", "Selects a layer so the inspector shows it.", layer_select, false );

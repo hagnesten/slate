@@ -2,6 +2,7 @@
 #include "actions/layer_actions/layer_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "comp/letters/letters.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -21,11 +22,32 @@ comp::layer& actions::caption_place ( comp::composition& in, const media::cue& f
 	float place [ 4 ] = { static_cast < float > ( in.width ) * 0.5f, static_cast < float > ( in.height ) * 0.9f, 0.0f, 0.0f };
 
 	made.words = from.words;
-	made.align = base::text ( "center" );
+	made.align = from.align.empty ( ) ? base::text ( "center" ) : from.align;
 	made.caption = true;
+	made.bold = from.bold;
+	made.underline = from.underline;
+	made.voice = from.voice;
 	made.in_point = base::clamp ( from.from, 0.0, in.duration );
 	made.out_point = base::clamp ( from.to, made.in_point + 1.0 / in.rate, in.duration );
-	comp::property_set ( *comp::layer_property ( made, "fill" ), fill );
+
+	if ( from.italic ) {
+		base::writer family;
+
+		if ( comp::letters_system_family ( family ) ) {
+			made.font = base::text ( family.get ( ) );
+			made.font_style = base::text ( from.bold ? "Bold Italic" : "Italic" );
+		}
+	}
+
+	if ( from.line >= 0.0f )
+		place [ 1 ] = static_cast < float > ( in.height ) * from.line / 100.0f + size;
+
+	if ( made.align.is ( "left" ) )
+		place [ 0 ] = static_cast < float > ( in.width ) * 0.1f;
+	else if ( made.align.is ( "right" ) )
+		place [ 0 ] = static_cast < float > ( in.width ) * 0.9f;
+
+	comp::property_set ( *comp::layer_property ( made, "fill" ), from.colored ? from.color : fill );
 	comp::property_set ( *comp::layer_property ( made, "font_size" ), &size );
 	comp::property_set ( *comp::layer_property ( made, "stroke" ), edge );
 	comp::property_set ( *comp::layer_property ( made, "stroke_width" ), &wide );
@@ -135,9 +157,36 @@ bool actions::caption_export ( const base::json& args, base::json& result, base:
 		for ( int32_t i = cues.count ( ) - 1; i > at; i-- )
 			cues [ i ] = cues [ i - 1 ];
 
-		cues [ at ].from = each.in_point;
-		cues [ at ].to = each.out_point;
-		cues [ at ].words = each.words;
+		media::cue& made = cues [ at ];
+		const comp::property* tint = comp::layer_property ( each, "fill" );
+		const comp::property* size = comp::layer_property ( each, "font_size" );
+		const comp::property* spot = comp::layer_property ( each, "position" );
+		float height [ 4 ] = { 72.0f, 0.0f, 0.0f, 0.0f };
+		float where [ 4 ] = { };
+
+		made = media::cue { };
+		made.from = each.in_point;
+		made.to = each.out_point;
+		made.words = each.words;
+		made.bold = each.bold;
+		made.italic = base::find_loose ( each.font_style.get ( ), "italic" ) >= 0;
+		made.underline = each.underline;
+		made.voice = each.voice;
+		made.align = each.align.is ( "center" ) ? base::text ( "" ) : each.align;
+
+		if ( tint )
+			comp::property_at ( *tint, each.in_point, made.color );
+
+		made.colored = made.color [ 0 ] < 0.99f || made.color [ 1 ] < 0.99f || made.color [ 2 ] < 0.99f;
+
+		if ( size )
+			comp::property_at ( *size, each.in_point, height );
+
+		if ( spot )
+			comp::property_at ( *spot, each.in_point, where );
+
+		if ( spot && base::absolute ( where [ 1 ] - static_cast < float > ( in->height ) * 0.9f ) > 1.0f )
+			made.line = base::clamp ( ( where [ 1 ] - height [ 0 ] ) / static_cast < float > ( in->height ) * 100.0f, 0.0f, 100.0f );
 	}
 
 	if ( cues.empty ( ) ) {
