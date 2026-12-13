@@ -583,6 +583,9 @@
     <Filter Include="src\media\images\webp">
       <UniqueIdentifier>{A60E13A7-8FA3-4862-9F76-7767A302FAD0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\webp_anim">
+      <UniqueIdentifier>{73CFB75D-BE91-44FF-9B62-163D0EAD9243}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\pack">
       <UniqueIdentifier>{75487AF9-1133-467E-BBFF-3B0AB3096DF0}</UniqueIdentifier>
     </Filter>
@@ -724,6 +727,18 @@
     <Filter Include="src\media\video\vc3_tables">
       <UniqueIdentifier>{58190F59-6277-4B0C-9FFC-97BB57199C51}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\vp8">
+      <UniqueIdentifier>{275590A9-78CF-4055-806F-47BC07716D82}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp8_filter">
+      <UniqueIdentifier>{7DF2C1B9-336E-48D8-BE3F-5557B3582C7E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp8_predict">
+      <UniqueIdentifier>{1BD16856-E580-461B-B41B-F0DD075AD58C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp8_tables">
+      <UniqueIdentifier>{A36B5EE6-DD70-4759-841F-8A6FA960AE3D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
@@ -832,8 +847,14 @@
     <Filter Include="src\proof\text_proof">
       <UniqueIdentifier>{0DEB6757-527F-4509-AE79-ACADF631682B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\vp8_proof">
+      <UniqueIdentifier>{779E8726-0FC4-4A75-BE8E-F995EC8E79C7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\watch_proof">
       <UniqueIdentifier>{635E9B97-AE74-4F62-AA19-0C94A32C5EB1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\webp_samples">
+      <UniqueIdentifier>{621B7244-D044-4B81-B23D-EA864BE1B2F7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\workbench_proof">
       <UniqueIdentifier>{78053D9D-4153-4773-9574-BD767F3E0C89}</UniqueIdentifier>
@@ -1509,6 +1530,9 @@
     <ClCompile Include="src\media\images\webp\webp.cpp">
       <Filter>src\media\images\webp</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\webp_anim\webp_anim.cpp">
+      <Filter>src\media\images\webp_anim</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
@@ -1629,6 +1653,15 @@
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp">
       <Filter>src\media\video\vc3_tables</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\vp8\vp8.cpp">
+      <Filter>src\media\video\vp8</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp8_filter\vp8_filter.cpp">
+      <Filter>src\media\video\vp8_filter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp8_predict\vp8_predict.cpp">
+      <Filter>src\media\video\vp8_predict</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\keep\keep.cpp">
       <Filter>src\output\keep</Filter>
     </ClCompile>
@@ -1727,6 +1760,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\text_proof\text_proof.cpp">
       <Filter>src\proof\text_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\vp8_proof\vp8_proof.cpp">
+      <Filter>src\proof\vp8_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp">
       <Filter>src\proof\watch_proof</Filter>
@@ -2409,6 +2445,9 @@
     <ClInclude Include="src\media\images\webp\webp.h">
       <Filter>src\media\images\webp</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\images\webp_anim\webp_anim.h">
+      <Filter>src\media\images\webp_anim</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
@@ -2532,6 +2571,18 @@
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h">
       <Filter>src\media\video\vc3_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\vp8\vp8.h">
+      <Filter>src\media\video\vp8</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp8_filter\vp8_filter.h">
+      <Filter>src\media\video\vp8_filter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp8_predict\vp8_predict.h">
+      <Filter>src\media\video\vp8_predict</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp8_tables\vp8_tables.h">
+      <Filter>src\media\video\vp8_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\output\keep\keep.h">
       <Filter>src\output\keep</Filter>
     </ClInclude>
@@ -2634,8 +2685,14 @@
     <ClInclude Include="src\proof\text_proof\text_proof.h">
       <Filter>src\proof\text_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\vp8_proof\vp8_proof.h">
+      <Filter>src\proof\vp8_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\watch_proof\watch_proof.h">
       <Filter>src\proof\watch_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\webp_samples\webp_samples.h">
+      <Filter>src\proof\webp_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h">
       <Filter>src\proof\workbench_proof</Filter>

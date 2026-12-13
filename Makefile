@@ -198,6 +198,7 @@ SOURCES = \
 	src/media/images/psd_layers/psd_layers.cpp \
 	src/media/images/tiff/tiff.cpp \
 	src/media/images/webp/webp.cpp \
+	src/media/images/webp_anim/webp_anim.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
@@ -238,6 +239,9 @@ SOURCES = \
 	src/media/video/prores/prores.cpp \
 	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
+	src/media/video/vp8/vp8.cpp \
+	src/media/video/vp8_filter/vp8_filter.cpp \
+	src/media/video/vp8_predict/vp8_predict.cpp \
 	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
@@ -271,6 +275,7 @@ SOURCES = \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/svg_proof/svg_proof.cpp \
 	src/proof/text_proof/text_proof.cpp \
+	src/proof/vp8_proof/vp8_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
 	src/studio/app/app.cpp \
@@ -500,6 +505,7 @@ HEADERS = \
 	src/media/images/psd_layers/psd_layers.h \
 	src/media/images/tiff/tiff.h \
 	src/media/images/webp/webp.h \
+	src/media/images/webp_anim/webp_anim.h \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \
@@ -541,6 +547,10 @@ HEADERS = \
 	src/media/video/prores/prores.h \
 	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
+	src/media/video/vp8/vp8.h \
+	src/media/video/vp8_filter/vp8_filter.h \
+	src/media/video/vp8_predict/vp8_predict.h \
+	src/media/video/vp8_tables/vp8_tables.h \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
@@ -575,7 +585,9 @@ HEADERS = \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
+	src/proof/vp8_proof/vp8_proof.h \
 	src/proof/watch_proof/watch_proof.h \
+	src/proof/webp_samples/webp_samples.h \
 	src/proof/workbench_proof/workbench_proof.h \
 	src/studio/app/app.h \
 	src/studio/audit/audit.h \
