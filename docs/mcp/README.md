@@ -311,6 +311,8 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_view_motion` | Sets interface motion to full, reduced or off. |
 | `slate_view_workspace` | Shows a workspace. |
 | `slate_panel_place` | Puts a panel (`bin`, `inspector`, `timeline`, `effects`, `scopes`, `mixer`, `templates`, `character`, `tracker`, `queue`, `curves`, `nodes` or `none`) in the `left`, `right` or `bottom` slot of a workspace; a panel already shown elsewhere in it trades places. |
+| `slate_key_from_audio` | Keys a `property` of a layer on every frame from the composition's loudness: `low` at silence (0), `high` at the loudest moment (100); optional `part`, `from` and `to`. Returns the keys and the loudest level. |
+| `slate_key_from_data` | Keys a `property` from a CSV or tab-separated file at `path`: values from `column` (heading or number, 2 when left out), times from a `time` column or one row per frame from `start`; optional `part`. |
 | `slate_node_view` | Shows the Node view panel in the current workspace's `left`, `right` or `bottom` slot (bottom when left out): the open composition's sources, layers and output as connected nodes. |
 | `slate_node_graph` | Returns a composition (`comp`, the open one when left out) as a graph: `nodes` with `name`, `kind` (output, layer, footage, composition), `detail`, `column` and `row`, and `links` with `from`, `to` and `kind` (feeds, source, matte, parent). |
 | `slate_panel_size` | Sets the `left` and `right` panel widths in pixels and the `bottom` panel's share of the height. |
