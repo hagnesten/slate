@@ -100,7 +100,6 @@ void workbench::character_view ( draw::rect area ) {
 
 	draw::rect weight = studio::cut_top ( body, tall );
 	draw::rect bold { weight.x + studio::px ( 12.0f ), weight.y + studio::px ( 2.0f ), wide, weight.h - studio::px ( 4.0f ) };
-
 	draw::rect under { bold.x + wide + gap, bold.y, wide, bold.h };
 
 	if ( studio::button ( studio::stage_id ( "bold", id ), bold, "Bold", chosen->bold ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
@@ -109,6 +108,25 @@ void workbench::character_view ( draw::rect area ) {
 		return;
 	}
 
-	if ( studio::button ( studio::stage_id ( "underline", id ), under, "Underline", chosen->underline ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( studio::button ( studio::stage_id ( "underline", id ), under, "Underline", chosen->underline ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
 		character_set ( *chosen, "underline", "", !chosen->underline, true );
+
+		return;
+	}
+
+	studio::cut_top ( body, studio::px ( 4.0f ) );
+
+	if ( body.h < tall * 2.0f )
+		return;
+
+	base::writer box;
+	const char* unit = chosen->range_unit.is ( "words" ) ? "Words" : chosen->range_unit.is ( "lines" ) ? "Lines" : "Letters";
+
+	if ( chosen->box_width > 0.0f )
+		box.number ( static_cast < int64_t > ( chosen->box_width ) ).add ( " x " ).number ( static_cast < int64_t > ( chosen->box_height ) );
+	else
+		box.add ( "Point text" );
+
+	inspector_choice ( studio::stage_id ( "box", id ), studio::cut_top ( body, tall ), "Box", box.get ( ), "text_box width= height=" );
+	inspector_choice ( studio::stage_id ( "unit", id ), studio::cut_top ( body, tall ), "Selector", unit, "text_range unit=" );
 }
