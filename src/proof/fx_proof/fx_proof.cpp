@@ -189,6 +189,57 @@ bool proof::puppet_pins_bend_layers ( ) {
 	return bends && slides && rests && kept && removed && refused == 3 && cleared;
 }
 
+bool proof::roto_brush_follows_a_subject ( ) {
+	base::writer out;
+	draw::canvas early;
+	draw::canvas late;
+	draw::canvas whole;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Scene width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Sky color=#2050c0 width=200 height=100\nlayer_add_shape name=Ball shape=ellipse width=30 color=#e03020\nkey_add property=position time=0 value=50,50\nkey_add property=position time=1 value=110,50\ncomp_create name=Cut width=200 height=100 rate=10 duration=2\nlayer_add_comp source=Scene name=Clip\nroto_brush keep=\"45,50; 55,50\" size=10 reach=20 at=0 from=0 to=1", out ) == 0;
+	comp::composition* cut = comp::project_find ( "Cut" );
+	const comp::layer* clip = cut ? comp::composition_find ( *cut, "Clip" ) : nullptr;
+
+	if ( !built || !clip || !clip->cutout.on )
+		return false;
+
+	comp::layer_picture ( *cut, *clip, 0.0, early, 0 );
+	comp::layer_picture ( *cut, *clip, 1.0, late, 0 );
+
+	float dx = 0.0f;
+	float dy = 0.0f;
+
+	comp::roto_offset ( clip->cutout, 1.0, 10.0, dx, dy );
+
+	bool first = pixel_channel ( early, 50, 50, 3 ) > 0.9f && pixel_channel ( early, 150, 50, 3 ) < 0.05f && pixel_channel ( early, 50, 28, 3 ) < 0.1f;
+	bool followed = base::absolute ( dx - 60.0f ) < 2.0f && base::absolute ( dy ) < 2.0f && pixel_channel ( late, 110, 50, 3 ) > 0.9f && pixel_channel ( late, 50, 50, 3 ) < 0.05f;
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *clip, saved );
+
+	bool kept = comp::layer_read ( saved, again ) && again.cutout.on && again.cutout.keep_colors.count ( ) == clip->cutout.keep_colors.count ( ) && again.cutout.shift.count ( ) == 22;
+
+	actions::script_run ( "roto_refine on=false", out );
+	clip = comp::composition_find ( *cut, "Clip" );
+	comp::layer_picture ( *cut, *clip, 0.0, whole, 0 );
+
+	bool off = pixel_channel ( whole, 150, 50, 3 ) > 0.99f;
+
+	actions::script_run ( "roto_clear", out );
+
+	int32_t refused = actions::script_run ( "roto_brush keep=\"\"\nroto_brush keep=\"50,50\" at=5\nroto_refine feather=3", out );
+
+	clip = comp::composition_find ( *cut, "Clip" );
+
+	bool cleared = clip && clip->cutout.keep.empty ( );
+
+	comp::project_reset ( );
+
+	return first && followed && kept && off && refused == 3 && cleared;
+}
+
 bool proof::paint_strokes_brush_clone_and_erase ( ) {
 	base::writer out;
 	draw::canvas early;

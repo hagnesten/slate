@@ -22,6 +22,8 @@ namespace proof {
 
 	bool puppet_pins_bend_layers ( );
 
+	bool roto_brush_follows_a_subject ( );
+
 	bool effect_catalog_is_complete ( );
 
 	bool gpu_effects_match_the_processor ( );
