@@ -608,6 +608,12 @@ bool proof::help_panel_lists_and_runs_actions ( ) {
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
 	bool duplicated = open && open->layers.count ( ) == 2;
 
+	pointer_frame ( page, 700.0f, 300.0f, false, false, false, 1.3 );
+	pointer_click ( page, 1280.0f, 358.0f, 1.35 );
+
+	bool every_action = studio::finder_now.open;
+
+	studio::finder_close ( );
 	pointer_click ( page, 1280.0f, 502.0f, 1.5 );
 
 	bool closed = !workbench::inspector_now.helping;
@@ -622,7 +628,7 @@ bool proof::help_panel_lists_and_runs_actions ( ) {
 	studio::command_now = studio::command_state { };
 	studio::frame_now = kept;
 
-	return opened && created && duplicated && closed && keyed;
+	return opened && created && duplicated && every_action && closed && keyed;
 }
 
 bool proof::renders_repeat_byte_for_byte ( ) {
