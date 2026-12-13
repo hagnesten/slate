@@ -205,6 +205,8 @@ const proof::entry proof::entries [ ] = {
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },
 	{ "exports_set_resolution_and_rate", exports_set_resolution_and_rate },
+	{ "auto_orient_follows_the_path", auto_orient_follows_the_path },
+	{ "expression_controls_feed_expressions", expression_controls_feed_expressions },
 	{ "mxf_round_trips", mxf_round_trips },
 	{ "scenes_sort_shadow_focus_and_extrude", scenes_sort_shadow_focus_and_extrude },
 	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },

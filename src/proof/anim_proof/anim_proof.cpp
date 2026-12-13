@@ -15,6 +15,66 @@ bool proof::expression_value ( const char* layer, const char* property, const ch
 	return which && anim::expression_try ( *open, *on, *which, source, time, out, error );
 }
 
+bool proof::auto_orient_follows_the_path ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Road width=400 height=400 rate=30 duration=2\nlayer_add_solid name=Car color=#ff0000 width=40 height=20\nproperty_set property=rotation value=10\nkey_add property=position time=0 value=100,100\nkey_add property=position time=1 value=300,100\nkey_add property=position time=2 value=300,300", out ) == 0;
+	comp::composition* road = comp::project_find ( "Road" );
+	comp::layer* car = road ? comp::composition_find ( *road, "Car" ) : nullptr;
+
+	if ( !built || !car )
+		return false;
+
+	draw::affine plain = comp::layer_place ( *road, *car, 0.5 );
+	bool unturned = base::absolute ( base::angle_of ( plain.b, plain.a ) * 180.0f / base::pi - 10.0f ) < 0.5f;
+
+	actions::script_run ( "layer_set layer=Car auto_orient=true", out );
+	car = comp::composition_find ( *road, "Car" );
+
+	draw::affine across = comp::layer_place ( *road, *car, 0.5 );
+	draw::affine down = comp::layer_place ( *road, *car, 1.5 );
+	bool along = base::absolute ( base::angle_of ( across.b, across.a ) * 180.0f / base::pi - 10.0f ) < 2.0f && base::absolute ( base::angle_of ( down.b, down.a ) * 180.0f / base::pi - 100.0f ) < 2.0f;
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *car, saved );
+
+	bool kept = comp::layer_read ( saved, again ) && again.oriented;
+
+	comp::project_reset ( );
+
+	return unturned && along && kept;
+}
+
+bool proof::expression_controls_feed_expressions ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Rig width=100 height=100 rate=10 duration=1\nlayer_add_solid name=Panel color=#ffffff width=100 height=100\neffect_add effect=slider_control\neffect_set effect=slider_control slider=42\neffect_add effect=3d_point_control\neffect_set effect=3d_point_control 3d_point=1,2,30\neffect_add effect=checkbox_control\neffect_set effect=checkbox_control checkbox=1\nexpression_set property=opacity expression=\"effect('Slider Control')('Slider')\"\nexpression_set property=rotation expression=\"effect('3D Point Control')('3D Point')[2] + effect('checkbox_control')('Checkbox')\"", out ) == 0;
+	comp::composition* rig = comp::project_find ( "Rig" );
+	comp::layer* panel = rig ? comp::composition_find ( *rig, "Panel" ) : nullptr;
+	float opacity [ 4 ] = { };
+	float rotation [ 4 ] = { };
+	draw::canvas frame;
+
+	if ( !built || !panel || !comp::layer_property ( *panel, "opacity" ) || !comp::layer_property ( *panel, "rotation" ) )
+		return false;
+
+	anim::property_value ( *rig, *panel, *comp::layer_property ( *panel, "opacity" ), 0.0, opacity );
+	anim::property_value ( *rig, *panel, *comp::layer_property ( *panel, "rotation" ), 0.0, rotation );
+	comp::layer_picture ( *rig, *panel, 0.0, frame, 0 );
+
+	bool read = base::absolute ( opacity [ 0 ] - 42.0f ) < 0.01f && base::absolute ( rotation [ 0 ] - 31.0f ) < 0.01f;
+	bool untouched = frame.width == 100 && frame.rgba [ ( 50 * 100 + 50 ) * 4 ] > 0.99f;
+
+	comp::project_reset ( );
+
+	return read && untouched;
+}
+
 bool proof::expressions_parse_and_reject ( ) {
 	const char* good [ 6 ] = { "1 + 2 * 3", "var a = 4; a * 2", "x = [1, 2]\nx[0] + x[1]", "if (time > 1) { 5 } else { 6 }", "for (var i = 0, s = 0; i < 4; i++) { s += i }\ns", "/* note */ 7 // tail" };
 	const char* bad [ 7 ] = { "", "1 +", "(2", "[1, 2", "3 = 4", "a ? 1", "function f( { 1 }" };
