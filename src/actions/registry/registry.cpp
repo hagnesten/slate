@@ -31,6 +31,7 @@
 #include "actions/control_actions/control_actions.h"
 #include "actions/font_actions/font_actions.h"
 #include "actions/color_actions/color_actions.h"
+#include "actions/curve_actions/curve_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -116,6 +117,7 @@ void actions::registry_fill ( ) {
 	control_actions_add ( );
 	font_actions_add ( );
 	color_actions_add ( );
+	curve_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );
