@@ -17,6 +17,7 @@ namespace output {
 		int32_t kind = 0;
 		int32_t quality = 90;
 		int32_t scale = 100;
+		int32_t space = 0;
 		base::text folder;
 	};
 

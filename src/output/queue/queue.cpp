@@ -175,7 +175,7 @@ bool output::queue_frame ( job& which ) {
 
 		image.width = frame.width;
 		image.height = frame.height;
-		draw::canvas_pack ( frame, image.rgba );
+		draw::canvas_pack_space ( frame, which.space, image.rgba );
 		choice.quality = which.quality;
 		choice.half_color = which.quality < 95;
 
@@ -236,7 +236,7 @@ bool output::queue_frame ( job& which ) {
 
 		image.width = frame.width;
 		image.height = frame.height;
-		draw::canvas_pack ( frame, image.rgba );
+		draw::canvas_pack_space ( frame, which.space, image.rgba );
 		frame_path ( which.path.get ( ), which.done, path );
 
 		media::jpeg_choice choice;

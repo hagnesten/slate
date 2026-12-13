@@ -25,6 +25,7 @@ namespace output {
 		int32_t scale = 100;
 		int32_t quality = 90;
 		bool progressive = false;
+		int32_t space = 0;
 		job_state state = job_state::WAITING;
 		int32_t done = 0;
 		int32_t total = 0;

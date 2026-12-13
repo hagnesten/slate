@@ -13,6 +13,7 @@
 #include "media/images/psd/psd.h"
 #include "media/images/webp/webp.h"
 #include "media/video/vc3/vc3.h"
+#include "media/color/spaces/spaces.h"
 #include "fx/shading/shading.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
@@ -68,13 +69,20 @@ bool actions::render_frame ( const base::json& args, base::json& result, base::w
 	double number = base::json_number ( args, "frame", -1.0 );
 	double time = base::clamp ( number >= 0.0 ? number / in->rate : base::json_number ( args, "time", in->time ), 0.0, in->duration );
 	const char* path = base::json_text ( args, "path", "" );
+	int32_t space = media::space_find ( base::json_text ( args, "space", "srgb" ) );
+
+	if ( space < 0 ) {
+		error.add ( "space must be one of the names color_spaces lists, such as srgb, rec709, rec2020_pq or p3" );
+
+		return false;
+	}
 
 	comp::layer_guides_now = base::json_flag ( args, "guides", false );
 	comp::compose_frame ( *in, time, frame );
 	comp::layer_guides_now = true;
 	image.width = frame.width;
 	image.height = frame.height;
-	draw::canvas_pack ( frame, image.rgba );
+	draw::canvas_pack_space ( frame, space, image.rgba );
 
 	if ( !media::png_write ( image, true, file ) ) {
 		error.add ( "could not encode the frame" );
@@ -252,8 +260,17 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 		return false;
 	}
 
+	int32_t space = media::space_find ( base::json_text ( args, "space", media::spaces [ output::preset_now.space ].name ) );
+
+	if ( space < 0 ) {
+		error.add ( "space must be one of the names color_spaces lists, such as srgb, rec709, rec2020_pq or p3" );
+
+		return false;
+	}
+
 	output::job& made = output::queue_add ( *in, path, format, from, to, static_cast < int32_t > ( scale ) );
 
+	made.space = space;
 	made.codec = base::text ( codec );
 	made.quality = static_cast < int32_t > ( quality );
 	made.progressive = base::json_flag ( args, "progressive", false );
@@ -272,13 +289,15 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	double quality = base::json_number ( args, "quality", static_cast < double > ( output::preset_now.quality ) );
 	double scale = base::json_number ( args, "scale", static_cast < double > ( output::preset_now.scale ) );
 	int32_t kind = output::preset_find ( format );
+	int32_t space = media::space_find ( base::json_text ( args, "space", media::spaces [ output::preset_now.space ].name ) );
 
-	if ( kind < 0 || quality < 1.0 || quality > 100.0 || scale < 5.0 || scale > 100.0 ) {
-		error.add ( "format must be mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100 and scale 5 to 100" );
+	if ( kind < 0 || quality < 1.0 || quality > 100.0 || scale < 5.0 || scale > 100.0 || space < 0 ) {
+		error.add ( "format must be mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif, quality 1 to 100, scale 5 to 100 and space a name from color_spaces" );
 
 		return false;
 	}
 
+	output::preset_now.space = space;
 	output::preset_now.kind = kind;
 	output::preset_now.quality = static_cast < int32_t > ( quality );
 	output::preset_now.scale = static_cast < int32_t > ( scale );
@@ -291,6 +310,7 @@ bool actions::render_preset ( const base::json& args, base::json& result, base::
 	base::json_put ( result, "quality", static_cast < double > ( output::preset_now.quality ) );
 	base::json_put ( result, "scale", static_cast < double > ( output::preset_now.scale ) );
 	base::json_put ( result, "folder", output::preset_now.folder.get ( ) );
+	base::json_put ( result, "space", media::spaces [ output::preset_now.space ].name );
 
 	return true;
 }
@@ -379,6 +399,7 @@ void actions::render_actions_add ( ) {
 	with_number ( add, "from", false, "Start time in seconds; the work area's start when left out" );
 	with_number ( add, "to", false, "End time in seconds; the work area's end when left out" );
 	with_number ( add, "scale", false, "Output size in percent, 5 to 100" );
+	with_text ( add, "space", false, "Output color space from color_spaces, such as srgb, rec709, rec2020_pq or p3; the output settings' space when left out. OpenEXR keeps the working space" );
 	with_keys ( add, "Ctrl+M" );
 
 	action& preset = registry_add ( "render_preset", "Output settings", "Composition", "Sets or reads the output settings the render queue uses when a job is added without a path: format, quality, size and folder.", render_preset, false );
@@ -387,6 +408,7 @@ void actions::render_actions_add ( ) {
 	with_number ( preset, "quality", false, "Picture quality, 1 to 100" );
 	with_number ( preset, "scale", false, "Output size in percent, 5 to 100" );
 	with_text ( preset, "folder", false, "Folder the files are written to; empty writes beside the saved project" );
+	with_text ( preset, "space", false, "Output color space for new jobs, such as srgb, rec709, rec2020, rec2020_pq or p3" );
 	registry_add ( "render_list", "List render queue", "Composition", "Lists the render jobs with their state and progress.", render_list, false );
 	with_number ( registry_add ( "render_remove", "Remove from render queue", "Composition", "Removes one render job, or every job when no number is given.", render_remove, false ), "job", false, "Job number from render_list" );
 	with_flag ( registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue.", render_start, false ), "wait", false, "true returns when rendering has finished (the default); false renders while the interface stays live" );
@@ -402,6 +424,7 @@ void actions::render_actions_add ( ) {
 	with_number ( frame, "quality", false, "JPEG quality, 1 to 100; 90 when left out" );
 	with_flag ( frame, "progressive", false, "true writes a progressive JPEG" );
 	with_flag ( frame, "inline", false, "Return the picture itself; on by default when there is no path" );
+	with_text ( frame, "space", false, "Output color space from color_spaces; srgb when left out" );
 
 	action& device = registry_add ( "render_device", "Render device", "Composition", "Chooses whether effects that have a GPU version run on the graphics card or on the processor, and reports the choice. Both give the same picture within a small tolerance.", render_device, false );
 
