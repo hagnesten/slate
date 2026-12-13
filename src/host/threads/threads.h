@@ -33,6 +33,10 @@ namespace host {
 
 	void share_rows ( share_work work, void* context, int32_t total, int32_t smallest = 8 );
 
+	void share_each ( share_work work, void* context, int32_t total );
+
+	void share_run ( share_work work, void* context, int32_t total, int32_t piece );
+
 	void share_take ( );
 
 	void share_pause ( int32_t round );

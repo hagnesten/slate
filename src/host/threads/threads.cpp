@@ -231,14 +231,12 @@ int32_t host::share_hands ( ) {
 }
 
 void host::share_rows ( share_work work, void* context, int32_t total, int32_t smallest ) {
-	int32_t idle = 0;
-
 	if ( total <= 0 )
 		return;
 
 	int32_t hands = share_hands ( );
 
-	if ( hands < 2 || total < smallest * 2 || !__atomic_compare_exchange_n ( &share_now.busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) ) {
+	if ( hands < 2 || total < smallest * 2 ) {
 		work ( context, 0, total );
 
 		return;
@@ -247,7 +245,32 @@ void host::share_rows ( share_work work, void* context, int32_t total, int32_t s
 	int32_t pieces = total < hands * 4 ? total : hands * 4;
 	int32_t piece = ( total + pieces - 1 ) / pieces;
 
-	piece = piece < smallest ? smallest : piece;
+	share_run ( work, context, total, piece < smallest ? smallest : piece );
+}
+
+void host::share_each ( share_work work, void* context, int32_t total ) {
+	if ( total <= 0 )
+		return;
+
+	if ( share_hands ( ) < 2 || total < 2 ) {
+		work ( context, 0, total );
+
+		return;
+	}
+
+	share_run ( work, context, total, 1 );
+}
+
+void host::share_run ( share_work work, void* context, int32_t total, int32_t piece ) {
+	int32_t idle = 0;
+	int32_t hands = share_hands ( );
+
+	if ( !__atomic_compare_exchange_n ( &share_now.busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) ) {
+		work ( context, 0, total );
+
+		return;
+	}
+
 	share_now.work = work;
 	share_now.context = context;
 	share_now.total = total;
