@@ -32,6 +32,7 @@
 #include "proof/exr_proof/exr_proof.h"
 #include "proof/vp8_proof/vp8_proof.h"
 #include "proof/dwa_proof/dwa_proof.h"
+#include "proof/mp3_proof/mp3_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -187,6 +188,7 @@ const proof::entry proof::entries [ ] = {
 	{ "vp8_decodes_like_libwebp", vp8_decodes_like_libwebp },
 	{ "webp_animations_play", webp_animations_play },
 	{ "exr_reads_dwa_like_openexr", exr_reads_dwa_like_openexr },
+	{ "mp3_decodes_like_ffmpeg", mp3_decodes_like_ffmpeg },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
