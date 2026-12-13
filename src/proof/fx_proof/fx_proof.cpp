@@ -665,6 +665,11 @@ bool proof::gpu_effects_match_the_processor ( ) {
 					seed = seed * 1664525u + 1013904223u;
 					values [ i ] [ 0 ] = base::mix ( wanted.low, wanted.high, static_cast < float > ( seed >> 8 ) / 16777216.0f );
 				}
+
+				for ( int32_t c = 0; pass > 0 && wanted.size == 2 && c < 2; c++ ) {
+					seed = seed * 1664525u + 1013904223u;
+					values [ i ] [ c ] = base::mix ( -10.0f, 50.0f, static_cast < float > ( seed >> 8 ) / 16777216.0f );
+				}
 			}
 
 			when.time = 0.5;
