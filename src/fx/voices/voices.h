@@ -29,6 +29,12 @@ namespace fx {
 
 	void bit_crusher ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );
 
+	constexpr int32_t pitch_size = 2048;
+
+	float pitch_wrap ( float angle );
+
+	void pitch_frame ( float* input, float* gathered, float* last, float* total, float ratio );
+
 	void pitch_shift ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );
 
 	void telephone ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time );

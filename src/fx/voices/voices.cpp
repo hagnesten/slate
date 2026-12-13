@@ -1,4 +1,5 @@
 #include "fx/voices/voices.h"
+#include "base/fourier/fourier.h"
 #include "base/math/math.h"
 
 const fx::sound_entry fx::voice_entries [ 13 ] = {
@@ -230,22 +231,120 @@ void fx::bit_crusher ( sound_memory& memory, float* stereo, int32_t frames, int3
 	}
 }
 
+float fx::pitch_wrap ( float angle ) {
+	return angle - 2.0f * base::pi * base::round ( angle / ( 2.0f * base::pi ) );
+}
+
+void fx::pitch_frame ( float* input, float* gathered, float* last, float* total, float ratio ) {
+	const int32_t size = pitch_size;
+	const int32_t hop = pitch_size / 4;
+	const int32_t bins = size / 2 + 1;
+	base::list < float > real;
+	base::list < float > imaginary;
+	base::list < float > magnitude;
+	base::list < float > frequency;
+
+	real.resize ( size );
+	imaginary.resize ( size );
+	magnitude.resize ( bins );
+	frequency.resize ( bins );
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		real [ i ] = input [ i ] * ( 0.5f - 0.5f * base::cosine ( 2.0f * base::pi * static_cast < float > ( i ) / static_cast < float > ( size ) ) );
+		imaginary [ i ] = 0.0f;
+	}
+
+	base::fourier_transform ( real, imaginary );
+
+	for ( int32_t k = 0; k < bins; k++ ) {
+		magnitude [ k ] = 0.0f;
+		frequency [ k ] = 0.0f;
+	}
+
+	for ( int32_t k = 0; k < bins; k++ ) {
+		float size_k = base::root ( real [ k ] * real [ k ] + imaginary [ k ] * imaginary [ k ] );
+		float phase = base::angle_of ( imaginary [ k ], real [ k ] );
+		float expected = 2.0f * base::pi * static_cast < float > ( k * hop ) / static_cast < float > ( size );
+		float drift = pitch_wrap ( phase - last [ k ] - expected );
+		float exact = static_cast < float > ( k ) + drift * static_cast < float > ( size ) / ( 2.0f * base::pi * static_cast < float > ( hop ) );
+		int32_t moved = static_cast < int32_t > ( base::round ( static_cast < float > ( k ) * ratio ) );
+
+		last [ k ] = phase;
+
+		if ( moved < 0 || moved >= bins )
+			continue;
+
+		if ( size_k > magnitude [ moved ] )
+			frequency [ moved ] = exact * ratio;
+
+		magnitude [ moved ] += size_k;
+	}
+
+	for ( int32_t k = 0; k < bins; k++ ) {
+		total [ k ] = pitch_wrap ( total [ k ] + 2.0f * base::pi * frequency [ k ] * static_cast < float > ( hop ) / static_cast < float > ( size ) );
+		real [ k ] = magnitude [ k ] * base::cosine ( total [ k ] );
+		imaginary [ k ] = -magnitude [ k ] * base::sine ( total [ k ] );
+
+		if ( k > 0 && k < bins - 1 ) {
+			real [ size - k ] = real [ k ];
+			imaginary [ size - k ] = -imaginary [ k ];
+		}
+	}
+
+	base::fourier_transform ( real, imaginary );
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		float window = 0.5f - 0.5f * base::cosine ( 2.0f * base::pi * static_cast < float > ( i ) / static_cast < float > ( size ) );
+
+		gathered [ i ] += real [ i ] / static_cast < float > ( size ) * window / 1.5f;
+	}
+}
+
 void fx::pitch_shift ( sound_memory& memory, float* stereo, int32_t frames, int32_t rate, const float values [ param_room ] [ 4 ], double time ) {
+	const int32_t hop = pitch_size / 4;
+	const int32_t bins = pitch_size / 2 + 1;
+	const int32_t lane = pitch_size * 2 + bins * 2;
 	float ratio = base::power ( 2.0f, base::clamp ( values [ 0 ] [ 0 ], -24.0f, 24.0f ) / 12.0f );
-	float window = 0.045f * static_cast < float > ( rate );
-	float step = ( 1.0f - ratio ) / window;
 
-	for ( int32_t i = 0; i < frames; i++ ) {
-		voice_keep ( memory, rate / 10, stereo [ i * 2 ], stereo [ i * 2 + 1 ] );
-		memory.held [ 0 ] += step;
-		memory.held [ 0 ] -= base::floor ( memory.held [ 0 ] );
+	if ( memory.line.count ( ) != lane * 2 ) {
+		memory.line.resize ( lane * 2 );
 
-		float other = memory.held [ 0 ] + 0.5f - base::floor ( memory.held [ 0 ] + 0.5f );
-		float near_gain = 1.0f - base::absolute ( memory.held [ 0 ] * 2.0f - 1.0f );
-		float far_gain = 1.0f - base::absolute ( other * 2.0f - 1.0f );
+		for ( int32_t i = 0; i < memory.line.count ( ); i++ )
+			memory.line [ i ] = 0.0f;
 
-		for ( int32_t channel = 0; channel < 2; channel++ )
-			stereo [ i * 2 + channel ] = voice_late ( memory, channel, 2.0f + memory.held [ 0 ] * window ) * near_gain + voice_late ( memory, channel, 2.0f + other * window ) * far_gain;
+		memory.at = 0;
+	}
+
+	for ( int32_t f = 0; f < frames; f++ ) {
+		for ( int32_t c = 0; c < 2; c++ ) {
+			float* input = memory.line.data ( ) + c * lane;
+			float* gathered = input + pitch_size;
+
+			input [ pitch_size - hop + memory.at ] = stereo [ f * 2 + c ];
+			stereo [ f * 2 + c ] = gathered [ memory.at ];
+		}
+
+		memory.at++;
+
+		if ( memory.at < hop )
+			continue;
+
+		memory.at = 0;
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			float* input = memory.line.data ( ) + c * lane;
+			float* gathered = input + pitch_size;
+			float* last = gathered + pitch_size;
+			float* total = last + bins;
+
+			for ( int32_t i = 0; i < pitch_size; i++ )
+				gathered [ i ] = i + hop < pitch_size ? gathered [ i + hop ] : 0.0f;
+
+			pitch_frame ( input, gathered, last, total, ratio );
+
+			for ( int32_t i = 0; i + hop < pitch_size; i++ )
+				input [ i ] = input [ i + hop ];
+		}
 	}
 }
 
