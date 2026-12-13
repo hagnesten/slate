@@ -86,6 +86,73 @@ bool host::write_file ( const char* path, const void* data, int64_t size ) {
 	return fine;
 }
 
+bool host::stream_open ( file_stream& into, const char* path ) {
+	wchar_t wide [ 1024 ];
+
+	into = file_stream { };
+	base::widen ( path, wide, 1024 );
+
+	win32::handle file = CreateFileW ( wide, win32::generic_write, 0, nullptr, win32::create_always, win32::attribute_normal, nullptr );
+
+	if ( file == win32::bad_handle ( ) ) {
+		into.failed = true;
+
+		return false;
+	}
+
+	into.handle = reinterpret_cast < intptr_t > ( file );
+
+	return true;
+}
+
+bool host::stream_write ( file_stream& into, const void* data, int64_t size ) {
+	int64_t at = 0;
+
+	if ( into.handle == -1 || into.failed )
+		return false;
+
+	while ( at < size ) {
+		uint32_t put = 0;
+
+		if ( !WriteFile ( reinterpret_cast < win32::handle > ( into.handle ), static_cast < const uint8_t* > ( data ) + at, static_cast < uint32_t > ( base::least < int64_t > ( size - at, 1 << 24 ) ), &put, nullptr ) || put == 0 ) {
+			into.failed = true;
+
+			return false;
+		}
+
+		at += put;
+	}
+
+	into.written += size;
+
+	return true;
+}
+
+bool host::stream_patch ( file_stream& into, int64_t at, const void* data, int32_t size ) {
+	win32::handle file = reinterpret_cast < win32::handle > ( into.handle );
+	uint32_t put = 0;
+
+	if ( into.handle == -1 || into.failed || at < 0 || at + size > into.written )
+		return false;
+
+	bool fine = SetFilePointerEx ( file, at, nullptr, 0 ) && WriteFile ( file, data, static_cast < uint32_t > ( size ), &put, nullptr ) && put == static_cast < uint32_t > ( size ) && SetFilePointerEx ( file, 0, nullptr, 2 );
+
+	into.failed = into.failed || !fine;
+
+	return fine;
+}
+
+bool host::stream_close ( file_stream& into ) {
+	bool fine = into.handle != -1 && !into.failed;
+
+	if ( into.handle != -1 )
+		CloseHandle ( reinterpret_cast < win32::handle > ( into.handle ) );
+
+	into.handle = -1;
+
+	return fine;
+}
+
 bool host::file_exists ( const char* path ) {
 	wchar_t wide [ 1024 ];
 
@@ -242,6 +309,67 @@ bool host::write_file ( const char* path, const void* data, int64_t size ) {
 	}
 
 	system_call ( call_close, file );
+
+	return fine;
+}
+
+bool host::stream_open ( file_stream& into, const char* path ) {
+	into = file_stream { };
+
+	long file = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( path ), 01101, 0644 );
+
+	if ( file < 0 ) {
+		into.failed = true;
+
+		return false;
+	}
+
+	into.handle = file;
+
+	return true;
+}
+
+bool host::stream_write ( file_stream& into, const void* data, int64_t size ) {
+	int64_t at = 0;
+
+	if ( into.handle == -1 || into.failed )
+		return false;
+
+	while ( at < size ) {
+		long put = system_call ( call_write, static_cast < long > ( into.handle ), reinterpret_cast < long > ( static_cast < const uint8_t* > ( data ) + at ), static_cast < long > ( base::least < int64_t > ( size - at, 1 << 24 ) ) );
+
+		if ( put <= 0 ) {
+			into.failed = true;
+
+			return false;
+		}
+
+		at += put;
+	}
+
+	into.written += size;
+
+	return true;
+}
+
+bool host::stream_patch ( file_stream& into, int64_t at, const void* data, int32_t size ) {
+	if ( into.handle == -1 || into.failed || at < 0 || at + size > into.written )
+		return false;
+
+	bool fine = system_call ( call_write_at, static_cast < long > ( into.handle ), reinterpret_cast < long > ( data ), size, static_cast < long > ( at ) ) == size;
+
+	into.failed = into.failed || !fine;
+
+	return fine;
+}
+
+bool host::stream_close ( file_stream& into ) {
+	bool fine = into.handle != -1 && !into.failed;
+
+	if ( into.handle != -1 )
+		system_call ( call_close, static_cast < long > ( into.handle ) );
+
+	into.handle = -1;
 
 	return fine;
 }
