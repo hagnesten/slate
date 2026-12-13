@@ -1,4 +1,5 @@
 #include "draw/path/path.h"
+#include "draw/working/working.h"
 #include "media/fonts/glyphs/glyphs.h"
 #include "base/math/math.h"
 
@@ -488,7 +489,9 @@ void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, ble
 
 void draw::canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed ) {
 	float alpha = base::clamp ( encoded_rgba [ 3 ] * opacity, 0.0f, 1.0f );
-	float tint [ 3 ] = { to_linear ( encoded_rgba [ 0 ] ), to_linear ( encoded_rgba [ 1 ] ), to_linear ( encoded_rgba [ 2 ] ) };
+	float tint [ 3 ];
+
+	working_color ( encoded_rgba, tint );
 
 	if ( alpha <= 0.0f )
 		return;

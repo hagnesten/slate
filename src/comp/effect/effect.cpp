@@ -1,4 +1,5 @@
 #include "comp/effect/effect.h"
+#include "draw/working/working.h"
 #include "fx/tools/tools.h"
 #include "fx/looks/looks.h"
 #include "fx/shading/shading.h"
@@ -45,6 +46,9 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 
 		if ( wanted.size == 1 )
 			values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], wanted.low, wanted.high );
+
+		if ( wanted.size == 4 )
+			draw::working_param ( values [ i ] );
 	}
 
 	when.time = time;

@@ -1,4 +1,7 @@
 #include "draw/canvas/canvas.h"
+#include "draw/working/working.h"
+#include "media/color/spaces/spaces.h"
+#include "base/matrix/matrix.h"
 #include "base/math/math.h"
 
 draw::tone_table draw::tone_shared;
@@ -23,9 +26,13 @@ void draw::canvas_size ( canvas& target, int32_t width, int32_t height ) {
 
 void draw::canvas_clear ( canvas& target, const float* encoded_rgba ) {
 	float alpha = base::clamp ( encoded_rgba [ 3 ], 0.0f, 1.0f );
-	float r = to_linear ( encoded_rgba [ 0 ] ) * alpha;
-	float g = to_linear ( encoded_rgba [ 1 ] ) * alpha;
-	float b = to_linear ( encoded_rgba [ 2 ] ) * alpha;
+	float linear [ 3 ];
+
+	working_color ( encoded_rgba, linear );
+
+	float r = linear [ 0 ] * alpha;
+	float g = linear [ 1 ] * alpha;
+	float b = linear [ 2 ] * alpha;
 
 	for ( int32_t i = 0; i < target.width * target.height; i++ ) {
 		target.rgba [ i * 4 ] = r;
@@ -73,9 +80,13 @@ void draw::canvas_quad ( canvas& target, const affine& place, float width, float
 	float high_x = -1.0e30f;
 	float high_y = -1.0e30f;
 	float alpha = base::clamp ( encoded_rgba [ 3 ] * opacity, 0.0f, 1.0f );
-	float r = to_linear ( encoded_rgba [ 0 ] );
-	float g = to_linear ( encoded_rgba [ 1 ] );
-	float b = to_linear ( encoded_rgba [ 2 ] );
+	float linear [ 3 ];
+
+	working_color ( encoded_rgba, linear );
+
+	float r = linear [ 0 ];
+	float g = linear [ 1 ];
+	float b = linear [ 2 ];
 
 	if ( alpha <= 0.0f || width <= 0.0f || height <= 0.0f || !affine_invert ( place, inverse ) )
 		return;
@@ -221,9 +232,13 @@ uint32_t draw::tone_byte ( float linear ) {
 
 uint32_t draw::canvas_pixel ( const canvas& from, int32_t x, int32_t y ) {
 	const float* pixel = from.rgba.data ( ) + ( y * from.width + x ) * 4;
-	uint32_t r = tone_byte ( pixel [ 0 ] );
-	uint32_t g = tone_byte ( pixel [ 1 ] );
-	uint32_t b = tone_byte ( pixel [ 2 ] );
+	float shown [ 3 ];
+
+	working_display ( pixel, shown );
+
+	uint32_t r = tone_byte ( shown [ 0 ] );
+	uint32_t g = tone_byte ( shown [ 1 ] );
+	uint32_t b = tone_byte ( shown [ 2 ] );
 	uint32_t a = static_cast < uint32_t > ( base::clamp ( pixel [ 3 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
 
 	return ( a << 24 ) | ( r << 16 ) | ( g << 8 ) | b;
@@ -265,8 +280,11 @@ void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
 			}
 
 			float inv = 1.0f / static_cast < float > ( count );
+			float mean [ 3 ] = { sum [ 0 ] * inv, sum [ 1 ] * inv, sum [ 2 ] * inv };
+			float shown [ 3 ];
 
-			target.pixels [ y * target.width + x ] = 0xFF000000u | ( tone_byte ( sum [ 0 ] * inv ) << 16 ) | ( tone_byte ( sum [ 1 ] * inv ) << 8 ) | tone_byte ( sum [ 2 ] * inv );
+			working_display ( mean, shown );
+			target.pixels [ y * target.width + x ] = 0xFF000000u | ( tone_byte ( shown [ 0 ] ) << 16 ) | ( tone_byte ( shown [ 1 ] ) << 8 ) | tone_byte ( shown [ 2 ] );
 		}
 	}
 }
@@ -284,5 +302,38 @@ void draw::canvas_pack ( const canvas& from, base::list < uint8_t >& rgba ) {
 			out [ 2 ] = static_cast < uint8_t > ( pixel );
 			out [ 3 ] = static_cast < uint8_t > ( pixel >> 24 );
 		}
+	}
+}
+
+void draw::canvas_pack_space ( const canvas& from, int32_t space, base::list < uint8_t >& rgba ) {
+	float matrix [ 9 ];
+
+	if ( space <= 0 || space >= media::space_count ) {
+		canvas_pack ( from, rgba );
+
+		return;
+	}
+
+	media::gamut to = media::spaces [ space ].primaries;
+	media::gamut working = media::spaces [ working_now.space ].primaries;
+
+	if ( to == working )
+		base::matrix_identity ( matrix );
+	else
+		media::gamut_convert ( working, to, matrix );
+
+	rgba.resize ( from.width * from.height * 4 );
+
+	for ( int32_t i = 0; i < from.width * from.height; i++ ) {
+		const float* pixel = from.rgba.data ( ) + i * 4;
+		uint8_t* out = rgba.data ( ) + i * 4;
+		float moved [ 3 ];
+
+		base::matrix_apply ( matrix, pixel, moved );
+
+		for ( int32_t c = 0; c < 3; c++ )
+			out [ c ] = static_cast < uint8_t > ( base::clamp ( media::curve_encode ( media::spaces [ space ].transfer, base::most ( moved [ c ], 0.0f ) ), 0.0f, 1.0f ) * 255.0f + 0.5f );
+
+		out [ 3 ] = static_cast < uint8_t > ( base::clamp ( pixel [ 3 ], 0.0f, 1.0f ) * 255.0f + 0.5f );
 	}
 }

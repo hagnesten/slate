@@ -1,4 +1,5 @@
 #include "comp/stroke/stroke.h"
+#include "draw/working/working.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -112,7 +113,9 @@ void comp::stroke_draw ( const stroke& which, double time, const draw::affine& p
 	draw::affine back;
 	bool clipped = wide > 0.0f && tall > 0.0f && draw::affine_invert ( place, back );
 	float strength = base::clamp ( which.opacity / 100.0f, 0.0f, 1.0f );
-	float paint [ 3 ] = { draw::to_linear ( which.color [ 0 ] ), draw::to_linear ( which.color [ 1 ] ), draw::to_linear ( which.color [ 2 ] ) };
+	float paint [ 3 ];
+
+	draw::working_color ( which.color, paint );
 	float paint_alpha = which.color [ 3 ];
 	float zero_x = 0.0f;
 	float zero_y = 0.0f;

@@ -40,4 +40,6 @@ namespace draw {
 	void canvas_show ( const canvas& from, surface& target, rect area );
 
 	void canvas_pack ( const canvas& from, base::list < uint8_t >& rgba );
+
+	void canvas_pack_space ( const canvas& from, int32_t space, base::list < uint8_t >& rgba );
 }

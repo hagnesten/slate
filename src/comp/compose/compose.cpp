@@ -1,4 +1,5 @@
 #include "comp/compose/compose.h"
+#include "draw/working/working.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
@@ -733,6 +734,10 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 	if ( !lamp && !turned && pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
 		return;
 
+	float lamp_linear [ 3 ];
+
+	draw::working_color ( lamp_tint, lamp_linear );
+
 	float cos_x = base::cosine ( tilt [ 0 ] * base::pi / 180.0f );
 	float sin_x = base::sine ( tilt [ 0 ] * base::pi / 180.0f );
 	float cos_y = base::cosine ( swing [ 0 ] * base::pi / 180.0f );
@@ -781,7 +786,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 			view.facing [ c ] = facing [ c ];
 			view.eye [ c ] = eye [ c ];
 			view.lamp_at [ c ] = lamp_at [ c ];
-			view.lamp_tint [ c ] = draw::to_linear ( base::clamp ( lamp_tint [ c ], 0.0f, 1.0f ) );
+			view.lamp_tint [ c ] = lamp_linear [ c ];
 		}
 
 		view.center [ 0 ] = center [ 0 ];
@@ -830,7 +835,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 			float lit = floor + ( 1.0f - floor ) * base::clamp ( facing_lamp, 0.0f, 1.0f ) * base::most ( lamp_power [ 0 ] / 100.0f, 0.0f );
 
 			for ( int32_t c = 0; c < 3; c++ )
-				pixel [ c ] = base::least ( pixel [ c ] * lit * draw::to_linear ( base::clamp ( lamp_tint [ c ], 0.0f, 1.0f ) ), pixel [ 3 ] );
+				pixel [ c ] = base::least ( pixel [ c ] * lit * lamp_linear [ c ], pixel [ 3 ] );
 		}
 	}
 }
