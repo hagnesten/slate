@@ -1,0 +1,12 @@
+comp_create name="Broadcast" width=1920 height=1080 rate=25 duration=4
+comp_set background=#14181d
+layer_add_shape name=Ring shape=ellipse width=320 height=320 color=#e6c34a
+property_set property=position value=700,540
+layer_add_shape name=Badge shape=rectangle width=280 height=280 roundness=30 color=#3e7bd6
+property_set property=position value=1220,540
+footage_import path=docs/captures/beat.wav
+layer_add_footage footage=beat.wav
+render_preset format=mxf_dnxhr folder=renders
+render_add path=renders/Broadcast.mxf
+render_add path=renders/Broadcast_hqx.mxf codec=dnxhr_hqx
+comp_time time=1
