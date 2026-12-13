@@ -50,6 +50,8 @@
 #include "fx/map_shaders/map_shaders.h"
 #include "fx/time_shaders/time_shaders.h"
 #include "fx/simulate_shaders/simulate_shaders.h"
+#include "fx/union_shaders/union_shaders.h"
+#include "fx/paint_shaders/paint_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -234,6 +236,8 @@ void fx::catalog_fill ( ) {
 	map_shaders_add ( );
 	time_shaders_add ( );
 	simulate_shaders_add ( );
+	union_shaders_add ( );
+	paint_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

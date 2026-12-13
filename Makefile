@@ -173,6 +173,7 @@ SOURCES = \
 	src/fx/looks/looks.cpp \
 	src/fx/map_shaders/map_shaders.cpp \
 	src/fx/maps/maps.cpp \
+	src/fx/paint_shaders/paint_shaders.cpp \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
@@ -193,6 +194,7 @@ SOURCES = \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
 	src/fx/transitions/transitions.cpp \
+	src/fx/union_shaders/union_shaders.cpp \
 	src/fx/voices/voices.cpp \
 	src/fx/warp_shaders/warp_shaders.cpp \
 	src/fx/warps/warps.cpp \
@@ -594,6 +596,7 @@ HEADERS = \
 	src/fx/looks/looks.h \
 	src/fx/map_shaders/map_shaders.h \
 	src/fx/maps/maps.h \
+	src/fx/paint_shaders/paint_shaders.h \
 	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
@@ -614,6 +617,7 @@ HEADERS = \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \
 	src/fx/transitions/transitions.h \
+	src/fx/union_shaders/union_shaders.h \
 	src/fx/voices/voices.h \
 	src/fx/warp_shaders/warp_shaders.h \
 	src/fx/warps/warps.h \

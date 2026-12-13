@@ -433,6 +433,9 @@
     <Filter Include="src\fx\maps">
       <UniqueIdentifier>{9F8EAB3A-192E-4A70-88AE-0E4FD0F6F90C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\paint_shaders">
+      <UniqueIdentifier>{1E285D42-2FDE-4202-AAA2-1AD9AA09D5DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\pattern_shaders">
       <UniqueIdentifier>{60F02D4D-D7E8-470A-97A4-8B7481B909DE}</UniqueIdentifier>
     </Filter>
@@ -492,6 +495,9 @@
     </Filter>
     <Filter Include="src\fx\transitions">
       <UniqueIdentifier>{51BD5040-D557-49DA-933B-3A533046C600}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\union_shaders">
+      <UniqueIdentifier>{F2257D06-46E3-4822-A456-187F19B5A243}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\voices">
       <UniqueIdentifier>{EFF90613-AEE7-4B3D-A685-D64FCC3CDEBE}</UniqueIdentifier>
@@ -1866,6 +1872,9 @@
     <ClCompile Include="src\fx\maps\maps.cpp">
       <Filter>src\fx\maps</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\paint_shaders\paint_shaders.cpp">
+      <Filter>src\fx\paint_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp">
       <Filter>src\fx\pattern_shaders</Filter>
     </ClCompile>
@@ -1925,6 +1934,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\transitions\transitions.cpp">
       <Filter>src\fx\transitions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\union_shaders\union_shaders.cpp">
+      <Filter>src\fx\union_shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\voices\voices.cpp">
       <Filter>src\fx\voices</Filter>
@@ -3123,6 +3135,9 @@
     <ClInclude Include="src\fx\maps\maps.h">
       <Filter>src\fx\maps</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\paint_shaders\paint_shaders.h">
+      <Filter>src\fx\paint_shaders</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h">
       <Filter>src\fx\pattern_shaders</Filter>
     </ClInclude>
@@ -3182,6 +3197,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\transitions\transitions.h">
       <Filter>src\fx\transitions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\union_shaders\union_shaders.h">
+      <Filter>src\fx\union_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\voices\voices.h">
       <Filter>src\fx\voices</Filter>
