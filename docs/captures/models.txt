@@ -1,0 +1,13 @@
+comp_create name="Gem" width=1920 height=1080 duration=4
+comp_set background=#1b2330
+footage_import path=docs/captures/gem.gltf
+layer_add_footage footage=gem.gltf name=Gem
+property_set property=rotation_y value=22
+property_set property=rotation_x value=-12
+layer_add_light ambient=25
+property_set property=position value=600,200,-700
+layer_add_solid name=Floor color=#2a3440 width=1600 height=900
+layer_3d
+property_set property=position value=960,560,500
+layer_select layer=Gem
+comp_time time=1

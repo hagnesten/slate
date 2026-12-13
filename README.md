@@ -23,6 +23,7 @@ It is written from scratch, with no C runtime and no third-party code. Codecs, c
 
 **3D and tracking**
 - 3D layers with cameras, lights, shadows, extrusion and depth of field
+- glTF models, including scenes exported from Kiln, as 3D layers that sort and light with the rest
 - Point, planar and camera tracking, stabilizing, roto brush, object removal and puppet pins
 
 **Editing**
@@ -52,7 +53,8 @@ It is written from scratch, with no C runtime and no third-party code. Codecs, c
 | Video | H.264, HEVC, VP8, VP9, AV1, ProRes, DNxHR, Motion-JPEG | H.264, ProRes, DNxHR, Motion-JPEG |
 | Containers | MP4, MOV, MKV, WebM, AVI, MXF, IVF | MP4, MOV, MKV, AVI, MXF |
 | Sound | WAV, FLAC, MP3, AAC (with HE-AAC), Vorbis, Opus | WAV, FLAC, AAC |
-| Pictures | PNG, JPEG, TIFF, OpenEXR, Photoshop (layers), WebP, SVG | PNG, JPEG, TIFF, OpenEXR, Photoshop, WebP, animated GIF |
+| Pictures | PNG, JPEG, TIFF, OpenEXR, Photoshop (layers), WebP, SVG, GIF | PNG, JPEG, TIFF, OpenEXR, Photoshop, WebP, animated GIF |
+| 3D | glTF 2.0 (.gltf, .glb) | |
 
 The decoders are checked against ffmpeg, libvpx, libwebp, libopus and dav1d; AV1 decodes all 757 of dav1d's test streams bit-exact.
 
