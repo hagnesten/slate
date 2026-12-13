@@ -1,6 +1,7 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/graph/graph.h"
+#include "workbench/views/timeline_tools/timeline_tools.h"
 #include "studio/widgets/button/button.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -134,6 +135,12 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
 
+	if ( timeline_tools_drag ( in, each, bar, lane, pixels_per_second ) ) {
+		target.clip = kept;
+
+		return;
+	}
+
 	const comp::footage* heard = each.kind == comp::layer_kind::AUDIO || each.kind == comp::layer_kind::FOOTAGE ? comp::project_footage ( each.source ) : nullptr;
 
 	for ( float x = base::most ( bar.x, lane.x ); heard && !heard->peaks.empty ( ) && x < bar.x + bar.w && x < lane.x + lane.w; x += 1.0f ) {
@@ -169,6 +176,10 @@ void workbench::timeline_view ( draw::rect area ) {
 		note.number ( open->layers.count ( ) ).add ( open->layers.count ( ) == 1 ? " layer" : " layers" );
 
 	draw::rect body = studio::pane ( area, "Timeline", open ? note.get ( ) : "No composition", draw::icon::TIMELINE );
+
+	if ( open && !open->layers.empty ( ) )
+		timeline_tools_bar ( draw::rect { area.x + studio::px ( 160.0f ), area.y + studio::px ( 4.0f ), studio::px ( 336.0f ), body.y - area.y - studio::px ( 8.0f ) } );
+
 	draw::rect names = studio::cut_left ( body, studio::px ( 304.0f ) );
 	draw::rect clock = studio::cut_top ( names, studio::px ( 28.0f ) );
 	draw::rect ruler = studio::cut_top ( body, studio::px ( 28.0f ) );
