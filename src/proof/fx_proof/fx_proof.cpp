@@ -4,6 +4,7 @@
 #include "fx/tools/tools.h"
 #include "fx/shading/shading.h"
 #include "fx/looks/looks.h"
+#include "fx/maps/maps.h"
 #include "templates/library/library.h"
 #include "host/gpu/gpu.h"
 #include "host/files/files.h"
@@ -226,10 +227,34 @@ bool proof::maps_push_pixels_by_layers_and_handles ( ) {
 	comp::layer_picture ( *shine, *chrome, 0.0, shiny, 0 );
 
 	bool reflected = pixel_channel ( shiny, 50, 25, 0 ) > 0.9f && pixel_channel ( shiny, 50, 25, 1 ) < 0.05f;
+	draw::canvas noisy;
+	draw::canvas matched;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=Grain width=200 height=120 rate=10 duration=1\nlayer_add_solid name=Ref color=#808080 width=200 height=120\nfx_noise amount=30 colored=1 moving=0\nlayer_add_solid name=Clean color=#808080 width=200 height=120\nfx_match_grain reference_layer=2", out );
+
+	comp::composition* grainy = comp::project_find ( "Grain" );
+	const comp::layer* reference = grainy ? comp::composition_find ( *grainy, "Ref" ) : nullptr;
+	const comp::layer* clean = grainy ? comp::composition_find ( *grainy, "Clean" ) : nullptr;
+
+	if ( !reference || !clean || reference->id != 2 )
+		return false;
+
+	comp::layer_picture ( *grainy, *reference, 0.0, noisy, 0 );
+	comp::layer_picture ( *grainy, *clean, 0.0, matched, 0 );
+
+	bool grained = true;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		float want = fx::grain_level ( noisy, c, 1 );
+		float got = fx::grain_level ( matched, c, 1 );
+
+		grained = grained && want > 0.01f && base::absolute ( got - want ) < want * 0.35f;
+	}
 
 	comp::project_reset ( );
 
-	return moved && warped && reflected && fx::catalog_now.count ( ) >= 264;
+	return moved && warped && reflected && grained && fx::catalog_now.count ( ) >= 267;
 }
 
 bool proof::refine_matte_snaps_to_edges ( ) {
