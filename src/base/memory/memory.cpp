@@ -3,7 +3,11 @@
 
 extern "C" int _fltused = 1;
 
+#if !defined ( __APPLE__ )
+
 extern "C" void* __dso_handle = nullptr;
+
+#endif
 
 extern "C" int atexit ( void ( * ) ( ) ) {
 	return 0;

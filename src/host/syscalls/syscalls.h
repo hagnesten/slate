@@ -7,7 +7,36 @@
 namespace host {
 	constexpr long open_at_here = -100;
 
-#if defined ( __x86_64__ )
+#if defined ( __APPLE__ )
+
+	constexpr long call_read = 0;
+	constexpr long call_write = 1;
+	constexpr long call_close = 3;
+	constexpr long call_seek = 8;
+	constexpr long call_map = 9;
+	constexpr long call_unmap = 11;
+	constexpr long call_sleep = 35;
+	constexpr long call_socket = 41;
+	constexpr long call_connect = 42;
+	constexpr long call_pair = 53;
+	constexpr long call_wait = 271;
+	constexpr long call_clock = 228;
+	constexpr long call_exit = 231;
+	constexpr long call_open_at = 257;
+	constexpr long call_mkdir_at = 258;
+	constexpr long call_unlink_at = 263;
+	constexpr long call_read_folder = 217;
+	constexpr long call_read_at = 17;
+	constexpr long call_write_at = 18;
+	constexpr long open_folder = 0200000;
+
+	long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 );
+
+	long darwin_open_flags ( long linux_flags );
+
+	long darwin_read_folder ( long file, uint8_t* out, long room );
+
+#elif defined ( __x86_64__ )
 
 	constexpr long call_read = 0;
 	constexpr long call_write = 1;

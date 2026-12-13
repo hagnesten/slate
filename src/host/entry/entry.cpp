@@ -72,7 +72,22 @@ extern "C" void slate_begin ( long* stack ) {
 	host::leave ( studio::run ( *given ) );
 }
 
-#if defined ( __x86_64__ )
+#if defined ( __APPLE__ )
+
+extern "C" int main ( int count, char** values, char** environment ) {
+	host::arguments* given = new host::arguments;
+
+	host::environment_list = environment;
+
+	for ( int i = 0; i < count && given->count < host::argument_room; i++ )
+		given->items [ given->count++ ] = values [ i ];
+
+	host::leave ( studio::run ( *given ) );
+
+	return 0;
+}
+
+#elif defined ( __x86_64__ )
 
 __asm__ ( ".globl _start\n_start:\n\tmov %rsp, %rdi\n\tand $-16, %rsp\n\tcall slate_begin\n" );
 
