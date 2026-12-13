@@ -48,5 +48,11 @@ namespace base {
 
 	double cosine_wide ( double radians );
 
+	double root_wide ( double value );
+
+	double floor_wide ( double value );
+
+	double arc_tangent_wide ( double value );
+
 	bool finite ( float value );
 }

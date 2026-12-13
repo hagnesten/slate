@@ -223,6 +223,48 @@ double base::cosine_wide ( double radians ) {
 	return sine_wide ( radians + 1.5707963267948966 );
 }
 
+double base::root_wide ( double value ) {
+	return __builtin_sqrt ( value );
+}
+
+double base::floor_wide ( double value ) {
+	if ( value >= 9007199254740992.0 || value <= -9007199254740992.0 || value != value )
+		return value;
+
+	double whole = static_cast < double > ( static_cast < int64_t > ( value ) );
+
+	return whole > value ? whole - 1.0 : whole;
+}
+
+double base::arc_tangent_wide ( double value ) {
+	if ( value != value )
+		return value;
+
+	if ( value < 0.0 )
+		return -arc_tangent_wide ( -value );
+
+	if ( value > 1.0 )
+		return 1.5707963267948966 - arc_tangent_wide ( 1.0 / value );
+
+	double offset = 0.0;
+
+	if ( value > 0.2679491924311227 ) {
+		value = ( value * 1.7320508075688772 - 1.0 ) / ( value + 1.7320508075688772 );
+		offset = 0.5235987755982988;
+	}
+
+	double square = value * value;
+	double term = value;
+	double sum = 0.0;
+
+	for ( int32_t n = 0; n < 30; n++ ) {
+		sum += term / static_cast < double > ( 2 * n + 1 );
+		term *= -square;
+	}
+
+	return offset + sum;
+}
+
 bool base::finite ( float value ) {
 	uint32_t bits = 0;
 
