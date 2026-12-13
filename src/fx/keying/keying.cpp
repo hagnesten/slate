@@ -72,7 +72,120 @@ void fx::edge_tint ( draw::canvas& picture, const float values [ param_room ] [ 
 	}
 }
 
+void fx::refine_box ( base::list < float >& values, int32_t width, int32_t height, int32_t radius ) {
+	base::list < double > sums;
+	int32_t stride = width + 1;
+
+	sums.resize ( stride * ( height + 1 ) );
+
+	for ( int32_t i = 0; i < sums.count ( ); i++ )
+		sums [ i ] = 0.0;
+
+	for ( int32_t y = 0; y < height; y++ )
+		for ( int32_t x = 0; x < width; x++ )
+			sums [ ( y + 1 ) * stride + x + 1 ] = static_cast < double > ( values [ y * width + x ] ) + sums [ y * stride + x + 1 ] + sums [ ( y + 1 ) * stride + x ] - sums [ y * stride + x ];
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			int32_t left = base::most ( x - radius, 0 );
+			int32_t right = base::least ( x + radius + 1, width );
+			int32_t top = base::most ( y - radius, 0 );
+			int32_t bottom = base::least ( y + radius + 1, height );
+			double total = sums [ bottom * stride + right ] - sums [ top * stride + right ] - sums [ bottom * stride + left ] + sums [ top * stride + left ];
+
+			values [ y * width + x ] = static_cast < float > ( total / static_cast < double > ( ( right - left ) * ( bottom - top ) ) );
+		}
+	}
+}
+
+void fx::refine_matte ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
+	int32_t radius = base::clamp ( static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f ), 1, 200 );
+	float smooth = base::clamp ( values [ 1 ] [ 0 ] / 100.0f, 0.0f, 1.0f );
+	float choke = values [ 2 ] [ 0 ] / 100.0f;
+	int32_t width = picture.width;
+	int32_t height = picture.height;
+	int32_t pixels = width * height;
+	base::list < float > colors;
+	base::list < float > sums [ 9 ];
+	base::list < float > alpha;
+
+	colors.resize ( pixels * 3 );
+	alpha.resize ( pixels );
+
+	for ( int32_t k = 0; k < 9; k++ )
+		sums [ k ].resize ( pixels );
+
+	for ( int32_t i = 0; i < pixels; i++ ) {
+		const float* pixel = picture.rgba.data ( ) + i * 4;
+		float inside = pixel [ 3 ] > 0.9f ? 1.0f : 0.0f;
+		float outside = pixel [ 3 ] < 0.1f ? 1.0f : 0.0f;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			colors [ i * 3 + c ] = pixel [ 3 ] > 0.0001f ? encoded ( base::clamp ( pixel [ c ] / pixel [ 3 ], 0.0f, 1.0f ) ) : 0.0f;
+
+		sums [ 0 ] [ i ] = inside;
+		sums [ 1 ] [ i ] = outside;
+		sums [ 8 ] [ i ] = pixel [ 3 ];
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			sums [ 2 + c ] [ i ] = inside * colors [ i * 3 + c ];
+			sums [ 5 + c ] [ i ] = outside * colors [ i * 3 + c ];
+		}
+
+		alpha [ i ] = pixel [ 3 ];
+	}
+
+	for ( int32_t k = 0; k < 9; k++ )
+		refine_box ( sums [ k ], width, height, radius );
+
+	for ( int32_t i = 0; i < pixels; i++ ) {
+		float near = sums [ 8 ] [ i ];
+
+		if ( near <= 0.001f || near >= 0.999f || sums [ 0 ] [ i ] <= 0.0001f || sums [ 1 ] [ i ] <= 0.0001f )
+			continue;
+
+		float across = 0.0f;
+		float length = 0.0f;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			float front = sums [ 2 + c ] [ i ] / sums [ 0 ] [ i ];
+			float back = sums [ 5 + c ] [ i ] / sums [ 1 ] [ i ];
+
+			across += ( colors [ i * 3 + c ] - back ) * ( front - back );
+			length += ( front - back ) * ( front - back );
+		}
+
+		if ( length > 0.0025f )
+			alpha [ i ] = base::clamp ( across / length, 0.0f, 1.0f );
+	}
+
+	if ( smooth > 0.0f ) {
+		base::list < float > soft = alpha;
+
+		refine_box ( soft, width, height, 1 );
+
+		for ( int32_t i = 0; i < pixels; i++ )
+			alpha [ i ] = base::mix ( alpha [ i ], soft [ i ], smooth );
+	}
+
+	for ( int32_t i = 0; i < pixels; i++ ) {
+		float* pixel = picture.rgba.data ( ) + i * 4;
+		float kept = base::clamp ( alpha [ i ] - choke, 0.0f, 1.0f );
+
+		for ( int32_t c = 0; c < 3; c++ )
+			pixel [ c ] = linear ( colors [ i * 3 + c ] ) * kept;
+
+		pixel [ 3 ] = kept;
+	}
+}
+
 void fx::keying_add ( ) {
+	kind& refine = catalog_add ( "refine_matte", "Refine matte", "Keying", "Snaps a rough matte, such as one from the roto brush or a key, to the real edges in the picture, keeping fine detail and soft edges.", refine_matte );
+
+	with_number ( refine, "radius", 6.0f, 1.0f, 200.0f, "How far the edge may move to meet the picture, in pixels" );
+	with_number ( refine, "smoothness", 10.0f, 0.0f, 100.0f, "Higher follows the picture's edges less closely and softens more" );
+	with_number ( refine, "choke", 0.0f, -100.0f, 100.0f, "Shrinks the matte (above 0) or grows it (below 0), in percent" );
+
 	kind& key = catalog_add ( "screen_key", "Screen key", "Keying", "Removes a green or blue screen by how much it stands out from the other colors, and takes the spill out of what is left.", screen_key );
 
 	with_color ( key, "screen", 0x1FB24A, "Color of the screen" );
