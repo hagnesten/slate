@@ -1,6 +1,7 @@
 #include "media/models/gltf/gltf.h"
 #include "host/files/files.h"
 #include "base/base64/base64.h"
+#include "media/images/jpeg/jpeg.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/memory/memory.h"
@@ -141,6 +142,78 @@ bool media::gltf_indices ( const gltf_file& file, int32_t index, base::list < ui
 	return true;
 }
 
+bool media::gltf_view_bytes ( const gltf_file& file, int32_t view, base::list < uint8_t >& out ) {
+	const base::json* views = base::json_find ( file.document, "bufferViews" );
+
+	out.clear ( );
+
+	if ( !views || view < 0 || view >= views->items.count ( ) )
+		return false;
+
+	int32_t buffer = static_cast < int32_t > ( base::json_number ( views->items [ view ], "buffer", 0.0 ) );
+	int64_t start = static_cast < int64_t > ( base::json_number ( views->items [ view ], "byteOffset", 0.0 ) );
+	int64_t length = static_cast < int64_t > ( base::json_number ( views->items [ view ], "byteLength", 0.0 ) );
+
+	if ( buffer < 0 || buffer >= file.buffers.count ( ) || length < 0 || start + length > file.buffers [ buffer ].count ( ) )
+		return false;
+
+	out.resize ( static_cast < int32_t > ( length ) );
+	base::copy ( out.data ( ), file.buffers [ buffer ].data ( ) + start, static_cast < size_t > ( length ) );
+
+	return true;
+}
+
+void media::gltf_images ( const gltf_file& file, const char* folder, mesh_model& out ) {
+	const base::json* images = base::json_find ( file.document, "images" );
+
+	for ( int32_t i = 0; images && i < images->items.count ( ); i++ ) {
+		const base::json& image = images->items [ i ];
+		const char* uri = base::json_text ( image, "uri", "" );
+		base::list < uint8_t > bytes;
+		picture& made = out.images.emplace ( );
+
+		if ( base::json_find ( image, "bufferView" ) )
+			gltf_view_bytes ( file, static_cast < int32_t > ( base::json_number ( image, "bufferView", -1.0 ) ), bytes );
+		else if ( base::starts ( uri, "data:" ) ) {
+			int32_t comma = base::find ( uri, "," );
+
+			if ( comma >= 0 )
+				base::base64_read ( uri + comma + 1, bytes );
+		}
+		else if ( uri [ 0 ] ) {
+			base::writer path;
+
+			path.add ( folder && folder [ 0 ] ? folder : "." ).letter ( '/' ).add ( uri );
+			host::read_file ( path.get ( ), bytes );
+		}
+
+		if ( bytes.count ( ) < 8 )
+			continue;
+
+		bool fine = jpeg_is ( bytes.data ( ), bytes.count ( ) ) ? jpeg_read ( bytes.data ( ), bytes.count ( ), made ) : png_read ( bytes.data ( ), bytes.count ( ), made );
+
+		if ( !fine )
+			made = picture { };
+	}
+}
+
+int32_t media::gltf_material_image ( const gltf_file& file, int32_t material ) {
+	const base::json* materials = base::json_find ( file.document, "materials" );
+	const base::json* textures = base::json_find ( file.document, "textures" );
+
+	if ( !materials || !textures || material < 0 || material >= materials->items.count ( ) )
+		return -1;
+
+	const base::json* metal = base::json_find ( materials->items [ material ], "pbrMetallicRoughness" );
+	const base::json* base_texture = metal ? base::json_find ( *metal, "baseColorTexture" ) : nullptr;
+	int32_t texture = base_texture ? static_cast < int32_t > ( base::json_number ( *base_texture, "index", -1.0 ) ) : -1;
+
+	if ( texture < 0 || texture >= textures->items.count ( ) )
+		return -1;
+
+	return static_cast < int32_t > ( base::json_number ( textures->items [ texture ], "source", -1.0 ) );
+}
+
 void media::gltf_mesh ( const gltf_file& file, int32_t index, const float* matrix, mesh_model& out ) {
 	const base::json* meshes = base::json_find ( file.document, "meshes" );
 	const base::json* materials = base::json_find ( file.document, "materials" );
@@ -154,6 +227,7 @@ void media::gltf_mesh ( const gltf_file& file, int32_t index, const float* matri
 		const base::json& primitive = primitives->items [ p ];
 		const base::json* attributes = base::json_find ( primitive, "attributes" );
 		base::list < float > points;
+		base::list < float > spots;
 		base::list < uint32_t > order;
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		int32_t material = static_cast < int32_t > ( base::json_number ( primitive, "material", -1.0 ) );
@@ -163,6 +237,11 @@ void media::gltf_mesh ( const gltf_file& file, int32_t index, const float* matri
 
 		if ( !gltf_accessor ( file, static_cast < int32_t > ( base::json_number ( *attributes, "POSITION", -1.0 ) ), 3, points ) )
 			continue;
+
+		int32_t look = gltf_material_image ( file, material );
+
+		if ( look >= 0 && ( !base::json_find ( *attributes, "TEXCOORD_0" ) || !gltf_accessor ( file, static_cast < int32_t > ( base::json_number ( *attributes, "TEXCOORD_0", -1.0 ) ), 2, spots ) || spots.count ( ) / 2 != points.count ( ) / 3 ) )
+			look = -1;
 
 		if ( base::json_find ( primitive, "indices" ) ) {
 			if ( !gltf_indices ( file, static_cast < int32_t > ( base::json_number ( primitive, "indices", -1.0 ) ), order ) )
@@ -194,10 +273,15 @@ void media::gltf_mesh ( const gltf_file& file, int32_t index, const float* matri
 
 				for ( int32_t r = 0; r < 3; r++ )
 					out.points.push ( matrix [ r ] * v [ 0 ] + matrix [ 4 + r ] * v [ 1 ] + matrix [ 8 + r ] * v [ 2 ] + matrix [ 12 + r ] );
+
+				out.uvs.push ( look >= 0 ? spots [ order [ t + k ] * 2 ] : 0.0f );
+				out.uvs.push ( look >= 0 ? spots [ order [ t + k ] * 2 + 1 ] : 0.0f );
 			}
 
 			for ( int32_t c = 0; c < 4; c++ )
 				out.colors.push ( color [ c ] );
+
+			out.looks.push ( look );
 		}
 	}
 }
@@ -313,6 +397,8 @@ bool media::gltf_read ( const uint8_t* data, int64_t size, const char* folder, m
 		if ( !host::read_file ( path.get ( ), held ) )
 			return false;
 	}
+
+	gltf_images ( file, folder, out );
 
 	const float identity [ 16 ] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
 	const base::json* scenes = base::json_find ( file.document, "scenes" );

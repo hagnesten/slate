@@ -2,11 +2,15 @@
 
 #include "base/list/list.h"
 #include "base/json/json.h"
+#include "media/images/png/png.h"
 
 namespace media {
 	struct mesh_model {
 		base::list < float > points;
 		base::list < float > colors;
+		base::list < float > uvs;
+		base::list < int32_t > looks;
+		base::list < picture > images;
 		float low [ 3 ] = { };
 		float high [ 3 ] = { };
 	};
@@ -23,6 +27,12 @@ namespace media {
 	bool gltf_accessor ( const gltf_file& file, int32_t index, int32_t parts, base::list < float >& out );
 
 	bool gltf_indices ( const gltf_file& file, int32_t index, base::list < uint32_t >& out );
+
+	bool gltf_view_bytes ( const gltf_file& file, int32_t view, base::list < uint8_t >& out );
+
+	void gltf_images ( const gltf_file& file, const char* folder, mesh_model& out );
+
+	int32_t gltf_material_image ( const gltf_file& file, int32_t material );
 
 	void gltf_mesh ( const gltf_file& file, int32_t index, const float* matrix, mesh_model& out );
 
