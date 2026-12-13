@@ -187,6 +187,7 @@ const proof::entry proof::entries [ ] = {
 	{ "psd_layers_become_a_composition", psd_layers_become_a_composition },
 	{ "exr_reads_pxr24_b44_and_tiles", exr_reads_pxr24_b44_and_tiles },
 	{ "vp8_decodes_like_libwebp", vp8_decodes_like_libwebp },
+	{ "vp8_inter_frames_decode", vp8_inter_frames_decode },
 	{ "webp_animations_play", webp_animations_play },
 	{ "exr_reads_dwa_like_openexr", exr_reads_dwa_like_openexr },
 	{ "mp3_decodes_like_ffmpeg", mp3_decodes_like_ffmpeg },

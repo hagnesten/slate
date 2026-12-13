@@ -7,9 +7,13 @@ namespace proof {
 
 	void vp8_planes ( const media::vp8_picture& from, base::list < uint8_t >& out );
 
+	int32_t vp8_compare_stream ( const base::list < uint8_t >& file, const base::list < uint8_t >& expected, int32_t& frames, int32_t& first_bad );
+
 	int32_t vp8_compare_folder ( const char* folder );
 
 	bool vp8_decodes_like_libwebp ( );
+
+	bool vp8_inter_frames_decode ( );
 
 	void webp_put32 ( base::list < uint8_t >& out, uint32_t value );
 

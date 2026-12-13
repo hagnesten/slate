@@ -1,7 +1,9 @@
 #include "proof/vp8_proof/vp8_proof.h"
 #include "proof/webp_samples/webp_samples.h"
+#include "proof/vp8_samples/vp8_samples.h"
 #include "media/images/webp/webp.h"
 #include "media/images/webp_anim/webp_anim.h"
+#include "media/video/mkv/mkv.h"
 #include "base/digest/digest.h"
 #include "base/math/math.h"
 #include "host/files/files.h"
@@ -45,6 +47,59 @@ void proof::vp8_planes ( const media::vp8_picture& from, base::list < uint8_t >&
 				out.push ( ( plane == 0 ? from.u : from.v ) [ ( y + 1 ) * from.stride_c + x + 1 ] );
 }
 
+int32_t proof::vp8_compare_stream ( const base::list < uint8_t >& file, const base::list < uint8_t >& expected, int32_t& frames, int32_t& first_bad ) {
+	media::vp8_decoder* decoder = new ( base::allocate ( sizeof ( media::vp8_decoder ) ) ) media::vp8_decoder ( );
+	base::list < uint8_t > planes;
+	int32_t wrong = 0;
+	int64_t at = 32;
+	int64_t used = 0;
+
+	frames = 0;
+	first_bad = -1;
+
+	while ( file.count ( ) >= 32 && at + 12 <= file.count ( ) ) {
+		int64_t size = file [ at ] | file [ at + 1 ] << 8 | file [ at + 2 ] << 16 | static_cast < int64_t > ( file [ at + 3 ] ) << 24;
+
+		at += 12;
+
+		if ( at + size > file.count ( ) )
+			break;
+
+		bool decoded = media::vp8_frame ( *decoder, file.data ( ) + at, size );
+
+		at += size;
+
+		if ( !decoded ) {
+			wrong += 1000000;
+
+			break;
+		}
+
+		if ( !decoder->show )
+			continue;
+
+		vp8_planes ( decoder->picture, planes );
+
+		int32_t here = 0;
+
+		for ( int32_t i = 0; i < planes.count ( ); i++ )
+			here += used + i < expected.count ( ) && planes [ i ] == expected [ used + i ] ? 0 : 1;
+
+		if ( here && first_bad < 0 )
+			first_bad = frames;
+
+		wrong += here;
+		used += planes.count ( );
+		frames++;
+	}
+
+	wrong += used != expected.count ( ) ? 1000000 : 0;
+	decoder->~vp8_decoder ( );
+	base::release ( decoder );
+
+	return wrong;
+}
+
 int32_t proof::vp8_compare_folder ( const char* folder ) {
 	base::list < host::folder_entry > entries;
 	int32_t failed = 0;
@@ -53,6 +108,92 @@ int32_t proof::vp8_compare_folder ( const char* folder ) {
 		return 1;
 
 	for ( const host::folder_entry& each : entries ) {
+		if ( base::ends ( each.name.get ( ), ".webm" ) ) {
+			base::writer path;
+			base::writer reference;
+			base::list < uint8_t > ivf;
+			base::list < uint8_t > expected;
+			media::film movie;
+			int32_t length = base::length ( each.name.get ( ) );
+			int32_t frames = 0;
+			int32_t first_bad = -1;
+
+			path.add ( folder ).letter ( '/' ).add ( each.name.get ( ) );
+			reference.add ( folder ).letter ( '/' );
+
+			for ( int32_t i = 0; i < length - 5; i++ )
+				reference.letter ( each.name.get ( ) [ i ] );
+
+			reference.add ( ".yuv" );
+
+			bool read = host::read_file ( path.get ( ), movie.file ) && host::read_file ( reference.get ( ), expected ) && media::mkv_read ( movie ) && movie.vp8;
+			int32_t wrong = 1;
+
+			if ( read ) {
+				for ( int32_t i = 0; i < 32; i++ )
+					ivf.push ( 0 );
+
+				for ( const media::film_frame& frame : movie.packets.empty ( ) ? movie.frames : movie.packets ) {
+					for ( int32_t i = 0; i < 4; i++ )
+						ivf.push ( static_cast < uint8_t > ( frame.size >> ( i * 8 ) ) );
+
+					for ( int32_t i = 0; i < 8; i++ )
+						ivf.push ( 0 );
+
+					for ( int32_t i = 0; i < frame.size; i++ )
+						ivf.push ( movie.file [ frame.at + i ] );
+				}
+
+				wrong = vp8_compare_stream ( ivf, expected, frames, first_bad );
+
+				media::picture late;
+				media::picture early;
+				media::picture again;
+				bool seeks = movie.frames.count ( ) == frames && media::film_picture ( movie, frames - 1, late ) && media::film_picture ( movie, 3, early ) && media::film_picture ( movie, frames - 1, again ) && late.width == movie.width && late.rgba.count ( ) == again.rgba.count ( );
+
+				for ( int32_t i = 0; seeks && i < late.rgba.count ( ); i++ )
+					seeks = late.rgba [ i ] == again.rgba [ i ];
+
+				wrong += seeks ? 0 : 1;
+			}
+
+			base::writer said;
+
+			said.add ( each.name.get ( ) ).add ( " " ).number ( frames ).add ( " frames, " ).number ( wrong ).add ( " samples differ, first at frame " ).number ( first_bad ).add ( "\n" );
+			host::print ( said.get ( ) );
+			failed += wrong ? 1 : 0;
+
+			continue;
+		}
+
+		if ( base::ends ( each.name.get ( ), ".ivf" ) ) {
+			base::writer path;
+			base::writer reference;
+			base::list < uint8_t > file;
+			base::list < uint8_t > expected;
+			int32_t length = base::length ( each.name.get ( ) );
+			int32_t frames = 0;
+			int32_t first_bad = -1;
+
+			path.add ( folder ).letter ( '/' ).add ( each.name.get ( ) );
+			reference.add ( folder ).letter ( '/' );
+
+			for ( int32_t i = 0; i < length - 4; i++ )
+				reference.letter ( each.name.get ( ) [ i ] );
+
+			reference.add ( ".yuv" );
+
+			bool read = host::read_file ( path.get ( ), file ) && host::read_file ( reference.get ( ), expected );
+			int32_t wrong = read ? vp8_compare_stream ( file, expected, frames, first_bad ) : 1;
+			base::writer said;
+
+			said.add ( each.name.get ( ) ).add ( " " ).number ( frames ).add ( " frames, " ).number ( wrong ).add ( " samples differ, first at frame " ).number ( first_bad ).add ( "\n" );
+			host::print ( said.get ( ) );
+			failed += wrong ? 1 : 0;
+
+			continue;
+		}
+
 		if ( !base::ends ( each.name.get ( ), ".webp" ) )
 			continue;
 
@@ -130,6 +271,60 @@ bool proof::vp8_decodes_like_libwebp ( ) {
 	bool refused = !media::vp8_decode ( body, 20, decoded ) && !media::webp_read ( webp_sample_odd, 40, clear );
 
 	return lossy && masked && refused;
+}
+
+bool proof::vp8_inter_frames_decode ( ) {
+	media::vp8_decoder* decoder = new ( base::allocate ( sizeof ( media::vp8_decoder ) ) ) media::vp8_decoder ( );
+	base::list < uint8_t > all;
+	base::list < uint8_t > planes;
+	int64_t at = 32;
+	int32_t shown = 0;
+	int32_t hidden = 0;
+	int32_t inter = 0;
+	bool fine = true;
+	uint8_t sum [ 16 ];
+
+	while ( fine && at + 12 <= vp8_sample_stream_size ) {
+		int64_t size = vp8_sample_stream [ at ] | vp8_sample_stream [ at + 1 ] << 8 | vp8_sample_stream [ at + 2 ] << 16;
+
+		at += 12;
+		fine = at + size <= vp8_sample_stream_size && media::vp8_frame ( *decoder, vp8_sample_stream + at, size );
+		at += size;
+
+		if ( !fine )
+			break;
+
+		inter += decoder->key ? 0 : 1;
+
+		if ( !decoder->show ) {
+			hidden++;
+
+			continue;
+		}
+
+		vp8_planes ( decoder->picture, planes );
+
+		for ( uint8_t each : planes )
+			all.push ( each );
+
+		shown++;
+	}
+
+	bool refused = !media::vp8_frame ( *decoder, vp8_sample_stream + 32 + 12, 2 );
+
+	decoder->~vp8_decoder ( );
+	base::release ( decoder );
+	base::md5 ( all.data ( ), all.count ( ), sum );
+
+	media::vp8_decoder* fresh = new ( base::allocate ( sizeof ( media::vp8_decoder ) ) ) media::vp8_decoder ( );
+	int64_t second = 32 + 12 + ( vp8_sample_stream [ 32 ] | vp8_sample_stream [ 33 ] << 8 | vp8_sample_stream [ 34 ] << 16 );
+	int64_t second_size = vp8_sample_stream [ second ] | vp8_sample_stream [ second + 1 ] << 8 | vp8_sample_stream [ second + 2 ] << 16;
+	bool needs_key = ( vp8_sample_stream [ second + 12 ] & 1 ) && !media::vp8_frame ( *fresh, vp8_sample_stream + second + 12, second_size );
+
+	fresh->~vp8_decoder ( );
+	base::release ( fresh );
+
+	return fine && shown == vp8_sample_stream_frames && hidden > 0 && inter > 0 && base::same ( sum, vp8_sample_stream_planes, 16 ) && refused && needs_key;
 }
 
 void proof::webp_put32 ( base::list < uint8_t >& out, uint32_t value ) {
