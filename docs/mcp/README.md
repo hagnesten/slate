@@ -80,12 +80,15 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_add_null` | Adds an invisible layer to parent to. |
 | `slate_layer_add_adjustment` | Adds an adjustment layer. |
 | `slate_layer_list` | Lists layers from top to bottom. |
-| `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight or shape of text and shape layers. |
+| `slate_layer_set` | Changes name, start, in and out points, switches, parent, color, blend mode, and the words, alignment, weight, underline or shape of text and shape layers. |
 | `slate_layer_move` | Reorders a layer. |
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
 | `slate_shape_trim` | Shows part of a shape's outline with `start`, `end` and `offset` in percent; `draw_seconds=1` keyframes it to draw itself on. Adds `trim_start`, `trim_end` and `trim_offset`. |
 | `slate_shape_repeat` | Draws `copies` of a shape, each stepped by `offset`, `rotation` and `scale`. Adds `repeat_copies`, `repeat_offset`, `repeat_rotation` and `repeat_scale`. |
 | `slate_text_animate` | Brings a text layer in or out letter by letter: `preset` type, pop, rise or spin, `at` in or out, `seconds`. It adds `range_start`, `range_end`, `range_soft`, `char_offset`, `char_scale` and `char_rotation`, which keyframe like any property. |
+| `slate_font_list` | Lists the installed font families with their styles; optional `family` (part of a name) and `most`. |
+| `slate_font_add` | Adds a .ttf, .otf or .ttc file at `path` to this session's fonts without installing it. |
+| `slate_text_font` | Sets a text layer's `family` and optional `style` (such as Bold Italic); optional `layer` and `comp`. Without a family the layer goes back to the system face. |
 | `slate_layer_3d` | Gives a layer depth: `position` takes a third value and the layer gains `rotation_x` and `rotation_y`. |
 | `slate_layer_add_camera` | Adds a camera with `position` and `zoom` that 3D layers are seen through. |
 | `slate_layer_add_light` | Adds a point light with `color`, `intensity` and `ambient` that shades 3D layers. |
@@ -94,7 +97,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_stabilize_warp` | Smooths a shaky `layer`: measures whole-frame motion, smooths the path over `smoothness` seconds and keys the layer onto it, zooming in when `crop` is on. |
 | `slate_track_plane` | Follows a flat surface from four `corners` through a `layer` and pins a `target` layer onto it with a keyed corner pin. |
 | `slate_track_attach` | Makes a layer follow a `track`, keeping where it sits on the first tracked frame. |
-| `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers. |
+| `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers, keeping bold, italic, underline, color, voices and placement from the file's tags and cue settings; `slate_caption_export` writes them back. |
 | `slate_caption_add` | Adds one caption: `text`, `time`, `seconds`. |
 | `slate_caption_export` | Writes the composition's captions as .srt or .vtt. |
 | `slate_speech_find` | Listens to the composition and returns the stretches of speech with their times, and how much is spoken and silent. Optional `gap` and `shortest`. |

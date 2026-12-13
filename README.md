@@ -50,6 +50,14 @@ Captions import from .srt and .vtt as timed text layers and export back, and com
 
 ![Shapes, text and blend modes](docs/media/title.png)
 
+Text uses any installed TrueType or OpenType family, read and kerned by Slate's own font reader:
+
+![Text in three installed families](docs/media/fonts.png)
+
+Captions keep the bold, italic, underline, color and placement written in their .srt or .vtt tags:
+
+![Styled captions](docs/media/styled_captions.png)
+
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)
 
 ![Edit workspace](docs/media/edit.png)

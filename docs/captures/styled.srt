@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:04,000
+{\an8}<font color="#e6c34a"><b>Chapter one</b></font>
+
+2
+00:00:00,000 --> 00:00:04,000
+<i>Rain on the window, &amp; the kettle starts.</i>
+
+3
+00:00:00,000 --> 00:00:04,000
+{\an5}<u>Somewhere a door closes.</u>

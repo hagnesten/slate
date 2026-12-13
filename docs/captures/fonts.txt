@@ -1,0 +1,11 @@
+comp_create name="Type specimen" width=1920 height=1080
+comp_set background=#14181d
+layer_add_text text="Georgia AVATAR Wave" name=Serif size=120 color=#f2f2f2
+property_set property=position value=960,300
+text_font family=Georgia
+layer_add_text text="Bahnschrift Regular" name=Grotesk size=110 color=#e6c34a
+property_set property=position value=960,520
+text_font family=Bahnschrift
+layer_add_text text="Calibri Light Italic" name=Humanist size=110 color=#9ad0ff
+property_set property=position value=960,740
+text_font family=Calibri style="Light Italic"

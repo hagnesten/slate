@@ -1,0 +1,4 @@
+comp_create name="Styled captions" width=1920 height=1080 duration=8
+comp_set background=#1b2330
+caption_import path=docs/captures/styled.srt size=64
+layer_select layer="Caption 2"
