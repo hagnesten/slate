@@ -81,6 +81,8 @@ namespace draw {
 
 	void canvas_place_rows ( void* context, int32_t first, int32_t last );
 
+	void canvas_copy_rows ( void* context, int32_t first, int32_t last );
+
 	void canvas_place ( canvas& target, const canvas& from, const affine& place );
 
 	uint32_t tone_byte ( float linear );

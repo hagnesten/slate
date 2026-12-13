@@ -213,7 +213,7 @@ void draw::canvas_place ( canvas& target, const canvas& from, const affine& plac
 	}
 
 	float shrink = base::root ( base::absolute ( inverse.a * inverse.d - inverse.b * inverse.c ) );
-	int32_t taps = base::clamp ( static_cast < int32_t > ( base::ceil ( shrink ) ), 1, 4 );
+	int32_t taps = base::clamp ( static_cast < int32_t > ( base::ceil ( shrink - 0.001f ) ), 1, 4 );
 	int32_t x0 = base::most ( static_cast < int32_t > ( base::floor ( low_x ) ) - 1, 0 );
 	int32_t y0 = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ) - 1, 0 );
 	int32_t x1 = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ) + 1, target.width );
@@ -234,7 +234,54 @@ void draw::canvas_place ( canvas& target, const canvas& from, const affine& plac
 	job.x0 = x0;
 	job.x1 = x1;
 	job.y0 = y0;
-	host::share_rows ( canvas_place_rows, &job, y1 - y0 );
+
+	float near_x = base::round ( inverse.x );
+	float near_y = base::round ( inverse.y );
+	bool whole = base::absolute ( inverse.a - 1.0f ) < 0.00001f && base::absolute ( inverse.d - 1.0f ) < 0.00001f && base::absolute ( inverse.b ) < 0.00001f && base::absolute ( inverse.c ) < 0.00001f && base::absolute ( inverse.x - near_x ) < 0.001f && base::absolute ( inverse.y - near_y ) < 0.001f;
+
+	if ( whole ) {
+		job.inverse.x = near_x;
+		job.inverse.y = near_y;
+	}
+
+	host::share_rows ( whole ? canvas_copy_rows : canvas_place_rows, &job, y1 - y0 );
+}
+
+void draw::canvas_copy_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_place_job& job = *static_cast < canvas_place_job* > ( context );
+	canvas& target = *job.target;
+	const canvas& from = *job.from;
+	int32_t shift_x = static_cast < int32_t > ( job.inverse.x );
+	int32_t shift_y = static_cast < int32_t > ( job.inverse.y );
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		int32_t sy = y + shift_y;
+
+		if ( sy < 0 || sy >= from.height )
+			continue;
+
+		for ( int32_t x = job.x0; x < job.x1; x++ ) {
+			int32_t sx = x + shift_x;
+
+			if ( sx < 0 || sx >= from.width )
+				continue;
+
+			const float* got = from.rgba.data ( ) + ( static_cast < int64_t > ( sy ) * from.width + sx ) * 4;
+			float sum [ 4 ] = { 0.0f + got [ 0 ] * 1.0f, 0.0f + got [ 1 ] * 1.0f, 0.0f + got [ 2 ] * 1.0f, 0.0f + got [ 3 ] * 1.0f };
+			float alpha = sum [ 3 ] * 1.0f;
+
+			if ( alpha <= 0.0f )
+				continue;
+
+			float* pixel = target.rgba.data ( ) + ( static_cast < int64_t > ( y ) * target.width + x ) * 4;
+			float keep = 1.0f - alpha;
+
+			pixel [ 0 ] = sum [ 0 ] * 1.0f + pixel [ 0 ] * keep;
+			pixel [ 1 ] = sum [ 1 ] * 1.0f + pixel [ 1 ] * keep;
+			pixel [ 2 ] = sum [ 2 ] * 1.0f + pixel [ 2 ] * keep;
+			pixel [ 3 ] = alpha + pixel [ 3 ] * keep;
+		}
+	}
 }
 
 void draw::canvas_place_rows ( void* context, int32_t first, int32_t last ) {
