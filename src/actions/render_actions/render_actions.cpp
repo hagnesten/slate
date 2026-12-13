@@ -17,17 +17,29 @@
 #include "media/color/spaces/spaces.h"
 #include "fx/shading/shading.h"
 #include "host/files/files.h"
+#include "host/threads/threads.h"
 #include "base/base64/base64.h"
 #include "base/math/math.h"
 
 bool actions::render_device ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* wanted = base::json_text ( args, "device", "" );
 
+	double threads = base::json_number ( args, "threads", static_cast < double > ( host::share_now.limit ) );
+
 	if ( wanted [ 0 ] && !base::equal ( wanted, "gpu" ) && !base::equal ( wanted, "processor" ) ) {
 		error.add ( "device must be gpu or processor" );
 
 		return false;
 	}
+
+	if ( threads < 0.0 || threads > 1024.0 ) {
+		error.add ( "threads must be between 0 and 1024" );
+
+		return false;
+	}
+
+	host::share_start ( );
+	host::share_now.limit = static_cast < int32_t > ( threads );
 
 	if ( base::equal ( wanted, "gpu" ) ) {
 		fx::shading_now.software = base::json_flag ( args, "software", false );
@@ -54,6 +66,8 @@ bool actions::render_device ( const base::json& args, base::json& result, base::
 	base::json_put ( result, "device", fx::shading_now.device == fx::render_device::GPU ? "gpu" : "processor" );
 	base::json_put ( result, "software", fx::shading_now.device == fx::render_device::GPU && fx::shading_now.software );
 	base::json_put ( result, "gpu_effects", static_cast < double > ( shaded ) );
+	base::json_put ( result, "threads", static_cast < double > ( host::share_hands ( ) ) );
+	base::json_put ( result, "cores", static_cast < double > ( host::share_cores ( ) ) );
 
 	return true;
 }
@@ -436,6 +450,7 @@ void actions::render_actions_add ( ) {
 
 	with_text ( device, "device", false, "gpu or processor; reports the current choice when left out" );
 	with_flag ( device, "software", false, "true uses Direct3D's software device, the same on every machine" );
+	with_number ( device, "threads", false, "Most processor threads for drawing and blending; 0 uses every core, 1 draws on one thread" );
 
 	action& pixel = registry_add ( "render_pixel", "Read pixel", "Composition", "Reads the color of one pixel of a rendered frame, for checking results without looking at a picture.", render_pixel, false );
 
