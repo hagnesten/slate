@@ -2,6 +2,7 @@
 
 #include "media/images/png/png.h"
 #include "media/sound/clip/clip.h"
+#include "media/spill/spill.h"
 
 namespace media {
 	struct film_frame {
@@ -28,6 +29,7 @@ namespace media {
 
 	struct avi_writer {
 		base::list < uint8_t > file;
+		spill disk;
 		base::list < uint8_t > index;
 		int32_t width = 0;
 		int32_t height = 0;
@@ -36,7 +38,7 @@ namespace media {
 		int32_t frames = 0;
 		int32_t sound_frames = 0;
 		int32_t largest = 0;
-		int32_t list_at = 0;
+		int64_t list_at = 0;
 	};
 
 	void avi_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes );
@@ -44,6 +46,8 @@ namespace media {
 	void avi_tag ( base::list < uint8_t >& out, const char* tag );
 
 	void avi_patch ( base::list < uint8_t >& out, int32_t at, uint32_t value );
+
+	void avi_patch_far ( avi_writer& into, int64_t at, uint32_t value );
 
 	uint32_t avi_number ( const uint8_t* at, int32_t bytes );
 

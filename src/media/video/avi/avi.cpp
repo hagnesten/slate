@@ -20,6 +20,15 @@ void media::avi_patch ( base::list < uint8_t >& out, int32_t at, uint32_t value 
 		out [ at + i ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
 }
 
+void media::avi_patch_far ( avi_writer& into, int64_t at, uint32_t value ) {
+	uint8_t bytes [ 4 ];
+
+	for ( int32_t i = 0; i < 4; i++ )
+		bytes [ i ] = static_cast < uint8_t > ( value >> ( i * 8 ) );
+
+	spill_patch ( into.disk, into.file, at, bytes, 4 );
+}
+
 uint32_t media::avi_number ( const uint8_t* at, int32_t bytes ) {
 	uint32_t value = 0;
 
@@ -136,7 +145,7 @@ void media::avi_begin ( avi_writer& into, int32_t width, int32_t height, double 
 void media::avi_chunk ( avi_writer& into, const char* tag, const uint8_t* data, int32_t size ) {
 	avi_tag ( into.index, tag );
 	avi_put ( into.index, 0x10, 4 );
-	avi_put ( into.index, static_cast < uint32_t > ( into.file.count ( ) - into.list_at - 8 ), 4 );
+	avi_put ( into.index, static_cast < uint32_t > ( spill_at ( into.disk, into.file ) - into.list_at - 8 ), 4 );
 	avi_put ( into.index, static_cast < uint32_t > ( size ), 4 );
 	avi_tag ( into.file, tag );
 	avi_put ( into.file, static_cast < uint32_t > ( size ), 4 );
@@ -149,6 +158,7 @@ void media::avi_chunk ( avi_writer& into, const char* tag, const uint8_t* data, 
 		into.file.push ( 0 );
 
 	into.largest = base::most ( into.largest, size );
+	spill_flush ( into.disk, into.file );
 }
 
 void media::avi_frame ( avi_writer& into, const uint8_t* jpeg, int32_t size ) {
@@ -178,23 +188,25 @@ void media::avi_end ( avi_writer& into ) {
 	base::list < uint8_t >& out = into.file;
 	double seconds = static_cast < double > ( base::most ( into.frames, 1 ) ) / into.rate;
 
-	avi_patch ( out, into.list_at + 4, static_cast < uint32_t > ( out.count ( ) - into.list_at - 8 ) );
+	avi_patch_far ( into, into.list_at + 4, static_cast < uint32_t > ( spill_at ( into.disk, out ) - into.list_at - 8 ) );
 	avi_tag ( out, "idx1" );
 	avi_put ( out, static_cast < uint32_t > ( into.index.count ( ) ), 4 );
 
 	for ( uint8_t byte : into.index )
 		out.push ( byte );
 
-	avi_patch ( out, 4, static_cast < uint32_t > ( out.count ( ) - 8 ) );
-	avi_patch ( out, 36, static_cast < uint32_t > ( static_cast < double > ( out.count ( ) ) / seconds ) );
-	avi_patch ( out, 48, static_cast < uint32_t > ( into.frames ) );
-	avi_patch ( out, 60, static_cast < uint32_t > ( into.largest ) );
-	avi_patch ( out, 140, static_cast < uint32_t > ( into.frames ) );
-	avi_patch ( out, 144, static_cast < uint32_t > ( into.largest ) );
+	int64_t total = spill_at ( into.disk, out );
+
+	avi_patch_far ( into, 4, static_cast < uint32_t > ( total - 8 ) );
+	avi_patch_far ( into, 36, static_cast < uint32_t > ( static_cast < double > ( total ) / seconds ) );
+	avi_patch_far ( into, 48, static_cast < uint32_t > ( into.frames ) );
+	avi_patch_far ( into, 60, static_cast < uint32_t > ( into.largest ) );
+	avi_patch_far ( into, 140, static_cast < uint32_t > ( into.frames ) );
+	avi_patch_far ( into, 144, static_cast < uint32_t > ( into.largest ) );
 
 	if ( into.sound_rate > 0 ) {
-		avi_patch ( out, 264, static_cast < uint32_t > ( into.sound_frames ) );
-		avi_patch ( out, 268, static_cast < uint32_t > ( into.largest ) );
+		avi_patch_far ( into, 264, static_cast < uint32_t > ( into.sound_frames ) );
+		avi_patch_far ( into, 268, static_cast < uint32_t > ( into.largest ) );
 	}
 
 	into.index = base::list < uint8_t > ( );

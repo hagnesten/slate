@@ -17,7 +17,7 @@ void media::mkv_id ( base::list < uint8_t >& out, uint32_t id ) {
 
 void media::mkv_open ( mkv_writer& into, uint32_t id ) {
 	mkv_id ( into.file, id );
-	into.open.push ( into.file.count ( ) );
+	into.open.push ( spill_at ( into.disk, into.file ) );
 	into.file.push ( 0x01 );
 
 	for ( int32_t i = 0; i < 7; i++ )
@@ -25,13 +25,30 @@ void media::mkv_open ( mkv_writer& into, uint32_t id ) {
 }
 
 void media::mkv_close ( mkv_writer& into ) {
-	int32_t at = into.open.back ( );
-	uint64_t size = static_cast < uint64_t > ( into.file.count ( ) - at - 8 );
+	int64_t at = into.open.back ( );
+	uint64_t size = static_cast < uint64_t > ( spill_at ( into.disk, into.file ) - at - 8 );
 
 	into.open.pop ( );
+	spill_number ( into.disk, into.file, at + 1, size, 7 );
+}
 
-	for ( int32_t i = 0; i < 7; i++ )
-		into.file [ at + 1 + i ] = static_cast < uint8_t > ( size >> ( ( 6 - i ) * 8 ) );
+void media::mkv_seek_entry ( mkv_writer& into, uint32_t id, int32_t slot ) {
+	mkv_open ( into, 0x4DBB );
+	mkv_id ( into.file, 0x53AB );
+	into.file.push ( 0x84 );
+	mkv_id ( into.file, id );
+	mkv_id ( into.file, 0x53AC );
+	into.file.push ( 0x88 );
+	into.seek_at [ slot ] = spill_at ( into.disk, into.file );
+
+	for ( int32_t i = 0; i < 8; i++ )
+		into.file.push ( 0 );
+
+	mkv_close ( into );
+}
+
+void media::mkv_seek_fill ( mkv_writer& into, int32_t slot ) {
+	spill_number ( into.disk, into.file, into.seek_at [ slot ], static_cast < uint64_t > ( spill_at ( into.disk, into.file ) - into.segment_at ), 8 );
 }
 
 void media::mkv_number ( mkv_writer& into, uint32_t id, uint64_t value ) {
@@ -74,7 +91,7 @@ void media::mkv_block ( mkv_writer& into, int32_t track, const uint8_t* data, in
 	into.file.push ( 0 );
 
 	if ( track == 1 )
-		into.flags_at = into.file.count ( );
+		into.flags_at = spill_at ( into.disk, into.file );
 
 	into.file.push ( 0x80 );
 
@@ -98,13 +115,21 @@ void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double 
 	mkv_number ( into, 0x4285, 2 );
 	mkv_close ( into );
 	mkv_open ( into, 0x18538067 );
+	into.segment_at = spill_at ( into.disk, into.file );
+	mkv_open ( into, 0x114D9B74 );
+	mkv_seek_entry ( into, 0x1549A966, 0 );
+	mkv_seek_entry ( into, 0x1654AE6B, 1 );
+	mkv_seek_entry ( into, 0x1C53BB6B, 2 );
+	mkv_close ( into );
+	mkv_seek_fill ( into, 0 );
 	mkv_open ( into, 0x1549A966 );
 	mkv_number ( into, 0x2AD7B1, 1000000 );
 	mkv_words ( into, 0x4D80, "Slate" );
 	mkv_words ( into, 0x5741, "Slate" );
-	into.length_at = into.file.count ( ) + 3;
+	into.length_at = spill_at ( into.disk, into.file ) + 3;
 	mkv_real ( into, 0x4489, 0.0 );
 	mkv_close ( into );
+	mkv_seek_fill ( into, 1 );
 	mkv_open ( into, 0x1654AE6B );
 	mkv_open ( into, 0xAE );
 	mkv_number ( into, 0xD7, 1 );
@@ -148,19 +173,27 @@ void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double 
 }
 
 void media::mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size ) {
-	if ( into.grouped )
+	if ( into.grouped ) {
 		mkv_close ( into );
+		spill_flush ( into.disk, into.file );
+	}
 
+	uint64_t time = static_cast < uint64_t > ( static_cast < double > ( into.frames ) * 1000.0 / into.rate + 0.5 );
+
+	into.clusters.push ( spill_at ( into.disk, into.file ) - into.segment_at );
+	into.cluster_times.push ( time );
 	mkv_open ( into, 0x1F43B675 );
-	mkv_number ( into, 0xE7, static_cast < uint64_t > ( static_cast < double > ( into.frames ) * 1000.0 / into.rate + 0.5 ) );
+	mkv_number ( into, 0xE7, time );
 	mkv_block ( into, 1, data, size );
 	into.grouped = true;
 	into.frames++;
 }
 
 void media::mkv_not_key ( mkv_writer& into ) {
-	if ( into.flags_at >= 0 && into.flags_at < into.file.count ( ) )
-		into.file [ into.flags_at ] = 0;
+	const uint8_t plain = 0;
+
+	if ( into.flags_at >= 0 && into.flags_at < spill_at ( into.disk, into.file ) )
+		spill_patch ( into.disk, into.file, into.flags_at, &plain, 1 );
 }
 
 void media::mkv_sound ( mkv_writer& into, const float* stereo, int32_t frames ) {
@@ -190,11 +223,23 @@ void media::mkv_end ( mkv_writer& into ) {
 		mkv_close ( into );
 
 	into.grouped = false;
+	mkv_seek_fill ( into, 2 );
+	mkv_open ( into, 0x1C53BB6B );
+
+	for ( int32_t i = 0; i < into.clusters.count ( ); i++ ) {
+		mkv_open ( into, 0xBB );
+		mkv_number ( into, 0xB3, into.cluster_times [ i ] );
+		mkv_open ( into, 0xB7 );
+		mkv_number ( into, 0xF7, 1 );
+		mkv_number ( into, 0xF1, static_cast < uint64_t > ( into.clusters [ i ] ) );
+		mkv_close ( into );
+		mkv_close ( into );
+	}
+
+	mkv_close ( into );
 	mkv_close ( into );
 	bits.real = static_cast < double > ( into.frames ) * 1000.0 / into.rate;
-
-	for ( int32_t i = 0; i < 8; i++ )
-		into.file [ into.length_at + i ] = static_cast < uint8_t > ( bits.whole >> ( ( 7 - i ) * 8 ) );
+	spill_number ( into.disk, into.file, into.length_at, bits.whole, 8 );
 }
 
 bool media::mkv_is ( const uint8_t* data, int64_t size ) {

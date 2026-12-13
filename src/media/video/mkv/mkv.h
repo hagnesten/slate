@@ -1,6 +1,7 @@
 #pragma once
 
 #include "media/video/avi/avi.h"
+#include "media/spill/spill.h"
 #include "base/text/text.h"
 
 namespace media {
@@ -13,15 +14,20 @@ namespace media {
 
 	struct mkv_writer {
 		base::list < uint8_t > file;
-		base::list < int32_t > open;
+		spill disk;
+		base::list < int64_t > open;
+		base::list < int64_t > clusters;
+		base::list < uint64_t > cluster_times;
 		int32_t width = 0;
 		int32_t height = 0;
 		double rate = 0.0;
 		int32_t sound_rate = 0;
 		int32_t frames = 0;
 		int64_t sound_frames = 0;
-		int32_t length_at = 0;
-		int32_t flags_at = -1;
+		int64_t length_at = 0;
+		int64_t flags_at = -1;
+		int64_t segment_at = 0;
+		int64_t seek_at [ 3 ] = { };
 		bool grouped = false;
 	};
 
@@ -54,6 +60,10 @@ namespace media {
 	void mkv_open ( mkv_writer& into, uint32_t id );
 
 	void mkv_close ( mkv_writer& into );
+
+	void mkv_seek_entry ( mkv_writer& into, uint32_t id, int32_t slot );
+
+	void mkv_seek_fill ( mkv_writer& into, int32_t slot );
 
 	void mkv_number ( mkv_writer& into, uint32_t id, uint64_t value );
 

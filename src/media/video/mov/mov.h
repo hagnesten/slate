@@ -1,14 +1,16 @@
 #pragma once
 
 #include "media/video/avi/avi.h"
+#include "media/spill/spill.h"
 
 namespace media {
 	struct mov_writer {
 		base::list < uint8_t > file;
-		base::list < uint32_t > frame_at;
+		spill disk;
+		base::list < uint64_t > frame_at;
 		base::list < uint32_t > frame_size;
 		base::list < uint8_t > frame_delta;
-		base::list < uint32_t > sound_at;
+		base::list < uint64_t > sound_at;
 		base::list < uint32_t > sound_count;
 		base::list < int32_t > open;
 		base::list < uint8_t > setup;
@@ -20,7 +22,7 @@ namespace media {
 		double rate = 0.0;
 		int32_t sound_rate = 0;
 		int32_t sound_frames = 0;
-		int32_t data_at = 0;
+		int64_t data_at = 0;
 	};
 
 	struct mov_track {

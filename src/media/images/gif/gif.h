@@ -1,12 +1,14 @@
 #pragma once
 
 #include "base/list/list.h"
+#include "media/spill/spill.h"
 
 namespace media {
 	constexpr int32_t gif_hash_room = 8192;
 
 	struct gif_writer {
 		base::list < uint8_t > file;
+		spill disk;
 		base::list < uint32_t > last;
 		int32_t width = 0;
 		int32_t height = 0;

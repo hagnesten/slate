@@ -62,8 +62,10 @@ void media::mov_begin ( mov_writer& into, int32_t width, int32_t height, double 
 
 	mov_close ( into );
 	into.data_at = into.file.count ( );
-	mov_put ( into.file, 0, 4 );
+	mov_put ( into.file, 1, 4 );
 	mov_tag ( into.file, "mdat" );
+	mov_put ( into.file, 0, 4 );
+	mov_put ( into.file, 0, 4 );
 }
 
 void media::mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size ) {
@@ -74,13 +76,15 @@ void media::mov_coded ( mov_writer& into, const uint8_t* setup, int32_t size ) {
 }
 
 void media::mov_frame ( mov_writer& into, const uint8_t* jpeg, int32_t size ) {
-	into.frame_at.push ( static_cast < uint32_t > ( into.file.count ( ) ) );
+	into.frame_at.push ( static_cast < uint64_t > ( spill_at ( into.disk, into.file ) ) );
 	into.frame_size.push ( static_cast < uint32_t > ( size ) );
 	into.frame_delta.push ( 0 );
 	into.file.reserve ( into.file.count ( ) + size );
 
 	for ( int32_t i = 0; i < size; i++ )
 		into.file.push ( jpeg [ i ] );
+
+	spill_flush ( into.disk, into.file );
 }
 
 void media::mov_not_key ( mov_writer& into ) {
@@ -92,7 +96,7 @@ void media::mov_sound ( mov_writer& into, const float* stereo, int32_t frames ) 
 	if ( into.sound_rate < 1 || frames < 1 )
 		return;
 
-	into.sound_at.push ( static_cast < uint32_t > ( into.file.count ( ) ) );
+	into.sound_at.push ( static_cast < uint64_t > ( spill_at ( into.disk, into.file ) ) );
 	into.sound_count.push ( static_cast < uint32_t > ( frames ) );
 	into.file.reserve ( into.file.count ( ) + frames * 4 );
 
@@ -105,6 +109,7 @@ void media::mov_sound ( mov_writer& into, const float* stereo, int32_t frames ) 
 	}
 
 	into.sound_frames += frames;
+	spill_flush ( into.disk, into.file );
 }
 
 void media::mov_matrix ( mov_writer& into ) {
@@ -136,11 +141,11 @@ void media::mov_end ( mov_writer& into ) {
 	uint32_t scale = static_cast < uint32_t > ( into.rate * 1000.0 + 0.5 );
 	uint32_t frames = static_cast < uint32_t > ( into.frame_at.count ( ) );
 	uint32_t length = frames * 1000;
-	uint32_t data_size = static_cast < uint32_t > ( out.count ( ) - into.data_at );
+	int64_t data_size = spill_at ( into.disk, out ) - into.data_at;
 	bool heard = into.sound_rate > 0 && into.sound_frames > 0;
+	bool wide = spill_at ( into.disk, out ) > 0xFFFFFFFFll;
 
-	for ( int32_t i = 0; i < 4; i++ )
-		out [ into.data_at + i ] = static_cast < uint8_t > ( data_size >> ( ( 3 - i ) * 8 ) );
+	spill_number ( into.disk, out, into.data_at + 8, static_cast < uint64_t > ( data_size ), 8 );
 
 	mov_open ( into, "moov" );
 	mov_open ( into, "mvhd" );
@@ -168,7 +173,7 @@ void media::mov_end ( mov_writer& into ) {
 		uint32_t media_scale = sound ? static_cast < uint32_t > ( into.sound_rate ) : scale;
 		uint32_t media_length = sound ? static_cast < uint32_t > ( into.sound_frames ) : length;
 		uint32_t shown = sound ? static_cast < uint32_t > ( static_cast < double > ( into.sound_frames ) * static_cast < double > ( scale ) / static_cast < double > ( into.sound_rate ) ) : length;
-		const base::list < uint32_t >& places = sound ? into.sound_at : into.frame_at;
+		const base::list < uint64_t >& places = sound ? into.sound_at : into.frame_at;
 
 		mov_open ( into, "trak" );
 		mov_open ( into, "tkhd" );
@@ -357,12 +362,16 @@ void media::mov_end ( mov_writer& into ) {
 			mov_put ( out, into.frame_size [ i ], 4 );
 
 		mov_close ( into );
-		mov_open ( into, "stco" );
+		mov_open ( into, wide ? "co64" : "stco" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, static_cast < uint32_t > ( places.count ( ) ), 4 );
 
-		for ( uint32_t place : places )
-			mov_put ( out, place, 4 );
+		for ( uint64_t place : places ) {
+			if ( wide )
+				mov_put ( out, static_cast < uint32_t > ( place >> 32 ), 4 );
+
+			mov_put ( out, static_cast < uint32_t > ( place ), 4 );
+		}
 
 		mov_close ( into );
 		mov_close ( into );

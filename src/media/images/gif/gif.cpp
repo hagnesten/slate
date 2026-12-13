@@ -278,6 +278,7 @@ void media::gif_frame ( gif_writer& into, const uint32_t* pixels, int32_t hundre
 
 	into.frames++;
 	delete palette;
+	spill_flush ( into.disk, into.file );
 }
 
 void media::gif_end ( gif_writer& into ) {

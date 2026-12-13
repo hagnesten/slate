@@ -386,7 +386,8 @@ bool proof::mov_round_trips ( ) {
 	read.file = made.file;
 
 	bool parsed = wrote && made.open.empty ( ) && media::mov_is ( read.file.data ( ), read.file.count ( ) ) && !media::avi_is ( read.file.data ( ), read.file.count ( ) ) && media::mov_read ( read ) && read.width == 48 && read.height == 32 && read.frames.count ( ) == 5 && read.rate == 12.5 && !read.raw;
-	bool sized = parsed && media::mov_number ( read.file.data ( ), 4 ) == 20 && media::mov_number ( read.file.data ( ) + 20, 4 ) + 20 + media::mov_number ( read.file.data ( ) + 20 + media::mov_number ( read.file.data ( ) + 20, 4 ), 4 ) == static_cast < uint32_t > ( read.file.count ( ) );
+	uint32_t data_size = media::mov_number ( read.file.data ( ) + 32, 4 );
+	bool sized = parsed && media::mov_number ( read.file.data ( ), 4 ) == 20 && media::mov_number ( read.file.data ( ) + 20, 4 ) == 1 && media::mov_number ( read.file.data ( ) + 28, 4 ) == 0 && data_size + 20 + media::mov_number ( read.file.data ( ) + 20 + data_size, 4 ) == static_cast < uint32_t > ( read.file.count ( ) );
 	bool seen = parsed && media::film_picture ( read, 3, back ) && back.width == 48 && base::absolute ( static_cast < float > ( back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] ) - 150.0f ) < 8.0f && media::film_picture ( read, 0, back ) && back.rgba [ ( 16 * 48 + 24 ) * 4 + 1 ] < 8;
 	bool heard = parsed && read.audio.rate == 8000 && read.audio.channels == 2 && read.audio.samples.count ( ) == 6320 && base::absolute ( read.audio.samples [ 2 * 1280 + 100 ] - 0.25f ) < 0.001f && base::absolute ( read.audio.samples [ 2 * 1280 + 101 ] + 0.25f ) < 0.001f;
 
