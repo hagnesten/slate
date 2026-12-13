@@ -17,5 +17,15 @@ namespace media {
 
 	int32_t avc_satd4 ( const int32_t* difference );
 
+	void avc_core8_line ( const int32_t* in, int32_t step, int32_t* out, int32_t out_step );
+
+	void avc_core8 ( const int32_t* residual, int32_t* out );
+
+	int32_t avc_quant8_scale ( int32_t qp, int32_t position );
+
+	int32_t avc_quant8 ( const int32_t* coefficients, int32_t qp, bool intra, int32_t* levels );
+
+	int32_t avc_sa8d ( const int32_t* difference );
+
 	int32_t avc_satd ( const int32_t* source, const int32_t* prediction, int32_t width, int32_t height );
 }
