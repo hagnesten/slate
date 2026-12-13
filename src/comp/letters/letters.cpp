@@ -133,19 +133,104 @@ float comp::letters_weight ( const letters_style& style, int32_t index, int32_t 
 	return base::clamp ( ( place - style.range_start ) / soft + 0.5f, 0.0f, 1.0f ) * base::clamp ( ( style.range_end - place ) / soft + 0.5f, 0.0f, 1.0f );
 }
 
-void comp::letters_outline ( const char* words, const letters_style& style, draw::outline& out ) {
+int32_t comp::letters_units ( const char* words, int32_t unit ) {
+	int32_t count = 0;
+	int32_t at = 0;
+	int32_t total = base::length ( words );
+	bool inside = false;
+
+	if ( unit == 0 )
+		return letters_count ( words );
+
+	if ( unit == 2 ) {
+		for ( int32_t i = 0; i < total; i++ )
+			count += words [ i ] == '\n' ? 1 : 0;
+
+		return count + 1;
+	}
+
+	while ( at < total ) {
+		uint32_t code = 0;
+
+		at += base::next_code ( words + at, code );
+
+		bool gap = code == ' ' || code == '\t' || code == '\n';
+
+		count += !gap && !inside ? 1 : 0;
+		inside = !gap;
+	}
+
+	return count;
+}
+
+void comp::letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out ) {
+	int32_t total = base::length ( words );
+	int32_t line = 0;
+
+	out.clear ( );
+
+	for ( int32_t at = 0; at < total; ) {
+		int32_t end = at;
+
+		while ( end < total && words [ end ] != ' ' && words [ end ] != '\n' )
+			end++;
+
+		int32_t candidate = out.size ( ) - line;
+
+		if ( candidate > 0 ) {
+			base::writer trial;
+
+			trial.add ( out.get ( ) + line, candidate ).add ( " " ).add ( words + at, end - at );
+
+			if ( letters_line_width ( face, trial.get ( ), trial.size ( ), style ) > style.box_width ) {
+				out.add ( "\n" );
+				line = out.size ( );
+			} else {
+				out.add ( " " );
+			}
+		}
+
+		out.add ( words + at, end - at );
+
+		if ( end < total && words [ end ] == '\n' ) {
+			out.add ( "\n" );
+			line = out.size ( );
+		}
+
+		at = end + 1;
+
+		while ( at < total && words [ at ] == ' ' )
+			at++;
+	}
+}
+
+void comp::letters_outline ( const char* given, const letters_style& style, draw::outline& out, base::list < int32_t >* ends, base::list < float >* weights ) {
 	const media::font_face* face = letters_face ( style );
 	base::list < media::font_point > points;
+	base::writer wrapped;
+	const char* words = given;
 	float pen_y = 0.0f;
 	int32_t begin = 0;
-	int32_t total = base::length ( words );
-	int32_t letters = style.lively ? letters_count ( words ) : 0;
 	int32_t letter = 0;
+	int32_t word = -1;
+	int32_t line = 0;
+	bool inside = false;
+	bool boxed = style.box_width > 0.0f;
 
 	if ( !face || style.size <= 0.0f )
 		return;
 
+	if ( boxed ) {
+		letters_wrap ( *face, given, style, wrapped );
+		words = wrapped.get ( );
+	}
+
+	int32_t total = base::length ( words );
+	int32_t units = style.lively || ends ? letters_units ( words, style.unit ) : 0;
 	float scale = style.size / static_cast < float > ( face->units );
+
+	if ( boxed )
+		pen_y = static_cast < float > ( face->ascent ) * scale;
 
 	while ( begin <= total ) {
 		int32_t end = begin;
@@ -153,8 +238,12 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 		while ( end < total && words [ end ] != '\n' )
 			end++;
 
+		if ( boxed && style.box_height > 0.0f && pen_y > style.box_height )
+			break;
+
 		float wide = letters_line_width ( *face, words + begin, end - begin, style );
-		float pen_x = style.align == 1 ? -wide * 0.5f : style.align == 2 ? -wide : 0.0f;
+		float room = boxed ? style.box_width : 0.0f;
+		float pen_x = style.align == 1 ? ( room - wide ) * 0.5f : style.align == 2 ? room - wide : 0.0f;
 		int32_t at = begin;
 		int32_t previous = 0;
 
@@ -166,13 +255,18 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 
 			at += base::next_code ( words + at, code );
 
+			bool gap = code == ' ' || code == '\t';
 			int32_t glyph = media::font_glyph ( *face, code );
 			int32_t ring = 0;
 
+			word += !gap && !inside ? 1 : 0;
+			inside = !gap;
 			pen_x += media::font_kern ( *face, previous, glyph ) * scale;
 			previous = glyph;
+
 			int32_t before = out.xs.count ( );
 			float advance = media::font_advance ( *face, glyph ) * scale;
+			int32_t unit_index = style.unit == 1 ? base::most ( word, 0 ) : style.unit == 2 ? line : letter;
 
 			points.clear ( );
 
@@ -186,9 +280,14 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 				}
 			}
 
-			float weight = style.lively ? letters_weight ( style, letter, letters ) : 0.0f;
+			float weight = style.lively || ends ? letters_weight ( style, unit_index, units ) : 0.0f;
 
-			if ( weight > 0.0f ) {
+			if ( ends ) {
+				ends->push ( out.ends.count ( ) );
+				weights->push ( weight );
+			}
+
+			if ( style.lively && weight > 0.0f ) {
 				float middle_x = pen_x + advance * 0.5f;
 				float middle_y = pen_y - style.size * 0.35f;
 				float size = 1.0f + ( style.grow / 100.0f - 1.0f ) * weight;
@@ -211,6 +310,8 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 
 		pen_y += style.size * style.leading / 100.0f;
 		begin = end + 1;
+		line++;
+		inside = false;
 	}
 }
 
@@ -219,6 +320,9 @@ float comp::letters_width ( const char* words, const letters_style& style ) {
 	float most = 0.0f;
 	int32_t begin = 0;
 	int32_t total = base::length ( words );
+
+	if ( style.box_width > 0.0f )
+		return style.box_width;
 
 	while ( face && begin <= total ) {
 		int32_t end = begin;

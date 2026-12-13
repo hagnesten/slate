@@ -22,6 +22,9 @@ namespace comp {
 		float shift_y = 0.0f;
 		float grow = 100.0f;
 		float turn = 0.0f;
+		int32_t unit = 0;
+		float box_width = 0.0f;
+		float box_height = 0.0f;
 	};
 
 	int32_t letters_count ( const char* words );
@@ -36,7 +39,11 @@ namespace comp {
 
 	float letters_line_width ( const media::font_face& face, const char* words, int32_t size, const letters_style& style );
 
-	void letters_outline ( const char* words, const letters_style& style, draw::outline& out );
+	int32_t letters_units ( const char* words, int32_t unit );
+
+	void letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out );
+
+	void letters_outline ( const char* words, const letters_style& style, draw::outline& out, base::list < int32_t >* ends = nullptr, base::list < float >* weights = nullptr );
 
 	float letters_width ( const char* words, const letters_style& style );
 }

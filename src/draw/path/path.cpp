@@ -159,6 +159,19 @@ void draw::outline_join ( outline& into, const outline& from ) {
 	}
 }
 
+void draw::outline_rings ( const outline& from, int32_t first, int32_t last, outline& out ) {
+	outline_clear ( out );
+
+	for ( int32_t ring = base::most ( first, 0 ); ring < last && ring < from.ends.count ( ); ring++ ) {
+		int32_t begin = ring > 0 ? from.ends [ ring - 1 ] : 0;
+
+		for ( int32_t i = begin; i < from.ends [ ring ]; i++ )
+			outline_point ( out, from.xs [ i ], from.ys [ i ] );
+
+		outline_end ( out, from.open [ ring ] );
+	}
+}
+
 void draw::outline_trim ( const outline& from, float start, float end, float offset, outline& out ) {
 	float low = base::clamp ( base::least ( start, end ) / 100.0f, 0.0f, 1.0f );
 	float high = base::clamp ( base::most ( start, end ) / 100.0f, 0.0f, 1.0f );

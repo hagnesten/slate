@@ -181,6 +181,14 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 		if ( !from.voice.empty ( ) )
 			base::json_put ( out, "voice", from.voice.get ( ) );
 
+		if ( !from.range_unit.empty ( ) )
+			base::json_put ( out, "range_unit", from.range_unit.get ( ) );
+
+		if ( from.box_width > 0.0f ) {
+			base::json_put ( out, "box_width", static_cast < double > ( from.box_width ) );
+			base::json_put ( out, "box_height", static_cast < double > ( from.box_height ) );
+		}
+
 		if ( !from.font.empty ( ) ) {
 			base::json_put ( out, "font", from.font.get ( ) );
 			base::json_put ( out, "font_style", from.font_style.get ( ) );
@@ -240,6 +248,9 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.bold = base::json_flag ( from, "bold", false );
 	out.underline = base::json_flag ( from, "underline", false );
 	out.voice = base::text ( base::json_text ( from, "voice", "" ) );
+	out.range_unit = base::text ( base::json_text ( from, "range_unit", "" ) );
+	out.box_width = static_cast < float > ( base::json_number ( from, "box_width", 0.0 ) );
+	out.box_height = static_cast < float > ( base::json_number ( from, "box_height", 0.0 ) );
 	out.font = base::text ( base::json_text ( from, "font", "" ) );
 	out.font_style = base::text ( base::json_text ( from, "font_style", "" ) );
 	out.matte = static_cast < uint64_t > ( base::json_number ( from, "matte", 0.0 ) );

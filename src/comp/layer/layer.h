@@ -55,6 +55,9 @@ namespace comp {
 		base::text font;
 		base::text font_style;
 		base::text voice;
+		base::text range_unit;
+		float box_width = 0.0f;
+		float box_height = 0.0f;
 		bool bold = false;
 		bool underline = false;
 		bezier path;
