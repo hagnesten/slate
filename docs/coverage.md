@@ -14,7 +14,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
-| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 507 tools, as `action_list` reports: 232 named actions and one `slate_fx_` tool for each of the 275 effects, each also a script command, a menu entry and a finder entry. Tools for features that are not built yet do not exist |
+| MCP server | Done | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 507 tools, as `action_list` reports: 232 named actions and one `slate_fx_` tool for each of the 275 effects, each also a script command, a menu entry and a finder entry. Rendering tools hand the picture back to the caller as an MCP image block, and `--mcp --window --watch` shows the work live with the cursor, highlights, activity strip, pace, pause and stop. Every feature in this table that is built has its tools; the GPU device choice is the `render_device` tool |
 | Watch mode for agents | Done | `src/studio/watch`; `slate --mcp --window`, View > Watch Agent (Ctrl+Shift+W). Labeled cursor, outline on the changed spot, workspace follows, plain-words strip with pace, Pause and Stop. Off by default; tools cannot switch it |
 
 ## Compositions and layers
