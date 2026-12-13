@@ -1,5 +1,6 @@
 #include "media/images/jpeg/jpeg.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 const uint8_t media::jpeg_zigzag [ 64 ] = {
 	0, 1, 8, 16, 9, 2, 3, 10,
@@ -751,57 +752,24 @@ bool media::jpeg_read ( const uint8_t* data, int64_t size, picture& out ) {
 		for ( int32_t i = 0; i < from.part_count; i++ ) {
 			jpeg_part& part = from.parts [ i ];
 
+			jpeg_job job;
+
 			part.samples.resize ( part.wide * part.tall * 64 );
-
-			for ( int32_t y = 0; y < part.tall; y++ )
-				for ( int32_t x = 0; x < part.wide; x++ )
-					jpeg_inverse ( from, part.blocks.data ( ) + ( y * part.wide + x ) * 64, from.quant [ part.quant ], part.samples.data ( ) + y * 8 * part.wide * 8 + x * 8, part.wide * 8 );
-
+			job.from = &from;
+			job.part = &part;
+			host::share_rows ( jpeg_inverse_rows, &job, part.tall, 2 );
 			part.blocks = base::list < int16_t > ( );
 		}
 
-		bool plain = from.part_count == 3 && ( from.transform == 0 || ( from.transform < 0 && from.parts [ 0 ].id == 'R' && from.parts [ 1 ].id == 'G' && from.parts [ 2 ].id == 'B' ) );
+		jpeg_job job;
 
+		job.from = &from;
+		job.out = &out;
+		job.plain = from.part_count == 3 && ( from.transform == 0 || ( from.transform < 0 && from.parts [ 0 ].id == 'R' && from.parts [ 1 ].id == 'G' && from.parts [ 2 ].id == 'B' ) );
 		out.width = from.width;
 		out.height = from.height;
 		out.rgba.resize ( from.width * from.height * 4 );
-
-		for ( int32_t y = 0; y < from.height; y++ )
-			for ( int32_t x = 0; x < from.width; x++ ) {
-				uint8_t* pixel = out.rgba.data ( ) + ( y * from.width + x ) * 4;
-				float first = jpeg_sample ( from, from.parts [ 0 ], x, y );
-				float red = first;
-				float green = first;
-				float blue = first;
-
-				if ( from.part_count >= 3 ) {
-					float second = jpeg_sample ( from, from.parts [ 1 ], x, y );
-					float third = jpeg_sample ( from, from.parts [ 2 ], x, y );
-
-					if ( plain || ( from.part_count == 4 && from.transform != 2 ) ) {
-						green = second;
-						blue = third;
-					} else {
-						red = first + 1.402f * ( third - 128.0f );
-						green = first - 0.344136f * ( second - 128.0f ) - 0.714136f * ( third - 128.0f );
-						blue = first + 1.772f * ( second - 128.0f );
-					}
-				}
-
-				if ( from.part_count == 4 ) {
-					float black = jpeg_sample ( from, from.parts [ 3 ], x, y ) / 255.0f;
-
-					red = base::clamp ( red, 0.0f, 255.0f ) * black;
-					green = base::clamp ( green, 0.0f, 255.0f ) * black;
-					blue = base::clamp ( blue, 0.0f, 255.0f ) * black;
-				}
-
-				pixel [ 0 ] = static_cast < uint8_t > ( base::clamp ( red + 0.5f, 0.0f, 255.0f ) );
-				pixel [ 1 ] = static_cast < uint8_t > ( base::clamp ( green + 0.5f, 0.0f, 255.0f ) );
-				pixel [ 2 ] = static_cast < uint8_t > ( base::clamp ( blue + 0.5f, 0.0f, 255.0f ) );
-				pixel [ 3 ] = 255;
-			}
-
+		host::share_rows ( jpeg_color_rows, &job, from.height );
 		jpeg_turn ( out, from.turn );
 	}
 
@@ -809,6 +777,60 @@ bool media::jpeg_read ( const uint8_t* data, int64_t size, picture& out ) {
 	base::release ( made );
 
 	return fine;
+}
+
+void media::jpeg_inverse_rows ( void* context, int32_t first, int32_t last ) {
+	jpeg_job& job = *static_cast < jpeg_job* > ( context );
+	const jpeg_reader& from = *job.from;
+	jpeg_part& part = *job.part;
+
+	for ( int32_t y = first; y < last; y++ )
+		for ( int32_t x = 0; x < part.wide; x++ )
+			jpeg_inverse ( from, part.blocks.data ( ) + ( y * part.wide + x ) * 64, from.quant [ part.quant ], part.samples.data ( ) + y * 8 * part.wide * 8 + x * 8, part.wide * 8 );
+}
+
+void media::jpeg_color_rows ( void* context, int32_t top, int32_t bottom ) {
+	jpeg_job& job = *static_cast < jpeg_job* > ( context );
+	const jpeg_reader& from = *job.from;
+	picture& out = *job.out;
+	bool plain = job.plain;
+
+	for ( int32_t y = top; y < bottom; y++ ) {
+		for ( int32_t x = 0; x < from.width; x++ ) {
+			uint8_t* pixel = out.rgba.data ( ) + ( y * from.width + x ) * 4;
+			float first = jpeg_sample ( from, from.parts [ 0 ], x, y );
+			float red = first;
+			float green = first;
+			float blue = first;
+
+			if ( from.part_count >= 3 ) {
+				float second = jpeg_sample ( from, from.parts [ 1 ], x, y );
+				float third = jpeg_sample ( from, from.parts [ 2 ], x, y );
+
+				if ( plain || ( from.part_count == 4 && from.transform != 2 ) ) {
+					green = second;
+					blue = third;
+				} else {
+					red = first + 1.402f * ( third - 128.0f );
+					green = first - 0.344136f * ( second - 128.0f ) - 0.714136f * ( third - 128.0f );
+					blue = first + 1.772f * ( second - 128.0f );
+				}
+			}
+
+			if ( from.part_count == 4 ) {
+				float black = jpeg_sample ( from, from.parts [ 3 ], x, y ) / 255.0f;
+
+				red = base::clamp ( red, 0.0f, 255.0f ) * black;
+				green = base::clamp ( green, 0.0f, 255.0f ) * black;
+				blue = base::clamp ( blue, 0.0f, 255.0f ) * black;
+			}
+
+			pixel [ 0 ] = static_cast < uint8_t > ( base::clamp ( red + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 1 ] = static_cast < uint8_t > ( base::clamp ( green + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 2 ] = static_cast < uint8_t > ( base::clamp ( blue + 0.5f, 0.0f, 255.0f ) );
+			pixel [ 3 ] = 255;
+		}
+	}
 }
 
 void media::jpeg_code_build ( jpeg_code& code ) {

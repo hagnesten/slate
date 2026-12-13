@@ -58,6 +58,13 @@ namespace media {
 		float basis [ 8 ] [ 8 ] = { };
 	};
 
+	struct jpeg_job {
+		const jpeg_reader* from = nullptr;
+		jpeg_part* part = nullptr;
+		picture* out = nullptr;
+		bool plain = false;
+	};
+
 	struct jpeg_scan {
 		int32_t count = 0;
 		int32_t which [ 4 ] = { };
@@ -157,6 +164,10 @@ namespace media {
 	void jpeg_turn ( picture& image, int32_t turn );
 
 	bool jpeg_read ( const uint8_t* data, int64_t size, picture& out );
+
+	void jpeg_inverse_rows ( void* context, int32_t first, int32_t last );
+
+	void jpeg_color_rows ( void* context, int32_t top, int32_t bottom );
 
 	bool jpeg_is ( const uint8_t* data, int64_t size );
 
