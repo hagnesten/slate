@@ -1,0 +1,10 @@
+comp_create name=Race width=1920 height=1080 rate=24 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Track color=#2a3440 width=1920 height=200
+property_set property=position value=960,760
+layer_add_shape name=Runner shape=rectangle width=120 color=#e6c34a
+property_set property=size value=120,220
+key_add property=position time=0 value=260,620
+key_add property=position time=4 value=1660,620 ease=ease
+reframe_auto aspect=9:16 smooth=0.8
+comp_time time=2

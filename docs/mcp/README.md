@@ -143,6 +143,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_wiggle` | Adds keyframes that jitter a `property` by up to `amount`, `per_second` times a second, between `from` and `to`, with a `seed`. |
 | `slate_key_repeat` | Repeats a property's keyframes end to end `times` more times. |
 | `slate_expression_bake` | Replaces a property's expression with one keyframe per frame holding its result. |
+| `slate_reframe_auto` | Makes a new composition in another `aspect` (such as 9:16) that pans the source each frame to keep the action in view, `smooth`ed over that many seconds. |
 | `slate_comp_work_area` | Sets the work area `from` … `to`, which playback loops inside and new renders default to; `clear=true` removes it. |
 | `slate_marker_move` | Moves the marker at `from` to `to`. |
 | `slate_key_scale` | Stretches a property's keyframes by `factor`, keeping the first in place. |
