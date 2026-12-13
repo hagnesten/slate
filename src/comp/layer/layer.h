@@ -34,6 +34,7 @@ namespace comp {
 		bool reversed = false;
 		bool blurred = false;
 		bool blended = false;
+		bool flowed = false;
 		bool caption = false;
 		double in_point = 0.0;
 		double out_point = 0.0;

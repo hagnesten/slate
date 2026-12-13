@@ -118,6 +118,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	if ( from.blended )
 		base::json_put ( out, "frame_blend", true );
 
+	if ( from.flowed )
+		base::json_put ( out, "pixel_motion", true );
+
 	if ( from.caption )
 		base::json_put ( out, "caption", true );
 
@@ -228,6 +231,7 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.reversed = base::json_flag ( from, "reversed", false );
 	out.blurred = base::json_flag ( from, "motion_blur", false );
 	out.blended = base::json_flag ( from, "frame_blend", false );
+	out.flowed = base::json_flag ( from, "pixel_motion", false );
 	out.caption = base::json_flag ( from, "caption", false );
 	out.in_point = base::json_number ( from, "in", 0.0 );
 	out.out_point = base::json_number ( from, "out", 0.0 );

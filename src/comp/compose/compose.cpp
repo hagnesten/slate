@@ -1,5 +1,6 @@
 #include "comp/compose/compose.h"
 #include "draw/working/working.h"
+#include "draw/flow/flow.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
@@ -661,7 +662,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		int32_t whole = static_cast < int32_t > ( exact + 0.0001 );
 		float part = static_cast < float > ( exact - static_cast < double > ( whole ) );
 
-		if ( source && !source->missing && which.blended && part > 0.01f && whole + 1 < source->film.frames.count ( ) ) {
+		if ( source && !source->missing && ( which.blended || which.flowed ) && part > 0.01f && whole + 1 < source->film.frames.count ( ) ) {
 			draw::canvas mixed;
 			const draw::canvas& first = footage_frame ( *source, at );
 
@@ -671,8 +672,19 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 			const draw::canvas& second = footage_frame ( *source, ( static_cast < double > ( whole ) + 1.5 ) / source->film.rate );
 
-			for ( int32_t i = 0; i < mixed.rgba.count ( ) && i < second.rgba.count ( ); i++ )
-				mixed.rgba [ i ] = base::mix ( mixed.rgba [ i ], second.rgba [ i ], part );
+			if ( which.flowed && second.width == mixed.width && second.height == mixed.height ) {
+				draw::canvas earlier;
+				draw::flow_field field;
+
+				earlier.width = mixed.width;
+				earlier.height = mixed.height;
+				earlier.rgba = static_cast < base::list < float >&& > ( mixed.rgba );
+				draw::flow_estimate ( earlier, second, field );
+				draw::flow_blend ( earlier, second, field, part, mixed );
+			} else {
+				for ( int32_t i = 0; i < mixed.rgba.count ( ) && i < second.rgba.count ( ); i++ )
+					mixed.rgba [ i ] = base::mix ( mixed.rgba [ i ], second.rgba [ i ], part );
+			}
 
 			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, mixed, place ) )
 				draw::canvas_place ( picture, mixed, place );
