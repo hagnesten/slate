@@ -48,6 +48,7 @@
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp" />
     <ClCompile Include="src\actions\registry\registry.cpp" />
     <ClCompile Include="src\actions\render_actions\render_actions.cpp" />
+    <ClCompile Include="src\actions\roto_actions\roto_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
     <ClCompile Include="src\actions\text_actions\text_actions.cpp" />
@@ -279,6 +280,7 @@
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h" />
     <ClInclude Include="src\actions\registry\registry.h" />
     <ClInclude Include="src\actions\render_actions\render_actions.h" />
+    <ClInclude Include="src\actions\roto_actions\roto_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
     <ClInclude Include="src\actions\text_actions\text_actions.h" />

@@ -47,6 +47,7 @@ SOURCES = \
 	src/actions/puppet_actions/puppet_actions.cpp \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
+	src/actions/roto_actions/roto_actions.cpp \
 	src/actions/script/script.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/text_actions/text_actions.cpp \
@@ -278,6 +279,7 @@ HEADERS = \
 	src/actions/puppet_actions/puppet_actions.h \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
+	src/actions/roto_actions/roto_actions.h \
 	src/actions/script/script.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/text_actions/text_actions.h \

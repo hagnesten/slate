@@ -20,6 +20,7 @@
 #include "actions/assist_actions/assist_actions.h"
 #include "actions/paint_actions/paint_actions.h"
 #include "actions/puppet_actions/puppet_actions.h"
+#include "actions/roto_actions/roto_actions.h"
 #include "actions/track_actions/track_actions.h"
 #include "actions/depth_actions/depth_actions.h"
 #include "actions/text_actions/text_actions.h"
@@ -97,6 +98,7 @@ void actions::registry_fill ( ) {
 	assist_actions_add ( );
 	paint_actions_add ( );
 	puppet_actions_add ( );
+	roto_actions_add ( );
 	track_actions_add ( );
 	depth_actions_add ( );
 	text_actions_add ( );

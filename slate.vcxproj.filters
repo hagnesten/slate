@@ -73,6 +73,9 @@
     <Filter Include="src\actions\render_actions">
       <UniqueIdentifier>{37FF1517-E17E-47D8-9241-DD2C5A62982F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\roto_actions">
+      <UniqueIdentifier>{FE1C5C74-8DAB-43E2-ABCB-0F9244B8A817}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
@@ -858,6 +861,9 @@
     <ClCompile Include="src\actions\render_actions\render_actions.cpp">
       <Filter>src\actions\render_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\roto_actions\roto_actions.cpp">
+      <Filter>src\actions\roto_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
     </ClCompile>
@@ -1544,6 +1550,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\render_actions\render_actions.h">
       <Filter>src\actions\render_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\roto_actions\roto_actions.h">
+      <Filter>src\actions\roto_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
