@@ -1,5 +1,7 @@
 #pragma once
 
+#include "comp/composition/composition.h"
+
 namespace proof {
 	bool preview_caches_frames ( );
 
@@ -12,4 +14,8 @@ namespace proof {
 	bool drafts_halve_footage ( );
 
 	bool speed_budget_composition ( );
+
+	bool speed_budget_scrub ( );
+
+	double scrub_step ( comp::composition& open, int32_t index, bool quick, bool& rough, draw::canvas& frame );
 }

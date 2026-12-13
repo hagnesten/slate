@@ -39,7 +39,7 @@ namespace proof {
 
 	bool h264_reorders_b_frames ( );
 
-	void avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out );
+	void avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out, int32_t key_interval = 120, bool steady = false );
 
 	bool hardware_decoding_matches ( );
 

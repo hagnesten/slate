@@ -578,7 +578,7 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0 && intra8_seen > 0;
 }
 
-void proof::avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out ) {
+void proof::avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out, int32_t key_interval, bool steady ) {
 	media::avc_encoder* coder = new media::avc_encoder ( );
 	media::mov_writer made;
 	media::picture frame;
@@ -589,6 +589,7 @@ void proof::avc_test_movie ( int32_t width, int32_t height, int32_t frames, medi
 	frame.height = height;
 	frame.rgba.resize ( width * height * 4 );
 	media::avc_encode_open ( *coder, width, height, 80, true );
+	coder->key_interval = key_interval;
 	media::avc_encode_setup ( *coder, setup );
 	media::mov_begin ( made, coder->width, coder->height, 25.0, 0, true );
 	media::mov_coded ( made, setup.data ( ), setup.count ( ) );
@@ -602,9 +603,15 @@ void proof::avc_test_movie ( int32_t width, int32_t height, int32_t frames, medi
 				int32_t y = p / width;
 				bool dot = x >= 8 + step * 9 && x < 40 + step * 9 && y >= height / 3 && y < height / 3 + 40;
 
-				frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : ( x * 3 + y ) & 255 );
-				frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 220 : ( x + y * 2 + step * 5 ) & 255 );
-				frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 30 : ( 90 + ( x ^ y ) ) & 255 );
+				if ( steady ) {
+					frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : x * 255 / width );
+					frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 220 : y * 255 / height );
+					frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 30 : 90 );
+				} else {
+					frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : ( x * 3 + y ) & 255 );
+					frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 220 : ( x + y * 2 + step * 5 ) & 255 );
+					frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 30 : ( 90 + ( x ^ y ) ) & 255 );
+				}
 				frame.rgba [ p * 4 + 3 ] = 255;
 			}
 

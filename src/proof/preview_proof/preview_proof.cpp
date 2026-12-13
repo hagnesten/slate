@@ -12,6 +12,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/spill/spill.h"
 #include "host/files/files.h"
+#include "host/vdec/vdec.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
 
@@ -206,6 +207,130 @@ bool proof::speed_budget_composition ( ) {
 	host::print ( said.get ( ) );
 
 	return true;
+#endif
+}
+
+double proof::scrub_step ( comp::composition& open, int32_t index, bool quick, bool& rough, draw::canvas& frame ) {
+	double started = host::seconds_now ( );
+
+	comp::footage_scratch_now.quick = quick;
+	comp::footage_scratch_now.rough = false;
+	workbench::preview_compose ( open, static_cast < double > ( index ) / open.rate, frame );
+	comp::footage_scratch_now.quick = false;
+	rough = comp::footage_scratch_now.rough;
+
+	if ( !rough )
+		workbench::preview_store ( open, index, frame, 1920, 1080 );
+
+	return host::seconds_now ( ) - started;
+}
+
+bool proof::speed_budget_scrub ( ) {
+	const int32_t steps [ 8 ] = { 2, 4, 6, 22, 9, 11, 20, 3 };
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	base::writer said;
+	media::film movie;
+	draw::canvas frame;
+	draw::canvas rough_frame;
+	int32_t kept_w = workbench::preview_now.view_w;
+	int32_t kept_h = workbench::preview_now.view_h;
+	double worst = 0.0;
+	int32_t roughs = 0;
+	bool rough = false;
+	bool rough_late = false;
+
+	avc_test_movie ( 3840, 2160, 24, movie, 12, true );
+	temp_path ( "slate_proof_scrub.mp4", path );
+
+	if ( movie.frames.count ( ) != 24 || !host::write_file ( path.get ( ), movie.file.data ( ), movie.file.count ( ) ) )
+		return false;
+
+	comp::project_reset ( );
+	workbench::preview_clear ( );
+	script.add ( "comp_create name=Scrub width=3840 height=2160 duration=0.96 rate=25\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_scrub.mp4" );
+
+	comp::composition* open = actions::script_run ( script.get ( ), out ) == 0 ? comp::project_find ( "Scrub" ) : nullptr;
+
+	if ( !open ) {
+		host::remove_file ( path.get ( ) );
+
+		return false;
+	}
+
+	workbench::preview_now.view_w = 1920;
+	workbench::preview_now.view_h = 1080;
+	for ( int32_t warm = 12; warm < 18; warm++ )
+		scrub_step ( *open, warm, false, rough, frame );
+
+	for ( int32_t i = 0; i < 8; i++ ) {
+		worst = base::most ( worst, scrub_step ( *open, steps [ i ], true, rough, frame ) );
+		roughs += rough ? 1 : 0;
+
+		if ( steps [ i ] == 22 ) {
+			rough_late = rough;
+			rough_frame = frame;
+		}
+	}
+
+	bool kept_out = workbench::preview_find ( *open, 22, 1920, 1080 ) == nullptr;
+	bool exact_rough = true;
+
+	scrub_step ( *open, 22, false, exact_rough, frame );
+
+	float moved = 0.0f;
+
+	for ( int32_t i = 0; i < frame.rgba.count ( ) && i < rough_frame.rgba.count ( ); i++ )
+		moved = base::most ( moved, base::absolute ( frame.rgba [ i ] - rough_frame.rgba [ i ] ) );
+
+	bool refined = !exact_rough && moved > 0.05f && workbench::preview_find ( *open, 22, 1920, 1080 ) != nullptr;
+	bool hardware = host::vdec_available ( );
+	double proxied = 0.0;
+	bool proxy_made = hardware;
+	bool kept_proxies = workbench::preview_now.proxies;
+	base::writer proxy_path;
+
+	proxy_path.add ( path.get ( ) ).add ( ".proxy.avi" );
+
+	if ( !hardware ) {
+		proxy_made = actions::script_run ( "footage_proxy footage=slate_proof_scrub.mp4 size=quarter", out ) == 0;
+		workbench::preview_clear ( );
+		workbench::preview_now.proxies = true;
+
+		for ( int32_t warm = 12; warm < 18 && proxy_made; warm++ )
+			scrub_step ( *open, warm, false, rough, frame );
+
+		for ( int32_t i = 0; i < 8 && proxy_made; i++ )
+			proxied = base::most ( proxied, scrub_step ( *open, steps [ i ], true, rough, frame ) );
+
+		workbench::preview_now.proxies = kept_proxies;
+	}
+
+	workbench::preview_clear ( );
+	workbench::preview_now.view_w = kept_w;
+	workbench::preview_now.view_h = kept_h;
+	comp::project_reset ( );
+	host::remove_file ( path.get ( ) );
+	host::remove_file ( proxy_path.get ( ) );
+	said.add ( "4K H.264 scrub: slowest step " ).fixed ( worst * 1000.0, 1 ).add ( " ms against the 50 ms budget, " ).number ( roughs ).add ( " of 8 steps shown from the key frame" );
+
+	if ( !hardware )
+		said.add ( "; no hardware decoder here, so through a quarter-size proxy: slowest step " ).fixed ( proxied * 1000.0, 1 ).add ( " ms" );
+
+	bool behaved = rough_late && roughs >= 2 && kept_out && refined && proxy_made;
+#if defined ( SLATE_RELEASE )
+	bool held = hardware ? worst < 0.05 : proxied < 0.05;
+
+	said.add ( hardware ? " with hardware decoding\n" : "\n" );
+	host::print ( said.get ( ) );
+
+	return behaved && held;
+#else
+	said.add ( ", held in release builds\n" );
+	host::print ( said.get ( ) );
+
+	return behaved;
 #endif
 }
 
