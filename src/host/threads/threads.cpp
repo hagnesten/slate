@@ -178,13 +178,22 @@ void host::share_wake ( int32_t count ) {
 }
 
 void host::share_wait ( ) {
-	for ( ;; ) {
+	for ( int32_t round = 0;; round++ ) {
 		int32_t seen = __atomic_load_n ( &share_now.tokens, __ATOMIC_ACQUIRE );
 
 		if ( seen > 0 ) {
 			if ( __atomic_compare_exchange_n ( &share_now.tokens, &seen, seen - 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
 				return;
 
+			continue;
+		}
+
+		if ( round < 4000 ) {
+#if defined ( __x86_64__ )
+			__asm__ volatile ( "pause" );
+#else
+			__asm__ volatile ( "yield" );
+#endif
 			continue;
 		}
 
