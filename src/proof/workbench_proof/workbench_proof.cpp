@@ -103,6 +103,61 @@ bool proof::timeline_tools_drag_clips ( ) {
 	return rippled && rolled && moved && guided && refused == 1;
 }
 
+bool proof::speed_graph_handles_shape_keys ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::MOTION;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Ease width=64 height=64 rate=10 duration=4\nlayer_add_solid name=Fade\nkey_add property=opacity time=0 value=0\nkey_add property=opacity time=2 value=100\nkey_shape property=opacity time=0 side=out influence=60 speed=0\ngraph_mode mode=speed", out ) == 0;
+	comp::composition* ease = comp::project_find ( "Ease" );
+	comp::layer* fade = ease ? comp::composition_find ( *ease, "Fade" ) : nullptr;
+
+	if ( !built || !fade )
+		return false;
+
+	int32_t index = -1;
+
+	for ( int32_t i = 0; i < fade->properties.count ( ); i++ )
+		if ( fade->properties [ i ].name.is ( "opacity" ) )
+			index = i;
+
+	float early [ 4 ] = { };
+
+	comp::property_at ( fade->properties [ index ], 0.5, early );
+
+	bool eased = fade->properties [ index ].keys [ 0 ].mode_out == comp::key_mode::BEZIER && fade->properties [ index ].keys [ 0 ].influence_out == 60.0f && early [ 0 ] < 20.0f;
+	draw::rect grip;
+
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.0 );
+
+	if ( !studio::stage_find ( studio::stage_id ( 2, studio::stage_id ( index, studio::stage_id ( "graph_handle" ) ) ), grip ) )
+		return false;
+
+	float x = grip.x + grip.w * 0.5f;
+	float y = grip.y + grip.h * 0.5f;
+
+	pointer_frame ( page, x, y, true, true, false, 0.1 );
+	pointer_frame ( page, x - 40.0f, y - 40.0f, true, false, false, 0.11 );
+	pointer_frame ( page, x - 40.0f, y - 40.0f, false, false, true, 0.12 );
+	fade = comp::composition_find ( *ease, "Fade" );
+
+	const comp::keyframe& end = fade->properties [ index ].keys [ 1 ];
+	bool dragged = end.mode_in == comp::key_mode::BEZIER && end.influence_in > 33.4f && end.speed_in > 0.0f;
+	int32_t refused = actions::script_run ( "graph_mode mode=sideways\nkey_shape property=opacity time=1 influence=50", out );
+
+	actions::script_run ( "graph_mode mode=value\nview_graph on=false", out );
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return eased && dragged && refused == 2;
+}
+
 bool proof::timecode_counts_frames ( ) {
 	base::writer first;
 	base::writer second;

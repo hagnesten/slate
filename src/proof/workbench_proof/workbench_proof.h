@@ -26,4 +26,6 @@ namespace proof {
 	void pointer_drag ( draw::surface& page, float x, float y, float to_x, double time );
 
 	bool timeline_tools_drag_clips ( );
+
+	bool speed_graph_handles_shape_keys ( );
 }
