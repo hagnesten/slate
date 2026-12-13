@@ -1,5 +1,7 @@
 #include "media/sound/aac/aac.h"
 #include "media/sound/aac_tables/aac_tables.h"
+#include "media/sound/aac_sbr/aac_sbr.h"
+#include "media/sound/aac_sbr_read/aac_sbr_read.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
 
@@ -101,6 +103,16 @@ bool media::aac_config_read ( const uint8_t* data, int64_t size, aac_config& out
 		return false;
 
 	int32_t channels = static_cast < int32_t > ( aac_take ( from, 4 ) );
+
+	if ( object == 5 || object == 29 ) {
+		out.sbr = 1;
+		out.ps = object == 29 ? 1 : 0;
+
+		int32_t extended = static_cast < int32_t > ( aac_take ( from, 4 ) );
+
+		out.extended_rate = extended == 15 ? static_cast < int32_t > ( aac_take ( from, 24 ) ) : extended < 13 ? aac_rates [ extended ] : 0;
+		object = static_cast < int32_t > ( aac_take ( from, 5 ) );
+	}
 
 	if ( object != 2 || aac_take ( from, 1 ) )
 		return false;
@@ -663,10 +675,87 @@ bool media::aac_skip_program ( aac_bits& from ) {
 	return from.at <= from.size * 8;
 }
 
+media::sbr_state& media::aac_sbr_for ( aac_decoder& decoder, int32_t index, int32_t element ) {
+	while ( decoder.sbr_states.count ( ) <= index ) {
+		sbr_state* state = new ( base::allocate ( sizeof ( sbr_state ) ) ) sbr_state ( );
+
+		state->element = element;
+		state->parametric = decoder.config.channels == 1 && element == 0 && index == 0;
+		sbr_prepare ( *state );
+		decoder.sbr_states.push ( state );
+	}
+
+	return *decoder.sbr_states [ index ];
+}
+
+void media::aac_release ( aac_decoder& decoder ) {
+	for ( int32_t i = 0; i < decoder.sbr_states.count ( ); i++ ) {
+		decoder.sbr_states [ i ]->~sbr_state ( );
+		base::release ( decoder.sbr_states [ i ] );
+	}
+
+	decoder.sbr_states.clear ( );
+}
+
+void media::aac_extension ( aac_decoder& decoder, aac_bits& from, int32_t count ) {
+	if ( count <= 0 )
+		return;
+
+	int32_t type = static_cast < int32_t > ( aac_take ( from, 4 ) );
+	int32_t last = decoder.element_count - 1;
+
+	if ( ( type == 13 || type == 14 ) && last >= 0 && decoder.sbr_mode != -1 ) {
+		sbr_books_prepare ( decoder.books );
+
+		if ( !decoder.transform.ready )
+			sbr_transform_prepare ( decoder.transform );
+
+		sbr_state& state = aac_sbr_for ( decoder, last, decoder.element_types [ last ] );
+
+		sbr_decode_extension ( decoder.books, state, from, type == 14, count, decoder.element_types [ last ], decoder.config.rate );
+		decoder.sbr_found = true;
+
+		return;
+	}
+
+	from.at += static_cast < int64_t > ( count ) * 8 - 4;
+}
+
+void media::aac_finish_block ( aac_decoder& decoder ) {
+	if ( decoder.sbr_mode == 0 )
+		decoder.sbr_mode = decoder.sbr_found || decoder.config.sbr == 1 ? 1 : -1;
+
+	if ( decoder.sbr_mode != 1 )
+		return;
+
+	if ( !decoder.transform.ready )
+		sbr_transform_prepare ( decoder.transform );
+
+	decoder.frame_lines = 2 * aac_frame_lines;
+
+	for ( int32_t e = 0; e < decoder.element_count; e++ ) {
+		int32_t type = decoder.element_types [ e ];
+		int32_t channel = decoder.element_channels [ e ];
+
+		if ( channel >= aac_max_channels )
+			continue;
+
+		sbr_state& state = aac_sbr_for ( decoder, e, type );
+		bool second = ( type == 1 || state.parametric ) && channel + 1 < aac_max_channels;
+		float* right = second ? decoder.output [ channel + 1 ] : nullptr;
+
+		sbr_apply ( decoder.transform, state, type, decoder.output [ channel ], right );
+
+		if ( state.parametric )
+			decoder.produced = base::most ( decoder.produced, channel + 2 );
+	}
+}
+
 bool media::aac_block ( aac_decoder& decoder, aac_bits& from ) {
 	int32_t channel = 0;
 
 	decoder.produced = 0;
+	decoder.element_count = 0;
 
 	for ( int32_t elements = 0; elements < 64; elements++ ) {
 		if ( from.at + 3 > from.size * 8 )
@@ -674,8 +763,17 @@ bool media::aac_block ( aac_decoder& decoder, aac_bits& from ) {
 
 		int32_t kind = static_cast < int32_t > ( aac_take ( from, 3 ) );
 
-		if ( kind == 7 )
+		if ( kind == 7 ) {
+			aac_finish_block ( decoder );
+
 			return true;
+		}
+
+		if ( ( kind == 0 || kind == 1 || kind == 3 ) && decoder.element_count < 16 ) {
+			decoder.element_types [ decoder.element_count ] = kind;
+			decoder.element_channels [ decoder.element_count ] = channel;
+			decoder.element_count++;
+		}
 
 		if ( kind == 0 || kind == 3 ) {
 			aac_take ( from, 4 );
@@ -740,7 +838,7 @@ bool media::aac_block ( aac_decoder& decoder, aac_bits& from ) {
 			if ( count == 15 )
 				count += static_cast < int32_t > ( aac_take ( from, 8 ) ) - 1;
 
-			from.at += count * 8;
+			aac_extension ( decoder, from, count );
 		} else {
 			return false;
 		}
@@ -752,7 +850,7 @@ bool media::aac_block ( aac_decoder& decoder, aac_bits& from ) {
 void media::aac_mix ( const aac_decoder& decoder, int32_t channels, base::list < float >& samples ) {
 	float half = 0.70710678118654752f;
 
-	for ( int32_t i = 0; i < aac_frame_lines; i++ ) {
+	for ( int32_t i = 0; i < decoder.frame_lines; i++ ) {
 		if ( channels == 1 ) {
 			samples.push ( decoder.output [ 0 ] [ i ] );
 		} else if ( decoder.produced <= 2 ) {
@@ -837,8 +935,15 @@ bool media::aac_read ( const uint8_t* data, int64_t size, sound& out ) {
 				decoder.produced = 0;
 
 				for ( int32_t c = 0; c < aac_max_channels; c++ )
-					for ( int32_t i = 0; i < aac_frame_lines; i++ )
+					for ( int32_t i = 0; i < 2 * aac_frame_lines; i++ )
 						decoder.output [ c ] [ i ] = 0.0f;
+			}
+
+			if ( decoder.sbr_mode == 1 ) {
+				out.rate = 2 * decoder.config.rate;
+
+				if ( decoder.config.channels == 1 )
+					out.channels = 2;
 			}
 
 			aac_mix ( decoder, out.channels, out.samples );
@@ -848,6 +953,8 @@ bool media::aac_read ( const uint8_t* data, int64_t size, sound& out ) {
 
 		at += length;
 	}
+
+	aac_release ( decoder );
 
 	return frames > 0;
 }
@@ -873,12 +980,21 @@ bool media::aac_packets ( const uint8_t* config, int64_t config_size, const base
 			decoder.produced = 0;
 
 			for ( int32_t c = 0; c < aac_max_channels; c++ )
-				for ( int32_t i = 0; i < aac_frame_lines; i++ )
+				for ( int32_t i = 0; i < 2 * aac_frame_lines; i++ )
 					decoder.output [ c ] [ i ] = 0.0f;
+		}
+
+		if ( decoder.sbr_mode == 1 ) {
+			out.rate = 2 * decoder.config.rate;
+
+			if ( decoder.config.channels == 1 )
+				out.channels = 2;
 		}
 
 		aac_mix ( decoder, out.channels, out.samples );
 	}
+
+	aac_release ( decoder );
 
 	return packets.count ( ) > 0;
 }

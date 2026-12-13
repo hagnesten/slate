@@ -2,6 +2,7 @@
 
 #include "media/sound/clip/clip.h"
 #include "media/sound/aac_filter/aac_filter.h"
+#include "media/sound/aac_sbr_qmf/aac_sbr_qmf.h"
 
 namespace media {
 	constexpr int32_t aac_noise_book = 13;
@@ -25,6 +26,9 @@ namespace media {
 		int32_t rate_index = 4;
 		int32_t rate = 44100;
 		int32_t channels = 2;
+		int32_t sbr = 0;
+		int32_t ps = 0;
+		int32_t extended_rate = 0;
 	};
 
 	struct aac_info {
@@ -73,9 +77,26 @@ namespace media {
 		aac_stream right;
 		bool ms_used [ 8 ] [ 64 ] = { };
 		uint32_t seed = 0x1F2E3D4Cu;
-		float output [ aac_max_channels ] [ aac_frame_lines ] = { };
+		float output [ aac_max_channels ] [ 2 * aac_frame_lines ] = { };
 		int32_t produced = 0;
+		int32_t frame_lines = aac_frame_lines;
+		int32_t sbr_mode = 0;
+		bool sbr_found = false;
+		int32_t element_count = 0;
+		int32_t element_types [ 16 ] = { };
+		int32_t element_channels [ 16 ] = { };
+		sbr_books books;
+		sbr_transform transform;
+		base::list < sbr_state* > sbr_states;
 	};
+
+	sbr_state& aac_sbr_for ( aac_decoder& decoder, int32_t index, int32_t element );
+
+	void aac_release ( aac_decoder& decoder );
+
+	void aac_extension ( aac_decoder& decoder, aac_bits& from, int32_t count );
+
+	void aac_finish_block ( aac_decoder& decoder );
 
 	uint32_t aac_take ( aac_bits& from, int32_t count );
 
