@@ -200,7 +200,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_remap` | Turns time remapping on or off. On, the layer has a `time_remap` property in seconds of its source, to keyframe like any other. |
 | `slate_layer_freeze` | Holds the layer on the frame it shows at `time`. |
 
-Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the composition's `shutter` angle and `blur_samples` from `slate_comp_set`. `frame_blend=true` blends neighboring frames of a slowed-down movie, and `pixel_motion=true` builds the in-between frames from optical flow instead, so moving things slide rather than ghost.
+Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the composition's `shutter` angle and `blur_samples` from `slate_comp_set`. `frame_blend=true` blends neighboring frames of a slowed-down movie, and `pixel_motion=true` builds the in-between frames from optical flow instead, so moving things slide rather than ghost. `auto_orient=true` turns a layer to face along its motion path, on top of its own rotation, like a car on a road.
 | `slate_layer_select` | Selects a layer. |
 | `slate_layer_remove` | Deletes a layer. |
 
@@ -276,7 +276,8 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Brushes | `compound_blur` (by the layer with id `blur_layer`), `smart_blur`, `color_emboss`, `brush_strokes`, `motion_tile` |
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
-| Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut` |
+| Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut`, `change_color`, `change_to_color`, `color_balance_hls`, `colorama`, `selective_color`, `broadcast_colors`, `video_limiter`, `color_offset`, `kernel`, `color_neutralizer`, `arbitrary_map`, `basic_correction`, `auto_color`, `auto_contrast` |
+| Expression Controls | `slider_control`, `angle_control`, `checkbox_control`, `color_control`, `point_control`, `3d_point_control`, `dropdown_control`, `layer_control`; they leave the picture alone and hold a value for expressions, read as `effect("Slider control")("Slider")` (names match without regard to case, and `_` matches a space) |
 | Keying | `luma_key`, `color_key`, `alpha_levels`, `invert_alpha`, `unmultiply`, `spill_suppress`, `matte_choke`, `refine_matte` |
 | Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone`, `dither`, `long_shadow`, `inner_shadow`, `bevel`, `cartoon`, `strobe`, `roughen_edges` |
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform`, `layer_displace` (`map_layer` is the other layer's id), `mesh_warp` |
