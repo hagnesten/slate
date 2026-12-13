@@ -137,6 +137,7 @@ const proof::entry proof::entries [ ] = {
 	{ "timeline_tools_drag_clips", timeline_tools_drag_clips },
 	{ "speed_graph_handles_shape_keys", speed_graph_handles_shape_keys },
 	{ "inspector_pickers_set_blend_and_matte", inspector_pickers_set_blend_and_matte },
+	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
 	{ "strokes_and_spectrum_draw", strokes_and_spectrum_draw },

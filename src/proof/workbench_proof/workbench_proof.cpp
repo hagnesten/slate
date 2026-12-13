@@ -3,6 +3,7 @@
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/inspector/inspector.h"
 #include "draw/blend/blend.h"
+#include "comp/compose/compose.h"
 #include "studio/capture/capture.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
@@ -248,6 +249,68 @@ bool proof::inspector_pickers_set_blend_and_matte ( ) {
 	comp::project_reset ( );
 
 	return blended && matted && luma;
+}
+
+bool proof::masks_morph_feather_and_flip ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	draw::canvas morph;
+	draw::canvas soft;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Shapes width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Soft color=#ffffff width=200 height=100\nmask_add points=\"50,20 150,20 150,80 50,80\"\nmask_feather_points feathers=\"0;20;20;0\"\nlayer_add_solid name=Morph color=#ffffff width=200 height=100\nmask_add points=\"50,20 150,20 150,80 50,80\"\nmask_path_key time=0 points=\"50,20 150,20 150,80 50,80\"\nmask_path_key time=1 points=\"50,20 190,20 190,80 50,80\"", out ) == 0;
+	comp::composition* shapes = comp::project_find ( "Shapes" );
+	comp::layer* moving = shapes ? comp::composition_find ( *shapes, "Morph" ) : nullptr;
+	comp::layer* blurred = shapes ? comp::composition_find ( *shapes, "Soft" ) : nullptr;
+
+	if ( !built || !moving || !blurred )
+		return false;
+
+	comp::layer_picture ( *shapes, *moving, 0.5, morph, 0 );
+	comp::layer_picture ( *shapes, *blurred, 0.0, soft, 0 );
+
+	bool morphed = morph.rgba [ ( 50 * 200 + 165 ) * 4 + 3 ] > 0.95f && morph.rgba [ ( 50 * 200 + 175 ) * 4 + 3 ] < 0.05f;
+	float edge = soft.rgba [ ( 50 * 200 + 150 ) * 4 + 3 ];
+	bool feathered = edge > 0.3f && edge < 0.7f && soft.rgba [ ( 50 * 200 + 140 ) * 4 + 3 ] > edge && soft.rgba [ ( 50 * 200 + 52 ) * 4 + 3 ] > 0.95f && soft.rgba [ ( 50 * 200 + 47 ) * 4 + 3 ] < 0.05f;
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *moving, saved );
+
+	bool kept_keys = comp::layer_read ( saved, again ) && again.masks [ 0 ].shapes.count ( ) == 2 && again.masks [ 0 ].shapes [ 1 ].time == 1.0;
+	int32_t refused = actions::script_run ( "mask_path_key points=\"1,1 2,2\"\nmask_feather_points layer=Soft feathers=\"1;2\"", out );
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( moving->id ), studio::stage_id ( "inspector_layer" ) );
+	uint64_t flip = studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "mask_invert", id ) );
+	draw::rect spot;
+
+	actions::script_run ( "layer_select layer=Morph", out );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.0 );
+
+	if ( !pick_spot ( flip, spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.1 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.2 );
+
+	if ( !pick_spot ( studio::stage_id ( 1, flip ), spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.3 );
+	moving = comp::composition_find ( *shapes, "Morph" );
+
+	bool flipped = moving && moving->masks [ 0 ].inverted;
+
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	workbench::inspector_now.picking = 0;
+	comp::project_reset ( );
+
+	return morphed && feathered && kept_keys && refused == 2 && flipped;
 }
 
 bool proof::timecode_counts_frames ( ) {

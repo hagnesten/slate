@@ -32,4 +32,6 @@ namespace proof {
 	bool pick_spot ( uint64_t id, draw::rect& out );
 
 	bool inspector_pickers_set_blend_and_matte ( );
+
+	bool masks_morph_feather_and_flip ( );
 }
