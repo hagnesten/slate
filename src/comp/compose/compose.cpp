@@ -903,6 +903,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			const draw::canvas* frame = footage_proxies_now ? footage_proxy_frame ( *source, at ) : nullptr;
 			draw::affine spot = place;
 
+			if ( !frame && compose_draft ( depth ) <= 0.5f )
+				frame = footage_half_frame ( *source, at );
+
 			if ( frame && frame->width > 0 )
 				spot = draw::affine_join ( place, draw::affine_scale ( static_cast < float > ( source->film.width ) / static_cast < float > ( frame->width ), static_cast < float > ( source->film.height ) / static_cast < float > ( frame->height ) ) );
 			else

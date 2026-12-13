@@ -50,6 +50,7 @@ namespace comp {
 		uint64_t id = 0;
 		int32_t frame = -1;
 		bool proxy = false;
+		bool half = false;
 		draw::canvas pixels;
 	};
 
@@ -64,6 +65,12 @@ namespace comp {
 	void footage_fill ( const media::picture& from, draw::canvas& out, int32_t space = -1 );
 
 	void footage_fill_rows ( void* context, int32_t first, int32_t last );
+
+	void footage_fill_half ( const media::picture& from, draw::canvas& out, int32_t space );
+
+	void footage_half_rows ( void* context, int32_t first, int32_t last );
+
+	const draw::canvas* footage_half_frame ( const footage& from, double seconds );
 
 	void footage_floats ( draw::canvas& pixels, int32_t space );
 

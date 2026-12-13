@@ -419,6 +419,85 @@ double comp::footage_length ( const footage& from ) {
 	return media::sound_length ( from.audio );
 }
 
+void comp::footage_fill_half ( const media::picture& from, draw::canvas& out, int32_t space ) {
+	int32_t used = space >= 0 && space < media::space_count ? space : 0;
+	media::curve transfer = media::spaces [ used ].transfer;
+	footage_fill_job job;
+
+	for ( int32_t i = 0; i < 256; i++ )
+		job.decode [ i ] = transfer == media::curve::SRGB ? draw::to_linear ( static_cast < float > ( i ) / 255.0f ) : media::curve_decode ( transfer, static_cast < float > ( i ) / 255.0f );
+
+	draw::working_import_matrix ( used, job.matrix );
+	draw::canvas_size ( out, from.width / 2, from.height / 2 );
+	job.from = &from;
+	job.out = &out;
+	job.moved = media::spaces [ used ].primaries != media::spaces [ draw::working_now.space ].primaries;
+	host::share_rows ( footage_half_rows, &job, out.height );
+}
+
+void comp::footage_half_rows ( void* context, int32_t first, int32_t last ) {
+	footage_fill_job& job = *static_cast < footage_fill_job* > ( context );
+	const uint8_t* in = job.from->rgba.data ( );
+	float* out = job.out->rgba.data ( );
+	int32_t wide = job.from->width;
+	int32_t half = job.out->width;
+
+	for ( int32_t y = first; y < last; y++ ) {
+		for ( int32_t x = 0; x < half; x++ ) {
+			float sum [ 4 ] = { };
+
+			for ( int32_t k = 0; k < 4; k++ ) {
+				const uint8_t* pixel = in + ( static_cast < int64_t > ( y * 2 + k / 2 ) * wide + x * 2 + k % 2 ) * 4;
+				float alpha = static_cast < float > ( pixel [ 3 ] ) / 255.0f;
+				float rgb [ 3 ] = { job.decode [ pixel [ 0 ] ], job.decode [ pixel [ 1 ] ], job.decode [ pixel [ 2 ] ] };
+
+				if ( job.moved )
+					base::matrix_apply ( job.matrix, rgb, rgb );
+
+				sum [ 0 ] += rgb [ 0 ] * alpha;
+				sum [ 1 ] += rgb [ 1 ] * alpha;
+				sum [ 2 ] += rgb [ 2 ] * alpha;
+				sum [ 3 ] += alpha;
+			}
+
+			float* target = out + ( static_cast < int64_t > ( y ) * half + x ) * 4;
+
+			for ( int32_t c = 0; c < 4; c++ )
+				target [ c ] = sum [ c ] * 0.25f;
+		}
+	}
+}
+
+const draw::canvas* comp::footage_half_frame ( const footage& from, double seconds ) {
+	media::picture& image = footage_scratch_now.image;
+
+	if ( from.film.frames.empty ( ) || from.film.stills || from.film.width < 4 || from.film.height < 4 )
+		return nullptr;
+
+	int32_t frame = base::clamp ( static_cast < int32_t > ( base::most ( seconds, 0.0 ) * from.film.rate + 0.0001 ), 0, from.film.frames.count ( ) - 1 );
+
+	for ( const footage_shown& each : footage_cache_now )
+		if ( each.id == from.id && each.frame == frame && !each.proxy && each.half )
+			return &each.pixels;
+
+	if ( !media::film_picture ( from.film, frame, image ) || image.width != from.film.width || image.height != from.film.height )
+		return nullptr;
+
+	if ( footage_cache_now.count ( ) < footage_kept )
+		footage_cache_now.emplace ( );
+
+	footage_shown& slot = footage_cache_now [ footage_cache_next % footage_cache_now.count ( ) ];
+
+	footage_cache_next = ( footage_cache_next + 1 ) % footage_kept;
+	slot.id = from.id;
+	slot.frame = frame;
+	slot.proxy = false;
+	slot.half = true;
+	footage_fill_half ( image, slot.pixels, from.space );
+
+	return &slot.pixels;
+}
+
 const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) {
 	media::picture& image = footage_scratch_now.image;
 
@@ -428,7 +507,7 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	int32_t frame = base::clamp ( static_cast < int32_t > ( base::most ( seconds, 0.0 ) * from.film.rate + 0.0001 ), 0, from.film.frames.count ( ) - 1 );
 
 	for ( const footage_shown& each : footage_cache_now )
-		if ( each.id == from.id && each.frame == frame && !each.proxy )
+		if ( each.id == from.id && each.frame == frame && !each.proxy && !each.half )
 			return each.pixels;
 
 	if ( footage_cache_now.count ( ) < footage_kept )
@@ -440,6 +519,7 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	slot.id = from.id;
 	slot.frame = frame;
 	slot.proxy = false;
+	slot.half = false;
 
 	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
 		return slot.pixels;

@@ -143,6 +143,7 @@ const draw::canvas* comp::footage_proxy_frame ( const footage& from, double seco
 	slot.id = from.id;
 	slot.frame = frame;
 	slot.proxy = true;
+	slot.half = false;
 	footage_fill ( image, slot.pixels, -1 );
 
 	return &slot.pixels;
