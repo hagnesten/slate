@@ -51,6 +51,11 @@ namespace media {
 		int32_t parts = 1;
 		int32_t part_mv [ 4 ] [ 2 ] = { };
 		int32_t part_mvd [ 4 ] [ 2 ] = { };
+		int32_t subs [ 4 ] = { };
+		int32_t sub_mv [ 4 ] [ 4 ] [ 2 ] = { };
+		int32_t sub_mvd [ 4 ] [ 4 ] [ 2 ] = { };
+		int32_t modes8 [ 4 ] = { };
+		int32_t wide_levels [ 4 ] [ 64 ] = { };
 		int32_t b_type = 0;
 		int32_t list_mv [ 2 ] [ 2 ] = { };
 		int32_t list_mvd [ 2 ] [ 2 ] = { };
@@ -71,7 +76,18 @@ namespace media {
 		{ { 0, 0, 2, 2 }, { 2, 0, 2, 2 }, { 0, 2, 2, 2 }, { 2, 2, 2, 2 } }
 	};
 
-	constexpr int32_t avc_shape_bits [ 4 ] = { 1, 3, 3, 9 };
+	constexpr int32_t avc_shape_bits [ 4 ] = { 1, 4, 4, 9 };
+
+	constexpr int32_t avc_sub_parts [ 4 ] = { 1, 2, 2, 4 };
+
+	constexpr int32_t avc_sub_areas [ 4 ] [ 4 ] [ 4 ] = {
+		{ { 0, 0, 2, 2 } },
+		{ { 0, 0, 2, 1 }, { 0, 1, 2, 1 } },
+		{ { 0, 0, 1, 2 }, { 1, 0, 1, 2 } },
+		{ { 0, 0, 1, 1 }, { 1, 0, 1, 1 }, { 0, 1, 1, 1 }, { 1, 1, 1, 1 } }
+	};
+
+	constexpr int32_t avc_sub_bits [ 4 ] = { 1, 8, 8, 16 };
 
 	void avc_put_ue ( base::bits_out& out, uint32_t value );
 
@@ -103,6 +119,8 @@ namespace media {
 
 	int32_t avc_intra4_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp, int32_t lambda, avc_plan& plan );
 
+	int32_t avc_intra8_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp, int32_t lambda, avc_plan& plan );
+
 	int32_t avc_chroma_choice ( avc_decoder& decoder, int32_t address, const avc_source& source );
 
 	void avc_luma_levels ( const int32_t* source, const int32_t* prediction, int32_t qp, bool intra, int32_t levels [ 16 ] [ 16 ] );
@@ -120,6 +138,10 @@ namespace media {
 	int32_t avc_try_b_type ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t type, const avc_plan& searched, avc_plan& plan );
 
 	void avc_place_b_type ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
+
+	int32_t avc_try_sub ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t part, int32_t sub, avc_plan& plan );
+
+	void avc_store_sub ( avc_block& block, const avc_plan& plan, int32_t part );
 
 	void avc_place_shape ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
 
