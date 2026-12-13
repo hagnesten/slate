@@ -142,10 +142,32 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 	float least_sure = 1.0f;
 	int32_t steps = 0;
 	float place [ 4 ] = { x, y, 0.0f, 0.0f };
+	float second [ 2 ] = { static_cast < float > ( base::json_number ( args, "x2", -1.0 ) ), static_cast < float > ( base::json_number ( args, "y2", -1.0 ) ) };
+	bool pair = second [ 0 ] >= 0.0f && second [ 1 ] >= 0.0f;
+	float reach_x = second [ 0 ] - x;
+	float reach_y = second [ 1 ] - y;
+	float span = base::root ( reach_x * reach_x + reach_y * reach_y );
+	float heading = base::angle_of ( reach_y, reach_x );
+	comp::property* turn = comp::layer_property ( target, "rotation" );
+	comp::property* grow = comp::layer_property ( target, "scale" );
+
+	if ( pair && ( second [ 0 ] >= static_cast < float > ( in->width ) || second [ 1 ] >= static_cast < float > ( in->height ) || span < static_cast < float > ( reach ) ) ) {
+		error.add ( "the second point must lie inside the frame and at least half a patch away from the first" );
+
+		return false;
+	}
 
 	comp::compose_frame ( *in, static_cast < double > ( first ) / in->rate, frame );
 	track_light ( frame, before );
 	comp::property_set_key ( *path, static_cast < double > ( first ) / in->rate, place );
+
+	if ( pair ) {
+		float level [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+		float size [ 4 ] = { 100.0f, 100.0f, 100.0f, 0.0f };
+
+		comp::property_set_key ( *turn, static_cast < double > ( first ) / in->rate, level );
+		comp::property_set_key ( *grow, static_cast < double > ( first ) / in->rate, size );
+	}
 
 	for ( int32_t at = first + 1; at <= last && static_cast < double > ( at ) / in->rate <= in->duration; at++ ) {
 		float next_x = place [ 0 ];
@@ -159,17 +181,42 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 		place [ 0 ] = base::clamp ( next_x, 0.0f, static_cast < float > ( in->width - 1 ) );
 		place [ 1 ] = base::clamp ( next_y, 0.0f, static_cast < float > ( in->height - 1 ) );
 		comp::property_set_key ( *path, static_cast < double > ( at ) / in->rate, place );
+
+		if ( pair ) {
+			float other_x = second [ 0 ];
+			float other_y = second [ 1 ];
+
+			match = base::least ( match, track_match ( before, after, frame.width, frame.height, second [ 0 ], second [ 1 ], reach, search, other_x, other_y ) );
+			second [ 0 ] = base::clamp ( other_x, 0.0f, static_cast < float > ( in->width - 1 ) );
+			second [ 1 ] = base::clamp ( other_y, 0.0f, static_cast < float > ( in->height - 1 ) );
+
+			float dx = second [ 0 ] - place [ 0 ];
+			float dy = second [ 1 ] - place [ 1 ];
+			float angle = ( base::angle_of ( dy, dx ) - heading ) * 180.0f / base::pi;
+			float level [ 4 ] = { angle - 360.0f * base::round ( angle / 360.0f ), 0.0f, 0.0f, 0.0f };
+			float ratio = base::root ( dx * dx + dy * dy ) / span * 100.0f;
+			float size [ 4 ] = { ratio, ratio, 100.0f, 0.0f };
+
+			comp::property_set_key ( *turn, static_cast < double > ( at ) / in->rate, level );
+			comp::property_set_key ( *grow, static_cast < double > ( at ) / in->rate, size );
+		}
+
 		sure += match;
 		least_sure = base::least ( least_sure, match );
 		steps++;
 		before = static_cast < base::list < float >&& > ( after );
 	}
 
+	comp::property turned = *turn;
+	comp::property grown = *grow;
+
 	in = args_comp ( args, error );
 
 	comp::layer& put = layer_put_top ( *in, target );
 
 	*comp::layer_property ( put, "position" ) = *path;
+	*comp::layer_property ( put, "rotation" ) = turned;
+	*comp::layer_property ( put, "scale" ) = grown;
 	describe_layer ( put, 0, result );
 	base::json_put ( result, "frames", static_cast < double > ( steps + 1 ) );
 	base::json_put ( result, "confidence", static_cast < double > ( steps > 0 ? sure / static_cast < float > ( steps ) : 1.0f ) );
@@ -199,6 +246,60 @@ bool actions::track_stabilize ( const base::json& args, base::json& result, base
 	comp::property* position = comp::layer_property ( *found, "position" );
 	comp::property moved = *position;
 	float start [ 4 ] = { };
+	const comp::property* turn = comp::layer_property ( *track, "rotation" );
+	const comp::property* grow = comp::layer_property ( *track, "scale" );
+
+	if ( turn && grow && turn->keys.count ( ) >= 2 ) {
+		comp::property* anchor = comp::layer_property ( *found, "anchor" );
+		comp::property* spin = comp::layer_property ( *found, "rotation" );
+		comp::property* size = comp::layer_property ( *found, "scale" );
+		float rest_place [ 4 ] = { };
+		float rest_anchor [ 4 ] = { };
+		comp::property new_anchor = *anchor;
+		comp::property new_spin = *spin;
+		comp::property new_size = *size;
+
+		comp::property_at ( *position, path->keys [ 0 ].time, rest_place );
+		comp::property_at ( *anchor, path->keys [ 0 ].time, rest_anchor );
+		new_anchor.keys.clear ( );
+		new_spin.keys.clear ( );
+		new_size.keys.clear ( );
+
+		for ( const comp::keyframe& each : path->keys ) {
+			float pin [ 4 ] = { each.value [ 0 ] - rest_place [ 0 ] + rest_anchor [ 0 ], each.value [ 1 ] - rest_place [ 1 ] + rest_anchor [ 1 ], rest_anchor [ 2 ], 0.0f };
+			float angle [ 4 ] = { };
+			float ratio [ 4 ] = { };
+
+			comp::property_at ( *turn, each.time, angle );
+			comp::property_at ( *grow, each.time, ratio );
+
+			float back [ 4 ] = { -angle [ 0 ], 0.0f, 0.0f, 0.0f };
+			float undo = ratio [ 0 ] > 0.001f ? 10000.0f / ratio [ 0 ] : 100.0f;
+			float shrink [ 4 ] = { undo, undo, 100.0f, 0.0f };
+
+			comp::property_set_key ( new_anchor, each.time, pin );
+			comp::property_set_key ( new_spin, each.time, back );
+			comp::property_set_key ( new_size, each.time, shrink );
+		}
+
+		*anchor = new_anchor;
+		*spin = new_spin;
+		*size = new_size;
+		moved.keys.clear ( );
+
+		for ( const comp::keyframe& each : path->keys ) {
+			float hold [ 4 ] = { path->keys [ 0 ].value [ 0 ], path->keys [ 0 ].value [ 1 ], rest_place [ 2 ], 0.0f };
+
+			comp::property_set_key ( moved, each.time, hold );
+		}
+
+		*position = moved;
+		base::json_put ( result, "layer", found->name.get ( ) );
+		base::json_put ( result, "keys", static_cast < double > ( position->keys.count ( ) ) );
+		base::json_put ( result, "rotation", true );
+
+		return true;
+	}
 
 	moved.keys.clear ( );
 	comp::property_at ( *position, path->keys [ 0 ].time, start );
@@ -263,6 +364,8 @@ void actions::track_actions_add ( ) {
 	with_number ( point, "to", false, "End time in seconds; the end of the composition when left out" );
 	with_number ( point, "size", false, "Size of the patch to follow, in pixels; 24 when left out" );
 	with_number ( point, "search", false, "How far the spot may move between frames, in pixels; 32 when left out" );
+	with_number ( point, "x2", false, "A second spot across, to track rotation and scale as well" );
+	with_number ( point, "y2", false, "The second spot down" );
 	with_text ( point, "name", false, "Name for the track layer" );
 
 	action& steady = registry_add ( "track_stabilize", "Stabilize with track", "Animation", "Moves a layer against a tracked path so the tracked spot stays still.", track_stabilize, true );
