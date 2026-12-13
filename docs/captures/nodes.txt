@@ -1,0 +1,21 @@
+comp_create name=Badge width=640 height=360 duration=6
+layer_add_shape name=Ring shape=ellipse width=200 color=#e6c34a
+comp_create name="Title card" width=1920 height=1080 duration=6
+comp_set background=#1b2330
+footage_import path=docs/captures/jfk.wav
+layer_add_footage footage=jfk.wav name=Voice
+layer_add_solid name=Backdrop color=#2a3440 width=1920 height=1080
+layer_add_comp source=Badge
+property_set property=position value=960,720
+layer_add_null name=Rig
+layer_add_text text=Slate name=Title size=200 bold=true color=#ffffff
+layer_set parent=Rig
+property_set property=position value=0,-200
+layer_add_shape name=Wipe shape=rectangle width=1200 color=#ffffff
+property_set property=size value=1400,200
+property_set property=position value=960,250
+layer_select layer=Title
+layer_set matte=Wipe
+effect_add effect=glow
+node_view
+comp_time time=3
