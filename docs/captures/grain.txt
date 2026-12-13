@@ -1,0 +1,11 @@
+comp_create name=Insert width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Plate width=640 height=720
+fx_gradient start=#7a6a58 end=#2c3440
+fx_film_grain amount=40 size=2 colored=1
+property_set property=position value=320,360
+layer_add_solid name=Graphic width=640 height=720
+fx_gradient start=#7a6a58 end=#2c3440
+fx_match_grain reference_layer=2
+property_set property=position value=960,360
+comp_time time=1
