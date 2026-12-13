@@ -40,6 +40,10 @@ namespace media {
 		base::list < uint64_t > chunks;
 		base::list < uint32_t > runs;
 		base::list < uint8_t > setup;
+		base::list < uint8_t > sound_setup;
+		int32_t sound_object = 0;
+		int64_t edit_start = 0;
+		int64_t edit_length = -1;
 	};
 
 	void mov_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes );
@@ -72,7 +76,19 @@ namespace media {
 
 	bool mov_is ( const uint8_t* data, int64_t size );
 
+	int32_t mov_descriptor ( const uint8_t* in, int64_t room, int64_t& at, int32_t& tag );
+
+	void mov_esds ( const uint8_t* in, int64_t room, mov_track& track );
+
+	void mov_sound_boxes ( const uint8_t* in, int64_t from, int64_t room, mov_track& track, int32_t depth );
+
+	uint32_t mov_movie_scale ( const uint8_t* data, int64_t size );
+
 	void mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list < mov_track >& tracks, int32_t depth );
+
+	void mov_trim ( sound& audio, const mov_track& track, uint32_t movie_scale );
+
+	bool mov_coded_sound ( const uint8_t* data, int64_t size, const mov_track& track, uint32_t movie_scale, sound& out );
 
 	bool mov_read ( film& into );
 }

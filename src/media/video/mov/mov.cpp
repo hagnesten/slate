@@ -1,5 +1,8 @@
 #include "media/video/mov/mov.h"
 #include "media/video/prores/prores.h"
+#include "media/sound/aac/aac.h"
+#include "media/sound/mp3/mp3.h"
+#include "base/memory/memory.h"
 #include "base/math/math.h"
 #include "base/strings/strings.h"
 
@@ -392,6 +395,182 @@ bool media::mov_is ( const uint8_t* data, int64_t size ) {
 	return first == mov_name ( "ftyp" ) || first == mov_name ( "moov" ) || first == mov_name ( "mdat" ) || first == mov_name ( "wide" ) || first == mov_name ( "free" );
 }
 
+int32_t media::mov_descriptor ( const uint8_t* in, int64_t room, int64_t& at, int32_t& tag ) {
+	if ( at + 2 > room )
+		return -1;
+
+	tag = in [ at++ ];
+
+	int32_t length = 0;
+
+	for ( int32_t i = 0; i < 4 && at < room; i++ ) {
+		uint8_t byte = in [ at++ ];
+
+		length = ( length << 7 ) | ( byte & 0x7F );
+
+		if ( !( byte & 0x80 ) )
+			break;
+	}
+
+	return at + length <= room ? length : -1;
+}
+
+void media::mov_esds ( const uint8_t* in, int64_t room, mov_track& track ) {
+	int64_t at = 4;
+	int32_t tag = 0;
+	int32_t length = mov_descriptor ( in, room, at, tag );
+
+	if ( length < 0 || tag != 3 || at + 3 > room )
+		return;
+
+	uint8_t flags = in [ at + 2 ];
+
+	at += 3;
+
+	if ( flags & 0x80 )
+		at += 2;
+
+	if ( ( flags & 0x40 ) && at < room )
+		at += 1 + in [ at ];
+
+	if ( flags & 0x20 )
+		at += 2;
+
+	length = mov_descriptor ( in, room, at, tag );
+
+	if ( length < 13 || tag != 4 )
+		return;
+
+	track.sound_object = in [ at ];
+
+	int64_t end = at + length;
+
+	at += 13;
+
+	while ( at < end ) {
+		length = mov_descriptor ( in, end, at, tag );
+
+		if ( length < 0 )
+			return;
+
+		if ( tag == 5 ) {
+			track.sound_setup.clear ( );
+
+			for ( int32_t i = 0; i < length; i++ )
+				track.sound_setup.push ( in [ at + i ] );
+		}
+
+		at += length;
+	}
+}
+
+void media::mov_sound_boxes ( const uint8_t* in, int64_t from, int64_t room, mov_track& track, int32_t depth ) {
+	for ( int64_t at = from; at + 8 <= room; ) {
+		int64_t size = mov_number ( in + at, 4 );
+		uint32_t kind = mov_number ( in + at + 4, 4 );
+
+		if ( size < 8 || at + size > room )
+			break;
+
+		if ( kind == mov_name ( "esds" ) )
+			mov_esds ( in + at + 8, size - 8, track );
+
+		if ( kind == mov_name ( "wave" ) && depth < 2 )
+			mov_sound_boxes ( in + at + 8, 0, size - 8, track, depth + 1 );
+
+		if ( kind == mov_name ( "mp4a" ) && depth > 0 && size > 36 )
+			mov_sound_boxes ( in + at, 36, size, track, depth + 1 );
+
+		at += size;
+	}
+}
+
+uint32_t media::mov_movie_scale ( const uint8_t* data, int64_t size ) {
+	for ( int64_t at = 0; at + 8 <= size; ) {
+		int64_t length = mov_number ( data + at, 4 );
+		uint32_t kind = mov_number ( data + at + 4, 4 );
+
+		if ( length == 1 && at + 16 <= size )
+			length = static_cast < int64_t > ( mov_number ( data + at + 8, 4 ) ) << 32 | mov_number ( data + at + 12, 4 );
+
+		if ( length < 8 || at + length > size )
+			return 0;
+
+		if ( kind == mov_name ( "moov" ) ) {
+			for ( int64_t inner = at + 8; inner + 8 <= at + length; ) {
+				int64_t box = mov_number ( data + inner, 4 );
+
+				if ( box < 8 || inner + box > at + length )
+					return 0;
+
+				if ( mov_number ( data + inner + 4, 4 ) == mov_name ( "mvhd" ) && box >= 32 )
+					return mov_number ( data + inner + 8 + ( data [ inner + 8 ] == 1 ? 20 : 12 ), 4 );
+
+				inner += box;
+			}
+		}
+
+		at += length;
+	}
+
+	return 0;
+}
+
+void media::mov_trim ( sound& audio, const mov_track& track, uint32_t movie_scale ) {
+	int32_t channels = audio.channels;
+	int64_t total = audio.samples.count ( ) / channels;
+	int64_t begin = track.scale ? track.edit_start * audio.rate / track.scale : 0;
+	int64_t length = track.edit_length >= 0 && movie_scale ? track.edit_length * audio.rate / movie_scale : total;
+
+	begin = base::clamp < int64_t > ( begin, 0, total );
+	length = base::clamp < int64_t > ( length, 0, total - begin );
+
+	if ( begin )
+		base::copy ( audio.samples.data ( ), audio.samples.data ( ) + begin * channels, static_cast < size_t > ( length * channels ) * sizeof ( float ) );
+
+	audio.samples.resize ( static_cast < int32_t > ( length * channels ) );
+}
+
+bool media::mov_coded_sound ( const uint8_t* data, int64_t size, const mov_track& track, uint32_t movie_scale, sound& out ) {
+	base::list < const uint8_t* > packets;
+	base::list < int32_t > sizes;
+	base::list < uint8_t > joined;
+	int32_t sample = 0;
+	bool layered = track.sound_object == 0x69 || track.sound_object == 0x6B;
+
+	for ( int32_t chunk = 0; chunk < track.chunks.count ( ); chunk++ ) {
+		uint32_t each = 1;
+		uint64_t at = track.chunks [ chunk ];
+
+		for ( int32_t run = 0; run + 1 < track.runs.count ( ); run += 2 )
+			if ( track.runs [ run ] <= static_cast < uint32_t > ( chunk + 1 ) )
+				each = track.runs [ run + 1 ];
+
+		for ( uint32_t i = 0; i < each; i++ ) {
+			uint32_t bytes = track.same_size ? track.same_size : sample < track.sizes.count ( ) ? track.sizes [ sample ] : 0;
+
+			if ( bytes == 0 || at + bytes > static_cast < uint64_t > ( size ) )
+				break;
+
+			packets.push ( data + at );
+			sizes.push ( static_cast < int32_t > ( bytes ) );
+
+			for ( uint32_t b = 0; layered && b < bytes; b++ )
+				joined.push ( data [ at + b ] );
+
+			at += bytes;
+			sample++;
+		}
+	}
+
+	bool read = layered ? mp3_read ( joined.data ( ), joined.count ( ), out ) : aac_packets ( track.sound_setup.data ( ), track.sound_setup.count ( ), packets, sizes, out );
+
+	if ( read )
+		mov_trim ( out, track, movie_scale );
+
+	return read && !out.samples.empty ( );
+}
+
 void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list < mov_track >& tracks, int32_t depth ) {
 	for ( int64_t at = from; at + 8 <= to; ) {
 		int64_t length = mov_number ( data + at, 4 );
@@ -414,7 +593,7 @@ void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list
 		if ( kind == mov_name ( "trak" ) )
 			tracks.emplace ( );
 
-		if ( depth < 8 && ( kind == mov_name ( "moov" ) || kind == mov_name ( "trak" ) || kind == mov_name ( "mdia" ) || kind == mov_name ( "minf" ) || kind == mov_name ( "stbl" ) ) )
+		if ( depth < 8 && ( kind == mov_name ( "moov" ) || kind == mov_name ( "trak" ) || kind == mov_name ( "mdia" ) || kind == mov_name ( "minf" ) || kind == mov_name ( "stbl" ) || kind == mov_name ( "edts" ) ) )
 			mov_walk ( data, body, end, tracks, depth + 1 );
 
 		if ( !tracks.empty ( ) ) {
@@ -435,6 +614,12 @@ void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list
 				track.bits = static_cast < int32_t > ( mov_number ( in + 34, 2 ) );
 				track.sound_rate = static_cast < int32_t > ( mov_number ( in + 40, 2 ) );
 
+				if ( track.format == mov_name ( "mp4a" ) ) {
+					int32_t version = static_cast < int32_t > ( mov_number ( in + 24, 2 ) );
+
+					mov_sound_boxes ( in, 44 + ( version == 1 ? 16 : version == 2 ? 36 : 0 ), room, track, 0 );
+				}
+
 				for ( int64_t inner = 94; track.format == mov_name ( "avc1" ) && inner + 8 <= room; ) {
 					int64_t size = mov_number ( in + inner, 4 );
 
@@ -452,6 +637,24 @@ void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list
 
 			if ( kind == mov_name ( "stts" ) && room >= 16 )
 				track.delta = mov_number ( in + 12, 4 );
+
+			if ( kind == mov_name ( "elst" ) && room >= 8 ) {
+				bool wide = in [ 0 ] == 1;
+				int32_t entry = wide ? 20 : 12;
+
+				for ( uint32_t i = 0; i < mov_number ( in + 4, 4 ) && 8 + static_cast < int64_t > ( i + 1 ) * entry <= room; i++ ) {
+					const uint8_t* at = in + 8 + i * entry;
+					int64_t length = wide ? static_cast < int64_t > ( mov_number ( at, 4 ) ) << 32 | mov_number ( at + 4, 4 ) : mov_number ( at, 4 );
+					int64_t start = wide ? static_cast < int64_t > ( static_cast < uint64_t > ( mov_number ( at + 8, 4 ) ) << 32 | mov_number ( at + 12, 4 ) ) : static_cast < int32_t > ( mov_number ( at + 4, 4 ) );
+
+					if ( start >= 0 ) {
+						track.edit_start = start;
+						track.edit_length = length;
+
+						break;
+					}
+				}
+			}
 
 			for ( uint32_t i = 0; kind == mov_name ( "stsc" ) && room >= 8 && i < mov_number ( in + 4, 4 ) && 8 + ( i + 1 ) * 12 <= room; i++ ) {
 				track.runs.push ( mov_number ( in + 8 + i * 12, 4 ) );
@@ -497,6 +700,8 @@ bool media::mov_read ( film& into ) {
 
 	mov_walk ( data, 0, size, tracks, 0 );
 
+	uint32_t movie_scale = mov_movie_scale ( data, size );
+
 	for ( const mov_track& track : tracks ) {
 		bool coded = track.format == mov_name ( "avc1" ) && !track.setup.empty ( );
 		bool prores = prores_profile ( track.format ) >= 0;
@@ -504,6 +709,15 @@ bool media::mov_read ( film& into ) {
 		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || prores || vc3 || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
 		bool sounds = track.handler == mov_name ( "soun" ) && ( track.format == mov_name ( "sowt" ) || track.format == mov_name ( "twos" ) ) && track.bits == 16 && track.channels >= 1 && track.channels <= 16;
 		int32_t sample = 0;
+		bool layered = track.sound_object == 0x69 || track.sound_object == 0x6B;
+		bool coded_sound = track.handler == mov_name ( "soun" ) && track.format == mov_name ( "mp4a" ) && ( layered || ( ( track.sound_object == 0x40 || track.sound_object == 0x67 ) && !track.sound_setup.empty ( ) ) );
+
+		if ( coded_sound ) {
+			if ( into.audio.samples.empty ( ) && !mov_coded_sound ( data, size, track, movie_scale, into.audio ) )
+				into.audio = sound ( );
+
+			continue;
+		}
 
 		if ( ( !pictures || seen ) && ( !sounds || !into.audio.samples.empty ( ) ) )
 			continue;
