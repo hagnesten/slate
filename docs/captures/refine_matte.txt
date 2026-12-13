@@ -1,0 +1,12 @@
+comp_create name=Shot width=1280 height=720 rate=24 duration=3
+layer_add_solid name=Sky color=#5d8fc4 width=1280 height=720
+fx_gradient start=#9cc4e8 end=#3d6a9e
+layer_add_shape name=Kite shape=star width=200 color=#e6c34a
+key_add property=position time=0 value=420,320
+key_add property=position time=2 value=860,280
+comp_create name=Matte width=1280 height=720 rate=24 duration=3
+comp_set background=#1b2330
+layer_add_comp source=Shot name=Plate
+roto_brush keep="400,310; 420,320; 440,330" size=30 reach=140 at=0 from=0 to=2 feather=6 contrast=20
+fx_refine_matte radius=10 smoothness=20
+comp_time time=1

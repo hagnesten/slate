@@ -234,7 +234,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
 | Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut` |
-| Keying | `luma_key`, `color_key`, `alpha_levels`, `invert_alpha`, `unmultiply`, `spill_suppress`, `matte_choke` |
+| Keying | `luma_key`, `color_key`, `alpha_levels`, `invert_alpha`, `unmultiply`, `spill_suppress`, `matte_choke`, `refine_matte` |
 | Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone`, `dither`, `long_shadow`, `inner_shadow`, `bevel`, `cartoon`, `strobe`, `roughen_edges` |
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform` |
 | Time | `time_echo`, `posterize_time`, `time_difference`, `time_displacement`; these read the layer at other moments, so they work on ordinary layers rather than adjustment layers |
