@@ -235,6 +235,16 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 			icon_line ( pen, 3.0f, 13.5f, 13.0f, 2.5f );
 	}
 
+	if ( which == icon::GUIDE ) {
+		icon_line ( pen, 1.5f, 4.5f, 4.5f, 4.5f );
+		icon_line ( pen, 6.5f, 4.5f, 9.5f, 4.5f );
+		icon_line ( pen, 11.5f, 4.5f, 14.5f, 4.5f );
+		icon_line ( pen, 1.5f, 11.5f, 4.5f, 11.5f );
+		icon_line ( pen, 6.5f, 11.5f, 9.5f, 11.5f );
+		icon_line ( pen, 11.5f, 11.5f, 14.5f, 11.5f );
+		icon_line ( pen, 8.0f, 1.5f, 8.0f, 14.5f );
+	}
+
 	if ( which == icon::LOCK ) {
 		icon_box ( pen, 3.5f, 7.5f, 12.5f, 13.5f );
 		icon_line ( pen, 5.5f, 7.5f, 5.5f, 5.0f );

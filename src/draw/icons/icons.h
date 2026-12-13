@@ -34,6 +34,7 @@ namespace draw {
 		SOLID,
 		EMPTY,
 		SHAPE,
+		GUIDE,
 		COUNT
 	};
 
