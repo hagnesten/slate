@@ -191,7 +191,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_remap` | Turns time remapping on or off. On, the layer has a `time_remap` property in seconds of its source, to keyframe like any other. |
 | `slate_layer_freeze` | Holds the layer on the frame it shows at `time`. |
 
-Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the composition's `shutter` angle and `blur_samples` from `slate_comp_set`. `frame_blend=true` blends neighboring frames of a slowed-down movie.
+Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the composition's `shutter` angle and `blur_samples` from `slate_comp_set`. `frame_blend=true` blends neighboring frames of a slowed-down movie, and `pixel_motion=true` builds the in-between frames from optical flow instead, so moving things slide rather than ghost.
 | `slate_layer_select` | Selects a layer. |
 | `slate_layer_remove` | Deletes a layer. |
 

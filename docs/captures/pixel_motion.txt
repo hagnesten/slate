@@ -1,0 +1,16 @@
+footage_import path=docs/captures/flow_source.avi
+comp_create name="Slow motion" width=1280 height=420 rate=8 duration=2
+comp_set background=#0b0e12
+layer_add_footage footage=flow_source.avi
+layer_set name="Blended" frame_blend=true
+layer_stretch stretch=400
+property_set property=position value=320,200
+layer_add_footage footage=flow_source.avi
+layer_set name="Pixel motion" pixel_motion=true
+layer_stretch stretch=400
+property_set property=position value=960,200
+layer_add_text text="Frame blend" name="Left label" size=28 color=#a3aab2
+property_set property=position value=320,400
+layer_add_text text="Pixel motion" name="Right label" size=28 color=#e6c34a
+property_set property=position value=960,400
+comp_time time=0.25

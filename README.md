@@ -78,6 +78,10 @@ A multicam composition shows every camera beside the program picture; click one 
 
 ![Multicam angle viewer](docs/media/multicam.png)
 
+Slowed footage can build its in-between frames from optical flow, so motion slides instead of ghosting:
+
+![Frame blend beside pixel motion](docs/media/pixel_motion.png)
+
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)
 
 ![Edit workspace](docs/media/edit.png)
