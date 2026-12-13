@@ -9,5 +9,7 @@ property_set property=position value=600,200,-700
 layer_add_solid name=Floor color=#2a3440 width=1600 height=900
 layer_3d
 property_set property=position value=960,560,500
+light_set shadows=true
+layer_material layer=Gem casts_shadows=true
 layer_select layer=Gem
 comp_time time=1
