@@ -2,6 +2,7 @@
 #include "comp/proxy/proxy.h"
 #include "media/video/mxf/mxf.h"
 #include "media/images/psd_layers/psd_layers.h"
+#include "media/images/webp_anim/webp_anim.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
@@ -259,8 +260,10 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
-	if ( media::gif_is ( file.data ( ), file.count ( ) ) ) {
-		if ( !media::gif_read ( file.data ( ), file.count ( ), into.film ) || !media::film_picture ( into.film, 0, image ) ) {
+	bool moving = media::webp_animated ( file.data ( ), file.count ( ) );
+
+	if ( moving || media::gif_is ( file.data ( ), file.count ( ) ) ) {
+		if ( !( moving ? media::webp_movie_read ( file.data ( ), file.count ( ), into.film ) : media::gif_read ( file.data ( ), file.count ( ), into.film ) ) || !media::film_picture ( into.film, 0, image ) ) {
 			into.film = media::film { };
 
 			return false;
