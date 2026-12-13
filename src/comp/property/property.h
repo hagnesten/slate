@@ -20,6 +20,7 @@ namespace comp {
 		float influence_out = 33.333f;
 		float speed_in = 0.0f;
 		float speed_out = 0.0f;
+		bool roving = false;
 	};
 
 	struct property {
@@ -49,6 +50,8 @@ namespace comp {
 	bool property_remove_key ( property& into, double time );
 
 	void property_set ( property& into, const float* value );
+
+	int32_t property_rove ( property& into );
 
 	void property_write ( const property& from, base::json& out );
 

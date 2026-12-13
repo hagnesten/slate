@@ -214,7 +214,40 @@ void comp::property_write ( const property& from, base::json& out ) {
 			base::json_put ( made, "influence_out", static_cast < double > ( key.influence_out ) );
 			base::json_put ( made, "speed_out", static_cast < double > ( key.speed_out ) );
 		}
+
+		if ( key.roving )
+			base::json_put ( made, "roving", true );
 	}
+}
+
+int32_t comp::property_rove ( property& into ) {
+	int32_t count = into.keys.count ( );
+	int32_t moved = 0;
+	int32_t start = 0;
+
+	for ( int32_t i = 1; i < count; i++ ) {
+		if ( into.keys [ i ].roving && i + 1 < count )
+			continue;
+
+		float total = 0.0f;
+
+		for ( int32_t k = start; k < i; k++ )
+			total += key_distance ( into.keys [ k ], into.keys [ k + 1 ], into.size );
+
+		double from = into.keys [ start ].time;
+		double span = into.keys [ i ].time - from;
+		float along = 0.0f;
+
+		for ( int32_t k = start + 1; k < i && total > 0.0f; k++ ) {
+			along += key_distance ( into.keys [ k - 1 ], into.keys [ k ], into.size );
+			into.keys [ k ].time = from + span * static_cast < double > ( along / total );
+			moved++;
+		}
+
+		start = i;
+	}
+
+	return moved;
 }
 
 bool comp::property_read ( const base::json& from, property& out ) {
@@ -251,6 +284,7 @@ bool comp::property_read ( const base::json& from, property& out ) {
 		key.influence_out = static_cast < float > ( base::json_number ( made, "influence_out", 33.333 ) );
 		key.speed_in = static_cast < float > ( base::json_number ( made, "speed_in", 0.0 ) );
 		key.speed_out = static_cast < float > ( base::json_number ( made, "speed_out", 0.0 ) );
+		key.roving = base::json_flag ( made, "roving", false );
 	}
 
 	return true;
