@@ -1,0 +1,13 @@
+comp_create name=Heat width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Ripples width=1280 height=720
+fx_fractal_noise size=120 contrast=200 speed=1
+layer_set shown=false
+layer_add_text text="SUMMER" name=Title
+property_set property=font_size value=200
+property_set property=position value=640,260
+fx_layer_displace map_layer=2 horizontal=18 vertical=12
+layer_add_solid name=Banner color=#e6c34a width=760 height=140
+property_set property=position value=640,520
+fx_mesh_warp top=0,-40 bottom=0,30 left=0,20 right=0,-20
+comp_time time=1.5
