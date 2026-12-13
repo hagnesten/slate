@@ -208,6 +208,8 @@ SOURCES = \
 	src/media/sound/listen/listen.cpp \
 	src/media/sound/mp3/mp3.cpp \
 	src/media/sound/mp3_synth/mp3_synth.cpp \
+	src/media/sound/ogg/ogg.cpp \
+	src/media/sound/vorbis/vorbis.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/spill/spill.cpp \
 	src/media/text/captions/captions.cpp \
@@ -284,6 +286,7 @@ SOURCES = \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/svg_proof/svg_proof.cpp \
 	src/proof/text_proof/text_proof.cpp \
+	src/proof/vorbis_proof/vorbis_proof.cpp \
 	src/proof/vp8_proof/vp8_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
@@ -526,6 +529,9 @@ HEADERS = \
 	src/media/sound/mp3/mp3.h \
 	src/media/sound/mp3_synth/mp3_synth.h \
 	src/media/sound/mp3_tables/mp3_tables.h \
+	src/media/sound/ogg/ogg.h \
+	src/media/sound/vorbis/vorbis.h \
+	src/media/sound/vorbis_tables/vorbis_tables.h \
 	src/media/sound/wav/wav.h \
 	src/media/spill/spill.h \
 	src/media/text/captions/captions.h \
@@ -608,6 +614,8 @@ HEADERS = \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
+	src/proof/vorbis_proof/vorbis_proof.h \
+	src/proof/vorbis_samples/vorbis_samples.h \
 	src/proof/vp8_proof/vp8_proof.h \
 	src/proof/vp8_samples/vp8_samples.h \
 	src/proof/watch_proof/watch_proof.h \

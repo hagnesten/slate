@@ -209,6 +209,8 @@
     <ClCompile Include="src\media\sound\listen\listen.cpp" />
     <ClCompile Include="src\media\sound\mp3\mp3.cpp" />
     <ClCompile Include="src\media\sound\mp3_synth\mp3_synth.cpp" />
+    <ClCompile Include="src\media\sound\ogg\ogg.cpp" />
+    <ClCompile Include="src\media\sound\vorbis\vorbis.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
     <ClCompile Include="src\media\spill\spill.cpp" />
     <ClCompile Include="src\media\text\captions\captions.cpp" />
@@ -285,6 +287,7 @@
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
     <ClCompile Include="src\proof\svg_proof\svg_proof.cpp" />
     <ClCompile Include="src\proof\text_proof\text_proof.cpp" />
+    <ClCompile Include="src\proof\vorbis_proof\vorbis_proof.cpp" />
     <ClCompile Include="src\proof\vp8_proof\vp8_proof.cpp" />
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp" />
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp" />
@@ -527,6 +530,9 @@
     <ClInclude Include="src\media\sound\mp3\mp3.h" />
     <ClInclude Include="src\media\sound\mp3_synth\mp3_synth.h" />
     <ClInclude Include="src\media\sound\mp3_tables\mp3_tables.h" />
+    <ClInclude Include="src\media\sound\ogg\ogg.h" />
+    <ClInclude Include="src\media\sound\vorbis\vorbis.h" />
+    <ClInclude Include="src\media\sound\vorbis_tables\vorbis_tables.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
     <ClInclude Include="src\media\spill\spill.h" />
     <ClInclude Include="src\media\text\captions\captions.h" />
@@ -609,6 +615,8 @@
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
     <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
     <ClInclude Include="src\proof\text_proof\text_proof.h" />
+    <ClInclude Include="src\proof\vorbis_proof\vorbis_proof.h" />
+    <ClInclude Include="src\proof\vorbis_samples\vorbis_samples.h" />
     <ClInclude Include="src\proof\vp8_proof\vp8_proof.h" />
     <ClInclude Include="src\proof\vp8_samples\vp8_samples.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />

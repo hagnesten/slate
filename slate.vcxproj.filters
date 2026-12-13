@@ -625,6 +625,15 @@
     <Filter Include="src\media\sound\mp3_tables">
       <UniqueIdentifier>{C77F9E92-4503-487B-A03A-B592D0190F74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\ogg">
+      <UniqueIdentifier>{06E5C27A-3635-4454-B6D2-7AF330CD2C23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\vorbis">
+      <UniqueIdentifier>{1071CEA7-0E4E-4990-B726-8BA769CC2689}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\vorbis_tables">
+      <UniqueIdentifier>{6EFFD3B2-26E4-4391-9EF5-DB4E8F25CD02}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
@@ -888,6 +897,12 @@
     </Filter>
     <Filter Include="src\proof\text_proof">
       <UniqueIdentifier>{0DEB6757-527F-4509-AE79-ACADF631682B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vorbis_proof">
+      <UniqueIdentifier>{BAB627AF-4E68-482F-9E35-AF4DFD5E2027}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vorbis_samples">
+      <UniqueIdentifier>{0F70A7B3-8781-4757-8CF8-695FA6A91030}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\vp8_proof">
       <UniqueIdentifier>{779E8726-0FC4-4A75-BE8E-F995EC8E79C7}</UniqueIdentifier>
@@ -1605,6 +1620,12 @@
     <ClCompile Include="src\media\sound\mp3_synth\mp3_synth.cpp">
       <Filter>src\media\sound\mp3_synth</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\ogg\ogg.cpp">
+      <Filter>src\media\sound\ogg</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\vorbis\vorbis.cpp">
+      <Filter>src\media\sound\vorbis</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
@@ -1832,6 +1853,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\text_proof\text_proof.cpp">
       <Filter>src\proof\text_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\vorbis_proof\vorbis_proof.cpp">
+      <Filter>src\proof\vorbis_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\vp8_proof\vp8_proof.cpp">
       <Filter>src\proof\vp8_proof</Filter>
@@ -2553,6 +2577,15 @@
     <ClInclude Include="src\media\sound\mp3_tables\mp3_tables.h">
       <Filter>src\media\sound\mp3_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\ogg\ogg.h">
+      <Filter>src\media\sound\ogg</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\vorbis\vorbis.h">
+      <Filter>src\media\sound\vorbis</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\vorbis_tables\vorbis_tables.h">
+      <Filter>src\media\sound\vorbis_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>
     </ClInclude>
@@ -2798,6 +2831,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\text_proof\text_proof.h">
       <Filter>src\proof\text_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vorbis_proof\vorbis_proof.h">
+      <Filter>src\proof\vorbis_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vorbis_samples\vorbis_samples.h">
+      <Filter>src\proof\vorbis_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\vp8_proof\vp8_proof.h">
       <Filter>src\proof\vp8_proof</Filter>
