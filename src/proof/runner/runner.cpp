@@ -20,6 +20,7 @@
 #include "proof/text_proof/text_proof.h"
 #include "proof/angle_proof/angle_proof.h"
 #include "proof/flow_proof/flow_proof.h"
+#include "proof/shape_proof/shape_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -159,6 +160,7 @@ const proof::entry proof::entries [ ] = {
 	{ "pixel_motion_moves_between_frames", pixel_motion_moves_between_frames },
 	{ "expressions_define_functions_and_objects", expressions_define_functions_and_objects },
 	{ "inspector_edits_expressions", inspector_edits_expressions },
+	{ "shapes_merge_operate_and_morph", shapes_merge_operate_and_morph },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
