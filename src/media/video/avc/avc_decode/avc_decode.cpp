@@ -774,6 +774,71 @@ void media::avc_shown_copy ( const avc_shown& from, picture& out ) {
 	host::share_copy ( out.rgba.data ( ), from.image.rgba.data ( ), static_cast < size_t > ( from.image.rgba.count ( ) ) );
 }
 
+media::avc_shown& media::avc_place ( avc_player& player, int32_t slot, int32_t shown_index ) {
+	avc_decoder& decoder = player.decoder;
+	int32_t ring = player.shown_next;
+	avc_shown& place = player.shown [ ring ];
+
+	player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
+	place.index = shown_index;
+	place.waiting = false;
+	place.on_card = decoder.hardware && player.lane < 2 && ring < host::vdec_lane && host::vdec_keep ( slot, player.lane * host::vdec_lane + ring );
+
+	if ( place.on_card ) {
+		const avc_frame& kept = decoder.store [ slot ];
+
+		place.generation = host::vdec_now.generation;
+		place.width = kept.width;
+		place.height = kept.height;
+		place.chroma_width = kept.chroma_width;
+		place.chroma_height = kept.chroma_height;
+	}
+
+	return place;
+}
+
+void media::avc_look_ahead ( avc_player& player, const film& from, int32_t until ) {
+	avc_decoder& decoder = player.decoder;
+	int32_t count = from.frames.count ( );
+
+	if ( !decoder.hardware || decoder.hardware_failed || player.lane >= 2 || player.shown.count ( ) < host::vdec_lane )
+		return;
+
+	for ( int32_t guard = 0; guard < 16; guard++ ) {
+		while ( player.ready_at < decoder.ready.count ( ) ) {
+			int32_t slot = decoder.ready [ player.ready_at++ ];
+			int32_t shown_index = player.next_display++;
+
+			if ( decoder.store [ slot ].skipped )
+				continue;
+
+			avc_shown& place = avc_place ( player, slot, shown_index );
+
+			if ( !place.on_card ) {
+				place.index = -1;
+
+				continue;
+			}
+
+			place.waiting = true;
+			avc_shown_release ( player, place );
+		}
+
+		if ( player.next_display > until || player.next_sample >= count )
+			return;
+
+		avc_release ( decoder );
+		player.ready_at = 0;
+
+		const film_frame& frame = from.frames [ player.next_sample++ ];
+
+		avc_sample ( decoder, from.file.data ( ) + frame.at, frame.size );
+
+		if ( decoder.hardware_failed )
+			return;
+	}
+}
+
 bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 	avc_player& player = avc_player_for ( from );
 	int32_t count = from.frames.count ( );
@@ -785,6 +850,9 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 		if ( player.shown [ i ].index == index && avc_shown_ready ( player, i ) ) {
 			player.shown [ i ].touched = ++player.clock;
 			avc_shown_copy ( player.shown [ i ], out );
+
+			if ( player.started && index >= player.next_display - 3 && index < player.next_display )
+				avc_look_ahead ( player, from, index + 2 );
 
 			return true;
 		}
@@ -837,22 +905,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 				continue;
 
 			int32_t ring = player.shown_next;
-			avc_shown& place = player.shown [ ring ];
-
-			player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
-			place.index = shown_index;
-			place.waiting = false;
-			place.on_card = decoder.hardware && player.lane < 2 && ring < host::vdec_lane && host::vdec_keep ( slot, player.lane * host::vdec_lane + ring );
-
-			if ( place.on_card ) {
-				const avc_frame& kept = decoder.store [ slot ];
-
-				place.generation = host::vdec_now.generation;
-				place.width = kept.width;
-				place.height = kept.height;
-				place.chroma_width = kept.chroma_width;
-				place.chroma_height = kept.chroma_height;
-			}
+			avc_shown& place = avc_place ( player, slot, shown_index );
 
 			if ( place.on_card && shown_index != index ) {
 				place.waiting = true;
@@ -878,6 +931,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 				out.height = place.image.height;
 				out.rgba.resize ( place.image.rgba.count ( ) );
 				host::share_copy ( out.rgba.data ( ), place.image.rgba.data ( ), static_cast < size_t > ( place.image.rgba.count ( ) ) );
+				avc_look_ahead ( player, from, index + 2 );
 
 				return true;
 			}

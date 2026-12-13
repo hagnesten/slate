@@ -104,6 +104,10 @@ namespace media {
 
 	void avc_shown_trim ( avc_player& player, int32_t skip );
 
+	avc_shown& avc_place ( avc_player& player, int32_t slot, int32_t shown_index );
+
+	void avc_look_ahead ( avc_player& player, const film& from, int32_t until );
+
 	void avc_shown_release ( avc_player& player, avc_shown& shown );
 
 	void avc_shown_reuse ( avc_player& player, avc_shown& shown );
