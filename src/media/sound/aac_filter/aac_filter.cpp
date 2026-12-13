@@ -121,6 +121,35 @@ void media::aac_inverse ( aac_transform& with, const float* in, float* out, floa
 	}
 }
 
+void media::aac_forward ( aac_transform& with, const float* in, float* out, float scale ) {
+	int32_t lines = with.lines;
+	int32_t half = lines / 2;
+	float* v = with.folded.data ( );
+
+	for ( int32_t n = 0; n < half; n++ ) {
+		v [ n ] = -in [ 3 * half - 1 - n ] - in [ 3 * half + n ];
+		v [ half + n ] = in [ n ] - in [ lines - 1 - n ];
+	}
+
+	for ( int32_t p = 0; p < half; p++ ) {
+		float a = v [ 2 * p ];
+		float b = v [ lines - 1 - 2 * p ];
+
+		with.work_re [ p ] = a * with.pre_re [ p ] - b * with.pre_im [ p ];
+		with.work_im [ p ] = a * with.pre_im [ p ] + b * with.pre_re [ p ];
+	}
+
+	aac_fourier ( with );
+
+	for ( int32_t q = 0; q < half; q++ ) {
+		float re = with.work_re [ q ] * with.post_re [ q ] - with.work_im [ q ] * with.post_im [ q ];
+		float im = with.work_re [ q ] * with.post_im [ q ] + with.work_im [ q ] * with.post_re [ q ];
+
+		out [ 2 * q ] = re * scale;
+		out [ lines - 1 - 2 * q ] = -im * scale;
+	}
+}
+
 void media::aac_kaiser ( float* window, int32_t half, double alpha ) {
 	base::list < double > sums;
 	double factor = 4.0 * ( alpha * 3.141592653589793 / static_cast < double > ( half ) ) * ( alpha * 3.141592653589793 / static_cast < double > ( half ) );

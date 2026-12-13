@@ -51,6 +51,8 @@ namespace media {
 
 	void aac_inverse ( aac_transform& with, const float* in, float* out, float scale );
 
+	void aac_forward ( aac_transform& with, const float* in, float* out, float scale );
+
 	void aac_kaiser ( float* window, int32_t half, double alpha );
 
 	void aac_bank_prepare ( aac_bank& bank );
