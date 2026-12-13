@@ -2,6 +2,7 @@
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/graph/graph.h"
 #include "workbench/views/timeline_tools/timeline_tools.h"
+#include "workbench/preview/preview.h"
 #include "studio/widgets/button/button.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -43,6 +44,25 @@ void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32
 
 	studio::audit_now.loose = false;
 	target.clip = kept;
+}
+
+void workbench::timeline_cached ( const comp::composition& open, draw::rect ruler, float pixels_per_second ) {
+	draw::surface& target = *studio::stage_now.target;
+	uint64_t key = preview_key ( );
+	float wide = base::most ( pixels_per_second / static_cast < float > ( open.rate ), 1.0f );
+	float y = ruler.y + ruler.h - studio::px ( 7.0f );
+
+	for ( const preview_frame& each : preview_now.frames ) {
+		if ( each.comp != open.id || each.key != key || each.width != preview_now.view_w || each.height != preview_now.view_h )
+			continue;
+
+		float x = base::floor ( ruler.x + static_cast < float > ( static_cast < double > ( each.frame ) / open.rate ) * pixels_per_second );
+
+		if ( x + wide < ruler.x || x > ruler.x + ruler.w )
+			continue;
+
+		draw::fill ( target, draw::overlap ( draw::rect { x, y, base::ceil ( wide ), studio::px ( 2.0f ) }, ruler ), studio::ink ( studio::tone::GOOD ) );
+	}
 }
 
 void workbench::timeline_playhead ( draw::rect ruler, draw::rect lanes, float x ) {
@@ -208,6 +228,9 @@ void workbench::timeline_view ( draw::rect area ) {
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::ACCENT ) );
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	timeline_ruler ( ruler, pixels_per_second, rate );
+
+	if ( open )
+		timeline_cached ( *open, ruler, pixels_per_second );
 
 	if ( open && open->work_to > open->work_from ) {
 		float start = base::round ( ruler.x + static_cast < float > ( comp::composition_work_start ( *open ) ) * pixels_per_second );

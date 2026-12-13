@@ -1,6 +1,7 @@
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/timecode/timecode.h"
 #include "workbench/playback/playback.h"
+#include "workbench/preview/preview.h"
 #include "studio/command/command.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -45,13 +46,39 @@ void workbench::viewer_transport ( draw::rect bar ) {
 	studio::label ( words, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ) );
 	studio::label ( words, "Fit   Full", draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
 
-	if ( open && open->angles.count ( ) >= 2 ) {
-		float wide = studio::button_width ( "Angles", draw::icon::NONE );
-		float right = words.x + words.w - studio::label_width ( "Fit   Full", draw::type_role::BODY ) - studio::px ( 12.0f );
+	float right = words.x + words.w - studio::label_width ( "Fit   Full", draw::type_role::BODY ) - studio::px ( 12.0f );
+	float floor_x = keys.x + keys.w + studio::px ( 12.0f );
+	const char* const names [ 3 ] = { "Proxy", "Region", "Angles" };
+	const char* const actions_named [ 2 ] = { "preview_proxies", "viewer_region" };
+	bool lit [ 3 ] = { preview_now.proxies, preview_now.region, viewer_now.angles };
+
+	for ( int32_t i = 0; i < 3 && open; i++ ) {
+		float wide = studio::button_width ( names [ i ], draw::icon::NONE );
 		draw::rect toggle { right - wide, bar.y + ( bar.h - cell ) * 0.5f, wide, cell };
 
-		if ( studio::button ( studio::stage_id ( "angles", id ), toggle, "Angles", viewer_now.angles ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( i == 2 && open->angles.count ( ) < 2 )
+			continue;
+
+		if ( toggle.x < floor_x )
+			break;
+
+		right = toggle.x - studio::px ( 4.0f );
+
+		if ( !studio::button ( studio::stage_id ( names [ i ], id ), toggle, names [ i ], lit [ i ] ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+			continue;
+
+		if ( i == 2 ) {
 			viewer_now.angles = !viewer_now.angles;
+
+			continue;
+		}
+
+		base::json args;
+		base::json result;
+		base::writer error;
+
+		base::json_put ( args, "on", !lit [ i ] );
+		actions::registry_call ( actions_named [ i ], args, result, error );
 	}
 
 	for ( int32_t i = 0; i < 5; i++ ) {
@@ -185,14 +212,41 @@ void workbench::viewer_view ( draw::rect area ) {
 		draw::outline_round ( target, draw::inset ( canvas, -1.0f ), 0.0f, 1.0f, studio::ink ( studio::tone::LINE ) );
 
 		if ( open ) {
-			if ( viewer_now.shown != open->id || viewer_now.stamp != comp::project_stamp || viewer_now.time != open->time ) {
-				comp::compose_frame ( *open, open->time, viewer_now.frame );
-				viewer_now.shown = open->id;
-				viewer_now.stamp = comp::project_stamp;
-				viewer_now.time = open->time;
+			int32_t view_w = static_cast < int32_t > ( canvas.w );
+			int32_t view_h = static_cast < int32_t > ( canvas.h );
+			int64_t index = preview_index ( *open, open->time );
+			preview_frame* cached = preview_find ( *open, index, view_w, view_h );
+
+			preview_now.view_w = view_w;
+			preview_now.view_h = view_h;
+
+			if ( !cached ) {
+				double moment = static_cast < double > ( index ) / open->rate;
+
+				if ( viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment ) {
+					preview_compose ( *open, moment, viewer_now.frame );
+					viewer_now.shown = open->id;
+					viewer_now.stamp = preview_key ( );
+					viewer_now.time = moment;
+				}
+
+				preview_store ( *open, index, viewer_now.frame, view_w, view_h );
+				cached = preview_find ( *open, index, view_w, view_h );
 			}
 
-			draw::canvas_show ( viewer_now.frame, target, canvas );
+			if ( cached )
+				preview_show ( *cached, target, canvas );
+			else
+				draw::canvas_show ( viewer_now.frame, target, canvas );
+
+			if ( preview_now.region && open->width > 0 && open->height > 0 ) {
+				float sx = canvas.w / static_cast < float > ( open->width );
+				float sy = canvas.h / static_cast < float > ( open->height );
+				draw::rect box { base::round ( canvas.x + static_cast < float > ( preview_now.region_x ) * sx ), base::round ( canvas.y + static_cast < float > ( preview_now.region_y ) * sy ), base::round ( static_cast < float > ( preview_now.region_w ) * sx ), base::round ( static_cast < float > ( preview_now.region_h ) * sy ) };
+
+				studio::stage_mark ( studio::stage_id ( "viewer_region" ), box );
+				draw::outline_round ( target, draw::overlap ( box, canvas ), 0.0f, 1.0f, studio::ink ( studio::tone::ACCENT ) );
+			}
 		} else {
 			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
 		}

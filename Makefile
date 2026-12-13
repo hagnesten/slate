@@ -94,6 +94,7 @@ SOURCES = \
 	src/comp/parts/parts.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
+	src/comp/proxy/proxy.cpp \
 	src/comp/puppet/puppet.cpp \
 	src/comp/roto/roto.cpp \
 	src/comp/solve/solve.cpp \
@@ -251,6 +252,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
+	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
@@ -271,6 +273,7 @@ SOURCES = \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
 	src/studio/panel_actions/panel_actions.cpp \
+	src/studio/preview_actions/preview_actions.cpp \
 	src/studio/record/record.cpp \
 	src/studio/scale/scale.cpp \
 	src/studio/session/session.cpp \
@@ -290,6 +293,7 @@ SOURCES = \
 	src/templates/library/library.cpp \
 	src/workbench/dock/dock.cpp \
 	src/workbench/playback/playback.cpp \
+	src/workbench/preview/preview.cpp \
 	src/workbench/timecode/timecode.cpp \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/character/character.cpp \
@@ -377,6 +381,7 @@ HEADERS = \
 	src/comp/parts/parts.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
+	src/comp/proxy/proxy.h \
 	src/comp/puppet/puppet.h \
 	src/comp/roto/roto.h \
 	src/comp/solve/solve.h \
@@ -539,6 +544,7 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
+	src/proof/preview_proof/preview_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/shape_proof/shape_proof.h \
@@ -559,6 +565,7 @@ HEADERS = \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
 	src/studio/panel_actions/panel_actions.h \
+	src/studio/preview_actions/preview_actions.h \
 	src/studio/record/record.h \
 	src/studio/scale/scale.h \
 	src/studio/session/session.h \
@@ -578,6 +585,7 @@ HEADERS = \
 	src/templates/library/library.h \
 	src/workbench/dock/dock.h \
 	src/workbench/playback/playback.h \
+	src/workbench/preview/preview.h \
 	src/workbench/timecode/timecode.h \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/character/character.h \

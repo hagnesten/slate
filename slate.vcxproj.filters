@@ -232,6 +232,9 @@
     <Filter Include="src\comp\property">
       <UniqueIdentifier>{1FE71C7A-EDB1-48A4-8D64-92727326DCD9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\comp\proxy">
+      <UniqueIdentifier>{D083E1D2-E4C4-4285-997D-3704C4396567}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\comp\puppet">
       <UniqueIdentifier>{CD122BCB-9924-408E-A5F4-171E50E5770C}</UniqueIdentifier>
     </Filter>
@@ -766,6 +769,9 @@
     <Filter Include="src\proof\panel_proof">
       <UniqueIdentifier>{557BDE26-64EA-4D32-AF6F-F9B9F9470672}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\preview_proof">
+      <UniqueIdentifier>{9ED7690B-4FC0-4DB0-8D05-C51BFD04213A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\pulse_proof">
       <UniqueIdentifier>{E0E78D63-0AC0-41A9-993C-65A56C08FAAD}</UniqueIdentifier>
     </Filter>
@@ -828,6 +834,9 @@
     </Filter>
     <Filter Include="src\studio\panel_actions">
       <UniqueIdentifier>{207E6CB1-721A-4C62-99D0-1B6B1179170A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\preview_actions">
+      <UniqueIdentifier>{CDEC7EC3-0D2C-46B7-84B8-FBED978BE9C9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\record">
       <UniqueIdentifier>{24519F2B-8819-42D4-A642-D15F1BFEC4A4}</UniqueIdentifier>
@@ -894,6 +903,9 @@
     </Filter>
     <Filter Include="src\workbench\playback">
       <UniqueIdentifier>{281DCA00-A39D-4FE4-AC1B-B91E181E7316}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\preview">
+      <UniqueIdentifier>{23907F4B-1D4F-46BF-B7F9-CE3977D8EDA0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\timecode">
       <UniqueIdentifier>{4DE1EFB2-8C23-49B8-B0FE-079DA1FC57D1}</UniqueIdentifier>
@@ -1148,6 +1160,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\property\property.cpp">
       <Filter>src\comp\property</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\proxy\proxy.cpp">
+      <Filter>src\comp\proxy</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\puppet\puppet.cpp">
       <Filter>src\comp\puppet</Filter>
@@ -1620,6 +1635,9 @@
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp">
       <Filter>src\proof\panel_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\preview_proof\preview_proof.cpp">
+      <Filter>src\proof\preview_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp">
       <Filter>src\proof\pulse_proof</Filter>
     </ClCompile>
@@ -1680,6 +1698,9 @@
     <ClCompile Include="src\studio\panel_actions\panel_actions.cpp">
       <Filter>src\studio\panel_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\preview_actions\preview_actions.cpp">
+      <Filter>src\studio\preview_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\record\record.cpp">
       <Filter>src\studio\record</Filter>
     </ClCompile>
@@ -1736,6 +1757,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\playback\playback.cpp">
       <Filter>src\workbench\playback</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\preview\preview.cpp">
+      <Filter>src\workbench\preview</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\timecode\timecode.cpp">
       <Filter>src\workbench\timecode</Filter>
@@ -1991,6 +2015,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\property\property.h">
       <Filter>src\comp\property</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\proxy\proxy.h">
+      <Filter>src\comp\proxy</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\puppet\puppet.h">
       <Filter>src\comp\puppet</Filter>
@@ -2478,6 +2505,9 @@
     <ClInclude Include="src\proof\panel_proof\panel_proof.h">
       <Filter>src\proof\panel_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\preview_proof\preview_proof.h">
+      <Filter>src\proof\preview_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h">
       <Filter>src\proof\pulse_proof</Filter>
     </ClInclude>
@@ -2538,6 +2568,9 @@
     <ClInclude Include="src\studio\panel_actions\panel_actions.h">
       <Filter>src\studio\panel_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\preview_actions\preview_actions.h">
+      <Filter>src\studio\preview_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\record\record.h">
       <Filter>src\studio\record</Filter>
     </ClInclude>
@@ -2594,6 +2627,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\playback\playback.h">
       <Filter>src\workbench\playback</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\preview\preview.h">
+      <Filter>src\workbench\preview</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\timecode\timecode.h">
       <Filter>src\workbench\timecode</Filter>

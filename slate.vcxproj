@@ -95,6 +95,7 @@
     <ClCompile Include="src\comp\parts\parts.cpp" />
     <ClCompile Include="src\comp\project\project.cpp" />
     <ClCompile Include="src\comp\property\property.cpp" />
+    <ClCompile Include="src\comp\proxy\proxy.cpp" />
     <ClCompile Include="src\comp\puppet\puppet.cpp" />
     <ClCompile Include="src\comp\roto\roto.cpp" />
     <ClCompile Include="src\comp\solve\solve.cpp" />
@@ -252,6 +253,7 @@
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
+    <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp" />
@@ -272,6 +274,7 @@
     <ClCompile Include="src\studio\menus\menus.cpp" />
     <ClCompile Include="src\studio\motion\motion.cpp" />
     <ClCompile Include="src\studio\panel_actions\panel_actions.cpp" />
+    <ClCompile Include="src\studio\preview_actions\preview_actions.cpp" />
     <ClCompile Include="src\studio\record\record.cpp" />
     <ClCompile Include="src\studio\scale\scale.cpp" />
     <ClCompile Include="src\studio\session\session.cpp" />
@@ -291,6 +294,7 @@
     <ClCompile Include="src\templates\library\library.cpp" />
     <ClCompile Include="src\workbench\dock\dock.cpp" />
     <ClCompile Include="src\workbench\playback\playback.cpp" />
+    <ClCompile Include="src\workbench\preview\preview.cpp" />
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
     <ClCompile Include="src\workbench\views\character\character.cpp" />
@@ -378,6 +382,7 @@
     <ClInclude Include="src\comp\parts\parts.h" />
     <ClInclude Include="src\comp\project\project.h" />
     <ClInclude Include="src\comp\property\property.h" />
+    <ClInclude Include="src\comp\proxy\proxy.h" />
     <ClInclude Include="src\comp\puppet\puppet.h" />
     <ClInclude Include="src\comp\roto\roto.h" />
     <ClInclude Include="src\comp\solve\solve.h" />
@@ -540,6 +545,7 @@
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
+    <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\shape_proof\shape_proof.h" />
@@ -560,6 +566,7 @@
     <ClInclude Include="src\studio\menus\menus.h" />
     <ClInclude Include="src\studio\motion\motion.h" />
     <ClInclude Include="src\studio\panel_actions\panel_actions.h" />
+    <ClInclude Include="src\studio\preview_actions\preview_actions.h" />
     <ClInclude Include="src\studio\record\record.h" />
     <ClInclude Include="src\studio\scale\scale.h" />
     <ClInclude Include="src\studio\session\session.h" />
@@ -579,6 +586,7 @@
     <ClInclude Include="src\templates\library\library.h" />
     <ClInclude Include="src\workbench\dock\dock.h" />
     <ClInclude Include="src\workbench\playback\playback.h" />
+    <ClInclude Include="src\workbench\preview\preview.h" />
     <ClInclude Include="src\workbench\timecode\timecode.h" />
     <ClInclude Include="src\workbench\views\bin\bin.h" />
     <ClInclude Include="src\workbench\views\character\character.h" />

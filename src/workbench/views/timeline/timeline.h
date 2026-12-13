@@ -6,6 +6,8 @@
 namespace workbench {
 	void timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate );
 
+	void timeline_cached ( const comp::composition& open, draw::rect ruler, float pixels_per_second );
+
 	void timeline_playhead ( draw::rect ruler, draw::rect lanes, float x );
 
 	draw::icon timeline_icon ( comp::layer_kind kind );
