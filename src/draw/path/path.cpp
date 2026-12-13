@@ -4,6 +4,8 @@
 #include "media/fonts/glyphs/glyphs.h"
 #include "base/math/math.h"
 
+draw::cover_state draw::cover_now;
+
 void draw::outline_clear ( outline& out ) {
 	out.xs.clear ( );
 	out.ys.clear ( );
@@ -419,15 +421,23 @@ void draw::outline_dash ( const outline& from, const float* pattern, int32_t cou
 	}
 }
 
+void draw::cover_reset ( cover& out ) {
+	out.x = 0;
+	out.y = 0;
+	out.width = 0;
+	out.height = 0;
+	out.alpha.clear ( );
+}
+
 void draw::outline_cover ( const outline& from, int32_t width, int32_t height, cover& out, bool even ) {
-	media::glyph_edges edges;
+	media::glyph_edges& edges = cover_now.edges;
 	float low_x = 1.0e30f;
 	float low_y = 1.0e30f;
 	float high_x = -1.0e30f;
 	float high_y = -1.0e30f;
 	int32_t begin = 0;
 
-	out = cover { };
+	cover_reset ( out );
 
 	for ( int32_t i = 0; i < from.xs.count ( ); i++ ) {
 		low_x = base::least ( low_x, from.xs [ i ] );
@@ -445,13 +455,14 @@ void draw::outline_cover ( const outline& from, int32_t width, int32_t height, c
 	out.height = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ) + 1, height ) - out.y;
 
 	if ( out.width <= 0 || out.height <= 0 ) {
-		out = cover { };
+		cover_reset ( out );
 
 		return;
 	}
 
 	edges.width = out.width;
 	edges.height = out.height;
+	edges.sums.clear ( );
 	edges.sums.resize ( ( out.width + 2 ) * out.height );
 
 	for ( int32_t end : from.ends ) {
@@ -468,21 +479,34 @@ void draw::outline_cover ( const outline& from, int32_t width, int32_t height, c
 
 	out.alpha.resize ( out.width * out.height );
 
-	for ( int32_t y = 0; y < out.height; y++ ) {
-		const float* row = edges.sums.data ( ) + y * ( out.width + 2 );
+	cover_job job;
+
+	job.sums = edges.sums.data ( );
+	job.alpha = out.alpha.data ( );
+	job.width = out.width;
+	job.even = even;
+	host::share_rows ( cover_fold_rows, &job, out.height );
+}
+
+void draw::cover_fold_rows ( void* context, int32_t first, int32_t last ) {
+	cover_job& job = *static_cast < cover_job* > ( context );
+
+	for ( int32_t y = first; y < last; y++ ) {
+		const float* row = job.sums + static_cast < int64_t > ( y ) * ( job.width + 2 );
+		float* out = job.alpha + static_cast < int64_t > ( y ) * job.width;
 		float running = 0.0f;
 
-		for ( int32_t x = 0; x < out.width; x++ ) {
+		for ( int32_t x = 0; x < job.width; x++ ) {
 			running += row [ x ];
 
 			float folded = base::absolute ( running );
 
-			if ( even ) {
+			if ( job.even ) {
 				folded -= 2.0f * base::floor ( folded * 0.5f );
 				folded = folded > 1.0f ? 2.0f - folded : folded;
 			}
 
-			out.alpha [ y * out.width + x ] = base::least ( folded, 1.0f );
+			out [ x ] = base::least ( folded, 1.0f );
 		}
 	}
 }

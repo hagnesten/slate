@@ -3,6 +3,7 @@
 #include "draw/canvas/canvas.h"
 #include "draw/blend/blend.h"
 #include "media/fonts/truetype/truetype.h"
+#include "media/fonts/glyphs/glyphs.h"
 
 namespace draw {
 	struct outline {
@@ -32,6 +33,23 @@ namespace draw {
 		int32_t x1 = 0;
 		int32_t y0 = 0;
 	};
+
+	struct cover_state {
+		media::glyph_edges edges;
+	};
+
+	extern cover_state cover_now;
+
+	void cover_reset ( cover& out );
+
+	struct cover_job {
+		const float* sums = nullptr;
+		float* alpha = nullptr;
+		int32_t width = 0;
+		bool even = false;
+	};
+
+	void cover_fold_rows ( void* context, int32_t first, int32_t last );
 
 	void outline_clear ( outline& out );
 
