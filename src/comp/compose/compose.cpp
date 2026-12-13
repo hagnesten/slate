@@ -332,7 +332,18 @@ void comp::layer_matte ( const composition& in, const layer& which, double time,
 	}
 }
 
-void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth ) {
+bool comp::layer_fetch ( const void* from, double time, draw::canvas& out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	if ( !fetching || !fetching->in || !fetching->which || fetching->depth >= compose_depth )
+		return false;
+
+	layer_picture ( *fetching->in, *fetching->which, base::clamp ( time, 0.0, fetching->in->duration ), out, fetching->depth + 1, fetching->upto );
+
+	return true;
+}
+
+void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
 	uint32_t seed = static_cast < uint32_t > ( which.id );
@@ -424,8 +435,21 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( !which.masks.empty ( ) )
 		layer_masks ( which, time, place, picture );
 
-	for ( int32_t i = 0; i < which.effects.count ( ) && which.kind != layer_kind::ADJUSTMENT; i++ )
-		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture );
+	int32_t last = upto < 0 ? which.effects.count ( ) : base::least ( upto, which.effects.count ( ) );
+
+	for ( int32_t i = 0; i < last && which.kind != layer_kind::ADJUSTMENT; i++ ) {
+		layer_fetching fetching { &in, &which, depth, i };
+		fx::context start;
+
+		start.rate = in.rate;
+		start.length = in.duration;
+		start.fetch = layer_fetch;
+		start.from = &fetching;
+		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
+	}
+
+	if ( upto >= 0 )
+		return;
 
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );

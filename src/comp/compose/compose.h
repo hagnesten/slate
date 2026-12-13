@@ -7,6 +7,15 @@
 namespace comp {
 	constexpr int32_t compose_depth = 12;
 
+	struct layer_fetching {
+		const composition* in = nullptr;
+		const layer* which = nullptr;
+		int32_t depth = 0;
+		int32_t upto = 0;
+	};
+
+	bool layer_fetch ( const void* from, double time, draw::canvas& out );
+
 	const layer* compose_layer ( const composition& in, uint64_t id );
 
 	void layer_value ( const composition& in, const layer& which, const char* name, double time, float* out );
@@ -33,7 +42,7 @@ namespace comp {
 
 	void layer_depth ( const composition& in, const layer& which, double time, draw::canvas& picture );
 
-	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth );
+	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
 
 	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
 }

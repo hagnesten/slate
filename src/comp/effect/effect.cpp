@@ -25,10 +25,10 @@ comp::property* comp::effect_property ( effect& in, const char* name ) {
 	return nullptr;
 }
 
-void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture ) {
+void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start ) {
 	const fx::kind* known = fx::catalog_find ( which.kind.get ( ) );
 	float values [ fx::param_room ] [ 4 ] = { };
-	fx::context when;
+	fx::context when = start;
 
 	if ( !known || !which.on )
 		return;

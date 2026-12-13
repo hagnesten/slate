@@ -5,9 +5,15 @@
 namespace fx {
 	constexpr int32_t param_room = 8;
 
+	using fetch_type = bool ( * ) ( const void* from, double time, draw::canvas& out );
+
 	struct context {
 		double time = 0.0;
 		uint32_t seed = 0;
+		double rate = 24.0;
+		double length = 0.0;
+		fetch_type fetch = nullptr;
+		const void* from = nullptr;
 	};
 
 	using apply_type = void ( * ) ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
