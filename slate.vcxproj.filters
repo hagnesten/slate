@@ -97,6 +97,9 @@
     <Filter Include="src\actions\puppet_actions">
       <UniqueIdentifier>{8152A84C-89CB-4F39-BB2B-32E1D54D01D9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\record_actions">
+      <UniqueIdentifier>{D7C4700B-AA66-49AF-9804-D382A2D91FB8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\reframe_actions">
       <UniqueIdentifier>{764135AE-D942-4B4A-8FC9-2DCEA8CB79D7}</UniqueIdentifier>
     </Filter>
@@ -531,6 +534,9 @@
     </Filter>
     <Filter Include="src\host\pulse">
       <UniqueIdentifier>{C9678DB6-7D9D-46CE-B35A-EDFA2045230C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\screen">
+      <UniqueIdentifier>{753C533E-7127-4C9B-9368-1C5ECC5360F5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\speaker">
       <UniqueIdentifier>{A433590D-F3F5-4275-B35B-4FA10C0A63FF}</UniqueIdentifier>
@@ -1204,6 +1210,9 @@
     <Filter Include="src\proof\pulse_proof">
       <UniqueIdentifier>{E0E78D63-0AC0-41A9-993C-65A56C08FAAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\record_proof">
+      <UniqueIdentifier>{5EBB289D-2066-41F1-8379-39EA4C493E68}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
     </Filter>
@@ -1508,6 +1517,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp">
       <Filter>src\actions\puppet_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\record_actions\record_actions.cpp">
+      <Filter>src\actions\record_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\reframe_actions\reframe_actions.cpp">
       <Filter>src\actions\reframe_actions</Filter>
@@ -1913,6 +1925,9 @@
     </ClCompile>
     <ClCompile Include="src\host\pulse\pulse.cpp">
       <Filter>src\host\pulse</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\screen\screen.cpp">
+      <Filter>src\host\screen</Filter>
     </ClCompile>
     <ClCompile Include="src\host\speaker\speaker.cpp">
       <Filter>src\host\speaker</Filter>
@@ -2445,6 +2460,9 @@
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp">
       <Filter>src\proof\pulse_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\record_proof\record_proof.cpp">
+      <Filter>src\proof\record_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
     </ClCompile>
@@ -2717,6 +2735,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h">
       <Filter>src\actions\puppet_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\record_actions\record_actions.h">
+      <Filter>src\actions\record_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\reframe_actions\reframe_actions.h">
       <Filter>src\actions\reframe_actions</Filter>
@@ -3131,6 +3152,9 @@
     </ClInclude>
     <ClInclude Include="src\host\pulse\pulse.h">
       <Filter>src\host\pulse</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\screen\screen.h">
+      <Filter>src\host\screen</Filter>
     </ClInclude>
     <ClInclude Include="src\host\speaker\speaker.h">
       <Filter>src\host\speaker</Filter>
@@ -3755,6 +3779,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h">
       <Filter>src\proof\pulse_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\record_proof\record_proof.h">
+      <Filter>src\proof\record_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>

@@ -56,6 +56,7 @@
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
     <ClCompile Include="src\actions\psd_actions\psd_actions.cpp" />
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp" />
+    <ClCompile Include="src\actions\record_actions\record_actions.cpp" />
     <ClCompile Include="src\actions\reframe_actions\reframe_actions.cpp" />
     <ClCompile Include="src\actions\registry\registry.cpp" />
     <ClCompile Include="src\actions\render_actions\render_actions.cpp" />
@@ -191,6 +192,7 @@
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\metal\metal.cpp" />
     <ClCompile Include="src\host\pulse\pulse.cpp" />
+    <ClCompile Include="src\host\screen\screen.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
     <ClCompile Include="src\host\vulkan\vulkan.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
@@ -368,6 +370,7 @@
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\psd_proof\psd_proof.cpp" />
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp" />
+    <ClCompile Include="src\proof\record_proof\record_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\scene_proof\scene_proof.cpp" />
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp" />
@@ -461,6 +464,7 @@
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
     <ClInclude Include="src\actions\psd_actions\psd_actions.h" />
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h" />
+    <ClInclude Include="src\actions\record_actions\record_actions.h" />
     <ClInclude Include="src\actions\reframe_actions\reframe_actions.h" />
     <ClInclude Include="src\actions\registry\registry.h" />
     <ClInclude Include="src\actions\render_actions\render_actions.h" />
@@ -599,6 +603,7 @@
     <ClInclude Include="src\host\heap\heap.h" />
     <ClInclude Include="src\host\metal\metal.h" />
     <ClInclude Include="src\host\pulse\pulse.h" />
+    <ClInclude Include="src\host\screen\screen.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />
     <ClInclude Include="src\host\vulkan\vulkan.h" />
@@ -807,6 +812,7 @@
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\psd_proof\psd_proof.h" />
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h" />
+    <ClInclude Include="src\proof\record_proof\record_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\scene_proof\scene_proof.h" />
     <ClInclude Include="src\proof\shape_proof\shape_proof.h" />

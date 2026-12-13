@@ -69,6 +69,7 @@ SOURCES = \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/psd_actions/psd_actions.cpp \
 	src/actions/puppet_actions/puppet_actions.cpp \
+	src/actions/record_actions/record_actions.cpp \
 	src/actions/reframe_actions/reframe_actions.cpp \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
@@ -204,6 +205,7 @@ SOURCES = \
 	src/host/heap/heap.cpp \
 	src/host/metal/metal.cpp \
 	src/host/pulse/pulse.cpp \
+	src/host/screen/screen.cpp \
 	src/host/speaker/speaker.cpp \
 	src/host/vulkan/vulkan.cpp \
 	src/host/window/window.cpp \
@@ -381,6 +383,7 @@ SOURCES = \
 	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/psd_proof/psd_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
+	src/proof/record_proof/record_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/scene_proof/scene_proof.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
@@ -474,6 +477,7 @@ HEADERS = \
 	src/actions/property_actions/property_actions.h \
 	src/actions/psd_actions/psd_actions.h \
 	src/actions/puppet_actions/puppet_actions.h \
+	src/actions/record_actions/record_actions.h \
 	src/actions/reframe_actions/reframe_actions.h \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
@@ -612,6 +616,7 @@ HEADERS = \
 	src/host/heap/heap.h \
 	src/host/metal/metal.h \
 	src/host/pulse/pulse.h \
+	src/host/screen/screen.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
 	src/host/vulkan/vulkan.h \
@@ -820,6 +825,7 @@ HEADERS = \
 	src/proof/preview_proof/preview_proof.h \
 	src/proof/psd_proof/psd_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \
+	src/proof/record_proof/record_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/scene_proof/scene_proof.h \
 	src/proof/shape_proof/shape_proof.h \
