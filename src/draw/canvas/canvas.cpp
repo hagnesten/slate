@@ -281,6 +281,26 @@ void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
 	int32_t y1 = base::least ( static_cast < int32_t > ( seen.y + seen.h ), target.height );
 	float step_x = static_cast < float > ( from.width ) / area.w;
 	float step_y = static_cast < float > ( from.height ) / area.h;
+	int32_t shift_x = static_cast < int32_t > ( area.x );
+	int32_t shift_y = static_cast < int32_t > ( area.y );
+
+	if ( static_cast < float > ( shift_x ) == area.x && static_cast < float > ( shift_y ) == area.y && area.w == static_cast < float > ( from.width ) && area.h == static_cast < float > ( from.height ) ) {
+		tone_byte ( 0.0f );
+
+		for ( int32_t y = y0; y < y1; y++ ) {
+			const float* pixel = from.rgba.data ( ) + ( ( y - shift_y ) * from.width + ( x0 - shift_x ) ) * 4;
+			uint32_t* out = target.pixels.data ( ) + y * target.width;
+
+			for ( int32_t x = x0; x < x1; x++, pixel += 4 ) {
+				float shown [ 3 ];
+
+				working_display ( pixel, shown );
+				out [ x ] = 0xFF000000u | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 0 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 16 ) | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 1 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 8 ) | tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 2 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ];
+			}
+		}
+
+		return;
+	}
 
 	for ( int32_t y = y0; y < y1; y++ ) {
 		int32_t from_y0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y ) - area.y ) * step_y ), 0, from.height - 1 );
