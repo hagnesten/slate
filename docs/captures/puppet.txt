@@ -1,0 +1,12 @@
+comp_create name=Banner width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Flag width=720 height=200
+fx_checkerboard first=#e6c34a second=#c2412e size=40
+puppet_pin at=20,100
+puppet_pin at=360,100
+puppet_pin at=700,100
+puppet_move pin=2 to=360,100 time=0
+puppet_move pin=3 to=700,100 time=0
+puppet_move pin=2 to=380,40 time=1
+puppet_move pin=3 to=640,-160 time=1
+comp_time time=1

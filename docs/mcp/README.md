@@ -153,6 +153,11 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_paint_list` | Lists a layer's paint strokes. |
 | `slate_paint_remove` | Removes stroke number `stroke`, the last when left out. |
 | `slate_paint_clear` | Removes every stroke from a layer. |
+| `slate_puppet_pin` | Adds a puppet pin `at` x,y in the layer's pixels; it becomes a keyframable property named `pin_1`, `pin_2` and so on. |
+| `slate_puppet_move` | Moves a `pin` (number or name) `to` x,y at `time`, keyframing it, so the layer bends around its other pins. |
+| `slate_puppet_list` | Lists pins with where they rest and where they are now. |
+| `slate_puppet_remove` | Removes a pin and its keyframes. |
+| `slate_puppet_clear` | Removes every pin from a layer. |
 | `slate_motion_sketch` | Motion sketch: records `points` (x,y,seconds triples separated by semicolons) as position keyframes from `start`, played at `speed`, replacing keyframes in that time. |
 | `slate_layer_stretch` | Slows down or speeds up a movie, sound or nested composition: `stretch=200` is half speed. |
 | `slate_layer_reverse` | Plays a movie, sound or nested composition backward. |
