@@ -267,4 +267,6 @@ namespace media {
 	};
 
 	void avc_reset ( avc_decoder& decoder );
+
+	void avc_forget_frame ( avc_frame& frame );
 }
