@@ -48,6 +48,89 @@ int32_t anim::parse_node ( parser& p, node_kind kind ) {
 	return p.out->nodes.count ( ) - 1;
 }
 
+int32_t anim::parse_function ( parser& p, bool named ) {
+	int32_t made = parse_node ( p, node_kind::FUNCTION );
+
+	if ( named ) {
+		const token& name = parse_peek ( p );
+
+		if ( name.kind != token_kind::NAME )
+			return parse_fail ( p, "a function name was expected" );
+
+		p.out->nodes [ made ].name = name.text;
+		p.at++;
+	}
+
+	if ( !parse_take ( p, "(" ) )
+		return parse_fail ( p, "a ( was expected after function" );
+
+	while ( !parse_is ( p, ")" ) ) {
+		const token& name = parse_peek ( p );
+
+		if ( name.kind != token_kind::NAME )
+			return parse_fail ( p, "a parameter name was expected" );
+
+		int32_t parameter = parse_node ( p, node_kind::NAME );
+
+		p.out->nodes [ parameter ].name = name.text;
+		p.out->nodes [ made ].items.push ( parameter );
+		p.at++;
+
+		if ( !parse_take ( p, "," ) )
+			break;
+	}
+
+	if ( !parse_take ( p, ")" ) )
+		return parse_fail ( p, "a closing ) is missing" );
+
+	if ( !parse_is ( p, "{" ) )
+		return parse_fail ( p, "a { was expected to start the function" );
+
+	int32_t body = parse_block ( p, true );
+
+	if ( body < 0 )
+		return -1;
+
+	p.out->nodes [ made ].a = body;
+
+	return made;
+}
+
+int32_t anim::parse_object ( parser& p ) {
+	int32_t made = parse_node ( p, node_kind::OBJECT );
+
+	while ( !parse_is ( p, "}" ) ) {
+		const token& key = parse_peek ( p );
+
+		if ( key.kind != token_kind::NAME && key.kind != token_kind::STRING )
+			return parse_fail ( p, "a key was expected in the object" );
+
+		int32_t name = parse_node ( p, node_kind::STRING );
+
+		p.out->nodes [ name ].name = key.text;
+		p.at++;
+
+		if ( !parse_take ( p, ":" ) )
+			return parse_fail ( p, "a : was expected after the key" );
+
+		int32_t item = parse_assign ( p );
+
+		if ( item < 0 )
+			return -1;
+
+		p.out->nodes [ made ].items.push ( name );
+		p.out->nodes [ made ].items.push ( item );
+
+		if ( !parse_take ( p, "," ) )
+			break;
+	}
+
+	if ( !parse_take ( p, "}" ) )
+		return parse_fail ( p, "a closing } is missing" );
+
+	return made;
+}
+
 int32_t anim::parse_primary ( parser& p ) {
 	const token& next = parse_peek ( p );
 
@@ -99,6 +182,12 @@ int32_t anim::parse_primary ( parser& p ) {
 		return made;
 	}
 
+	if ( parse_take ( p, "{" ) )
+		return parse_object ( p );
+
+	if ( parse_take ( p, "function" ) )
+		return parse_function ( p, false );
+
 	if ( next.kind == token_kind::NAME ) {
 		int32_t made = parse_node ( p, node_kind::NAME );
 
@@ -106,9 +195,6 @@ int32_t anim::parse_primary ( parser& p ) {
 			p.out->nodes [ made ].kind = node_kind::NUMBER;
 			p.out->nodes [ made ].number = next.text.is ( "true" ) ? 1.0 : 0.0;
 		}
-
-		if ( next.text.is ( "function" ) )
-			return parse_fail ( p, "function definitions are not supported yet" );
 
 		p.out->nodes [ made ].name = next.text;
 		p.at++;
@@ -278,7 +364,7 @@ int32_t anim::parse_assign ( parser& p ) {
 		if ( !( parse_peek ( p ).kind == token_kind::MARK && parse_peek ( p ).text.is ( marks [ i ] ) ) )
 			continue;
 
-		if ( p.out->nodes [ left ].kind != node_kind::NAME && p.out->nodes [ left ].kind != node_kind::INDEX )
+		if ( p.out->nodes [ left ].kind != node_kind::NAME && p.out->nodes [ left ].kind != node_kind::INDEX && p.out->nodes [ left ].kind != node_kind::MEMBER )
 			return parse_fail ( p, "only a variable can be assigned to" );
 
 		p.at++;
@@ -316,6 +402,26 @@ int32_t anim::parse_assign ( parser& p ) {
 int32_t anim::parse_statement ( parser& p ) {
 	if ( parse_is ( p, "{" ) )
 		return parse_block ( p, true );
+
+	if ( parse_take ( p, "function" ) )
+		return parse_function ( p, true );
+
+	if ( parse_take ( p, "return" ) ) {
+		int32_t made = parse_node ( p, node_kind::RETURN );
+
+		if ( !parse_is ( p, ";" ) && !parse_is ( p, "}" ) && parse_peek ( p ).kind != token_kind::END ) {
+			int32_t value = parse_assign ( p );
+
+			if ( value < 0 )
+				return -1;
+
+			p.out->nodes [ made ].a = value;
+		}
+
+		parse_take ( p, ";" );
+
+		return made;
+	}
 
 	if ( parse_take ( p, "var" ) || parse_take ( p, "let" ) || parse_take ( p, "const" ) ) {
 		int32_t group = parse_node ( p, node_kind::BLOCK );

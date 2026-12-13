@@ -19,7 +19,10 @@ namespace anim {
 		BLOCK,
 		IF,
 		WHILE,
-		FOR
+		FOR,
+		FUNCTION,
+		RETURN,
+		OBJECT
 	};
 
 	struct node {
@@ -55,6 +58,10 @@ namespace anim {
 	int32_t parse_fail ( parser& p, const char* what );
 
 	int32_t parse_node ( parser& p, node_kind kind );
+
+	int32_t parse_function ( parser& p, bool named );
+
+	int32_t parse_object ( parser& p );
 
 	int32_t parse_primary ( parser& p );
 
