@@ -14,6 +14,8 @@ namespace base {
 	template < typename type >
 	constexpr type clamp ( type value, type low, type high ) { return value < low ? low : value > high ? high : value; }
 
+	constexpr int32_t magnitude ( int32_t value ) { return value < 0 ? -value : value; }
+
 	constexpr float mix ( float a, float b, float t ) { return a + ( b - a ) * t; }
 
 	float floor ( float value );
