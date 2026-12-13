@@ -512,6 +512,7 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	int32_t later_size = 0;
 	int32_t wide_seen = 0;
 	int32_t split_seen = 0;
+	int32_t intra8_seen = 0;
 
 	media::avc_encode_begin ( moving_coder, 77, 50, 70 );
 	media::avc_encode_setup ( moving_coder, moving_setup );
@@ -541,6 +542,7 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 
 			wide_seen += seen.wide ? 1 : 0;
 			split_seen += split ? 1 : 0;
+			intra8_seen += seen.intra && seen.kind == 1 ? 1 : 0;
 		}
 
 		const media::avc_decoder& machine = moving_coder.machine [ 0 ];
@@ -569,10 +571,10 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 
 	base::writer said;
 
-	said.add ( "h264 moving: " ).number ( split_seen ).add ( " split and " ).number ( wide_seen ).add ( " 8x8 macroblocks\n" );
+	said.add ( "h264 moving: " ).number ( split_seen ).add ( " split, " ).number ( wide_seen ).add ( " 8x8 transform and " ).number ( intra8_seen ).add ( " 8x8 intra macroblocks\n" );
 	host::print ( said.get ( ) );
 
-	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0;
+	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0 && intra8_seen > 0;
 }
 
 bool proof::h264_reorders_b_frames ( ) {
