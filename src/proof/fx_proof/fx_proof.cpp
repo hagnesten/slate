@@ -120,6 +120,59 @@ bool proof::simulation_effects_move ( ) {
 	return moving && born && held && kept && fx::catalog_now.count ( ) >= 260;
 }
 
+bool proof::paint_strokes_brush_clone_and_erase ( ) {
+	base::writer out;
+	draw::canvas early;
+	draw::canvas late;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Wall width=200 height=100 rate=10 duration=4\nlayer_add_solid name=Plaster color=#000000 width=200 height=100\npaint_stroke points=\"20,50; 80,50\" size=10 hardness=100 color=#ffffff\npaint_stroke tool=eraser points=\"150,20\" size=10 hardness=100\npaint_stroke points=\"120,80\" size=8 hardness=100 color=#ff0000\npaint_stroke tool=clone points=\"160,80\" clone_offset=-40,0 size=8 hardness=100\npaint_stroke points=\"20,20; 120,20\" size=6 hardness=100 color=#00ff00 write_on=2\npaint_stroke points=\"180,50\" size=10 hardness=100 color=#ffffff to=1", out ) == 0;
+	comp::composition* wall = comp::project_find ( "Wall" );
+	comp::layer* plaster = wall ? comp::composition_find ( *wall, "Plaster" ) : nullptr;
+
+	if ( !built || !plaster || plaster->strokes.count ( ) != 6 )
+		return false;
+
+	comp::layer_picture ( *wall, *plaster, 0.5, early, 0 );
+	comp::layer_picture ( *wall, *plaster, 1.0, late, 0 );
+
+	const float* brushed = early.rgba.data ( ) + ( 50 * 200 + 50 ) * 4;
+	const float* beside = early.rgba.data ( ) + ( 62 * 200 + 50 ) * 4;
+	const float* erased = early.rgba.data ( ) + ( 20 * 200 + 150 ) * 4;
+	const float* cloned = early.rgba.data ( ) + ( 80 * 200 + 160 ) * 4;
+	const float* drawn = late.rgba.data ( ) + ( 20 * 200 + 50 ) * 4;
+	const float* undrawn = late.rgba.data ( ) + ( 20 * 200 + 100 ) * 4;
+	const float* shown = early.rgba.data ( ) + ( 50 * 200 + 180 ) * 4;
+	const float* gone = late.rgba.data ( ) + ( 50 * 200 + 180 ) * 4;
+	bool painted = brushed [ 0 ] > 0.99f && brushed [ 3 ] > 0.99f && beside [ 0 ] < 0.01f && beside [ 3 ] > 0.99f;
+	bool rubbed = erased [ 3 ] < 0.01f;
+	bool copied = cloned [ 0 ] > 0.99f && cloned [ 1 ] < 0.01f;
+	bool written = drawn [ 1 ] > 0.99f && undrawn [ 1 ] < 0.01f;
+	bool timed = shown [ 0 ] > 0.99f && gone [ 0 ] < 0.01f;
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *plaster, saved );
+
+	bool kept = comp::layer_read ( saved, again ) && again.strokes.count ( ) == 6 && again.strokes [ 3 ].tool == comp::stroke_tool::CLONE && again.strokes [ 3 ].clone_offset [ 0 ] == -40.0f && again.strokes [ 4 ].write_on == 2.0 && again.strokes [ 0 ].points.count ( ) == 4;
+
+	actions::script_run ( "paint_remove stroke=6\npaint_list", out );
+	plaster = comp::composition_find ( *wall, "Plaster" );
+
+	bool trimmed = plaster && plaster->strokes.count ( ) == 5;
+	int32_t refused = actions::script_run ( "paint_stroke tool=spray points=\"1,1\"\npaint_stroke tool=clone points=\"1,1\"\npaint_stroke points=\"1\"\npaint_remove stroke=9", out );
+
+	actions::script_run ( "paint_clear", out );
+	plaster = comp::composition_find ( *wall, "Plaster" );
+
+	bool cleared = plaster && plaster->strokes.empty ( );
+
+	comp::project_reset ( );
+
+	return painted && rubbed && copied && written && timed && kept && trimmed && refused == 4 && cleared;
+}
+
 media::lut proof::proof_look;
 
 const media::lut* proof::proof_look_find ( uint64_t id ) {

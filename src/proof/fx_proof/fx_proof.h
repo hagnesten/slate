@@ -16,6 +16,8 @@ namespace proof {
 
 	bool simulation_effects_move ( );
 
+	bool paint_strokes_brush_clone_and_erase ( );
+
 	bool effect_catalog_is_complete ( );
 
 	bool gpu_effects_match_the_processor ( );

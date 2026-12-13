@@ -96,6 +96,7 @@ const proof::entry proof::entries [ ] = {
 	{ "golden_frames_agree", golden_frames_agree },
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
 	{ "simulation_effects_move", simulation_effects_move },
+	{ "paint_strokes_brush_clone_and_erase", paint_strokes_brush_clone_and_erase },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
 	{ "grade_effects_do_their_math", grade_effects_do_their_math },
 	{ "warps_and_patterns_work", warps_and_patterns_work },

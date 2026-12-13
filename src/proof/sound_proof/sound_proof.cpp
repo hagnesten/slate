@@ -508,16 +508,19 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 		return false;
 
 	actions::script_run ( "motion_sketch points=\"0,0,0; 100,40,0.5; 50,80,1; 200,10,1.5\" start=1 speed=0.5", out );
+	box = comp::composition_find ( *assist, "Box" );
 
 	const comp::property* place = comp::layer_property ( *box, "position" );
 	bool sketched = place->keys.count ( ) == 5 && place->keys [ 1 ].time == 2.0 && place->keys [ 1 ].value [ 0 ] == 100.0f && place->keys [ 1 ].value [ 1 ] == 40.0f && place->keys [ 3 ].time == 4.0 && place->keys [ 4 ].value [ 0 ] == 300.0f;
 
 	actions::script_run ( "key_add property=opacity time=0 value=0\nkey_add property=opacity time=1 value=100\nkey_add property=opacity time=2 value=0\nkey_add property=opacity time=3 value=100\nkey_add property=opacity time=4 value=0\nkey_smooth property=opacity strength=0.5 tolerance=1", out );
+	box = comp::composition_find ( *assist, "Box" );
 
 	const comp::property* fade = comp::layer_property ( *box, "opacity" );
 	bool smoothed = fade->keys.count ( ) == 4 && fade->keys [ 1 ].value [ 0 ] == 50.0f && fade->keys [ 2 ].time == 3.0 && fade->keys [ 2 ].value [ 0 ] == 50.0f && fade->keys [ 3 ].value [ 0 ] == 0.0f;
 
 	actions::script_run ( "key_add property=scale time=0 value=10,10\nkey_add property=scale time=2 value=1000,1000\nkey_exponential property=scale", out );
+	box = comp::composition_find ( *assist, "Box" );
 
 	const comp::property* size = comp::layer_property ( *box, "scale" );
 	bool grown = size->keys.count ( ) == 21 && base::absolute ( size->keys [ 10 ].value [ 0 ] - 100.0f ) < 0.05f && base::absolute ( size->keys [ 5 ].value [ 1 ] - 31.6228f ) < 0.05f && size->keys [ 20 ].value [ 0 ] == 1000.0f;
