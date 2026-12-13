@@ -97,6 +97,70 @@ bool actions::mask_add ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool actions::mask_path_key ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	comp::mask* found = on ? args_mask ( *on, args, error ) : nullptr;
+
+	if ( !found )
+		return false;
+
+	double time = base::json_number ( args, "time", in->time );
+	comp::bezier path;
+
+	if ( !found->form.is ( "path" ) || time < 0.0 || time > in->duration || !comp::bezier_parse ( base::json_text ( args, "points", "" ), path ) ) {
+		error.add ( "path keyframes need a path mask, a time inside the composition and 'points' such as \"100,100 400,120 300,380\"" );
+
+		return false;
+	}
+
+	if ( !found->shapes.empty ( ) && comp::bezier_count ( found->shapes [ 0 ].path ) != comp::bezier_count ( path ) ) {
+		error.add ( "every path keyframe needs the same number of points as the first, " ).number ( comp::bezier_count ( found->shapes [ 0 ].path ) );
+
+		return false;
+	}
+
+	path.closed = found->path.closed;
+	comp::mask_set_shape ( *found, time, path );
+	base::json_put ( result, "mask", found->name.get ( ) );
+	base::json_put ( result, "time", time );
+	base::json_put ( result, "keys", static_cast < double > ( found->shapes.count ( ) ) );
+
+	return true;
+}
+
+bool actions::mask_feather_points ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	comp::mask* found = on ? args_mask ( *on, args, error ) : nullptr;
+
+	if ( !found )
+		return false;
+
+	base::list < float > given;
+	int32_t count = comp::bezier_count ( found->path );
+
+	if ( !found->form.is ( "path" ) || !args_groups ( base::json_text ( args, "feathers", "" ), 1, 1000, given ) || given.count ( ) != count ) {
+		error.add ( "give 'feathers' as one width in pixels per path point, separated by semicolons; this mask has " ).number ( count ).add ( " points" );
+
+		return false;
+	}
+
+	for ( float each : given ) {
+		if ( each < 0.0f || each > 1000.0f ) {
+			error.add ( "each feather must be 0 to 1000 pixels" );
+
+			return false;
+		}
+	}
+
+	found->point_feather = given;
+	base::json_put ( result, "mask", found->name.get ( ) );
+	base::json_put ( result, "points", static_cast < double > ( count ) );
+
+	return true;
+}
+
 bool actions::mask_set ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = args_comp ( args, error );
 	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
@@ -212,6 +276,21 @@ bool actions::mask_list ( const base::json& args, base::json& result, base::writ
 }
 
 void actions::mask_actions_add ( ) {
+	action& keyed = registry_add ( "mask_path_key", "Mask path keyframe", "Layer", "Keys the shape of a path mask at a time, so the path morphs between its keyframes point by point.", mask_path_key, true );
+
+	with_text ( keyed, "comp", false, "Composition name; the open one when left out" );
+	with_text ( keyed, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( keyed, "mask", false, "Mask name or number from 1; the only mask when left out" );
+	with_number ( keyed, "time", false, "When, in seconds; the playhead when left out" );
+	with_text ( keyed, "points", true, "The path's points at that time, the same count as its other keyframes" );
+
+	action& soft = registry_add ( "mask_feather_points", "Feather mask points", "Layer", "Gives each point of a path mask its own feather width, blended along the edges between them.", mask_feather_points, true );
+
+	with_text ( soft, "comp", false, "Composition name; the open one when left out" );
+	with_text ( soft, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( soft, "mask", false, "Mask name or number from 1; the only mask when left out" );
+	with_text ( soft, "feathers", true, "One feather width in pixels per point, separated by semicolons" );
+
 	action& add = registry_add ( "mask_add", "New mask", "Layer", "Adds a mask to a layer: a rectangle, an ellipse, or a path through the points you give. Coordinates are in the layer's own space.", mask_add, true );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );

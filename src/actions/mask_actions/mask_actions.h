@@ -11,6 +11,10 @@ namespace actions {
 
 	bool mask_set ( const base::json& args, base::json& result, base::writer& error );
 
+	bool mask_path_key ( const base::json& args, base::json& result, base::writer& error );
+
+	bool mask_feather_points ( const base::json& args, base::json& result, base::writer& error );
+
 	bool mask_remove ( const base::json& args, base::json& result, base::writer& error );
 
 	bool mask_list ( const base::json& args, base::json& result, base::writer& error );
