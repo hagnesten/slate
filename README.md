@@ -198,7 +198,7 @@ macOS, with clang and ld64.lld (from macOS or cross-built from Linux, no SDK nee
 make CONFIG=release PLATFORM=macos
 ```
 
-The program is written to `build/release/macos/slate` and links only against libSystem, libobjc, CoreFoundation, CoreGraphics and AppKit, through the small link stubs in `stubs/macos`. `ARCH=arm64` builds for Apple silicon. The window is Cocoa, driven through Objective-C runtime calls.
+The program is written to `build/release/macos/slate` and links only against libSystem, libobjc, CoreFoundation, CoreGraphics, AppKit and Metal, through the small link stubs in `stubs/macos`. `ARCH=arm64` builds for Apple silicon. The window is Cocoa and the GPU path is Metal, both driven through Objective-C runtime calls.
 
 ## Running
 
