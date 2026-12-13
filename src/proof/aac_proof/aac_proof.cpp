@@ -1,5 +1,6 @@
 #include "proof/aac_proof/aac_proof.h"
 #include "proof/aac_samples/aac_samples.h"
+#include "proof/aac_he_samples/aac_he_samples.h"
 #include "media/sound/aac/aac.h"
 #include "media/video/mov/mov.h"
 #include "media/video/mkv/mkv.h"
@@ -62,11 +63,14 @@ int32_t proof::aac_compare_folder ( const char* folder ) {
 		}
 		bool compared = read && host::read_file ( reference.get ( ), expected );
 		int32_t wanted = expected.count ( ) / 4;
+		int32_t step = decoded.channels == 1 && wanted == 2 * decoded.samples.count ( ) ? 2 : 1;
+
+		wanted /= step;
 
 		for ( int32_t i = 0; compared && i < wanted && i < decoded.samples.count ( ); i++ ) {
 			float truth = 0.0f;
 
-			base::copy ( &truth, expected.data ( ) + i * 4, 4 );
+			base::copy ( &truth, expected.data ( ) + i * step * 4, 4 );
 
 			float error = decoded.samples [ i ] - truth;
 
@@ -108,5 +112,20 @@ bool proof::aac_decodes_like_ffmpeg ( ) {
 	bool level = read && base::absolute ( static_cast < float > ( energy / aac_sample_energy - 1.0 ) ) < 1.0e-4f;
 	bool refused = !media::aac_is ( aac_sample + 3, 200 ) && !media::aac_read ( aac_sample, 6, decoded );
 
-	return close && level && refused;
+	return close && level && refused && aac_parametric_matches ( );
+}
+
+bool proof::aac_parametric_matches ( ) {
+	media::sound decoded;
+	bool read = media::aac_read ( aac_he_sample, aac_he_sample_size, decoded ) && decoded.rate == 44100 && decoded.channels == 2 && decoded.samples.count ( ) == aac_he_sample_values;
+	bool close = read;
+	double energy = 0.0;
+
+	for ( int32_t i = 0; close && i < 6; i++ )
+		close = base::absolute ( decoded.samples [ aac_he_sample_picks [ i ] ] - aac_he_sample_expected [ i ] ) < 1.0e-4f;
+
+	for ( int32_t i = 0; read && i < decoded.samples.count ( ); i++ )
+		energy += static_cast < double > ( decoded.samples [ i ] ) * decoded.samples [ i ];
+
+	return close && base::absolute ( static_cast < float > ( energy / aac_he_sample_energy - 1.0 ) ) < 1.0e-4f;
 }

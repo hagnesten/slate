@@ -604,6 +604,39 @@
     <Filter Include="src\media\sound\aac_filter">
       <UniqueIdentifier>{2407108D-FEA4-4353-AAA9-620038C03C0A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\aac_ps">
+      <UniqueIdentifier>{94A2063B-BF31-421E-A437-4B85657C4708}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_ps_read">
+      <UniqueIdentifier>{2B187359-5A06-4E16-BC23-DEB349F6AE1A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_ps_state">
+      <UniqueIdentifier>{6C0A1E63-6622-410C-BECB-079480F5F900}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_ps_tables">
+      <UniqueIdentifier>{2D03F2B0-E617-4FFC-84CC-FC3D5E5779F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr">
+      <UniqueIdentifier>{63E48935-8088-4B33-8288-5B3D2BB3324E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_adjust">
+      <UniqueIdentifier>{9A7A3E66-9815-4478-8191-E04D2DFAF090}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_bands">
+      <UniqueIdentifier>{73DCEB4E-5590-4629-BC3F-3F205433EF1E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_qmf">
+      <UniqueIdentifier>{AD0E4DFF-BC00-49D6-A61A-5920F01FB751}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_read">
+      <UniqueIdentifier>{7CF54E2D-4B01-47C5-AE1C-975471228DF7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_state">
+      <UniqueIdentifier>{9B52D3FD-B718-40D0-97D3-09BDDD80F63F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\aac_sbr_tables">
+      <UniqueIdentifier>{7D653B37-6AC3-46A7-8467-8F54B83C040C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\aac_tables">
       <UniqueIdentifier>{84EE39FA-5660-49F9-A55B-152A159BD7CB}</UniqueIdentifier>
     </Filter>
@@ -829,6 +862,9 @@
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\aac_he_samples">
+      <UniqueIdentifier>{C6B6A95D-C40F-4136-B062-639AC839E59B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\aac_proof">
       <UniqueIdentifier>{809620CB-8C39-4E31-84B4-5613EC0A0C7B}</UniqueIdentifier>
     </Filter>
@@ -945,6 +981,9 @@
     </Filter>
     <Filter Include="src\proof\text_proof">
       <UniqueIdentifier>{0DEB6757-527F-4509-AE79-ACADF631682B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vorbis_lsp_samples">
+      <UniqueIdentifier>{A1AE40E1-BA67-4907-A45F-C0F34930CED5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\vorbis_proof">
       <UniqueIdentifier>{BAB627AF-4E68-482F-9E35-AF4DFD5E2027}</UniqueIdentifier>
@@ -1652,6 +1691,27 @@
     </ClCompile>
     <ClCompile Include="src\media\sound\aac_filter\aac_filter.cpp">
       <Filter>src\media\sound\aac_filter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_ps\aac_ps.cpp">
+      <Filter>src\media\sound\aac_ps</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_ps_read\aac_ps_read.cpp">
+      <Filter>src\media\sound\aac_ps_read</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_sbr\aac_sbr.cpp">
+      <Filter>src\media\sound\aac_sbr</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_sbr_adjust\aac_sbr_adjust.cpp">
+      <Filter>src\media\sound\aac_sbr_adjust</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_sbr_bands\aac_sbr_bands.cpp">
+      <Filter>src\media\sound\aac_sbr_bands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_sbr_qmf\aac_sbr_qmf.cpp">
+      <Filter>src\media\sound\aac_sbr_qmf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\aac_sbr_read\aac_sbr_read.cpp">
+      <Filter>src\media\sound\aac_sbr_read</Filter>
     </ClCompile>
     <ClCompile Include="src\media\sound\clip\clip.cpp">
       <Filter>src\media\sound\clip</Filter>
@@ -2643,6 +2703,39 @@
     <ClInclude Include="src\media\sound\aac_filter\aac_filter.h">
       <Filter>src\media\sound\aac_filter</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\aac_ps\aac_ps.h">
+      <Filter>src\media\sound\aac_ps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_ps_read\aac_ps_read.h">
+      <Filter>src\media\sound\aac_ps_read</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_ps_state\aac_ps_state.h">
+      <Filter>src\media\sound\aac_ps_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_ps_tables\aac_ps_tables.h">
+      <Filter>src\media\sound\aac_ps_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr\aac_sbr.h">
+      <Filter>src\media\sound\aac_sbr</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_adjust\aac_sbr_adjust.h">
+      <Filter>src\media\sound\aac_sbr_adjust</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_bands\aac_sbr_bands.h">
+      <Filter>src\media\sound\aac_sbr_bands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_qmf\aac_sbr_qmf.h">
+      <Filter>src\media\sound\aac_sbr_qmf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_read\aac_sbr_read.h">
+      <Filter>src\media\sound\aac_sbr_read</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_state\aac_sbr_state.h">
+      <Filter>src\media\sound\aac_sbr_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\aac_sbr_tables\aac_sbr_tables.h">
+      <Filter>src\media\sound\aac_sbr_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\aac_tables\aac_tables.h">
       <Filter>src\media\sound\aac_tables</Filter>
     </ClInclude>
@@ -2850,6 +2943,9 @@
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h">
+      <Filter>src\proof\aac_he_samples</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\aac_proof\aac_proof.h">
       <Filter>src\proof\aac_proof</Filter>
     </ClInclude>
@@ -2966,6 +3062,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\text_proof\text_proof.h">
       <Filter>src\proof\text_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vorbis_lsp_samples\vorbis_lsp_samples.h">
+      <Filter>src\proof\vorbis_lsp_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\vorbis_proof\vorbis_proof.h">
       <Filter>src\proof\vorbis_proof</Filter>

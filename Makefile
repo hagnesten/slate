@@ -203,6 +203,13 @@ SOURCES = \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/aac/aac.cpp \
 	src/media/sound/aac_filter/aac_filter.cpp \
+	src/media/sound/aac_ps/aac_ps.cpp \
+	src/media/sound/aac_ps_read/aac_ps_read.cpp \
+	src/media/sound/aac_sbr/aac_sbr.cpp \
+	src/media/sound/aac_sbr_adjust/aac_sbr_adjust.cpp \
+	src/media/sound/aac_sbr_bands/aac_sbr_bands.cpp \
+	src/media/sound/aac_sbr_qmf/aac_sbr_qmf.cpp \
+	src/media/sound/aac_sbr_read/aac_sbr_read.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
 	src/media/sound/listen/listen.cpp \
@@ -535,6 +542,17 @@ HEADERS = \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/aac/aac.h \
 	src/media/sound/aac_filter/aac_filter.h \
+	src/media/sound/aac_ps/aac_ps.h \
+	src/media/sound/aac_ps_read/aac_ps_read.h \
+	src/media/sound/aac_ps_state/aac_ps_state.h \
+	src/media/sound/aac_ps_tables/aac_ps_tables.h \
+	src/media/sound/aac_sbr/aac_sbr.h \
+	src/media/sound/aac_sbr_adjust/aac_sbr_adjust.h \
+	src/media/sound/aac_sbr_bands/aac_sbr_bands.h \
+	src/media/sound/aac_sbr_qmf/aac_sbr_qmf.h \
+	src/media/sound/aac_sbr_read/aac_sbr_read.h \
+	src/media/sound/aac_sbr_state/aac_sbr_state.h \
+	src/media/sound/aac_sbr_tables/aac_sbr_tables.h \
 	src/media/sound/aac_tables/aac_tables.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \
@@ -604,6 +622,7 @@ HEADERS = \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
+	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \
 	src/proof/aac_samples/aac_samples.h \
 	src/proof/angle_proof/angle_proof.h \
@@ -643,6 +662,7 @@ HEADERS = \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
+	src/proof/vorbis_lsp_samples/vorbis_lsp_samples.h \
 	src/proof/vorbis_proof/vorbis_proof.h \
 	src/proof/vorbis_samples/vorbis_samples.h \
 	src/proof/vp8_proof/vp8_proof.h \
