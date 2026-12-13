@@ -9,6 +9,7 @@
 #endif
 
 #include "host/vulkan/vulkan.h"
+#include "host/metal/metal.h"
 
 host::gpu_state host::gpu_now;
 
@@ -22,6 +23,8 @@ void host::gpu_release ( void* object ) {
 		reinterpret_cast < d3d11::release_call > ( gpu_table ( object ) [ d3d11::device_release ] ) ( object );
 #elif defined ( __linux__ )
 	vulkan_release ( object );
+#elif defined ( __APPLE__ )
+	metal_release ( object );
 #endif
 }
 
@@ -74,6 +77,25 @@ bool host::gpu_open ( bool software ) {
 	gpu_now.software = software;
 
 	return true;
+#elif defined ( __APPLE__ )
+	if ( gpu_now.ready && gpu_now.software == software )
+		return true;
+
+	gpu_close ( );
+	gpu_now.tried = true;
+
+	if ( !metal_open ( ) ) {
+		metal_close ( );
+
+		return false;
+	}
+
+	gpu_now.device = metal_now.device;
+	gpu_now.context = metal_now.queue;
+	gpu_now.ready = true;
+	gpu_now.software = software;
+
+	return true;
 #else
 	gpu_now.tried = true;
 
@@ -90,6 +112,8 @@ void host::gpu_close ( ) {
 		FreeLibrary ( gpu_now.library );
 #elif defined ( __linux__ )
 	vulkan_close ( );
+#elif defined ( __APPLE__ )
+	metal_close ( );
 #endif
 
 	gpu_now = gpu_state { };
@@ -156,6 +180,16 @@ bool host::gpu_make ( gpu_buffer& out, const void* data, int32_t count, int32_t 
 	out.bytes = count * stride;
 
 	return true;
+#elif defined ( __APPLE__ )
+	metal_buffer* made = nullptr;
+
+	if ( !gpu_now.ready || count < 1 || stride < 4 || !metal_buffer_make ( made, data, count * stride ) )
+		return false;
+
+	out.buffer = made;
+	out.bytes = count * stride;
+
+	return true;
 #else
 	return false;
 #endif
@@ -186,6 +220,16 @@ bool host::gpu_constants ( gpu_buffer& out, const void* data, int32_t bytes ) {
 	vulkan_buffer* made = nullptr;
 
 	if ( !gpu_now.ready || bytes < 16 || bytes % 16 || !vulkan_buffer_make ( made, data, bytes, vk::usage_uniform ) )
+		return false;
+
+	out.buffer = made;
+	out.bytes = bytes;
+
+	return true;
+#elif defined ( __APPLE__ )
+	metal_buffer* made = nullptr;
+
+	if ( !gpu_now.ready || bytes < 16 || bytes % 16 || !metal_buffer_make ( made, data, bytes ) )
 		return false;
 
 	out.buffer = made;
@@ -238,6 +282,16 @@ bool host::gpu_run ( void* kernel, gpu_buffer& constants, gpu_buffer* reads, int
 		inputs [ i ] = static_cast < vulkan_buffer* > ( reads [ i ].buffer );
 
 	return vulkan_run ( static_cast < vulkan_kernel* > ( kernel ), static_cast < vulkan_buffer* > ( constants.buffer ), inputs, read_count, static_cast < vulkan_buffer* > ( target.buffer ), groups );
+#elif defined ( __APPLE__ )
+	metal_buffer* inputs [ 8 ] = { };
+
+	if ( !gpu_now.ready || !kernel || !target.buffer || read_count > 8 || groups < 1 )
+		return false;
+
+	for ( int32_t i = 0; i < read_count; i++ )
+		inputs [ i ] = static_cast < metal_buffer* > ( reads [ i ].buffer );
+
+	return metal_run ( static_cast < metal_kernel* > ( kernel ), static_cast < metal_buffer* > ( constants.buffer ), inputs, read_count, static_cast < metal_buffer* > ( target.buffer ), groups );
 #else
 	return false;
 #endif
@@ -253,6 +307,16 @@ bool host::gpu_copy ( gpu_buffer& to, const gpu_buffer& from ) {
 	return true;
 #elif defined ( __linux__ )
 	return gpu_now.ready && vulkan_copy ( static_cast < vulkan_buffer* > ( to.buffer ), static_cast < const vulkan_buffer* > ( from.buffer ) );
+#elif defined ( __APPLE__ )
+	metal_buffer* into = static_cast < metal_buffer* > ( to.buffer );
+	const metal_buffer* source = static_cast < const metal_buffer* > ( from.buffer );
+
+	if ( !gpu_now.ready || !into || !source || into->bytes != source->bytes )
+		return false;
+
+	base::copy ( into->contents, source->contents, static_cast < size_t > ( source->bytes ) );
+
+	return true;
 #else
 	return false;
 #endif
@@ -295,6 +359,15 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 		return false;
 
 	base::copy ( out, held->mapped, static_cast < size_t > ( bytes ) );
+
+	return true;
+#elif defined ( __APPLE__ )
+	const metal_buffer* held = static_cast < const metal_buffer* > ( from.buffer );
+
+	if ( !gpu_now.ready || !held || !held->contents || bytes > held->bytes )
+		return false;
+
+	base::copy ( out, held->contents, static_cast < size_t > ( bytes ) );
 
 	return true;
 #else

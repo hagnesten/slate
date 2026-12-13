@@ -129,6 +129,7 @@ SOURCES = \
 	src/draw/gpu_program/gpu_program.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
+	src/draw/shader_metal/shader_metal.cpp \
 	src/draw/shader_spirv/shader_spirv.cpp \
 	src/draw/shader_tree/shader_tree.cpp \
 	src/draw/shader_words/shader_words.cpp \
@@ -195,6 +196,7 @@ SOURCES = \
 	src/host/files/files.cpp \
 	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
+	src/host/metal/metal.cpp \
 	src/host/pulse/pulse.cpp \
 	src/host/speaker/speaker.cpp \
 	src/host/vulkan/vulkan.cpp \
@@ -524,6 +526,7 @@ HEADERS = \
 	src/draw/gpu_program/gpu_program.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
+	src/draw/shader_metal/shader_metal.h \
 	src/draw/shader_spirv/shader_spirv.h \
 	src/draw/shader_tree/shader_tree.h \
 	src/draw/shader_words/shader_words.h \
@@ -591,6 +594,7 @@ HEADERS = \
 	src/host/files/files.h \
 	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \
+	src/host/metal/metal.h \
 	src/host/pulse/pulse.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
@@ -872,7 +876,7 @@ all: $(OUT)/slate
 
 $(OUT)/slate: $(OBJECTS)
 ifeq ($(PLATFORM),macos)
-	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -dead_strip $(OBJECTS) -o $@
+	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -weak_library stubs/macos/Metal.tbd -dead_strip $(OBJECTS) -o $@
 else
 	$(CXX) $(filter --target=%,$(CXXFLAGS)) -c stubs/linux/libc.s -o $(OUT)/libc_stub.o
 	$(LD) -m $(EMULATION) -shared -soname libc.so.6 $(OUT)/libc_stub.o -o $(OUT)/libc.so.6

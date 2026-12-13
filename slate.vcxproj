@@ -116,6 +116,7 @@
     <ClCompile Include="src\draw\gpu_program\gpu_program.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\path\path.cpp" />
+    <ClCompile Include="src\draw\shader_metal\shader_metal.cpp" />
     <ClCompile Include="src\draw\shader_spirv\shader_spirv.cpp" />
     <ClCompile Include="src\draw\shader_tree\shader_tree.cpp" />
     <ClCompile Include="src\draw\shader_words\shader_words.cpp" />
@@ -182,6 +183,7 @@
     <ClCompile Include="src\host\files\files.cpp" />
     <ClCompile Include="src\host\gpu\gpu.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
+    <ClCompile Include="src\host\metal\metal.cpp" />
     <ClCompile Include="src\host\pulse\pulse.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
     <ClCompile Include="src\host\vulkan\vulkan.cpp" />
@@ -511,6 +513,7 @@
     <ClInclude Include="src\draw\gpu_program\gpu_program.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\path\path.h" />
+    <ClInclude Include="src\draw\shader_metal\shader_metal.h" />
     <ClInclude Include="src\draw\shader_spirv\shader_spirv.h" />
     <ClInclude Include="src\draw\shader_tree\shader_tree.h" />
     <ClInclude Include="src\draw\shader_words\shader_words.h" />
@@ -578,6 +581,7 @@
     <ClInclude Include="src\host\files\files.h" />
     <ClInclude Include="src\host\gpu\gpu.h" />
     <ClInclude Include="src\host\heap\heap.h" />
+    <ClInclude Include="src\host\metal\metal.h" />
     <ClInclude Include="src\host\pulse\pulse.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />

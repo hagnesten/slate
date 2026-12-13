@@ -298,6 +298,9 @@
     <Filter Include="src\draw\path">
       <UniqueIdentifier>{CAAC32B2-0768-4228-8A32-5651996D0885}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\shader_metal">
+      <UniqueIdentifier>{489CBE50-D40F-41CB-A8B5-BB8284E72FA5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\shader_spirv">
       <UniqueIdentifier>{D65D96FB-6ACE-4786-9C86-A710F9AEC667}</UniqueIdentifier>
     </Filter>
@@ -504,6 +507,9 @@
     </Filter>
     <Filter Include="src\host\heap">
       <UniqueIdentifier>{E784B0AB-0DAB-469D-8F95-09313B526F57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\metal">
+      <UniqueIdentifier>{C27965A3-E2BB-40F6-9BF7-B894427DBC59}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\pulse">
       <UniqueIdentifier>{C9678DB6-7D9D-46CE-B35A-EDFA2045230C}</UniqueIdentifier>
@@ -1653,6 +1659,9 @@
     <ClCompile Include="src\draw\path\path.cpp">
       <Filter>src\draw\path</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\shader_metal\shader_metal.cpp">
+      <Filter>src\draw\shader_metal</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\shader_spirv\shader_spirv.cpp">
       <Filter>src\draw\shader_spirv</Filter>
     </ClCompile>
@@ -1850,6 +1859,9 @@
     </ClCompile>
     <ClCompile Include="src\host\heap\heap.cpp">
       <Filter>src\host\heap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\metal\metal.cpp">
+      <Filter>src\host\metal</Filter>
     </ClCompile>
     <ClCompile Include="src\host\pulse\pulse.cpp">
       <Filter>src\host\pulse</Filter>
@@ -2832,6 +2844,9 @@
     <ClInclude Include="src\draw\path\path.h">
       <Filter>src\draw\path</Filter>
     </ClInclude>
+    <ClInclude Include="src\draw\shader_metal\shader_metal.h">
+      <Filter>src\draw\shader_metal</Filter>
+    </ClInclude>
     <ClInclude Include="src\draw\shader_spirv\shader_spirv.h">
       <Filter>src\draw\shader_spirv</Filter>
     </ClInclude>
@@ -3032,6 +3047,9 @@
     </ClInclude>
     <ClInclude Include="src\host\heap\heap.h">
       <Filter>src\host\heap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\metal\metal.h">
+      <Filter>src\host\metal</Filter>
     </ClInclude>
     <ClInclude Include="src\host\pulse\pulse.h">
       <Filter>src\host\pulse</Filter>
