@@ -15,7 +15,25 @@ namespace draw {
 		bool ready = false;
 	};
 
+	struct region {
+		bool on = false;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t x0 = 0;
+		int32_t y0 = 0;
+		int32_t x1 = 0;
+		int32_t y1 = 0;
+	};
+
 	extern tone_table tone_shared;
+
+	extern region region_now;
+
+	bool region_applies ( const canvas& target );
+
+	void region_rows ( const canvas& target, int32_t& y0, int32_t& y1 );
+
+	void region_columns ( const canvas& target, int32_t& x0, int32_t& x1 );
 
 	float to_linear ( float encoded );
 

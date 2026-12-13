@@ -6,6 +6,28 @@
 
 draw::tone_table draw::tone_shared;
 
+draw::region draw::region_now;
+
+bool draw::region_applies ( const canvas& target ) {
+	return region_now.on && target.width == region_now.width && target.height == region_now.height;
+}
+
+void draw::region_rows ( const canvas& target, int32_t& y0, int32_t& y1 ) {
+	if ( !region_applies ( target ) )
+		return;
+
+	y0 = base::most ( y0, region_now.y0 );
+	y1 = base::least ( y1, region_now.y1 );
+}
+
+void draw::region_columns ( const canvas& target, int32_t& x0, int32_t& x1 ) {
+	if ( !region_applies ( target ) )
+		return;
+
+	x0 = base::most ( x0, region_now.x0 );
+	x1 = base::least ( x1, region_now.x1 );
+}
+
 float draw::to_linear ( float encoded ) {
 	encoded = base::clamp ( encoded, 0.0f, 1.0f );
 
@@ -184,6 +206,9 @@ void draw::canvas_place ( canvas& target, const canvas& from, const affine& plac
 	int32_t y0 = base::most ( static_cast < int32_t > ( base::floor ( low_y ) ) - 1, 0 );
 	int32_t x1 = base::least ( static_cast < int32_t > ( base::ceil ( high_x ) ) + 1, target.width );
 	int32_t y1 = base::least ( static_cast < int32_t > ( base::ceil ( high_y ) ) + 1, target.height );
+
+	region_rows ( target, y0, y1 );
+	region_columns ( target, x0, x1 );
 
 	for ( int32_t y = y0; y < y1; y++ ) {
 		for ( int32_t x = x0; x < x1; x++ ) {

@@ -486,8 +486,16 @@ void draw::outline_cover_union ( const outline& from, int32_t width, int32_t hei
 }
 
 void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed ) {
-	for ( int32_t y = 0; y < target.height && y < from.height; y++ ) {
-		for ( int32_t x = 0; x < target.width && x < from.width; x++ ) {
+	int32_t y0 = 0;
+	int32_t y1 = base::least ( target.height, from.height );
+	int32_t x0 = 0;
+	int32_t x1 = base::least ( target.width, from.width );
+
+	region_rows ( target, y0, y1 );
+	region_columns ( target, x0, x1 );
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+		for ( int32_t x = x0; x < x1; x++ ) {
 			const float* over = from.rgba.data ( ) + ( y * from.width + x ) * 4;
 
 			if ( over [ 3 ] <= 0.0f )
@@ -509,8 +517,16 @@ void draw::canvas_cover ( canvas& target, const cover& from, const float* encode
 	if ( alpha <= 0.0f )
 		return;
 
-	for ( int32_t y = 0; y < from.height; y++ ) {
-		for ( int32_t x = 0; x < from.width; x++ ) {
+	int32_t y0 = from.y;
+	int32_t y1 = from.y + from.height;
+	int32_t x0 = from.x;
+	int32_t x1 = from.x + from.width;
+
+	region_rows ( target, y0, y1 );
+	region_columns ( target, x0, x1 );
+
+	for ( int32_t y = y0 - from.y; y < y1 - from.y; y++ ) {
+		for ( int32_t x = x0 - from.x; x < x1 - from.x; x++ ) {
 			float amount = from.alpha [ y * from.width + x ] * alpha;
 
 			if ( amount > 0.0f )
