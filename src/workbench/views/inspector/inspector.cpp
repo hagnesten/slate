@@ -3,6 +3,7 @@
 #include "actions/registry/registry.h"
 #include "anim/expressions/run/run.h"
 #include "comp/project/project.h"
+#include "comp/scene/scene.h"
 #include "fx/joins/joins.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
@@ -373,6 +374,12 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 		}
 	}
 
+	if ( on.deep && inspector_scene ( in, on, column, tall, id ) ) {
+		target.clip = kept;
+
+		return;
+	}
+
 	studio::cut_top ( column, studio::px ( 8.0f ) );
 	studio::divider_across ( column.x, column.y, column.w );
 	inspector_caption ( studio::cut_top ( column, tall ), "Layer" );
@@ -458,6 +465,67 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	}
 
 	target.clip = kept;
+}
+
+bool workbench::inspector_scene ( comp::composition& in, comp::layer& on, draw::rect& column, float tall, uint64_t id ) {
+	const char* const flips [ 2 ] = { "no", "yes" };
+	base::json args;
+	base::json result;
+	base::writer error;
+	base::writer key;
+	const char* command = nullptr;
+
+	studio::cut_top ( column, studio::px ( 8.0f ) );
+	studio::divider_across ( column.x, column.y, column.w );
+	inspector_caption ( studio::cut_top ( column, tall ), on.kind == comp::layer_kind::LIGHT ? "Light options" : on.kind == comp::layer_kind::CAMERA ? "Camera options" : "3D material" );
+	key.add ( "id:" ).number ( static_cast < int64_t > ( on.id ) );
+	base::json_put ( args, "layer", key.get ( ) );
+
+	if ( on.kind == comp::layer_kind::LIGHT ) {
+		int32_t kind = base::clamp ( on.light_kind, 0, comp::light_kind_count - 1 );
+		int32_t kind_picked = inspector_pick ( studio::stage_id ( "light_kind", id ), column, tall, "Kind", comp::light_kind_names [ kind ], comp::light_kind_names, comp::light_kind_count, kind );
+		int32_t shadow_picked = inspector_pick ( studio::stage_id ( "light_shadows", id ), column, tall, "Casts shadows", flips [ on.light_shadows ? 1 : 0 ], flips, 2, on.light_shadows ? 1 : 0 );
+
+		if ( kind_picked >= 0 )
+			base::json_put ( args, "kind", comp::light_kind_names [ kind_picked ] );
+
+		if ( shadow_picked >= 0 )
+			base::json_put ( args, "shadows", shadow_picked == 1 );
+
+		command = kind_picked >= 0 || shadow_picked >= 0 ? "light_set" : nullptr;
+	} else if ( on.kind == comp::layer_kind::CAMERA ) {
+		int32_t focus_picked = inspector_pick ( studio::stage_id ( "camera_focus", id ), column, tall, "Depth of field", flips [ on.focus_blur ? 1 : 0 ], flips, 2, on.focus_blur ? 1 : 0 );
+
+		if ( focus_picked >= 0 )
+			base::json_put ( args, "on", focus_picked == 1 );
+
+		command = focus_picked >= 0 ? "camera_focus" : nullptr;
+	} else {
+		int32_t casts = inspector_pick ( studio::stage_id ( "casts_shadows", id ), column, tall, "Casts shadows", flips [ on.casts_shadows ? 1 : 0 ], flips, 2, on.casts_shadows ? 1 : 0 );
+		int32_t accepts = inspector_pick ( studio::stage_id ( "accepts_shadows", id ), column, tall, "Accepts shadows", flips [ on.accepts_shadows ? 1 : 0 ], flips, 2, on.accepts_shadows ? 1 : 0 );
+		int32_t lights = inspector_pick ( studio::stage_id ( "accepts_lights", id ), column, tall, "Accepts lights", flips [ on.accepts_lights ? 1 : 0 ], flips, 2, on.accepts_lights ? 1 : 0 );
+
+		if ( !comp::layer_property ( on, "extrusion" ) )
+			inspector_choice ( studio::stage_id ( "extrude", id ), studio::cut_top ( column, tall ), "Extrusion", "Add", "layer_material extrusion=" );
+
+		if ( casts >= 0 )
+			base::json_put ( args, "casts_shadows", casts == 1 );
+
+		if ( accepts >= 0 )
+			base::json_put ( args, "accepts_shadows", accepts == 1 );
+
+		if ( lights >= 0 )
+			base::json_put ( args, "accepts_lights", lights == 1 );
+
+		command = casts >= 0 || accepts >= 0 || lights >= 0 ? "layer_material" : nullptr;
+	}
+
+	if ( !command )
+		return false;
+
+	actions::registry_call ( command, args, result, error );
+
+	return true;
 }
 
 int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen ) {

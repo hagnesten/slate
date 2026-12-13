@@ -34,6 +34,8 @@ namespace workbench {
 
 	int32_t inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen );
 
+	bool inspector_scene ( comp::composition& in, comp::layer& on, draw::rect& column, float tall, uint64_t id );
+
 	void inspector_fact ( draw::rect row, const char* name, const char* value );
 
 	void inspector_layer ( comp::composition& in, comp::layer& on, draw::rect body );
