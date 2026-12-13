@@ -19,6 +19,8 @@ namespace comp {
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		double shutter = 180.0;
 		int32_t blur_samples = 8;
+		double work_from = 0.0;
+		double work_to = -1.0;
 		base::list < marker > markers;
 		base::list < layer > layers;
 	};
@@ -30,6 +32,10 @@ namespace comp {
 	int32_t composition_index ( const composition& in, uint64_t id );
 
 	bool composition_move ( composition& in, uint64_t id, int32_t to );
+
+	double composition_work_start ( const composition& in );
+
+	double composition_work_end ( const composition& in );
 
 	void composition_write ( const composition& from, base::json& out );
 

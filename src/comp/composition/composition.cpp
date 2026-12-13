@@ -1,5 +1,6 @@
 #include "comp/composition/composition.h"
 #include "base/strings/strings.h"
+#include "base/math/math.h"
 
 comp::layer* comp::composition_layer ( composition& in, uint64_t id ) {
 	for ( layer& each : in.layers )
@@ -53,6 +54,14 @@ bool comp::composition_move ( composition& in, uint64_t id, int32_t to ) {
 	return true;
 }
 
+double comp::composition_work_start ( const composition& in ) {
+	return base::clamp ( in.work_from, 0.0, in.duration );
+}
+
+double comp::composition_work_end ( const composition& in ) {
+	return in.work_to > in.work_from ? base::least ( in.work_to, in.duration ) : in.duration;
+}
+
 void comp::composition_write ( const composition& from, base::json& out ) {
 	base::json_put ( out, "id", static_cast < double > ( from.id ) );
 	base::json_put ( out, "name", from.name.get ( ) );
@@ -63,6 +72,11 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 	base::json_put ( out, "time", from.time );
 	base::json_put ( out, "shutter", from.shutter );
 	base::json_put ( out, "blur_samples", static_cast < double > ( from.blur_samples ) );
+
+	if ( from.work_to > from.work_from ) {
+		base::json_put ( out, "work_from", from.work_from );
+		base::json_put ( out, "work_to", from.work_to );
+	}
 
 	for ( int32_t i = 0; i < 4; i++ ) {
 		base::json& part = base::json_add ( base::json_set ( out, "background" ) );
@@ -103,6 +117,8 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 	out.time = base::json_number ( from, "time", 0.0 );
 	out.shutter = base::json_number ( from, "shutter", 180.0 );
 	out.blur_samples = static_cast < int32_t > ( base::json_number ( from, "blur_samples", 8.0 ) );
+	out.work_from = base::json_number ( from, "work_from", 0.0 );
+	out.work_to = base::json_number ( from, "work_to", -1.0 );
 
 	for ( int32_t i = 0; background && i < 4 && i < background->items.count ( ); i++ )
 		out.background [ i ] = static_cast < float > ( background->items [ i ].number );
