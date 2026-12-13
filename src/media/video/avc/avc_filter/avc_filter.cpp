@@ -4,6 +4,7 @@
 #include "media/video/avc/avc_reference/avc_reference.h"
 #include "media/video/avc/avc_planes/avc_planes.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 bool media::avc_coefficients_at ( const avc_decoder& decoder, int32_t address, int32_t x, int32_t y ) {
 	const avc_block& block = decoder.blocks [ address ];
@@ -222,56 +223,92 @@ void media::avc_filter_edge ( avc_decoder& decoder, int32_t address, int32_t pla
 }
 
 void media::avc_filter_picture ( avc_decoder& decoder ) {
-	const avc_sequence& sequence = *decoder.sequence;
-	int32_t format = sequence.separate ? 0 : sequence.chroma;
 	int32_t total = decoder.width_mbs * decoder.height_mbs;
 	int32_t columns = decoder.width_mbs;
 
-	for ( int32_t address = 0; address < total; address++ ) {
-		const avc_block& block = decoder.blocks [ address ];
+	if ( decoder.mbaff || decoder.height_mbs < 4 ) {
+		for ( int32_t address = 0; address < total; address++ )
+			avc_filter_block ( decoder, address );
 
-		if ( block.slice < 0 )
-			continue;
+		return;
+	}
 
-		const avc_slice_record& slice = decoder.slices [ block.slice ];
+	avc_filter_job job;
 
-		if ( slice.filter == 1 )
-			continue;
+	job.decoder = &decoder;
+	job.columns = columns;
+	job.done.resize ( decoder.height_mbs );
 
-		bool field = block.field;
-		int32_t place = decoder.mbaff ? address / 2 : address;
-		int32_t left_address = decoder.mbaff ? 2 * ( place - 1 ) : address - 1;
-		int32_t top_address = !decoder.mbaff ? address - columns : !field && address % 2 == 1 ? address - 1 : 2 * ( place - columns ) + 1;
-		bool left = place % columns != 0 && decoder.blocks [ left_address ].slice >= 0 && ( slice.filter != 2 || decoder.blocks [ left_address ].slice == block.slice );
-		bool top_row = place < columns;
-		bool top = ( decoder.mbaff ? !top_row || ( !field && address % 2 == 1 ) : !top_row ) && decoder.blocks [ top_address ].slice >= 0 && ( slice.filter != 2 || decoder.blocks [ top_address ].slice == block.slice );
-		bool doubled = decoder.mbaff && address % 2 == 0 && !top_row && !field && decoder.blocks [ address - 2 * columns + 1 ].field;
+	for ( int32_t& each : job.done )
+		each = 0;
 
-		for ( int32_t plane = 0; plane < ( format == 0 ? 1 : 3 ); plane++ ) {
-			bool luma_like = plane == 0 || format == 3;
-			int32_t width = luma_like ? 16 : avc_chroma_width ( decoder );
-			int32_t height = luma_like ? 16 : avc_chroma_height ( decoder );
+	host::share_each ( avc_filter_rows, &job, decoder.height_mbs );
+}
 
-			for ( int32_t pass = 0; pass < 2; pass++ ) {
-				bool vertical = pass == 0;
-				int32_t size = vertical ? width : height;
+void media::avc_filter_rows ( void* context, int32_t first, int32_t last ) {
+	avc_filter_job& job = *static_cast < avc_filter_job* > ( context );
+	int32_t columns = job.columns;
 
-				for ( int32_t edge = 0; edge < size; edge += 4 ) {
-					if ( edge == 0 && !( vertical ? left : top ) )
-						continue;
+	for ( int32_t row = first; row < last; row++ ) {
+		for ( int32_t x = 0; x < columns; x++ ) {
+			int32_t needed = x + 2 < columns ? x + 2 : columns;
 
-					if ( luma_like && block.wide && ( edge == 4 || edge == 12 ) )
-						continue;
+			for ( int32_t round = 0; row > 0 && __atomic_load_n ( &job.done [ row - 1 ], __ATOMIC_ACQUIRE ) < needed; round++ )
+				host::share_pause ( round );
 
-					if ( edge == 0 && !vertical && doubled ) {
-						avc_filter_edge ( decoder, address, plane, false, 0, true );
-						avc_filter_edge ( decoder, address, plane, false, 1, true );
+			avc_filter_block ( *job.decoder, row * columns + x );
+			__atomic_store_n ( &job.done [ row ], x + 1, __ATOMIC_RELEASE );
+		}
+	}
+}
 
-						continue;
-					}
+void media::avc_filter_block ( avc_decoder& decoder, int32_t address ) {
+	const avc_sequence& sequence = *decoder.sequence;
+	int32_t format = sequence.separate ? 0 : sequence.chroma;
+	int32_t columns = decoder.width_mbs;
+	const avc_block& block = decoder.blocks [ address ];
 
-					avc_filter_edge ( decoder, address, plane, vertical, edge, field );
+	if ( block.slice < 0 )
+		return;
+
+	const avc_slice_record& slice = decoder.slices [ block.slice ];
+
+	if ( slice.filter == 1 )
+		return;
+
+	bool field = block.field;
+	int32_t place = decoder.mbaff ? address / 2 : address;
+	int32_t left_address = decoder.mbaff ? 2 * ( place - 1 ) : address - 1;
+	int32_t top_address = !decoder.mbaff ? address - columns : !field && address % 2 == 1 ? address - 1 : 2 * ( place - columns ) + 1;
+	bool left = place % columns != 0 && decoder.blocks [ left_address ].slice >= 0 && ( slice.filter != 2 || decoder.blocks [ left_address ].slice == block.slice );
+	bool top_row = place < columns;
+	bool top = ( decoder.mbaff ? !top_row || ( !field && address % 2 == 1 ) : !top_row ) && decoder.blocks [ top_address ].slice >= 0 && ( slice.filter != 2 || decoder.blocks [ top_address ].slice == block.slice );
+	bool doubled = decoder.mbaff && address % 2 == 0 && !top_row && !field && decoder.blocks [ address - 2 * columns + 1 ].field;
+
+	for ( int32_t plane = 0; plane < ( format == 0 ? 1 : 3 ); plane++ ) {
+		bool luma_like = plane == 0 || format == 3;
+		int32_t width = luma_like ? 16 : avc_chroma_width ( decoder );
+		int32_t height = luma_like ? 16 : avc_chroma_height ( decoder );
+
+		for ( int32_t pass = 0; pass < 2; pass++ ) {
+			bool vertical = pass == 0;
+			int32_t size = vertical ? width : height;
+
+			for ( int32_t edge = 0; edge < size; edge += 4 ) {
+				if ( edge == 0 && !( vertical ? left : top ) )
+					continue;
+
+				if ( luma_like && block.wide && ( edge == 4 || edge == 12 ) )
+					continue;
+
+				if ( edge == 0 && !vertical && doubled ) {
+					avc_filter_edge ( decoder, address, plane, false, 0, true );
+					avc_filter_edge ( decoder, address, plane, false, 1, true );
+
+					continue;
 				}
+
+				avc_filter_edge ( decoder, address, plane, vertical, edge, field );
 			}
 		}
 	}
