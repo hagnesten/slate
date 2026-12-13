@@ -20,4 +20,8 @@ namespace proof {
 	void webp_put24 ( base::list < uint8_t >& out, uint32_t value );
 
 	bool webp_animations_play ( );
+
+	double vp8_round_trip ( int32_t width, int32_t height, int32_t quality );
+
+	bool webm_renders_with_vp8 ( );
 }

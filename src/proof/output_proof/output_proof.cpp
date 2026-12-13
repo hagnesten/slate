@@ -5,6 +5,9 @@
 #include "proof/studio_proof/studio_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
 #include "output/queue/queue.h"
+#include "output/keep/keep.h"
+#include "output/preset/preset.h"
+#include "media/video/mkv/mkv.h"
 #include "workbench/playback/playback.h"
 #include "workbench/views/inspector/inspector.h"
 #include "comp/project/project.h"
@@ -132,6 +135,56 @@ bool proof::frame_names_follow_the_pattern ( ) {
 	return base::equal ( a.get ( ), "out/shot_0007.png" ) && base::equal ( b.get ( ), "shot_0012.png" ) && base::equal ( c.get ( ), "C:/a.b/shot_0003" ) && base::equal ( d.get ( ), "f123.png" );
 }
 
+bool proof::exports_set_resolution_and_rate ( ) {
+	base::writer out;
+	base::writer pattern;
+	base::writer movie;
+	base::writer script;
+	base::list < uint8_t > file;
+	media::picture read;
+	media::film film;
+	base::json kept;
+	bool framed = true;
+
+	temp_path ( "slate_proof_shape_##.png", pattern );
+	temp_path ( "slate_proof_shape.mkv", movie );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	script.add ( "comp_create name=Wide width=64 height=36 rate=10 duration=1\nlayer_add_solid name=Fill color=#ff0000 width=64 height=36\nrender_add path=\"" ).add ( pattern.get ( ) ).add ( "\" width=32 height=32 rate=20\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\" codec=jpeg resolution=720p fit=fill rate=5\nrender_start" );
+
+	bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 2;
+	bool counted = ran && output::queue_now.jobs [ 0 ].total == 20 && output::queue_now.jobs [ 1 ].total == 5;
+
+	for ( int32_t i = 0; counted && i < 20; i++ ) {
+		base::writer name;
+
+		output::frame_path ( pattern.get ( ), i, name );
+		framed = framed && host::read_file ( name.get ( ), file ) && media::png_read ( file.data ( ), file.count ( ), read ) && read.width == 32 && read.height == 32;
+
+		if ( framed && i == 0 )
+			framed = read.rgba [ ( 2 * 32 + 16 ) * 4 + 3 ] == 0 && read.rgba [ ( 16 * 32 + 16 ) * 4 ] == 255 && read.rgba [ ( 16 * 32 + 16 ) * 4 + 3 ] == 255;
+
+		host::remove_file ( name.get ( ) );
+	}
+
+	bool moved = counted && host::read_file ( movie.get ( ), film.file ) && media::mkv_read ( film ) && film.width == 1280 && film.height == 720 && film.frames.count ( ) == 5 && film.rate > 4.99 && film.rate < 5.01;
+
+	host::remove_file ( movie.get ( ) );
+	output::queue_keep_write ( kept );
+	output::queue_keep_read ( kept );
+
+	bool remembered = output::queue_now.jobs.count ( ) == 2 && output::queue_now.jobs [ 1 ].width == 1280 && output::queue_now.jobs [ 1 ].rate == 5.0 && output::queue_now.jobs [ 1 ].fit == 1;
+	bool preset = actions::script_run ( "render_preset resolution=vertical rate=23.976 fit=fill", out ) == 0 && output::preset_now.width == 1080 && output::preset_now.height == 1920 && output::preset_now.fit == 1 && output::preset_now.rate > 23.97;
+	int32_t refused = actions::script_run ( "render_add path=odd.mp4 width=101 height=100\nrender_add path=x.mp4 resolution=8k\nrender_add path=x.mp4 rate=500\nrender_add path=x.mp4 fit=squash\nrender_preset width=20", out );
+
+	output::queue_reset ( );
+	output::preset_reset ( );
+	comp::project_reset ( );
+
+	return ran && counted && framed && moved && remembered && preset && refused == 5;
+}
+
 bool proof::queue_writes_sequences_and_gifs ( ) {
 	base::writer out;
 	base::writer movie;
@@ -189,7 +242,7 @@ bool proof::queue_writes_sequences_and_gifs ( ) {
 
 	host::remove_file ( movie.get ( ) );
 
-	int32_t refused = actions::script_run ( "render_add path=movie.webm\nrender_add path=x.gif from=2 to=1\nrender_add path=x.png format=gif\nrender_start\nrender_remove job=99", out );
+	int32_t refused = actions::script_run ( "render_add path=movie.flv format=flv\nrender_add path=x.gif from=2 to=1\nrender_add path=x.png format=gif\nrender_start\nrender_remove job=99", out );
 	bool cleared = actions::script_run ( "render_remove", out ) == 0 && output::queue_now.jobs.empty ( );
 
 	comp::project_reset ( );

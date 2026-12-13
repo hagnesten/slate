@@ -430,15 +430,22 @@ bool proof::deliver_panel_sets_output ( ) {
 
 	pointer_click ( page, rows.x + rows.w - 104.0f, rows.y + tall * 1.5f, 2.5 );
 	watch_frames ( page, 2.6, 3.0 );
-	pointer_click ( page, rows.x + rows.w - 30.0f, rows.y + tall * 2.5f, 3.5 );
+	pointer_click ( page, rows.x + rows.w - 30.0f, rows.y + tall * 3.5f, 3.5 );
 	watch_frames ( page, 3.6, 4.0 );
 
 	bool tuned = output::preset_now.quality == 85 && output::preset_now.scale == 50;
 
+	pointer_click ( page, rows.x + rows.w - 40.0f, rows.y + tall * 2.5f, 4.1 );
+	watch_frames ( page, 4.15, 4.3 );
+	pointer_click ( page, rows.x + rows.w - 40.0f, rows.y + tall * 4.5f, 4.35 );
+	watch_frames ( page, 4.4, 4.45 );
+
+	bool shaped = output::preset_now.width == 3840 && output::preset_now.height == 2160 && output::preset_now.rate > 23.9 && output::preset_now.rate < 24.0;
+
 	pointer_click ( page, add.x + add.w * 0.5f, add.y + add.h * 0.5f, 4.5 );
 	watch_frames ( page, 4.6, 5.0 );
 
-	bool queued = output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].format.is ( "mov" ) && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].quality == 85 && output::queue_now.jobs [ 0 ].scale == 50 && base::find ( output::queue_now.jobs [ 0 ].path.get ( ), "slate_proof_out/Promo_cut.mov" ) > 0;
+	bool queued = shaped && output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].format.is ( "mov" ) && output::queue_now.jobs [ 0 ].codec.is ( "h264" ) && output::queue_now.jobs [ 0 ].quality == 85 && output::queue_now.jobs [ 0 ].scale == 50 && output::queue_now.jobs [ 0 ].width == 3840 && output::queue_now.jobs [ 0 ].rate > 23.9 && base::find ( output::queue_now.jobs [ 0 ].path.get ( ), "slate_proof_out/Promo_cut.mov" ) > 0;
 
 	comp::project_reset ( );
 	output::queue_reset ( );

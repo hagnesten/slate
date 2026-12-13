@@ -4,6 +4,10 @@
 #include "media/images/webp/webp.h"
 #include "media/images/webp_anim/webp_anim.h"
 #include "media/video/mkv/mkv.h"
+#include "media/video/vp8_encode/vp8_encode.h"
+#include "proof/matte_proof/matte_proof.h"
+#include "comp/project/project.h"
+#include "actions/script/script.h"
 #include "base/digest/digest.h"
 #include "base/math/math.h"
 #include "host/files/files.h"
@@ -408,4 +412,73 @@ bool proof::webp_animations_play ( ) {
 	bool moved = read && media::film_picture ( movie, 1, first ) && first.rgba [ ( 2 * 44 + 2 ) * 4 + 3 ] == 0 && first.rgba [ ( 10 * 44 + 10 ) * 4 ] == still.rgba [ ( 2 * 36 + 2 ) * 4 ];
 
 	return read && placed && empty && moved && !media::webp_animated ( webp_sample_odd, webp_sample_odd_size );
+}
+
+double proof::vp8_round_trip ( int32_t width, int32_t height, int32_t quality ) {
+	media::picture source;
+	media::vp8_picture decoded;
+	base::list < uint8_t > coded;
+	base::list < uint8_t > back;
+	int32_t reach = base::least ( width, height ) / 3;
+	double error = 0.0;
+
+	source.width = width;
+	source.height = height;
+	source.rgba.resize ( width * height * 4 );
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			uint8_t* pixel = source.rgba.data ( ) + ( y * width + x ) * 4;
+			bool inside = ( x - width / 2 ) * ( x - width / 2 ) + ( y - height / 2 ) * ( y - height / 2 ) < reach * reach;
+
+			pixel [ 0 ] = static_cast < uint8_t > ( x * 255 / base::most ( width - 1, 1 ) );
+			pixel [ 1 ] = static_cast < uint8_t > ( y * 255 / base::most ( height - 1, 1 ) );
+			pixel [ 2 ] = static_cast < uint8_t > ( inside ? 220 : 60 );
+			pixel [ 3 ] = 255;
+		}
+	}
+
+	if ( !media::vp8_encode ( source, quality, coded ) || !media::vp8_decode ( coded.data ( ), coded.count ( ), decoded ) || decoded.width != width || decoded.height != height )
+		return 0.0;
+
+	back.resize ( width * height * 4 );
+	media::vp8_to_rgba ( decoded, back.data ( ) );
+
+	for ( int32_t i = 0; i < width * height; i++ ) {
+		for ( int32_t c = 0; c < 3; c++ ) {
+			double gap = static_cast < double > ( source.rgba [ i * 4 + c ] ) - static_cast < double > ( back [ i * 4 + c ] );
+
+			error += gap * gap;
+		}
+	}
+
+	double mean = error / static_cast < double > ( width * height * 3 );
+
+	return mean <= 0.0 ? 99.0 : 10.0 * static_cast < double > ( base::logarithm ( static_cast < float > ( 65025.0 / mean ) ) ) / 2.302585;
+}
+
+bool proof::webm_renders_with_vp8 ( ) {
+	double sharp = vp8_round_trip ( 96, 64, 90 );
+	double odd = vp8_round_trip ( 70, 45, 90 );
+	double tiny = vp8_round_trip ( 1, 1, 90 );
+	double rough = vp8_round_trip ( 96, 64, 20 );
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	media::picture frame;
+
+	temp_path ( "slate_proof_render.webm", path );
+	comp::project_reset ( );
+	script.add ( "comp_create name=Web width=160 height=96 duration=0.4 rate=10\nlayer_add_solid name=Back color=#203040 width=160 height=96\nlayer_add_shape name=Dot shape=ellipse width=40 color=#e6c34a\nrender_add path=\"" ).add ( path.get ( ) ).add ( "\"\nrender_start\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"" );
+
+	bool rendered = actions::script_run ( script.get ( ), out ) == 0;
+	const comp::footage* made = comp::project_find_footage ( "slate_proof_render.webm" );
+	bool read = rendered && made && made->film.frames.count ( ) == 4 && media::film_picture ( made->film, 2, frame ) && frame.width == 160 && frame.height == 96;
+	bool centered = read && frame.rgba [ ( 48 * 160 + 80 ) * 4 ] > 180 && frame.rgba [ ( 48 * 160 + 80 ) * 4 + 2 ] < 120 && frame.rgba [ ( 8 * 160 + 8 ) * 4 + 2 ] > 40 && frame.rgba [ ( 8 * 160 + 8 ) * 4 ] < 60;
+	int32_t refused = actions::script_run ( "render_add path=x.webm codec=h264\nrender_add path=x.mkv codec=vp8", out );
+
+	comp::project_reset ( );
+	host::remove_file ( path.get ( ) );
+
+	return sharp > 30.0 && odd > 28.0 && tiny > 32.0 && rough > 18.0 && rough < sharp && read && centered && refused == 2;
 }

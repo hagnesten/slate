@@ -203,6 +203,8 @@ const proof::entry proof::entries [ ] = {
 	{ "drafts_halve_footage", drafts_halve_footage },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
+	{ "webm_renders_with_vp8", webm_renders_with_vp8 },
+	{ "exports_set_resolution_and_rate", exports_set_resolution_and_rate },
 	{ "mxf_round_trips", mxf_round_trips },
 	{ "scenes_sort_shadow_focus_and_extrude", scenes_sort_shadow_focus_and_extrude },
 	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },
