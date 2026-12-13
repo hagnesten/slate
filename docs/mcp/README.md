@@ -292,7 +292,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | `slate_effect_move` | Reorders an effect; effects apply first to last. |
 | `slate_effect_remove` | Removes an effect. |
 | `slate_effect_list` | Lists a layer's effects with their settings. |
-| `slate_effect_kinds` | Lists every available effect. |
+| `slate_effect_kinds` | Lists every available effect with its group, settings and whether it has a GPU version (`gpu`). |
 
 Effect settings are animated like any property, named `fx1.radius`, `fx2.amount` and so on. Effects on an adjustment layer apply to everything below it, inside the adjustment layer's masks.
 

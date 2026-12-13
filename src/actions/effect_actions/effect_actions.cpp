@@ -270,6 +270,7 @@ bool actions::effect_kinds ( const base::json& args, base::json& result, base::w
 		base::json_put ( made, "group", each.group );
 		base::json_put ( made, "about", each.about );
 		base::json_put ( made, "settings", settings.get ( ) );
+		base::json_put ( made, "gpu", each.shade != nullptr );
 	}
 
 	return true;
