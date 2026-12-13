@@ -10,6 +10,7 @@
 #include "host/clock/clock.h"
 #include "host/speaker/speaker.h"
 #include "base/math/math.h"
+#include "base/writer/writer.h"
 
 studio::session_state studio::session_now;
 
@@ -125,6 +126,9 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 		session_draw ( );
 
+		if ( session_now.first_shown <= 0.0 )
+			session_now.first_shown = host::seconds_now ( ) - session_now.launched;
+
 		if ( frame_now.asked == frame_ask::MINIMIZE )
 			host::window_minimize ( );
 
@@ -148,6 +152,12 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 	host::speaker_close ( );
 	host::window_close ( );
+
+	if ( frame_limit > 0 ) {
+		base::writer line;
+
+		host::print ( line.add ( "first frame shown " ).number ( static_cast < int64_t > ( session_now.first_shown * 1000.0 + 0.5 ) ).add ( " ms after launch\n" ).get ( ) );
+	}
 
 	return shown ? 0 : 4;
 }

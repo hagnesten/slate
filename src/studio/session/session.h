@@ -12,6 +12,8 @@ namespace studio {
 		bool open = false;
 		bool serving = false;
 		base::list < char > incoming;
+		double launched = 0.0;
+		double first_shown = 0.0;
 	};
 
 	extern session_state session_now;

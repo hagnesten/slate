@@ -16,6 +16,7 @@
 #include "mcp/server/server.h"
 #include "actions/script/script.h"
 #include "host/files/files.h"
+#include "host/clock/clock.h"
 #include "templates/custom/custom.h"
 #include "workbench/views/thumbs/thumbs.h"
 #include "base/strings/strings.h"
@@ -48,6 +49,7 @@ double studio::argument_number ( const host::arguments& given, const char* name,
 }
 
 int32_t studio::run ( const host::arguments& given ) {
+	session_now.launched = host::seconds_now ( );
 	actions::registry_more = view_actions_add;
 
 	if ( argument_has ( given, "--version" ) ) {
