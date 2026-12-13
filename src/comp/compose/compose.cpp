@@ -1,5 +1,6 @@
 #include "comp/compose/compose.h"
 #include "comp/proxy/proxy.h"
+#include "comp/scene/scene.h"
 #include "draw/working/working.h"
 #include "draw/flow/flow.h"
 #include "comp/operators/operators.h"
@@ -743,8 +744,12 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
 	uint32_t seed = static_cast < uint32_t > ( which.id );
+	bool framed = layer_flat_now && flat_frame_now.on;
 
-	draw::canvas_size ( picture, in.width, in.height );
+	if ( framed )
+		place = draw::affine_join ( draw::affine_scale ( flat_frame_now.scale, flat_frame_now.scale ), draw::affine_join ( draw::affine_move ( -flat_frame_now.origin [ 0 ], -flat_frame_now.origin [ 1 ] ), place ) );
+
+	draw::canvas_size ( picture, framed ? flat_frame_now.width : in.width, framed ? flat_frame_now.height : in.height );
 	draw::canvas_clear ( picture, clear );
 
 	if ( text_pieced ( which ) ) {
@@ -906,7 +911,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );
 
-	if ( which.deep )
+	if ( which.deep && !layer_flat_now )
 		layer_depth ( in, which, time, picture );
 }
 
@@ -1077,6 +1082,9 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::canvas picture;
 	draw::region kept = draw::region_now;
+	bool flat = layer_flat_now;
+
+	layer_flat_now = false;
 
 	if ( depth > 0 )
 		draw::region_now.on = false;
@@ -1086,6 +1094,21 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- ) {
 		const layer& each = in.layers [ i ];
+
+		if ( each.deep && each.kind != layer_kind::CAMERA && each.kind != layer_kind::LIGHT && each.kind != layer_kind::ADJUSTMENT ) {
+			int32_t first = i;
+
+			while ( first > 0 && in.layers [ first - 1 ].deep && in.layers [ first - 1 ].kind != layer_kind::ADJUSTMENT )
+				first--;
+
+			if ( scene_needed ( in, time, first, i ) ) {
+				scene_draw ( in, time, first, i, depth, out );
+				i = first;
+
+				continue;
+			}
+		}
+
 		draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( each.blend, 0, draw::blend_count - 1 ) );
 		float opacity = layer_opacity ( in, each, time );
 		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
@@ -1167,4 +1190,5 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	}
 
 	draw::region_now = kept;
+	layer_flat_now = flat;
 }

@@ -103,6 +103,9 @@
     <Filter Include="src\actions\roto_actions">
       <UniqueIdentifier>{FE1C5C74-8DAB-43E2-ABCB-0F9244B8A817}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\scene_actions">
+      <UniqueIdentifier>{85E583A9-676F-4872-A9F3-66C587DB9F92}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
@@ -240,6 +243,9 @@
     </Filter>
     <Filter Include="src\comp\roto">
       <UniqueIdentifier>{6F78929E-F966-4C91-9A3D-3A29FE6E8531}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\scene">
+      <UniqueIdentifier>{1AAA7B50-7DED-4A7A-9128-95EE4C40BB4E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\solve">
       <UniqueIdentifier>{64C1E819-74D8-4A2E-B67C-80367D3A55F4}</UniqueIdentifier>
@@ -787,6 +793,9 @@
     <Filter Include="src\proof\runner">
       <UniqueIdentifier>{E50133EB-51F2-407D-9403-75A89271DDB2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\scene_proof">
+      <UniqueIdentifier>{6C047C9A-D836-4A02-A146-BF0B830950E7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\shape_proof">
       <UniqueIdentifier>{CCFAE667-4196-4618-A3C3-4EE4751BF661}</UniqueIdentifier>
     </Filter>
@@ -1059,6 +1068,9 @@
     <ClCompile Include="src\actions\roto_actions\roto_actions.cpp">
       <Filter>src\actions\roto_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\scene_actions\scene_actions.cpp">
+      <Filter>src\actions\scene_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
     </ClCompile>
@@ -1178,6 +1190,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\roto\roto.cpp">
       <Filter>src\comp\roto</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\scene\scene.cpp">
+      <Filter>src\comp\scene</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\solve\solve.cpp">
       <Filter>src\comp\solve</Filter>
@@ -1659,6 +1674,9 @@
     <ClCompile Include="src\proof\runner\runner.cpp">
       <Filter>src\proof\runner</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\scene_proof\scene_proof.cpp">
+      <Filter>src\proof\scene_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp">
       <Filter>src\proof\shape_proof</Filter>
     </ClCompile>
@@ -1914,6 +1932,9 @@
     <ClInclude Include="src\actions\roto_actions\roto_actions.h">
       <Filter>src\actions\roto_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\scene_actions\scene_actions.h">
+      <Filter>src\actions\scene_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
     </ClInclude>
@@ -2039,6 +2060,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\roto\roto.h">
       <Filter>src\comp\roto</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\scene\scene.h">
+      <Filter>src\comp\scene</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\solve\solve.h">
       <Filter>src\comp\solve</Filter>
@@ -2537,6 +2561,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\runner\runner.h">
       <Filter>src\proof\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\scene_proof\scene_proof.h">
+      <Filter>src\proof\scene_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\shape_proof\shape_proof.h">
       <Filter>src\proof\shape_proof</Filter>
