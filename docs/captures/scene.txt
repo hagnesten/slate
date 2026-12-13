@@ -1,0 +1,27 @@
+comp_create name="Scene" width=1920 height=1080 duration=4
+comp_set background=#0e1114
+layer_add_solid name=Floor color=#4a525c width=6000 height=6000
+layer_3d
+property_set property=position value=960,760,1500
+property_set property=rotation_x value=90
+layer_add_solid name=Card color=#3e7bd6 width=420 height=300
+layer_3d
+property_set property=position value=1500,610,700
+property_set property=rotation_y value=-25
+layer_material casts_shadows=true
+layer_add_text text="SLATE" name=Title size=260 color=#e6c34a
+layer_3d
+property_set property=position value=820,728,0
+property_set property=rotation_y value=-22
+layer_material casts_shadows=true extrusion=70 side_color=#9a7d22
+layer_add_light name=Key ambient=10 intensity=140
+property_set property=position value=150,150,-500
+light_set shadows=true shadow_darkness=75 shadow_diffusion=4
+layer_add_light name=Fill ambient=0 intensity=30 color=#9fb8ff
+property_set property=position value=1900,200,-800
+layer_add_camera
+property_set property=position value=960,-150,-2300
+property_set property=rotation_x value=-16
+camera_focus distance=2380 aperture=40
+layer_select layer=Title
+comp_time time=1

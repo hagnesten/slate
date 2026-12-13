@@ -32,6 +32,10 @@ Layers can be 3D, seen in perspective through a camera that moves and zooms:
 
 ![3D layers and a camera](docs/media/export_depth.gif)
 
+3D layers sort by depth per pixel, lights cast soft shadows, text and shapes extrude with lit sides, and the camera has depth of field:
+
+![Extruded text, shadows and depth of field](docs/media/scene_render.png)
+
 Motion blur is a per-layer switch. The gray disc below has it off, the yellow disc and the bar have it on:
 
 ![Motion blur](docs/media/export_blur.gif)
