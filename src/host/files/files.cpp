@@ -1,6 +1,7 @@
 #include "host/files/files.h"
 #include "host/syscalls/syscalls.h"
 #include "base/strings/strings.h"
+#include "base/writer/writer.h"
 #include "base/math/math.h"
 #include "host/win32/win32.h"
 
@@ -36,6 +37,28 @@ bool host::read_file ( const char* path, base::list < uint8_t >& out ) {
 	CloseHandle ( file );
 
 	return fine;
+}
+
+bool host::read_part ( const char* path, int64_t offset, int32_t size, base::list < uint8_t >& out ) {
+	wchar_t wide [ 1024 ];
+	uint32_t got = 0;
+
+	out.clear ( );
+	base::widen ( path, wide, 1024 );
+
+	win32::handle file = CreateFileW ( wide, win32::generic_read, win32::share_read, nullptr, win32::open_existing, win32::attribute_normal, nullptr );
+
+	if ( file == win32::bad_handle ( ) )
+		return false;
+
+	out.resize ( size );
+
+	bool fine = size >= 0 && SetFilePointerEx ( file, offset, nullptr, 0 ) && ReadFile ( file, out.data ( ), static_cast < uint32_t > ( size ), &got, nullptr );
+
+	CloseHandle ( file );
+	out.resize ( fine ? static_cast < int32_t > ( got ) : 0 );
+
+	return fine && static_cast < int32_t > ( got ) == size;
 }
 
 bool host::write_file ( const char* path, const void* data, int64_t size ) {
@@ -85,6 +108,38 @@ bool host::make_folder ( const char* path ) {
 	base::widen ( path, wide, 1024 );
 
 	return CreateDirectoryW ( wide, nullptr ) != 0 || GetLastError ( ) == win32::already_exists;
+}
+
+bool host::list_folder ( const char* path, base::list < folder_entry >& out ) {
+	wchar_t wide [ 1024 ];
+	char name [ 1024 ];
+	base::writer pattern;
+	win32::find_data found;
+
+	out.clear ( );
+	pattern.add ( path ).add ( base::ends ( path, "\\" ) || base::ends ( path, "/" ) ? "*" : "\\*" );
+	base::widen ( pattern.get ( ), wide, 1024 );
+
+	win32::handle search = FindFirstFileW ( wide, &found );
+
+	if ( search == win32::bad_handle ( ) )
+		return false;
+
+	do {
+		base::narrow ( found.name, name, 1024 );
+
+		if ( base::equal ( name, "." ) || base::equal ( name, ".." ) )
+			continue;
+
+		folder_entry& made = out.emplace ( );
+
+		made.name = base::text ( name );
+		made.folder = ( found.attributes & win32::attribute_folder ) != 0;
+	} while ( FindNextFileW ( search, &found ) );
+
+	FindClose ( search );
+
+	return true;
 }
 
 void host::print ( const char* text ) {
@@ -152,6 +207,24 @@ bool host::read_file ( const char* path, base::list < uint8_t >& out ) {
 	return fine;
 }
 
+bool host::read_part ( const char* path, int64_t offset, int32_t size, base::list < uint8_t >& out ) {
+	out.clear ( );
+
+	long file = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( path ), 0, 0 );
+
+	if ( file < 0 || size < 0 )
+		return false;
+
+	out.resize ( size );
+
+	long got = system_call ( call_read_at, file, reinterpret_cast < long > ( out.data ( ) ), size, static_cast < long > ( offset ) );
+
+	system_call ( call_close, file );
+	out.resize ( got > 0 ? static_cast < int32_t > ( got ) : 0 );
+
+	return got == size;
+}
+
 bool host::write_file ( const char* path, const void* data, int64_t size ) {
 	long file = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( path ), 01101, 0644 );
 
@@ -192,6 +265,59 @@ bool host::make_folder ( const char* path ) {
 	long made = system_call ( call_mkdir_at, open_at_here, reinterpret_cast < long > ( path ), 0755 );
 
 	return made == 0 || made == -17;
+}
+
+bool host::list_folder ( const char* path, base::list < folder_entry >& out ) {
+	uint8_t chunk [ 8192 ];
+
+	out.clear ( );
+
+	long folder = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( path ), open_folder, 0 );
+
+	if ( folder < 0 )
+		return false;
+
+	for ( ;; ) {
+		long got = system_call ( call_read_folder, folder, reinterpret_cast < long > ( chunk ), static_cast < long > ( sizeof ( chunk ) ) );
+
+		if ( got <= 0 )
+			break;
+
+		for ( long at = 0; at + 19 < got; ) {
+			uint16_t span = static_cast < uint16_t > ( chunk [ at + 16 ] | ( chunk [ at + 17 ] << 8 ) );
+			uint8_t kind = chunk [ at + 18 ];
+			const char* name = reinterpret_cast < const char* > ( chunk + at + 19 );
+
+			if ( span == 0 )
+				break;
+
+			if ( !base::equal ( name, "." ) && !base::equal ( name, ".." ) ) {
+				folder_entry& made = out.emplace ( );
+
+				made.name = base::text ( name );
+				made.folder = kind == 4;
+
+				if ( kind == 0 || kind == 10 ) {
+					base::writer full;
+
+					full.add ( path ).add ( base::ends ( path, "/" ) ? "" : "/" ).add ( name );
+
+					long inner = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( full.get ( ) ), open_folder, 0 );
+
+					made.folder = inner >= 0;
+
+					if ( inner >= 0 )
+						system_call ( call_close, inner );
+				}
+			}
+
+			at += span;
+		}
+	}
+
+	system_call ( call_close, folder );
+
+	return true;
 }
 
 void host::print ( const char* text ) {

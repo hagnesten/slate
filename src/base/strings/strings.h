@@ -15,7 +15,13 @@ namespace base {
 
 	bool starts ( const char* text, const char* head );
 
+	bool ends ( const char* text, const char* tail );
+
+	bool ends_loose ( const char* text, const char* tail );
+
 	int32_t find ( const char* text, const char* part );
+
+	int32_t find_loose ( const char* text, const char* part );
 
 	bool parse_number ( const char* text, double& out );
 

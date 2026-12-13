@@ -24,6 +24,9 @@ namespace host {
 	constexpr long call_open_at = 257;
 	constexpr long call_mkdir_at = 258;
 	constexpr long call_unlink_at = 263;
+	constexpr long call_read_folder = 217;
+	constexpr long call_read_at = 17;
+	constexpr long open_folder = 0200000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
 		long result = 0;
@@ -53,6 +56,9 @@ namespace host {
 	constexpr long call_clock = 113;
 	constexpr long call_unmap = 215;
 	constexpr long call_map = 222;
+	constexpr long call_read_folder = 61;
+	constexpr long call_read_at = 67;
+	constexpr long open_folder = 040000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
 		register long x8 __asm__ ( "x8" ) = number;

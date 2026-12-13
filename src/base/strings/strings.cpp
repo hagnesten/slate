@@ -52,6 +52,20 @@ bool base::starts ( const char* text, const char* head ) {
 	return true;
 }
 
+bool base::ends ( const char* text, const char* tail ) {
+	int32_t whole = length ( text );
+	int32_t part = length ( tail );
+
+	return text && tail && part <= whole && equal ( text + whole - part, tail );
+}
+
+bool base::ends_loose ( const char* text, const char* tail ) {
+	int32_t whole = length ( text );
+	int32_t part = length ( tail );
+
+	return text && tail && part <= whole && equal_loose ( text + whole - part, tail );
+}
+
 int32_t base::find ( const char* text, const char* part ) {
 	if ( !text || !part )
 		return no_index;
@@ -59,6 +73,23 @@ int32_t base::find ( const char* text, const char* part ) {
 	for ( int32_t i = 0; text [ i ]; i++ )
 		if ( starts ( text + i, part ) )
 			return i;
+
+	return no_index;
+}
+
+int32_t base::find_loose ( const char* text, const char* part ) {
+	if ( !text || !part )
+		return no_index;
+
+	for ( int32_t i = 0; text [ i ] || !part [ 0 ]; i++ ) {
+		int32_t k = 0;
+
+		while ( part [ k ] && text [ i + k ] && lower ( text [ i + k ] ) == lower ( part [ k ] ) )
+			k++;
+
+		if ( !part [ k ] )
+			return i;
+	}
 
 	return no_index;
 }

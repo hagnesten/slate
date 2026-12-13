@@ -19,6 +19,18 @@ namespace win32 {
 	constexpr uint32_t standard_input = 0xFFFFFFF6u;
 	constexpr uint32_t heap_zeroed = 8;
 
+	constexpr uint32_t attribute_folder = 0x10;
+
+	struct find_data {
+		uint32_t attributes = 0;
+		uint32_t times [ 6 ] = { };
+		uint32_t size_high = 0;
+		uint32_t size_low = 0;
+		uint32_t reserved [ 2 ] = { };
+		wchar_t name [ 260 ] = { };
+		wchar_t short_name [ 14 ] = { };
+	};
+
 	inline handle bad_handle ( ) { return reinterpret_cast < handle > ( static_cast < intptr_t > ( -1 ) ); }
 }
 
@@ -36,9 +48,13 @@ extern "C" {
 	__declspec ( dllimport ) int32_t CloseHandle ( void* object );
 	__declspec ( dllimport ) int32_t PeekNamedPipe ( void* pipe, void* data, uint32_t room, uint32_t* got, uint32_t* waiting, uint32_t* left );
 	__declspec ( dllimport ) int32_t GetFileSizeEx ( void* file, int64_t* size );
+	__declspec ( dllimport ) int32_t SetFilePointerEx ( void* file, int64_t distance, int64_t* moved, uint32_t method );
 	__declspec ( dllimport ) uint32_t GetFileAttributesW ( const wchar_t* path );
 	__declspec ( dllimport ) int32_t DeleteFileW ( const wchar_t* path );
 	__declspec ( dllimport ) int32_t CreateDirectoryW ( const wchar_t* path, void* security );
+	__declspec ( dllimport ) void* FindFirstFileW ( const wchar_t* pattern, win32::find_data* found );
+	__declspec ( dllimport ) int32_t FindNextFileW ( void* search, win32::find_data* found );
+	__declspec ( dllimport ) int32_t FindClose ( void* search );
 	__declspec ( dllimport ) uint32_t GetLastError ( );
 	__declspec ( dllimport ) void* GetStdHandle ( uint32_t which );
 	__declspec ( dllimport ) int32_t QueryPerformanceCounter ( int64_t* ticks );
