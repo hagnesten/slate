@@ -42,7 +42,22 @@ namespace media {
 		int32_t mx = 0;
 		int32_t my = 0;
 		int32_t cost = 0;
+		int32_t shape = 0;
+		int32_t parts = 1;
+		int32_t part_mv [ 4 ] [ 2 ] = { };
+		int32_t part_mvd [ 4 ] [ 2 ] = { };
 	};
+
+	constexpr int32_t avc_shape_parts [ 4 ] = { 1, 2, 2, 4 };
+
+	constexpr int32_t avc_shape_areas [ 4 ] [ 4 ] [ 4 ] = {
+		{ { 0, 0, 4, 4 } },
+		{ { 0, 0, 4, 2 }, { 0, 2, 4, 2 } },
+		{ { 0, 0, 2, 4 }, { 2, 0, 2, 4 } },
+		{ { 0, 0, 2, 2 }, { 2, 0, 2, 2 }, { 0, 2, 2, 2 }, { 2, 2, 2, 2 } }
+	};
+
+	constexpr int32_t avc_shape_bits [ 4 ] = { 1, 3, 3, 9 };
 
 	void avc_put_ue ( base::bits_out& out, uint32_t value );
 
@@ -55,6 +70,8 @@ namespace media {
 	void avc_write_sequence ( const avc_encoder& encoder, base::list < uint8_t >& rbsp );
 
 	void avc_write_set ( const avc_encoder& encoder, base::list < uint8_t >& rbsp );
+
+	bool avc_prefers_wide ( const int32_t* source, const int32_t* prediction );
 
 	void avc_encode_begin ( avc_encoder& encoder, int32_t width, int32_t height, int32_t quality );
 
@@ -82,7 +99,11 @@ namespace media {
 
 	bool avc_emit_levels ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, const int32_t* levels );
 
-	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t ptype, int32_t itype, int32_t mvd_x, int32_t mvd_y );
+	int32_t avc_try_shape ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t shape, avc_plan& plan );
+
+	void avc_place_shape ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
+
+	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t itype, const avc_plan& plan );
 
 	void avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_decoder& decoder, int32_t address );
 
