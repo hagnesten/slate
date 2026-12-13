@@ -433,6 +433,9 @@
     <Filter Include="src\fx\maps">
       <UniqueIdentifier>{9F8EAB3A-192E-4A70-88AE-0E4FD0F6F90C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\matte_shaders">
+      <UniqueIdentifier>{21727DF8-38CB-4455-BB76-6B80C6E7EFD2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\paint_shaders">
       <UniqueIdentifier>{1E285D42-2FDE-4202-AAA2-1AD9AA09D5DB}</UniqueIdentifier>
     </Filter>
@@ -1872,6 +1875,9 @@
     <ClCompile Include="src\fx\maps\maps.cpp">
       <Filter>src\fx\maps</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\matte_shaders\matte_shaders.cpp">
+      <Filter>src\fx\matte_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\paint_shaders\paint_shaders.cpp">
       <Filter>src\fx\paint_shaders</Filter>
     </ClCompile>
@@ -3134,6 +3140,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\maps\maps.h">
       <Filter>src\fx\maps</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\matte_shaders\matte_shaders.h">
+      <Filter>src\fx\matte_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\paint_shaders\paint_shaders.h">
       <Filter>src\fx\paint_shaders</Filter>

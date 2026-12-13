@@ -52,6 +52,7 @@
 #include "fx/simulate_shaders/simulate_shaders.h"
 #include "fx/union_shaders/union_shaders.h"
 #include "fx/paint_shaders/paint_shaders.h"
+#include "fx/matte_shaders/matte_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -238,6 +239,7 @@ void fx::catalog_fill ( ) {
 	simulate_shaders_add ( );
 	union_shaders_add ( );
 	paint_shaders_add ( );
+	matte_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

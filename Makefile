@@ -173,6 +173,7 @@ SOURCES = \
 	src/fx/looks/looks.cpp \
 	src/fx/map_shaders/map_shaders.cpp \
 	src/fx/maps/maps.cpp \
+	src/fx/matte_shaders/matte_shaders.cpp \
 	src/fx/paint_shaders/paint_shaders.cpp \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
@@ -596,6 +597,7 @@ HEADERS = \
 	src/fx/looks/looks.h \
 	src/fx/map_shaders/map_shaders.h \
 	src/fx/maps/maps.h \
+	src/fx/matte_shaders/matte_shaders.h \
 	src/fx/paint_shaders/paint_shaders.h \
 	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
