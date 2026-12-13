@@ -126,6 +126,10 @@ WebM movies decode through Slate's own VP8 decoder, inter frames and hidden refe
 
 ![A VP8 WebM on the timeline](docs/media/webm.png)
 
+VP9 WebM movies decode through Slate's own VP9 decoder, all four profiles from 8-bit 4:2:0 to 12-bit 4:4:4, with tiles, superframes and resized reference frames:
+
+![A VP9 WebM on the timeline](docs/media/vp9.png)
+
 Ogg Vorbis sound, and the Vorbis tracks inside WebM and Matroska files, decode through Slate's own Vorbis decoder:
 
 ![An Ogg Vorbis file beside a WebM](docs/media/vorbis.png)
