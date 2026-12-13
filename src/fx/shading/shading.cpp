@@ -85,10 +85,12 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 	base::copy ( &params [ 57 ], &when.seed, 4 );
 
 	if ( of.rounds ) {
+		draw::canvas start = picture;
+
 		for ( int32_t round = 0; ; round++ ) {
 			entries.clear ( );
 
-			if ( !of.rounds ( picture, values, when, round, params + param_room * 4, entries ) )
+			if ( !of.rounds ( start, values, when, round, params + param_room * 4, entries ) )
 				return true;
 
 			shading_table ( entries, table );
