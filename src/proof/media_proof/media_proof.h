@@ -36,6 +36,8 @@ namespace proof {
 
 	bool h264_decodes_what_it_encodes ( );
 
+	bool h264_reorders_b_frames ( );
+
 	bool avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder );
 
 	bool avc_picture_of ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, media::picture& out );

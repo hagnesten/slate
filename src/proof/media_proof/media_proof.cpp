@@ -575,6 +575,81 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0;
 }
 
+bool proof::h264_reorders_b_frames ( ) {
+	media::avc_encoder* coder = new media::avc_encoder ( );
+	media::mov_writer made;
+	media::picture frame;
+	base::list < uint8_t > setup;
+	base::list < media::avc_access > units;
+	int32_t frames = 11;
+	int32_t bidirectional = 0;
+
+	frame.width = 64;
+	frame.height = 48;
+	frame.rgba.resize ( 64 * 48 * 4 );
+	media::avc_encode_open ( *coder, 64, 48, 80, true );
+	media::avc_encode_setup ( *coder, setup );
+	media::mov_begin ( made, coder->width, coder->height, 25.0, 0, true );
+	media::mov_coded ( made, setup.data ( ), setup.count ( ) );
+
+	for ( int32_t step = 0; step <= frames; step++ ) {
+		units.clear ( );
+
+		if ( step < frames ) {
+			for ( int32_t p = 0; p < 64 * 48; p++ ) {
+				int32_t x = p % 64;
+				int32_t y = p / 64;
+				bool dot = x >= 4 + step * 4 && x < 16 + step * 4 && y >= 16 && y < 32;
+
+				frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : 30 + x );
+				frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 220 : 40 + y );
+				frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 30 : 90 );
+				frame.rgba [ p * 4 + 3 ] = 255;
+			}
+
+			media::avc_encode_push ( *coder, frame, units );
+		} else {
+			media::avc_encode_flush ( *coder, units );
+		}
+
+		for ( const media::avc_access& unit : units ) {
+			media::mov_frame_shown ( made, unit.bytes.data ( ), unit.bytes.count ( ), unit.display );
+
+			if ( !unit.key )
+				media::mov_not_key ( made );
+
+			bidirectional += unit.bytes.count ( ) > 4 && ( unit.bytes [ 4 ] & 0x1F ) == 1 && ( unit.bytes [ 4 ] & 0x60 ) == 0 ? 1 : 0;
+		}
+	}
+
+	media::mov_end ( made );
+	delete coder;
+
+	media::film read;
+	media::picture back;
+	bool placed = true;
+
+	read.file = made.file;
+
+	bool parsed = media::mov_read ( read ) && read.frames.count ( ) == frames;
+
+	for ( int32_t step = 0; parsed && step < frames; step++ ) {
+		placed = placed && media::film_picture ( read, step, back ) && back.width == 64;
+
+		int32_t inside = placed ? back.rgba [ ( 24 * 64 + 9 + step * 4 ) * 4 + 1 ] : 0;
+		int32_t outside = placed ? back.rgba [ ( 24 * 64 + 21 + step * 4 ) * 4 + 1 ] : 255;
+
+		placed = placed && inside > 180 && ( step * 4 + 21 >= 64 || outside < 120 );
+	}
+
+	base::writer said;
+
+	said.add ( "h264 reordered: " ).number ( bidirectional ).add ( " B frames, " ).add ( placed ? "every frame in place" : "frames out of place" ).add ( "\n" );
+	host::print ( said.get ( ) );
+
+	return parsed && placed && bidirectional >= 4;
+}
+
 bool proof::avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder ) {
 	media::avc_decoder* decoder = new media::avc_decoder ( );
 	bool fine = media::avc_setup ( *decoder, setup.data ( ), setup.count ( ) ) && media::avc_sample ( *decoder, sample.data ( ), sample.count ( ) );
