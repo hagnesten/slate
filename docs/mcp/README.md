@@ -153,6 +153,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_paint_list` | Lists a layer's paint strokes. |
 | `slate_paint_remove` | Removes stroke number `stroke`, the last when left out. |
 | `slate_paint_clear` | Removes every stroke from a layer. |
+| `slate_fill_remove` | Removes an object by filling a `region` (x,y corners) or `box` (x,y,width,height) in the layer's pixels; `method` is `time` (median of `samples` frames between `from` and `to`) or `edge` (grown in from around it), with a `soften`ed edge. |
+| `slate_fill_list` | Lists a layer's filled regions. |
+| `slate_fill_clear` | Removes every filled region from a layer. |
 | `slate_roto_brush` | Cuts a subject out of a layer: `keep` is a stroke along it (x,y pairs in the layer's pixels), `drop` an optional stroke over background; it learns the colors at `at`, follows the subject from `from` to `to` and keeps a matte with `feather`, `choke` and `contrast`. |
 | `slate_roto_refine` | Changes a cutout's `feather`, `choke`, `contrast` and `reach`, or turns it `on` and off. |
 | `slate_roto_clear` | Removes a layer's cutout. |

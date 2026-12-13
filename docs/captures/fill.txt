@@ -1,0 +1,21 @@
+comp_create name=Street width=1280 height=720 rate=24 duration=3
+layer_add_solid name=Wall color=#b9a58a width=1280 height=720
+fx_gradient start=#d8c7ad end=#8f7a60 angle=0
+layer_add_shape name=Walker shape=rectangle width=90 color=#2e6fa3
+property_set property=size value=90,240
+key_add property=position time=0 value=200,420
+key_add property=position time=3 value=1080,420
+layer_add_shape name=Sign shape=rectangle width=160 color=#c2412e
+property_set property=size value=160,90
+property_set property=position value=980,180
+comp_create name=Cleaned width=1280 height=720 rate=24 duration=3
+comp_set background=#1b2330
+layer_add_comp source=Street name=Before
+property_set property=scale value=48,48
+property_set property=position value=325,360
+layer_add_comp source=Street name=After
+property_set property=scale value=48,48
+property_set property=position value=955,360
+fill_remove box=420,280,200,300 soften=2
+fill_remove method=edge box=880,120,200,120 soften=3
+comp_time time=1
