@@ -143,6 +143,25 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 		base::json_put ( out, "bus", static_cast < double > ( from.bus ) );
 
 	base::json_put ( out, "deep", from.deep );
+
+	if ( from.casts_shadows )
+		base::json_put ( out, "casts_shadows", true );
+
+	if ( !from.accepts_shadows )
+		base::json_put ( out, "accepts_shadows", false );
+
+	if ( !from.accepts_lights )
+		base::json_put ( out, "accepts_lights", false );
+
+	if ( from.light_kind != 0 )
+		base::json_put ( out, "light_kind", static_cast < double > ( from.light_kind ) );
+
+	if ( from.light_shadows )
+		base::json_put ( out, "light_shadows", true );
+
+	if ( from.focus_blur )
+		base::json_put ( out, "focus_blur", true );
+
 	base::json_put ( out, "blend", static_cast < double > ( from.blend ) );
 	base::json_put ( out, "label", static_cast < double > ( from.label ) );
 	base::json_put ( out, "width", static_cast < double > ( from.width ) );
@@ -256,7 +275,13 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.muted = base::json_flag ( from, "muted", false );
 	out.bus = static_cast < uint64_t > ( base::json_number ( from, "bus", 0.0 ) );
 	out.deep = base::json_flag ( from, "deep", false );
-	out.blend = static_cast < int32_t > ( base::json_number ( from, "blend", 0.0 ) );
+	out.casts_shadows = base::json_flag ( from, "casts_shadows", false );
+	out.accepts_shadows = base::json_flag ( from, "accepts_shadows", true );
+	out.accepts_lights = base::json_flag ( from, "accepts_lights", true );
+	out.light_kind = static_cast < int32_t > ( base::json_number ( from, "light_kind", 0.0 ) );
+	out.light_shadows = base::json_flag ( from, "light_shadows", false );
+	out.focus_blur = base::json_flag ( from, "focus_blur", false );
+	out.blend =static_cast < int32_t > ( base::json_number ( from, "blend", 0.0 ) );
 	out.label = static_cast < int32_t > ( base::json_number ( from, "label", 0.0 ) );
 	out.width = static_cast < float > ( base::json_number ( from, "width", 0.0 ) );
 	out.height = static_cast < float > ( base::json_number ( from, "height", 0.0 ) );

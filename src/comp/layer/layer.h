@@ -47,6 +47,12 @@ namespace comp {
 		bool muted = false;
 		uint64_t bus = 0;
 		bool deep = false;
+		bool casts_shadows = false;
+		bool accepts_shadows = true;
+		bool accepts_lights = true;
+		int32_t light_kind = 0;
+		bool light_shadows = false;
+		bool focus_blur = false;
 		int32_t blend = 0;
 		int32_t label = 0;
 		float width = 0.0f;
