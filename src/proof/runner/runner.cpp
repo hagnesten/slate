@@ -136,6 +136,7 @@ const proof::entry proof::entries [ ] = {
 	{ "work_area_bounds_playback_and_renders", work_area_bounds_playback_and_renders },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
+	{ "strokes_and_spectrum_draw", strokes_and_spectrum_draw },
 	{ "camera_solver_recovers_a_known_move", camera_solver_recovers_a_known_move },
 	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },

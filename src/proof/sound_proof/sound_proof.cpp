@@ -532,6 +532,58 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	return sketched && smoothed && grown && refused == 5;
 }
 
+bool proof::strokes_and_spectrum_draw ( ) {
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	draw::canvas full;
+	draw::canvas half;
+	draw::canvas bars;
+
+	temp_path ( "slate_proof_khz.wav", path );
+	sound_tone ( made, 48000, 2, 1000.0f, 2.0f, 0.5f );
+	comp::project_reset ( );
+
+	if ( !media::wav_write ( made, 16, file ) || !host::write_file ( path.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Draw width=320 height=180 rate=10 duration=2\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_khz.wav\nlayer_add_solid name=Bars color=#000000 width=320 height=180\nfx_audio_spectrum bands=16 height=100 top_frequency=8000 start=0,90 end=100,90 color=#ffffff\nlayer_add_solid name=Full color=#000000 width=320 height=180\nmask_add shape=rectangle x=160 y=90 width=120 height=120 mode=none\nfx_stroke width=4 color=#ffffff\nlayer_add_solid name=Half color=#000000 width=320 height=180\nmask_add shape=rectangle x=160 y=90 width=120 height=120 mode=none\nfx_stroke width=4 color=#ffffff end=50" );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* sketch = comp::project_find ( "Draw" );
+	const comp::layer* whole = sketch ? comp::composition_find ( *sketch, "Full" ) : nullptr;
+	const comp::layer* part = sketch ? comp::composition_find ( *sketch, "Half" ) : nullptr;
+	const comp::layer* spectrum = sketch ? comp::composition_find ( *sketch, "Bars" ) : nullptr;
+
+	if ( !built || !whole || !part || !spectrum )
+		return false;
+
+	comp::layer_picture ( *sketch, *whole, 1.0, full, 0 );
+	comp::layer_picture ( *sketch, *part, 1.0, half, 0 );
+	comp::layer_picture ( *sketch, *spectrum, 1.0, bars, 0 );
+
+	int32_t lit_full = 0;
+	int32_t lit_half = 0;
+
+	for ( int32_t i = 0; i < full.width * full.height; i++ ) {
+		lit_full += full.rgba [ i * 4 ] > 0.5f ? 1 : 0;
+		lit_half += half.rgba [ i * 4 ] > 0.5f ? 1 : 0;
+	}
+
+	const float* center = full.rgba.data ( ) + ( 90 * 320 + 160 ) * 4;
+	const float* edge = full.rgba.data ( ) + ( 30 * 320 + 160 ) * 4;
+	const float* loud = bars.rgba.data ( ) + ( 130 * 320 + 190 ) * 4;
+	const float* quiet = bars.rgba.data ( ) + ( 130 * 320 + 50 ) * 4;
+	bool stroked = edge [ 0 ] > 0.5f && center [ 0 ] < 0.1f && lit_full > 400 && base::absolute ( static_cast < float > ( lit_half ) * 2.0f - static_cast < float > ( lit_full ) ) < static_cast < float > ( lit_full ) * 0.15f;
+	bool heard = loud [ 0 ] > 0.5f && quiet [ 0 ] < 0.1f;
+
+	comp::project_reset ( );
+
+	return stroked && heard;
+}
+
 bool proof::auto_reframe_follows_the_action ( ) {
 	base::writer out;
 	draw::canvas middle;

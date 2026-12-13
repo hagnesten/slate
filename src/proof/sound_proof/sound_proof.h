@@ -36,6 +36,8 @@ namespace proof {
 
 	bool auto_reframe_follows_the_action ( );
 
+	bool strokes_and_spectrum_draw ( );
+
 	bool work_area_bounds_playback_and_renders ( );
 
 	float time_sample ( const draw::canvas& from, int32_t x, int32_t channel );
