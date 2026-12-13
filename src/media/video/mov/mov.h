@@ -2,8 +2,11 @@
 
 #include "media/video/avi/avi.h"
 #include "media/spill/spill.h"
+#include "media/sound/aac_encode/aac_encode.h"
 
 namespace media {
+	constexpr int32_t mov_sound_bitrate = 256000;
+
 	struct mov_writer {
 		base::list < uint8_t > file;
 		spill disk;
@@ -12,6 +15,8 @@ namespace media {
 		base::list < uint8_t > frame_delta;
 		base::list < uint64_t > sound_at;
 		base::list < uint32_t > sound_count;
+		base::list < uint32_t > sound_sizes;
+		aac_encoder* sound_coder = nullptr;
 		base::list < int32_t > open;
 		base::list < uint8_t > setup;
 		bool plain = false;
@@ -67,6 +72,12 @@ namespace media {
 	void mov_not_key ( mov_writer& into );
 
 	void mov_sound ( mov_writer& into, const float* stereo, int32_t frames );
+
+	void mov_sound_packets ( mov_writer& into, const base::list < base::list < uint8_t > >& packets );
+
+	void mov_release ( mov_writer& into );
+
+	void mov_sound_entry ( mov_writer& into );
 
 	void mov_matrix ( mov_writer& into );
 

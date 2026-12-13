@@ -45,8 +45,24 @@ uint32_t media::mov_name ( const char* tag ) {
 	return mov_number ( reinterpret_cast < const uint8_t* > ( tag ), 4 );
 }
 
+void media::mov_release ( mov_writer& into ) {
+	if ( !into.sound_coder )
+		return;
+
+	into.sound_coder->~aac_encoder ( );
+	base::release ( into.sound_coder );
+	into.sound_coder = nullptr;
+}
+
 void media::mov_begin ( mov_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, bool plain ) {
+	mov_release ( into );
 	into = mov_writer { };
+
+	if ( plain && sound_rate > 0 ) {
+		into.sound_coder = new ( base::allocate ( sizeof ( aac_encoder ) ) ) aac_encoder ( );
+		aac_encoder_start ( *into.sound_coder, sound_rate, 2, mov_sound_bitrate );
+	}
+
 	into.width = width;
 	into.height = height;
 	into.rate = rate > 0.0 ? rate : 24.0;
@@ -95,9 +111,33 @@ void media::mov_not_key ( mov_writer& into ) {
 		into.frame_delta.back ( ) = 1;
 }
 
+void media::mov_sound_packets ( mov_writer& into, const base::list < base::list < uint8_t > >& packets ) {
+	for ( const base::list < uint8_t >& packet : packets ) {
+		into.sound_at.push ( static_cast < uint64_t > ( spill_at ( into.disk, into.file ) ) );
+		into.sound_count.push ( 1 );
+		into.sound_sizes.push ( static_cast < uint32_t > ( packet.count ( ) ) );
+		into.file.reserve ( into.file.count ( ) + packet.count ( ) );
+
+		for ( uint8_t each : packet )
+			into.file.push ( each );
+
+		spill_flush ( into.disk, into.file );
+	}
+}
+
 void media::mov_sound ( mov_writer& into, const float* stereo, int32_t frames ) {
 	if ( into.sound_rate < 1 || frames < 1 )
 		return;
+
+	if ( into.sound_coder ) {
+		base::list < base::list < uint8_t > > packets;
+
+		aac_encode_push ( *into.sound_coder, stereo, frames, packets );
+		mov_sound_packets ( into, packets );
+		into.sound_frames += frames;
+
+		return;
+	}
 
 	into.sound_at.push ( static_cast < uint64_t > ( spill_at ( into.disk, into.file ) ) );
 	into.sound_count.push ( static_cast < uint32_t > ( frames ) );
@@ -144,9 +184,19 @@ void media::mov_end ( mov_writer& into ) {
 	uint32_t scale = static_cast < uint32_t > ( into.rate * 1000.0 + 0.5 );
 	uint32_t frames = static_cast < uint32_t > ( into.frame_at.count ( ) );
 	uint32_t length = frames * 1000;
+	bool coded = into.sound_coder != nullptr;
+
+	if ( coded && into.sound_frames > 0 ) {
+		base::list < base::list < uint8_t > > packets;
+
+		aac_encode_finish ( *into.sound_coder, packets );
+		mov_sound_packets ( into, packets );
+	}
+
 	int64_t data_size = spill_at ( into.disk, out ) - into.data_at;
 	bool heard = into.sound_rate > 0 && into.sound_frames > 0;
 	bool wide = spill_at ( into.disk, out ) > 0xFFFFFFFFll;
+	uint32_t packet_count = static_cast < uint32_t > ( into.sound_sizes.count ( ) );
 
 	spill_number ( into.disk, out, into.data_at + 8, static_cast < uint64_t > ( data_size ), 8 );
 
@@ -174,7 +224,7 @@ void media::mov_end ( mov_writer& into ) {
 	for ( int32_t track = 0; track < ( heard ? 2 : 1 ); track++ ) {
 		bool sound = track == 1;
 		uint32_t media_scale = sound ? static_cast < uint32_t > ( into.sound_rate ) : scale;
-		uint32_t media_length = sound ? static_cast < uint32_t > ( into.sound_frames ) : length;
+		uint32_t media_length = sound ? ( coded ? packet_count * aac_frame_lines : static_cast < uint32_t > ( into.sound_frames ) ) : length;
 		uint32_t shown = sound ? static_cast < uint32_t > ( static_cast < double > ( into.sound_frames ) * static_cast < double > ( scale ) / static_cast < double > ( into.sound_rate ) ) : length;
 		const base::list < uint64_t >& places = sound ? into.sound_at : into.frame_at;
 
@@ -196,6 +246,19 @@ void media::mov_end ( mov_writer& into ) {
 		mov_put ( out, sound ? 0 : static_cast < uint32_t > ( into.width ) << 16, 4 );
 		mov_put ( out, sound ? 0 : static_cast < uint32_t > ( into.height ) << 16, 4 );
 		mov_close ( into );
+
+		if ( sound && coded ) {
+			mov_open ( into, "edts" );
+			mov_open ( into, "elst" );
+			mov_put ( out, 0, 4 );
+			mov_put ( out, 1, 4 );
+			mov_put ( out, shown, 4 );
+			mov_put ( out, aac_frame_lines, 4 );
+			mov_put ( out, 0x00010000, 4 );
+			mov_close ( into );
+			mov_close ( into );
+		}
+
 		mov_open ( into, "mdia" );
 		mov_open ( into, "mdhd" );
 		mov_put ( out, 0, 4 );
@@ -247,13 +310,13 @@ void media::mov_end ( mov_writer& into ) {
 		mov_open ( into, "stsd" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 1, 4 );
-		bool coded = !into.setup.empty ( );
+		bool pictured = !into.setup.empty ( );
 		bool prores = into.prores >= 0 && into.prores < 6;
 		bool vc3 = into.vc3 > 0;
-		const char* title = prores ? prores_names [ into.prores ] : vc3 ? "Avid DNxHR" : coded ? "H.264" : "Photo JPEG";
+		const char* title = prores ? prores_names [ into.prores ] : vc3 ? "Avid DNxHR" : pictured ? "H.264" : "Photo JPEG";
 		int32_t title_size = base::length ( title );
 
-		mov_open ( into, sound ? "sowt" : prores ? prores_tags [ into.prores ] : vc3 ? into.vc3 >= 1270 ? "AVdh" : "AVdn" : coded ? "avc1" : "jpeg" );
+		mov_open ( into, sound ? ( coded ? "mp4a" : "sowt" ) : prores ? prores_tags [ into.prores ] : vc3 ? into.vc3 >= 1270 ? "AVdh" : "AVdn" : pictured ? "avc1" : "jpeg" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 0, 2 );
 		mov_put ( out, 1, 2 );
@@ -274,6 +337,9 @@ void media::mov_end ( mov_writer& into ) {
 				mov_put ( out, 4, 4 );
 				mov_put ( out, 2, 4 );
 			}
+
+			if ( coded )
+				mov_sound_entry ( into );
 		} else {
 			mov_put ( out, 0, 2 );
 			mov_put ( out, 0, 2 );
@@ -294,7 +360,7 @@ void media::mov_end ( mov_writer& into ) {
 			mov_put ( out, prores && into.prores >= 4 ? 32 : 24, 2 );
 			mov_put ( out, 0xFFFF, 2 );
 
-			if ( coded && !prores ) {
+			if ( pictured && !prores ) {
 				mov_open ( into, "avcC" );
 
 				for ( uint8_t each : into.setup )
@@ -309,8 +375,8 @@ void media::mov_end ( mov_writer& into ) {
 		mov_open ( into, "stts" );
 		mov_put ( out, 0, 4 );
 		mov_put ( out, 1, 4 );
-		mov_put ( out, sound ? static_cast < uint32_t > ( into.sound_frames ) : frames, 4 );
-		mov_put ( out, sound ? 1 : 1000, 4 );
+		mov_put ( out, sound ? ( coded ? packet_count : static_cast < uint32_t > ( into.sound_frames ) ) : frames, 4 );
+		mov_put ( out, sound ? ( coded ? aac_frame_lines : 1 ) : 1000, 4 );
 		mov_close ( into );
 
 		uint32_t keys = 0;
@@ -358,11 +424,14 @@ void media::mov_end ( mov_writer& into ) {
 		mov_close ( into );
 		mov_open ( into, "stsz" );
 		mov_put ( out, 0, 4 );
-		mov_put ( out, sound ? 1 : 0, 4 );
-		mov_put ( out, sound ? static_cast < uint32_t > ( into.sound_frames ) : frames, 4 );
+		mov_put ( out, sound && !coded ? 1 : 0, 4 );
+		mov_put ( out, sound ? ( coded ? packet_count : static_cast < uint32_t > ( into.sound_frames ) ) : frames, 4 );
 
 		for ( int32_t i = 0; !sound && i < into.frame_size.count ( ); i++ )
 			mov_put ( out, into.frame_size [ i ], 4 );
+
+		for ( int32_t i = 0; sound && coded && i < into.sound_sizes.count ( ); i++ )
+			mov_put ( out, into.sound_sizes [ i ], 4 );
 
 		mov_close ( into );
 		mov_open ( into, wide ? "co64" : "stco" );
@@ -383,6 +452,36 @@ void media::mov_end ( mov_writer& into ) {
 		mov_close ( into );
 	}
 
+	mov_close ( into );
+	mov_release ( into );
+}
+
+void media::mov_sound_entry ( mov_writer& into ) {
+	base::list < uint8_t >& out = into.file;
+	uint8_t config [ 2 ] = { };
+	uint32_t average = static_cast < uint32_t > ( mov_sound_bitrate );
+
+	aac_specific_config ( *into.sound_coder, config );
+	mov_open ( into, "esds" );
+	mov_put ( out, 0, 4 );
+	out.push ( 0x03 );
+	out.push ( 25 );
+	mov_put ( out, 2, 2 );
+	out.push ( 0 );
+	out.push ( 0x04 );
+	out.push ( 17 );
+	out.push ( 0x40 );
+	out.push ( 0x15 );
+	mov_put ( out, 6144 / 8 * 2, 3 );
+	mov_put ( out, average, 4 );
+	mov_put ( out, average, 4 );
+	out.push ( 0x05 );
+	out.push ( 2 );
+	out.push ( config [ 0 ] );
+	out.push ( config [ 1 ] );
+	out.push ( 0x06 );
+	out.push ( 1 );
+	out.push ( 0x02 );
 	mov_close ( into );
 }
 

@@ -92,6 +92,7 @@ void output::queue_fail ( job& which, const char* note ) {
 	host::stream_close ( which.bundle.disk.out );
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
+	media::mov_release ( which.reel );
 	which.reel = media::mov_writer { };
 	which.coder = media::avc_encoder { };
 	which.bundle = media::mkv_writer { };
