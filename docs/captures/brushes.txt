@@ -1,0 +1,20 @@
+comp_create name=Gallery width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Tiles width=1280 height=720
+fx_radial_gradient inner=#e6c34a outer=#1b2330 radius=160
+fx_motion_tile tile_width=25 tile_height=33 mirror=1 phase=50
+layer_add_solid name=Canvas width=560 height=300
+fx_gradient start=#2e6fa3 end=#e6c34a angle=30
+fx_fractal_noise size=40 contrast=200 amount=45
+fx_brush_strokes length=18 randomness=40
+property_set property=position value=330,190
+layer_add_solid name=Relief width=560 height=300
+fx_gradient start=#c2412e end=#e6c34a angle=0
+fx_fractal_noise size=30 contrast=250 amount=50
+fx_color_emboss relief=3
+property_set property=position value=950,190
+layer_add_solid name=Smooth width=560 height=300
+fx_fractal_noise size=10 contrast=400
+fx_smart_blur radius=6 threshold=40
+property_set property=position value=640,530
+comp_time time=1

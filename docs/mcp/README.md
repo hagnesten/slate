@@ -241,6 +241,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Audio | `high_cut`, `low_cut`, `echo`, `reverb`, `compressor`, `distortion`, `tremolo`, `stereo_width`, `noise_reduction`; these change a layer's sound, not its picture |
 | Reflection | `environment` reflects the layer with id `environment_layer` on the picture |
 | Grain | `match_grain` adds grain matching the layer with id `reference_layer` |
+| Brushes | `compound_blur` (by the layer with id `blur_layer`), `smart_blur`, `color_emboss`, `brush_strokes`, `motion_tile` |
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
 | Blur | `gaussian_blur`, `box_blur`, `directional_blur`, `sharpen`, `zoom_blur`, `spin_blur`, `unsharp_mask`, `tilt_shift`, `median`, `high_pass` |
 | Color | `brightness_contrast`, `hue_saturation`, `levels`, `exposure`, `invert`, `tint`, `tritone`, `fill`, `posterize`, `threshold`, `black_white`, `color_balance`, `vibrance`, `temperature`, `sepia`, `solarize`, `gamma`, `channel_mixer`, `shadows_highlights`, `lift_gamma_gain`, `color_replace`, `leave_color`, `bleach_bypass`, `s_curve`, `fade`, `auto_levels`, `equalize`, `curves`, `lut` |
