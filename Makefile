@@ -230,6 +230,7 @@ SOURCES = \
 	src/media/video/h264_tables/h264_tables.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
+	src/media/video/mxf/mxf.cpp \
 	src/media/video/prores/prores.cpp \
 	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
@@ -250,6 +251,7 @@ SOURCES = \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
+	src/proof/mxf_proof/mxf_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
@@ -522,6 +524,8 @@ HEADERS = \
 	src/media/video/h264_tables/h264_tables.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
+	src/media/video/mxf/mxf.h \
+	src/media/video/mxf_tables/mxf_tables.h \
 	src/media/video/prores/prores.h \
 	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
@@ -542,6 +546,7 @@ HEADERS = \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
+	src/proof/mxf_proof/mxf_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
 	src/proof/preview_proof/preview_proof.h \

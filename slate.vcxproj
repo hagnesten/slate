@@ -231,6 +231,7 @@
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp" />
     <ClCompile Include="src\media\video\mkv\mkv.cpp" />
     <ClCompile Include="src\media\video\mov\mov.cpp" />
+    <ClCompile Include="src\media\video\mxf\mxf.cpp" />
     <ClCompile Include="src\media\video\prores\prores.cpp" />
     <ClCompile Include="src\media\video\vc3\vc3.cpp" />
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp" />
@@ -251,6 +252,7 @@
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
+    <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
@@ -523,6 +525,8 @@
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h" />
     <ClInclude Include="src\media\video\mkv\mkv.h" />
     <ClInclude Include="src\media\video\mov\mov.h" />
+    <ClInclude Include="src\media\video\mxf\mxf.h" />
+    <ClInclude Include="src\media\video\mxf_tables\mxf_tables.h" />
     <ClInclude Include="src\media\video\prores\prores.h" />
     <ClInclude Include="src\media\video\vc3\vc3.h" />
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h" />
@@ -543,6 +547,7 @@
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
     <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
+    <ClInclude Include="src\proof\mxf_proof\mxf_proof.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />

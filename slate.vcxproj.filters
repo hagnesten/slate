@@ -697,6 +697,12 @@
     <Filter Include="src\media\video\mov">
       <UniqueIdentifier>{55D0B7F7-A1D2-4248-99CA-ED987FE5A5BA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\mxf">
+      <UniqueIdentifier>{BAE63147-13D9-4665-B7C5-C45DA3B3B07B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\mxf_tables">
+      <UniqueIdentifier>{8E0BA4E6-2102-460B-8DBA-AEF181541901}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\prores">
       <UniqueIdentifier>{24C85769-B6D6-4037-A388-B5449E1D3C7A}</UniqueIdentifier>
     </Filter>
@@ -762,6 +768,9 @@
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\mxf_proof">
+      <UniqueIdentifier>{5F7060A7-E215-41DC-A662-A582FEA1A6FE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\output_proof">
       <UniqueIdentifier>{CD12CC92-C618-4618-B31D-F30D18EC76D2}</UniqueIdentifier>
@@ -1569,6 +1578,9 @@
     <ClCompile Include="src\media\video\mov\mov.cpp">
       <Filter>src\media\video\mov</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\mxf\mxf.cpp">
+      <Filter>src\media\video\mxf</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\prores\prores.cpp">
       <Filter>src\media\video\prores</Filter>
     </ClCompile>
@@ -1628,6 +1640,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp">
+      <Filter>src\proof\mxf_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\output_proof\output_proof.cpp">
       <Filter>src\proof\output_proof</Filter>
@@ -2439,6 +2454,12 @@
     <ClInclude Include="src\media\video\mov\mov.h">
       <Filter>src\media\video\mov</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\mxf\mxf.h">
+      <Filter>src\media\video\mxf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\mxf_tables\mxf_tables.h">
+      <Filter>src\media\video\mxf_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\prores\prores.h">
       <Filter>src\media\video\prores</Filter>
     </ClInclude>
@@ -2498,6 +2519,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\mxf_proof\mxf_proof.h">
+      <Filter>src\proof\mxf_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\output_proof\output_proof.h">
       <Filter>src\proof\output_proof</Filter>
