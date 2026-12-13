@@ -1,4 +1,5 @@
 #include "comp/project/project.h"
+#include "media/color/spaces/spaces.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 
@@ -11,6 +12,8 @@ uint64_t comp::project_stamp = 1;
 void comp::project_reset ( ) {
 	project_now = project { };
 	history_now = history { };
+	draw::working_set ( draw::working_default );
+	footage_cache_now.clear ( );
 	project_stamp++;
 }
 
@@ -105,6 +108,9 @@ void comp::project_write ( base::json& out ) {
 	base::json_put ( out, "active", static_cast < double > ( project_now.active ) );
 	base::json_put ( out, "selected", static_cast < double > ( project_now.selected ) );
 
+	if ( project_now.working != draw::working_default )
+		base::json_put ( out, "working", media::spaces [ project_now.working ].name );
+
 	for ( const footage& each : project_now.media )
 		footage_write ( each, base::json_add ( base::json_set ( out, "media" ) ) );
 
@@ -127,6 +133,15 @@ bool comp::project_read ( const base::json& from ) {
 	made.active = static_cast < uint64_t > ( base::json_number ( from, "active", 0.0 ) );
 	made.selected = static_cast < uint64_t > ( base::json_number ( from, "selected", 0.0 ) );
 
+	int32_t working = media::space_find ( base::json_text ( from, "working", media::spaces [ draw::working_default ].name ) );
+
+	made.working = working >= 0 && media::spaces [ working ].working ? working : draw::working_default;
+
+	if ( made.working != draw::working_now.space )
+		footage_cache_now.clear ( );
+
+	draw::working_set ( made.working );
+
 	for ( const base::json& each : comps->items ) {
 		composition read;
 
@@ -142,7 +157,7 @@ bool comp::project_read ( const base::json& from ) {
 		uint64_t id = static_cast < uint64_t > ( base::json_number ( media->items [ i ], "id", 0.0 ) );
 		footage* held = project_footage ( id );
 
-		if ( held && held->path.is ( base::json_text ( media->items [ i ], "path", "" ) ) ) {
+		if ( held && held->path.is ( base::json_text ( media->items [ i ], "path", "" ) ) && held->space == footage_space_of ( media->items [ i ] ) && held->working == made.working ) {
 			made.media.push ( *held );
 
 			continue;

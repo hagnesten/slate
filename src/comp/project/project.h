@@ -2,6 +2,7 @@
 
 #include "comp/composition/composition.h"
 #include "comp/footage/footage.h"
+#include "draw/working/working.h"
 
 namespace comp {
 	struct project {
@@ -10,6 +11,7 @@ namespace comp {
 		uint64_t next_id = 1;
 		uint64_t active = 0;
 		uint64_t selected = 0;
+		int32_t working = draw::working_default;
 		base::text path;
 		int64_t changes = 0;
 	};

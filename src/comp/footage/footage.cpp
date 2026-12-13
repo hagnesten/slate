@@ -9,6 +9,9 @@
 #include "media/images/psd/psd.h"
 #include "media/images/webp/webp.h"
 #include "draw/svg/svg.h"
+#include "draw/working/working.h"
+#include "media/color/spaces/spaces.h"
+#include "base/matrix/matrix.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -17,22 +20,64 @@ base::list < comp::footage_shown > comp::footage_cache_now;
 
 int32_t comp::footage_cache_next = 0;
 
-void comp::footage_fill ( const media::picture& from, draw::canvas& out ) {
+void comp::footage_fill ( const media::picture& from, draw::canvas& out, int32_t space ) {
+	int32_t used = space >= 0 && space < media::space_count ? space : 0;
+	media::curve transfer = media::spaces [ used ].transfer;
+	bool moved = media::spaces [ used ].primaries != media::spaces [ draw::working_now.space ].primaries;
 	float decode [ 256 ];
+	float matrix [ 9 ];
 
 	for ( int32_t i = 0; i < 256; i++ )
-		decode [ i ] = draw::to_linear ( static_cast < float > ( i ) / 255.0f );
+		decode [ i ] = transfer == media::curve::SRGB ? draw::to_linear ( static_cast < float > ( i ) / 255.0f ) : media::curve_decode ( transfer, static_cast < float > ( i ) / 255.0f );
 
+	draw::working_import_matrix ( used, matrix );
 	draw::canvas_size ( out, from.width, from.height );
 
 	for ( int32_t i = 0; i < from.width * from.height; i++ ) {
 		float alpha = static_cast < float > ( from.rgba [ i * 4 + 3 ] ) / 255.0f;
+		float rgb [ 3 ] = { decode [ from.rgba [ i * 4 ] ], decode [ from.rgba [ i * 4 + 1 ] ], decode [ from.rgba [ i * 4 + 2 ] ] };
 
-		out.rgba [ i * 4 ] = decode [ from.rgba [ i * 4 ] ] * alpha;
-		out.rgba [ i * 4 + 1 ] = decode [ from.rgba [ i * 4 + 1 ] ] * alpha;
-		out.rgba [ i * 4 + 2 ] = decode [ from.rgba [ i * 4 + 2 ] ] * alpha;
+		if ( moved )
+			base::matrix_apply ( matrix, rgb, rgb );
+
+		out.rgba [ i * 4 ] = rgb [ 0 ] * alpha;
+		out.rgba [ i * 4 + 1 ] = rgb [ 1 ] * alpha;
+		out.rgba [ i * 4 + 2 ] = rgb [ 2 ] * alpha;
 		out.rgba [ i * 4 + 3 ] = alpha;
 	}
+}
+
+void comp::footage_floats ( draw::canvas& pixels, int32_t space ) {
+	int32_t used = space >= 0 && space < media::space_count ? space : 1;
+	media::curve transfer = media::spaces [ used ].transfer;
+	bool moved = media::spaces [ used ].primaries != media::spaces [ draw::working_now.space ].primaries;
+	float matrix [ 9 ];
+
+	if ( transfer == media::curve::LINEAR && !moved )
+		return;
+
+	draw::working_import_matrix ( used, matrix );
+
+	for ( int32_t i = 0; i < pixels.width * pixels.height; i++ ) {
+		float* pixel = pixels.rgba.data ( ) + i * 4;
+		float alpha = pixel [ 3 ];
+		float rgb [ 3 ];
+
+		for ( int32_t c = 0; c < 3; c++ )
+			rgb [ c ] = media::curve_decode ( transfer, alpha > 0.0f ? pixel [ c ] / alpha : 0.0f );
+
+		if ( moved )
+			base::matrix_apply ( matrix, rgb, rgb );
+
+		for ( int32_t c = 0; c < 3; c++ )
+			pixel [ c ] = rgb [ c ] * alpha;
+	}
+}
+
+int32_t comp::footage_space_of ( const base::json& from ) {
+	const char* name = base::json_text ( from, "space", "" );
+
+	return name [ 0 ] ? media::space_find ( name ) : -1;
 }
 
 void comp::footage_hear ( footage& into, const media::sound& read ) {
@@ -53,11 +98,17 @@ void comp::footage_hear ( footage& into, const media::sound& read ) {
 	}
 }
 
-bool comp::footage_still ( const uint8_t* data, int64_t size, draw::canvas& out ) {
+bool comp::footage_still ( const uint8_t* data, int64_t size, draw::canvas& out, int32_t space ) {
 	media::picture image;
 
-	if ( media::exr_is ( data, size ) )
-		return media::exr_read ( data, size, out.width, out.height, out.rgba );
+	if ( media::exr_is ( data, size ) ) {
+		if ( !media::exr_read ( data, size, out.width, out.height, out.rgba ) )
+			return false;
+
+		footage_floats ( out, space );
+
+		return true;
+	}
 
 	if ( size > 0 && ( data [ 0 ] == '<' || data [ 0 ] == 0xEF || draw::svg_blank ( static_cast < char > ( data [ 0 ] ) ) ) && draw::svg_is ( data, size ) )
 		return draw::svg_read ( data, size, out );
@@ -67,7 +118,7 @@ bool comp::footage_still ( const uint8_t* data, int64_t size, draw::canvas& out 
 	if ( !read || image.width < 1 || image.height < 1 )
 		return false;
 
-	footage_fill ( image, out );
+	footage_fill ( image, out, space );
 
 	return true;
 }
@@ -115,7 +166,7 @@ bool comp::footage_load_stills ( footage& into, const char* pattern ) {
 			break;
 	}
 
-	if ( first > 1 || !footage_still ( file.data ( ), file.count ( ), into.pixels ) )
+	if ( first > 1 || !footage_still ( file.data ( ), file.count ( ), into.pixels, into.space ) )
 		return false;
 
 	into.film = media::film { };
@@ -156,6 +207,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 	into.path = base::text ( path );
 	into.missing = true;
+	into.working = draw::working_now.space;
 	footage_cache_now.clear ( );
 
 	for ( int32_t i = 0; path [ i ]; i++ )
@@ -189,7 +241,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		if ( into.film.frames.count ( ) == 1 )
 			into.film.frames.clear ( );
 
-		footage_fill ( image, into.pixels );
+		footage_fill ( image, into.pixels, into.space );
 		into.missing = false;
 
 		return true;
@@ -212,7 +264,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 		into.film.audio = media::sound { };
 		into.film.audio.samples.clear ( );
-		footage_fill ( image, into.pixels );
+		footage_fill ( image, into.pixels, into.space );
 		into.missing = false;
 
 		return true;
@@ -227,7 +279,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
-	if ( !footage_still ( file.data ( ), file.count ( ), into.pixels ) )
+	if ( !footage_still ( file.data ( ), file.count ( ), into.pixels, into.space ) )
 		return false;
 
 	into.missing = false;
@@ -263,11 +315,11 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	slot.id = from.id;
 	slot.frame = frame;
 
-	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
+	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
 		return slot.pixels;
 
 	if ( !from.film.stills && media::film_picture ( from.film, frame, image ) && image.width == from.film.width && image.height == from.film.height ) {
-		footage_fill ( image, slot.pixels );
+		footage_fill ( image, slot.pixels, from.space );
 	} else {
 		slot.pixels.width = from.pixels.width;
 		slot.pixels.height = from.pixels.height;
@@ -306,11 +358,15 @@ void comp::footage_write ( const footage& from, base::json& out ) {
 
 	if ( from.film.stills )
 		base::json_put ( out, "rate", from.film.rate );
+
+	if ( from.space >= 0 )
+		base::json_put ( out, "space", media::spaces [ from.space ].name );
 }
 
 void comp::footage_read ( const base::json& from, footage& out ) {
 	out = footage { };
 	out.id = static_cast < uint64_t > ( base::json_number ( from, "id", 0.0 ) );
+	out.space = footage_space_of ( from );
 	footage_load ( out, base::json_text ( from, "path", "" ) );
 	out.name = base::text ( base::json_text ( from, "name", "" ) );
 

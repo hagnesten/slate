@@ -21,6 +21,8 @@ namespace comp {
 		base::list < float > peaks;
 		int32_t heard_rate = 0;
 		int32_t heard_channels = 0;
+		int32_t space = -1;
+		int32_t working = 1;
 		bool missing = false;
 	};
 
@@ -38,7 +40,11 @@ namespace comp {
 
 	extern int32_t footage_cache_next;
 
-	void footage_fill ( const media::picture& from, draw::canvas& out );
+	void footage_fill ( const media::picture& from, draw::canvas& out, int32_t space = -1 );
+
+	void footage_floats ( draw::canvas& pixels, int32_t space );
+
+	int32_t footage_space_of ( const base::json& from );
 
 	void footage_hear ( footage& into, const media::sound& read );
 
@@ -54,7 +60,7 @@ namespace comp {
 
 	constexpr int64_t footage_still_room = 0x70000000;
 
-	bool footage_still ( const uint8_t* data, int64_t size, draw::canvas& out );
+	bool footage_still ( const uint8_t* data, int64_t size, draw::canvas& out, int32_t space = -1 );
 
 	void footage_numbered ( const char* pattern, int32_t number, base::writer& out );
 
