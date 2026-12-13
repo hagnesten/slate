@@ -16,6 +16,8 @@ namespace base {
 
 	constexpr int32_t magnitude ( int32_t value ) { return value < 0 ? -value : value; }
 
+	double error_function ( double value );
+
 	constexpr float mix ( float a, float b, float t ) { return a + ( b - a ) * t; }
 
 	float floor ( float value );

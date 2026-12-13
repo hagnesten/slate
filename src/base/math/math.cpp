@@ -272,3 +272,12 @@ bool base::finite ( float value ) {
 
 	return ( bits & 0x7F800000u ) != 0x7F800000u;
 }
+
+double base::error_function ( double value ) {
+	double z = value < 0.0 ? -value : value;
+	double t = 1.0 / ( 1.0 + 0.5 * z );
+	double poly = -1.26551223 + t * ( 1.00002368 + t * ( 0.37409196 + t * ( 0.09678418 + t * ( -0.18628806 + t * ( 0.27886807 + t * ( -1.13520398 + t * ( 1.48851587 + t * ( -0.82215223 + t * 0.17087277 ) ) ) ) ) ) ) );
+	double complement = t * exponent_wide ( -z * z + poly );
+
+	return value >= 0.0 ? 1.0 - complement : complement - 1.0;
+}
