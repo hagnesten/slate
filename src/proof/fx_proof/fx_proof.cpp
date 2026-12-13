@@ -240,6 +240,44 @@ bool proof::roto_brush_follows_a_subject ( ) {
 	return first && followed && kept && off && refused == 3 && cleared;
 }
 
+bool proof::object_removal_fills_from_time_and_edges ( ) {
+	base::writer out;
+	draw::canvas moving;
+	draw::canvas still;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Scene width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Sky color=#2050c0 width=200 height=100\nlayer_add_shape name=Ball shape=ellipse width=30 color=#e03020\nkey_add property=position time=0 value=50,50\nkey_add property=position time=1 value=110,50\ncomp_create name=Dot width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Grass color=#30a040 width=200 height=100\nlayer_add_shape name=Spot shape=ellipse width=16 color=#ffffff\nproperty_set property=position value=100,50\ncomp_create name=Clean width=200 height=100 rate=10 duration=2\nlayer_add_comp source=Scene name=Plate\nfill_remove box=60,30,40,40 soften=0\nlayer_add_comp source=Dot name=Field\nfill_remove method=edge region=\"85,35; 115,35; 115,65; 85,65\" soften=0", out ) == 0;
+	comp::composition* clean = comp::project_find ( "Clean" );
+	const comp::layer* plate = clean ? comp::composition_find ( *clean, "Plate" ) : nullptr;
+	const comp::layer* field = clean ? comp::composition_find ( *clean, "Field" ) : nullptr;
+
+	if ( !built || !plate || !field )
+		return false;
+
+	comp::layer_picture ( *clean, *plate, 0.5, moving, 0 );
+	comp::layer_picture ( *clean, *field, 0.0, still, 0 );
+
+	bool borrowed = pixel_channel ( moving, 80, 50, 2 ) > pixel_channel ( moving, 80, 50, 0 ) * 3.0f && base::absolute ( pixel_channel ( moving, 80, 50, 2 ) - pixel_channel ( moving, 150, 50, 2 ) ) < 0.01f;
+	bool blended = base::absolute ( pixel_channel ( still, 100, 50, 1 ) - pixel_channel ( still, 20, 20, 1 ) ) < 0.01f && base::absolute ( pixel_channel ( still, 100, 50, 0 ) - pixel_channel ( still, 20, 20, 0 ) ) < 0.01f;
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *field, saved );
+
+	bool kept = comp::layer_read ( saved, again ) && again.fills.count ( ) == 1 && again.fills [ 0 ].method == comp::fill_method::EDGE && again.fills [ 0 ].region.count ( ) == 8;
+	int32_t refused = actions::script_run ( "fill_remove box=1,1,0,5\nfill_remove region=\"1,1; 2,2\"\nfill_remove box=1,1,5,5 method=magic\nfill_remove box=1,1,5,5 samples=99", out );
+
+	actions::script_run ( "fill_list\nfill_clear", out );
+	field = comp::composition_find ( *clean, "Field" );
+
+	bool cleared = field && field->fills.empty ( );
+
+	comp::project_reset ( );
+
+	return borrowed && blended && kept && refused == 4 && cleared;
+}
+
 bool proof::paint_strokes_brush_clone_and_erase ( ) {
 	base::writer out;
 	draw::canvas early;

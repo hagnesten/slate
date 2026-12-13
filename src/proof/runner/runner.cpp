@@ -99,6 +99,7 @@ const proof::entry proof::entries [ ] = {
 	{ "paint_strokes_brush_clone_and_erase", paint_strokes_brush_clone_and_erase },
 	{ "puppet_pins_bend_layers", puppet_pins_bend_layers },
 	{ "roto_brush_follows_a_subject", roto_brush_follows_a_subject },
+	{ "object_removal_fills_from_time_and_edges", object_removal_fills_from_time_and_edges },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
 	{ "grade_effects_do_their_math", grade_effects_do_their_math },
 	{ "warps_and_patterns_work", warps_and_patterns_work },

@@ -24,6 +24,8 @@ namespace proof {
 
 	bool roto_brush_follows_a_subject ( );
 
+	bool object_removal_fills_from_time_and_edges ( );
+
 	bool effect_catalog_is_complete ( );
 
 	bool gpu_effects_match_the_processor ( );
