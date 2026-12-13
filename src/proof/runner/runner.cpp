@@ -30,6 +30,7 @@
 #include "proof/svg_proof/svg_proof.h"
 #include "proof/psd_proof/psd_proof.h"
 #include "proof/exr_proof/exr_proof.h"
+#include "proof/vp8_proof/vp8_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -182,6 +183,8 @@ const proof::entry proof::entries [ ] = {
 	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },
 	{ "psd_layers_become_a_composition", psd_layers_become_a_composition },
 	{ "exr_reads_pxr24_b44_and_tiles", exr_reads_pxr24_b44_and_tiles },
+	{ "vp8_decodes_like_libwebp", vp8_decodes_like_libwebp },
+	{ "webp_animations_play", webp_animations_play },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
