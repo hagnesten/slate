@@ -75,7 +75,7 @@ void workbench::preview_store ( const comp::composition& open, int64_t frame, co
 	if ( width <= 0 || height <= 0 || preview_now.budget_mb <= 0 )
 		return;
 
-	draw::surface_size ( made, width, height );
+	draw::surface_size_raw ( made, width, height );
 	made.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) };
 	draw::canvas_show ( picture, made, made.clip );
 

@@ -36,6 +36,8 @@ namespace draw {
 
 	void surface_size ( surface& target, int32_t width, int32_t height );
 
+	void surface_size_raw ( surface& target, int32_t width, int32_t height );
+
 	void clear ( surface& target, color value );
 
 	void blend ( surface& target, int32_t x, int32_t y, color value, float cover );

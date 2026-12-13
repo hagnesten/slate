@@ -48,6 +48,16 @@ bool draw::inside ( rect area, float x, float y ) {
 	return x >= area.x && y >= area.y && x < area.x + area.w && y < area.y + area.h;
 }
 
+void draw::surface_size_raw ( surface& target, int32_t width, int32_t height ) {
+	target.width = base::most ( width, 0 );
+	target.height = base::most ( height, 0 );
+	target.pixels.resize_raw ( target.width * target.height );
+	target.clip.x = 0.0f;
+	target.clip.y = 0.0f;
+	target.clip.w = static_cast < float > ( target.width );
+	target.clip.h = static_cast < float > ( target.height );
+}
+
 void draw::surface_size ( surface& target, int32_t width, int32_t height ) {
 	target.width = base::most ( width, 0 );
 	target.height = base::most ( height, 0 );

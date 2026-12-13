@@ -120,6 +120,17 @@ namespace base {
 			used = wanted;
 		}
 
+		void resize_raw ( int32_t wanted ) {
+			if ( !__is_trivial ( type ) ) {
+				resize ( wanted );
+
+				return;
+			}
+
+			reserve ( wanted );
+			used = wanted;
+		}
+
 		void pop ( ) {
 			if ( used > 0 )
 				items [ --used ].~type ( );
