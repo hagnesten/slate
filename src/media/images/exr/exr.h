@@ -28,6 +28,9 @@ namespace media {
 		int32_t right = -1;
 		int32_t bottom = -1;
 		int32_t packing = 0;
+		bool tiled = false;
+		int32_t tile_w = 0;
+		int32_t tile_h = 0;
 		base::list < exr_channel > channels;
 	};
 
@@ -56,6 +59,18 @@ namespace media {
 	void exr_wave_back ( uint16_t* in, int32_t across, int32_t step, int32_t down, int32_t row, uint16_t top );
 
 	bool exr_unpack_piz ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out );
+
+	int32_t exr_lines ( int32_t packing );
+
+	bool exr_unpack_pxr24 ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out );
+
+	void exr_b44_block ( const uint8_t* in, bool flat, uint16_t* out );
+
+	bool exr_unpack_b44 ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out );
+
+	bool exr_block ( const exr_reader& from, const uint8_t*& raw, int32_t packed, int32_t width, int32_t rows, base::list < uint8_t >& opened, base::list < uint8_t >& plain );
+
+	void exr_place ( const exr_reader& from, const uint8_t* raw, int32_t width, int32_t rows, int32_t x0, int32_t y0, int32_t image_width, base::list < float >& rgba );
 
 	void exr_put ( base::list < uint8_t >& out, uint32_t value, int32_t bytes );
 

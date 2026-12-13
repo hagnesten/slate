@@ -514,6 +514,245 @@ void media::exr_put_field ( base::list < uint8_t >& out, const char* name, const
 	exr_put ( out, static_cast < uint32_t > ( bytes ), 4 );
 }
 
+int32_t media::exr_lines ( int32_t packing ) {
+	return packing == 4 || packing == 6 || packing == 7 ? exr_piz_lines : packing == 3 || packing == 5 ? exr_block_lines : 1;
+}
+
+bool media::exr_unpack_pxr24 ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out ) {
+	base::list < uint8_t > opened;
+	int64_t row_bytes = 0;
+	int64_t plane_bytes = 0;
+
+	for ( const exr_channel& each : from.channels ) {
+		row_bytes += static_cast < int64_t > ( width ) * ( each.kind == 1 ? 2 : 4 );
+		plane_bytes += static_cast < int64_t > ( width ) * ( each.kind == 1 ? 2 : each.kind == 2 ? 3 : 4 );
+	}
+
+	if ( !zlib_unpack ( data, size, opened ) || opened.count ( ) != plane_bytes * rows )
+		return false;
+
+	out.resize ( static_cast < int32_t > ( row_bytes * rows ) );
+
+	const uint8_t* in = opened.data ( );
+	uint8_t* put = out.data ( );
+
+	for ( int32_t y = 0; y < rows; y++ ) {
+		for ( const exr_channel& each : from.channels ) {
+			int32_t planes = each.kind == 1 ? 2 : each.kind == 2 ? 3 : 4;
+			uint32_t pixel = 0;
+
+			for ( int32_t x = 0; x < width; x++ ) {
+				uint32_t difference = 0;
+
+				for ( int32_t p = 0; p < planes; p++ )
+					difference = ( difference << 8 ) | in [ p * width + x ];
+
+				if ( each.kind == 2 )
+					difference <<= 8;
+
+				pixel += difference;
+
+				int32_t bytes = each.kind == 1 ? 2 : 4;
+
+				for ( int32_t b = 0; b < bytes; b++ )
+					*put++ = static_cast < uint8_t > ( pixel >> ( b * 8 ) );
+			}
+
+			in += planes * width;
+		}
+	}
+
+	return true;
+}
+
+void media::exr_b44_block ( const uint8_t* in, bool flat, uint16_t* out ) {
+	if ( flat ) {
+		uint16_t value = static_cast < uint16_t > ( in [ 0 ] << 8 | in [ 1 ] );
+
+		value = value & 0x8000u ? static_cast < uint16_t > ( value & 0x7FFFu ) : static_cast < uint16_t > ( ~value );
+
+		for ( int32_t i = 0; i < 16; i++ )
+			out [ i ] = value;
+
+		return;
+	}
+
+	uint32_t s [ 16 ];
+	uint32_t shift = in [ 2 ] >> 2;
+	uint32_t bias = 0x20u << shift;
+
+	s [ 0 ] = static_cast < uint32_t > ( in [ 0 ] << 8 | in [ 1 ] );
+	s [ 4 ] = s [ 0 ] + ( ( ( ( in [ 2 ] << 4 ) | ( in [ 3 ] >> 4 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 8 ] = s [ 4 ] + ( ( ( ( in [ 3 ] << 2 ) | ( in [ 4 ] >> 6 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 12 ] = s [ 8 ] + ( ( in [ 4 ] & 0x3Fu ) << shift ) - bias;
+	s [ 1 ] = s [ 0 ] + ( static_cast < uint32_t > ( in [ 5 ] >> 2 ) << shift ) - bias;
+	s [ 5 ] = s [ 4 ] + ( ( ( ( in [ 5 ] << 4 ) | ( in [ 6 ] >> 4 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 9 ] = s [ 8 ] + ( ( ( ( in [ 6 ] << 2 ) | ( in [ 7 ] >> 6 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 13 ] = s [ 12 ] + ( ( in [ 7 ] & 0x3Fu ) << shift ) - bias;
+	s [ 2 ] = s [ 1 ] + ( static_cast < uint32_t > ( in [ 8 ] >> 2 ) << shift ) - bias;
+	s [ 6 ] = s [ 5 ] + ( ( ( ( in [ 8 ] << 4 ) | ( in [ 9 ] >> 4 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 10 ] = s [ 9 ] + ( ( ( ( in [ 9 ] << 2 ) | ( in [ 10 ] >> 6 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 14 ] = s [ 13 ] + ( ( in [ 10 ] & 0x3Fu ) << shift ) - bias;
+	s [ 3 ] = s [ 2 ] + ( static_cast < uint32_t > ( in [ 11 ] >> 2 ) << shift ) - bias;
+	s [ 7 ] = s [ 6 ] + ( ( ( ( in [ 11 ] << 4 ) | ( in [ 12 ] >> 4 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 11 ] = s [ 10 ] + ( ( ( ( in [ 12 ] << 2 ) | ( in [ 13 ] >> 6 ) ) & 0x3Fu ) << shift ) - bias;
+	s [ 15 ] = s [ 14 ] + ( ( in [ 13 ] & 0x3Fu ) << shift ) - bias;
+
+	for ( int32_t i = 0; i < 16; i++ ) {
+		uint16_t value = static_cast < uint16_t > ( s [ i ] );
+
+		out [ i ] = value & 0x8000u ? static_cast < uint16_t > ( value & 0x7FFFu ) : static_cast < uint16_t > ( ~value );
+	}
+}
+
+bool media::exr_unpack_b44 ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out ) {
+	base::list < base::list < uint8_t > > planes;
+	const uint8_t* in = data;
+	const uint8_t* end = data + size;
+	int64_t row_bytes = 0;
+
+	for ( const exr_channel& each : from.channels ) {
+		base::list < uint8_t >& plane = planes.emplace ( );
+		int32_t bytes = each.kind == 1 ? 2 : 4;
+
+		row_bytes += static_cast < int64_t > ( width ) * bytes;
+		plane.resize ( width * rows * bytes );
+
+		if ( each.kind != 1 ) {
+			if ( in + plane.count ( ) > end )
+				return false;
+
+			base::copy ( plane.data ( ), in, static_cast < size_t > ( plane.count ( ) ) );
+			in += plane.count ( );
+
+			continue;
+		}
+
+		for ( int32_t by = 0; by < rows; by += 4 ) {
+			for ( int32_t bx = 0; bx < width; bx += 4 ) {
+				uint16_t block [ 16 ];
+
+				if ( in + 3 > end )
+					return false;
+
+				bool flat = in [ 2 ] >= ( 13 << 2 );
+
+				if ( !flat && in + 14 > end )
+					return false;
+
+				exr_b44_block ( in, flat, block );
+				in += flat ? 3 : 14;
+
+				for ( int32_t y = 0; y < 4 && by + y < rows; y++ ) {
+					for ( int32_t x = 0; x < 4 && bx + x < width; x++ ) {
+						uint16_t value = block [ y * 4 + x ];
+						int32_t at = ( ( by + y ) * width + bx + x ) * 2;
+
+						plane [ at ] = static_cast < uint8_t > ( value );
+						plane [ at + 1 ] = static_cast < uint8_t > ( value >> 8 );
+					}
+				}
+			}
+		}
+	}
+
+	out.resize ( static_cast < int32_t > ( row_bytes * rows ) );
+
+	uint8_t* put = out.data ( );
+
+	for ( int32_t y = 0; y < rows; y++ ) {
+		for ( int32_t c = 0; c < from.channels.count ( ); c++ ) {
+			int32_t bytes = from.channels [ c ].kind == 1 ? 2 : 4;
+
+			base::copy ( put, planes [ c ].data ( ) + y * width * bytes, static_cast < size_t > ( width * bytes ) );
+			put += width * bytes;
+		}
+	}
+
+	return true;
+}
+
+bool media::exr_block ( const exr_reader& from, const uint8_t*& raw, int32_t packed, int32_t width, int32_t rows, base::list < uint8_t >& opened, base::list < uint8_t >& plain ) {
+	int64_t row_bytes = 0;
+
+	for ( const exr_channel& each : from.channels )
+		row_bytes += static_cast < int64_t > ( width ) * ( each.kind == 1 ? 2 : 4 );
+
+	int32_t wanted = static_cast < int32_t > ( row_bytes * rows );
+
+	if ( packed == wanted )
+		return true;
+
+	opened.clear ( );
+
+	if ( from.packing == 0 )
+		return false;
+
+	if ( from.packing == 1 && !exr_unpack_runs ( raw, packed, opened, wanted ) )
+		return false;
+
+	if ( ( from.packing == 2 || from.packing == 3 ) && ( !zlib_unpack ( raw, packed, opened ) || opened.count ( ) != wanted ) )
+		return false;
+
+	if ( from.packing == 4 && ( !exr_unpack_piz ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
+		return false;
+
+	if ( from.packing == 5 && ( !exr_unpack_pxr24 ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
+		return false;
+
+	if ( ( from.packing == 6 || from.packing == 7 ) && ( !exr_unpack_b44 ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
+		return false;
+
+	if ( from.packing >= 1 && from.packing <= 3 )
+		exr_unfilter ( opened.data ( ), wanted, plain );
+
+	raw = plain.data ( );
+
+	return true;
+}
+
+void media::exr_place ( const exr_reader& from, const uint8_t* raw, int32_t width, int32_t rows, int32_t x0, int32_t y0, int32_t image_width, base::list < float >& rgba ) {
+	for ( int32_t row = 0; row < rows; row++ ) {
+		float* line = rgba.data ( ) + ( static_cast < int64_t > ( y0 + row ) * image_width + x0 ) * 4;
+
+		for ( const exr_channel& each : from.channels ) {
+			int32_t step = each.kind == 1 ? 2 : 4;
+
+			if ( each.slot < 0 ) {
+				raw += static_cast < int64_t > ( width ) * step;
+
+				continue;
+			}
+
+			for ( int32_t x = 0; x < width; x++, raw += step ) {
+				uint32_t bits = static_cast < uint32_t > ( raw [ 0 ] ) | ( static_cast < uint32_t > ( raw [ 1 ] ) << 8 );
+				float value = 0.0f;
+
+				if ( step == 4 )
+					bits |= ( static_cast < uint32_t > ( raw [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( raw [ 3 ] ) << 24 );
+
+				if ( each.kind == 0 )
+					value = static_cast < float > ( bits );
+				else if ( each.kind == 1 )
+					value = exr_half_to_float ( static_cast < uint16_t > ( bits ) );
+				else
+					base::copy ( &value, &bits, 4 );
+
+				if ( !base::finite ( value ) )
+					value = 0.0f;
+
+				if ( each.slot == 4 ) {
+					line [ x * 4 ] = value;
+					line [ x * 4 + 1 ] = value;
+					line [ x * 4 + 2 ] = value;
+				} else {
+					line [ x * 4 + each.slot ] = value;
+				}
+			}
+		}
+	}
+}
+
 bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_t& height, base::list < float >& rgba ) {
 	exr_reader from;
 	base::list < uint8_t > opened;
@@ -530,8 +769,10 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 
 	uint32_t version = exr_number ( from, 4 );
 
-	if ( ( version & 0xFF ) != 2 || ( version & 0x1A00u ) )
+	if ( ( version & 0xFF ) != 2 || ( version & 0x1800u ) )
 		return false;
+
+	from.tiled = ( version & 0x200u ) != 0;
 
 	for ( ; ; ) {
 		exr_text ( from, name, 256 );
@@ -559,6 +800,9 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 			from.top = static_cast < int32_t > ( exr_number ( from, 4 ) );
 			from.right = static_cast < int32_t > ( exr_number ( from, 4 ) );
 			from.bottom = static_cast < int32_t > ( exr_number ( from, 4 ) );
+		} else if ( base::equal ( name, "tiles" ) && bytes >= 9 ) {
+			from.tile_w = static_cast < int32_t > ( exr_number ( from, 4 ) );
+			from.tile_h = static_cast < int32_t > ( exr_number ( from, 4 ) );
 		}
 
 		if ( from.failed )
@@ -570,20 +814,25 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 	int64_t wide = static_cast < int64_t > ( from.right ) - from.left + 1;
 	int64_t tall = static_cast < int64_t > ( from.bottom ) - from.top + 1;
 
-	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 4 )
+	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 7 )
+		return false;
+
+	if ( from.tiled && ( from.tile_w < 1 || from.tile_h < 1 || from.tile_w > exr_side_limit || from.tile_h > exr_side_limit ) )
 		return false;
 
 	width = static_cast < int32_t > ( wide );
 	height = static_cast < int32_t > ( tall );
 
-	int32_t lines = from.packing == 4 ? exr_piz_lines : from.packing == 3 ? exr_block_lines : 1;
-	int32_t blocks = ( height + lines - 1 ) / lines;
+	int32_t lines = from.tiled ? from.tile_h : exr_lines ( from.packing );
+	int32_t across = from.tiled ? ( width + from.tile_w - 1 ) / from.tile_w : 1;
+	int32_t blocks = ( height + lines - 1 ) / lines * across;
+	int32_t block_width = from.tiled ? from.tile_w : width;
 	int64_t table = from.at;
 	int64_t row_bytes = 0;
 	bool has_alpha = false;
 
 	for ( const exr_channel& each : from.channels ) {
-		row_bytes += static_cast < int64_t > ( width ) * ( each.kind == 1 ? 2 : 4 );
+		row_bytes += static_cast < int64_t > ( block_width ) * ( each.kind == 1 ? 2 : 4 );
 		has_alpha = has_alpha || each.slot == 3;
 	}
 
@@ -607,76 +856,46 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 
 		from.at = static_cast < int64_t > ( low ) | ( static_cast < int64_t > ( high ) << 32 );
 
-		int32_t y = static_cast < int32_t > ( exr_number ( from, 4 ) );
+		int32_t x0 = 0;
+		int32_t y0 = 0;
+		int32_t cut_width = width;
+		int32_t rows = 0;
+
+		if ( from.tiled ) {
+			int32_t tile_x = static_cast < int32_t > ( exr_number ( from, 4 ) );
+			int32_t tile_y = static_cast < int32_t > ( exr_number ( from, 4 ) );
+			int32_t level_x = static_cast < int32_t > ( exr_number ( from, 4 ) );
+			int32_t level_y = static_cast < int32_t > ( exr_number ( from, 4 ) );
+
+			x0 = tile_x * from.tile_w;
+			y0 = tile_y * from.tile_h;
+
+			if ( from.failed || level_x != 0 || level_y != 0 || tile_x < 0 || tile_y < 0 || x0 >= width || y0 >= height )
+				return false;
+
+			cut_width = base::least ( from.tile_w, width - x0 );
+			rows = base::least ( from.tile_h, height - y0 );
+		} else {
+			int32_t y = static_cast < int32_t > ( exr_number ( from, 4 ) );
+
+			if ( y < from.top || y > from.bottom )
+				return false;
+
+			y0 = y - from.top;
+			rows = base::least ( lines, from.bottom - y + 1 );
+		}
+
 		int32_t packed = static_cast < int32_t > ( exr_number ( from, 4 ) );
 
-		if ( from.failed || y < from.top || y > from.bottom || packed < 0 || from.at + packed > size )
+		if ( from.failed || packed < 0 || from.at + packed > size )
 			return false;
 
-		int32_t rows = base::least ( lines, from.bottom - y + 1 );
-		int32_t wanted = static_cast < int32_t > ( row_bytes * rows );
 		const uint8_t* raw = data + from.at;
 
-		if ( packed != wanted ) {
-			opened.clear ( );
+		if ( !exr_block ( from, raw, packed, cut_width, rows, opened, plain ) )
+			return false;
 
-			if ( from.packing == 0 )
-				return false;
-
-			if ( from.packing == 1 && !exr_unpack_runs ( raw, packed, opened, wanted ) )
-				return false;
-
-			if ( ( from.packing == 2 || from.packing == 3 ) && ( !zlib_unpack ( raw, packed, opened ) || opened.count ( ) != wanted ) )
-				return false;
-
-			if ( from.packing == 4 && ( !exr_unpack_piz ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
-				return false;
-
-			if ( from.packing != 4 )
-				exr_unfilter ( opened.data ( ), wanted, plain );
-
-			raw = plain.data ( );
-		}
-
-		for ( int32_t row = 0; row < rows; row++ ) {
-			float* line = rgba.data ( ) + static_cast < int64_t > ( y - from.top + row ) * width * 4;
-
-			for ( const exr_channel& each : from.channels ) {
-				int32_t step = each.kind == 1 ? 2 : 4;
-
-				if ( each.slot < 0 ) {
-					raw += static_cast < int64_t > ( width ) * step;
-
-					continue;
-				}
-
-				for ( int32_t x = 0; x < width; x++, raw += step ) {
-					uint32_t bits = static_cast < uint32_t > ( raw [ 0 ] ) | ( static_cast < uint32_t > ( raw [ 1 ] ) << 8 );
-					float value = 0.0f;
-
-					if ( step == 4 )
-						bits |= ( static_cast < uint32_t > ( raw [ 2 ] ) << 16 ) | ( static_cast < uint32_t > ( raw [ 3 ] ) << 24 );
-
-					if ( each.kind == 0 )
-						value = static_cast < float > ( bits );
-					else if ( each.kind == 1 )
-						value = exr_half_to_float ( static_cast < uint16_t > ( bits ) );
-					else
-						base::copy ( &value, &bits, 4 );
-
-					if ( !base::finite ( value ) )
-						value = 0.0f;
-
-					if ( each.slot == 4 ) {
-						line [ x * 4 ] = value;
-						line [ x * 4 + 1 ] = value;
-						line [ x * 4 + 2 ] = value;
-					} else {
-						line [ x * 4 + each.slot ] = value;
-					}
-				}
-			}
-		}
+		exr_place ( from, raw, cut_width, rows, x0, y0, width, rgba );
 	}
 
 	return true;
