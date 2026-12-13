@@ -52,6 +52,7 @@ SOURCES = \
 	src/actions/plane_actions/plane_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
+	src/actions/psd_actions/psd_actions.cpp \
 	src/actions/puppet_actions/puppet_actions.cpp \
 	src/actions/reframe_actions/reframe_actions.cpp \
 	src/actions/registry/registry.cpp \
@@ -194,6 +195,7 @@ SOURCES = \
 	src/media/images/jpeg/jpeg.cpp \
 	src/media/images/png/png.cpp \
 	src/media/images/psd/psd.cpp \
+	src/media/images/psd_layers/psd_layers.cpp \
 	src/media/images/tiff/tiff.cpp \
 	src/media/images/webp/webp.cpp \
 	src/media/pack/deflate/deflate.cpp \
@@ -257,6 +259,7 @@ SOURCES = \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
+	src/proof/psd_proof/psd_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/scene_proof/scene_proof.cpp \
@@ -343,6 +346,7 @@ HEADERS = \
 	src/actions/plane_actions/plane_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
+	src/actions/psd_actions/psd_actions.h \
 	src/actions/puppet_actions/puppet_actions.h \
 	src/actions/reframe_actions/reframe_actions.h \
 	src/actions/registry/registry.h \
@@ -492,6 +496,7 @@ HEADERS = \
 	src/media/images/jpeg/jpeg.h \
 	src/media/images/png/png.h \
 	src/media/images/psd/psd.h \
+	src/media/images/psd_layers/psd_layers.h \
 	src/media/images/tiff/tiff.h \
 	src/media/images/webp/webp.h \
 	src/media/pack/deflate/deflate.h \
@@ -556,6 +561,7 @@ HEADERS = \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
 	src/proof/preview_proof/preview_proof.h \
+	src/proof/psd_proof/psd_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/scene_proof/scene_proof.h \

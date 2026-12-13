@@ -88,6 +88,9 @@
     <Filter Include="src\actions\property_actions">
       <UniqueIdentifier>{CE916E90-7B95-4052-B9C8-198FD6FC9561}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\psd_actions">
+      <UniqueIdentifier>{C3C68593-FC86-4354-85DB-AA85C4E8357D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\puppet_actions">
       <UniqueIdentifier>{8152A84C-89CB-4F39-BB2B-32E1D54D01D9}</UniqueIdentifier>
     </Filter>
@@ -571,6 +574,9 @@
     <Filter Include="src\media\images\psd">
       <UniqueIdentifier>{20919754-3A93-4007-A0A5-1AA59747FC8E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\psd_layers">
+      <UniqueIdentifier>{0A569D6E-43C6-468A-81D0-63AAF5749065}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\images\tiff">
       <UniqueIdentifier>{29C4EEAE-FC37-4543-8454-FA399A62CBF2}</UniqueIdentifier>
     </Filter>
@@ -786,6 +792,9 @@
     </Filter>
     <Filter Include="src\proof\preview_proof">
       <UniqueIdentifier>{9ED7690B-4FC0-4DB0-8D05-C51BFD04213A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\psd_proof">
+      <UniqueIdentifier>{59167DF4-4022-4F23-9A78-5FE9609C86E0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\pulse_proof">
       <UniqueIdentifier>{E0E78D63-0AC0-41A9-993C-65A56C08FAAD}</UniqueIdentifier>
@@ -1055,6 +1064,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\property_actions\property_actions.cpp">
       <Filter>src\actions\property_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\psd_actions\psd_actions.cpp">
+      <Filter>src\actions\psd_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp">
       <Filter>src\actions\puppet_actions</Filter>
@@ -1482,6 +1494,9 @@
     <ClCompile Include="src\media\images\psd\psd.cpp">
       <Filter>src\media\images\psd</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\psd_layers\psd_layers.cpp">
+      <Filter>src\media\images\psd_layers</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\images\tiff\tiff.cpp">
       <Filter>src\media\images\tiff</Filter>
     </ClCompile>
@@ -1670,6 +1685,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp">
       <Filter>src\proof\preview_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\psd_proof\psd_proof.cpp">
+      <Filter>src\proof\psd_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp">
       <Filter>src\proof\pulse_proof</Filter>
@@ -1922,6 +1940,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\property_actions\property_actions.h">
       <Filter>src\actions\property_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\psd_actions\psd_actions.h">
+      <Filter>src\actions\psd_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h">
       <Filter>src\actions\puppet_actions</Filter>
@@ -2370,6 +2391,9 @@
     <ClInclude Include="src\media\images\psd\psd.h">
       <Filter>src\media\images\psd</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\images\psd_layers\psd_layers.h">
+      <Filter>src\media\images\psd_layers</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\images\tiff\tiff.h">
       <Filter>src\media\images\tiff</Filter>
     </ClInclude>
@@ -2561,6 +2585,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\preview_proof\preview_proof.h">
       <Filter>src\proof\preview_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\psd_proof\psd_proof.h">
+      <Filter>src\proof\psd_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h">
       <Filter>src\proof\pulse_proof</Filter>
