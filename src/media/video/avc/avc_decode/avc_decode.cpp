@@ -12,6 +12,8 @@
 #include "media/video/avc/avc_planes/avc_planes.h"
 #include "media/video/avc/avc_filter/avc_filter.h"
 #include "media/video/avc/avc_batch/avc_batch.h"
+#include "media/video/avc/avc_dxva/avc_dxva.h"
+#include "host/vdec/vdec.h"
 #include "base/math/math.h"
 #include "host/threads/threads.h"
 
@@ -96,6 +98,9 @@ void media::avc_start_picture ( avc_decoder& decoder ) {
 	}
 
 	decoder.slices.clear ( );
+	decoder.hardware_stream.clear ( );
+	decoder.hardware_slices.clear ( );
+	decoder.hardware_intra = true;
 }
 
 void media::avc_take_partitions ( avc_decoder& decoder ) {
@@ -118,7 +123,10 @@ void media::avc_finish ( avc_decoder& decoder ) {
 
 	avc_frame& frame = decoder.store [ decoder.current ];
 
-	for ( int32_t plane = decoder.sequence->separate ? 2 : 0; plane >= 0 && !frame.skipped; plane-- ) {
+	if ( decoder.hardware && !decoder.hardware_failed && !frame.skipped )
+		avc_dxva_submit ( decoder );
+
+	for ( int32_t plane = decoder.sequence->separate ? 2 : 0; plane >= 0 && !frame.skipped && !decoder.hardware; plane-- ) {
 		avc_select_plane ( decoder, plane );
 		avc_filter_picture ( decoder );
 	}
@@ -267,6 +275,12 @@ bool media::avc_slice_read ( avc_decoder& decoder, const base::list < uint8_t >&
 
 	if ( decoder.skip_unseen && reference == 0 && !decoder.field_picture ) {
 		decoder.store [ decoder.current ].skipped = true;
+
+		return true;
+	}
+
+	if ( avc_dxva_begin ( decoder ) ) {
+		avc_dxva_keep ( decoder, head.kind );
 
 		return true;
 	}
@@ -453,8 +467,17 @@ bool media::avc_unit ( avc_decoder& decoder, const uint8_t* unit, int32_t size )
 	if ( type == 8 )
 		return avc_read_set ( decoder, from );
 
-	if ( type == 1 || type == 5 )
-		return avc_slice ( decoder, rbsp, type, reference );
+	if ( type == 1 || type == 5 ) {
+		decoder.hardware_unit = unit;
+		decoder.hardware_unit_size = size;
+
+		bool fine = avc_slice ( decoder, rbsp, type, reference );
+
+		decoder.hardware_unit = nullptr;
+		decoder.hardware_unit_size = 0;
+
+		return fine;
+	}
 
 	if ( type == 10 || type == 11 )
 		avc_finish ( decoder );
@@ -654,6 +677,7 @@ media::avc_player& media::avc_player_for ( const film& from ) {
 
 	made.shown.resize ( 8 );
 	avc_setup ( made.decoder, from.setup.data ( ), from.setup.count ( ) );
+	made.decoder.hardware_wanted = host::vdec_available ( );
 
 	return made;
 }
@@ -721,6 +745,13 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
 			place.index = shown_index;
 
+			if ( decoder.hardware && !avc_dxva_fetch ( decoder, slot ) ) {
+				place.index = -1;
+				redo = true;
+
+				break;
+			}
+
 			avc_convert ( decoder, slot, place.image );
 
 			if ( place.index == index ) {
@@ -733,8 +764,14 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			}
 		}
 
-		if ( redo ) {
-			careful = true;
+		if ( redo || decoder.hardware_failed ) {
+			careful = careful || !decoder.hardware_failed;
+
+			if ( decoder.hardware_failed ) {
+				decoder.hardware = false;
+				decoder.hardware_wanted = false;
+			}
+
 			avc_reset ( decoder );
 			player.next_sample = key;
 			player.next_display = key;

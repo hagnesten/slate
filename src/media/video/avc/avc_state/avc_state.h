@@ -250,6 +250,14 @@ namespace media {
 		bool dirty_all = false;
 		bool dirty_pcm = false;
 		bool skip_unseen = false;
+		bool hardware_wanted = false;
+		bool hardware = false;
+		bool hardware_failed = false;
+		bool hardware_intra = true;
+		const uint8_t* hardware_unit = nullptr;
+		int32_t hardware_unit_size = 0;
+		base::list < uint8_t > hardware_stream;
+		base::list < uint32_t > hardware_slices;
 		int32_t slice_index = 0;
 		int32_t previous_address = -1;
 		int32_t length_bytes = 4;
