@@ -203,6 +203,7 @@
     <ClCompile Include="src\media\images\webp_anim\webp_anim.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\media\sound\aac\aac.cpp" />
+    <ClCompile Include="src\media\sound\aac_encode\aac_encode.cpp" />
     <ClCompile Include="src\media\sound\aac_filter\aac_filter.cpp" />
     <ClCompile Include="src\media\sound\aac_ps\aac_ps.cpp" />
     <ClCompile Include="src\media\sound\aac_ps_read\aac_ps_read.cpp" />
@@ -282,6 +283,7 @@
     <ClCompile Include="src\output\keep\keep.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
+    <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp" />
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp" />
     <ClCompile Include="src\proof\angle_proof\angle_proof.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
@@ -552,6 +554,7 @@
     <ClInclude Include="src\media\images\webp_anim\webp_anim.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\media\sound\aac\aac.h" />
+    <ClInclude Include="src\media\sound\aac_encode\aac_encode.h" />
     <ClInclude Include="src\media\sound\aac_filter\aac_filter.h" />
     <ClInclude Include="src\media\sound\aac_ps\aac_ps.h" />
     <ClInclude Include="src\media\sound\aac_ps_read\aac_ps_read.h" />
@@ -644,6 +647,7 @@
     <ClInclude Include="src\output\keep\keep.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
+    <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h" />
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h" />
     <ClInclude Include="src\proof\aac_proof\aac_proof.h" />
     <ClInclude Include="src\proof\aac_samples\aac_samples.h" />

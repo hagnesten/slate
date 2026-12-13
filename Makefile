@@ -202,6 +202,7 @@ SOURCES = \
 	src/media/images/webp_anim/webp_anim.cpp \
 	src/media/pack/deflate/deflate.cpp \
 	src/media/sound/aac/aac.cpp \
+	src/media/sound/aac_encode/aac_encode.cpp \
 	src/media/sound/aac_filter/aac_filter.cpp \
 	src/media/sound/aac_ps/aac_ps.cpp \
 	src/media/sound/aac_ps_read/aac_ps_read.cpp \
@@ -281,6 +282,7 @@ SOURCES = \
 	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
+	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
 	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
@@ -551,6 +553,7 @@ HEADERS = \
 	src/media/images/webp_anim/webp_anim.h \
 	src/media/pack/deflate/deflate.h \
 	src/media/sound/aac/aac.h \
+	src/media/sound/aac_encode/aac_encode.h \
 	src/media/sound/aac_filter/aac_filter.h \
 	src/media/sound/aac_ps/aac_ps.h \
 	src/media/sound/aac_ps_read/aac_ps_read.h \
@@ -643,6 +646,7 @@ HEADERS = \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
+	src/proof/aac_encode_proof/aac_encode_proof.h \
 	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \
 	src/proof/aac_samples/aac_samples.h \

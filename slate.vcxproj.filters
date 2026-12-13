@@ -601,6 +601,9 @@
     <Filter Include="src\media\sound\aac">
       <UniqueIdentifier>{B97C9E63-F72E-4D9A-9C4E-5BD02EDD9D45}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\aac_encode">
+      <UniqueIdentifier>{BA15E81F-FB31-46CB-82D7-CA6CF6D60F28}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\aac_filter">
       <UniqueIdentifier>{2407108D-FEA4-4353-AAA9-620038C03C0A}</UniqueIdentifier>
     </Filter>
@@ -894,6 +897,9 @@
     </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\aac_encode_proof">
+      <UniqueIdentifier>{46DA68C0-ACCC-4EFD-98F8-855DEB7B062C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\aac_he_samples">
       <UniqueIdentifier>{C6B6A95D-C40F-4136-B062-639AC839E59B}</UniqueIdentifier>
@@ -1728,6 +1734,9 @@
     <ClCompile Include="src\media\sound\aac\aac.cpp">
       <Filter>src\media\sound\aac</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\aac_encode\aac_encode.cpp">
+      <Filter>src\media\sound\aac_encode</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\aac_filter\aac_filter.cpp">
       <Filter>src\media\sound\aac_filter</Filter>
     </ClCompile>
@@ -1964,6 +1973,9 @@
     </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp">
+      <Filter>src\proof\aac_encode_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp">
       <Filter>src\proof\aac_proof</Filter>
@@ -2769,6 +2781,9 @@
     <ClInclude Include="src\media\sound\aac\aac.h">
       <Filter>src\media\sound\aac</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\aac_encode\aac_encode.h">
+      <Filter>src\media\sound\aac_encode</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\aac_filter\aac_filter.h">
       <Filter>src\media\sound\aac_filter</Filter>
     </ClInclude>
@@ -3044,6 +3059,9 @@
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h">
+      <Filter>src\proof\aac_encode_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h">
       <Filter>src\proof\aac_he_samples</Filter>
