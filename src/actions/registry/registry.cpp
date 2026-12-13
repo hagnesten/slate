@@ -33,6 +33,7 @@
 #include "actions/color_actions/color_actions.h"
 #include "actions/curve_actions/curve_actions.h"
 #include "actions/join_actions/join_actions.h"
+#include "actions/shape_actions/shape_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -120,6 +121,7 @@ void actions::registry_fill ( ) {
 	color_actions_add ( );
 	curve_actions_add ( );
 	join_actions_add ( );
+	shape_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );
