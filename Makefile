@@ -233,6 +233,24 @@ SOURCES = \
 	src/media/sound/wav/wav.cpp \
 	src/media/spill/spill.cpp \
 	src/media/text/captions/captions.cpp \
+	src/media/video/av1/av1_block/av1_block.cpp \
+	src/media/video/av1/av1_cdef/av1_cdef.cpp \
+	src/media/video/av1/av1_cdf/av1_cdf.cpp \
+	src/media/video/av1/av1_coef/av1_coef.cpp \
+	src/media/video/av1/av1_deblock/av1_deblock.cpp \
+	src/media/video/av1/av1_decode/av1_decode.cpp \
+	src/media/video/av1/av1_film/av1_film.cpp \
+	src/media/video/av1/av1_grain/av1_grain.cpp \
+	src/media/video/av1/av1_inter/av1_inter.cpp \
+	src/media/video/av1/av1_ipred/av1_ipred.cpp \
+	src/media/video/av1/av1_itx/av1_itx.cpp \
+	src/media/video/av1/av1_modes/av1_modes.cpp \
+	src/media/video/av1/av1_mvs/av1_mvs.cpp \
+	src/media/video/av1/av1_obu/av1_obu.cpp \
+	src/media/video/av1/av1_recon/av1_recon.cpp \
+	src/media/video/av1/av1_restore/av1_restore.cpp \
+	src/media/video/av1/av1_superres/av1_superres.cpp \
+	src/media/video/av1/av1_symbol/av1_symbol.cpp \
 	src/media/video/avc/avc_build/avc_build.cpp \
 	src/media/video/avc/avc_cabac/avc_cabac.cpp \
 	src/media/video/avc/avc_cavlc/avc_cavlc.cpp \
@@ -274,6 +292,7 @@ SOURCES = \
 	src/media/video/hevc/hevc_slice/hevc_slice.cpp \
 	src/media/video/hevc/hevc_syntax/hevc_syntax.cpp \
 	src/media/video/hevc/hevc_transform/hevc_transform.cpp \
+	src/media/video/ivf/ivf.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
 	src/media/video/mxf/mxf.cpp \
@@ -300,6 +319,7 @@ SOURCES = \
 	src/proof/aac_proof/aac_proof.cpp \
 	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
+	src/proof/av1_proof/av1_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
@@ -608,6 +628,27 @@ HEADERS = \
 	src/media/sound/wav/wav.h \
 	src/media/spill/spill.h \
 	src/media/text/captions/captions.h \
+	src/media/video/av1/av1_block/av1_block.h \
+	src/media/video/av1/av1_cdef/av1_cdef.h \
+	src/media/video/av1/av1_cdf/av1_cdf.h \
+	src/media/video/av1/av1_coef/av1_coef.h \
+	src/media/video/av1/av1_deblock/av1_deblock.h \
+	src/media/video/av1/av1_decode/av1_decode.h \
+	src/media/video/av1/av1_film/av1_film.h \
+	src/media/video/av1/av1_grain/av1_grain.h \
+	src/media/video/av1/av1_inter/av1_inter.h \
+	src/media/video/av1/av1_ipred/av1_ipred.h \
+	src/media/video/av1/av1_itx/av1_itx.h \
+	src/media/video/av1/av1_lookup/av1_lookup.h \
+	src/media/video/av1/av1_modes/av1_modes.h \
+	src/media/video/av1/av1_mvs/av1_mvs.h \
+	src/media/video/av1/av1_obu/av1_obu.h \
+	src/media/video/av1/av1_recon/av1_recon.h \
+	src/media/video/av1/av1_restore/av1_restore.h \
+	src/media/video/av1/av1_state/av1_state.h \
+	src/media/video/av1/av1_superres/av1_superres.h \
+	src/media/video/av1/av1_symbol/av1_symbol.h \
+	src/media/video/av1/av1_tables/av1_tables.h \
 	src/media/video/avc/avc_build/avc_build.h \
 	src/media/video/avc/avc_cabac/avc_cabac.h \
 	src/media/video/avc/avc_cavlc/avc_cavlc.h \
@@ -651,6 +692,7 @@ HEADERS = \
 	src/media/video/hevc/hevc_syntax/hevc_syntax.h \
 	src/media/video/hevc/hevc_tables/hevc_tables.h \
 	src/media/video/hevc/hevc_transform/hevc_transform.h \
+	src/media/video/ivf/ivf.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
 	src/media/video/mxf/mxf.h \
@@ -683,6 +725,8 @@ HEADERS = \
 	src/proof/aac_samples/aac_samples.h \
 	src/proof/angle_proof/angle_proof.h \
 	src/proof/anim_proof/anim_proof.h \
+	src/proof/av1_proof/av1_proof.h \
+	src/proof/av1_samples/av1_samples.h \
 	src/proof/base_proof/base_proof.h \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \

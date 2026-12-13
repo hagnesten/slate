@@ -727,6 +727,72 @@
     <Filter Include="src\media\video">
       <UniqueIdentifier>{C679BB85-6DFB-451D-9BE1-294DBA52CA0B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\av1">
+      <UniqueIdentifier>{36C86095-9925-443C-87D2-2C7E08FB78AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_block">
+      <UniqueIdentifier>{D60BED0F-FB8E-4F6C-8684-AA14A0814823}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_cdef">
+      <UniqueIdentifier>{7531A588-4F7D-457C-A104-B7E6B6137B54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_cdf">
+      <UniqueIdentifier>{73C2291C-550D-4031-8670-9C1FC9723E3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_coef">
+      <UniqueIdentifier>{F9E61E20-8598-4CE8-8E68-F030E91BDF78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_deblock">
+      <UniqueIdentifier>{D3AEB55B-B503-4394-8D6A-BEA393E878C4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_decode">
+      <UniqueIdentifier>{38D1F82D-AE3F-4A1D-8A39-D395DA3695E7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_film">
+      <UniqueIdentifier>{CC14122D-C7EC-4952-93C7-0CCDFDC3B118}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_grain">
+      <UniqueIdentifier>{E3426C74-B097-496F-8160-FB340C2FAE0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_inter">
+      <UniqueIdentifier>{19648526-873D-4CC8-9CD5-EDE9AC3E8237}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_ipred">
+      <UniqueIdentifier>{589AF566-722D-437F-8F0E-97830A7ED9FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_itx">
+      <UniqueIdentifier>{61BAD0E8-C323-4C42-AA82-376FA7485CE1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_lookup">
+      <UniqueIdentifier>{63C0ED86-1A1F-495C-B79B-D3C14115E5C0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_modes">
+      <UniqueIdentifier>{877EE04E-85AF-43F4-926D-464BA4FB5402}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_mvs">
+      <UniqueIdentifier>{7512DDAE-97E8-4290-A3B7-649BB124D81A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_obu">
+      <UniqueIdentifier>{6393B4D7-ED20-4E1C-A018-055A30DAA3E0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_recon">
+      <UniqueIdentifier>{24AECF8F-B239-4AEA-AB18-509B9E33CD77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_restore">
+      <UniqueIdentifier>{3E8B1711-9A95-4755-8E40-CE9D4A872372}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_state">
+      <UniqueIdentifier>{F171BE5D-4364-46E6-B5EA-BD71E6DFC7AE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_superres">
+      <UniqueIdentifier>{249AAF29-41B1-4489-8393-6EBB3D6B87AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_symbol">
+      <UniqueIdentifier>{43A39C46-A9D0-4D5D-9C5E-45E5BF3D62FA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\av1\av1_tables">
+      <UniqueIdentifier>{EAF82578-7779-4A68-91A3-67C4EE897BE7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avc">
       <UniqueIdentifier>{F9A1506B-FEED-421B-BC05-E42FB3FB413F}</UniqueIdentifier>
     </Filter>
@@ -865,6 +931,9 @@
     <Filter Include="src\media\video\hevc\hevc_transform">
       <UniqueIdentifier>{CC4EC765-65F9-4304-92ED-C2EA4FB77662}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\ivf">
+      <UniqueIdentifier>{CD40823A-B28D-4827-9963-6421E5A71CB5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\mkv">
       <UniqueIdentifier>{45051796-AEC4-43C4-B269-B90D50807B6D}</UniqueIdentifier>
     </Filter>
@@ -966,6 +1035,12 @@
     </Filter>
     <Filter Include="src\proof\anim_proof">
       <UniqueIdentifier>{C7550B9E-941A-4C96-ABF6-87F3158D5700}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\av1_proof">
+      <UniqueIdentifier>{5FE9D85B-A8E7-4886-8906-32CB9935BB1B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\av1_samples">
+      <UniqueIdentifier>{9283D7E3-315A-460F-AF65-79F46A637694}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\base_proof">
       <UniqueIdentifier>{3C933A01-D6F2-4557-B613-0CEDA69FC9C4}</UniqueIdentifier>
@@ -1884,6 +1959,60 @@
     <ClCompile Include="src\media\text\captions\captions.cpp">
       <Filter>src\media\text\captions</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_block\av1_block.cpp">
+      <Filter>src\media\video\av1\av1_block</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_cdef\av1_cdef.cpp">
+      <Filter>src\media\video\av1\av1_cdef</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_cdf\av1_cdf.cpp">
+      <Filter>src\media\video\av1\av1_cdf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_coef\av1_coef.cpp">
+      <Filter>src\media\video\av1\av1_coef</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_deblock\av1_deblock.cpp">
+      <Filter>src\media\video\av1\av1_deblock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_decode\av1_decode.cpp">
+      <Filter>src\media\video\av1\av1_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_film\av1_film.cpp">
+      <Filter>src\media\video\av1\av1_film</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_grain\av1_grain.cpp">
+      <Filter>src\media\video\av1\av1_grain</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_inter\av1_inter.cpp">
+      <Filter>src\media\video\av1\av1_inter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_ipred\av1_ipred.cpp">
+      <Filter>src\media\video\av1\av1_ipred</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_itx\av1_itx.cpp">
+      <Filter>src\media\video\av1\av1_itx</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_modes\av1_modes.cpp">
+      <Filter>src\media\video\av1\av1_modes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_mvs\av1_mvs.cpp">
+      <Filter>src\media\video\av1\av1_mvs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_obu\av1_obu.cpp">
+      <Filter>src\media\video\av1\av1_obu</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_recon\av1_recon.cpp">
+      <Filter>src\media\video\av1\av1_recon</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_restore\av1_restore.cpp">
+      <Filter>src\media\video\av1\av1_restore</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_superres\av1_superres.cpp">
+      <Filter>src\media\video\av1\av1_superres</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\av1\av1_symbol\av1_symbol.cpp">
+      <Filter>src\media\video\av1\av1_symbol</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_build\avc_build.cpp">
       <Filter>src\media\video\avc\avc_build</Filter>
     </ClCompile>
@@ -2007,6 +2136,9 @@
     <ClCompile Include="src\media\video\hevc\hevc_transform\hevc_transform.cpp">
       <Filter>src\media\video\hevc\hevc_transform</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\ivf\ivf.cpp">
+      <Filter>src\media\video\ivf</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\mkv\mkv.cpp">
       <Filter>src\media\video\mkv</Filter>
     </ClCompile>
@@ -2084,6 +2216,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp">
       <Filter>src\proof\anim_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\av1_proof\av1_proof.cpp">
+      <Filter>src\proof\av1_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\base_proof\base_proof.cpp">
       <Filter>src\proof\base_proof</Filter>
@@ -3003,6 +3138,69 @@
     <ClInclude Include="src\media\text\captions\captions.h">
       <Filter>src\media\text\captions</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_block\av1_block.h">
+      <Filter>src\media\video\av1\av1_block</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_cdef\av1_cdef.h">
+      <Filter>src\media\video\av1\av1_cdef</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_cdf\av1_cdf.h">
+      <Filter>src\media\video\av1\av1_cdf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_coef\av1_coef.h">
+      <Filter>src\media\video\av1\av1_coef</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_deblock\av1_deblock.h">
+      <Filter>src\media\video\av1\av1_deblock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_decode\av1_decode.h">
+      <Filter>src\media\video\av1\av1_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_film\av1_film.h">
+      <Filter>src\media\video\av1\av1_film</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_grain\av1_grain.h">
+      <Filter>src\media\video\av1\av1_grain</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_inter\av1_inter.h">
+      <Filter>src\media\video\av1\av1_inter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_ipred\av1_ipred.h">
+      <Filter>src\media\video\av1\av1_ipred</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_itx\av1_itx.h">
+      <Filter>src\media\video\av1\av1_itx</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_lookup\av1_lookup.h">
+      <Filter>src\media\video\av1\av1_lookup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_modes\av1_modes.h">
+      <Filter>src\media\video\av1\av1_modes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_mvs\av1_mvs.h">
+      <Filter>src\media\video\av1\av1_mvs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_obu\av1_obu.h">
+      <Filter>src\media\video\av1\av1_obu</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_recon\av1_recon.h">
+      <Filter>src\media\video\av1\av1_recon</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_restore\av1_restore.h">
+      <Filter>src\media\video\av1\av1_restore</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_state\av1_state.h">
+      <Filter>src\media\video\av1\av1_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_superres\av1_superres.h">
+      <Filter>src\media\video\av1\av1_superres</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_symbol\av1_symbol.h">
+      <Filter>src\media\video\av1\av1_symbol</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\av1\av1_tables\av1_tables.h">
+      <Filter>src\media\video\av1\av1_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_build\avc_build.h">
       <Filter>src\media\video\avc\avc_build</Filter>
     </ClInclude>
@@ -3132,6 +3330,9 @@
     <ClInclude Include="src\media\video\hevc\hevc_transform\hevc_transform.h">
       <Filter>src\media\video\hevc\hevc_transform</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\ivf\ivf.h">
+      <Filter>src\media\video\ivf</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\mkv\mkv.h">
       <Filter>src\media\video\mkv</Filter>
     </ClInclude>
@@ -3227,6 +3428,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\anim_proof\anim_proof.h">
       <Filter>src\proof\anim_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\av1_proof\av1_proof.h">
+      <Filter>src\proof\av1_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\av1_samples\av1_samples.h">
+      <Filter>src\proof\av1_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\base_proof\base_proof.h">
       <Filter>src\proof\base_proof</Filter>
