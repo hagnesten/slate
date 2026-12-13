@@ -411,18 +411,22 @@ bool proof::masks_morph_feather_and_flip ( ) {
 	draw::rect spot;
 
 	actions::script_run ( "layer_select layer=Morph", out );
-	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.0 );
+
+	for ( int32_t settle = 0; settle < 4; settle++ )
+		pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.5 * settle );
 
 	if ( !pick_spot ( flip, spot ) )
 		return false;
 
-	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.1 );
-	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.2 );
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 2.1 );
+
+	for ( int32_t settle = 0; settle < 3; settle++ )
+		pointer_frame ( page, 5.0f, 5.0f, false, false, false, 2.2 + 0.5 * settle );
 
 	if ( !pick_spot ( studio::stage_id ( 1, flip ), spot ) )
 		return false;
 
-	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.3 );
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 3.8 );
 	moving = comp::composition_find ( *shapes, "Morph" );
 
 	bool flipped = moving && moving->masks [ 0 ].inverted;
