@@ -165,6 +165,18 @@ bool fx::prepare_named ( const char* name, prepare_type prepare ) {
 	return false;
 }
 
+bool fx::rounds_named ( const char* name, round_type rounds ) {
+	for ( kind& each : catalog_now ) {
+		if ( base::equal ( each.name, name ) ) {
+			each.rounds = rounds;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void fx::catalog_fill ( ) {
 	if ( !catalog_now.empty ( ) )
 		return;

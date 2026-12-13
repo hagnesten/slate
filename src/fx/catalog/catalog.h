@@ -32,6 +32,8 @@ namespace fx {
 
 	using prepare_type = void ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table );
 
+	using round_type = bool ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table );
+
 	struct param {
 		const char* name = nullptr;
 		int32_t size = 1;
@@ -50,6 +52,7 @@ namespace fx {
 		apply_type apply = nullptr;
 		const char* shade = nullptr;
 		prepare_type prepare = nullptr;
+		round_type rounds = nullptr;
 		param params [ param_room ];
 		int32_t param_count = 0;
 	};
@@ -71,6 +74,8 @@ namespace fx {
 	bool shade_named ( const char* name, const char* source );
 
 	bool prepare_named ( const char* name, prepare_type prepare );
+
+	bool rounds_named ( const char* name, round_type rounds );
 
 	void catalog_fill ( );
 

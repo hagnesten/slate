@@ -29,4 +29,6 @@ namespace fx {
 	const shade_kernel* shading_kernel ( const kind& of );
 
 	bool shade_apply ( const kind& of, draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
+
+	void shading_table ( const base::list < float >& entries, draw::canvas& table );
 }

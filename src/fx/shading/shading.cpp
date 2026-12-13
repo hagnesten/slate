@@ -81,16 +81,34 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 		for ( int32_t c = 0; c < 4; c++ )
 			params [ i * 4 + c ] = values [ i ] [ c ];
 
+	params [ 56 ] = static_cast < float > ( when.time );
+	base::copy ( &params [ 57 ], &when.seed, 4 );
+
+	if ( of.rounds ) {
+		for ( int32_t round = 0; ; round++ ) {
+			entries.clear ( );
+
+			if ( !of.rounds ( picture, values, when, round, params + param_room * 4, entries ) )
+				return true;
+
+			shading_table ( entries, table );
+
+			if ( !draw::gpu_passes ( found->passes.data ( ), found->passes.count ( ), picture, table, params, 60 ) )
+				return false;
+		}
+	}
+
 	if ( of.prepare )
 		of.prepare ( picture, values, when, params + param_room * 4, entries );
 
+	shading_table ( entries, table );
+
+	return draw::gpu_passes ( found->passes.data ( ), found->passes.count ( ), picture, table, params, 60 );
+}
+
+void fx::shading_table ( const base::list < float >& entries, draw::canvas& table ) {
 	draw::canvas_size ( table, base::most ( entries.count ( ) / 4, 1 ), 1 );
 
 	for ( int32_t i = 0; i < table.rgba.count ( ); i++ )
 		table.rgba [ i ] = i < entries.count ( ) ? entries [ i ] : 0.0f;
-
-	params [ 56 ] = static_cast < float > ( when.time );
-	base::copy ( &params [ 57 ], &when.seed, 4 );
-
-	return draw::gpu_passes ( found->passes.data ( ), found->passes.count ( ), picture, table, params, 60 );
 }
