@@ -1,4 +1,6 @@
 #include "media/images/webp/webp.h"
+#include "media/video/vp8/vp8.h"
+#include "base/memory/memory.h"
 #include "base/math/math.h"
 
 const uint8_t media::webp_length_order [ 19 ] = { 17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
@@ -428,42 +430,159 @@ void media::webp_undo ( const webp_change& change, int32_t height, base::list < 
 	}
 }
 
-bool media::webp_read ( const uint8_t* data, int64_t size, picture& out ) {
-	base::list < webp_change > changes;
+int64_t media::webp_chunk_size ( const uint8_t* at ) {
+	return static_cast < int64_t > ( at [ 4 ] ) | ( static_cast < int64_t > ( at [ 5 ] ) << 8 ) | ( static_cast < int64_t > ( at [ 6 ] ) << 16 ) | ( static_cast < int64_t > ( at [ 7 ] ) << 24 );
+}
+
+bool media::webp_named ( const uint8_t* at, const char* name ) {
+	return at [ 0 ] == name [ 0 ] && at [ 1 ] == name [ 1 ] && at [ 2 ] == name [ 2 ] && at [ 3 ] == name [ 3 ];
+}
+
+bool media::webp_lossless ( const uint8_t* body, int64_t bytes, picture& out ) {
 	base::list < uint32_t > pixels;
 	bit_reader from;
-	int64_t at = 12;
-	int64_t body = 0;
-	int32_t seen = 0;
 
-	if ( !webp_is ( data, size ) )
+	if ( bytes < 5 || body [ 0 ] != 0x2F )
 		return false;
 
-	while ( at + 8 <= size ) {
-		int64_t bytes = static_cast < int64_t > ( data [ at + 4 ] ) | ( static_cast < int64_t > ( data [ at + 5 ] ) << 8 ) | ( static_cast < int64_t > ( data [ at + 6 ] ) << 16 ) | ( static_cast < int64_t > ( data [ at + 7 ] ) << 24 );
-
-		if ( data [ at ] == 'V' && data [ at + 1 ] == 'P' && data [ at + 2 ] == '8' && data [ at + 3 ] == 'L' && at + 8 + bytes <= size && bytes > 5 ) {
-			body = at + 8;
-			from.size = bytes - 1;
-
-			break;
-		}
-
-		at += 8 + bytes + ( bytes & 1 );
-	}
-
-	if ( !body || data [ body ] != 0x2F )
-		return false;
-
-	from.data = data + body + 1;
+	from.data = body + 1;
+	from.size = bytes - 1;
 
 	int32_t width = static_cast < int32_t > ( bits_take ( from, 14 ) ) + 1;
 	int32_t height = static_cast < int32_t > ( bits_take ( from, 14 ) ) + 1;
 	bool clear = bits_take ( from, 1 ) != 0;
-	int32_t across = width;
 
-	if ( bits_take ( from, 3 ) != 0 || from.failed )
+	if ( bits_take ( from, 3 ) != 0 || from.failed || !webp_stream ( from, width, height, pixels ) )
 		return false;
+
+	out.width = width;
+	out.height = height;
+	out.rgba.resize ( width * height * 4 );
+
+	for ( int32_t i = 0; i < width * height; i++ ) {
+		out.rgba [ i * 4 ] = static_cast < uint8_t > ( pixels [ i ] >> 16 );
+		out.rgba [ i * 4 + 1 ] = static_cast < uint8_t > ( pixels [ i ] >> 8 );
+		out.rgba [ i * 4 + 2 ] = static_cast < uint8_t > ( pixels [ i ] );
+		out.rgba [ i * 4 + 3 ] = clear ? static_cast < uint8_t > ( pixels [ i ] >> 24 ) : 255;
+	}
+
+	return true;
+}
+
+bool media::webp_alpha ( const uint8_t* body, int64_t bytes, int32_t width, int32_t height, uint8_t* alpha ) {
+	if ( bytes < 1 )
+		return false;
+
+	int32_t packing = body [ 0 ] & 3;
+	int32_t filter = ( body [ 0 ] >> 2 ) & 3;
+
+	if ( packing == 0 ) {
+		if ( bytes - 1 < static_cast < int64_t > ( width ) * height )
+			return false;
+
+		base::copy ( alpha, body + 1, static_cast < size_t > ( width * height ) );
+	} else if ( packing == 1 ) {
+		base::list < uint32_t > pixels;
+		bit_reader from;
+
+		from.data = body + 1;
+		from.size = bytes - 1;
+
+		if ( !webp_stream ( from, width, height, pixels ) )
+			return false;
+
+		for ( int32_t i = 0; i < width * height; i++ )
+			alpha [ i ] = static_cast < uint8_t > ( pixels [ i ] >> 8 );
+	} else {
+		return false;
+	}
+
+	for ( int32_t y = 0; y < height && filter != 0; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			uint8_t* at = alpha + y * width + x;
+			int32_t left = x > 0 ? at [ -1 ] : y > 0 ? at [ -width ] : 0;
+			int32_t top = y > 0 ? at [ -width ] : left;
+			int32_t corner = x > 0 && y > 0 ? at [ -width - 1 ] : top;
+			int32_t guess = filter == 1 ? ( x > 0 || y == 0 ? left : top ) : filter == 2 ? ( y > 0 ? top : left ) : ( x > 0 && y > 0 ? base::clamp ( left + top - corner, 0, 255 ) : x > 0 ? left : top );
+
+			if ( x == 0 && y == 0 )
+				guess = 0;
+
+			*at = static_cast < uint8_t > ( *at + guess );
+		}
+	}
+
+	return true;
+}
+
+bool media::webp_lossy ( const uint8_t* body, int64_t bytes, const uint8_t* alpha, int64_t alpha_bytes, picture& out ) {
+	vp8_picture decoded;
+
+	if ( !vp8_decode ( body, bytes, decoded ) )
+		return false;
+
+	out.width = decoded.width;
+	out.height = decoded.height;
+	out.rgba.resize ( decoded.width * decoded.height * 4 );
+	vp8_to_rgba ( decoded, out.rgba.data ( ) );
+
+	if ( !alpha )
+		return true;
+
+	base::list < uint8_t > plane;
+
+	plane.resize ( decoded.width * decoded.height );
+
+	if ( !webp_alpha ( alpha, alpha_bytes, decoded.width, decoded.height, plane.data ( ) ) )
+		return false;
+
+	for ( int32_t i = 0; i < decoded.width * decoded.height; i++ )
+		out.rgba [ i * 4 + 3 ] = plane [ i ];
+
+	return true;
+}
+
+bool media::webp_frame ( const uint8_t* data, int64_t at, int64_t end, picture& out ) {
+	const uint8_t* alpha = nullptr;
+	int64_t alpha_bytes = 0;
+
+	while ( at + 8 <= end ) {
+		int64_t bytes = webp_chunk_size ( data + at );
+
+		if ( bytes < 0 || at + 8 + bytes > end )
+			return false;
+
+		if ( webp_named ( data + at, "ALPH" ) ) {
+			alpha = data + at + 8;
+			alpha_bytes = bytes;
+		}
+
+		if ( webp_named ( data + at, "VP8L" ) )
+			return webp_lossless ( data + at + 8, bytes, out );
+
+		if ( webp_named ( data + at, "VP8 " ) )
+			return webp_lossy ( data + at + 8, bytes, alpha, alpha_bytes, out );
+
+		if ( webp_named ( data + at, "ANMF" ) && bytes > 16 )
+			return webp_frame ( data, at + 8 + 16, at + 8 + bytes, out );
+
+		at += 8 + bytes + ( bytes & 1 );
+	}
+
+	return false;
+}
+
+bool media::webp_read ( const uint8_t* data, int64_t size, picture& out ) {
+	if ( !webp_is ( data, size ) )
+		return false;
+
+	return webp_frame ( data, 12, size, out );
+}
+
+bool media::webp_stream ( bit_reader& from, int32_t width, int32_t height, base::list < uint32_t >& pixels ) {
+	base::list < webp_change > changes;
+	int32_t across = width;
+	int32_t seen = 0;
 
 	while ( bits_take ( from, 1 ) ) {
 		webp_change& made = changes.emplace ( );
@@ -501,21 +620,7 @@ bool media::webp_read ( const uint8_t* data, int64_t size, picture& out ) {
 	for ( int32_t i = changes.count ( ) - 1; i >= 0; i-- )
 		webp_undo ( changes [ i ], height, pixels );
 
-	if ( pixels.count ( ) != width * height )
-		return false;
-
-	out.width = width;
-	out.height = height;
-	out.rgba.resize ( width * height * 4 );
-
-	for ( int32_t i = 0; i < width * height; i++ ) {
-		out.rgba [ i * 4 ] = static_cast < uint8_t > ( pixels [ i ] >> 16 );
-		out.rgba [ i * 4 + 1 ] = static_cast < uint8_t > ( pixels [ i ] >> 8 );
-		out.rgba [ i * 4 + 2 ] = static_cast < uint8_t > ( pixels [ i ] );
-		out.rgba [ i * 4 + 3 ] = clear ? static_cast < uint8_t > ( pixels [ i ] >> 24 ) : 255;
-	}
-
-	return true;
+	return pixels.count ( ) == width * height;
 }
 
 const uint8_t media::webp_tried_modes [ 6 ] = { 1, 2, 5, 11, 12, 13 };

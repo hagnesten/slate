@@ -53,6 +53,20 @@ namespace media {
 
 	void webp_undo ( const webp_change& change, int32_t height, base::list < uint32_t >& pixels );
 
+	int64_t webp_chunk_size ( const uint8_t* at );
+
+	bool webp_named ( const uint8_t* at, const char* name );
+
+	bool webp_stream ( bit_reader& from, int32_t width, int32_t height, base::list < uint32_t >& pixels );
+
+	bool webp_lossless ( const uint8_t* body, int64_t bytes, picture& out );
+
+	bool webp_alpha ( const uint8_t* body, int64_t bytes, int32_t width, int32_t height, uint8_t* alpha );
+
+	bool webp_lossy ( const uint8_t* body, int64_t bytes, const uint8_t* alpha, int64_t alpha_bytes, picture& out );
+
+	bool webp_frame ( const uint8_t* data, int64_t at, int64_t end, picture& out );
+
 	bool webp_read ( const uint8_t* data, int64_t size, picture& out );
 
 	constexpr int32_t webp_block_bits = 4;
