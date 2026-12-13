@@ -1,0 +1,7 @@
+comp_create name=Interview width=1280 height=720 duration=4
+comp_set background=#1b2330
+footage_import path=docs/captures/beat.wav
+layer_add_footage footage=beat.wav
+layer_rename name=Voice
+fx_noise_reduction strength=180 reduction=24
+comp_time time=1.5

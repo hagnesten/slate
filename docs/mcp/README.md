@@ -230,7 +230,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | More stylize | `vhs`, `crt`, `light_leak`, `spotlight`, `edge_fade`, `scatter`, `engrave`, `color_vignette` |
 | More distort | `shear`, `mirror_four`, `block_displace`, `crop` |
 | Transition | `linear_wipe`, `radial_wipe`, `iris_wipe`, `blinds`, `checker_wipe`, `dissolve`, `gradient_wipe`, `slide`, `barn_doors`; `slate_transition_add kind=<one> at=in seconds=0.5` keyframes it at a layer's start or end |
-| Audio | `high_cut`, `low_cut`, `echo`, `reverb`, `compressor`, `distortion`, `tremolo`, `stereo_width`; these change a layer's sound, not its picture |
+| Audio | `high_cut`, `low_cut`, `echo`, `reverb`, `compressor`, `distortion`, `tremolo`, `stereo_width`, `noise_reduction`; these change a layer's sound, not its picture |
 | Reflection | `environment` reflects the layer with id `environment_layer` on the picture |
 | Grain | `match_grain` adds grain matching the layer with id `reference_layer` |
 | More generate | `color_bars`, `plasma`, `sunburst`, `rings`, `starfield`, `spiral`, `gradient_three` |
