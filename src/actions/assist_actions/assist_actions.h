@@ -9,5 +9,7 @@ namespace actions {
 
 	bool motion_sketch ( const base::json& args, base::json& result, base::writer& error );
 
+	bool key_rove ( const base::json& args, base::json& result, base::writer& error );
+
 	void assist_actions_add ( );
 }

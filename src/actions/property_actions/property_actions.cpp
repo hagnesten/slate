@@ -145,6 +145,7 @@ bool actions::key_add ( const base::json& args, base::json& result, base::writer
 	key.mode_out = comp::key_mode_from ( ease );
 	key.speed_in = 0.0f;
 	key.speed_out = 0.0f;
+	comp::property_rove ( *on );
 	base::json_put ( result, "time", time );
 	args_put_values ( result, "value", value, on->size );
 	base::json_put ( result, "keys", static_cast < double > ( on->keys.count ( ) ) );
@@ -166,6 +167,13 @@ bool actions::key_remove ( const base::json& args, base::json& result, base::wri
 
 		return false;
 	}
+
+	if ( !on->keys.empty ( ) ) {
+		on->keys [ 0 ].roving = false;
+		on->keys.back ( ).roving = false;
+	}
+
+	comp::property_rove ( *on );
 
 	base::json_put ( result, "keys", static_cast < double > ( on->keys.count ( ) ) );
 
@@ -190,6 +198,9 @@ bool actions::key_list ( const base::json& args, base::json& result, base::write
 		args_put_values ( made, "value", key.value, on->size );
 		base::json_put ( made, "in", comp::key_mode_name ( key.mode_in ) );
 		base::json_put ( made, "out", comp::key_mode_name ( key.mode_out ) );
+
+		if ( key.roving )
+			base::json_put ( made, "roving", true );
 	}
 
 	return true;

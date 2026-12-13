@@ -199,7 +199,41 @@ bool actions::motion_sketch ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool actions::key_rove ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = nullptr;
+	comp::property* on = args_property ( args, error, in );
+
+	if ( !on )
+		return false;
+
+	bool roving = base::json_flag ( args, "on", true );
+
+	if ( on->keys.count ( ) < 3 ) {
+		error.add ( "roving needs at least three keyframes: the first and last stay put and the ones between rove" );
+
+		return false;
+	}
+
+	for ( int32_t i = 1; i + 1 < on->keys.count ( ); i++ )
+		on->keys [ i ].roving = roving;
+
+	int32_t moved = roving ? comp::property_rove ( *on ) : 0;
+
+	base::json_put ( result, "property", on->name.get ( ) );
+	base::json_put ( result, "roving", roving );
+	base::json_put ( result, "moved", static_cast < double > ( moved ) );
+
+	return true;
+}
+
 void actions::assist_actions_add ( ) {
+	action& rove = registry_add ( "key_rove", "Rove across time", "Animation", "Lets the keyframes between the first and last move in time so the property changes at an even speed, or pins them again.", key_rove, true );
+
+	with_text ( rove, "comp", false, "Composition name; the open one when left out" );
+	with_text ( rove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( rove, "property", true, "Property name, such as position" );
+	with_flag ( rove, "on", false, "true to rove, false to pin them in time again; true when left out" );
+
 	action& smooth = registry_add ( "key_smooth", "Smoother", "Animation", "Eases the bumps out of a run of keyframes, and can drop the ones that no longer change the path.", key_smooth, true );
 
 	with_text ( smooth, "comp", false, "Composition name; the open one when left out" );
