@@ -1,0 +1,16 @@
+comp_create name="Mix" width=1920 height=1080 duration=4
+comp_set background=#14181d
+footage_import path=docs/captures/beat.wav
+layer_add_footage footage=beat.wav name=Drums
+layer_add_footage footage=beat.wav name=Bass
+property_set property=volume value=-4
+layer_add_footage footage=beat.wav name=Vocal
+property_set property=volume value=-2
+audio_bus_add name=Music volume=-3
+audio_bus_add name=Dialogue pan=-20
+audio_bus_route layer=Drums bus=Music
+audio_bus_route layer=Bass bus=Music
+audio_bus_route layer=Vocal bus=Dialogue
+audio_master volume=-1.5
+panel_size bottom=0.34 workspace=audio
+comp_time time=0.6

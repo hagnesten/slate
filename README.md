@@ -98,6 +98,10 @@ Panels move between the left, right and bottom of each workspace by dragging the
 
 ![Rearranged panels](docs/media/panels.png)
 
+The Mixer panel has faders for the master, each bus and each sound layer; layers are routed to buses that sum them before the master:
+
+![Mixer with buses](docs/media/mixer.png)
+
 Every action is reachable from the menus, from the finder (Ctrl+F), from its shortcut, from a script command and from an MCP tool.
 
 ![Finder](docs/media/finder.png)

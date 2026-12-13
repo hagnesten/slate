@@ -215,6 +215,12 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_footage_list` | Lists imported files. |
 | `slate_layer_add_footage` | Adds an imported picture or sound as a layer. For sound, `start` says where it begins. |
 | `slate_audio_level` | Measures the mixed sound of a composition over `from` to `to`: peak, per-side peaks, average and whether it is silent or clipping. |
+| `slate_audio_bus_add` | Adds a bus with a `name`, `volume` in dB and `pan`. Layers routed to it are summed, then the bus's volume, pan and mute apply before the master. |
+| `slate_audio_bus_set` | Renames a `bus` or changes its `volume`, `pan` or `muted`. |
+| `slate_audio_bus_remove` | Removes a `bus`; its layers go back to the master. |
+| `slate_audio_bus_route` | Sends a layer to a `bus`, or back to `master`. |
+| `slate_audio_master` | Sets the composition's master `volume` in dB, applied after every bus. |
+| `slate_audio_buses` | Lists the buses with their volume, pan, mute and layer count, and the master volume. |
 | `slate_view_graph` | Switches the timeline between layer bars and the graph editor. |
 | `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, the share that is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue. |
 | `slate_scope_view` | Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel (`scope`). |
