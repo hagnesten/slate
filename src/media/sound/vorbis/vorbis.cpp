@@ -297,6 +297,127 @@ bool media::vorbis_floor_read ( vorbis_bits& from, int32_t books, vorbis_floor& 
 	return true;
 }
 
+bool media::vorbis_lsp_floor_read ( vorbis_bits& from, int32_t books, vorbis_floor& floor ) {
+	floor.lsp_order = static_cast < int32_t > ( vorbis_take ( from, 8 ) );
+	floor.lsp_rate = static_cast < int32_t > ( vorbis_take ( from, 16 ) );
+	floor.bark_size = static_cast < int32_t > ( vorbis_take ( from, 16 ) );
+	floor.amplitude_bits = static_cast < int32_t > ( vorbis_take ( from, 6 ) );
+	floor.amplitude_offset = static_cast < int32_t > ( vorbis_take ( from, 8 ) );
+	floor.book_count = static_cast < int32_t > ( vorbis_take ( from, 4 ) ) + 1;
+
+	for ( int32_t i = 0; i < floor.book_count; i++ ) {
+		floor.book_list [ i ] = static_cast < int32_t > ( vorbis_take ( from, 8 ) );
+
+		if ( floor.book_list [ i ] >= books )
+			return false;
+	}
+
+	return floor.lsp_order > 0 && floor.lsp_rate > 0 && floor.bark_size > 0 && from.at <= from.size * 8;
+}
+
+bool media::vorbis_lsp_floor_decode ( const vorbis_decoder& decoder, const vorbis_floor& floor, vorbis_bits& from, base::list < float >& lsp ) {
+	int32_t raw = static_cast < int32_t > ( vorbis_take ( from, floor.amplitude_bits ) );
+
+	if ( raw <= 0 || from.at > from.size * 8 )
+		return false;
+
+	int32_t most = ( 1 << floor.amplitude_bits ) - 1;
+	float amplitude = static_cast < float > ( raw ) / static_cast < float > ( most ) * static_cast < float > ( floor.amplitude_offset );
+	int32_t number = static_cast < int32_t > ( vorbis_take ( from, vorbis_log ( static_cast < uint32_t > ( floor.book_count ) ) ) );
+
+	if ( number >= floor.book_count || from.at > from.size * 8 )
+		return false;
+
+	const vorbis_book& book = decoder.books [ floor.book_list [ number ] ];
+
+	if ( book.dimensions <= 0 || book.values.empty ( ) )
+		return false;
+
+	lsp.resize ( floor.lsp_order + book.dimensions + 1 );
+
+	for ( int32_t count = 0; count < floor.lsp_order; count += book.dimensions ) {
+		int32_t entry = vorbis_entry ( book, from );
+
+		if ( entry < 0 )
+			return false;
+
+		for ( int32_t d = 0; d < book.dimensions; d++ )
+			lsp [ count + d ] = book.values [ entry * book.dimensions + d ];
+	}
+
+	float last = 0.0f;
+
+	for ( int32_t j = 0; j < floor.lsp_order; ) {
+		for ( int32_t k = 0; j < floor.lsp_order && k < book.dimensions; k++, j++ )
+			lsp [ j ] += last;
+
+		last = lsp [ j - 1 ];
+	}
+
+	lsp [ floor.lsp_order ] = amplitude;
+
+	return true;
+}
+
+double media::vorbis_bark ( float frequency ) {
+	return static_cast < double > ( 13.1f ) * base::arc_tangent_wide ( static_cast < double > ( 0.00074f * frequency ) ) + static_cast < double > ( 2.24f ) * base::arc_tangent_wide ( static_cast < double > ( frequency * frequency * 1.85e-8f ) ) + static_cast < double > ( 1e-4f * frequency );
+}
+
+void media::vorbis_lsp_floor_render ( const vorbis_floor& floor, base::list < float >& lsp, float* out, int32_t half ) {
+	int32_t order = floor.lsp_order;
+	int32_t size = floor.bark_size;
+	float nyquist = static_cast < float > ( floor.lsp_rate ) / 2.0f;
+	float scale = static_cast < float > ( static_cast < double > ( size ) / vorbis_bark ( nyquist ) );
+	float amplitude = lsp [ order ];
+	float step = static_cast < float > ( 3.14159265358979323846 / static_cast < double > ( size ) );
+	float twice [ 256 ] = { };
+	int32_t i = 0;
+
+	for ( int32_t j = 0; j < order && j < 256; j++ )
+		twice [ j ] = 2.0f * static_cast < float > ( base::cosine_wide ( static_cast < double > ( lsp [ j ] ) ) );
+
+	while ( i < half ) {
+		int32_t k = static_cast < int32_t > ( base::floor_wide ( vorbis_bark ( nyquist / static_cast < float > ( half ) * static_cast < float > ( i ) ) * static_cast < double > ( scale ) ) );
+
+		k = k < size ? k : size - 1;
+
+		float p = 0.5f;
+		float q = 0.5f;
+		float w = 2.0f * static_cast < float > ( base::cosine_wide ( static_cast < double > ( step * static_cast < float > ( k ) ) ) );
+		int32_t j = 1;
+
+		for ( ; j < order; j += 2 ) {
+			q *= w - twice [ j - 1 ];
+			p *= w - twice [ j ];
+		}
+
+		if ( j == order ) {
+			q *= w - twice [ j - 1 ];
+			p *= p * ( 4.0f - w * w );
+			q *= q;
+		}
+		else {
+			p *= p * ( 2.0f - w );
+			q *= q * ( 2.0f + w );
+		}
+
+		float level = static_cast < float > ( base::exponent_wide ( ( static_cast < double > ( amplitude ) / base::root_wide ( static_cast < double > ( p + q ) ) - static_cast < double > ( floor.amplitude_offset ) ) * static_cast < double > ( 0.11512925f ) ) );
+
+		out [ i ] = level;
+
+		while ( ++i < half ) {
+			int32_t next = static_cast < int32_t > ( base::floor_wide ( vorbis_bark ( nyquist / static_cast < float > ( half ) * static_cast < float > ( i ) ) * static_cast < double > ( scale ) ) );
+
+			next = next < size ? next : size - 1;
+
+			if ( next != k )
+				break;
+
+			out [ i ] = level;
+		}
+	}
+}
+
 bool media::vorbis_residue_read ( vorbis_bits& from, int32_t books, vorbis_residue& residue ) {
 	residue.begin = static_cast < int32_t > ( vorbis_take ( from, 24 ) );
 	residue.end = static_cast < int32_t > ( vorbis_take ( from, 24 ) );
@@ -432,7 +553,11 @@ bool media::vorbis_header ( vorbis_decoder& decoder, const uint8_t* data, int64_
 
 		floor.kind = static_cast < int32_t > ( vorbis_take ( from, 16 ) );
 
-		if ( floor.kind != 1 || !vorbis_floor_read ( from, books, floor ) )
+		if ( floor.kind == 0 ) {
+			if ( !vorbis_lsp_floor_read ( from, books, floor ) )
+				return false;
+		}
+		else if ( floor.kind != 1 || !vorbis_floor_read ( from, books, floor ) )
 			return false;
 	}
 
@@ -819,7 +944,10 @@ int32_t media::vorbis_packet ( vorbis_decoder& decoder, const uint8_t* data, int
 	for ( int32_t c = 0; c < decoder.channels; c++ ) {
 		const vorbis_floor& floor = decoder.floors [ mapping.submap_floor [ mapping.mux [ c ] ] ];
 
-		floor_used [ c ] = vorbis_floor_decode ( decoder, floor, from, decoder.floor_ys [ c ] );
+		if ( floor.kind == 0 )
+			floor_used [ c ] = vorbis_lsp_floor_decode ( decoder, floor, from, decoder.floor_lsp [ c ] );
+		else
+			floor_used [ c ] = vorbis_floor_decode ( decoder, floor, from, decoder.floor_ys [ c ] );
 		no_residue [ c ] = !floor_used [ c ];
 	}
 
@@ -887,7 +1015,10 @@ int32_t media::vorbis_packet ( vorbis_decoder& decoder, const uint8_t* data, int
 		if ( floor_used [ c ] ) {
 			const vorbis_floor& floor = decoder.floors [ mapping.submap_floor [ mapping.mux [ c ] ] ];
 
-			vorbis_floor_render ( floor, decoder.floor_ys [ c ], curve.data ( ), half );
+			if ( floor.kind == 0 )
+				vorbis_lsp_floor_render ( floor, decoder.floor_lsp [ c ], curve.data ( ), half );
+			else
+				vorbis_floor_render ( floor, decoder.floor_ys [ c ], curve.data ( ), half );
 
 			for ( int32_t i = 0; i < half; i++ )
 				spectrum [ i ] *= curve [ i ];

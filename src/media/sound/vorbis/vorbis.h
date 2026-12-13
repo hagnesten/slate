@@ -30,6 +30,13 @@ namespace media {
 		int32_t class_books [ 16 ] = { };
 		int32_t subclass_books [ 16 ] [ 8 ] = { };
 		int32_t multiplier = 1;
+		int32_t lsp_order = 0;
+		int32_t lsp_rate = 0;
+		int32_t bark_size = 0;
+		int32_t amplitude_bits = 0;
+		int32_t amplitude_offset = 0;
+		int32_t book_count = 0;
+		int32_t book_list [ 16 ] = { };
 		base::list < int32_t > xs;
 		base::list < int32_t > order;
 		base::list < int32_t > low;
@@ -75,6 +82,7 @@ namespace media {
 		base::list < float > blocks [ vorbis_max_channels ];
 		base::list < float > previous [ vorbis_max_channels ];
 		base::list < int32_t > floor_ys [ vorbis_max_channels ];
+		base::list < float > floor_lsp [ vorbis_max_channels ];
 		base::list < float > window;
 		int32_t previous_size = 0;
 		bool started = false;
@@ -94,6 +102,14 @@ namespace media {
 	int32_t vorbis_entry ( const vorbis_book& book, vorbis_bits& from );
 
 	bool vorbis_floor_read ( vorbis_bits& from, int32_t books, vorbis_floor& floor );
+
+	bool vorbis_lsp_floor_read ( vorbis_bits& from, int32_t books, vorbis_floor& floor );
+
+	bool vorbis_lsp_floor_decode ( const vorbis_decoder& decoder, const vorbis_floor& floor, vorbis_bits& from, base::list < float >& lsp );
+
+	double vorbis_bark ( float frequency );
+
+	void vorbis_lsp_floor_render ( const vorbis_floor& floor, base::list < float >& lsp, float* out, int32_t half );
 
 	bool vorbis_residue_read ( vorbis_bits& from, int32_t books, vorbis_residue& residue );
 
