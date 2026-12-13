@@ -134,6 +134,7 @@ bool actions::motion_sketch ( const base::json& args, base::json& result, base::
 	double start = base::json_number ( args, "start", in->time );
 	double speed = base::json_number ( args, "speed", 1.0 );
 	base::list < comp::keyframe > made;
+	base::list < float > numbers;
 
 	if ( !on || speed < 0.05 || speed > 20.0 || start < 0.0 ) {
 		error.add ( "the layer needs a position, speed must be 0.05 to 20 and start 0 or later" );
@@ -141,32 +142,20 @@ bool actions::motion_sketch ( const base::json& args, base::json& result, base::
 		return false;
 	}
 
-	while ( points [ 0 ] ) {
-		char piece [ 96 ] = { };
-		int32_t length = 0;
-		float numbers [ 4 ] = { };
-		int32_t count = 0;
+	if ( !args_groups ( points, 3, 5000, numbers ) ) {
+		error.add ( "'points' takes up to 5000 x,y,seconds triples separated by semicolons" );
 
-		while ( points [ 0 ] && points [ 0 ] != ';' ) {
-			if ( length < 95 )
-				piece [ length++ ] = points [ 0 ];
+		return false;
+	}
 
-			points++;
-		}
-
-		if ( points [ 0 ] == ';' )
-			points++;
-
-		if ( !base::skip_blank ( piece ) [ 0 ] )
-			continue;
-
-		if ( !args_values ( piece, numbers, count ) || count != 3 || numbers [ 2 ] < 0.0f || made.count ( ) >= 5000 ) {
-			error.add ( "'points' takes up to 5000 x,y,seconds triples separated by semicolons" );
+	for ( int32_t i = 0; i < numbers.count ( ); i += 3 ) {
+		if ( numbers [ i + 2 ] < 0.0f ) {
+			error.add ( "the seconds in 'points' cannot be below zero" );
 
 			return false;
 		}
 
-		double time = start + static_cast < double > ( numbers [ 2 ] ) / speed;
+		double time = start + static_cast < double > ( numbers [ i + 2 ] ) / speed;
 
 		if ( !made.empty ( ) && time <= made.back ( ).time ) {
 			error.add ( "the seconds in 'points' must keep rising" );
@@ -178,8 +167,8 @@ bool actions::motion_sketch ( const base::json& args, base::json& result, base::
 
 		key.time = time;
 		comp::property_at ( *on, time, key.value );
-		key.value [ 0 ] = numbers [ 0 ];
-		key.value [ 1 ] = numbers [ 1 ];
+		key.value [ 0 ] = numbers [ i ];
+		key.value [ 1 ] = numbers [ i + 1 ];
 	}
 
 	if ( made.count ( ) < 2 || made.back ( ).time > in->duration ) {

@@ -9,6 +9,8 @@ namespace actions {
 
 	bool args_values ( const char* text, float* out, int32_t& count );
 
+	bool args_groups ( const char* text, int32_t per, int32_t most, base::list < float >& out );
+
 	void args_put_values ( base::json& into, const char* key, const float* values, int32_t count );
 
 	base::text args_lines ( const char* text );

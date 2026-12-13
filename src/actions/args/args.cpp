@@ -80,6 +80,38 @@ bool actions::args_values ( const char* text, float* out, int32_t& count ) {
 	return count > 0 && *text == 0;
 }
 
+bool actions::args_groups ( const char* text, int32_t per, int32_t most, base::list < float >& out ) {
+	out.clear ( );
+
+	while ( text && text [ 0 ] ) {
+		char piece [ 96 ] = { };
+		int32_t length = 0;
+		float numbers [ 4 ] = { };
+		int32_t count = 0;
+
+		while ( text [ 0 ] && text [ 0 ] != ';' ) {
+			if ( length < 95 )
+				piece [ length++ ] = text [ 0 ];
+
+			text++;
+		}
+
+		if ( text [ 0 ] == ';' )
+			text++;
+
+		if ( !base::skip_blank ( piece ) [ 0 ] )
+			continue;
+
+		if ( !args_values ( piece, numbers, count ) || count != per || out.count ( ) >= most * per )
+			return false;
+
+		for ( int32_t i = 0; i < per; i++ )
+			out.push ( numbers [ i ] );
+	}
+
+	return !out.empty ( );
+}
+
 void actions::args_put_values ( base::json& into, const char* key, const float* values, int32_t count ) {
 	base::json& list = base::json_set ( into, key );
 
