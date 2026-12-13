@@ -44,6 +44,7 @@
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp" />
     <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp" />
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp" />
+    <ClCompile Include="src\actions\plane_actions\plane_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
     <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp" />
@@ -286,6 +287,7 @@
     <ClInclude Include="src\actions\mask_actions\mask_actions.h" />
     <ClInclude Include="src\actions\multicam_actions\multicam_actions.h" />
     <ClInclude Include="src\actions\paint_actions\paint_actions.h" />
+    <ClInclude Include="src\actions\plane_actions\plane_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
     <ClInclude Include="src\actions\puppet_actions\puppet_actions.h" />

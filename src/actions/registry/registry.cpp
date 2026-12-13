@@ -24,6 +24,7 @@
 #include "actions/fill_actions/fill_actions.h"
 #include "actions/solve_actions/solve_actions.h"
 #include "actions/reframe_actions/reframe_actions.h"
+#include "actions/plane_actions/plane_actions.h"
 #include "actions/track_actions/track_actions.h"
 #include "actions/depth_actions/depth_actions.h"
 #include "actions/text_actions/text_actions.h"
@@ -105,6 +106,7 @@ void actions::registry_fill ( ) {
 	fill_actions_add ( );
 	solve_actions_add ( );
 	reframe_actions_add ( );
+	plane_actions_add ( );
 	track_actions_add ( );
 	depth_actions_add ( );
 	text_actions_add ( );

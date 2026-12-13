@@ -43,6 +43,7 @@ SOURCES = \
 	src/actions/mask_actions/mask_actions.cpp \
 	src/actions/multicam_actions/multicam_actions.cpp \
 	src/actions/paint_actions/paint_actions.cpp \
+	src/actions/plane_actions/plane_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/puppet_actions/puppet_actions.cpp \
@@ -285,6 +286,7 @@ HEADERS = \
 	src/actions/mask_actions/mask_actions.h \
 	src/actions/multicam_actions/multicam_actions.h \
 	src/actions/paint_actions/paint_actions.h \
+	src/actions/plane_actions/plane_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/puppet_actions/puppet_actions.h \

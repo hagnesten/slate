@@ -61,6 +61,9 @@
     <Filter Include="src\actions\paint_actions">
       <UniqueIdentifier>{A09659BF-9F0E-46CC-8B9D-2F0923EF8D8F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\plane_actions">
+      <UniqueIdentifier>{316A60DF-BF8D-4B3A-91C1-1B5358A2DB39}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\project_actions">
       <UniqueIdentifier>{96A5622A-F138-4B2D-8CC5-6304E7DC86E4}</UniqueIdentifier>
     </Filter>
@@ -879,6 +882,9 @@
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp">
       <Filter>src\actions\paint_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\plane_actions\plane_actions.cpp">
+      <Filter>src\actions\plane_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\project_actions\project_actions.cpp">
       <Filter>src\actions\project_actions</Filter>
     </ClCompile>
@@ -1598,6 +1604,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\paint_actions\paint_actions.h">
       <Filter>src\actions\paint_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\plane_actions\plane_actions.h">
+      <Filter>src\actions\plane_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\project_actions\project_actions.h">
       <Filter>src\actions\project_actions</Filter>
