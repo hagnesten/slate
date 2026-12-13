@@ -122,6 +122,10 @@ AAC sound decodes the same way, on its own as .aac or .m4a or inside MP4, MOV an
 
 ![An MP4 with AAC sound and an M4A](docs/media/aac.png)
 
+MP4 exports carry their sound as AAC from Slate's own encoder, with block switching on attacks, a masking model and noise substitution, so every player plays it:
+
+![An exported MP4 brought back with its AAC sound](docs/media/mp4aac.png)
+
 WebM movies decode through Slate's own VP8 decoder, inter frames and hidden reference frames included:
 
 ![A VP8 WebM on the timeline](docs/media/webm.png)

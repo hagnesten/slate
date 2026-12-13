@@ -1,0 +1,15 @@
+comp_create name="Fractal" width=640 height=360 rate=24 duration=4
+comp_set background=#14181d
+footage_import path=docs/captures/vp9.webm
+layer_add_footage footage=vp9.webm name=Mandelbrot
+footage_import path=docs/captures/beat.wav
+layer_add_footage footage=beat.wav
+render_add path=docs/captures/out/Fractal.mp4
+render_start
+footage_import path=docs/captures/out/Fractal.mp4
+comp_create name="Exported" width=1920 height=1080 rate=24 duration=4
+comp_set background=#14181d
+layer_add_footage footage=Fractal.mp4 name=Exported
+property_set property=scale value=300,300
+comp_time time=2
+layer_select layer=Exported
