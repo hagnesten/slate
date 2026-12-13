@@ -14,8 +14,14 @@ void actions::track_light ( const draw::canvas& frame, base::list < float >& out
 }
 
 float actions::track_match ( const base::list < float >& before, const base::list < float >& after, int32_t width, int32_t height, float from_x, float from_y, int32_t reach, int32_t search, float& to_x, float& to_y ) {
+	return track_match_near ( before, after, width, height, from_x, from_y, from_x, from_y, reach, search, to_x, to_y );
+}
+
+float actions::track_match_near ( const base::list < float >& before, const base::list < float >& after, int32_t width, int32_t height, float from_x, float from_y, float guess_x, float guess_y, int32_t reach, int32_t search, float& to_x, float& to_y ) {
 	int32_t center_x = static_cast < int32_t > ( from_x + 0.5f );
 	int32_t center_y = static_cast < int32_t > ( from_y + 0.5f );
+	int32_t offset_x = static_cast < int32_t > ( guess_x + 0.5f ) - center_x;
+	int32_t offset_y = static_cast < int32_t > ( guess_y + 0.5f ) - center_y;
 	int32_t span = search * 2 + 1;
 	base::list < float > scores;
 	float best = 1.0e30f;
@@ -55,8 +61,8 @@ float actions::track_match ( const base::list < float >& before, const base::lis
 				for ( int32_t h = -reach; h <= reach; h++ ) {
 					int32_t x = base::clamp ( center_x + h, 0, width - 1 );
 					int32_t y = base::clamp ( center_y + v, 0, height - 1 );
-					int32_t x2 = base::clamp ( center_x + h + dx, 0, width - 1 );
-					int32_t y2 = base::clamp ( center_y + v + dy, 0, height - 1 );
+					int32_t x2 = base::clamp ( center_x + h + dx + offset_x, 0, width - 1 );
+					int32_t y2 = base::clamp ( center_y + v + dy + offset_y, 0, height - 1 );
 
 					sum += base::absolute ( before [ y * width + x ] - after [ y2 * width + x2 ] );
 				}
@@ -92,8 +98,8 @@ float actions::track_match ( const base::list < float >& before, const base::lis
 			fine_y = base::clamp ( ( above - below ) / ( 2.0f * bend ), -0.5f, 0.5f );
 	}
 
-	to_x = from_x + static_cast < float > ( best_x ) + fine_x;
-	to_y = from_y + static_cast < float > ( best_y ) + fine_y;
+	to_x = from_x + static_cast < float > ( best_x + offset_x ) + fine_x;
+	to_y = from_y + static_cast < float > ( best_y + offset_y ) + fine_y;
 
 	return spread > 0.0001f ? base::clamp ( 1.0f - best / spread, 0.0f, 1.0f ) : 0.0f;
 }
