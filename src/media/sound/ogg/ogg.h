@@ -15,5 +15,7 @@ namespace media {
 
 	bool ogg_packets ( const uint8_t* data, int64_t size, base::list < uint8_t >& joined, base::list < ogg_packet >& packets );
 
+	bool ogg_read_opus ( const base::list < uint8_t >& joined, const base::list < ogg_packet >& packets, sound& out );
+
 	bool ogg_read ( const uint8_t* data, int64_t size, sound& out );
 }

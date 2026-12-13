@@ -3,6 +3,7 @@
 #include "media/sound/aac_tables/aac_tables.h"
 #include "media/sound/mp3/mp3.h"
 #include "media/sound/vorbis/vorbis.h"
+#include "media/sound/opus/opus.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -446,15 +447,16 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 				bool advanced = each.kind == 2 && base::starts ( each.codec.get ( ), "A_AAC" );
 				bool layered = each.kind == 2 && each.codec.is ( "A_MPEG/L3" );
 				bool spoken = each.kind == 2 && each.codec.is ( "A_VORBIS" ) && !each.setup.empty ( );
+				bool voiced = each.kind == 2 && each.codec.is ( "A_OPUS" ) && !each.setup.empty ( );
 
 				if ( pictures && state.picture_track == 0 ) {
 					state.picture_track = each.number;
 					state.picture_vp8 = each.codec.is ( "V_VP8" );
 				}
 
-				if ( ( sounds || advanced || layered || spoken ) && state.sound_track == 0 ) {
+				if ( ( sounds || advanced || layered || spoken || voiced ) && state.sound_track == 0 ) {
 					state.sound_track = each.number;
-					state.sound_kind = advanced ? 1 : layered ? 2 : spoken ? 3 : 0;
+					state.sound_kind = advanced ? 1 : layered ? 2 : spoken ? 3 : voiced ? 4 : 0;
 				}
 			}
 		}
@@ -581,6 +583,14 @@ bool media::mkv_read ( film& into ) {
 					read = aac_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, into.audio );
 				} else if ( state.sound_kind == 3 ) {
 					read = vorbis_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, into.audio );
+				} else if ( state.sound_kind == 4 ) {
+					opus_head head;
+					int64_t skip = 0;
+
+					if ( each.codec_delay == 0 && opus_head_read ( setup.data ( ), setup.count ( ), head ) )
+						skip = head.pre_skip;
+
+					read = opus_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, skip, -1, into.audio );
 				} else {
 					for ( int32_t p = 0; p < state.packets.count ( ); p++ )
 						for ( int32_t b = 0; b < state.packet_sizes [ p ]; b++ )

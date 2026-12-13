@@ -1,5 +1,6 @@
 #include "media/sound/ogg/ogg.h"
 #include "media/sound/vorbis/vorbis.h"
+#include "media/sound/opus/opus.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
 
@@ -103,12 +104,57 @@ bool media::ogg_packets ( const uint8_t* data, int64_t size, base::list < uint8_
 	return !packets.empty ( );
 }
 
+bool media::ogg_read_opus ( const base::list < uint8_t >& joined, const base::list < ogg_packet >& packets, sound& out ) {
+	opus_head head;
+
+	if ( packets.count ( ) < 3 || !opus_head_read ( joined.data ( ) + packets [ 0 ].at, packets [ 0 ].size, head ) )
+		return false;
+
+	base::list < const uint8_t* > pieces;
+	base::list < int32_t > sizes;
+	int64_t produced = 0;
+	int64_t offset = 0;
+	int64_t last = -1;
+	bool first_page = true;
+
+	for ( int32_t i = 2; i < packets.count ( ); i++ ) {
+		const uint8_t* piece = joined.data ( ) + packets [ i ].at;
+		int32_t size = static_cast < int32_t > ( packets [ i ].size );
+		opus_frames frames;
+
+		pieces.push ( piece );
+		sizes.push ( size );
+
+		if ( size > 0 && opus_frames_read ( piece, size, false, frames ) )
+			produced += static_cast < int64_t > ( frames.count ) * opus_frame_samples ( frames.toc );
+
+		if ( packets [ i ].page_end && packets [ i ].granule >= 0 ) {
+			if ( first_page && !packets [ i ].stream_end && packets [ i ].granule < produced )
+				offset = produced - packets [ i ].granule;
+
+			first_page = false;
+			last = packets [ i ].granule;
+		}
+	}
+
+	int64_t total = last >= 0 ? base::most < int64_t > ( 0, last - head.pre_skip ) : -1;
+
+	return opus_packets ( joined.data ( ) + packets [ 0 ].at, packets [ 0 ].size, pieces, sizes, offset + head.pre_skip, total, out );
+}
+
 bool media::ogg_read ( const uint8_t* data, int64_t size, sound& out ) {
 	base::list < uint8_t > joined;
 	base::list < ogg_packet > packets;
+
+	if ( !ogg_packets ( data, size, joined, packets ) )
+		return false;
+
+	if ( packets [ 0 ].size >= 8 && __builtin_memcmp ( joined.data ( ) + packets [ 0 ].at, "OpusHead", 8 ) == 0 )
+		return ogg_read_opus ( joined, packets, out );
+
 	vorbis_decoder* decoder = new ( base::allocate ( sizeof ( vorbis_decoder ) ) ) vorbis_decoder ( );
 	base::list < float > planar;
-	bool fine = ogg_packets ( data, size, joined, packets ) && packets.count ( ) >= 3;
+	bool fine = packets.count ( ) >= 3;
 
 	for ( int32_t i = 0; fine && i < 3; i++ )
 		fine = vorbis_header ( *decoder, joined.data ( ) + packets [ i ].at, packets [ i ].size );
