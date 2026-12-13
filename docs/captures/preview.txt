@@ -1,0 +1,12 @@
+comp_create name="Preview" width=1920 height=1080 duration=4
+comp_set background=#14181d
+layer_add_shape name=Ring shape=ellipse width=320 height=320 color=#e6c34a
+key_add property=position time=0 value=400,540
+key_add property=position time=4 value=1520,540
+layer_add_shape name=Badge shape=rectangle width=280 height=280 roundness=30 color=#3e7bd6
+property_set property=position value=960,540
+layer_add_text text="Region of interest" size=72 color=#f2f2f2
+property_set property=position value=960,240
+comp_time time=1.5
+viewer_region x=480 y=180 width=960 height=600
+preview_render from=0 to=2.5 width=867 height=488

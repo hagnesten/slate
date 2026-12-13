@@ -102,6 +102,10 @@ The Mixer panel has faders for the master, each bus and each sound layer; layers
 
 ![Mixer with buses](docs/media/mixer.png)
 
+Viewed frames stay in a memory cache so they play back in real time, marked by a green line on the time ruler. A region of interest renders only part of the frame, and movies can be previewed from smaller proxy files:
+
+![Region of interest and cached frames](docs/media/preview.png)
+
 Every action is reachable from the menus, from the finder (Ctrl+F), from its shortcut, from a script command and from an MCP tool.
 
 ![Finder](docs/media/finder.png)
