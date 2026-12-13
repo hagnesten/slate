@@ -234,6 +234,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
 	inspector_choice ( studio::stage_id ( "smooth_keys", id ), studio::cut_top ( column, tall ), "Keyframes", "Smooth", "key_smooth property=" );
 	inspector_choice ( studio::stage_id ( "sketch_path", id ), studio::cut_top ( column, tall ), "Motion", "Sketch", "motion_sketch points=" );
+	inspector_choice ( studio::stage_id ( "solve_camera", id ), studio::cut_top ( column, tall ), "Camera", "Track", "camera_track points=" );
 	inspector_choice ( studio::stage_id ( "fill_object", id ), studio::cut_top ( column, tall ), "Remove object", on.fills.empty ( ) ? "Fill area" : "Fill another", "fill_remove box=" );
 	inspector_choice ( studio::stage_id ( "roto_cut", id ), studio::cut_top ( column, tall ), "Roto", on.cutout.keep.empty ( ) ? "Brush" : "Refine edge", on.cutout.keep.empty ( ) ? "roto_brush keep=" : "roto_refine feather=" );
 	inspector_choice ( studio::stage_id ( "puppet_pins", id ), studio::cut_top ( column, tall ), "Puppet", on.pins.empty ( ) ? "Add pin" : "Move pin", on.pins.empty ( ) ? "puppet_pin at=" : "puppet_move to=" );
