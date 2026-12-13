@@ -1,0 +1,11 @@
+footage_import path=docs/captures/camera.png
+footage_interpret footage=camera.png space=slog3
+footage_import path=docs/captures/angle_b.png
+footage_import path=docs/captures/angle_c.png
+multicam_create main=camera.png name="Interview"
+multicam_angle footage=angle_b.png offset=0
+multicam_angle footage=angle_c.png offset=0
+multicam_switch footage=angle_b.png time=3
+multicam_switch footage=angle_c.png time=6
+comp_time time=4
+view_angles on=true

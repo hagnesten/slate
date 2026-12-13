@@ -74,6 +74,10 @@ Two clips join across a cut with a dissolve, dip, push, slide, wipe, iris, zoom 
 
 ![A push between two clips](docs/media/join.png)
 
+A multicam composition shows every camera beside the program picture; click one or press its number to cut to it, even while playing:
+
+![Multicam angle viewer](docs/media/multicam.png)
+
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)
 
 ![Edit workspace](docs/media/edit.png)
