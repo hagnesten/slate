@@ -3,6 +3,7 @@
 #include "host/win32/win32.h"
 #include "host/darwin/darwin.h"
 #include "host/environment/environment.h"
+#include "base/memory/memory.h"
 
 host::share_pool host::share_now;
 
@@ -279,6 +280,55 @@ void host::share_run ( share_work work, void* context, int32_t total, int32_t pi
 	__atomic_store_n ( &share_now.left, share_now.pieces, __ATOMIC_RELEASE );
 	__atomic_store_n ( &share_now.next, 0, __ATOMIC_RELEASE );
 	share_wake ( share_now.pieces - 1 < hands - 1 ? share_now.pieces - 1 : hands - 1 );
+	share_take ( );
+
+	for ( int32_t round = 0; __atomic_load_n ( &share_now.left, __ATOMIC_ACQUIRE ) > 0; round++ )
+		share_pause ( round );
+
+	__atomic_store_n ( &share_now.next, 1 << 30, __ATOMIC_RELEASE );
+	__atomic_store_n ( &share_now.busy, 0, __ATOMIC_RELEASE );
+}
+
+void host::share_copy ( void* to, const void* from, size_t bytes ) {
+	share_copy_job job;
+
+	job.to = static_cast < uint8_t* > ( to );
+	job.from = static_cast < const uint8_t* > ( from );
+	job.bytes = bytes;
+	share_rows ( share_copy_parts, &job, static_cast < int32_t > ( ( bytes + 65535 ) / 65536 ), 4 );
+}
+
+void host::share_copy_parts ( void* context, int32_t first, int32_t last ) {
+	share_copy_job& job = *static_cast < share_copy_job* > ( context );
+	size_t start = static_cast < size_t > ( first ) * 65536;
+	size_t end = static_cast < size_t > ( last ) * 65536;
+
+	end = end < job.bytes ? end : job.bytes;
+
+	if ( end > start )
+		base::copy ( job.to + start, job.from + start, end - start );
+}
+
+bool host::share_launch ( share_work work, void* context, int32_t total, int32_t piece ) {
+	int32_t idle = 0;
+	int32_t hands = share_hands ( );
+
+	if ( hands < 2 || total <= 0 || !__atomic_compare_exchange_n ( &share_now.busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
+		return false;
+
+	share_now.work = work;
+	share_now.context = context;
+	share_now.total = total;
+	share_now.piece = piece;
+	share_now.pieces = ( total + piece - 1 ) / piece;
+	__atomic_store_n ( &share_now.left, share_now.pieces, __ATOMIC_RELEASE );
+	__atomic_store_n ( &share_now.next, 0, __ATOMIC_RELEASE );
+	share_wake ( share_now.pieces < hands - 1 ? share_now.pieces : hands - 1 );
+
+	return true;
+}
+
+void host::share_join ( ) {
 	share_take ( );
 
 	for ( int32_t round = 0; __atomic_load_n ( &share_now.left, __ATOMIC_ACQUIRE ) > 0; round++ )

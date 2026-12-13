@@ -7,6 +7,12 @@ namespace host {
 
 	constexpr int32_t share_most = 32;
 
+	struct share_copy_job {
+		uint8_t* to = nullptr;
+		const uint8_t* from = nullptr;
+		size_t bytes = 0;
+	};
+
 	struct share_pool {
 		bool started = false;
 		int32_t limit = 0;
@@ -36,6 +42,14 @@ namespace host {
 	void share_each ( share_work work, void* context, int32_t total );
 
 	void share_run ( share_work work, void* context, int32_t total, int32_t piece );
+
+	void share_copy ( void* to, const void* from, size_t bytes );
+
+	void share_copy_parts ( void* context, int32_t first, int32_t last );
+
+	bool share_launch ( share_work work, void* context, int32_t total, int32_t piece );
+
+	void share_join ( );
 
 	void share_take ( );
 
