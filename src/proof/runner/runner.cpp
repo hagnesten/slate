@@ -22,6 +22,7 @@
 #include "proof/flow_proof/flow_proof.h"
 #include "proof/shape_proof/shape_proof.h"
 #include "proof/panel_proof/panel_proof.h"
+#include "proof/bus_proof/bus_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -163,6 +164,8 @@ const proof::entry proof::entries [ ] = {
 	{ "inspector_edits_expressions", inspector_edits_expressions },
 	{ "shapes_merge_operate_and_morph", shapes_merge_operate_and_morph },
 	{ "panels_move_and_resize", panels_move_and_resize },
+	{ "buses_group_pan_and_master", buses_group_pan_and_master },
+	{ "mixer_faders_drag", mixer_faders_drag },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
