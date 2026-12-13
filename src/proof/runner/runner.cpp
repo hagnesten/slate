@@ -39,6 +39,7 @@
 #include "proof/alsa_proof/alsa_proof.h"
 #include "proof/drive_proof/drive_proof.h"
 #include "proof/record_proof/record_proof.h"
+#include "proof/model_proof/model_proof.h"
 #include "proof/aac_encode_proof/aac_encode_proof.h"
 #include "proof/dwa_proof/dwa_proof.h"
 #include "proof/mp3_proof/mp3_proof.h"
@@ -211,6 +212,7 @@ const proof::entry proof::entries [ ] = {
 	{ "renders_repeat_byte_for_byte", renders_repeat_byte_for_byte },
 	{ "undo_survives_saving", undo_survives_saving },
 	{ "screen_records_into_footage", screen_records_into_footage },
+	{ "models_load_and_draw_in_depth", models_load_and_draw_in_depth },
 	{ "speech_transcribes_like_whisper", speech_transcribes_like_whisper },
 	{ "aac_encodes_and_decodes", aac_encodes_and_decodes },
 	{ "webp_animations_play", webp_animations_play },

@@ -217,6 +217,7 @@
     <ClCompile Include="src\media\images\tiff\tiff.cpp" />
     <ClCompile Include="src\media\images\webp\webp.cpp" />
     <ClCompile Include="src\media\images\webp_anim\webp_anim.cpp" />
+    <ClCompile Include="src\media\models\gltf\gltf.cpp" />
     <ClCompile Include="src\media\pack\deflate\deflate.cpp" />
     <ClCompile Include="src\media\sound\aac\aac.cpp" />
     <ClCompile Include="src\media\sound\aac_encode\aac_encode.cpp" />
@@ -361,6 +362,7 @@
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
+    <ClCompile Include="src\proof\model_proof\model_proof.cpp" />
     <ClCompile Include="src\proof\mp3_proof\mp3_proof.cpp" />
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp" />
     <ClCompile Include="src\proof\node_proof\node_proof.cpp" />
@@ -632,6 +634,7 @@
     <ClInclude Include="src\media\images\tiff\tiff.h" />
     <ClInclude Include="src\media\images\webp\webp.h" />
     <ClInclude Include="src\media\images\webp_anim\webp_anim.h" />
+    <ClInclude Include="src\media\models\gltf\gltf.h" />
     <ClInclude Include="src\media\pack\deflate\deflate.h" />
     <ClInclude Include="src\media\sound\aac\aac.h" />
     <ClInclude Include="src\media\sound\aac_encode\aac_encode.h" />
@@ -801,6 +804,7 @@
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
     <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
+    <ClInclude Include="src\proof\model_proof\model_proof.h" />
     <ClInclude Include="src\proof\mp3_proof\mp3_proof.h" />
     <ClInclude Include="src\proof\mp3_samples\mp3_samples.h" />
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h" />

@@ -637,6 +637,12 @@
     <Filter Include="src\media\images\webp_anim">
       <UniqueIdentifier>{73CFB75D-BE91-44FF-9B62-163D0EAD9243}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\models">
+      <UniqueIdentifier>{42ACF62D-5313-4390-B7E6-571AD7FCEF22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\models\gltf">
+      <UniqueIdentifier>{DD37DCCF-4ED3-471D-BCF3-36F915DC7628}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\pack">
       <UniqueIdentifier>{75487AF9-1133-467E-BBFF-3B0AB3096DF0}</UniqueIdentifier>
     </Filter>
@@ -1176,6 +1182,9 @@
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\model_proof">
+      <UniqueIdentifier>{E02A15F1-FCD0-478E-AF86-CF793C355289}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\mp3_proof">
       <UniqueIdentifier>{3ABB03F3-3221-4026-8FF8-FB76969724F9}</UniqueIdentifier>
@@ -2001,6 +2010,9 @@
     <ClCompile Include="src\media\images\webp_anim\webp_anim.cpp">
       <Filter>src\media\images\webp_anim</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\models\gltf\gltf.cpp">
+      <Filter>src\media\models\gltf</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\pack\deflate\deflate.cpp">
       <Filter>src\media\pack\deflate</Filter>
     </ClCompile>
@@ -2432,6 +2444,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\model_proof\model_proof.cpp">
+      <Filter>src\proof\model_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\mp3_proof\mp3_proof.cpp">
       <Filter>src\proof\mp3_proof</Filter>
@@ -3240,6 +3255,9 @@
     <ClInclude Include="src\media\images\webp_anim\webp_anim.h">
       <Filter>src\media\images\webp_anim</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\models\gltf\gltf.h">
+      <Filter>src\media\models\gltf</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\pack\deflate\deflate.h">
       <Filter>src\media\pack\deflate</Filter>
     </ClInclude>
@@ -3746,6 +3764,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\model_proof\model_proof.h">
+      <Filter>src\proof\model_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\mp3_proof\mp3_proof.h">
       <Filter>src\proof\mp3_proof</Filter>
