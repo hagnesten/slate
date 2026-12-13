@@ -3,6 +3,7 @@
 #include "comp/composition/composition.h"
 #include "draw/canvas/canvas.h"
 #include "draw/path/path.h"
+#include "comp/letters/letters.h"
 
 namespace comp {
 	constexpr int32_t compose_depth = 12;
@@ -39,6 +40,12 @@ namespace comp {
 	float layer_opacity ( const composition& in, const layer& which, double time );
 
 	bool layer_outline ( const composition& in, const layer& which, double time, draw::outline& out );
+
+	void text_style ( const composition& in, const layer& which, double time, letters_style& style );
+
+	bool text_pieced ( const layer& which );
+
+	void text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed );
 
 	bool layer_vector ( const layer& which );
 

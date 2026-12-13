@@ -181,52 +181,123 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 
 	if ( which.kind == layer_kind::TEXT ) {
 		letters_style style;
-		float size [ 4 ] = { 72.0f, 0.0f, 0.0f, 0.0f };
-		float tracking [ 4 ] = { };
-		float leading [ 4 ] = { 120.0f, 0.0f, 0.0f, 0.0f };
 
-		layer_value ( in, which,"font_size", time, size );
-		layer_value ( in, which,"tracking", time, tracking );
-		layer_value ( in, which,"leading", time, leading );
-		style.size = size [ 0 ];
-		style.tracking = tracking [ 0 ];
-		style.leading = leading [ 0 ];
-		style.align = which.align.is ( "left" ) ? 0 : which.align.is ( "right" ) ? 2 : 1;
-		style.bold = which.bold;
-		style.underline = which.underline;
-		style.font = which.font.get ( );
-		style.font_style = which.font_style.get ( );
-
-		if ( layer_property ( which, "range_start" ) ) {
-			float start [ 4 ] = { };
-			float end [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
-			float soft [ 4 ] = { };
-			float shift [ 4 ] = { };
-			float grow [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
-			float turn [ 4 ] = { };
-
-			layer_value ( in, which, "range_start", time, start );
-			layer_value ( in, which, "range_end", time, end );
-			layer_value ( in, which, "range_soft", time, soft );
-			layer_value ( in, which, "char_offset", time, shift );
-			layer_value ( in, which, "char_scale", time, grow );
-			layer_value ( in, which, "char_rotation", time, turn );
-			style.lively = true;
-			style.range_start = start [ 0 ];
-			style.range_end = end [ 0 ];
-			style.range_soft = soft [ 0 ];
-			style.shift_x = shift [ 0 ];
-			style.shift_y = shift [ 1 ];
-			style.grow = base::most ( grow [ 0 ], 0.0f );
-			style.turn = turn [ 0 ];
-		}
-
+		text_style ( in, which, time, style );
 		letters_outline ( which.words.get ( ), style, out );
 
 		return !out.ends.empty ( );
 	}
 
 	return false;
+}
+
+void comp::text_style ( const composition& in, const layer& which, double time, letters_style& style ) {
+	float size [ 4 ] = { 72.0f, 0.0f, 0.0f, 0.0f };
+	float tracking [ 4 ] = { };
+	float leading [ 4 ] = { 120.0f, 0.0f, 0.0f, 0.0f };
+
+	layer_value ( in, which, "font_size", time, size );
+	layer_value ( in, which, "tracking", time, tracking );
+	layer_value ( in, which, "leading", time, leading );
+	style.size = size [ 0 ];
+	style.tracking = tracking [ 0 ];
+	style.leading = leading [ 0 ];
+	style.align = which.align.is ( "left" ) ? 0 : which.align.is ( "right" ) ? 2 : 1;
+	style.bold = which.bold;
+	style.underline = which.underline;
+	style.font = which.font.get ( );
+	style.font_style = which.font_style.get ( );
+	style.unit = which.range_unit.is ( "words" ) ? 1 : which.range_unit.is ( "lines" ) ? 2 : 0;
+	style.box_width = which.box_width;
+	style.box_height = which.box_height;
+
+	if ( layer_property ( which, "range_start" ) ) {
+		float start [ 4 ] = { };
+		float end [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+		float soft [ 4 ] = { };
+		float shift [ 4 ] = { };
+		float grow [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+		float turn [ 4 ] = { };
+
+		layer_value ( in, which, "range_start", time, start );
+		layer_value ( in, which, "range_end", time, end );
+		layer_value ( in, which, "range_soft", time, soft );
+		layer_value ( in, which, "char_offset", time, shift );
+		layer_value ( in, which, "char_scale", time, grow );
+		layer_value ( in, which, "char_rotation", time, turn );
+		style.lively = true;
+		style.range_start = start [ 0 ];
+		style.range_end = end [ 0 ];
+		style.range_soft = soft [ 0 ];
+		style.shift_x = shift [ 0 ];
+		style.shift_y = shift [ 1 ];
+		style.grow = base::most ( grow [ 0 ], 0.0f );
+		style.turn = turn [ 0 ];
+	}
+}
+
+bool comp::text_pieced ( const layer& which ) {
+	return which.kind == layer_kind::TEXT && ( layer_property ( which, "char_opacity" ) || layer_property ( which, "char_fill" ) );
+}
+
+void comp::text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed ) {
+	letters_style style;
+	draw::outline letters;
+	base::list < int32_t > ends;
+	base::list < float > weights;
+	float fill [ 4 ] = { which.color [ 0 ], which.color [ 1 ], which.color [ 2 ], which.color [ 3 ] };
+	float tint [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	float faded [ 4 ] = { 100.0f, 0.0f, 0.0f, 0.0f };
+	float stroke [ 4 ] = { };
+	float stroke_width [ 4 ] = { };
+	bool tinted = layer_property ( which, "char_fill" ) != nullptr;
+
+	text_style ( in, which, time, style );
+	letters_outline ( which.words.get ( ), style, letters, &ends, &weights );
+	layer_value ( in, which, "fill", time, fill );
+	layer_value ( in, which, "char_fill", time, tint );
+	layer_value ( in, which, "char_opacity", time, faded );
+	layer_value ( in, which, "stroke", time, stroke );
+	layer_value ( in, which, "stroke_width", time, stroke_width );
+
+	for ( int32_t i = 0; i < ends.count ( ); i++ ) {
+		draw::outline part;
+		draw::outline edge;
+		draw::cover covered;
+		float weight = weights [ i ];
+		float alpha = 1.0f + ( base::clamp ( faded [ 0 ] / 100.0f, 0.0f, 1.0f ) - 1.0f ) * weight;
+		float color [ 4 ];
+		float line [ 4 ] = { stroke [ 0 ], stroke [ 1 ], stroke [ 2 ], stroke [ 3 ] * alpha };
+
+		draw::outline_rings ( letters, i > 0 ? ends [ i - 1 ] : 0, ends [ i ], part );
+
+		if ( part.ends.empty ( ) || alpha <= 0.0f )
+			continue;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			color [ c ] = tinted ? fill [ c ] + ( tint [ c ] - fill [ c ] ) * weight : fill [ c ];
+
+		color [ 3 ] = fill [ 3 ] * alpha;
+
+		if ( stroke_width [ 0 ] > 0.0f && stroke [ 3 ] > 0.0f )
+			draw::outline_stroke ( part, stroke_width [ 0 ], edge );
+
+		draw::outline_place ( part, place );
+		draw::outline_place ( edge, place );
+
+		if ( which.caption && !edge.ends.empty ( ) ) {
+			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+			draw::canvas_cover ( picture, covered, line, 1.0f, draw::blend_mode::NORMAL, seed );
+		}
+
+		draw::outline_cover ( part, picture.width, picture.height, covered );
+		draw::canvas_cover ( picture, covered, color, 1.0f, draw::blend_mode::NORMAL, seed );
+
+		if ( !which.caption && !edge.ends.empty ( ) ) {
+			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
+			draw::canvas_cover ( picture, covered, line, 1.0f, draw::blend_mode::NORMAL, seed );
+		}
+	}
 }
 
 bool comp::layer_vector ( const layer& which ) {
@@ -546,7 +617,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	draw::canvas_size ( picture, in.width, in.height );
 	draw::canvas_clear ( picture, clear );
 
-	if ( layer_vector ( which ) || which.kind == layer_kind::ADJUSTMENT ) {
+	if ( text_pieced ( which ) ) {
+		text_letters_draw ( in, which, time, place, picture, seed );
+	} else if ( layer_vector ( which ) || which.kind == layer_kind::ADJUSTMENT ) {
 		draw::outline shape;
 		draw::outline edge;
 		draw::cover covered;
@@ -907,7 +980,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			continue;
 		}
 
-		if ( layer_vector ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
+		if ( layer_vector ( each ) && !text_pieced ( each ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
 			draw::outline shape;
 			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
