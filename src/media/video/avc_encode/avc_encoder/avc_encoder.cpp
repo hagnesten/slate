@@ -658,7 +658,7 @@ int32_t media::avc_try_shape ( avc_encoder& encoder, avc_decoder& decoder, int32
 		if ( shape == 3 ) {
 			int32_t best = 0x7FFFFFFF;
 
-			for ( int32_t sub = 0; sub < 4; sub++ ) {
+			for ( int32_t sub = 0; sub < ( encoder.quality >= 95 ? 4 : 1 ); sub++ ) {
 				avc_plan trial = plan;
 				int32_t sub_cost = avc_try_sub ( encoder, decoder, address, source, p, sub, trial );
 
@@ -1036,6 +1036,10 @@ void media::avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_d
 
 	for ( int32_t shape = 0; predictive && shape < 4; shape++ ) {
 		avc_plan trial;
+
+		if ( shape == 3 && shaped.shape == 0 )
+			break;
+
 		int32_t cost = avc_try_shape ( encoder, decoder, address, source, shape, trial );
 
 		if ( cost < best_cost ) {

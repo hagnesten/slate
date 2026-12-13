@@ -124,18 +124,15 @@ void media::avc_search_area ( const avc_frame& frame, const int32_t* source, con
 		int32_t center_x = qx;
 		int32_t center_y = qy;
 
-		for ( int32_t dy = -size; dy <= size; dy += size ) {
-			for ( int32_t dx = -size; dx <= size; dx += size ) {
-				if ( dx == 0 && dy == 0 )
-					continue;
+		for ( int32_t k = 0; k < 4; k++ ) {
+			int32_t x = center_x + steps [ k ] [ 0 ] * size;
+			int32_t y = center_y + steps [ k ] [ 1 ] * size;
+			int32_t cost = avc_area_cost ( frame, source, area, px, py, x, y, pmx, pmy, lambda );
 
-				int32_t cost = avc_area_cost ( frame, source, area, px, py, center_x + dx, center_y + dy, pmx, pmy, lambda );
-
-				if ( cost < quarter_best ) {
-					quarter_best = cost;
-					qx = center_x + dx;
-					qy = center_y + dy;
-				}
+			if ( cost < quarter_best ) {
+				quarter_best = cost;
+				qx = x;
+				qy = y;
 			}
 		}
 	}
