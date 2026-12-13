@@ -604,6 +604,60 @@ bool host::x11_peek ( int32_t x, int32_t y, uint32_t& out ) {
 	return true;
 }
 
+bool host::x11_grab ( uint32_t drawable, int32_t& width, int32_t& height, base::list < uint8_t >& rgba ) {
+	base::list < uint8_t > ask;
+	base::list < uint8_t > answer;
+
+	x11_u8 ( ask, 14 );
+	x11_u8 ( ask, 0 );
+	x11_u16 ( ask, 2 );
+	x11_u32 ( ask, drawable );
+
+	if ( !x11_send ( ask.data ( ), ask.count ( ) ) || !x11_reply ( answer ) || answer.count ( ) < 24 )
+		return false;
+
+	width = static_cast < int32_t > ( x11_read16 ( answer.data ( ) + 16 ) );
+	height = static_cast < int32_t > ( x11_read16 ( answer.data ( ) + 18 ) );
+
+	if ( width < 1 || height < 1 )
+		return false;
+
+	rgba.resize ( width * height * 4 );
+
+	int32_t strip = base::most ( 1, 1048576 / ( width * 4 ) );
+
+	for ( int32_t top = 0; top < height; top += strip ) {
+		int32_t rows = base::least ( strip, height - top );
+
+		ask.clear ( );
+		answer.clear ( );
+		x11_u8 ( ask, 73 );
+		x11_u8 ( ask, 2 );
+		x11_u16 ( ask, 5 );
+		x11_u32 ( ask, drawable );
+		x11_u16 ( ask, 0 );
+		x11_u16 ( ask, static_cast < uint32_t > ( top ) );
+		x11_u16 ( ask, static_cast < uint32_t > ( width ) );
+		x11_u16 ( ask, static_cast < uint32_t > ( rows ) );
+		x11_u32 ( ask, 0xFFFFFFFFu );
+
+		if ( !x11_send ( ask.data ( ), ask.count ( ) ) || !x11_reply ( answer ) || answer.count ( ) < 32 + width * rows * 4 )
+			return false;
+
+		for ( int32_t i = 0; i < width * rows; i++ ) {
+			const uint8_t* pixel = answer.data ( ) + 32 + i * 4;
+			uint8_t* put = rgba.data ( ) + ( top * width + i ) * 4;
+
+			put [ 0 ] = pixel [ 2 ];
+			put [ 1 ] = pixel [ 1 ];
+			put [ 2 ] = pixel [ 0 ];
+			put [ 3 ] = 255;
+		}
+	}
+
+	return true;
+}
+
 void host::x11_close ( ) {
 	if ( x11_now.link >= 0 )
 		system_call ( call_close, x11_now.link );

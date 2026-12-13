@@ -5,5 +5,8 @@ install-name: '/System/Library/Frameworks/CoreGraphics.framework/Versions/A/Core
 exports:
   - targets: [ x86_64-macos, arm64-macos ]
     symbols: [ _CGColorSpaceCreateDeviceRGB, _CGDataProviderCreateWithCFData,
-               _CGImageCreate, _CGImageRelease, _CGDataProviderRelease ]
+               _CGImageCreate, _CGImageRelease, _CGDataProviderRelease,
+               _CGMainDisplayID, _CGDisplayCreateImage, _CGImageGetWidth,
+               _CGImageGetHeight, _CGImageGetBytesPerRow, _CGImageGetDataProvider,
+               _CGDataProviderCopyData ]
 ...

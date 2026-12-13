@@ -110,5 +110,7 @@ namespace host {
 
 	bool x11_peek ( int32_t x, int32_t y, uint32_t& out );
 
+	bool x11_grab ( uint32_t drawable, int32_t& width, int32_t& height, base::list < uint8_t >& rgba );
+
 	void x11_close ( );
 }

@@ -157,6 +157,13 @@ extern "C" {
 	__declspec ( dllimport ) uint32_t GetDpiForWindow ( void* window );
 	__declspec ( dllimport ) int16_t GetKeyState ( int32_t virtual_key );
 	__declspec ( dllimport ) int32_t TrackMouseEvent ( win32::mouse_track* track );
+	__declspec ( dllimport ) void* CreateCompatibleDC ( void* context );
+	__declspec ( dllimport ) void* CreateDIBSection ( void* context, const win32::bitmap_header* header, uint32_t usage, void** bits, void* section, uint32_t offset );
+	__declspec ( dllimport ) void* SelectObject ( void* context, void* object );
+	__declspec ( dllimport ) int32_t BitBlt ( void* to, int32_t x, int32_t y, int32_t width, int32_t height, void* from, int32_t from_x, int32_t from_y, uint32_t operation );
+	__declspec ( dllimport ) int32_t DeleteObject ( void* object );
+	__declspec ( dllimport ) int32_t DeleteDC ( void* context );
+	__declspec ( dllimport ) int32_t GetSystemMetrics ( int32_t which );
 	__declspec ( dllimport ) int32_t SetDIBitsToDevice ( void* context, int32_t x, int32_t y, uint32_t width, uint32_t height, int32_t from_x, int32_t from_y, uint32_t first_line, uint32_t lines, const void* pixels, const win32::bitmap_header* header, uint32_t usage );
 }
 
