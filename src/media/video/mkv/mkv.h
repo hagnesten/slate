@@ -58,6 +58,7 @@ namespace media {
 		base::list < int32_t > packet_sizes;
 		int64_t padding = 0;
 		bool sound_last = false;
+		bool picture_vp8 = false;
 		film* into = nullptr;
 	};
 

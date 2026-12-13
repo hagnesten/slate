@@ -305,6 +305,16 @@ void media::mkv_take_block ( mkv_reader& state, const uint8_t* data, int64_t at,
 		return;
 
 	if ( number == state.picture_track && at + 4 < 0x7FFFFFF0 ) {
+		if ( state.picture_vp8 ) {
+			film_frame& packet = state.into->packets.emplace ( );
+
+			packet.at = static_cast < int32_t > ( at + 4 );
+			packet.size = static_cast < int32_t > ( size - 4 );
+
+			if ( !( data [ at + 4 ] & 0x10 ) )
+				return;
+		}
+
 		film_frame& made = state.into->frames.emplace ( );
 
 		made.at = static_cast < int32_t > ( at + 4 );
@@ -360,13 +370,15 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 
 		if ( id == 0x1F43B675 && state.picture_track == 0 && state.sound_track == 0 ) {
 			for ( const mkv_track& each : state.tracks ) {
-				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || ( each.codec.is ( "V_MPEG4/ISO/AVC" ) && !each.setup.empty ( ) ) );
+				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || each.codec.is ( "V_VP8" ) || ( each.codec.is ( "V_MPEG4/ISO/AVC" ) && !each.setup.empty ( ) ) );
 				bool sounds = each.kind == 2 && each.codec.is ( "A_PCM/INT/LIT" ) && ( each.bits == 16 || each.bits == 24 ) && each.channels >= 1;
 				bool advanced = each.kind == 2 && base::starts ( each.codec.get ( ), "A_AAC" );
 				bool layered = each.kind == 2 && each.codec.is ( "A_MPEG/L3" );
 
-				if ( pictures && state.picture_track == 0 )
+				if ( pictures && state.picture_track == 0 ) {
 					state.picture_track = each.number;
+					state.picture_vp8 = each.codec.is ( "V_VP8" );
+				}
 
 				if ( ( sounds || advanced || layered ) && state.sound_track == 0 ) {
 					state.sound_track = each.number;
@@ -448,12 +460,14 @@ bool media::mkv_read ( film& into ) {
 	mkv_reader state;
 
 	into.frames.clear ( );
+	into.packets.clear ( );
 	into.setup.clear ( );
 	into.audio = sound ( );
 	into.audio.samples.clear ( );
 	into.width = 0;
 	into.height = 0;
 	into.raw = false;
+	into.vp8 = false;
 
 	if ( !mkv_is ( data, size ) )
 		return false;
@@ -467,7 +481,8 @@ bool media::mkv_read ( film& into ) {
 
 			into.width = each.width;
 			into.height = each.height;
-			into.setup = each.setup;
+			into.vp8 = each.codec.is ( "V_VP8" );
+			into.setup = into.vp8 ? base::list < uint8_t > ( ) : each.setup;
 			into.rate = each.each > 0 ? 1000000000.0 / static_cast < double > ( each.each ) : span > 0.0 ? static_cast < double > ( into.frames.count ( ) - 1 ) / span : 24.0;
 		}
 
