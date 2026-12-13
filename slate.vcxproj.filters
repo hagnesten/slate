@@ -427,6 +427,9 @@
     <Filter Include="src\fx\looks">
       <UniqueIdentifier>{8093F478-9530-4A4B-9F79-33A297B2A1C9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\map_shaders">
+      <UniqueIdentifier>{C0F25D1E-5702-4326-9740-F62650BCB8CA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\maps">
       <UniqueIdentifier>{9F8EAB3A-192E-4A70-88AE-0E4FD0F6F90C}</UniqueIdentifier>
     </Filter>
@@ -471,6 +474,9 @@
     </Filter>
     <Filter Include="src\fx\time">
       <UniqueIdentifier>{51732017-EE9C-4F09-A386-ED28C725A037}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\time_shaders">
+      <UniqueIdentifier>{ADED2E72-DDE0-4889-8141-D971F01F041D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\tone_shaders">
       <UniqueIdentifier>{7EEB5672-E940-4C4D-BA1D-CD8BA6E3E898}</UniqueIdentifier>
@@ -1851,6 +1857,9 @@
     <ClCompile Include="src\fx\looks\looks.cpp">
       <Filter>src\fx\looks</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\map_shaders\map_shaders.cpp">
+      <Filter>src\fx\map_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\maps\maps.cpp">
       <Filter>src\fx\maps</Filter>
     </ClCompile>
@@ -1895,6 +1904,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\time\time.cpp">
       <Filter>src\fx\time</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\time_shaders\time_shaders.cpp">
+      <Filter>src\fx\time_shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\tone_shaders\tone_shaders.cpp">
       <Filter>src\fx\tone_shaders</Filter>
@@ -3099,6 +3111,9 @@
     <ClInclude Include="src\fx\looks\looks.h">
       <Filter>src\fx\looks</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\map_shaders\map_shaders.h">
+      <Filter>src\fx\map_shaders</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\maps\maps.h">
       <Filter>src\fx\maps</Filter>
     </ClInclude>
@@ -3143,6 +3158,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\time\time.h">
       <Filter>src\fx\time</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\time_shaders\time_shaders.h">
+      <Filter>src\fx\time_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\tone_shaders\tone_shaders.h">
       <Filter>src\fx\tone_shaders</Filter>

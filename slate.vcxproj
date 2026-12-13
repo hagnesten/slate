@@ -158,6 +158,7 @@
     <ClCompile Include="src\fx\key_shaders\key_shaders.cpp" />
     <ClCompile Include="src\fx\keying\keying.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
+    <ClCompile Include="src\fx\map_shaders\map_shaders.cpp" />
     <ClCompile Include="src\fx\maps\maps.cpp" />
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
@@ -173,6 +174,7 @@
     <ClCompile Include="src\fx\stylize_shaders\stylize_shaders.cpp" />
     <ClCompile Include="src\fx\table_shaders\table_shaders.cpp" />
     <ClCompile Include="src\fx\time\time.cpp" />
+    <ClCompile Include="src\fx\time_shaders\time_shaders.cpp" />
     <ClCompile Include="src\fx\tone_shaders\tone_shaders.cpp" />
     <ClCompile Include="src\fx\tones\tones.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
@@ -576,6 +578,7 @@
     <ClInclude Include="src\fx\key_shaders\key_shaders.h" />
     <ClInclude Include="src\fx\keying\keying.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
+    <ClInclude Include="src\fx\map_shaders\map_shaders.h" />
     <ClInclude Include="src\fx\maps\maps.h" />
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
@@ -591,6 +594,7 @@
     <ClInclude Include="src\fx\stylize_shaders\stylize_shaders.h" />
     <ClInclude Include="src\fx\table_shaders\table_shaders.h" />
     <ClInclude Include="src\fx\time\time.h" />
+    <ClInclude Include="src\fx\time_shaders\time_shaders.h" />
     <ClInclude Include="src\fx\tone_shaders\tone_shaders.h" />
     <ClInclude Include="src\fx\tones\tones.h" />
     <ClInclude Include="src\fx\tools\tools.h" />

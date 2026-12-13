@@ -171,6 +171,7 @@ SOURCES = \
 	src/fx/key_shaders/key_shaders.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
+	src/fx/map_shaders/map_shaders.cpp \
 	src/fx/maps/maps.cpp \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
@@ -186,6 +187,7 @@ SOURCES = \
 	src/fx/stylize_shaders/stylize_shaders.cpp \
 	src/fx/table_shaders/table_shaders.cpp \
 	src/fx/time/time.cpp \
+	src/fx/time_shaders/time_shaders.cpp \
 	src/fx/tone_shaders/tone_shaders.cpp \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
@@ -589,6 +591,7 @@ HEADERS = \
 	src/fx/key_shaders/key_shaders.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
+	src/fx/map_shaders/map_shaders.h \
 	src/fx/maps/maps.h \
 	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
@@ -604,6 +607,7 @@ HEADERS = \
 	src/fx/stylize_shaders/stylize_shaders.h \
 	src/fx/table_shaders/table_shaders.h \
 	src/fx/time/time.h \
+	src/fx/time_shaders/time_shaders.h \
 	src/fx/tone_shaders/tone_shaders.h \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \
