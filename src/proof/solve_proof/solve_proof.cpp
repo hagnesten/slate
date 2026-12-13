@@ -83,6 +83,83 @@ bool proof::camera_solver_recovers_a_known_move ( ) {
 	return true;
 }
 
+bool proof::two_point_track_steadies_a_turn ( ) {
+	base::writer out;
+	draw::canvas early;
+	draw::canvas late;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Texture width=120 height=80 rate=10 duration=1\nlayer_add_solid name=Paper width=120 height=80\nfx_fractal_noise size=10 contrast=400 evolution=70\ncomp_create name=Scene width=320 height=180 rate=10 duration=1\nlayer_add_comp source=Texture name=Card\nkey_add property=position time=0 value=150,90\nkey_add property=position time=1 value=170,95\nkey_add property=rotation time=0 value=0\nkey_add property=rotation time=1 value=20\ncomp_create name=Shot width=320 height=180 rate=10 duration=1\nlayer_add_comp source=Scene name=Plate\ntrack_point x=125 y=80 x2=180 y2=100 size=20 search=16 from=0 to=0.9 name=Spin", out ) == 0;
+	comp::composition* shot = comp::project_find ( "Shot" );
+	const comp::layer* spin = shot ? comp::composition_find ( *shot, "Spin" ) : nullptr;
+
+	if ( !built || !spin )
+		return false;
+
+	const comp::property* turn = comp::layer_property ( *spin, "rotation" );
+	const comp::property* grow = comp::layer_property ( *spin, "scale" );
+	bool turned = turn && grow && turn->keys.count ( ) == 10 && base::absolute ( turn->keys.back ( ).value [ 0 ] - 18.0f ) < 1.5f && base::absolute ( grow->keys.back ( ).value [ 0 ] - 100.0f ) < 3.0f;
+
+	actions::script_run ( "track_stabilize layer=Plate track=Spin", out );
+	shot = comp::project_find ( "Shot" );
+
+	const comp::layer* plate = shot ? comp::composition_find ( *shot, "Plate" ) : nullptr;
+
+	if ( !plate )
+		return false;
+
+	comp::layer_picture ( *shot, *plate, 0.0, early, 0 );
+	comp::layer_picture ( *shot, *plate, 0.9, late, 0 );
+
+	float drift = 0.0f;
+	int32_t count = 0;
+
+	for ( int32_t y = 72; y < 108; y++ ) {
+		for ( int32_t x = 130; x < 170; x++ ) {
+			drift += base::absolute ( early.rgba [ ( y * 320 + x ) * 4 ] - late.rgba [ ( y * 320 + x ) * 4 ] );
+			count++;
+		}
+	}
+
+	comp::project_reset ( );
+
+	return turned && drift / static_cast < float > ( count ) < 0.06f;
+}
+
+bool proof::plane_track_follows_a_card ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Texture width=120 height=80 rate=10 duration=1\nlayer_add_solid name=Paper width=120 height=80\nfx_fractal_noise size=12 contrast=400 evolution=40\ncomp_create name=Scene width=320 height=180 rate=10 duration=1\nlayer_add_comp source=Texture name=Card\nkey_add property=position time=0 value=100,90\nkey_add property=position time=1 value=140,90\nkey_add property=scale time=0 value=100,100\nkey_add property=scale time=1 value=110,110\ncomp_create name=Shot width=320 height=180 rate=10 duration=1\nlayer_add_comp source=Scene name=Plate\nlayer_add_solid name=Screen color=#ffffff width=320 height=180\ntrack_plane layer=Plate corners=\"40,50; 160,50; 160,130; 40,130\" target=Screen from=0 to=1", out ) == 0;
+	comp::composition* shot = comp::project_find ( "Shot" );
+	const comp::layer* screen = shot ? comp::composition_find ( *shot, "Screen" ) : nullptr;
+
+	if ( !built || !screen || screen->effects.count ( ) != 1 )
+		return false;
+
+	const comp::property* corner = nullptr;
+
+	for ( const comp::property& each : screen->effects [ 0 ].properties )
+		if ( each.name.is ( "bottom_right" ) )
+			corner = &each;
+
+	if ( !corner || corner->keys.count ( ) < 9 )
+		return false;
+
+	float x = corner->keys.back ( ).value [ 0 ] / 100.0f * 320.0f;
+	float y = corner->keys.back ( ).value [ 1 ] / 100.0f * 180.0f;
+	double ends = corner->keys.back ( ).time;
+	float truth_x = 100.0f + 40.0f * static_cast < float > ( ends ) + 60.0f * ( 1.0f + 0.1f * static_cast < float > ( ends ) );
+	float truth_y = 90.0f + 40.0f * ( 1.0f + 0.1f * static_cast < float > ( ends ) );
+	int32_t refused = actions::script_run ( "track_plane layer=Plate corners=\"1,1; 2,2\"\ntrack_plane layer=Plate corners=\"40,50; 160,50; 160,130; 40,130\" target=Nothing", out );
+
+	comp::project_reset ( );
+
+	return base::absolute ( x - truth_x ) < 2.0f && base::absolute ( y - truth_y ) < 2.0f && refused == 2;
+}
+
 bool proof::camera_track_solves_a_rendered_scene ( ) {
 	base::writer out;
 

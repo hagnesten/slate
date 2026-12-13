@@ -141,6 +141,8 @@ const proof::entry proof::entries [ ] = {
 	{ "pitch_shift_holds_steady", pitch_shift_holds_steady },
 	{ "camera_solver_recovers_a_known_move", camera_solver_recovers_a_known_move },
 	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
+	{ "plane_track_follows_a_card", plane_track_follows_a_card },
+	{ "two_point_track_steadies_a_turn", two_point_track_steadies_a_turn },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
 	{ "speech_and_beats_are_found", speech_and_beats_are_found },
 	{ "own_templates_save_and_return", own_templates_save_and_return },
