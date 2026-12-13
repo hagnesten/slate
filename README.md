@@ -6,7 +6,7 @@ It is written from scratch. There is no C runtime and no third-party code: codec
 
 ## State
 
-Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows and Linux (X11, spoken directly). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 275 effects so far, 22 of them for sound, each animatable and usable on adjustment layers. Compositions play back and export through the render queue as PNG, JPEG, TIFF or OpenEXR sequences or animated GIFs. PNG, JPEG, TIFF, OpenEXR, Photoshop, WebP (lossless, lossy through Slate's own VP8 decoder, and animated) and SVG pictures (with gradients, clip paths, dashes and text) import as footage, and single frames render to the same formats, EXR keeping linear values above white. Numbered picture sequences import as movies. WAV, FLAC, MP3, AAC, Ogg Vorbis and Opus sound imports as audio layers with keyframable volume and pan, movies bring their AAC, MP3, Vorbis or Opus sound along, and a composition's mix exports as WAV or FLAC. Playback has sound on Windows, and on Linux through Slate's own PulseAudio protocol client, which PipeWire also serves. Movies export as H.264 in MP4, MOV or MKV from an encoder written here and import again through its own decoder, export and import as Motion-JPEG AVI or MOV with sound, and as DNxHR in MXF OP1a files for broadcast and Avid workflows. H.264 from other encoders decodes too, interlaced and 4:4:4 included, and WebM movies play through Slate's own VP8 decoder. VP9 WebM files, HEVC in MP4, MOV and MKV, and AV1 in MP4, MKV, WebM and IVF play through Slate's own decoders.
+Early. The base library, the system layer, the font reader and text rasterizer, Slate opens in its own window on Windows, Linux (X11, spoken directly) and macOS (Cocoa, through Objective-C runtime calls). Compositions with solid, shape, pen path, text, picture, nested, null and adjustment layers, transforms, parenting, eased keyframes, masks, track mattes and all 38 blend modes work, are composited in linear light, and can be driven from the interface, from script commands or from the built-in MCP server, with every change undoable. There are 275 effects so far, 22 of them for sound, each animatable and usable on adjustment layers. Compositions play back and export through the render queue as PNG, JPEG, TIFF or OpenEXR sequences or animated GIFs. PNG, JPEG, TIFF, OpenEXR, Photoshop, WebP (lossless, lossy through Slate's own VP8 decoder, and animated) and SVG pictures (with gradients, clip paths, dashes and text) import as footage, and single frames render to the same formats, EXR keeping linear values above white. Numbered picture sequences import as movies. WAV, FLAC, MP3, AAC, Ogg Vorbis and Opus sound imports as audio layers with keyframable volume and pan, movies bring their AAC, MP3, Vorbis or Opus sound along, and a composition's mix exports as WAV or FLAC. Playback has sound on Windows, and on Linux through Slate's own PulseAudio protocol client, which PipeWire also serves. Movies export as H.264 in MP4, MOV or MKV from an encoder written here and import again through its own decoder, export and import as Motion-JPEG AVI or MOV with sound, and as DNxHR in MXF OP1a files for broadcast and Avid workflows. H.264 from other encoders decodes too, interlaced and 4:4:4 included, and WebM movies play through Slate's own VP8 decoder. VP9 WebM files, HEVC in MP4, MOV and MKV, and AV1 in MP4, MKV, WebM and IVF play through Slate's own decoders.
 
 ![An exported animation](docs/media/export_bounce.gif)
 
@@ -191,6 +191,14 @@ make CONFIG=release
 ```
 
 The program is written to `build/release/linux/slate`. It is one static file that uses system calls directly. `make ARCH=arm64` builds for 64-bit ARM.
+
+macOS, with clang and ld64.lld (from macOS or cross-built from Linux, no SDK needed):
+
+```
+make CONFIG=release PLATFORM=macos
+```
+
+The program is written to `build/release/macos/slate` and links only against libSystem, libobjc, CoreFoundation, CoreGraphics and AppKit, through the small link stubs in `stubs/macos`. `ARCH=arm64` builds for Apple silicon. The window is Cocoa, driven through Objective-C runtime calls.
 
 ## Running
 
