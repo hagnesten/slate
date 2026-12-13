@@ -55,6 +55,10 @@ namespace comp {
 
 	bool project_read ( const base::json& from );
 
+	void history_write ( const base::list < base::text >& states, const base::list < base::text >& labels, base::json& out );
+
+	void history_read ( const base::json* from, base::list < base::text >& states, base::list < base::text >& labels );
+
 	bool project_save ( const char* path );
 
 	bool project_load ( const char* path );

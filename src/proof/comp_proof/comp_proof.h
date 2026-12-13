@@ -5,6 +5,8 @@
 namespace proof {
 	bool json_round_trips ( );
 
+	bool undo_survives_saving ( );
+
 	bool json_rejects_bad_text ( );
 
 	bool keyframes_interpolate ( );

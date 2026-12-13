@@ -178,6 +178,40 @@ bool comp::project_read ( const base::json& from ) {
 	return true;
 }
 
+void comp::history_write ( const base::list < base::text >& states, const base::list < base::text >& labels, base::json& out ) {
+	out.kind = base::json_kind::ARRAY;
+
+	for ( int32_t i = 0; i < states.count ( ) && i < labels.count ( ); i++ ) {
+		base::json step;
+		base::json state;
+
+		if ( !base::json_parse ( states [ i ].get ( ), states [ i ].size, state ) )
+			continue;
+
+		step.kind = base::json_kind::OBJECT;
+		base::json_put ( step, "label", labels [ i ].get ( ) );
+		base::json_set ( step, "state" ) = state;
+		base::json_add ( out ) = step;
+	}
+}
+
+void comp::history_read ( const base::json* from, base::list < base::text >& states, base::list < base::text >& labels ) {
+	states.clear ( );
+	labels.clear ( );
+
+	for ( int32_t i = 0; from && i < from->items.count ( ); i++ ) {
+		const base::json* state = base::json_find ( from->items [ i ], "state" );
+		base::writer text;
+
+		if ( !state || state->kind != base::json_kind::OBJECT )
+			continue;
+
+		base::json_write ( *state, text );
+		states.push ( base::text ( text.get ( ), text.size ( ) ) );
+		labels.push ( base::text ( base::json_text ( from->items [ i ], "label", "" ) ) );
+	}
+}
+
 bool comp::project_save ( const char* path ) {
 	base::json whole;
 	base::writer text;
@@ -187,6 +221,8 @@ bool comp::project_save ( const char* path ) {
 	if ( project_more_write )
 		project_more_write ( whole );
 
+	history_write ( history_now.past, history_now.labels, base::json_set ( whole, "history" ) );
+	history_write ( history_now.future, history_now.future_labels, base::json_set ( whole, "redo" ) );
 	base::json_write ( whole, text );
 
 	if ( !host::write_file ( path, text.get ( ), text.size ( ) ) )
@@ -212,6 +248,8 @@ bool comp::project_load ( const char* path ) {
 		project_more_read ( whole );
 
 	history_now = history { };
+	history_read ( base::json_find ( whole, "history" ), history_now.past, history_now.labels );
+	history_read ( base::json_find ( whole, "redo" ), history_now.future, history_now.future_labels );
 	project_now.path = base::text ( path );
 	project_now.changes = 0;
 

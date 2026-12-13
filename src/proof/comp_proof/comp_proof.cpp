@@ -9,6 +9,39 @@
 #include "base/json/json.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+#include "proof/matte_proof/matte_proof.h"
+#include "host/files/files.h"
+
+bool proof::undo_survives_saving ( ) {
+	base::writer path;
+	base::writer script;
+	base::writer out;
+
+	temp_path ( "slate_proof_history.slate", path );
+	comp::project_reset ( );
+	script.add ( "comp_create name=Steps width=32 height=32\nlayer_add_solid name=One color=#ff0000 width=8 height=8\nlayer_add_solid name=Two color=#00ff00 width=8 height=8\nproperty_set property=opacity value=40\nproject_save path=\"" ).add ( path.get ( ) ).add ( "\"" );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0;
+	int32_t steps = comp::history_now.past.count ( );
+
+	comp::project_reset ( );
+
+	bool emptied = comp::history_now.past.empty ( ) && comp::project_now.comps.empty ( );
+	bool loaded = comp::project_load ( path.get ( ) ) && comp::history_now.past.count ( ) == steps;
+	bool undone = loaded && comp::history_undo ( ) && comp::history_undo ( );
+	comp::composition* in = comp::project_find ( "Steps" );
+	bool back = undone && in && in->layers.count ( ) == 1 && in->layers [ 0 ].name.is ( "One" );
+	bool redone = back && comp::history_redo ( );
+
+	in = comp::project_find ( "Steps" );
+
+	bool forward = redone && in && in->layers.count ( ) == 2 && comp::history_now.future.count ( ) == 1;
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return built && steps >= 4 && emptied && loaded && back && forward;
+}
 
 bool proof::json_round_trips ( ) {
 	const char* text = "{\"name\":\"caf\\u00e9 \\ud83c\\udfac\",\"list\":[1,-2.5,true,null,\"a\\n\\\"b\\\"\"],\"deep\":{\"x\":1e3,\"empty\":[],\"none\":{}}}";
