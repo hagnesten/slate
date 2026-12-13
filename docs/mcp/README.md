@@ -244,7 +244,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | More keying | `hue_key`, `extract` |
 | More stylize | `vhs`, `crt`, `light_leak`, `spotlight`, `edge_fade`, `scatter`, `engrave`, `color_vignette` |
 | More distort | `shear`, `mirror_four`, `block_displace`, `crop` |
-| Transition | `linear_wipe`, `radial_wipe`, `iris_wipe`, `blinds`, `checker_wipe`, `dissolve`, `gradient_wipe`, `slide`, `barn_doors`; `slate_transition_add kind=<one> at=in seconds=0.5` keyframes it at a layer's start or end |
+| Transition | `linear_wipe`, `radial_wipe`, `iris_wipe`, `blinds`, `checker_wipe`, `dissolve`, `gradient_wipe`, `slide`, `barn_doors`; `slate_transition_add kind=<one> at=in seconds=0.5` keyframes it at a layer's start or end. `join` blends two clips: `slate_transition_join from=<outgoing> to=<incoming> kind=dissolve seconds=1` (also `dip_black`, `dip_white`, `push_left`, `push_right`, `push_up`, `push_down`, `slide`, `wipe`, `iris`, `zoom`, `luma`) lengthens both clips around the cut and crossfades their sound |
 | Audio | `high_cut`, `low_cut`, `echo`, `reverb`, `compressor`, `distortion`, `tremolo`, `stereo_width`, `noise_reduction`; these change a layer's sound, not its picture |
 | Reflection | `environment` reflects the layer with id `environment_layer` on the picture |
 | Grain | `match_grain` adds grain matching the layer with id `reference_layer` |

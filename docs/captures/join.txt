@@ -1,0 +1,11 @@
+comp_create name="Cut" width=1920 height=1080 duration=6
+layer_add_solid name="Next shot" color=#3e7bd6
+layer_set in=3 out=6
+fx_four_color
+footage_import path=docs/captures/camera.png
+footage_interpret footage=camera.png space=slog3
+layer_add_footage footage=camera.png
+layer_set in=0 out=3
+transition_join from=camera.png to="Next shot" kind=push_left seconds=1.5
+comp_time time=3.1
+layer_select layer="Next shot"
