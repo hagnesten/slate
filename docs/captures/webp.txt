@@ -1,0 +1,12 @@
+footage_import path=docs/captures/lossy.webp
+footage_import path=docs/captures/moving.webp
+comp_create name="WebP" width=1920 height=1080 rate=12 duration=2
+comp_set background=#14181d
+layer_add_footage footage=lossy.webp
+property_set property=position value=600,540
+property_set property=scale value=110,110
+layer_add_footage footage=moving.webp
+property_set property=position value=1400,540
+property_set property=scale value=180,180
+comp_time time=1.25
+layer_select layer=moving.webp
