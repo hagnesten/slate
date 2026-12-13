@@ -132,6 +132,7 @@ const proof::entry proof::entries [ ] = {
 	{ "keyframe_assistants_shape_motion", keyframe_assistants_shape_motion },
 	{ "time_effects_reach_other_frames", time_effects_reach_other_frames },
 	{ "work_area_bounds_playback_and_renders", work_area_bounds_playback_and_renders },
+	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "camera_solver_recovers_a_known_move", camera_solver_recovers_a_known_move },
 	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },

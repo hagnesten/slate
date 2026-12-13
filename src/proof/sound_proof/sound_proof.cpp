@@ -532,6 +532,44 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	return sketched && smoothed && grown && refused == 5;
 }
 
+bool proof::roving_keys_even_the_speed ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Rove width=200 height=100 rate=10 duration=4\nlayer_add_solid name=Dot width=10 height=10\nkey_add property=position time=0 value=0,0\nkey_add property=position time=1 value=10,0\nkey_add property=position time=3 value=110,0\nkey_rove property=position", out ) == 0;
+	comp::composition* rove = comp::project_find ( "Rove" );
+	comp::layer* dot = rove ? comp::composition_find ( *rove, "Dot" ) : nullptr;
+
+	if ( !built || !dot )
+		return false;
+
+	const comp::property* place = comp::layer_property ( *dot, "position" );
+	bool evened = place->keys.count ( ) == 3 && place->keys [ 1 ].roving && !place->keys [ 0 ].roving && !place->keys [ 2 ].roving && base::absolute ( static_cast < float > ( place->keys [ 1 ].time - 3.0 * 10.0 / 110.0 ) ) < 0.001f;
+
+	actions::script_run ( "key_add property=position time=3 value=210,0", out );
+	dot = comp::composition_find ( *rove, "Dot" );
+	place = comp::layer_property ( *dot, "position" );
+
+	bool followed = base::absolute ( static_cast < float > ( place->keys [ 1 ].time - 3.0 * 10.0 / 210.0 ) ) < 0.001f;
+	base::json saved;
+	comp::property again;
+
+	comp::property_write ( *place, saved );
+
+	bool kept = comp::property_read ( saved, again ) && again.keys.count ( ) == 3 && again.keys [ 1 ].roving;
+
+	actions::script_run ( "key_rove property=position on=false", out );
+	dot = comp::composition_find ( *rove, "Dot" );
+
+	bool pinned = !comp::layer_property ( *dot, "position" )->keys [ 1 ].roving;
+	int32_t refused = actions::script_run ( "key_remove property=position time=3\nkey_rove property=position", out );
+
+	comp::project_reset ( );
+
+	return evened && followed && kept && pinned && refused == 1;
+}
+
 bool proof::work_area_bounds_playback_and_renders ( ) {
 	base::writer out;
 
