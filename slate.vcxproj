@@ -173,6 +173,8 @@
     <ClCompile Include="src\fx\wipe_shaders\wipe_shaders.cpp" />
     <ClCompile Include="src\fx\wipes\wipes.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
+    <ClCompile Include="src\host\cocoa\cocoa.cpp" />
+    <ClCompile Include="src\host\darwin\darwin.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
     <ClCompile Include="src\host\files\files.cpp" />
@@ -563,7 +565,9 @@
     <ClInclude Include="src\fx\wipe_shaders\wipe_shaders.h" />
     <ClInclude Include="src\fx\wipes\wipes.h" />
     <ClInclude Include="src\host\clock\clock.h" />
+    <ClInclude Include="src\host\cocoa\cocoa.h" />
     <ClInclude Include="src\host\d3d11\d3d11.h" />
+    <ClInclude Include="src\host\darwin\darwin.h" />
     <ClInclude Include="src\host\entry\entry.h" />
     <ClInclude Include="src\host\environment\environment.h" />
     <ClInclude Include="src\host\files\files.h" />

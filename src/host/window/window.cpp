@@ -2,6 +2,7 @@
 #include "host/win32/win32.h"
 #include "host/win32_desktop/win32_desktop.h"
 #include "host/x11/x11.h"
+#include "host/cocoa/cocoa.h"
 #include "base/strings/strings.h"
 
 host::window_state host::window_now;
@@ -337,6 +338,68 @@ void host::window_zoom ( ) {
 void host::window_close ( ) {
 	if ( window_now.handle )
 		DestroyWindow ( window_now.handle );
+
+	window_now.handle = nullptr;
+	window_now.input.closed = true;
+}
+
+bool host::window_matches ( const uint32_t* pixels, int32_t width, int32_t height ) {
+	return window_now.handle != nullptr;
+}
+
+#elif defined ( __APPLE__ )
+
+int32_t host::window_edge ( int32_t x, int32_t y ) {
+	return -1;
+}
+
+bool host::window_open ( const char* title, int32_t width, int32_t height ) {
+	if ( !cocoa_open ( title, width, height ) )
+		return false;
+
+	window_now.handle = &cocoa_now;
+	cocoa_size ( window_now.input );
+
+	return true;
+}
+
+bool host::window_read ( window_input& out, bool wait ) {
+	window_input& input = window_now.input;
+
+	if ( !window_now.handle )
+		return false;
+
+	cocoa_pump ( input, wait );
+	out = input;
+	input.pressed = false;
+	input.released = false;
+	input.wheel = 0.0f;
+	input.key_count = 0;
+
+	return !out.closed;
+}
+
+void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height ) {
+	if ( window_now.handle && pixels && width > 0 && height > 0 )
+		cocoa_put ( pixels, width, height );
+}
+
+void host::window_minimize ( ) {
+	if ( window_now.handle )
+		cocoa_send_with ( cocoa_now.window, "miniaturize:", nullptr );
+}
+
+void host::window_zoom ( ) {
+	if ( !window_now.handle )
+		return;
+
+	cocoa_send_with ( cocoa_now.window, "zoom:", nullptr );
+	window_now.input.zoomed = cocoa_send_whole ( cocoa_now.window, "isZoomed" ) & 1;
+}
+
+void host::window_close ( ) {
+	if ( window_now.handle )
+		cocoa_close ( );
 
 	window_now.handle = nullptr;
 	window_now.input.closed = true;

@@ -7,10 +7,12 @@ LD = ld.lld
 endif
 
 CONFIG ?= debug
-OUT ?= build/$(CONFIG)/linux
+PLATFORM ?= linux
+OUT ?= build/$(CONFIG)/$(PLATFORM)
 ARCH ?= x86_64
+MACLD ?= ld64.lld
 
-CXXFLAGS = -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector -fno-math-errno -fno-threadsafe-statics -nostdinc++ -fno-pic -fno-pie -Isrc -Wno-unused-parameter -Wno-missing-braces -MMD -MP
+CXXFLAGS = -std=c++20 -O2 -ffreestanding -fno-exceptions -fno-rtti -fno-stack-protector -fno-math-errno -fno-threadsafe-statics -nostdinc++ -Isrc -Wno-unused-parameter -Wno-missing-braces -MMD -MP
 
 ifeq ($(CONFIG),debug)
 CXXFLAGS += -DSLATE_HARNESS
@@ -18,9 +20,19 @@ else
 CXXFLAGS += -DSLATE_RELEASE
 endif
 
+ifeq ($(PLATFORM),macos)
+ifeq ($(ARCH),arm64)
+MACHO_ARCH = arm64
+else
+MACHO_ARCH = x86_64
+endif
+CXXFLAGS += --target=$(MACHO_ARCH)-apple-macos11
+else
+CXXFLAGS += -fno-pic -fno-pie
 ifeq ($(ARCH),arm64)
 CXXFLAGS += --target=aarch64-linux-gnu -mno-outline-atomics
 EMULATION ?= aarch64linux
+endif
 endif
 
 EMULATION ?= elf_x86_64
@@ -172,6 +184,8 @@ SOURCES = \
 	src/fx/wipe_shaders/wipe_shaders.cpp \
 	src/fx/wipes/wipes.cpp \
 	src/host/clock/clock.cpp \
+	src/host/cocoa/cocoa.cpp \
+	src/host/darwin/darwin.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
 	src/host/files/files.cpp \
@@ -562,7 +576,9 @@ HEADERS = \
 	src/fx/wipe_shaders/wipe_shaders.h \
 	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \
+	src/host/cocoa/cocoa.h \
 	src/host/d3d11/d3d11.h \
+	src/host/darwin/darwin.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \
 	src/host/files/files.h \
@@ -847,7 +863,11 @@ OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 all: $(OUT)/slate
 
 $(OUT)/slate: $(OBJECTS)
+ifeq ($(PLATFORM),macos)
+	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -dead_strip $(OBJECTS) -o $@
+else
 	$(LD) -m $(EMULATION) -static -nostdlib -e _start --gc-sections $(OBJECTS) -o $@
+endif
 
 $(OUT)/obj/%.o: %.cpp
 	@mkdir -p $(dir $@)

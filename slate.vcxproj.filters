@@ -475,8 +475,14 @@
     <Filter Include="src\host\clock">
       <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\cocoa">
+      <UniqueIdentifier>{531CD785-33C6-4055-8B32-CF55DF9E1718}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\d3d11">
       <UniqueIdentifier>{CFAA6609-8573-40A8-B571-E5EEC6EE3D07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\darwin">
+      <UniqueIdentifier>{E2F0B880-883B-4486-91A4-2656404F41AE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\entry">
       <UniqueIdentifier>{28E744CA-124B-4943-A917-DAA62E380C55}</UniqueIdentifier>
@@ -1809,6 +1815,12 @@
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\cocoa\cocoa.cpp">
+      <Filter>src\host\cocoa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\darwin\darwin.cpp">
+      <Filter>src\host\darwin</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\entry\entry.cpp">
       <Filter>src\host\entry</Filter>
     </ClCompile>
@@ -2973,8 +2985,14 @@
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\cocoa\cocoa.h">
+      <Filter>src\host\cocoa</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\d3d11\d3d11.h">
       <Filter>src\host\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\darwin\darwin.h">
+      <Filter>src\host\darwin</Filter>
     </ClInclude>
     <ClInclude Include="src\host\entry\entry.h">
       <Filter>src\host\entry</Filter>
