@@ -226,7 +226,60 @@ bool actions::key_rove ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool actions::key_shape ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = nullptr;
+	comp::property* on = args_property ( args, error, in );
+
+	if ( !on )
+		return false;
+
+	double time = base::json_number ( args, "time", in->time );
+	const char* side = base::json_text ( args, "side", "both" );
+	int32_t index = comp::property_key_at ( *on, time );
+	bool inward = base::equal ( side, "in" ) || base::equal ( side, "both" );
+	bool outward = base::equal ( side, "out" ) || base::equal ( side, "both" );
+	double influence = base::json_number ( args, "influence", 33.333 );
+	double speed = base::json_number ( args, "speed", 0.0 );
+
+	if ( index < 0 || ( !inward && !outward ) || influence < 0.1 || influence > 100.0 || speed < 0.0 ) {
+		error.add ( "there must be a keyframe at 'time', side in, out or both, influence 0.1 to 100 and speed 0 or more" );
+
+		return false;
+	}
+
+	comp::keyframe& key = on->keys [ index ];
+
+	if ( inward ) {
+		key.mode_in = comp::key_mode::BEZIER;
+		key.influence_in = static_cast < float > ( influence );
+		key.speed_in = static_cast < float > ( speed );
+	}
+
+	if ( outward ) {
+		key.mode_out = comp::key_mode::BEZIER;
+		key.influence_out = static_cast < float > ( influence );
+		key.speed_out = static_cast < float > ( speed );
+	}
+
+	base::json_put ( result, "property", on->name.get ( ) );
+	base::json_put ( result, "time", key.time );
+	base::json_put ( result, "influence", influence );
+	base::json_put ( result, "speed", speed );
+
+	return true;
+}
+
 void actions::assist_actions_add ( ) {
+	action& shape = registry_add ( "key_shape", "Keyframe velocity", "Animation", "Sets a keyframe's Bezier handles: how far each reaches toward the neighboring keyframe and the speed it leaves or arrives with, the same as dragging them in the speed graph.", key_shape, true );
+
+	with_text ( shape, "comp", false, "Composition name; the open one when left out" );
+	with_text ( shape, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( shape, "property", true, "Property name, such as position" );
+	with_number ( shape, "time", false, "Time of the keyframe; the playhead when left out" );
+	with_text ( shape, "side", false, "in, out or both; both when left out" );
+	with_number ( shape, "influence", false, "Reach of the handle in percent of the gap to the next keyframe, 0.1 to 100; 33.3 when left out" );
+	with_number ( shape, "speed", false, "Speed at the keyframe in the property's units a second; 0 eases to a stop" );
+
 	action& rove = registry_add ( "key_rove", "Rove across time", "Animation", "Lets the keyframes between the first and last move in time so the property changes at an even speed, or pins them again.", key_rove, true );
 
 	with_text ( rove, "comp", false, "Composition name; the open one when left out" );

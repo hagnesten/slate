@@ -11,5 +11,7 @@ namespace actions {
 
 	bool key_rove ( const base::json& args, base::json& result, base::writer& error );
 
+	bool key_shape ( const base::json& args, base::json& result, base::writer& error );
+
 	void assist_actions_add ( );
 }
