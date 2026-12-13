@@ -2,6 +2,7 @@
 #include "workbench/timecode/timecode.h"
 #include "workbench/playback/playback.h"
 #include "studio/command/command.h"
+#include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "studio/widgets/pane/pane.h"
@@ -44,6 +45,15 @@ void workbench::viewer_transport ( draw::rect bar ) {
 	studio::label ( words, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ) );
 	studio::label ( words, "Fit   Full", draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
 
+	if ( open && open->angles.count ( ) >= 2 ) {
+		float wide = studio::button_width ( "Angles", draw::icon::NONE );
+		float right = words.x + words.w - studio::label_width ( "Fit   Full", draw::type_role::BODY ) - studio::px ( 12.0f );
+		draw::rect toggle { right - wide, bar.y + ( bar.h - cell ) * 0.5f, wide, cell };
+
+		if ( studio::button ( studio::stage_id ( "angles", id ), toggle, "Angles", viewer_now.angles ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+			viewer_now.angles = !viewer_now.angles;
+	}
+
 	for ( int32_t i = 0; i < 5; i++ ) {
 		draw::rect key { keys.x + cell * static_cast < float > ( i ), keys.y, cell, cell };
 		float cx = key.x + key.w * 0.5f;
@@ -82,9 +92,81 @@ void workbench::viewer_transport ( draw::rect bar ) {
 	}
 }
 
+uint64_t workbench::viewer_live_angle ( const comp::composition& open ) {
+	double tiny = 0.5 / open.rate;
+
+	for ( const comp::layer& each : open.layers )
+		if ( each.kind == comp::layer_kind::FOOTAGE && each.shown && each.in_point <= open.time + tiny && open.time < each.out_point - tiny )
+			return each.source;
+
+	return 0;
+}
+
+void workbench::viewer_cut ( comp::composition& open, int32_t index ) {
+	const comp::footage* source = index >= 0 && index < open.angles.count ( ) ? comp::project_footage ( open.angles [ index ].source ) : nullptr;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	if ( !source || source->id == viewer_live_angle ( open ) )
+		return;
+
+	base::json_put ( args, "footage", source->name.get ( ) );
+	base::json_put ( args, "time", open.time );
+	actions::registry_call ( "multicam_switch", args, result, error );
+}
+
+draw::rect workbench::viewer_angles ( draw::rect body, comp::composition& open ) {
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect grid = studio::cut_left ( body, base::floor ( body.w * 0.5f ) );
+	int32_t count = open.angles.count ( );
+	int32_t columns = count <= 4 ? 2 : count <= 9 ? 3 : 4;
+	int32_t rows = ( count + columns - 1 ) / columns;
+	float gap = studio::px ( 8.0f );
+	float tile_w = base::floor ( ( grid.w - gap * static_cast < float > ( columns + 1 ) ) / static_cast < float > ( columns ) );
+	float tile_h = base::floor ( tile_w * static_cast < float > ( open.height ) / static_cast < float > ( base::most ( open.width, 1 ) ) );
+	float room = grid.h - gap * static_cast < float > ( rows + 1 );
+	uint64_t live = viewer_live_angle ( open );
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( open.id ), studio::stage_id ( "angles" ) );
+
+	if ( tile_h * static_cast < float > ( rows ) > room && rows > 0 ) {
+		tile_h = base::floor ( room / static_cast < float > ( rows ) );
+		tile_w = base::floor ( tile_h * static_cast < float > ( open.width ) / static_cast < float > ( base::most ( open.height, 1 ) ) );
+	}
+
+	float top = grid.y + base::floor ( ( grid.h - tile_h * static_cast < float > ( rows ) - gap * static_cast < float > ( rows - 1 ) ) * 0.5f );
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		const comp::footage* source = comp::project_footage ( open.angles [ i ].source );
+		draw::rect tile { grid.x + gap + ( tile_w + gap ) * static_cast < float > ( i % columns ), top + ( tile_h + gap ) * static_cast < float > ( i / columns ), tile_w, tile_h };
+		uint64_t tile_id = studio::stage_id ( i, id );
+		base::writer label;
+
+		draw::fill ( target, tile, draw::from_hex ( 0x000000 ) );
+		studio::stage_mark ( tile_id, tile );
+
+		if ( source && !source->missing )
+			draw::canvas_show ( comp::footage_frame ( *source, open.time - open.angles [ i ].offset ), target, tile );
+
+		label.number ( i + 1 ).add ( "  " ).add ( source ? source->name.get ( ) : "Missing" );
+		draw::fill ( target, draw::rect { tile.x, tile.y + tile.h - studio::px ( 20.0f ), tile.w, studio::px ( 20.0f ) }, draw::color { 0.0f, 0.0f, 0.0f, 0.55f } );
+		studio::label ( draw::rect { tile.x + studio::px ( 8.0f ), tile.y + tile.h - studio::px ( 20.0f ), tile.w - studio::px ( 16.0f ), studio::px ( 20.0f ) }, label.get ( ), draw::type_role::SMALL, draw::from_hex ( 0xF2F2F2 ) );
+		draw::outline_round ( target, draw::inset ( tile, -1.0f ), 0.0f, source && source->id == live ? 2.0f : 1.0f, source && source->id == live ? studio::ink ( studio::tone::ACCENT ) : studio::ink ( studio::tone::LINE ) );
+
+		if ( studio::stage_pressed ( tile_id, tile ) )
+			viewer_cut ( open, i );
+	}
+
+	for ( int32_t k = 1; k <= count && k <= 9; k++ )
+		if ( studio::stage_key ( static_cast < host::key > ( '0' + k ) ) )
+			viewer_cut ( open, k - 1 );
+
+	return body;
+}
+
 void workbench::viewer_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
-	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
 	base::writer note;
 
 	if ( open )
@@ -92,9 +174,11 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	draw::rect body = studio::pane ( area, open ? open->name.get ( ) : "Viewer", open ? note.get ( ) : nullptr, draw::icon::VIEWER );
 	draw::rect bar = studio::cut_bottom ( body, studio::px ( 36.0f ) );
-	draw::rect canvas = viewer_fit ( body, open ? static_cast < float > ( open->width ) : 1920.0f, open ? static_cast < float > ( open->height ) : 1080.0f, studio::px ( 16.0f ) );
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
+
+	draw::rect stage = open && viewer_now.angles && open->angles.count ( ) >= 2 ? viewer_angles ( body, *open ) : body;
+	draw::rect canvas = viewer_fit ( stage, open ? static_cast < float > ( open->width ) : 1920.0f, open ? static_cast < float > ( open->height ) : 1080.0f, studio::px ( 16.0f ) );
 
 	if ( canvas.w > 0.0f ) {
 		draw::fill ( target, canvas, draw::from_hex ( 0x000000 ) );

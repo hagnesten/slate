@@ -10,6 +10,7 @@
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/scopes/scopes.h"
 #include "workbench/views/graph/graph.h"
+#include "workbench/views/viewer/viewer.h"
 #include "workbench/views/timeline_tools/timeline_tools.h"
 #include "studio/stage/stage.h"
 #include "comp/compose/compose.h"
@@ -115,6 +116,16 @@ bool studio::play_sound ( const base::json& args, base::json& result, base::writ
 	base::json_put ( result, "playing", workbench::playback_now.playing );
 	base::json_put ( result, "has_sound", open && comp::mix_heard ( *open ) );
 	base::json_put ( result, "speaker", host::speaker_now.device ? "open" : host::speaker_now.failed ? "unavailable" : "idle" );
+
+	return true;
+}
+
+bool studio::view_angles ( const base::json& args, base::json& result, base::writer& error ) {
+	const comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	workbench::viewer_now.angles = base::json_flag ( args, "on", !workbench::viewer_now.angles );
+	base::json_put ( result, "angles", workbench::viewer_now.angles );
+	base::json_put ( result, "cameras", static_cast < double > ( open ? open->angles.count ( ) : 0 ) );
 
 	return true;
 }
@@ -313,6 +324,7 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "graph_mode", "Value or speed graph", "View", "Shows the graph editor with value curves or with speed graphs, where each keyframe's Bezier handles can be dragged.", graph_mode, false ), "mode", true, "value or speed" );
 	actions::with_text ( actions::registry_add ( "timeline_tool", "Timeline tool", "Edit", "Picks what dragging a clip in the timeline does: select moves and trims, ripple trims and closes gaps, roll moves a cut, slip changes the source shown and slide moves a clip between its neighbors.", timeline_tool_pick, false ), "tool", true, "select, ripple, roll, slip or slide" );
 	actions::with_text ( actions::registry_add ( "scope_view", "Choose scope", "View", "Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel. Steps to the next one when none is named.", scope_view, false ), "scope", false, "waveform, parade or vectorscope" );
+	actions::with_flag ( actions::registry_add ( "view_angles", "Multicam angles", "View", "Shows every camera of a multicam composition beside the program picture. Click one, or press its number, to cut to it at the playhead, also while playing.", view_angles, false ), "on", false, "true shows the angles, false hides them; switches when left out" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "view_graph", "Graph editor", "View", "Switches the timeline between layer bars and the value curves of the selected layer's animated properties.", view_graph, false ), "on", false, "true shows the curves, false the layer bars; switches when left out" ), "Shift+F3" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );
