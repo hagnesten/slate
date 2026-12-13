@@ -155,6 +155,12 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	if ( bezier_count ( from.path ) > 0 )
 		bezier_write ( from.path, base::json_set ( out, "path" ) );
 
+	if ( !from.path_keys.empty ( ) )
+		path_keys_write ( from.path_keys, base::json_set ( out, "path_keys" ) );
+
+	for ( const shape_part& each : from.parts )
+		part_write ( each, base::json_add ( base::json_set ( out, "parts" ) ) );
+
 	for ( const mask& each : from.masks )
 		mask_write ( each, base::json_add ( base::json_set ( out, "masks" ) ) );
 
@@ -269,6 +275,13 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 
 	if ( path )
 		bezier_read ( *path, out.path );
+
+	path_keys_read ( base::json_find ( from, "path_keys" ), out.path_keys );
+
+	const base::json* parts = base::json_find ( from, "parts" );
+
+	for ( int32_t i = 0; parts && i < parts->items.count ( ); i++ )
+		part_read ( parts->items [ i ], out.parts.emplace ( ) );
 
 	for ( int32_t i = 0; masks && i < masks->items.count ( ); i++ ) {
 		mask made;

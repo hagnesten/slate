@@ -7,6 +7,7 @@
 #include "comp/puppet/puppet.h"
 #include "comp/roto/roto.h"
 #include "comp/fill/fill.h"
+#include "comp/parts/parts.h"
 
 namespace comp {
 	enum class layer_kind : int32_t {
@@ -63,6 +64,8 @@ namespace comp {
 		bool bold = false;
 		bool underline = false;
 		bezier path;
+		base::list < path_key > path_keys;
+		base::list < shape_part > parts;
 		base::list < mask > masks;
 		base::list < effect > effects;
 		base::list < stroke > strokes;
