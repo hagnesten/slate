@@ -127,14 +127,24 @@ media::vp8_strength media::vp8_strength_of ( const vp8_decoder& from, const vp8_
 	vp8_strength made;
 	int32_t level = from.filter_level;
 
-	if ( from.segments )
+	if ( from.segments ) {
 		level = from.segment_absolute ? from.segment_filter [ block.segment ] : level + from.segment_filter [ block.segment ];
+		level = base::clamp ( level, 0, 63 );
+	}
 
 	if ( from.deltas ) {
-		level += from.ref_deltas [ 0 ];
+		level += from.ref_deltas [ block.ref ];
 
-		if ( block.ymode == 4 )
-			level += from.mode_deltas [ 0 ];
+		if ( block.ref == 0 ) {
+			if ( block.ymode == vp8_b_pred )
+				level += from.mode_deltas [ 0 ];
+		} else if ( block.ymode == vp8_zero ) {
+			level += from.mode_deltas [ 1 ];
+		} else if ( block.ymode == vp8_split ) {
+			level += from.mode_deltas [ 3 ];
+		} else {
+			level += from.mode_deltas [ 2 ];
+		}
 	}
 
 	level = base::clamp ( level, 0, 63 );
@@ -151,13 +161,19 @@ media::vp8_strength media::vp8_strength_of ( const vp8_decoder& from, const vp8_
 
 	made.inner = base::most ( inner, 1 );
 	made.limit = 2 * level + made.inner;
-	made.hev = level >= 40 ? 2 : level >= 15 ? 1 : 0;
+	if ( from.key )
+		made.hev = level >= 40 ? 2 : level >= 15 ? 1 : 0;
+	else
+		made.hev = level >= 40 ? 3 : level >= 20 ? 2 : level >= 15 ? 1 : 0;
 
 	return made;
 }
 
 void media::vp8_filter_frame ( vp8_decoder& into ) {
 	vp8_picture& picture = into.picture;
+
+	if ( into.filter_level == 0 )
+		return;
 
 	for ( int32_t my = 0; my < picture.mb_h; my++ ) {
 		for ( int32_t mx = 0; mx < picture.mb_w; mx++ ) {
