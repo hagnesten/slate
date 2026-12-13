@@ -823,6 +823,9 @@
     <Filter Include="src\workbench\views\timeline">
       <UniqueIdentifier>{A3E0B99E-B30D-45AB-BB98-10E0C0A8B968}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\timeline_tools">
+      <UniqueIdentifier>{28768D2D-4CFB-4C73-B5F5-E6E259A39B24}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\tracker">
       <UniqueIdentifier>{D695FFB2-C437-4C0B-9DE3-2529BD726065}</UniqueIdentifier>
     </Filter>
@@ -1547,6 +1550,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp">
       <Filter>src\workbench\views\timeline</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\timeline_tools\timeline_tools.cpp">
+      <Filter>src\workbench\views\timeline_tools</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\tracker\tracker.cpp">
       <Filter>src\workbench\views\tracker</Filter>
@@ -2291,6 +2297,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\timeline\timeline.h">
       <Filter>src\workbench\views\timeline</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\timeline_tools\timeline_tools.h">
+      <Filter>src\workbench\views\timeline_tools</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\tracker\tracker.h">
       <Filter>src\workbench\views\tracker</Filter>
