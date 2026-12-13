@@ -196,6 +196,33 @@ double base::power_wide ( double value, double exponent_of ) {
 	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
 }
 
+double base::sine_wide ( double radians ) {
+	double turns = radians * 0.15915494309189535;
+	double whole = static_cast < double > ( static_cast < int64_t > ( turns < 0.0 ? turns - 0.5 : turns + 0.5 ) );
+	double x = ( radians - whole * 6.28125 ) - whole * 1.9353071795864769e-3;
+	double half = 1.5707963267948966;
+
+	if ( x > half )
+		x = 3.141592653589793 - x;
+	else if ( x < -half )
+		x = -3.141592653589793 - x;
+
+	double x2 = x * x;
+	double term = x;
+	double sum = x;
+
+	for ( int32_t i = 1; i < 14; i++ ) {
+		term *= -x2 / static_cast < double > ( ( 2 * i ) * ( 2 * i + 1 ) );
+		sum += term;
+	}
+
+	return sum;
+}
+
+double base::cosine_wide ( double radians ) {
+	return sine_wide ( radians + 1.5707963267948966 );
+}
+
 bool base::finite ( float value ) {
 	uint32_t bits = 0;
 
