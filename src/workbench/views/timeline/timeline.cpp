@@ -118,6 +118,22 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 		return;
 	}
 
+	draw::rect guide = studio::cut_right ( cells, studio::px ( 32.0f ) );
+
+	if ( studio::tool ( studio::stage_id ( "guide", id ), guide, draw::icon::GUIDE, studio::ink ( each.guide ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.guide ? 1.0f : glow * 0.8f ) ) ) {
+		base::json args;
+		base::json result;
+		base::writer error;
+		base::writer key;
+
+		key.add ( "id:" ).number ( static_cast < int64_t > ( each.id ) );
+		base::json_put ( args, "layer", key.get ( ) );
+		base::json_put ( args, "on", !each.guide );
+		actions::registry_call ( "layer_guide", args, result, error );
+
+		return;
+	}
+
 	draw::icon_draw ( target, timeline_icon ( each.kind ), kind.x, kind.y + base::floor ( ( kind.h - studio::px ( 16.0f ) ) * 0.5f ), studio::px ( 16.0f ), tint );
 	count.number ( index + 1 );
 	studio::label ( number, count.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ) );
