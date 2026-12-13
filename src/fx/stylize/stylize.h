@@ -3,6 +3,23 @@
 #include "fx/catalog/catalog.h"
 
 namespace fx {
+	struct glow_job {
+		draw::canvas* picture = nullptr;
+		draw::canvas* bright = nullptr;
+		float level = 0.0f;
+		float strength = 0.0f;
+	};
+
+	struct glow_state {
+		draw::canvas bright;
+	};
+
+	extern glow_state glow_now;
+
+	void glow_pick_rows ( void* context, int32_t first, int32_t last );
+
+	void glow_add_rows ( void* context, int32_t first, int32_t last );
+
 	void mosaic ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
 
 	void noise ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );

@@ -1,6 +1,9 @@
 #include "fx/stylize/stylize.h"
 #include "fx/tools/tools.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
+
+fx::glow_state fx::glow_now;
 
 void fx::mosaic ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
 	int32_t cell = base::clamp ( static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f ), 1, 4096 );
@@ -75,34 +78,52 @@ void fx::vignette ( draw::canvas& picture, const float values [ param_room ] [ 4
 	}
 }
 
-void fx::glow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
-	draw::canvas bright;
-	float level = values [ 0 ] [ 0 ] / 100.0f;
-	float strength = values [ 2 ] [ 0 ] / 100.0f;
+void fx::glow_pick_rows ( void* context, int32_t first, int32_t last ) {
+	glow_job& job = *static_cast < glow_job* > ( context );
+	int32_t width = job.picture->width;
 
-	copy_canvas ( picture, bright );
-
-	for ( int32_t i = 0; i < bright.width * bright.height; i++ ) {
-		float* pixel = bright.rgba.data ( ) + i * 4;
+	for ( int32_t i = first * width; i < last * width; i++ ) {
+		const float* from = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+		float* pixel = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
 		float rgb [ 3 ];
-		float keep = color_get ( pixel, rgb ) ? base::clamp ( ( luma_of ( rgb ) - level ) / base::most ( 1.0f - level, 0.0001f ), 0.0f, 1.0f ) : 0.0f;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			pixel [ c ] = from [ c ];
+
+		float keep = color_get ( pixel, rgb ) ? base::clamp ( ( luma_of ( rgb ) - job.level ) / base::most ( 1.0f - job.level, 0.0001f ), 0.0f, 1.0f ) : 0.0f;
 
 		for ( int32_t c = 0; c < 4; c++ )
 			pixel [ c ] *= keep;
 	}
+}
 
-	blur_canvas ( bright, values [ 1 ] [ 0 ], values [ 1 ] [ 0 ] );
+void fx::glow_add_rows ( void* context, int32_t first, int32_t last ) {
+	glow_job& job = *static_cast < glow_job* > ( context );
+	int32_t width = job.picture->width;
 
-	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
-		float* pixel = picture.rgba.data ( ) + i * 4;
-		const float* light = bright.rgba.data ( ) + i * 4;
-		float alpha = base::least ( pixel [ 3 ] + light [ 3 ] * strength, 1.0f );
+	for ( int32_t i = first * width; i < last * width; i++ ) {
+		float* pixel = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+		const float* light = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+		float alpha = base::least ( pixel [ 3 ] + light [ 3 ] * job.strength, 1.0f );
 
 		for ( int32_t c = 0; c < 3; c++ )
-			pixel [ c ] = base::least ( pixel [ c ] + light [ c ] * strength, alpha );
+			pixel [ c ] = base::least ( pixel [ c ] + light [ c ] * job.strength, alpha );
 
 		pixel [ 3 ] = alpha;
 	}
+}
+
+void fx::glow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
+	glow_job job;
+
+	job.picture = &picture;
+	job.bright = &glow_now.bright;
+	job.level = values [ 0 ] [ 0 ] / 100.0f;
+	job.strength = values [ 2 ] [ 0 ] / 100.0f;
+	draw::canvas_size ( glow_now.bright, picture.width, picture.height );
+	host::share_rows ( glow_pick_rows, &job, picture.height );
+	blur_canvas ( glow_now.bright, values [ 1 ] [ 0 ], values [ 1 ] [ 0 ] );
+	host::share_rows ( glow_add_rows, &job, picture.height );
 }
 
 void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
