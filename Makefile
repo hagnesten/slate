@@ -247,6 +247,7 @@ SOURCES = \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/exr_proof/exr_proof.cpp \
 	src/proof/flow_proof/flow_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
@@ -549,6 +550,8 @@ HEADERS = \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/exr_proof/exr_proof.h \
+	src/proof/exr_samples/exr_samples.h \
 	src/proof/flow_proof/flow_proof.h \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \

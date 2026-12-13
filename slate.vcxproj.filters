@@ -757,6 +757,12 @@
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\exr_proof">
+      <UniqueIdentifier>{49849740-A536-4DC1-A2CA-88CEB7CD179A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\exr_samples">
+      <UniqueIdentifier>{DB1D58E0-DA3E-41E6-8602-1D536CE0356C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\flow_proof">
       <UniqueIdentifier>{173B8255-9185-4840-84B1-013E5225B89E}</UniqueIdentifier>
     </Filter>
@@ -1649,6 +1655,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\exr_proof\exr_proof.cpp">
+      <Filter>src\proof\exr_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\flow_proof\flow_proof.cpp">
       <Filter>src\proof\flow_proof</Filter>
@@ -2549,6 +2558,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\exr_proof\exr_proof.h">
+      <Filter>src\proof\exr_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\exr_samples\exr_samples.h">
+      <Filter>src\proof\exr_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\flow_proof\flow_proof.h">
       <Filter>src\proof\flow_proof</Filter>
