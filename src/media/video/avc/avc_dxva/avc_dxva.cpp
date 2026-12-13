@@ -1,6 +1,7 @@
 #include "media/video/avc/avc_dxva/avc_dxva.h"
 #include "media/video/avc/avc_params/avc_params.h"
 #include "host/vdec/vdec.h"
+#include "base/memory/memory.h"
 
 bool media::avc_dxva_allowed ( const avc_decoder& decoder ) {
 	const avc_sequence* sequence = decoder.sequence;
@@ -34,12 +35,14 @@ void media::avc_dxva_keep ( avc_decoder& decoder, int32_t kind ) {
 
 	uint32_t at = static_cast < uint32_t > ( decoder.hardware_stream.count ( ) );
 
-	decoder.hardware_stream.push ( 0 );
-	decoder.hardware_stream.push ( 0 );
-	decoder.hardware_stream.push ( 1 );
+	decoder.hardware_stream.resize ( static_cast < int32_t > ( at ) + 3 + decoder.hardware_unit_size );
 
-	for ( int32_t i = 0; i < decoder.hardware_unit_size; i++ )
-		decoder.hardware_stream.push ( decoder.hardware_unit [ i ] );
+	uint8_t* to = decoder.hardware_stream.data ( ) + at;
+
+	to [ 0 ] = 0;
+	to [ 1 ] = 0;
+	to [ 2 ] = 1;
+	base::copy ( to + 3, decoder.hardware_unit, static_cast < size_t > ( decoder.hardware_unit_size ) );
 
 	decoder.hardware_slices.push ( at );
 	decoder.hardware_slices.push ( static_cast < uint32_t > ( decoder.hardware_unit_size + 3 ) );

@@ -7,6 +7,12 @@ namespace media {
 	struct avc_shown {
 		int32_t index = -1;
 		picture image;
+		bool waiting = false;
+		int32_t generation = 0;
+		int32_t width = 0;
+		int32_t height = 0;
+		int32_t chroma_width = 0;
+		int32_t chroma_height = 0;
 	};
 
 	struct avc_player {
@@ -21,6 +27,8 @@ namespace media {
 		base::list < avc_shown > shown;
 		int32_t shown_next = 0;
 		uint64_t used = 0;
+		int32_t lane = 0;
+		avc_frame scratch;
 	};
 
 	struct avc_convert_job {
@@ -76,6 +84,8 @@ namespace media {
 
 	void avc_convert ( const avc_decoder& decoder, int32_t slot, picture& out );
 
+	void avc_convert_frame ( const avc_decoder& decoder, const avc_frame& frame, picture& out );
+
 	void avc_convert_rows ( void* context, int32_t first, int32_t last );
 
 	bool avc_is_key ( const uint8_t* data, int32_t size, int32_t length_bytes );
@@ -83,4 +93,8 @@ namespace media {
 	avc_player& avc_player_for ( const film& from );
 
 	bool avc_film_picture ( const film& from, int32_t index, picture& out );
+
+	bool avc_shown_ready ( avc_player& player, int32_t place );
+
+	void avc_shown_copy ( const avc_shown& from, picture& out );
 }
