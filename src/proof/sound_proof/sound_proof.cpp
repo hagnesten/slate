@@ -6,6 +6,7 @@
 #include "templates/custom/custom.h"
 #include "media/sound/listen/listen.h"
 #include "fx/voices/voices.h"
+#include "fx/sounds/sounds.h"
 #include "media/color/cube/cube.h"
 #include "proof/fx_proof/fx_proof.h"
 #include "draw/path/path.h"
@@ -530,6 +531,64 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	comp::project_reset ( );
 
 	return sketched && smoothed && grown && refused == 5;
+}
+
+float proof::denoise_tone ( const base::list < float >& stereo, int32_t from, int32_t count, float& rest ) {
+	double sine_sum = 0.0;
+	double cosine_sum = 0.0;
+	double power = 0.0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		float sample = stereo [ ( from + i ) * 2 ];
+		float angle = 2.0f * base::pi * 440.0f * static_cast < float > ( i ) / 48000.0f;
+
+		sine_sum += static_cast < double > ( sample * base::sine ( angle ) );
+		cosine_sum += static_cast < double > ( sample * base::cosine ( angle ) );
+		power += static_cast < double > ( sample * sample );
+	}
+
+	float a = static_cast < float > ( sine_sum * 2.0 / count );
+	float b = static_cast < float > ( cosine_sum * 2.0 / count );
+	float amplitude = base::root ( a * a + b * b );
+
+	rest = static_cast < float > ( power / count ) - amplitude * amplitude * 0.5f;
+
+	return amplitude;
+}
+
+bool proof::noise_reduction_keeps_the_tone ( ) {
+	base::list < float > stereo;
+	float values [ fx::param_room ] [ 4 ] = { { 150.0f }, { 24.0f } };
+	fx::sound_memory memory;
+	fx::sound_apply clean = fx::sound_find ( "noise_reduction" );
+	uint32_t mixed = 99u;
+	int32_t frames = 48000 * 3;
+
+	if ( !clean )
+		return false;
+
+	stereo.resize ( frames * 2 );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+		mixed = mixed * 1664525u + 1013904223u;
+
+		float hiss = ( static_cast < float > ( mixed >> 8 ) / 16777216.0f - 0.5f ) * 0.1f;
+		float tone = i < 24000 ? 0.0f : 0.3f * base::sine ( 2.0f * base::pi * 440.0f * static_cast < float > ( i ) / 48000.0f );
+
+		stereo [ i * 2 ] = tone + hiss;
+		stereo [ i * 2 + 1 ] = tone + hiss;
+	}
+
+	float noise_before = 0.0f;
+	float tone_before = denoise_tone ( stereo, frames - 24000, 24000, noise_before );
+
+	for ( int32_t at = 0; at < frames; at += 777 )
+		clean ( memory, stereo.data ( ) + at * 2, base::least ( 777, frames - at ), 48000, values, 0.0 );
+
+	float noise_after = 0.0f;
+	float tone_after = denoise_tone ( stereo, frames - 24000, 24000, noise_after );
+
+	return base::absolute ( tone_after - tone_before ) < tone_before * 0.2f && noise_after < noise_before * 0.25f && noise_before > 0.0005f;
 }
 
 bool proof::strokes_and_spectrum_draw ( ) {

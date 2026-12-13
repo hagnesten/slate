@@ -38,6 +38,10 @@ namespace proof {
 
 	bool strokes_and_spectrum_draw ( );
 
+	float denoise_tone ( const base::list < float >& stereo, int32_t from, int32_t count, float& rest );
+
+	bool noise_reduction_keeps_the_tone ( );
+
 	bool work_area_bounds_playback_and_renders ( );
 
 	float time_sample ( const draw::canvas& from, int32_t x, int32_t channel );
