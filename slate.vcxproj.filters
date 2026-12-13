@@ -715,6 +715,33 @@
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\speech">
+      <UniqueIdentifier>{F24475B1-9A2D-4472-9BF0-871C297FBCF8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_decoder">
+      <UniqueIdentifier>{9FE906DE-88AF-4762-B4A7-D45C9C4D0969}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_encoder">
+      <UniqueIdentifier>{DB9B9BCF-9C6C-4606-8245-AA2CCB760CA3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_mel">
+      <UniqueIdentifier>{AC1B9901-21E6-499F-81B2-672F2D53551D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_model">
+      <UniqueIdentifier>{C903A650-AAED-4C1D-B1A1-5356F175BBC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_state">
+      <UniqueIdentifier>{BFB167E1-C0E3-486E-8F8C-C4ECE78B589C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_tensor">
+      <UniqueIdentifier>{72B275DF-1F42-4F52-A8D2-5BA2B70AC7E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_transcribe">
+      <UniqueIdentifier>{C51D5A6D-933E-4219-B0BE-26666C61007E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\speech\speech_words">
+      <UniqueIdentifier>{501CD85F-2E84-44AC-8820-BBE29E67926C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\spill">
       <UniqueIdentifier>{72C3D541-E12C-409B-B6E5-1A2170D2374F}</UniqueIdentifier>
     </Filter>
@@ -1140,6 +1167,9 @@
     </Filter>
     <Filter Include="src\proof\sound_proof">
       <UniqueIdentifier>{93798179-C12F-4DD3-98B8-5368BC66642F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\speech_proof">
+      <UniqueIdentifier>{20A7FECD-4401-41F9-AB8F-9808BBCAF8BF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\stream_proof">
       <UniqueIdentifier>{87D6F668-80B9-47E8-9D2C-33C450FF4180}</UniqueIdentifier>
@@ -1953,6 +1983,27 @@
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\speech\speech_decoder\speech_decoder.cpp">
+      <Filter>src\media\speech\speech_decoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_encoder\speech_encoder.cpp">
+      <Filter>src\media\speech\speech_encoder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_mel\speech_mel.cpp">
+      <Filter>src\media\speech\speech_mel</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_model\speech_model.cpp">
+      <Filter>src\media\speech\speech_model</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_tensor\speech_tensor.cpp">
+      <Filter>src\media\speech\speech_tensor</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_transcribe\speech_transcribe.cpp">
+      <Filter>src\media\speech\speech_transcribe</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\speech\speech_words\speech_words.cpp">
+      <Filter>src\media\speech\speech_words</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\spill\spill.cpp">
       <Filter>src\media\spill</Filter>
     </ClCompile>
@@ -2303,6 +2354,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp">
       <Filter>src\proof\sound_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\speech_proof\speech_proof.cpp">
+      <Filter>src\proof\speech_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\stream_proof\stream_proof.cpp">
       <Filter>src\proof\stream_proof</Filter>
@@ -3132,6 +3186,30 @@
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\speech\speech_decoder\speech_decoder.h">
+      <Filter>src\media\speech\speech_decoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_encoder\speech_encoder.h">
+      <Filter>src\media\speech\speech_encoder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_mel\speech_mel.h">
+      <Filter>src\media\speech\speech_mel</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_model\speech_model.h">
+      <Filter>src\media\speech\speech_model</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_state\speech_state.h">
+      <Filter>src\media\speech\speech_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_tensor\speech_tensor.h">
+      <Filter>src\media\speech\speech_tensor</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_transcribe\speech_transcribe.h">
+      <Filter>src\media\speech\speech_transcribe</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\speech\speech_words\speech_words.h">
+      <Filter>src\media\speech\speech_words</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\spill\spill.h">
       <Filter>src\media\spill</Filter>
     </ClInclude>
@@ -3533,6 +3611,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\sound_proof\sound_proof.h">
       <Filter>src\proof\sound_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\speech_proof\speech_proof.h">
+      <Filter>src\proof\speech_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\stream_proof\stream_proof.h">
       <Filter>src\proof\stream_proof</Filter>

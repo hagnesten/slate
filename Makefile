@@ -231,6 +231,13 @@ SOURCES = \
 	src/media/sound/opus_silk_resampler/opus_silk_resampler.cpp \
 	src/media/sound/vorbis/vorbis.cpp \
 	src/media/sound/wav/wav.cpp \
+	src/media/speech/speech_decoder/speech_decoder.cpp \
+	src/media/speech/speech_encoder/speech_encoder.cpp \
+	src/media/speech/speech_mel/speech_mel.cpp \
+	src/media/speech/speech_model/speech_model.cpp \
+	src/media/speech/speech_tensor/speech_tensor.cpp \
+	src/media/speech/speech_transcribe/speech_transcribe.cpp \
+	src/media/speech/speech_words/speech_words.cpp \
 	src/media/spill/spill.cpp \
 	src/media/text/captions/captions.cpp \
 	src/media/video/av1/av1_block/av1_block.cpp \
@@ -348,6 +355,7 @@ SOURCES = \
 	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
+	src/proof/speech_proof/speech_proof.cpp \
 	src/proof/stream_proof/stream_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/svg_proof/svg_proof.cpp \
@@ -626,6 +634,14 @@ HEADERS = \
 	src/media/sound/vorbis/vorbis.h \
 	src/media/sound/vorbis_tables/vorbis_tables.h \
 	src/media/sound/wav/wav.h \
+	src/media/speech/speech_decoder/speech_decoder.h \
+	src/media/speech/speech_encoder/speech_encoder.h \
+	src/media/speech/speech_mel/speech_mel.h \
+	src/media/speech/speech_model/speech_model.h \
+	src/media/speech/speech_state/speech_state.h \
+	src/media/speech/speech_tensor/speech_tensor.h \
+	src/media/speech/speech_transcribe/speech_transcribe.h \
+	src/media/speech/speech_words/speech_words.h \
 	src/media/spill/spill.h \
 	src/media/text/captions/captions.h \
 	src/media/video/av1/av1_block/av1_block.h \
@@ -760,6 +776,7 @@ HEADERS = \
 	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
+	src/proof/speech_proof/speech_proof.h \
 	src/proof/stream_proof/stream_proof.h \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/svg_proof/svg_proof.h \

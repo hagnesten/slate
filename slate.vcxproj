@@ -232,6 +232,13 @@
     <ClCompile Include="src\media\sound\opus_silk_resampler\opus_silk_resampler.cpp" />
     <ClCompile Include="src\media\sound\vorbis\vorbis.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
+    <ClCompile Include="src\media\speech\speech_decoder\speech_decoder.cpp" />
+    <ClCompile Include="src\media\speech\speech_encoder\speech_encoder.cpp" />
+    <ClCompile Include="src\media\speech\speech_mel\speech_mel.cpp" />
+    <ClCompile Include="src\media\speech\speech_model\speech_model.cpp" />
+    <ClCompile Include="src\media\speech\speech_tensor\speech_tensor.cpp" />
+    <ClCompile Include="src\media\speech\speech_transcribe\speech_transcribe.cpp" />
+    <ClCompile Include="src\media\speech\speech_words\speech_words.cpp" />
     <ClCompile Include="src\media\spill\spill.cpp" />
     <ClCompile Include="src\media\text\captions\captions.cpp" />
     <ClCompile Include="src\media\video\av1\av1_block\av1_block.cpp" />
@@ -349,6 +356,7 @@
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp" />
     <ClCompile Include="src\proof\solve_proof\solve_proof.cpp" />
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp" />
+    <ClCompile Include="src\proof\speech_proof\speech_proof.cpp" />
     <ClCompile Include="src\proof\stream_proof\stream_proof.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
     <ClCompile Include="src\proof\svg_proof\svg_proof.cpp" />
@@ -627,6 +635,14 @@
     <ClInclude Include="src\media\sound\vorbis\vorbis.h" />
     <ClInclude Include="src\media\sound\vorbis_tables\vorbis_tables.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
+    <ClInclude Include="src\media\speech\speech_decoder\speech_decoder.h" />
+    <ClInclude Include="src\media\speech\speech_encoder\speech_encoder.h" />
+    <ClInclude Include="src\media\speech\speech_mel\speech_mel.h" />
+    <ClInclude Include="src\media\speech\speech_model\speech_model.h" />
+    <ClInclude Include="src\media\speech\speech_state\speech_state.h" />
+    <ClInclude Include="src\media\speech\speech_tensor\speech_tensor.h" />
+    <ClInclude Include="src\media\speech\speech_transcribe\speech_transcribe.h" />
+    <ClInclude Include="src\media\speech\speech_words\speech_words.h" />
     <ClInclude Include="src\media\spill\spill.h" />
     <ClInclude Include="src\media\text\captions\captions.h" />
     <ClInclude Include="src\media\video\av1\av1_block\av1_block.h" />
@@ -761,6 +777,7 @@
     <ClInclude Include="src\proof\shape_proof\shape_proof.h" />
     <ClInclude Include="src\proof\solve_proof\solve_proof.h" />
     <ClInclude Include="src\proof\sound_proof\sound_proof.h" />
+    <ClInclude Include="src\proof\speech_proof\speech_proof.h" />
     <ClInclude Include="src\proof\stream_proof\stream_proof.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
     <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
