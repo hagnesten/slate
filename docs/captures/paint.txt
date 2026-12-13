@@ -1,0 +1,11 @@
+comp_create name=Mural width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Wall color=#d9d2c3 width=1040 height=560
+fx_fractal_noise
+fx_gradient start=#c9bfae end=#ece6da
+paint_stroke points="120,420; 200,360; 300,330; 420,350; 520,300; 640,240; 760,230" size=26 hardness=70 color=#c2412e
+paint_stroke points="140,470; 260,440; 380,450; 500,410; 620,380" size=14 hardness=90 color=#2e6fa3 write_on=1.5
+paint_stroke tool=clone points="820,200; 880,240; 940,230" clone_offset=-200,40 size=60 hardness=60
+paint_stroke tool=eraser points="860,420; 960,470" size=50 hardness=40 opacity=80
+layer_select layer=Wall
+comp_time time=2

@@ -149,6 +149,10 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_ease` | Sets all keyframes of a property to `ease`, `linear` or `hold`. |
 | `slate_key_smooth` | Smoother: moves a property's inner keyframes toward their neighbors by `strength` for `passes` rounds, then drops those within `tolerance` of the line between their neighbors. |
 | `slate_key_exponential` | Exponential scale: rebuilds the move between a property's first and last keyframes as an exponential curve, one keyframe a frame. |
+| `slate_paint_stroke` | Paints a `brush`, `clone` or `eraser` stroke along `points` (x,y pairs in the layer's pixels) with `size`, `hardness`, `opacity` and `color`; `clone_offset` says where the clone copies from, `from`/`to` limit it in time and `write_on` draws it on over that many seconds. |
+| `slate_paint_list` | Lists a layer's paint strokes. |
+| `slate_paint_remove` | Removes stroke number `stroke`, the last when left out. |
+| `slate_paint_clear` | Removes every stroke from a layer. |
 | `slate_motion_sketch` | Motion sketch: records `points` (x,y,seconds triples separated by semicolons) as position keyframes from `start`, played at `speed`, replacing keyframes in that time. |
 | `slate_layer_stretch` | Slows down or speeds up a movie, sound or nested composition: `stretch=200` is half speed. |
 | `slate_layer_reverse` | Plays a movie, sound or nested composition backward. |
