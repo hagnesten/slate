@@ -1055,7 +1055,7 @@ bool proof::every_template_builds_and_draws ( ) {
 
 		const comp::composition* made = fine ? comp::project_comp ( comp::project_now.active ) : nullptr;
 
-		if ( !made || !made->name.is ( each.title ) || made->layers.empty ( ) ) {
+		if ( !made || !made->name.is ( each.title ) || made->layers.empty ( ) || made->controls.count ( ) < 2 ) {
 			fine = false;
 
 			break;
