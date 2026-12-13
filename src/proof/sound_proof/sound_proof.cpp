@@ -528,6 +528,50 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	return sketched && smoothed && grown && refused == 5;
 }
 
+float proof::time_sample ( const draw::canvas& from, int32_t x, int32_t channel ) {
+	int32_t at = ( 100 * from.width + x ) * 4 + channel;
+
+	return at >= 0 && at < from.rgba.count ( ) ? from.rgba [ at ] : -1.0f;
+}
+
+bool proof::time_effects_reach_other_frames ( ) {
+	base::writer out;
+	base::writer script;
+	const char* names [ 4 ] = { "P", "E", "D", "T" };
+	const char* effects [ 4 ] = { "fx_posterize_time frame_rate=2", "fx_time_echo echo_time=-0.1 echoes=3 decay=50 operator=4", "fx_time_difference offset=-0.1", "fx_time_displacement max_shift=0.5 slices=12" };
+	draw::canvas pictures [ 4 ];
+
+	comp::project_reset ( );
+	script.add ( "comp_create name=Time width=400 height=200 rate=10 duration=4" );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		script.add ( "\nlayer_add_solid name=" ).add ( names [ i ] ).add ( i == 3 ? " width=200 height=20 color=#ffffff" : " width=20 height=20 color=#ff0000" ).add ( "\nkey_add property=position time=0 value=50,100\nkey_add property=position time=3 value=350,100\n" ).add ( effects [ i ] );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* timed = comp::project_find ( "Time" );
+
+	if ( !built || !timed )
+		return false;
+
+	for ( int32_t i = 0; i < 4; i++ ) {
+		const comp::layer* each = comp::composition_find ( *timed, names [ i ] );
+
+		if ( !each )
+			return false;
+
+		comp::layer_picture ( *timed, *each, i == 0 ? 0.7 : 1.0, pictures [ i ], 0 );
+	}
+
+	bool held = time_sample ( pictures [ 0 ], 95, 3 ) > 0.99f && time_sample ( pictures [ 0 ], 125, 3 ) < 0.01f;
+	bool echoed = time_sample ( pictures [ 1 ], 155, 3 ) > 0.99f && base::absolute ( time_sample ( pictures [ 1 ], 135, 3 ) - 0.625f ) < 0.01f && base::absolute ( time_sample ( pictures [ 1 ], 125, 3 ) - 0.34375f ) < 0.01f && time_sample ( pictures [ 1 ], 100, 3 ) < 0.01f;
+	bool differed = time_sample ( pictures [ 2 ], 135, 0 ) > 0.99f && time_sample ( pictures [ 2 ], 145, 0 ) < 0.01f && time_sample ( pictures [ 2 ], 145, 3 ) > 0.99f && time_sample ( pictures [ 2 ], 155, 0 ) > 0.99f;
+	bool displaced = time_sample ( pictures [ 3 ], 75, 3 ) < 0.01f && time_sample ( pictures [ 3 ], 125, 3 ) > 0.99f && time_sample ( pictures [ 3 ], 245, 3 ) > 0.99f && time_sample ( pictures [ 3 ], 260, 3 ) < 0.01f;
+
+	comp::project_reset ( );
+
+	return held && echoed && differed && displaced;
+}
+
 bool proof::timeline_edits_keep_cuts_closed ( ) {
 	base::writer out;
 

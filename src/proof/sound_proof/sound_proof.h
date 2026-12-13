@@ -1,6 +1,7 @@
 #pragma once
 
 #include "media/sound/clip/clip.h"
+#include "draw/canvas/canvas.h"
 
 namespace proof {
 	void sound_tone ( media::sound& out, int32_t rate, int32_t channels, float hertz, float seconds, float level );
@@ -30,6 +31,10 @@ namespace proof {
 	bool tidy_tools_arrange_and_key ( );
 
 	bool keyframe_assistants_shape_motion ( );
+
+	float time_sample ( const draw::canvas& from, int32_t x, int32_t channel );
+
+	bool time_effects_reach_other_frames ( );
 
 	bool timeline_edits_keep_cuts_closed ( );
 
