@@ -592,6 +592,83 @@ int32_t media::avc_luma_sample ( const avc_frame& frame, int32_t plane, int32_t 
 	return ( horizontal + vertical + 1 ) >> 1;
 }
 
+int32_t media::avc_window_at ( const int32_t* window, int32_t x, int32_t y ) {
+	return window [ ( y + 2 ) * 9 + x + 2 ];
+}
+
+int32_t media::avc_window_row ( const int32_t* window, int32_t x, int32_t y ) {
+	return avc_tap ( avc_window_at ( window, x - 2, y ), avc_window_at ( window, x - 1, y ), avc_window_at ( window, x, y ), avc_window_at ( window, x + 1, y ), avc_window_at ( window, x + 2, y ), avc_window_at ( window, x + 3, y ) );
+}
+
+int32_t media::avc_window_column ( const int32_t* window, int32_t x, int32_t y ) {
+	return avc_tap ( avc_window_at ( window, x, y - 2 ), avc_window_at ( window, x, y - 1 ), avc_window_at ( window, x, y ), avc_window_at ( window, x, y + 1 ), avc_window_at ( window, x, y + 2 ), avc_window_at ( window, x, y + 3 ) );
+}
+
+int32_t media::avc_window_sample ( const int32_t* window, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth ) {
+	int32_t g = avc_window_at ( window, x, y );
+
+	if ( fx == 0 && fy == 0 )
+		return g;
+
+	int32_t b = avc_clip ( ( avc_window_row ( window, x, y ) + 16 ) >> 5, depth );
+	int32_t h = avc_clip ( ( avc_window_column ( window, x, y ) + 16 ) >> 5, depth );
+	int32_t j = 0;
+
+	if ( ( fx == 2 && fy != 0 ) || ( fy == 2 && fx != 0 ) ) {
+		int32_t mid [ 6 ];
+
+		for ( int32_t k = 0; k < 6; k++ )
+			mid [ k ] = avc_window_row ( window, x, y - 2 + k );
+
+		j = avc_clip ( ( avc_tap ( mid [ 0 ], mid [ 1 ], mid [ 2 ], mid [ 3 ], mid [ 4 ], mid [ 5 ] ) + 512 ) >> 10, depth );
+	}
+
+	if ( fy == 0 )
+		return fx == 2 ? b : ( ( fx == 1 ? g : avc_window_at ( window, x + 1, y ) ) + b + 1 ) >> 1;
+
+	if ( fx == 0 )
+		return fy == 2 ? h : ( ( fy == 1 ? g : avc_window_at ( window, x, y + 1 ) ) + h + 1 ) >> 1;
+
+	if ( fx == 2 && fy == 2 )
+		return j;
+
+	if ( fx == 2 )
+		return ( ( fy == 1 ? b : avc_clip ( ( avc_window_row ( window, x, y + 1 ) + 16 ) >> 5, depth ) ) + j + 1 ) >> 1;
+
+	if ( fy == 2 )
+		return ( ( fx == 1 ? h : avc_clip ( ( avc_window_column ( window, x + 1, y ) + 16 ) >> 5, depth ) ) + j + 1 ) >> 1;
+
+	int32_t horizontal = fy == 3 ? avc_clip ( ( avc_window_row ( window, x, y + 1 ) + 16 ) >> 5, depth ) : b;
+	int32_t vertical = fx == 3 ? avc_clip ( ( avc_window_column ( window, x + 1, y ) + 16 ) >> 5, depth ) : h;
+
+	return ( horizontal + vertical + 1 ) >> 1;
+}
+
+void media::avc_luma_block ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth, int32_t* out ) {
+	int32_t window [ 81 ];
+	int32_t rows = parity < 0 ? height : height / 2;
+	const uint16_t* samples = frame.planes [ plane ].data ( );
+
+	for ( int32_t wy = 0; wy < 9; wy++ ) {
+		int32_t sy = y - 2 + wy;
+
+		sy = sy < 0 ? 0 : sy >= rows ? rows - 1 : sy;
+
+		const uint16_t* line = samples + static_cast < int64_t > ( parity < 0 ? sy : sy * 2 + parity ) * width;
+
+		for ( int32_t wx = 0; wx < 9; wx++ ) {
+			int32_t sx = x - 2 + wx;
+
+			sx = sx < 0 ? 0 : sx >= width ? width - 1 : sx;
+			window [ wy * 9 + wx ] = line [ sx ];
+		}
+	}
+
+	for ( int32_t ly = 0; ly < 4; ly++ )
+		for ( int32_t lx = 0; lx < 4; lx++ )
+			out [ ly * 4 + lx ] = avc_window_sample ( window, lx, ly, fx, fy, depth );
+}
+
 int32_t media::avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy ) {
 	int32_t a = avc_full ( frame, plane, width, height, parity, x, y );
 	int32_t b = avc_full ( frame, plane, width, height, parity, x + 1, y );
@@ -699,9 +776,7 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 		int32_t my = block.vectors [ list ] [ index ] [ 1 ];
 		int32_t chroma_my = my + ( field && format == 1 ? ( parity == 1 && now_parity == 0 ? -2 : parity == 0 && now_parity == 1 ? 2 : 0 ) : 0 );
 
-		for ( int32_t y = 0; y < 4; y++ )
-			for ( int32_t x = 0; x < 4; x++ )
-				predictions [ list ] [ 0 ] [ y * 4 + x ] = avc_luma_sample ( frame, avc_plane_index ( decoder, 0 ), frame.width, frame.height, parity, px + x + ( mx >> 2 ), py + y + ( my >> 2 ), mx & 3, my & 3, sequence.depth );
+		avc_luma_block ( frame, avc_plane_index ( decoder, 0 ), frame.width, frame.height, parity, px + ( mx >> 2 ), py + ( my >> 2 ), mx & 3, my & 3, sequence.depth, predictions [ list ] [ 0 ] );
 
 		for ( int32_t c = 1; c < 3 && format != 0; c++ ) {
 			for ( int32_t y = 0; y < ch; y++ ) {

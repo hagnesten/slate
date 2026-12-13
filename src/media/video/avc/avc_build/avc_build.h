@@ -56,6 +56,16 @@ namespace media {
 
 	int32_t avc_luma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth );
 
+	int32_t avc_window_at ( const int32_t* window, int32_t x, int32_t y );
+
+	int32_t avc_window_row ( const int32_t* window, int32_t x, int32_t y );
+
+	int32_t avc_window_column ( const int32_t* window, int32_t x, int32_t y );
+
+	int32_t avc_window_sample ( const int32_t* window, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth );
+
+	void avc_luma_block ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth, int32_t* out );
+
 	int32_t avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy );
 
 	void avc_field_weights ( const avc_decoder& decoder, int32_t address, int32_t ref0, int32_t ref1, int32_t& w0, int32_t& w1 );
