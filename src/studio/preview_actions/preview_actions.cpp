@@ -182,6 +182,7 @@ bool studio::video_hardware ( const base::json& args, base::json& result, base::
 	base::json_put ( result, "on", host::vdec_now.enabled );
 	base::json_put ( result, "available", host::vdec_available ( ) );
 	base::json_put ( result, "decoded", static_cast < double > ( host::vdec_now.decoded ) );
+	base::json_put ( result, "kept_on_card", host::vdec_now.kept != nullptr );
 
 	return true;
 }
