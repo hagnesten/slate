@@ -37,6 +37,7 @@ SOURCES = \
 	src/actions/edit_actions/edit_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/fill_actions/fill_actions.cpp \
+	src/actions/font_actions/font_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
 	src/actions/listen_actions/listen_actions.cpp \
@@ -164,7 +165,11 @@ SOURCES = \
 	src/host/x11/x11.cpp \
 	src/mcp/server/server.cpp \
 	src/media/color/cube/cube.cpp \
+	src/media/fonts/compact/compact.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
+	src/media/fonts/kerning/kerning.cpp \
+	src/media/fonts/library/library.cpp \
+	src/media/fonts/names/names.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/exr/exr.cpp \
 	src/media/images/gif/gif.cpp \
@@ -218,7 +223,9 @@ SOURCES = \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
+	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
@@ -283,6 +290,7 @@ HEADERS = \
 	src/actions/edit_actions/edit_actions.h \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/fill_actions/fill_actions.h \
+	src/actions/font_actions/font_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
 	src/actions/listen_actions/listen_actions.h \
@@ -417,7 +425,11 @@ HEADERS = \
 	src/host/x11/x11.h \
 	src/mcp/server/server.h \
 	src/media/color/cube/cube.h \
+	src/media/fonts/compact/compact.h \
 	src/media/fonts/glyphs/glyphs.h \
+	src/media/fonts/kerning/kerning.h \
+	src/media/fonts/library/library.h \
+	src/media/fonts/names/names.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/exr/exr.h \
 	src/media/images/gif/gif.h \
@@ -471,7 +483,9 @@ HEADERS = \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
+	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \

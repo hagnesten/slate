@@ -43,6 +43,9 @@
     <Filter Include="src\actions\fill_actions">
       <UniqueIdentifier>{E9807028-7D47-4D04-92CB-932C240FB6B4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\font_actions">
+      <UniqueIdentifier>{BC713A6F-289F-4F9C-A2A8-28568B73E300}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\footage_actions">
       <UniqueIdentifier>{A14B5E9A-826D-4F4F-992E-CC73F12F3114}</UniqueIdentifier>
     </Filter>
@@ -478,8 +481,20 @@
     <Filter Include="src\media\fonts">
       <UniqueIdentifier>{8CA326C7-29C9-4818-AA95-6DD12568D69F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\fonts\compact">
+      <UniqueIdentifier>{02C05A73-389E-4C64-9EA1-63151D5A1B0D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\fonts\glyphs">
       <UniqueIdentifier>{8A634E91-EA82-4F2B-B3B6-CC23B03D9AA2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\fonts\kerning">
+      <UniqueIdentifier>{8610511F-4ECE-4C84-BA48-AA71AD45746D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\fonts\library">
+      <UniqueIdentifier>{A42A86E6-1C70-4397-B63F-D2B117F8A010}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\fonts\names">
+      <UniqueIdentifier>{1B0553CD-1755-42FB-AB09-D10540FCB594}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\fonts\truetype">
       <UniqueIdentifier>{B35DBB21-9782-48EA-ACF3-B00C45EAAE68}</UniqueIdentifier>
@@ -667,8 +682,14 @@
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\font_proof">
+      <UniqueIdentifier>{396EFC68-4A3E-4968-BA76-4D3910C87330}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\fx_proof">
       <UniqueIdentifier>{AFBF94A2-DDE3-4900-96F3-7D0D4A89AC85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\look_proof">
+      <UniqueIdentifier>{22715E96-01EA-41D0-A618-2F1E29CC18F5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\matte_proof">
       <UniqueIdentifier>{4F46856A-2A8A-4BB9-87F1-846E60765F73}</UniqueIdentifier>
@@ -872,6 +893,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\fill_actions\fill_actions.cpp">
       <Filter>src\actions\fill_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\font_actions\font_actions.cpp">
+      <Filter>src\actions\font_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp">
       <Filter>src\actions\footage_actions</Filter>
@@ -1254,8 +1278,20 @@
     <ClCompile Include="src\media\color\cube\cube.cpp">
       <Filter>src\media\color\cube</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\fonts\compact\compact.cpp">
+      <Filter>src\media\fonts\compact</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp">
       <Filter>src\media\fonts\glyphs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\fonts\kerning\kerning.cpp">
+      <Filter>src\media\fonts\kerning</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\fonts\library\library.cpp">
+      <Filter>src\media\fonts\library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\fonts\names\names.cpp">
+      <Filter>src\media\fonts\names</Filter>
     </ClCompile>
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp">
       <Filter>src\media\fonts\truetype</Filter>
@@ -1416,8 +1452,14 @@
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\font_proof\font_proof.cpp">
+      <Filter>src\proof\font_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp">
       <Filter>src\proof\fx_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\look_proof\look_proof.cpp">
+      <Filter>src\proof\look_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp">
       <Filter>src\proof\matte_proof</Filter>
@@ -1604,6 +1646,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\fill_actions\fill_actions.h">
       <Filter>src\actions\fill_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\font_actions\font_actions.h">
+      <Filter>src\actions\font_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\footage_actions\footage_actions.h">
       <Filter>src\actions\footage_actions</Filter>
@@ -2007,8 +2052,20 @@
     <ClInclude Include="src\media\color\cube\cube.h">
       <Filter>src\media\color\cube</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\fonts\compact\compact.h">
+      <Filter>src\media\fonts\compact</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h">
       <Filter>src\media\fonts\glyphs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\fonts\kerning\kerning.h">
+      <Filter>src\media\fonts\kerning</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\fonts\library\library.h">
+      <Filter>src\media\fonts\library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\fonts\names\names.h">
+      <Filter>src\media\fonts\names</Filter>
     </ClInclude>
     <ClInclude Include="src\media\fonts\truetype\truetype.h">
       <Filter>src\media\fonts\truetype</Filter>
@@ -2169,8 +2226,14 @@
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\font_proof\font_proof.h">
+      <Filter>src\proof\font_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\fx_proof\fx_proof.h">
       <Filter>src\proof\fx_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\look_proof\look_proof.h">
+      <Filter>src\proof\look_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\matte_proof\matte_proof.h">
       <Filter>src\proof\matte_proof</Filter>
