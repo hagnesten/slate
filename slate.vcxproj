@@ -36,6 +36,7 @@
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp" />
     <ClCompile Include="src\actions\edit_actions\edit_actions.cpp" />
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
+    <ClCompile Include="src\actions\fill_actions\fill_actions.cpp" />
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp" />
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
     <ClCompile Include="src\actions\listen_actions\listen_actions.cpp" />
@@ -71,6 +72,7 @@
     <ClCompile Include="src\comp\compose\compose.cpp" />
     <ClCompile Include="src\comp\composition\composition.cpp" />
     <ClCompile Include="src\comp\effect\effect.cpp" />
+    <ClCompile Include="src\comp\fill\fill.cpp" />
     <ClCompile Include="src\comp\footage\footage.cpp" />
     <ClCompile Include="src\comp\layer\layer.cpp" />
     <ClCompile Include="src\comp\letters\letters.cpp" />
@@ -268,6 +270,7 @@
     <ClInclude Include="src\actions\depth_actions\depth_actions.h" />
     <ClInclude Include="src\actions\edit_actions\edit_actions.h" />
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
+    <ClInclude Include="src\actions\fill_actions\fill_actions.h" />
     <ClInclude Include="src\actions\footage_actions\footage_actions.h" />
     <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
     <ClInclude Include="src\actions\listen_actions\listen_actions.h" />
@@ -305,6 +308,7 @@
     <ClInclude Include="src\comp\compose\compose.h" />
     <ClInclude Include="src\comp\composition\composition.h" />
     <ClInclude Include="src\comp\effect\effect.h" />
+    <ClInclude Include="src\comp\fill\fill.h" />
     <ClInclude Include="src\comp\footage\footage.h" />
     <ClInclude Include="src\comp\layer\layer.h" />
     <ClInclude Include="src\comp\letters\letters.h" />

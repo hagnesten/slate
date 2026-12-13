@@ -37,6 +37,9 @@
     <Filter Include="src\actions\effect_actions">
       <UniqueIdentifier>{AEE226AD-D735-44C5-8441-D3DCD9809892}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\fill_actions">
+      <UniqueIdentifier>{E9807028-7D47-4D04-92CB-932C240FB6B4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\footage_actions">
       <UniqueIdentifier>{A14B5E9A-826D-4F4F-992E-CC73F12F3114}</UniqueIdentifier>
     </Filter>
@@ -159,6 +162,9 @@
     </Filter>
     <Filter Include="src\comp\effect">
       <UniqueIdentifier>{725DC25C-3AD8-4C00-875F-43244601BB64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\fill">
+      <UniqueIdentifier>{DA92609D-D6FE-4C2F-96E3-2BB0124E4178}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\footage">
       <UniqueIdentifier>{3C9EAF87-3163-431F-A471-B919602F51C9}</UniqueIdentifier>
@@ -825,6 +831,9 @@
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp">
       <Filter>src\actions\effect_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\fill_actions\fill_actions.cpp">
+      <Filter>src\actions\fill_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp">
       <Filter>src\actions\footage_actions</Filter>
     </ClCompile>
@@ -929,6 +938,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\effect\effect.cpp">
       <Filter>src\comp\effect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\fill\fill.cpp">
+      <Filter>src\comp\fill</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\footage\footage.cpp">
       <Filter>src\comp\footage</Filter>
@@ -1515,6 +1527,9 @@
     <ClInclude Include="src\actions\effect_actions\effect_actions.h">
       <Filter>src\actions\effect_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\fill_actions\fill_actions.h">
+      <Filter>src\actions\fill_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\footage_actions\footage_actions.h">
       <Filter>src\actions\footage_actions</Filter>
     </ClInclude>
@@ -1625,6 +1640,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\effect\effect.h">
       <Filter>src\comp\effect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\fill\fill.h">
+      <Filter>src\comp\fill</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\footage\footage.h">
       <Filter>src\comp\footage</Filter>

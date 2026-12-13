@@ -35,6 +35,7 @@ SOURCES = \
 	src/actions/depth_actions/depth_actions.cpp \
 	src/actions/edit_actions/edit_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
+	src/actions/fill_actions/fill_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
 	src/actions/listen_actions/listen_actions.cpp \
@@ -70,6 +71,7 @@ SOURCES = \
 	src/comp/compose/compose.cpp \
 	src/comp/composition/composition.cpp \
 	src/comp/effect/effect.cpp \
+	src/comp/fill/fill.cpp \
 	src/comp/footage/footage.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
@@ -267,6 +269,7 @@ HEADERS = \
 	src/actions/depth_actions/depth_actions.h \
 	src/actions/edit_actions/edit_actions.h \
 	src/actions/effect_actions/effect_actions.h \
+	src/actions/fill_actions/fill_actions.h \
 	src/actions/footage_actions/footage_actions.h \
 	src/actions/layer_actions/layer_actions.h \
 	src/actions/listen_actions/listen_actions.h \
@@ -304,6 +307,7 @@ HEADERS = \
 	src/comp/compose/compose.h \
 	src/comp/composition/composition.h \
 	src/comp/effect/effect.h \
+	src/comp/fill/fill.h \
 	src/comp/footage/footage.h \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
