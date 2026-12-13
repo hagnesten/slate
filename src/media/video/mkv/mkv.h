@@ -42,6 +42,7 @@ namespace media {
 		double sound_rate = 0.0;
 		int32_t channels = 0;
 		int32_t bits = 0;
+		uint64_t codec_delay = 0;
 	};
 
 	struct mkv_reader {
@@ -52,6 +53,11 @@ namespace media {
 		uint64_t last_time = 0;
 		uint64_t picture_track = 0;
 		uint64_t sound_track = 0;
+		int32_t sound_kind = 0;
+		base::list < const uint8_t* > packets;
+		base::list < int32_t > packet_sizes;
+		int64_t padding = 0;
+		bool sound_last = false;
 		film* into = nullptr;
 	};
 

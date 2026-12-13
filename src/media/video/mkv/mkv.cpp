@@ -1,6 +1,10 @@
 #include "media/video/mkv/mkv.h"
+#include "media/sound/aac/aac.h"
+#include "media/sound/aac_tables/aac_tables.h"
+#include "media/sound/mp3/mp3.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+#include "base/memory/memory.h"
 
 void media::mkv_id ( base::list < uint8_t >& out, uint32_t id ) {
 	bool started = false;
@@ -312,8 +316,17 @@ void media::mkv_take_block ( mkv_reader& state, const uint8_t* data, int64_t at,
 		state.last_time = time;
 	}
 
+	state.sound_last = number == state.sound_track;
+
 	if ( number != state.sound_track )
 		return;
+
+	if ( state.sound_kind ) {
+		state.packets.push ( data + at + 4 );
+		state.packet_sizes.push ( static_cast < int32_t > ( size - 4 ) );
+
+		return;
+	}
 
 	for ( const mkv_track& each : state.tracks ) {
 		if ( each.number != number )
@@ -349,12 +362,16 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 			for ( const mkv_track& each : state.tracks ) {
 				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || ( each.codec.is ( "V_MPEG4/ISO/AVC" ) && !each.setup.empty ( ) ) );
 				bool sounds = each.kind == 2 && each.codec.is ( "A_PCM/INT/LIT" ) && ( each.bits == 16 || each.bits == 24 ) && each.channels >= 1;
+				bool advanced = each.kind == 2 && base::starts ( each.codec.get ( ), "A_AAC" );
+				bool layered = each.kind == 2 && each.codec.is ( "A_MPEG/L3" );
 
 				if ( pictures && state.picture_track == 0 )
 					state.picture_track = each.number;
 
-				if ( sounds && state.sound_track == 0 )
+				if ( ( sounds || advanced || layered ) && state.sound_track == 0 ) {
 					state.sound_track = each.number;
+					state.sound_kind = advanced ? 1 : layered ? 2 : 0;
+				}
 			}
 		}
 
@@ -369,6 +386,13 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 
 		if ( ( id == 0xA3 || id == 0xA1 ) && ( state.picture_track != 0 || state.sound_track != 0 ) )
 			mkv_take_block ( state, data, at, size );
+
+		if ( id == 0x75A2 && state.sound_last && size >= 1 && size <= 8 ) {
+			uint64_t raw = mkv_whole ( in, size );
+			int32_t shift = 64 - static_cast < int32_t > ( size ) * 8;
+
+			state.padding = shift > 0 ? static_cast < int64_t > ( raw << shift ) >> shift : static_cast < int64_t > ( raw );
+		}
 
 		if ( !state.tracks.empty ( ) && depth >= 2 ) {
 			mkv_track& track = state.tracks.back ( );
@@ -387,6 +411,9 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 
 			if ( id == 0x23E383 )
 				track.each = mkv_whole ( in, size );
+
+			if ( id == 0x56AA )
+				track.codec_delay = mkv_whole ( in, size );
 
 			if ( id == 0xB0 )
 				track.width = static_cast < int32_t > ( mkv_whole ( in, size ) );
@@ -447,6 +474,47 @@ bool media::mkv_read ( film& into ) {
 		if ( each.number == state.sound_track && each.number != 0 ) {
 			into.audio.channels = each.channels;
 			into.audio.rate = static_cast < int32_t > ( each.sound_rate + 0.5 );
+
+			if ( state.sound_kind ) {
+				base::list < uint8_t > setup = each.setup;
+				base::list < uint8_t > joined;
+				bool read = false;
+
+				if ( state.sound_kind == 1 && setup.empty ( ) ) {
+					int32_t index = 0;
+
+					while ( index < 12 && aac_rates [ index ] > into.audio.rate )
+						index++;
+
+					setup.push ( static_cast < uint8_t > ( 2 << 3 | index >> 1 ) );
+					setup.push ( static_cast < uint8_t > ( ( index & 1 ) << 7 | each.channels << 3 ) );
+				}
+
+				if ( state.sound_kind == 1 ) {
+					read = aac_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, into.audio );
+				} else {
+					for ( int32_t p = 0; p < state.packets.count ( ); p++ )
+						for ( int32_t b = 0; b < state.packet_sizes [ p ]; b++ )
+							joined.push ( state.packets [ p ] [ b ] );
+
+					read = mp3_read ( joined.data ( ), joined.count ( ), into.audio );
+				}
+
+				if ( !read ) {
+					into.audio = sound ( );
+				} else {
+					int32_t channels = into.audio.channels;
+					int64_t total = into.audio.samples.count ( ) / channels;
+					int64_t skip = base::clamp < int64_t > ( static_cast < int64_t > ( static_cast < double > ( each.codec_delay ) * into.audio.rate / 1.0e9 + 0.5 ), 0, total );
+					int64_t cut = base::clamp < int64_t > ( static_cast < int64_t > ( static_cast < double > ( state.padding ) * into.audio.rate / 1.0e9 + 0.5 ), 0, total - skip );
+					int64_t kept = total - skip - cut;
+
+					if ( skip )
+						base::copy ( into.audio.samples.data ( ), into.audio.samples.data ( ) + skip * channels, static_cast < size_t > ( kept * channels ) * sizeof ( float ) );
+
+					into.audio.samples.resize ( static_cast < int32_t > ( kept * channels ) );
+				}
+			}
 		}
 	}
 
