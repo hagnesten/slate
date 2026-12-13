@@ -532,6 +532,31 @@ bool proof::keyframe_assistants_shape_motion ( ) {
 	return sketched && smoothed && grown && refused == 5;
 }
 
+bool proof::auto_reframe_follows_the_action ( ) {
+	base::writer out;
+	draw::canvas middle;
+	draw::canvas start;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Wide width=400 height=200 rate=10 duration=2\nlayer_add_shape name=Ball shape=ellipse width=40 color=#ffffff\nkey_add property=position time=0 value=60,100\nkey_add property=position time=2 value=340,100\nreframe_auto aspect=1:1 smooth=0", out ) == 0;
+	comp::composition* square = comp::project_find ( "Wide 1:1" );
+
+	if ( !built || !square || square->width != 200 || square->height != 200 || comp::project_now.active != square->id )
+		return false;
+
+	comp::compose_frame ( *square, 1.0, middle );
+	comp::compose_frame ( *square, 0.0, start );
+
+	bool centered = time_sample ( middle, 100, 0 ) > 0.9f && time_sample ( middle, 30, 0 ) < 0.1f;
+	bool clamped = time_sample ( start, 60, 0 ) > 0.9f && time_sample ( start, 100, 0 ) < 0.1f;
+	int32_t refused = actions::script_run ( "reframe_auto comp=Wide aspect=0:1\nreframe_auto comp=Wide aspect=tall", out );
+
+	comp::project_reset ( );
+
+	return centered && clamped && refused == 2;
+}
+
 bool proof::roving_keys_even_the_speed ( ) {
 	base::writer out;
 
