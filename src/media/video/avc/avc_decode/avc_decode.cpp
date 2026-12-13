@@ -118,7 +118,7 @@ void media::avc_finish ( avc_decoder& decoder ) {
 
 	avc_frame& frame = decoder.store [ decoder.current ];
 
-	for ( int32_t plane = decoder.sequence->separate ? 2 : 0; plane >= 0; plane-- ) {
+	for ( int32_t plane = decoder.sequence->separate ? 2 : 0; plane >= 0 && !frame.skipped; plane-- ) {
 		avc_select_plane ( decoder, plane );
 		avc_filter_picture ( decoder );
 	}
@@ -264,6 +264,13 @@ bool media::avc_slice_read ( avc_decoder& decoder, const base::list < uint8_t >&
 	}
 
 	avc_begin_slice ( decoder, head );
+
+	if ( decoder.skip_unseen && reference == 0 && !decoder.field_picture ) {
+		decoder.store [ decoder.current ].skipped = true;
+
+		return true;
+	}
+
 	avc_batch_begin ( decoder, head.kind < 3 && !decoder.head.sp );
 
 	int32_t total = decoder.width_mbs * decoder.height_mbs;
@@ -690,14 +697,23 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 		player.started = true;
 	}
 
-	for ( int32_t guard = 0; guard < count * 2 + 8; guard++ ) {
+	bool careful = false;
+
+	for ( int32_t guard = 0; guard < count * 4 + 16; guard++ ) {
 		avc_decoder& decoder = player.decoder;
+		bool redo = false;
 
 		while ( player.ready_at < decoder.ready.count ( ) ) {
 			int32_t slot = decoder.ready [ player.ready_at++ ];
 			int32_t shown_index = player.next_display++;
 
-			if ( index - shown_index >= player.shown.count ( ) )
+			if ( decoder.store [ slot ].skipped && shown_index == index ) {
+				redo = true;
+
+				break;
+			}
+
+			if ( index - shown_index >= player.shown.count ( ) || decoder.store [ slot ].skipped )
 				continue;
 
 			avc_shown& place = player.shown [ player.shown_next ];
@@ -717,13 +733,25 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			}
 		}
 
+		if ( redo ) {
+			careful = true;
+			avc_reset ( decoder );
+			player.next_sample = key;
+			player.next_display = key;
+			player.ready_at = 0;
+
+			continue;
+		}
+
 		avc_release ( decoder );
 		player.ready_at = 0;
 
 		if ( player.next_sample < count ) {
 			const film_frame& frame = from.frames [ player.next_sample++ ];
 
+			decoder.skip_unseen = !careful && index - player.next_display > 12;
 			avc_sample ( decoder, from.file.data ( ) + frame.at, frame.size );
+			decoder.skip_unseen = false;
 		} else {
 			avc_flush ( decoder );
 

@@ -247,6 +247,7 @@ void media::avc_open_frame ( avc_decoder& decoder, int32_t slot ) {
 	frame.idr = decoder.head.idr;
 	frame.used = true;
 	frame.mmco5 = false;
+	frame.skipped = false;
 	frame.long_index = 0;
 	frame.id = decoder.next_id++;
 	frame.serial = decoder.serial++;
