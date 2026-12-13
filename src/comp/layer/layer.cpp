@@ -159,6 +159,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	for ( const effect& each : from.effects )
 		effect_write ( each, base::json_add ( base::json_set ( out, "effects" ) ) );
 
+	for ( const stroke& each : from.strokes )
+		stroke_write ( each, base::json_add ( base::json_set ( out, "strokes" ) ) );
+
 	if ( from.kind == layer_kind::TEXT ) {
 		base::json_put ( out, "words", from.words.get ( ) );
 		base::json_put ( out, "align", from.align.get ( ) );
@@ -242,6 +245,17 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 			return false;
 
 		out.effects.push ( made );
+	}
+
+	const base::json* strokes = base::json_find ( from, "strokes" );
+
+	for ( int32_t i = 0; strokes && i < strokes->items.count ( ); i++ ) {
+		stroke made;
+
+		if ( !stroke_read ( strokes->items [ i ], made ) )
+			return false;
+
+		out.strokes.push ( made );
 	}
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )

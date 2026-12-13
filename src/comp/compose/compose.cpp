@@ -451,6 +451,17 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( upto >= 0 )
 		return;
 
+	if ( !which.strokes.empty ( ) ) {
+		draw::canvas painted;
+
+		for ( const stroke& each : which.strokes ) {
+			if ( each.tool == stroke_tool::CLONE && stroke_live ( each, time ) )
+				painted = picture;
+
+			stroke_draw ( each, time, place, which.width, which.height, painted, picture );
+		}
+	}
+
 	if ( which.matte )
 		layer_matte ( in, which, time, picture, depth );
 
