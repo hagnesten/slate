@@ -144,6 +144,46 @@ bool output::queue_frame ( job& which ) {
 				pixels [ y * frame.width + x ] = draw::canvas_pixel ( frame, x, y );
 
 		media::gif_frame ( which.film, pixels.data ( ), base::most ( static_cast < int32_t > ( 100.0 / source->rate + 0.5 ), 2 ) );
+	} else if ( which.format.is ( "mxf" ) ) {
+		int32_t cid = media::vc3_named ( which.codec.get ( ) );
+		bool loud = comp::mix_heard ( *source );
+		media::picture image;
+		media::vc3_frame planes;
+		media::sound mixed;
+		base::list < uint8_t > file;
+		double per_frame = static_cast < double > ( comp::footage_rate ) / source->rate;
+		int64_t first = static_cast < int64_t > ( static_cast < double > ( which.done ) * per_frame + 0.5 );
+		int64_t last = static_cast < int64_t > ( static_cast < double > ( which.done + 1 ) * per_frame + 0.5 );
+
+		if ( which.done == 0 ) {
+			media::mxf_begin ( which.package, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0, cid );
+
+			if ( !media::spill_start ( which.package.disk, which.path.get ( ) ) ) {
+				queue_fail ( which, "Could not create the file" );
+
+				return false;
+			}
+		}
+
+		image.width = frame.width;
+		image.height = frame.height;
+		draw::canvas_pack_space ( frame, which.space, image.rgba );
+		media::vc3_from_picture ( image, cid, planes );
+		media::vc3_write ( planes, file );
+
+		if ( file.empty ( ) ) {
+			queue_fail ( which, "Could not encode the frame" );
+
+			return false;
+		}
+
+		if ( loud ) {
+			comp::layer_guides_now = false;
+			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
+			comp::layer_guides_now = true;
+		}
+
+		media::mxf_frame ( which.package, file.data ( ), file.count ( ), loud ? mixed.samples.data ( ) : nullptr, loud ? media::sound_frames ( mixed ) : 0 );
 	} else if ( which.format.is ( "avi" ) || which.format.is ( "mov" ) || which.format.is ( "mp4" ) || which.format.is ( "mkv" ) ) {
 		bool boxed = which.format.is ( "mkv" );
 		bool quick = which.format.is ( "mov" ) || which.format.is ( "mp4" );
@@ -298,6 +338,18 @@ bool output::queue_frame ( job& which ) {
 		}
 
 		which.movie = media::avi_writer { };
+	}
+
+	if ( which.format.is ( "mxf" ) ) {
+		media::mxf_end ( which.package );
+
+		if ( !media::spill_finish ( which.package.disk, which.package.file ) ) {
+			queue_fail ( which, "Could not write the file" );
+
+			return false;
+		}
+
+		which.package = media::mxf_writer { };
 	}
 
 	if ( which.format.is ( "mkv" ) ) {

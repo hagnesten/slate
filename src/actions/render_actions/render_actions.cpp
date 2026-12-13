@@ -225,22 +225,23 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_mov = size > 4 && base::equal_loose ( path + size - 4, ".mov" );
 	bool as_mp4 = size > 4 && base::equal_loose ( path + size - 4, ".mp4" );
 	bool as_mkv = size > 4 && base::equal_loose ( path + size - 4, ".mkv" );
+	bool as_mxf = size > 4 && base::equal_loose ( path + size - 4, ".mxf" );
 	bool as_exr = size > 4 && base::equal_loose ( path + size - 4, ".exr" );
 	bool as_tif = size > 4 && base::equal_loose ( path + size - 4, ".tif" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : "png" );
-	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : "jpeg" );
+	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : as_mxf ? "mxf" : "png" );
+	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : base::equal ( format, "mxf" ) ? "dnxhr_hq" : "jpeg" );
 	double from = base::json_number ( args, "from", comp::composition_work_start ( *in ) );
 	double to = base::json_number ( args, "to", comp::composition_work_end ( *in ) );
 	double scale = base::json_number ( args, "scale", preset ? static_cast < double > ( output::preset_now.scale ) : 100.0 );
 	double quality = base::json_number ( args, "quality", preset ? static_cast < double > ( output::preset_now.quality ) : 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) ) {
-		error.add ( "format must be mp4, mov, mkv or avi (a movie with sound), gif, or png, jpg, tif or exr (a numbered picture sequence); other video formats are not built yet" );
+	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) && !base::equal ( format, "mxf" ) ) {
+		error.add ( "format must be mp4, mov, mkv, mxf or avi (a movie with sound), gif, or png, jpg, tif or exr (a numbered picture sequence); other video formats are not built yet" );
 
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) ) {
+	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) || ( base::equal ( format, "mxf" ) && !as_mxf ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -253,10 +254,11 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	}
 
 	bool coded = base::equal ( codec, "h264" );
-	bool prores = output::queue_prores ( codec ) >= 0 || media::vc3_named ( codec ) > 0;
+	bool vc3 = media::vc3_named ( codec ) > 0;
+	bool prores = output::queue_prores ( codec ) >= 0 || vc3;
 
-	if ( ( !coded && !prores && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov ) ) {
-		error.add ( "codec must be jpeg, h264, prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq) or dnxhr (dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx, dnxhr_444); h264 goes in mp4, mov or mkv files, prores and dnxhr only in mov, and mp4 files only hold h264" );
+	if ( ( !coded && !prores && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov && !( vc3 && as_mxf ) ) || ( as_mxf && !vc3 ) ) {
+		error.add ( "codec must be jpeg, h264, prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq) or dnxhr (dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx, dnxhr_444); h264 goes in mp4, mov or mkv files, prores only in mov, dnxhr in mov or mxf, mp4 files only hold h264 and mxf files only dnxhr" );
 
 		return false;
 	}
@@ -392,12 +394,12 @@ void actions::render_actions_add ( ) {
 	comp::project_more_write = output::queue_keep_write;
 	comp::project_more_read = output::queue_keep_read;
 
-	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an MP4, QuickTime or AVI movie with sound, an animated GIF, or a numbered PNG or JPEG sequence.", render_add, false );
+	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an MP4, QuickTime, Matroska, MXF or AVI movie with sound, an animated GIF, or a numbered PNG, JPEG, TIFF or OpenEXR sequence.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
-	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
-	with_text ( add, "format", false, "mp4, mov, mkv, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
-	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444; h264 for mp4 and mkv, jpeg otherwise when left out" );
+	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.mxf, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
+	with_text ( add, "format", false, "mp4, mov, mkv, mxf, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
+	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, and for mov or mxf dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444; h264 for mp4 and mkv, dnxhr_hq for mxf, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
 	with_number ( add, "from", false, "Start time in seconds; the work area's start when left out" );
@@ -408,7 +410,7 @@ void actions::render_actions_add ( ) {
 
 	action& preset = registry_add ( "render_preset", "Output settings", "Composition", "Sets or reads the output settings the render queue uses when a job is added without a path: format, quality, size and folder.", render_preset, false );
 
-	with_text ( preset, "format", false, "mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mov_jpeg, avi, gif, png, jpg, exr or tif" );
+	with_text ( preset, "format", false, "mp4, mov_h264, mov_prores, mov_prores4444, mov_dnxhr, mkv, mxf_dnxhr, mov_jpeg, avi, gif, png, jpg, exr or tif" );
 	with_number ( preset, "quality", false, "Picture quality, 1 to 100" );
 	with_number ( preset, "scale", false, "Output size in percent, 5 to 100" );
 	with_text ( preset, "folder", false, "Folder the files are written to; empty writes beside the saved project" );

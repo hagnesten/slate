@@ -5,6 +5,7 @@
 #include "media/video/mov/mov.h"
 #include "media/video/avc_encode/avc_encoder/avc_encoder.h"
 #include "media/video/mkv/mkv.h"
+#include "media/video/mxf/mxf.h"
 
 namespace output {
 	enum class job_state : int32_t {
@@ -35,6 +36,7 @@ namespace output {
 		media::mov_writer reel;
 		media::avc_encoder coder;
 		media::mkv_writer bundle;
+		media::mxf_writer package;
 		base::text codec;
 	};
 
