@@ -133,6 +133,76 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	}
 
 	studio::label ( cells, title.get ( ), draw::type_role::BODY, studio::ink ( which.expression.empty ( ) ? studio::tone::INK_SOFT : studio::tone::ACCENT ) );
+
+	if ( studio::stage_pressed ( studio::stage_id ( "title", id ), cells ) ) {
+		inspector_now.note = base::text ( );
+
+		if ( inspector_now.editing == id ) {
+			inspector_now.editing = 0;
+		} else {
+			inspector_now.editing = id;
+			studio::field_set ( inspector_now.draft, which.expression.get ( ) );
+			inspector_now.draft.caret = inspector_now.draft.chars.count ( ) - 1;
+			studio::stage_now.focus = studio::stage_id ( "expression", id );
+		}
+	}
+}
+
+uint64_t workbench::inspector_property_id ( const comp::layer& on, const char* path ) {
+	return studio::stage_id ( path, studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_property" ) ) );
+}
+
+void workbench::inspector_expression ( comp::layer& on, const char* path, draw::rect& column, float tall ) {
+	uint64_t id = inspector_property_id ( on, path );
+	uint64_t field_id = studio::stage_id ( "expression", id );
+
+	if ( inspector_now.editing != id )
+		return;
+
+	draw::rect row = studio::cut_top ( column, tall );
+	draw::rect box { row.x + studio::px ( 40.0f ), row.y + studio::px ( 2.0f ), row.w - studio::px ( 52.0f ), row.h - studio::px ( 4.0f ) };
+
+	studio::stage_mark ( field_id, box );
+	studio::field ( field_id, box, inspector_now.draft, "Expression, such as wiggle(2, 30)", draw::icon::NONE );
+
+	if ( !inspector_now.note.empty ( ) ) {
+		draw::rect line = studio::cut_top ( column, tall );
+
+		studio::label ( draw::rect { line.x + studio::px ( 40.0f ), line.y, line.w - studio::px ( 52.0f ), line.h }, inspector_now.note.get ( ), draw::type_role::SMALL, studio::ink ( studio::tone::ACCENT ) );
+	}
+
+	if ( studio::stage_now.focus != field_id )
+		return;
+
+	if ( studio::stage_key ( host::key::ESCAPE ) ) {
+		inspector_now.editing = 0;
+		inspector_now.note = base::text ( );
+
+		return;
+	}
+
+	if ( !studio::stage_key ( host::key::ENTER ) )
+		return;
+
+	base::json args;
+	base::json result;
+	base::writer error;
+	base::writer key;
+	const char* source = studio::field_get ( inspector_now.draft );
+
+	key.add ( "id:" ).number ( static_cast < int64_t > ( on.id ) );
+	base::json_put ( args, "layer", key.get ( ) );
+	base::json_put ( args, "property", path );
+
+	if ( source [ 0 ] )
+		base::json_put ( args, "expression", source );
+
+	if ( actions::registry_call ( source [ 0 ] ? "expression_set" : "expression_clear", args, result, error ) ) {
+		inspector_now.editing = 0;
+		inspector_now.note = base::text ( );
+	} else {
+		inspector_now.note = base::text ( error.get ( ) );
+	}
 }
 
 void workbench::inspector_fact ( draw::rect row, const char* name, const char* value ) {
@@ -175,9 +245,13 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 
 	inspector_caption ( studio::cut_top ( column, tall ), heard ? "Audio" : "Transform" );
 
-	for ( comp::property& each : on.properties )
-		if ( !heard || each.name.is ( "volume" ) || each.name.is ( "pan" ) )
-			inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
+	for ( comp::property& each : on.properties ) {
+		if ( heard && !each.name.is ( "volume" ) && !each.name.is ( "pan" ) )
+			continue;
+
+		inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
+		inspector_expression ( on, each.name.get ( ), column, tall );
+	}
 
 	for ( int32_t i = 0; i < on.masks.count ( ); i++ ) {
 		base::writer title;
@@ -227,6 +301,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 
 			path.add ( "mask" ).number ( i + 1 ).add ( "." ).add ( each.name.get ( ) );
 			inspector_property ( in, on, each, path.get ( ), studio::cut_top ( column, tall ) );
+			inspector_expression ( on, path.get ( ), column, tall );
 		}
 	}
 
@@ -294,6 +369,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 
 			path.add ( "fx" ).number ( i + 1 ).add ( "." ).add ( each.name.get ( ) );
 			inspector_property ( in, on, each, path.get ( ), studio::cut_top ( column, tall ) );
+			inspector_expression ( on, path.get ( ), column, tall );
 		}
 	}
 

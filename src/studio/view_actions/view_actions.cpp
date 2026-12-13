@@ -174,13 +174,35 @@ bool studio::inspector_open ( const base::json& args, base::json& result, base::
 	const char* what = base::json_text ( args, "list", "" );
 	uint64_t chosen = comp::project_now.selected;
 
-	if ( chosen == 0 || ( !base::equal ( what, "blend" ) && !base::equal ( what, "matte" ) && !base::equal ( what, "matte_mode" ) && !base::equal ( what, "none" ) ) ) {
-		error.add ( chosen == 0 ? "select a layer first" : "list must be blend, matte, matte_mode or none" );
+	if ( chosen == 0 || ( !base::equal ( what, "blend" ) && !base::equal ( what, "matte" ) && !base::equal ( what, "matte_mode" ) && !base::equal ( what, "expression" ) && !base::equal ( what, "none" ) ) ) {
+		error.add ( chosen == 0 ? "select a layer first" : "list must be blend, matte, matte_mode, expression or none" );
 
 		return false;
 	}
 
 	workbench::inspector_now.helping = false;
+
+	if ( base::equal ( what, "expression" ) ) {
+		comp::composition* open = comp::project_comp ( comp::project_now.active );
+		comp::layer* on = open ? comp::composition_layer ( *open, chosen ) : nullptr;
+		const char* path = base::json_text ( args, "property", "" );
+		comp::property* found = on ? comp::layer_property ( *on, path ) : nullptr;
+
+		if ( !found ) {
+			error.add ( "the selected layer has no property '" ).add ( path ).add ( "'" );
+
+			return false;
+		}
+
+		workbench::inspector_now.editing = workbench::inspector_property_id ( *on, path );
+		workbench::inspector_now.note = base::text ( );
+		studio::field_set ( workbench::inspector_now.draft, found->expression.get ( ) );
+		studio::stage_now.focus = studio::stage_id ( "expression", workbench::inspector_now.editing );
+		base::json_put ( result, "list", what );
+		base::json_put ( result, "property", path );
+
+		return true;
+	}
 	workbench::inspector_now.picking = base::equal ( what, "none" ) ? 0 : studio::stage_id ( what, studio::stage_id ( static_cast < int64_t > ( chosen ), studio::stage_id ( "inspector_layer" ) ) );
 	base::json_put ( result, "list", what );
 
@@ -320,7 +342,7 @@ void studio::view_actions_add ( ) {
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );
 	actions::with_keys ( actions::registry_add ( "play_toggle", "Play or pause", "Composition", "Starts playback of the open composition from the playhead, or pauses it.", play_toggle, false ), "Space" );
 	actions::with_number ( actions::registry_add ( "scope_read", "Read scopes", "Composition", "Measures a frame the way the scopes do: average, darkest and brightest level, how much is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue.", scope_read, false ), "time", false, "Time in seconds; the playhead when left out" );
-	actions::with_text ( actions::registry_add ( "inspector_open", "Open inspector list", "View", "Opens the blend mode, track matte or matte type list under its row in the inspector for the selected layer, or closes it.", inspector_open, false ), "list", true, "blend, matte, matte_mode or none" );
+	actions::with_text ( actions::with_text ( actions::registry_add ( "inspector_open", "Open inspector list", "View", "Opens the blend mode, track matte or matte type list under its row in the inspector for the selected layer, or a property's expression editor, or closes them.", inspector_open, false ), "list", true, "blend, matte, matte_mode, expression or none" ), "property", false, "For list=expression, the property to edit, such as opacity or fx1.radius" );
 	actions::with_text ( actions::registry_add ( "graph_mode", "Value or speed graph", "View", "Shows the graph editor with value curves or with speed graphs, where each keyframe's Bezier handles can be dragged.", graph_mode, false ), "mode", true, "value or speed" );
 	actions::with_text ( actions::registry_add ( "timeline_tool", "Timeline tool", "Edit", "Picks what dragging a clip in the timeline does: select moves and trims, ripple trims and closes gaps, roll moves a cut, slip changes the source shown and slide moves a clip between its neighbors.", timeline_tool_pick, false ), "tool", true, "select, ripple, roll, slip or slide" );
 	actions::with_text ( actions::registry_add ( "scope_view", "Choose scope", "View", "Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel. Steps to the next one when none is named.", scope_view, false ), "scope", false, "waveform, parade or vectorscope" );
