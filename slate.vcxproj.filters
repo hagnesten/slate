@@ -55,6 +55,9 @@
     <Filter Include="src\actions\footage_actions">
       <UniqueIdentifier>{A14B5E9A-826D-4F4F-992E-CC73F12F3114}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\join_actions">
+      <UniqueIdentifier>{D9357CC8-B8FE-465C-B308-84171EC2FB9E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\layer_actions">
       <UniqueIdentifier>{8641A80C-21A6-453B-ADB1-E5FA0B78C94D}</UniqueIdentifier>
     </Filter>
@@ -351,6 +354,9 @@
     </Filter>
     <Filter Include="src\fx\hue_shaders">
       <UniqueIdentifier>{E66A293A-D68E-4D75-9C11-3193527B9356}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\joins">
+      <UniqueIdentifier>{7C1CBF2D-0D2B-425C-8F76-1C7856DCDA60}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\key_shaders">
       <UniqueIdentifier>{1F7C165E-B1CC-4AF9-9C71-66E3FB3C9274}</UniqueIdentifier>
@@ -715,6 +721,9 @@
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\join_proof">
+      <UniqueIdentifier>{49E1E6CD-E14E-4FF7-9B84-57941C8DB681}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\look_proof">
       <UniqueIdentifier>{22715E96-01EA-41D0-A618-2F1E29CC18F5}</UniqueIdentifier>
     </Filter>
@@ -938,6 +947,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp">
       <Filter>src\actions\footage_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\join_actions\join_actions.cpp">
+      <Filter>src\actions\join_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp">
       <Filter>src\actions\layer_actions</Filter>
@@ -1211,6 +1223,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\hue_shaders\hue_shaders.cpp">
       <Filter>src\fx\hue_shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\joins\joins.cpp">
+      <Filter>src\fx\joins</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\key_shaders\key_shaders.cpp">
       <Filter>src\fx\key_shaders</Filter>
@@ -1518,6 +1533,9 @@
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\join_proof\join_proof.cpp">
+      <Filter>src\proof\join_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\look_proof\look_proof.cpp">
       <Filter>src\proof\look_proof</Filter>
     </ClCompile>
@@ -1724,6 +1742,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\footage_actions\footage_actions.h">
       <Filter>src\actions\footage_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\join_actions\join_actions.h">
+      <Filter>src\actions\join_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\layer_actions\layer_actions.h">
       <Filter>src\actions\layer_actions</Filter>
@@ -2003,6 +2024,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\hue_shaders\hue_shaders.h">
       <Filter>src\fx\hue_shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\joins\joins.h">
+      <Filter>src\fx\joins</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\key_shaders\key_shaders.h">
       <Filter>src\fx\key_shaders</Filter>
@@ -2324,6 +2348,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\join_proof\join_proof.h">
+      <Filter>src\proof\join_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\look_proof\look_proof.h">
       <Filter>src\proof\look_proof</Filter>

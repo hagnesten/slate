@@ -41,6 +41,7 @@ SOURCES = \
 	src/actions/fill_actions/fill_actions.cpp \
 	src/actions/font_actions/font_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
+	src/actions/join_actions/join_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
 	src/actions/listen_actions/listen_actions.cpp \
 	src/actions/look_actions/look_actions.cpp \
@@ -132,6 +133,7 @@ SOURCES = \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/hue_shaders/hue_shaders.cpp \
+	src/fx/joins/joins.cpp \
 	src/fx/key_shaders/key_shaders.cpp \
 	src/fx/keying/keying.cpp \
 	src/fx/looks/looks.cpp \
@@ -234,6 +236,7 @@ SOURCES = \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
+	src/proof/join_proof/join_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
@@ -305,6 +308,7 @@ HEADERS = \
 	src/actions/fill_actions/fill_actions.h \
 	src/actions/font_actions/font_actions.h \
 	src/actions/footage_actions/footage_actions.h \
+	src/actions/join_actions/join_actions.h \
 	src/actions/layer_actions/layer_actions.h \
 	src/actions/listen_actions/listen_actions.h \
 	src/actions/look_actions/look_actions.h \
@@ -398,6 +402,7 @@ HEADERS = \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
 	src/fx/hue_shaders/hue_shaders.h \
+	src/fx/joins/joins.h \
 	src/fx/key_shaders/key_shaders.h \
 	src/fx/keying/keying.h \
 	src/fx/looks/looks.h \
@@ -505,6 +510,7 @@ HEADERS = \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/grade_proof/grade_proof.h \
+	src/proof/join_proof/join_proof.h \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \

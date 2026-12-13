@@ -10,6 +10,7 @@
 #include "fx/finishes/finishes.h"
 #include "fx/looks/looks.h"
 #include "fx/point_curves/point_curves.h"
+#include "fx/joins/joins.h"
 #include "fx/channels/channels.h"
 #include "fx/scenes/scenes.h"
 #include "fx/transitions/transitions.h"
@@ -176,6 +177,7 @@ void fx::catalog_fill ( ) {
 	finishes_add ( );
 	looks_add ( );
 	point_curves_add ( );
+	joins_add ( );
 	tones_add ( );
 	perspective_add ( );
 	crafts_add ( );
