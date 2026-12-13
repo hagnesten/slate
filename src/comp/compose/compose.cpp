@@ -3,6 +3,7 @@
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
 #include "fx/shading/shading.h"
+#include "fx/tools/tools.h"
 #include "comp/letters/letters.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
@@ -361,6 +362,104 @@ void comp::layer_puppet ( const composition& in, const layer& which, double time
 	puppet_warp ( rest, now, pins, shape, place, picture );
 }
 
+void comp::layer_fill_time ( const composition& in, const layer& which, const fill& each, const base::list < float >& cover, int32_t depth, draw::canvas& filled ) {
+	int32_t width = filled.width;
+	int32_t left = width;
+	int32_t right = -1;
+	int32_t top = filled.height;
+	int32_t bottom = -1;
+	int32_t count = base::clamp ( each.samples, 3, 31 );
+	double start = base::clamp ( each.from, 0.0, in.duration );
+	double end = each.to < 0.0 ? in.duration : base::clamp ( each.to, start, in.duration );
+	layer plain = which;
+	base::list < float > stack;
+	float values [ 32 ];
+
+	for ( int32_t i = 0; i < cover.count ( ); i++ ) {
+		if ( cover [ i ] <= 0.0f )
+			continue;
+
+		left = base::least ( left, i % width );
+		right = base::most ( right, i % width );
+		top = base::least ( top, i / width );
+		bottom = base::most ( bottom, i / width );
+	}
+
+	if ( right < left || bottom < top )
+		return;
+
+	int32_t span_x = right - left + 1;
+	int32_t span_y = bottom - top + 1;
+
+	plain.fills.clear ( );
+	plain.cutout = roto { };
+	stack.resize ( count * span_x * span_y * 4 );
+
+	for ( int32_t k = 0; k < count; k++ ) {
+		draw::canvas frame;
+		double at = start + ( end - start ) * static_cast < double > ( k ) / static_cast < double > ( count - 1 );
+
+		layer_picture ( in, plain, at, frame, depth + 1, 0 );
+
+		for ( int32_t y = 0; y < span_y; y++ )
+			for ( int32_t x = 0; x < span_x; x++ )
+				for ( int32_t c = 0; c < 4; c++ )
+					stack [ ( ( k * span_y + y ) * span_x + x ) * 4 + c ] = frame.rgba [ ( ( top + y ) * width + left + x ) * 4 + c ];
+	}
+
+	for ( int32_t y = 0; y < span_y; y++ ) {
+		for ( int32_t x = 0; x < span_x; x++ ) {
+			int32_t at = ( top + y ) * width + left + x;
+
+			if ( cover [ at ] <= 0.0f )
+				continue;
+
+			for ( int32_t c = 0; c < 4; c++ ) {
+				for ( int32_t k = 0; k < count; k++ )
+					values [ k ] = stack [ ( ( k * span_y + y ) * span_x + x ) * 4 + c ];
+
+				filled.rgba [ at * 4 + c ] = fill_middle ( values, count );
+			}
+		}
+	}
+}
+
+void comp::layer_fills ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, int32_t depth ) {
+	for ( const fill& each : which.fills ) {
+		base::list < float > cover;
+		draw::canvas filled = picture;
+
+		if ( time < each.from || ( each.to >= 0.0 && time > each.to ) )
+			continue;
+
+		fill_cover ( each, place, picture.width, picture.height, cover );
+
+		if ( each.method == fill_method::TIME && depth + 1 < compose_depth )
+			layer_fill_time ( in, which, each, cover, depth, filled );
+		else
+			fill_edges ( filled, cover );
+
+		if ( each.soften > 0.25f ) {
+			draw::canvas soft;
+
+			draw::canvas_size ( soft, picture.width, picture.height );
+
+			for ( int32_t i = 0; i < cover.count ( ); i++ )
+				for ( int32_t c = 0; c < 4; c++ )
+					soft.rgba [ i * 4 + c ] = cover [ i ];
+
+			fx::blur_canvas ( soft, each.soften, each.soften );
+
+			for ( int32_t i = 0; i < cover.count ( ); i++ )
+				cover [ i ] = base::most ( cover [ i ] > 0.5f ? 1.0f : 0.0f, soft.rgba [ i * 4 ] );
+		}
+
+		for ( int32_t i = 0; i < cover.count ( ); i++ )
+			for ( int32_t c = 0; c < 4; c++ )
+				picture.rgba [ i * 4 + c ] = base::mix ( picture.rgba [ i * 4 + c ], filled.rgba [ i * 4 + c ], cover [ i ] );
+	}
+}
+
 bool comp::layer_fetch ( const void* from, double time, draw::canvas& out ) {
 	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
 
@@ -463,6 +562,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( !which.masks.empty ( ) )
 		layer_masks ( which, time, place, picture );
+
+	if ( !which.fills.empty ( ) )
+		layer_fills ( in, which, time, place, picture, depth );
 
 	if ( which.cutout.on )
 		roto_apply ( which.cutout, time, in.rate, picture );

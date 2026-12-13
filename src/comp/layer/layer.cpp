@@ -168,6 +168,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	if ( !from.cutout.keep.empty ( ) )
 		roto_write ( from.cutout, base::json_set ( out, "roto" ) );
 
+	for ( const fill& each : from.fills )
+		fill_write ( each, base::json_add ( base::json_set ( out, "fills" ) ) );
+
 	if ( from.kind == layer_kind::TEXT ) {
 		base::json_put ( out, "words", from.words.get ( ) );
 		base::json_put ( out, "align", from.align.get ( ) );
@@ -273,6 +276,17 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 
 	if ( cutout && !roto_read ( *cutout, out.cutout ) )
 		return false;
+
+	const base::json* fills = base::json_find ( from, "fills" );
+
+	for ( int32_t i = 0; fills && i < fills->items.count ( ); i++ ) {
+		fill made;
+
+		if ( !fill_read ( fills->items [ i ], made ) )
+			return false;
+
+		out.fills.push ( made );
+	}
 
 	for ( int32_t i = 0; color && i < 4 && i < color->items.count ( ); i++ )
 		out.color [ i ] = static_cast < float > ( color->items [ i ].number );
