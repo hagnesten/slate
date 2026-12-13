@@ -57,6 +57,8 @@ namespace output {
 
 	job* queue_find ( uint64_t id );
 
+	void queue_write_units ( job& which, const base::list < media::avc_access >& units );
+
 	void queue_fail ( job& which, const char* note );
 
 	bool queue_frame ( job& which );
