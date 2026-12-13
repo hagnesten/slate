@@ -1,0 +1,10 @@
+comp_create name="AAC" width=1920 height=1080 duration=6
+comp_set background=#14181d
+footage_import path=docs/captures/bars.mp4
+layer_add_footage footage=bars.mp4 name=Bars
+property_set property=scale value=300,300
+footage_import path=docs/captures/chords.m4a
+layer_add_footage footage=chords.m4a name=Chords
+property_set property=volume value=-3
+comp_time time=2.4
+layer_select layer=Bars
