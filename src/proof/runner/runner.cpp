@@ -34,6 +34,7 @@
 #include "proof/dwa_proof/dwa_proof.h"
 #include "proof/mp3_proof/mp3_proof.h"
 #include "proof/aac_proof/aac_proof.h"
+#include "proof/vorbis_proof/vorbis_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -192,6 +193,7 @@ const proof::entry proof::entries [ ] = {
 	{ "exr_reads_dwa_like_openexr", exr_reads_dwa_like_openexr },
 	{ "mp3_decodes_like_ffmpeg", mp3_decodes_like_ffmpeg },
 	{ "aac_decodes_like_ffmpeg", aac_decodes_like_ffmpeg },
+	{ "vorbis_decodes_like_ffmpeg", vorbis_decodes_like_ffmpeg },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
