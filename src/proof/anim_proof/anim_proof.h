@@ -7,6 +7,8 @@ namespace proof {
 
 	bool expressions_parse_and_reject ( );
 
+	bool expressions_define_functions_and_objects ( );
+
 	bool expressions_do_arithmetic ( );
 
 	bool expressions_know_the_vocabulary ( );

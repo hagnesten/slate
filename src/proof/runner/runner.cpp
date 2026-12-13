@@ -157,6 +157,8 @@ const proof::entry proof::entries [ ] = {
 	{ "text_selects_words_lines_and_boxes", text_selects_words_lines_and_boxes },
 	{ "multicam_angles_cut_live", multicam_angles_cut_live },
 	{ "pixel_motion_moves_between_frames", pixel_motion_moves_between_frames },
+	{ "expressions_define_functions_and_objects", expressions_define_functions_and_objects },
+	{ "inspector_edits_expressions", inspector_edits_expressions },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },

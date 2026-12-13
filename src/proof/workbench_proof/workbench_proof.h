@@ -35,5 +35,9 @@ namespace proof {
 
 	bool template_controls_change_the_design ( );
 
+	void type_text ( draw::surface& page, const char* text, double time );
+
+	bool inspector_edits_expressions ( );
+
 	bool masks_morph_feather_and_flip ( );
 }

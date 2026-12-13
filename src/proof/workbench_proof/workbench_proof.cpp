@@ -219,6 +219,68 @@ bool proof::template_controls_change_the_design ( ) {
 	return listed && changed && applied && kept_on_disk && refused == 4 && shown && removed;
 }
 
+void proof::type_text ( draw::surface& page, const char* text, double time ) {
+	for ( int32_t i = 0; text [ i ]; i++ )
+		studio::stage_feed ( host::key::NONE, static_cast < uint32_t > ( static_cast < uint8_t > ( text [ i ] ) ) );
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time );
+}
+
+bool proof::inspector_edits_expressions ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	draw::rect row;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::MOTION;
+	workbench::inspector_now = workbench::inspector_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Ex width=64 height=64 rate=10 duration=2\nlayer_add_solid name=S", out ) == 0;
+	comp::composition* ex = comp::project_find ( "Ex" );
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.0 );
+
+	if ( !built || !ex || !studio::stage_find ( studio::stage_id ( "opacity", studio::stage_id ( "spot_property" ) ), row ) )
+		return false;
+
+	pointer_click ( page, row.x + studio::px ( 70.0f ), row.y + row.h * 0.5f, 0.1 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.2 );
+
+	bool opened = workbench::inspector_now.editing != 0;
+
+	type_text ( page, "25*2", 0.3 );
+	studio::stage_feed ( host::key::ENTER, 0 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.4 );
+
+	comp::layer* s = comp::composition_find ( *ex, "S" );
+	bool applied = s && comp::layer_property ( *s, "opacity" )->expression.is ( "25*2" ) && workbench::inspector_now.editing == 0;
+
+	pointer_click ( page, row.x + studio::px ( 70.0f ), row.y + row.h * 0.5f, 0.5 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.6 );
+	studio::stage_feed ( host::key::END, 0 );
+	type_text ( page, " +", 0.7 );
+	studio::stage_feed ( host::key::ENTER, 0 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.8 );
+	s = comp::composition_find ( *ex, "S" );
+
+	bool refused = s && comp::layer_property ( *s, "opacity" )->expression.is ( "25*2" ) && !workbench::inspector_now.note.empty ( ) && workbench::inspector_now.editing != 0;
+
+	studio::stage_feed ( host::key::ESCAPE, 0 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.9 );
+
+	bool closed = workbench::inspector_now.editing == 0;
+
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	workbench::inspector_now = workbench::inspector_state { };
+	comp::project_reset ( );
+
+	return opened && applied && refused && closed;
+}
+
 bool proof::pick_spot ( uint64_t id, draw::rect& out ) {
 	return studio::stage_find ( id, out );
 }

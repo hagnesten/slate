@@ -17,7 +17,7 @@ bool proof::expression_value ( const char* layer, const char* property, const ch
 
 bool proof::expressions_parse_and_reject ( ) {
 	const char* good [ 6 ] = { "1 + 2 * 3", "var a = 4; a * 2", "x = [1, 2]\nx[0] + x[1]", "if (time > 1) { 5 } else { 6 }", "for (var i = 0, s = 0; i < 4; i++) { s += i }\ns", "/* note */ 7 // tail" };
-	const char* bad [ 7 ] = { "", "1 +", "(2", "[1, 2", "3 = 4", "a ? 1", "function f() { 1 }" };
+	const char* bad [ 7 ] = { "", "1 +", "(2", "[1, 2", "3 = 4", "a ? 1", "function f( { 1 }" };
 	anim::program code;
 
 	for ( int32_t i = 0; i < 6; i++ )
@@ -29,6 +29,48 @@ bool proof::expressions_parse_and_reject ( ) {
 			return false;
 
 	return true;
+}
+
+bool proof::expressions_define_functions_and_objects ( ) {
+	base::writer out;
+	float v [ 4 ] = { };
+	draw::canvas frame;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=F width=400 height=200 rate=20 duration=4\nlayer_add_solid name=A width=100 height=100\nproperty_set property=position value=100,50\nlayer_add_solid name=B\nfx_gaussian_blur\nlayer_add_text text=Words name=Label size=40", out );
+
+	bool defined = expression_value ( "A", "opacity", "function twice(x) { return x * 2 }\ntwice(21)", 0.0, v ) && v [ 0 ] == 42.0f;
+	bool recursed = expression_value ( "A", "opacity", "function fact(n) { if (n <= 1) { return 1 } return n * fact(n - 1) }\nfact(5)", 0.0, v ) && v [ 0 ] == 120.0f;
+	bool anonymous = expression_value ( "A", "opacity", "var add = function(a, b) { return a + b }\nadd(3, 4)", 0.0, v ) && v [ 0 ] == 7.0f;
+	bool early = expression_value ( "A", "opacity", "function pick(t) { for (var i = 0; i < 10; i++) { if (i == t) { return i * 10 } } return -1 }\npick(3)", 0.0, v ) && v [ 0 ] == 30.0f;
+	bool objects = expression_value ( "A", "position", "var o = {x: 5, y: 7, scale: 2}\no.y += 1\no.z = 3\n[o.x * o.scale, o.y + o.z]", 0.0, v ) && v [ 0 ] == 10.0f && v [ 1 ] == 11.0f;
+	bool spaced = expression_value ( "B", "position", "thisComp.layer(\"A\").toComp([0, 0])", 0.0, v ) && base::absolute ( v [ 0 ] - 50.0f ) < 0.01f && base::absolute ( v [ 1 ] ) < 0.01f && expression_value ( "B", "position", "thisComp.layer(\"A\").fromComp([100, 50])", 0.0, v ) && base::absolute ( v [ 0 ] - 50.0f ) < 0.01f && base::absolute ( v [ 1 ] - 50.0f ) < 0.01f;
+	bool deep = !expression_value ( "A", "opacity", "function f(n) { return f(n + 1) }\nf(0)", 0.0, v );
+	bool effected = actions::script_run ( "expression_set layer=B property=fx1.radius expression=\"time * 10\"\nexpression_set layer=Label property=text expression=\"'Frame ' + Math.round(time * 20)\"", out ) == 0;
+	comp::composition* f = comp::project_find ( "F" );
+	comp::layer* label = f ? comp::composition_find ( *f, "Label" ) : nullptr;
+	base::text shown;
+	base::text error;
+
+	bool texted = effected && label && anim::expression_text ( *f, *label, label->words_expression.get ( ), 1.5, shown, error ) && shown.is ( "Frame 30" );
+	comp::layer* b = f ? comp::composition_find ( *f, "B" ) : nullptr;
+	comp::layer baked;
+
+	if ( !b )
+		return false;
+
+	baked = *b;
+	comp::layer_bake_inner ( *f, baked, 2.0, 0 );
+
+	float radius [ 4 ] = { };
+
+	comp::property_at ( *comp::layer_property ( baked, "fx1.radius" ), 2.0, radius );
+
+	bool inner = radius [ 0 ] == 20.0f;
+
+	comp::project_reset ( );
+
+	return defined && recursed && anonymous && early && objects && spaced && deep && texted && inner;
 }
 
 bool proof::expressions_do_arithmetic ( ) {
