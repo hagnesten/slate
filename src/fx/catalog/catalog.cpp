@@ -9,6 +9,7 @@
 #include "fx/patterns/patterns.h"
 #include "fx/finishes/finishes.h"
 #include "fx/looks/looks.h"
+#include "fx/point_curves/point_curves.h"
 #include "fx/channels/channels.h"
 #include "fx/scenes/scenes.h"
 #include "fx/transitions/transitions.h"
@@ -88,6 +89,26 @@ fx::kind& fx::with_color ( kind& on, const char* name, uint32_t rgb, const char*
 	made.start [ 1 ] = static_cast < float > ( ( rgb >> 8 ) & 255 ) / 255.0f;
 	made.start [ 2 ] = static_cast < float > ( rgb & 255 ) / 255.0f;
 	made.start [ 3 ] = 1.0f;
+	made.tint = true;
+	made.about = about;
+
+	return on;
+}
+
+fx::kind& fx::with_values ( kind& on, const char* name, const float* start, float low, float high, const char* about ) {
+	if ( on.param_count >= param_room )
+		return on;
+
+	param& made = on.params [ on.param_count++ ];
+
+	made.name = name;
+	made.size = 4;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		made.start [ i ] = start [ i ];
+
+	made.low = low;
+	made.high = high;
 	made.about = about;
 
 	return on;
@@ -154,6 +175,7 @@ void fx::catalog_fill ( ) {
 	patterns_add ( );
 	finishes_add ( );
 	looks_add ( );
+	point_curves_add ( );
 	tones_add ( );
 	perspective_add ( );
 	crafts_add ( );

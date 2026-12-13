@@ -34,6 +34,9 @@
     <Filter Include="src\actions\control_actions">
       <UniqueIdentifier>{75CFC184-A75E-411C-BD4F-1863CE9B4FF7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\curve_actions">
+      <UniqueIdentifier>{338DF502-5BDF-4F2D-99B4-746E83E61602}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\depth_actions">
       <UniqueIdentifier>{457B324B-DBF1-4F7B-807C-6EDB7A9FADED}</UniqueIdentifier>
     </Filter>
@@ -370,6 +373,9 @@
     <Filter Include="src\fx\perspective">
       <UniqueIdentifier>{C151EB6D-1ED9-4BF0-B119-134E6ADC0492}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\point_curves">
+      <UniqueIdentifier>{33AB8790-49AE-4157-85DC-D83CDE618FCD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\scene_shaders">
       <UniqueIdentifier>{1401B945-394C-4132-82FB-CD4CBCCA4B80}</UniqueIdentifier>
     </Filter>
@@ -700,6 +706,9 @@
     <Filter Include="src\proof\fx_proof">
       <UniqueIdentifier>{AFBF94A2-DDE3-4900-96F3-7D0D4A89AC85}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\grade_proof">
+      <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\look_proof">
       <UniqueIdentifier>{22715E96-01EA-41D0-A618-2F1E29CC18F5}</UniqueIdentifier>
     </Filter>
@@ -838,6 +847,9 @@
     <Filter Include="src\workbench\views\character">
       <UniqueIdentifier>{C91AA13A-9551-4DF2-A1EB-2AF155C4454A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\curves">
+      <UniqueIdentifier>{3C6DE8B9-8C52-4D6C-8E08-DD5BBC9A73B3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\graph">
       <UniqueIdentifier>{352C12AF-F89B-4148-9AA6-011182881E17}</UniqueIdentifier>
     </Filter>
@@ -896,6 +908,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\control_actions\control_actions.cpp">
       <Filter>src\actions\control_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\curve_actions\curve_actions.cpp">
+      <Filter>src\actions\curve_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp">
       <Filter>src\actions\depth_actions</Filter>
@@ -1209,6 +1224,9 @@
     <ClCompile Include="src\fx\perspective\perspective.cpp">
       <Filter>src\fx\perspective</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\point_curves\point_curves.cpp">
+      <Filter>src\fx\point_curves</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp">
       <Filter>src\fx\scene_shaders</Filter>
     </ClCompile>
@@ -1482,6 +1500,9 @@
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp">
       <Filter>src\proof\fx_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
+      <Filter>src\proof\grade_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\look_proof\look_proof.cpp">
       <Filter>src\proof\look_proof</Filter>
     </ClCompile>
@@ -1605,6 +1626,9 @@
     <ClCompile Include="src\workbench\views\character\character.cpp">
       <Filter>src\workbench\views\character</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\curves\curves.cpp">
+      <Filter>src\workbench\views\curves</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\views\graph\graph.cpp">
       <Filter>src\workbench\views\graph</Filter>
     </ClCompile>
@@ -1661,6 +1685,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\control_actions\control_actions.h">
       <Filter>src\actions\control_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\curve_actions\curve_actions.h">
+      <Filter>src\actions\curve_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\depth_actions\depth_actions.h">
       <Filter>src\actions\depth_actions</Filter>
@@ -1980,6 +2007,9 @@
     <ClInclude Include="src\fx\perspective\perspective.h">
       <Filter>src\fx\perspective</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\point_curves\point_curves.h">
+      <Filter>src\fx\point_curves</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h">
       <Filter>src\fx\scene_shaders</Filter>
     </ClInclude>
@@ -2268,6 +2298,9 @@
     <ClInclude Include="src\proof\fx_proof\fx_proof.h">
       <Filter>src\proof\fx_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\grade_proof\grade_proof.h">
+      <Filter>src\proof\grade_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\look_proof\look_proof.h">
       <Filter>src\proof\look_proof</Filter>
     </ClInclude>
@@ -2390,6 +2423,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\character\character.h">
       <Filter>src\workbench\views\character</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\curves\curves.h">
+      <Filter>src\workbench\views\curves</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\graph\graph.h">
       <Filter>src\workbench\views\graph</Filter>

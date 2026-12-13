@@ -38,6 +38,7 @@ namespace fx {
 		float start [ 4 ] = { };
 		float low = 0.0f;
 		float high = 0.0f;
+		bool tint = false;
 		const char* about = nullptr;
 	};
 
@@ -60,6 +61,8 @@ namespace fx {
 	kind& with_number ( kind& on, const char* name, float start, float low, float high, const char* about );
 
 	kind& with_color ( kind& on, const char* name, uint32_t rgb, const char* about );
+
+	kind& with_values ( kind& on, const char* name, const float* start, float low, float high, const char* about );
 
 	kind& with_point ( kind& on, const char* name, float x, float y, const char* about );
 

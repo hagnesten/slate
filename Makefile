@@ -34,6 +34,7 @@ SOURCES = \
 	src/actions/color_actions/color_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
 	src/actions/control_actions/control_actions.cpp \
+	src/actions/curve_actions/curve_actions.cpp \
 	src/actions/depth_actions/depth_actions.cpp \
 	src/actions/edit_actions/edit_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
@@ -138,6 +139,7 @@ SOURCES = \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
+	src/fx/point_curves/point_curves.cpp \
 	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
@@ -229,6 +231,7 @@ SOURCES = \
 	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
+	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
@@ -270,6 +273,7 @@ SOURCES = \
 	src/workbench/timecode/timecode.cpp \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/character/character.cpp \
+	src/workbench/views/curves/curves.cpp \
 	src/workbench/views/graph/graph.cpp \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
@@ -291,6 +295,7 @@ HEADERS = \
 	src/actions/color_actions/color_actions.h \
 	src/actions/comp_actions/comp_actions.h \
 	src/actions/control_actions/control_actions.h \
+	src/actions/curve_actions/curve_actions.h \
 	src/actions/depth_actions/depth_actions.h \
 	src/actions/edit_actions/edit_actions.h \
 	src/actions/effect_actions/effect_actions.h \
@@ -397,6 +402,7 @@ HEADERS = \
 	src/fx/pattern_shaders/pattern_shaders.h \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
+	src/fx/point_curves/point_curves.h \
 	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \
@@ -493,6 +499,7 @@ HEADERS = \
 	src/proof/draw_proof/draw_proof.h \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
+	src/proof/grade_proof/grade_proof.h \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
@@ -534,6 +541,7 @@ HEADERS = \
 	src/workbench/timecode/timecode.h \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/character/character.h \
+	src/workbench/views/curves/curves.h \
 	src/workbench/views/graph/graph.h \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \

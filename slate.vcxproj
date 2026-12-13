@@ -35,6 +35,7 @@
     <ClCompile Include="src\actions\color_actions\color_actions.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
     <ClCompile Include="src\actions\control_actions\control_actions.cpp" />
+    <ClCompile Include="src\actions\curve_actions\curve_actions.cpp" />
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp" />
     <ClCompile Include="src\actions\edit_actions\edit_actions.cpp" />
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
@@ -139,6 +140,7 @@
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp" />
     <ClCompile Include="src\fx\patterns\patterns.cpp" />
     <ClCompile Include="src\fx\perspective\perspective.cpp" />
+    <ClCompile Include="src\fx\point_curves\point_curves.cpp" />
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\shading\shading.cpp" />
@@ -230,6 +232,7 @@
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
     <ClCompile Include="src\proof\font_proof\font_proof.cpp" />
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp" />
+    <ClCompile Include="src\proof\grade_proof\grade_proof.cpp" />
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
@@ -271,6 +274,7 @@
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
     <ClCompile Include="src\workbench\views\character\character.cpp" />
+    <ClCompile Include="src\workbench\views\curves\curves.cpp" />
     <ClCompile Include="src\workbench\views\graph\graph.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
@@ -292,6 +296,7 @@
     <ClInclude Include="src\actions\color_actions\color_actions.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
     <ClInclude Include="src\actions\control_actions\control_actions.h" />
+    <ClInclude Include="src\actions\curve_actions\curve_actions.h" />
     <ClInclude Include="src\actions\depth_actions\depth_actions.h" />
     <ClInclude Include="src\actions\edit_actions\edit_actions.h" />
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
@@ -398,6 +403,7 @@
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h" />
     <ClInclude Include="src\fx\patterns\patterns.h" />
     <ClInclude Include="src\fx\perspective\perspective.h" />
+    <ClInclude Include="src\fx\point_curves\point_curves.h" />
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\shading\shading.h" />
@@ -494,6 +500,7 @@
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
     <ClInclude Include="src\proof\font_proof\font_proof.h" />
     <ClInclude Include="src\proof\fx_proof\fx_proof.h" />
+    <ClInclude Include="src\proof\grade_proof\grade_proof.h" />
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
     <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
@@ -535,6 +542,7 @@
     <ClInclude Include="src\workbench\timecode\timecode.h" />
     <ClInclude Include="src\workbench\views\bin\bin.h" />
     <ClInclude Include="src\workbench\views\character\character.h" />
+    <ClInclude Include="src\workbench\views\curves\curves.h" />
     <ClInclude Include="src\workbench\views\graph\graph.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />

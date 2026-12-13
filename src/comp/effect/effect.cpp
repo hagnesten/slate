@@ -47,7 +47,7 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 		if ( wanted.size == 1 )
 			values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], wanted.low, wanted.high );
 
-		if ( wanted.size == 4 )
+		if ( wanted.tint )
 			draw::working_param ( values [ i ] );
 	}
 
