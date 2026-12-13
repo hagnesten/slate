@@ -8,6 +8,7 @@
 #include "media/sound/wav/wav.h"
 #include "media/sound/flac/flac.h"
 #include "media/sound/mp3/mp3.h"
+#include "media/sound/aac/aac.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
@@ -248,11 +249,12 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return false;
 
 	bool lossless = media::flac_is ( file.data ( ), file.count ( ) );
-	bool mpeg = !lossless && !media::wav_is ( file.data ( ), file.count ( ) ) && media::mp3_is ( file.data ( ), file.count ( ) );
+	bool advanced = !lossless && media::aac_is ( file.data ( ), file.count ( ) );
+	bool mpeg = !lossless && !advanced && !media::wav_is ( file.data ( ), file.count ( ) ) && media::mp3_is ( file.data ( ), file.count ( ) );
 
-	if ( lossless || mpeg || media::wav_is ( file.data ( ), file.count ( ) ) ) {
+	if ( lossless || advanced || mpeg || media::wav_is ( file.data ( ), file.count ( ) ) ) {
 		media::sound read;
-		bool decoded = lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : mpeg ? media::mp3_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read );
+		bool decoded = lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : advanced ? media::aac_read ( file.data ( ), file.count ( ), read ) : mpeg ? media::mp3_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read );
 
 		if ( !decoded || read.samples.empty ( ) )
 			return false;
@@ -289,7 +291,17 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		into.film.file = static_cast < base::list < uint8_t >&& > ( file );
 
 		if ( !( packaged ? media::mxf_read ( into.film ) : boxed ? media::mkv_read ( into.film ) : quick ? media::mov_read ( into.film ) : media::avi_read ( into.film ) ) || !media::film_picture ( into.film, 0, image ) ) {
+			media::sound heard = static_cast < media::sound&& > ( into.film.audio );
+			bool sound_only = into.film.frames.empty ( );
+
 			into.film = media::film { };
+
+			if ( sound_only && !heard.samples.empty ( ) ) {
+				footage_hear ( into, heard );
+				into.missing = false;
+
+				return true;
+			}
 
 			return false;
 		}
