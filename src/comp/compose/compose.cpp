@@ -334,6 +334,25 @@ void comp::layer_matte ( const composition& in, const layer& which, double time,
 	}
 }
 
+bool comp::layer_fetch_other ( const void* from, int32_t id, double time, draw::canvas& out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	if ( !fetching || !fetching->in || !fetching->which || fetching->depth >= compose_depth || id < 1 )
+		return false;
+
+	const layer* other = compose_layer ( *fetching->in, static_cast < uint64_t > ( id ) );
+
+	if ( !other )
+		return false;
+
+	if ( other == fetching->which )
+		return layer_fetch ( from, time, out );
+
+	layer_picture ( *fetching->in, *other, base::clamp ( time, 0.0, fetching->in->duration ), out, fetching->depth + 1 );
+
+	return true;
+}
+
 void comp::layer_puppet ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture ) {
 	float rest [ puppet_most * 2 ] = { };
 	float now [ puppet_most * 2 ] = { };
@@ -579,6 +598,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.rate = in.rate;
 		start.length = in.duration;
 		start.fetch = layer_fetch;
+		start.fetch_layer = layer_fetch_other;
 		start.from = &fetching;
 		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
 	}

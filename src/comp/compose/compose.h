@@ -16,6 +16,8 @@ namespace comp {
 
 	bool layer_fetch ( const void* from, double time, draw::canvas& out );
 
+	bool layer_fetch_other ( const void* from, int32_t id, double time, draw::canvas& out );
+
 	const layer* compose_layer ( const composition& in, uint64_t id );
 
 	void layer_value ( const composition& in, const layer& which, const char* name, double time, float* out );
