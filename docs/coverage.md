@@ -14,7 +14,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Spacing audit on a 4 px grid | Done | `slate --audit`, `src/studio/audit` |
 | Self-test and capture modes | Done | `slate --self-test`, `slate --capture` |
 | Finder, menus, shortcuts, inspector with "What can I do here?" | Done | `src/studio/finder`, `src/studio/menus`, `src/studio/command`, `src/workbench/views/inspector`; menus, finder and shortcuts run every action, and the inspector's "What can I do here?" (F1) lists what fits the selection |
-| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 431 tools, as `action_list` reports: 171 named actions and one `slate_fx_` tool for each of the 260 effects, each also a script command, a menu entry and a finder entry. Tools for features that are not built yet do not exist |
+| MCP server | Partial | `slate --mcp`, `src/mcp/server`, [docs/mcp](mcp/README.md); 434 tools, as `action_list` reports: 174 named actions and one `slate_fx_` tool for each of the 260 effects, each also a script command, a menu entry and a finder entry. Tools for features that are not built yet do not exist |
 | Watch mode for agents | Done | `src/studio/watch`; `slate --mcp --window`, View > Watch Agent (Ctrl+Shift+W). Labeled cursor, outline on the changed spot, workspace follows, plain-words strip with pace, Pause and Stop. Off by default; tools cannot switch it |
 
 ## Compositions and layers
@@ -66,7 +66,7 @@ Every feature Slate aims to match from After Effects, its state, and where it li
 | Point and planar tracking | Partial | `src/actions/track_actions`; `track_point` follows a patch frame to frame with sub-pixel matching and writes the path to a null layer, with a confidence figure; `track_attach` makes a layer follow it. One point only: no rotation, scale or planar tracking yet |
 | 3D camera tracking | Missing | |
 | Stabilizing | Partial | `track_stabilize` moves a layer against a tracked path so the tracked spot holds still. Position only; no rotation or warp stabilizing yet |
-| Roto brush and refine edge | Missing | |
+| Roto brush and refine edge | Done | `src/comp/roto`, `src/actions/roto_actions`; a stroke over the subject (and optionally over background) teaches a color model of the subject against its surroundings by clustering, the subject is followed frame to frame with the point tracker, and each frame gets a matte from the colors inside the tracked reach, smoothed, sharpened, choked and feathered. Applied before effects, saved with the project (`roto_brush`, `roto_refine`, `roto_clear`); the inspector's Roto row starts a brush or refines the edge. Pictures in [docs/media/roto.png](media/roto.png) |
 | Paint, clone, eraser | Done | `src/comp/stroke`, `src/actions/paint_actions`; brush, clone and eraser strokes with size, hardness, opacity and color, set in the layer's own pixels so they move with it and stay inside its edges, shown for a stretch of time or drawn on over a set time. The clone tool copies from an offset, including earlier strokes. Strokes apply after the layer's effects, are saved with the project and undo like any change (`paint_stroke`, `paint_list`, `paint_remove`, `paint_clear`); the layer inspector's Paint row starts a stroke. Pictures in [docs/media/paint.png](media/paint.png) |
 | Object removal | Missing | |
 

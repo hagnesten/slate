@@ -153,6 +153,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_paint_list` | Lists a layer's paint strokes. |
 | `slate_paint_remove` | Removes stroke number `stroke`, the last when left out. |
 | `slate_paint_clear` | Removes every stroke from a layer. |
+| `slate_roto_brush` | Cuts a subject out of a layer: `keep` is a stroke along it (x,y pairs in the layer's pixels), `drop` an optional stroke over background; it learns the colors at `at`, follows the subject from `from` to `to` and keeps a matte with `feather`, `choke` and `contrast`. |
+| `slate_roto_refine` | Changes a cutout's `feather`, `choke`, `contrast` and `reach`, or turns it `on` and off. |
+| `slate_roto_clear` | Removes a layer's cutout. |
 | `slate_puppet_pin` | Adds a puppet pin `at` x,y in the layer's pixels; it becomes a keyframable property named `pin_1`, `pin_2` and so on. |
 | `slate_puppet_move` | Moves a `pin` (number or name) `to` x,y at `time`, keyframing it, so the layer bends around its other pins. |
 | `slate_puppet_list` | Lists pins with where they rest and where they are now. |

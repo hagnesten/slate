@@ -1,0 +1,15 @@
+comp_create name=Shot width=1280 height=720 rate=24 duration=3
+layer_add_solid name=Sky color=#5d8fc4 width=1280 height=720
+fx_gradient start=#9cc4e8 end=#3d6a9e
+layer_add_shape name=Hill shape=ellipse width=1600 color=#4f7a3a
+property_set property=position value=640,900
+layer_add_shape name=Kite shape=star width=160 color=#e6c34a
+key_add property=position time=0 value=360,300
+key_add property=position time=2 value=900,260
+key_add property=rotation time=0 value=-10
+key_add property=rotation time=2 value=25
+comp_create name=Cutout width=1280 height=720 rate=24 duration=3
+comp_set background=#1b2330
+layer_add_comp source=Shot name=Plate
+roto_brush keep="330,290; 360,300; 390,310" size=40 reach=110 at=0 from=0 to=2 feather=1.5
+comp_time time=1
