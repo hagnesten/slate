@@ -9,5 +9,7 @@ namespace actions {
 
 	bool multicam_switch ( const base::json& args, base::json& result, base::writer& error );
 
+	bool multicam_angle ( const base::json& args, base::json& result, base::writer& error );
+
 	void multicam_actions_add ( );
 }

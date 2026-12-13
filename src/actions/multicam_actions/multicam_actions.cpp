@@ -61,7 +61,9 @@ bool actions::multicam_create ( const base::json& args, base::json& result, base
 	voice.out_point = base::least ( length, base::most ( comp::footage_length ( *heard ), 1.0 / rate ) );
 
 	comp::composition& made = comp::project_add ( name, main->pixels.width, main->pixels.height, rate, length );
+	comp::angle& first = made.angles.emplace ( );
 
+	first.source = main->id;
 	layer_put_top ( made, view );
 
 	if ( sound )
@@ -100,6 +102,10 @@ bool actions::multicam_switch ( const base::json& args, base::json& result, base
 			start = each.start;
 	}
 
+	for ( const comp::angle& each : in->angles )
+		if ( !base::json_find ( args, "offset" ) && each.source == source->id )
+			start = each.offset;
+
 	if ( !live ) {
 		error.add ( "no picture layer is showing at that time, so there is nothing to cut away from" );
 
@@ -131,7 +137,57 @@ bool actions::multicam_switch ( const base::json& args, base::json& result, base
 	return true;
 }
 
+bool actions::multicam_angle ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	const comp::footage* source = comp::project_find_footage ( base::json_text ( args, "footage", "" ) );
+	const comp::footage* main = in && !in->angles.empty ( ) ? comp::project_footage ( in->angles [ 0 ].source ) : nullptr;
+	double offset = base::json_number ( args, "offset", 0.0 );
+	float trust = 1.0f;
+
+	if ( !in )
+		return false;
+
+	if ( !source || source->pixels.width < 1 || !main ) {
+		error.add ( "the composition must come from multicam_create, and 'footage' must be imported picture footage" );
+
+		return false;
+	}
+
+	if ( !base::json_find ( args, "offset" ) && source != main && !source->audio.samples.empty ( ) && !main->audio.samples.empty ( ) )
+		offset = media::sound_offset ( main->audio, source->audio, 30.0, trust );
+
+	comp::angle* found = nullptr;
+
+	for ( comp::angle& each : in->angles )
+		if ( each.source == source->id )
+			found = &each;
+
+	if ( !found ) {
+		if ( in->angles.count ( ) >= 16 ) {
+			error.add ( "a multicam composition holds up to 16 cameras" );
+
+			return false;
+		}
+
+		found = &in->angles.emplace ( );
+		found->source = source->id;
+	}
+
+	found->offset = offset;
+	base::json_put ( result, "footage", source->name.get ( ) );
+	base::json_put ( result, "offset", offset );
+	base::json_put ( result, "angles", static_cast < double > ( in->angles.count ( ) ) );
+
+	return true;
+}
+
 void actions::multicam_actions_add ( ) {
+	action& angle = registry_add ( "multicam_angle", "Add camera angle", "Edit", "Adds a camera to a multicam composition's angle viewer, lined up to the first camera by sound unless an offset is given.", multicam_angle, true );
+
+	with_text ( angle, "comp", false, "Composition name; the open one when left out" );
+	with_text ( angle, "footage", true, "Footage of the camera" );
+	with_number ( angle, "offset", false, "Seconds this camera started after the first; found from the sound when left out" );
+
 	action& offset = registry_add ( "multicam_offset", "Find camera offset", "Edit", "Lines two recordings of the same moment up by their sound and reports how many seconds the second one starts after the first.", multicam_offset, false );
 
 	with_text ( offset, "main", true, "Footage the others are lined up to" );

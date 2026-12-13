@@ -100,6 +100,13 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 		base::json_put ( made, "property", each.property.get ( ) );
 	}
 
+	for ( const angle& each : from.angles ) {
+		base::json& made = base::json_add ( base::json_set ( out, "angles" ) );
+
+		base::json_put ( made, "source", static_cast < double > ( each.source ) );
+		base::json_put ( made, "offset", each.offset );
+	}
+
 	base::json& layers = base::json_set ( out, "layers" );
 
 	layers.kind = base::json_kind::ARRAY;
@@ -148,6 +155,15 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 		made.label = base::text ( base::json_text ( controls->items [ i ], "label", "" ) );
 		made.layer = static_cast < uint64_t > ( base::json_number ( controls->items [ i ], "layer", 0.0 ) );
 		made.property = base::text ( base::json_text ( controls->items [ i ], "property", "" ) );
+	}
+
+	const base::json* angles = base::json_find ( from, "angles" );
+
+	for ( int32_t i = 0; angles && i < angles->items.count ( ); i++ ) {
+		angle& made = out.angles.emplace ( );
+
+		made.source = static_cast < uint64_t > ( base::json_number ( angles->items [ i ], "source", 0.0 ) );
+		made.offset = base::json_number ( angles->items [ i ], "offset", 0.0 );
 	}
 
 	for ( const base::json& each : layers->items ) {

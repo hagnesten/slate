@@ -8,6 +8,11 @@ namespace comp {
 		base::text words;
 	};
 
+	struct angle {
+		uint64_t source = 0;
+		double offset = 0.0;
+	};
+
 	struct exposed {
 		base::text label;
 		uint64_t layer = 0;
@@ -29,6 +34,7 @@ namespace comp {
 		double work_to = -1.0;
 		base::list < marker > markers;
 		base::list < exposed > controls;
+		base::list < angle > angles;
 		base::list < layer > layers;
 	};
 
