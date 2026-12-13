@@ -4,6 +4,7 @@
 #include "actions/script/script.h"
 #include "host/environment/environment.h"
 #include "host/files/files.h"
+#include "host/window/window.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -180,6 +181,22 @@ bool proof::compositions_nest ( ) {
 	comp::project_reset ( );
 
 	return shown && refused == 3;
+}
+
+bool proof::import_dialog_waits_for_the_window ( ) {
+	base::writer out;
+
+	if ( host::window_now.handle )
+		return true;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "footage_browse", out );
+	bool refused = failed == 1 && base::find ( out.get ( ), "needs the Slate window" ) >= 0 && comp::project_now.media.empty ( );
+
+	comp::project_reset ( );
+
+	return refused;
 }
 
 bool proof::footage_imports_and_draws ( ) {

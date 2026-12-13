@@ -16,4 +16,6 @@ namespace proof {
 	bool compositions_nest ( );
 
 	bool footage_imports_and_draws ( );
+
+	bool import_dialog_waits_for_the_window ( );
 }

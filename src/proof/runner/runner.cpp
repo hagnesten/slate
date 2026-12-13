@@ -131,6 +131,7 @@ const proof::entry proof::entries [ ] = {
 	{ "paths_and_strokes_draw", paths_and_strokes_draw },
 	{ "compositions_nest", compositions_nest },
 	{ "footage_imports_and_draws", footage_imports_and_draws },
+	{ "import_dialog_waits_for_the_window", import_dialog_waits_for_the_window },
 	{ "effect_catalog_is_complete", effect_catalog_is_complete },
 	{ "gpu_effects_match_the_processor", gpu_effects_match_the_processor },
 	{ "golden_frames_agree", golden_frames_agree },
