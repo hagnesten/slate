@@ -18,7 +18,10 @@
 #include "comp/compose/compose.h"
 #include "base/math/math.h"
 #include "comp/project/project.h"
+#include "comp/nodes/nodes.h"
 #include "comp/mix/mix.h"
+#include "actions/args/args.h"
+#include "studio/workspaces/workspaces.h"
 #include "host/speaker/speaker.h"
 #include "base/strings/strings.h"
 
@@ -338,6 +341,66 @@ bool studio::view_state ( const base::json& args, base::json& result, base::writ
 	return true;
 }
 
+bool studio::node_graph ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = actions::args_comp ( args, error );
+	comp::node_graph graph;
+	base::json nodes;
+	base::json links;
+
+	if ( !in )
+		return false;
+
+	comp::node_build ( *in, graph );
+	nodes.kind = base::json_kind::ARRAY;
+	links.kind = base::json_kind::ARRAY;
+
+	for ( const comp::node_item& each : graph.items ) {
+		base::json made;
+
+		made.kind = base::json_kind::OBJECT;
+		base::json_put ( made, "name", each.name.get ( ) );
+		base::json_put ( made, "kind", comp::node_kind_names [ static_cast < int32_t > ( each.kind ) ] );
+		base::json_put ( made, "detail", each.detail.get ( ) );
+		base::json_put ( made, "column", static_cast < double > ( each.column ) );
+		base::json_put ( made, "row", static_cast < double > ( each.row ) );
+		base::json_add ( nodes ) = made;
+	}
+
+	for ( const comp::node_link& each : graph.links ) {
+		base::json made;
+
+		made.kind = base::json_kind::OBJECT;
+		base::json_put ( made, "from", graph.items [ each.from ].name.get ( ) );
+		base::json_put ( made, "to", graph.items [ each.to ].name.get ( ) );
+		base::json_put ( made, "kind", comp::link_kind_names [ static_cast < int32_t > ( each.kind ) ] );
+		base::json_add ( links ) = made;
+	}
+
+	base::json_put ( result, "comp", in->name.get ( ) );
+	base::json_put ( result, "count", static_cast < double > ( graph.items.count ( ) ) );
+	base::json_set ( result, "nodes" ) = nodes;
+	base::json_set ( result, "links" ) = links;
+
+	return true;
+}
+
+bool studio::node_view_show ( const base::json& args, base::json& result, base::writer& error ) {
+	dock_slot slot = dock_slot::BOTTOM;
+	const char* named = base::json_text ( args, "slot", "bottom" );
+
+	if ( !dock_slot_named ( named, slot ) ) {
+		error.add ( "slot must be left, right or bottom" );
+
+		return false;
+	}
+
+	workspace_place ( frame_now.active, slot, view_kind::NODES );
+	base::json_put ( result, "workspace", workspace_names [ static_cast < int32_t > ( frame_now.active ) ] );
+	base::json_put ( result, "slot", dock_slot_names [ static_cast < int32_t > ( slot ) ] );
+
+	return true;
+}
+
 void studio::view_actions_add ( ) {
 	actions::with_keys ( actions::with_text ( actions::registry_add ( "view_theme", "Switch theme", "View", "Switches between the dark and light theme, or sets the one named.", view_theme, false ), "theme", false, "dark or light; switches when left out" ), "Ctrl+T" );
 	actions::with_text ( actions::registry_add ( "view_motion", "Interface motion", "View", "Sets how much the interface animates: full, reduced or off. Steps to the next level when none is named.", view_motion, false ), "level", false, "full, reduced or off" );
@@ -364,6 +427,8 @@ void studio::view_actions_add ( ) {
 	actions::with_flag ( watch, "stopped", false, "Refuse the agent's steps until allowed again" );
 	actions::with_keys ( watch, "Ctrl+Shift+W" );
 	actions::registry_add ( "view_state", "Interface state", "View", "Reports the workspace, theme, motion level and whether the finder is open.", view_state, false );
+	actions::with_text ( actions::registry_add ( "node_graph", "Composition nodes", "Composition", "Lists a composition as a graph: each layer, the footage or composition it comes from, the composition it feeds, and its track matte and parent links.", node_graph, false ), "comp", false, "Composition name; the open one when left out" );
+	actions::with_text ( actions::registry_add ( "node_view", "Node view", "Window", "Shows the open composition as connected nodes in a panel: sources on the left, layers in the middle and the composition's output on the right. Click a layer to select it, or a nested composition to open it.", node_view_show, false ), "slot", false, "left, right or bottom; bottom when left out" );
 	actions::with_text ( actions::registry_add ( "view_workspace", "Go to workspace", "Window", "Shows one of the workspaces: edit, motion, color, audio, text, track or deliver.", view_workspace, false ), "name", true, "Workspace name" );
 	panel_actions_add ( );
 	preview_actions_add ( );

@@ -27,7 +27,8 @@ namespace studio {
 		CHARACTER,
 		TRACKER,
 		QUEUE,
-		CURVES
+		CURVES,
+		NODES
 	};
 
 	struct workspace_plan {
@@ -48,7 +49,7 @@ namespace studio {
 
 	constexpr int32_t workspace_count = static_cast < int32_t > ( workspace::COUNT );
 
-	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::CURVES ) + 1;
+	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::NODES ) + 1;
 
 	constexpr int32_t dock_slot_count = static_cast < int32_t > ( dock_slot::COUNT );
 

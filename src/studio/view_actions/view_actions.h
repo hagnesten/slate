@@ -43,5 +43,9 @@ namespace studio {
 
 	bool view_state ( const base::json& args, base::json& result, base::writer& error );
 
+	bool node_graph ( const base::json& args, base::json& result, base::writer& error );
+
+	bool node_view_show ( const base::json& args, base::json& result, base::writer& error );
+
 	void view_actions_add ( );
 }
