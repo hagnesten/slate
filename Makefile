@@ -204,6 +204,8 @@ SOURCES = \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
 	src/media/sound/listen/listen.cpp \
+	src/media/sound/mp3/mp3.cpp \
+	src/media/sound/mp3_synth/mp3_synth.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/spill/spill.cpp \
 	src/media/text/captions/captions.cpp \
@@ -262,6 +264,7 @@ SOURCES = \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
+	src/proof/mp3_proof/mp3_proof.cpp \
 	src/proof/mxf_proof/mxf_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
@@ -513,6 +516,9 @@ HEADERS = \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \
 	src/media/sound/listen/listen.h \
+	src/media/sound/mp3/mp3.h \
+	src/media/sound/mp3_synth/mp3_synth.h \
+	src/media/sound/mp3_tables/mp3_tables.h \
 	src/media/sound/wav/wav.h \
 	src/media/spill/spill.h \
 	src/media/text/captions/captions.h \
@@ -575,6 +581,8 @@ HEADERS = \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
+	src/proof/mp3_proof/mp3_proof.h \
+	src/proof/mp3_samples/mp3_samples.h \
 	src/proof/mxf_proof/mxf_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \

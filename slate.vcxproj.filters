@@ -607,6 +607,15 @@
     <Filter Include="src\media\sound\listen">
       <UniqueIdentifier>{80D1F06D-3A4A-4D43-8494-B1D8CDA0BEA7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\mp3">
+      <UniqueIdentifier>{4C6B7A39-B35B-4DF8-A9C4-455219D07F14}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\mp3_synth">
+      <UniqueIdentifier>{3FB87006-A20C-4E93-96F9-5F602FD092EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\mp3_tables">
+      <UniqueIdentifier>{C77F9E92-4503-487B-A03A-B592D0190F74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
@@ -810,6 +819,12 @@
     </Filter>
     <Filter Include="src\proof\media_proof">
       <UniqueIdentifier>{6A986B54-1FA1-4B63-A24F-05BB7D1458E8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\mp3_proof">
+      <UniqueIdentifier>{3ABB03F3-3221-4026-8FF8-FB76969724F9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\mp3_samples">
+      <UniqueIdentifier>{2FF2C46F-8CC1-4226-83DD-0C25930833FD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\mxf_proof">
       <UniqueIdentifier>{5F7060A7-E215-41DC-A662-A582FEA1A6FE}</UniqueIdentifier>
@@ -1557,6 +1572,12 @@
     <ClCompile Include="src\media\sound\listen\listen.cpp">
       <Filter>src\media\sound\listen</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\mp3\mp3.cpp">
+      <Filter>src\media\sound\mp3</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\mp3_synth\mp3_synth.cpp">
+      <Filter>src\media\sound\mp3_synth</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
@@ -1730,6 +1751,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\media_proof\media_proof.cpp">
       <Filter>src\proof\media_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\mp3_proof\mp3_proof.cpp">
+      <Filter>src\proof\mp3_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp">
       <Filter>src\proof\mxf_proof</Filter>
@@ -2478,6 +2502,15 @@
     <ClInclude Include="src\media\sound\listen\listen.h">
       <Filter>src\media\sound\listen</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\mp3\mp3.h">
+      <Filter>src\media\sound\mp3</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\mp3_synth\mp3_synth.h">
+      <Filter>src\media\sound\mp3_synth</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\mp3_tables\mp3_tables.h">
+      <Filter>src\media\sound\mp3_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>
     </ClInclude>
@@ -2663,6 +2696,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\media_proof\media_proof.h">
       <Filter>src\proof\media_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\mp3_proof\mp3_proof.h">
+      <Filter>src\proof\mp3_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\mp3_samples\mp3_samples.h">
+      <Filter>src\proof\mp3_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h">
       <Filter>src\proof\mxf_proof</Filter>
