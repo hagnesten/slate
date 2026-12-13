@@ -84,7 +84,12 @@ void media::mkv_real ( mkv_writer& into, uint32_t id, double value ) {
 }
 
 void media::mkv_block ( mkv_writer& into, int32_t track, const uint8_t* data, int64_t size ) {
+	mkv_block_at ( into, track, data, size, 0 );
+}
+
+void media::mkv_block_at ( mkv_writer& into, int32_t track, const uint8_t* data, int64_t size, int32_t relative ) {
 	uint64_t whole = static_cast < uint64_t > ( size + 4 );
+	uint16_t stamp = static_cast < uint16_t > ( static_cast < int16_t > ( relative ) );
 
 	into.file.reserve ( into.file.count ( ) + static_cast < int32_t > ( size ) + 16 );
 	into.file.push ( 0xA3 );
@@ -94,8 +99,8 @@ void media::mkv_block ( mkv_writer& into, int32_t track, const uint8_t* data, in
 		into.file.push ( static_cast < uint8_t > ( whole >> ( i * 8 ) ) );
 
 	into.file.push ( static_cast < uint8_t > ( 0x80 | track ) );
-	into.file.push ( 0 );
-	into.file.push ( 0 );
+	into.file.push ( static_cast < uint8_t > ( stamp >> 8 ) );
+	into.file.push ( static_cast < uint8_t > ( stamp ) );
 
 	if ( track == 1 )
 		into.flags_at = spill_at ( into.disk, into.file );
@@ -196,6 +201,24 @@ void media::mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size ) {
 	into.frames++;
 }
 
+void media::mkv_frame_shown ( mkv_writer& into, const uint8_t* data, int32_t size, int32_t display ) {
+	if ( into.grouped ) {
+		mkv_close ( into );
+		spill_flush ( into.disk, into.file );
+	}
+
+	uint64_t time = static_cast < uint64_t > ( static_cast < double > ( into.frames ) * 1000.0 / into.rate + 0.5 );
+	int64_t shown = static_cast < int64_t > ( static_cast < double > ( display ) * 1000.0 / into.rate + 0.5 );
+
+	into.clusters.push ( spill_at ( into.disk, into.file ) - into.segment_at );
+	into.cluster_times.push ( time );
+	mkv_open ( into, 0x1F43B675 );
+	mkv_number ( into, 0xE7, time );
+	mkv_block_at ( into, 1, data, size, static_cast < int32_t > ( shown - static_cast < int64_t > ( time ) ) );
+	into.grouped = true;
+	into.frames++;
+}
+
 void media::mkv_not_key ( mkv_writer& into ) {
 	const uint8_t plain = 0;
 
@@ -219,7 +242,10 @@ void media::mkv_sound ( mkv_writer& into, const float* stereo, int32_t frames ) 
 		packed.push ( static_cast < uint8_t > ( whole >> 8 ) );
 	}
 
-	mkv_block ( into, 2, packed.data ( ), packed.count ( ) );
+	int64_t heard = static_cast < int64_t > ( static_cast < double > ( into.sound_frames ) * 1000.0 / into.sound_rate + 0.5 );
+	int64_t cluster = into.cluster_times.empty ( ) ? 0 : static_cast < int64_t > ( into.cluster_times.back ( ) );
+
+	mkv_block_at ( into, 2, packed.data ( ), packed.count ( ), static_cast < int32_t > ( heard - cluster ) );
 	into.sound_frames += frames;
 }
 
