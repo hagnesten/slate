@@ -198,6 +198,7 @@ const proof::entry proof::entries [ ] = {
 	{ "preview_caches_frames", preview_caches_frames },
 	{ "region_renders_only_inside", region_renders_only_inside },
 	{ "proxies_stand_in_for_footage", proxies_stand_in_for_footage },
+	{ "drafts_compose_smaller", drafts_compose_smaller },
 	{ "mxf_round_trips", mxf_round_trips },
 	{ "scenes_sort_shadow_focus_and_extrude", scenes_sort_shadow_focus_and_extrude },
 	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },

@@ -83,6 +83,81 @@ bool proof::region_renders_only_inside ( ) {
 	return placed && matched && skipped && restored && refused && off;
 }
 
+bool proof::drafts_compose_smaller ( ) {
+	base::writer out;
+	draw::canvas whole;
+	draw::canvas half;
+	draw::canvas full;
+	int32_t kept_w = workbench::preview_now.view_w;
+	int32_t kept_h = workbench::preview_now.view_h;
+	bool kept_drafts = workbench::preview_now.drafts;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Draft width=400 height=200\nlayer_add_solid name=Back color=#203040\nlayer_add_shape name=Disc shape=ellipse width=120 color=#e6c34a\nproperty_set property=position value=\"150,90\"", out ) == 0;
+	comp::composition* open = comp::project_find ( "Draft" );
+
+	if ( !built || !open )
+		return false;
+
+	workbench::preview_now.view_w = 200;
+	workbench::preview_now.view_h = 100;
+	workbench::preview_now.drafts = true;
+	comp::compose_frame ( *open, 0.0, whole );
+	workbench::preview_compose ( *open, 0.0, half );
+
+	bool sized = half.width == 200 && half.height == 100 && whole.width == 400 && comp::compose_now.draft == 1.0f;
+	float worst = 0.0f;
+
+	for ( int32_t y = 0; sized && y < 100; y++ ) {
+		for ( int32_t x = 0; x < 200; x++ ) {
+			for ( int32_t c = 0; c < 4; c++ ) {
+				float mean = 0.0f;
+
+				for ( int32_t k = 0; k < 4; k++ )
+					mean += whole.rgba [ ( ( y * 2 + k / 2 ) * 400 + x * 2 + k % 2 ) * 4 + c ] * 0.25f;
+
+				float gap = base::absolute ( mean - half.rgba [ ( y * 200 + x ) * 4 + c ] );
+
+				worst = gap > worst ? gap : worst;
+			}
+		}
+	}
+
+	bool close = sized && worst < 0.2f;
+	int32_t edges = 0;
+
+	for ( int32_t i = 0; close && i < 200 * 100; i++ ) {
+		float mean = 0.0f;
+		int32_t x = i % 200;
+		int32_t y = i / 200;
+
+		for ( int32_t k = 0; k < 4; k++ )
+			mean += whole.rgba [ ( ( y * 2 + k / 2 ) * 400 + x * 2 + k % 2 ) * 4 + 2 ] * 0.25f;
+
+		edges += base::absolute ( mean - half.rgba [ i * 4 + 2 ] ) > 0.01f ? 1 : 0;
+	}
+
+	bool faithful = close && edges < 600;
+	bool reported = actions::script_run ( "preview_drafts on=false", out ) == 0 && !workbench::preview_now.drafts;
+
+	workbench::preview_compose ( *open, 0.0, full );
+
+	bool off_full = full.width == 400 && full.height == 200;
+
+	actions::script_run ( "preview_drafts on=true\neffect_add effect=gaussian_blur layer=Disc", out );
+	workbench::preview_compose ( *open, 0.0, full );
+
+	bool refused = full.width == 400 && !comp::compose_draftable ( *open );
+
+	workbench::preview_now.view_w = kept_w;
+	workbench::preview_now.view_h = kept_h;
+	workbench::preview_now.drafts = kept_drafts;
+	comp::project_reset ( );
+
+	return faithful && reported && off_full && refused;
+}
+
 bool proof::proxies_stand_in_for_footage ( ) {
 	base::writer movie_path;
 	base::writer proxy_path;

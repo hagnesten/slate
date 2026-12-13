@@ -6,4 +6,6 @@ namespace proof {
 	bool region_renders_only_inside ( );
 
 	bool proxies_stand_in_for_footage ( );
+
+	bool drafts_compose_smaller ( );
 }
