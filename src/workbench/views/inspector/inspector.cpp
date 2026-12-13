@@ -181,6 +181,41 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 		studio::divider_across ( column.x, column.y, column.w );
 		inspector_caption ( studio::cut_top ( column, tall ), title.get ( ) );
 
+		int32_t mode_at = 0;
+		const char* flips [ 2 ] = { "no", "yes" };
+		base::writer number;
+
+		for ( int32_t m = 0; m < comp::mask_mode_count; m++ )
+			if ( on.masks [ i ].mode.is ( comp::mask_modes [ m ] ) )
+				mode_at = m;
+
+		number.number ( i + 1 );
+
+		int32_t mode_picked = inspector_pick ( studio::stage_id ( i, studio::stage_id ( "mask_mode", id ) ), column, tall, "Mode", comp::mask_modes [ mode_at ], comp::mask_modes, comp::mask_mode_count, mode_at );
+		int32_t flip_picked = inspector_pick ( studio::stage_id ( i, studio::stage_id ( "mask_invert", id ) ), column, tall, "Inverted", flips [ on.masks [ i ].inverted ? 1 : 0 ], flips, 2, on.masks [ i ].inverted ? 1 : 0 );
+
+		if ( mode_picked >= 0 || flip_picked >= 0 ) {
+			base::json args;
+			base::json result;
+			base::writer error;
+			base::writer key;
+
+			key.add ( "id:" ).number ( static_cast < int64_t > ( on.id ) );
+			base::json_put ( args, "layer", key.get ( ) );
+			base::json_put ( args, "mask", number.get ( ) );
+
+			if ( mode_picked >= 0 )
+				base::json_put ( args, "mode", comp::mask_modes [ mode_picked ] );
+
+			if ( flip_picked >= 0 )
+				base::json_put ( args, "inverted", flip_picked == 1 );
+
+			actions::registry_call ( "mask_set", args, result, error );
+			target.clip = kept;
+
+			return;
+		}
+
 		for ( comp::property& each : on.masks [ i ].properties ) {
 			base::writer path;
 
