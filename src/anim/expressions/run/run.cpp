@@ -1,5 +1,6 @@
 #include "anim/expressions/run/run.h"
 #include "comp/project/project.h"
+#include "comp/compose/compose.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
@@ -223,7 +224,7 @@ anim::value anim::run_binary ( run_state& state, const char* op, const value& le
 			if ( each.kind == value_kind::STRING )
 				joined.add ( each.string.get ( ) );
 			else
-				joined.fixed ( run_number ( state, each ), 3 );
+				run_format ( run_number ( state, each ), joined );
 		}
 
 		made.kind = value_kind::STRING;
@@ -362,6 +363,23 @@ anim::value anim::run_member ( run_state& state, const value& object, const char
 
 	made.comp = object.comp;
 	made.layer = object.layer;
+
+	if ( object.kind == value_kind::OBJECT && object.index >= 0 && object.index < state.objects.count ( ) ) {
+		const run_object& found = state.objects [ object.index ];
+
+		for ( int32_t i = found.keys.count ( ) - 1; i >= 0; i-- )
+			if ( found.keys [ i ].is ( name ) )
+				return found.values [ i ];
+
+		return made;
+	}
+
+	if ( object.kind == value_kind::LAYER && object.layer && object.comp && ( base::equal ( name, "toComp" ) || base::equal ( name, "fromComp" ) || base::equal ( name, "toWorld" ) || base::equal ( name, "fromWorld" ) ) ) {
+		made.kind = value_kind::CALLABLE;
+		made.string = base::text ( name );
+
+		return made;
+	}
 
 	if ( object.kind == value_kind::COMP && object.comp ) {
 		if ( base::equal ( name, "width" ) )
@@ -571,6 +589,112 @@ anim::value anim::run_loop ( run_state& state, const char* kind, bool forward ) 
 	return value_vector ( parts, on->size );
 }
 
+void anim::run_format ( double number, base::writer& out ) {
+	base::writer digits;
+	int32_t end = 0;
+
+	digits.fixed ( number, 3 );
+	end = digits.size ( );
+
+	while ( end > 0 && digits.get ( ) [ end - 1 ] == '0' )
+		end--;
+
+	if ( end > 0 && digits.get ( ) [ end - 1 ] == '.' )
+		end--;
+
+	out.add ( digits.get ( ), end );
+}
+
+anim::value anim::run_function ( run_state& state, const value& callee, const base::list < value >& args ) {
+	value made;
+
+	if ( callee.index < 0 || callee.index >= state.code->nodes.count ( ) || state.calls >= run_call_depth ) {
+		run_fail ( state, "functions call each other too deeply" );
+
+		return made;
+	}
+
+	const node& function = state.code->nodes [ callee.index ];
+	int32_t mark = state.names.count ( );
+
+	for ( int32_t i = 0; i < function.items.count ( ); i++ ) {
+		state.names.push ( state.code->nodes [ function.items [ i ] ].name );
+		state.values.push ( i < args.count ( ) ? args [ i ] : value_number ( 0.0 ) );
+	}
+
+	state.calls++;
+	run_node ( state, function.a );
+	state.calls--;
+
+	if ( state.returning ) {
+		made = state.returned;
+		state.returning = false;
+		state.returned = value { };
+	}
+
+	while ( state.names.count ( ) > mark ) {
+		state.names.pop ( );
+		state.values.pop ( );
+	}
+
+	return made;
+}
+
+anim::value anim::run_space ( run_state& state, const value& callee, const base::list < value >& args ) {
+	double point [ 4 ] = { };
+	int32_t size = 1;
+	draw::affine place;
+	draw::affine back;
+	float x = 0.0f;
+	float y = 0.0f;
+	bool outward = callee.string.is ( "toComp" ) || callee.string.is ( "toWorld" );
+
+	if ( args.empty ( ) || !run_numbers ( state, args [ 0 ], point, size ) || size < 2 || !callee.comp ) {
+		run_fail ( state, "toComp and fromComp take a point such as [x, y]" );
+
+		return value { };
+	}
+
+	place = comp::layer_place ( *callee.comp, *callee.layer, state.time );
+
+	if ( outward ) {
+		draw::affine_apply ( place, static_cast < float > ( point [ 0 ] ), static_cast < float > ( point [ 1 ] ), x, y );
+	} else {
+		if ( !draw::affine_invert ( place, back ) ) {
+			run_fail ( state, "the layer is scaled to nothing" );
+
+			return value { };
+		}
+
+		draw::affine_apply ( back, static_cast < float > ( point [ 0 ] ), static_cast < float > ( point [ 1 ] ), x, y );
+	}
+
+	point [ 0 ] = x;
+	point [ 1 ] = y;
+
+	return value_vector ( point, size );
+}
+
+bool anim::run_object_set ( run_state& state, const value& object, const char* key, const value& item ) {
+	if ( object.kind != value_kind::OBJECT || object.index < 0 || object.index >= state.objects.count ( ) )
+		return false;
+
+	run_object& found = state.objects [ object.index ];
+
+	for ( int32_t i = 0; i < found.keys.count ( ); i++ ) {
+		if ( found.keys [ i ].is ( key ) ) {
+			found.values [ i ] = item;
+
+			return true;
+		}
+	}
+
+	found.keys.push ( base::text ( key ) );
+	found.values.push ( item );
+
+	return true;
+}
+
 anim::value anim::run_call ( run_state& state, const value& callee, const base::list < value >& args ) {
 	const char* name = callee.string.get ( );
 	int32_t count = args.count ( );
@@ -580,6 +704,12 @@ anim::value anim::run_call ( run_state& state, const value& callee, const base::
 	int32_t size_a = 1;
 	int32_t size_b = 1;
 	value made;
+
+	if ( callee.kind == value_kind::FUNCTION )
+		return run_function ( state, callee, args );
+
+	if ( callee.kind == value_kind::CALLABLE && callee.layer && ( callee.string.is ( "toComp" ) || callee.string.is ( "fromComp" ) || callee.string.is ( "toWorld" ) || callee.string.is ( "fromWorld" ) ) )
+		return run_space ( state, callee, args );
 
 	if ( callee.kind == value_kind::EFFECT ) {
 		if ( !callee.layer || callee.index < 0 || callee.index >= callee.layer->effects.count ( ) || count < 1 ) {
@@ -1017,6 +1147,51 @@ anim::value anim::run_node ( run_state& state, int32_t index ) {
 		return run_call ( state, callee, args );
 	}
 
+	if ( now.kind == node_kind::FUNCTION ) {
+		made.kind = value_kind::FUNCTION;
+		made.index = index;
+		made.comp = state.comp;
+		made.layer = state.layer;
+
+		if ( !now.name.empty ( ) ) {
+			state.names.push ( now.name );
+			state.values.push ( made );
+		}
+
+		return made;
+	}
+
+	if ( now.kind == node_kind::RETURN ) {
+		state.returned = now.a >= 0 ? run_node ( state, now.a ) : value { };
+		state.returning = state.error.empty ( );
+
+		return state.returned;
+	}
+
+	if ( now.kind == node_kind::OBJECT ) {
+		state.objects.emplace ( );
+
+		int32_t slot = state.objects.count ( ) - 1;
+
+		if ( slot > 10000 ) {
+			run_fail ( state, "the expression makes too many objects" );
+
+			return made;
+		}
+
+		for ( int32_t i = 0; i + 1 < now.items.count ( ); i += 2 ) {
+			value item = run_node ( state, now.items [ i + 1 ] );
+
+			state.objects [ slot ].keys.push ( state.code->nodes [ now.items [ i ] ].name );
+			state.objects [ slot ].values.push ( item );
+		}
+
+		made.kind = value_kind::OBJECT;
+		made.index = slot;
+
+		return made;
+	}
+
 	if ( now.kind == node_kind::DECLARE ) {
 		value start = now.a >= 0 ? run_node ( state, now.a ) : value_number ( 0.0 );
 
@@ -1024,6 +1199,23 @@ anim::value anim::run_node ( run_state& state, int32_t index ) {
 		state.values.push ( start );
 
 		return made;
+	}
+
+	if ( now.kind == node_kind::ASSIGN && state.code->nodes [ now.a ].kind == node_kind::MEMBER ) {
+		const node& target = state.code->nodes [ now.a ];
+		value object = run_node ( state, target.a );
+		value right = run_node ( state, now.b );
+
+		if ( !now.name.is ( "=" ) ) {
+			value before = run_member ( state, object, target.name.get ( ) );
+
+			right = run_binary ( state, now.name.get ( ) [ 0 ] == '+' ? "+" : now.name.get ( ) [ 0 ] == '-' ? "-" : now.name.get ( ) [ 0 ] == '*' ? "*" : "/", before, right );
+		}
+
+		if ( !run_object_set ( state, object, target.name.get ( ), right ) )
+			run_fail ( state, "only objects take new fields, such as", target.name.get ( ) );
+
+		return right;
 	}
 
 	if ( now.kind == node_kind::ASSIGN ) {
@@ -1082,7 +1274,10 @@ anim::value anim::run_node ( run_state& state, int32_t index ) {
 			value step = run_node ( state, each );
 			node_kind kind = state.code->nodes [ each ].kind;
 
-			if ( kind != node_kind::DECLARE && kind != node_kind::IF && kind != node_kind::WHILE && kind != node_kind::FOR && !( kind == node_kind::BLOCK && step.kind == value_kind::NOTHING ) )
+			if ( state.returning )
+				return state.returned;
+
+			if ( kind != node_kind::DECLARE && kind != node_kind::IF && kind != node_kind::WHILE && kind != node_kind::FOR && kind != node_kind::FUNCTION && !( kind == node_kind::BLOCK && step.kind == value_kind::NOTHING ) )
 				made = step;
 		}
 
@@ -1097,7 +1292,7 @@ anim::value anim::run_node ( run_state& state, int32_t index ) {
 	}
 
 	if ( now.kind == node_kind::WHILE ) {
-		while ( state.error.empty ( ) && run_truth ( state, run_node ( state, now.a ) ) )
+		while ( state.error.empty ( ) && !state.returning && run_truth ( state, run_node ( state, now.a ) ) )
 			made = run_node ( state, now.b );
 
 		return made;
@@ -1106,9 +1301,11 @@ anim::value anim::run_node ( run_state& state, int32_t index ) {
 	if ( now.kind == node_kind::FOR ) {
 		run_node ( state, now.a );
 
-		while ( state.error.empty ( ) && ( now.b < 0 || run_truth ( state, run_node ( state, now.b ) ) ) ) {
+		while ( state.error.empty ( ) && !state.returning && ( now.b < 0 || run_truth ( state, run_node ( state, now.b ) ) ) ) {
 			made = run_node ( state, now.d );
-			run_node ( state, now.c );
+
+			if ( !state.returning )
+				run_node ( state, now.c );
 		}
 
 		return made;
@@ -1213,4 +1410,52 @@ bool anim::expression_try ( const comp::composition& in, const comp::layer& on, 
 	which.expression = kept;
 
 	return fine;
+}
+
+bool anim::expression_text ( const comp::composition& in, const comp::layer& on, const char* source, double time, base::text& out, base::text& error ) {
+	const program* code = expression_program ( source );
+	run_state state;
+	value words;
+	double parts [ 4 ];
+	int32_t size = 1;
+
+	if ( !code || code->root < 0 || !code->error.empty ( ) ) {
+		error = code ? code->error : base::text ( "the expression could not be read" );
+
+		return false;
+	}
+
+	state.code = code;
+	state.comp = &in;
+	state.layer = &on;
+	state.time = time;
+	words.kind = value_kind::STRING;
+	words.string = on.words;
+	state.names.push ( base::text ( "value" ) );
+	state.values.push ( words );
+
+	value last = run_node ( state, code->root );
+
+	if ( state.error.empty ( ) && last.kind == value_kind::STRING ) {
+		out = last.string;
+
+		return true;
+	}
+
+	if ( state.error.empty ( ) && last.kind != value_kind::NOTHING && run_numbers ( state, last, parts, size ) ) {
+		base::writer shown;
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			shown.add ( i > 0 ? ", " : "" );
+			run_format ( parts [ i ], shown );
+		}
+
+		out = base::text ( shown.get ( ) );
+
+		return true;
+	}
+
+	error = state.error.empty ( ) ? base::text ( "the expression gives no text" ) : state.error;
+
+	return false;
 }
