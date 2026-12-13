@@ -94,6 +94,10 @@ Expressions define functions and objects, drive text and effect settings, and ar
 
 ![Edit workspace](docs/media/edit.png)
 
+Panels move between the left, right and bottom of each workspace by dragging their titles, and the lines between them drag to resize:
+
+![Rearranged panels](docs/media/panels.png)
+
 Every action is reachable from the menus, from the finder (Ctrl+F), from its shortcut, from a script command and from an MCP tool.
 
 ![Finder](docs/media/finder.png)

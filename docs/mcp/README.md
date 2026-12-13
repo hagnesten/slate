@@ -298,6 +298,10 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_view_theme` | Switches between dark and light, or sets the one named. |
 | `slate_view_motion` | Sets interface motion to full, reduced or off. |
 | `slate_view_workspace` | Shows a workspace. |
+| `slate_panel_place` | Puts a panel (`bin`, `inspector`, `timeline`, `effects`, `scopes`, `mixer`, `templates`, `character`, `tracker`, `queue`, `curves` or `none`) in the `left`, `right` or `bottom` slot of a workspace; a panel already shown elsewhere in it trades places. |
+| `slate_panel_size` | Sets the `left` and `right` panel widths in pixels and the `bottom` panel's share of the height. |
+| `slate_panel_reset` | Puts a workspace's panels back where they started, or every workspace's with `workspace=all`. |
+| `slate_panel_layout` | Reports a workspace's panels and their sizes. |
 | `slate_view_finder` | Opens the finder. |
 | `slate_view_state` | Reports workspace, theme, motion level and whether the finder is open. |
 

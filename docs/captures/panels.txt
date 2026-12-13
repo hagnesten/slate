@@ -1,0 +1,11 @@
+comp_create name="Panels" width=1920 height=1080 duration=4
+comp_set background=#14181d
+layer_add_shape name=Ring shape=ellipse width=320 height=320 color=#e6c34a
+property_set property=position value=700,540
+layer_add_shape name=Badge shape=rectangle width=280 height=280 roundness=30 color=#3e7bd6
+property_set property=position value=1220,540
+panel_place slot=left panel=inspector
+panel_place slot=right panel=effects
+panel_size left=360 right=280 bottom=0.32
+comp_time time=1
+layer_select layer=Badge
