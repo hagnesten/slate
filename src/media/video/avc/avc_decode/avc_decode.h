@@ -32,6 +32,7 @@ namespace media {
 		int32_t lane = 0;
 		uint64_t clock = 0;
 		avc_frame scratch;
+		base::list < picture > spares;
 	};
 
 	struct avc_convert_job {
@@ -102,4 +103,8 @@ namespace media {
 	void avc_shown_copy ( const avc_shown& from, picture& out );
 
 	void avc_shown_trim ( avc_player& player, int32_t skip );
+
+	void avc_shown_release ( avc_player& player, avc_shown& shown );
+
+	void avc_shown_reuse ( avc_player& player, avc_shown& shown );
 }

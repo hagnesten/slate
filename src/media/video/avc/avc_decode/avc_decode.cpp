@@ -717,6 +717,7 @@ bool media::avc_shown_ready ( avc_player& player, int32_t place ) {
 	}
 
 	avc_shown_trim ( player, place );
+	avc_shown_reuse ( player, shown );
 	avc_convert_frame ( player.decoder, scratch, shown.image );
 	shown.touched = ++player.clock;
 
@@ -743,9 +744,27 @@ void media::avc_shown_trim ( avc_player& player, int32_t skip ) {
 		if ( held <= 5 || oldest < 0 )
 			return;
 
-		player.shown [ oldest ].image = picture ( );
+		avc_shown_release ( player, player.shown [ oldest ] );
 		player.shown [ oldest ].waiting = true;
 	}
+}
+
+void media::avc_shown_release ( avc_player& player, avc_shown& shown ) {
+	if ( shown.image.rgba.empty ( ) )
+		return;
+
+	if ( player.spares.count ( ) < 2 )
+		player.spares.emplace ( ) = static_cast < picture&& > ( shown.image );
+
+	shown.image = picture ( );
+}
+
+void media::avc_shown_reuse ( avc_player& player, avc_shown& shown ) {
+	if ( !shown.image.rgba.empty ( ) || player.spares.empty ( ) )
+		return;
+
+	shown.image = static_cast < picture&& > ( player.spares [ player.spares.count ( ) - 1 ] );
+	player.spares.pop ( );
 }
 
 void media::avc_shown_copy ( const avc_shown& from, picture& out ) {
@@ -837,7 +856,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 
 			if ( place.on_card && shown_index != index ) {
 				place.waiting = true;
-				place.image = picture ( );
+				avc_shown_release ( player, place );
 
 				continue;
 			}
@@ -850,6 +869,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			}
 
 			avc_shown_trim ( player, ring );
+			avc_shown_reuse ( player, place );
 			avc_convert ( decoder, slot, place.image );
 			place.touched = ++player.clock;
 
