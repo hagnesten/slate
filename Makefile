@@ -50,6 +50,7 @@ SOURCES = \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/roto_actions/roto_actions.cpp \
 	src/actions/script/script.cpp \
+	src/actions/solve_actions/solve_actions.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/text_actions/text_actions.cpp \
 	src/actions/tidy_actions/tidy_actions.cpp \
@@ -81,6 +82,7 @@ SOURCES = \
 	src/comp/property/property.cpp \
 	src/comp/puppet/puppet.cpp \
 	src/comp/roto/roto.cpp \
+	src/comp/solve/solve.cpp \
 	src/comp/stroke/stroke.cpp \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
@@ -213,6 +215,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/runner/runner.cpp \
+	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
@@ -284,6 +287,7 @@ HEADERS = \
 	src/actions/render_actions/render_actions.h \
 	src/actions/roto_actions/roto_actions.h \
 	src/actions/script/script.h \
+	src/actions/solve_actions/solve_actions.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/text_actions/text_actions.h \
 	src/actions/tidy_actions/tidy_actions.h \
@@ -317,6 +321,7 @@ HEADERS = \
 	src/comp/property/property.h \
 	src/comp/puppet/puppet.h \
 	src/comp/roto/roto.h \
+	src/comp/solve/solve.h \
 	src/comp/stroke/stroke.h \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
@@ -454,6 +459,7 @@ HEADERS = \
 	src/proof/media_proof/media_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/runner/runner.h \
+	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/watch_proof/watch_proof.h \

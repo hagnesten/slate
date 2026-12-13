@@ -51,6 +51,7 @@
     <ClCompile Include="src\actions\render_actions\render_actions.cpp" />
     <ClCompile Include="src\actions\roto_actions\roto_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
+    <ClCompile Include="src\actions\solve_actions\solve_actions.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
     <ClCompile Include="src\actions\text_actions\text_actions.cpp" />
     <ClCompile Include="src\actions\tidy_actions\tidy_actions.cpp" />
@@ -82,6 +83,7 @@
     <ClCompile Include="src\comp\property\property.cpp" />
     <ClCompile Include="src\comp\puppet\puppet.cpp" />
     <ClCompile Include="src\comp\roto\roto.cpp" />
+    <ClCompile Include="src\comp\solve\solve.cpp" />
     <ClCompile Include="src\comp\stroke\stroke.cpp" />
     <ClCompile Include="src\draw\affine\affine.cpp" />
     <ClCompile Include="src\draw\blend\blend.cpp" />
@@ -214,6 +216,7 @@
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
+    <ClCompile Include="src\proof\solve_proof\solve_proof.cpp" />
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp" />
@@ -285,6 +288,7 @@
     <ClInclude Include="src\actions\render_actions\render_actions.h" />
     <ClInclude Include="src\actions\roto_actions\roto_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
+    <ClInclude Include="src\actions\solve_actions\solve_actions.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
     <ClInclude Include="src\actions\text_actions\text_actions.h" />
     <ClInclude Include="src\actions\tidy_actions\tidy_actions.h" />
@@ -318,6 +322,7 @@
     <ClInclude Include="src\comp\property\property.h" />
     <ClInclude Include="src\comp\puppet\puppet.h" />
     <ClInclude Include="src\comp\roto\roto.h" />
+    <ClInclude Include="src\comp\solve\solve.h" />
     <ClInclude Include="src\comp\stroke\stroke.h" />
     <ClInclude Include="src\draw\affine\affine.h" />
     <ClInclude Include="src\draw\blend\blend.h" />
@@ -455,6 +460,7 @@
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
+    <ClInclude Include="src\proof\solve_proof\solve_proof.h" />
     <ClInclude Include="src\proof\sound_proof\sound_proof.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />

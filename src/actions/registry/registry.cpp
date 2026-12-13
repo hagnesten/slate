@@ -22,6 +22,7 @@
 #include "actions/puppet_actions/puppet_actions.h"
 #include "actions/roto_actions/roto_actions.h"
 #include "actions/fill_actions/fill_actions.h"
+#include "actions/solve_actions/solve_actions.h"
 #include "actions/track_actions/track_actions.h"
 #include "actions/depth_actions/depth_actions.h"
 #include "actions/text_actions/text_actions.h"
@@ -101,6 +102,7 @@ void actions::registry_fill ( ) {
 	puppet_actions_add ( );
 	roto_actions_add ( );
 	fill_actions_add ( );
+	solve_actions_add ( );
 	track_actions_add ( );
 	depth_actions_add ( );
 	text_actions_add ( );
