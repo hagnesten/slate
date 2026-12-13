@@ -143,6 +143,7 @@ const proof::entry proof::entries [ ] = {
 	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
 	{ "plane_track_follows_a_card", plane_track_follows_a_card },
 	{ "two_point_track_steadies_a_turn", two_point_track_steadies_a_turn },
+	{ "warp_stabilizer_calms_shake", warp_stabilizer_calms_shake },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
 	{ "speech_and_beats_are_found", speech_and_beats_are_found },
 	{ "own_templates_save_and_return", own_templates_save_and_return },

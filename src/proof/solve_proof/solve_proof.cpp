@@ -83,6 +83,69 @@ bool proof::camera_solver_recovers_a_known_move ( ) {
 	return true;
 }
 
+float proof::solve_shake ( const comp::composition& in, const comp::layer& which ) {
+	float total = 0.0f;
+	draw::canvas before;
+	draw::canvas after;
+
+	comp::layer_picture ( in, which, 0.0, before, 0 );
+
+	for ( int32_t f = 1; f < 15; f++ ) {
+		comp::layer_picture ( in, which, static_cast < double > ( f ) / 10.0, after, 0 );
+
+		for ( int32_t y = 60; y < 120; y++ )
+			for ( int32_t x = 110; x < 210; x++ )
+				total += base::absolute ( before.rgba [ ( y * 320 + x ) * 4 ] - after.rgba [ ( y * 320 + x ) * 4 ] );
+
+		before = after;
+	}
+
+	return total;
+}
+
+bool proof::warp_stabilizer_calms_shake ( ) {
+	base::writer out;
+	base::writer script;
+	uint32_t mixed = 7u;
+
+	comp::project_reset ( );
+	script.add ( "comp_create name=Texture width=420 height=260 rate=10 duration=1.5\nlayer_add_solid name=Paper width=420 height=260\nfx_fractal_noise size=14 contrast=350 evolution=20\ncomp_create name=Scene width=320 height=180 rate=10 duration=1.5\nlayer_add_comp source=Texture name=Card" );
+
+	for ( int32_t f = 0; f < 15; f++ ) {
+		mixed = mixed * 1664525u + 1013904223u;
+
+		int32_t dx = static_cast < int32_t > ( mixed >> 28 ) - 8;
+
+		mixed = mixed * 1664525u + 1013904223u;
+
+		int32_t dy = static_cast < int32_t > ( mixed >> 28 ) - 8;
+
+		script.add ( "\nkey_add property=position time=" ).fixed ( static_cast < double > ( f ) / 10.0, 1 ).add ( " value=" ).number ( 160 + dx / 2 ).add ( "," ).number ( 90 + dy / 2 );
+	}
+
+	script.add ( "\ncomp_create name=Shot width=320 height=180 rate=10 duration=1.5\nlayer_add_comp source=Scene name=Plate" );
+
+	bool built = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* shot = comp::project_find ( "Shot" );
+	const comp::layer* plate = shot ? comp::composition_find ( *shot, "Plate" ) : nullptr;
+
+	if ( !built || !plate )
+		return false;
+
+	float shaking = solve_shake ( *shot, *plate );
+
+	actions::script_run ( "stabilize_warp layer=Plate smoothness=1.5 from=0 to=1.4", out );
+	shot = comp::project_find ( "Shot" );
+	plate = comp::composition_find ( *shot, "Plate" );
+
+	float calm = solve_shake ( *shot, *plate );
+	int32_t refused = actions::script_run ( "stabilize_warp layer=Plate smoothness=99", out );
+
+	comp::project_reset ( );
+
+	return shaking > 0.0f && calm < shaking * 0.5f && refused == 1;
+}
+
 bool proof::two_point_track_steadies_a_turn ( ) {
 	base::writer out;
 	draw::canvas early;
