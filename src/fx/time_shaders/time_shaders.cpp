@@ -1,4 +1,5 @@
 #include "fx/time_shaders/time_shaders.h"
+#include "fx/tools/tools.h"
 #include "base/math/math.h"
 
 void fx::posterize_time_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
@@ -68,7 +69,54 @@ bool fx::time_echo_rounds ( const draw::canvas& picture, const float values [ pa
 	return true;
 }
 
+bool fx::time_displacement_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
+	double shift = values [ 0 ] [ 0 ];
+	int32_t slices = base::clamp ( static_cast < int32_t > ( values [ 1 ] [ 0 ] + 0.5f ), 2, 64 );
+	int32_t pixels = picture.width * picture.height;
+	bool used = false;
+	draw::canvas moment;
+
+	if ( !when.fetch || base::absolute ( static_cast < float > ( shift ) ) < 0.0001f || round >= slices )
+		return false;
+
+	extra [ 0 ] = 0.0f;
+	extra [ 1 ] = static_cast < float > ( pixels );
+	extra [ 2 ] = static_cast < float > ( round );
+
+	for ( int32_t i = 0; i < pixels && !used; i++ ) {
+		float rgb [ 3 ] = { 0.5f, 0.5f, 0.5f };
+
+		used = color_get ( picture.rgba.data ( ) + i * 4, rgb ) && base::clamp ( static_cast < int32_t > ( base::clamp ( luma_of ( rgb ), 0.0f, 1.0f ) * static_cast < float > ( slices - 1 ) + 0.5f ), 0, slices - 1 ) == round;
+	}
+
+	double at = when.time + ( static_cast < double > ( round ) / static_cast < double > ( slices - 1 ) * 2.0 - 1.0 ) * shift;
+
+	if ( !used || !when.fetch ( when.from, base::clamp ( at, 0.0, when.length ), moment ) || moment.rgba.count ( ) != picture.rgba.count ( ) )
+		return true;
+
+	extra [ 0 ] = 1.0f;
+	table = picture.rgba;
+
+	for ( int32_t i = 0; i < moment.rgba.count ( ); i++ )
+		table.push ( moment.rgba [ i ] );
+
+	return true;
+}
+
 void fx::time_shaders_add ( ) {
+	shade_named ( "time_displacement",
+		"own = step(0.5, p8.x);"
+		"slices = clamp(floor(p1.x + 0.5), 2, 64);"
+		"index = (pos.y * size.x + pos.x) * own;"
+		"first = item(index);"
+		"seen = step(0.0000001, first.w);"
+		"c = encode(clamp(first / max(first.w, 0.00000001), 0, 1));"
+		"light = clamp(dot3(c, vec(0.2126, 0.7152, 0.0722, 0)), 0, 1);"
+		"slice = clamp(floor(light * (slices - 1) + 0.5), 0, slices - 1);"
+		"hit = own * seen * (1 - step(0.5, abs(slice - p8.z)));"
+		"out = mix(under, item(p8.y * own + index), hit);" );
+	rounds_named ( "time_displacement", time_displacement_rounds );
+
 	shade_named ( "time_echo",
 		"stage = floor(p8.x + 0.5); mode = floor(p4.x + 0.5);"
 		"blending = step(0.5, stage) * (1 - step(1.5, stage));"
