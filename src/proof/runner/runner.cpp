@@ -37,6 +37,7 @@
 #include "proof/speech_proof/speech_proof.h"
 #include "proof/node_proof/node_proof.h"
 #include "proof/alsa_proof/alsa_proof.h"
+#include "proof/drive_proof/drive_proof.h"
 #include "proof/aac_encode_proof/aac_encode_proof.h"
 #include "proof/dwa_proof/dwa_proof.h"
 #include "proof/mp3_proof/mp3_proof.h"
@@ -205,6 +206,9 @@ const proof::entry proof::entries [ ] = {
 	{ "speech_parts_behave", speech_parts_behave },
 	{ "node_view_links_a_composition", node_view_links_a_composition },
 	{ "alsa_plays_through_a_loopback", alsa_plays_through_a_loopback },
+	{ "properties_follow_sound_and_data", properties_follow_sound_and_data },
+	{ "renders_repeat_byte_for_byte", renders_repeat_byte_for_byte },
+	{ "undo_survives_saving", undo_survives_saving },
 	{ "speech_transcribes_like_whisper", speech_transcribes_like_whisper },
 	{ "aac_encodes_and_decodes", aac_encodes_and_decodes },
 	{ "webp_animations_play", webp_animations_play },

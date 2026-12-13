@@ -1,4 +1,6 @@
 #include "proof/output_proof/output_proof.h"
+#include "templates/library/library.h"
+#include "base/memory/memory.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "proof/studio_proof/studio_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
@@ -621,4 +623,34 @@ bool proof::help_panel_lists_and_runs_actions ( ) {
 	studio::frame_now = kept;
 
 	return opened && created && duplicated && closed && keyed;
+}
+
+bool proof::renders_repeat_byte_for_byte ( ) {
+	base::list < uint8_t > files [ 2 ];
+	int32_t compared = 0;
+	bool same = true;
+
+	for ( int32_t i = 0; i < templates::design_count && same; i += 23 ) {
+		for ( int32_t pass = 0; pass < 2; pass++ ) {
+			base::writer path;
+			base::writer script;
+			base::writer out;
+
+			temp_path ( pass ? "slate_proof_again.png" : "slate_proof_once.png", path );
+			comp::project_reset ( );
+			script.add ( "template_apply name=" ).add ( templates::designs [ i ].name ).add ( " title=Again subtitle=Twice\nrender_frame time=1.37 path=\"" ).add ( path.get ( ) ).add ( "\"" );
+
+			if ( actions::script_run ( script.get ( ), out ) != 0 || !host::read_file ( path.get ( ), files [ pass ] ) )
+				same = false;
+
+			host::remove_file ( path.get ( ) );
+		}
+
+		same = same && files [ 0 ].count ( ) > 100 && files [ 0 ].count ( ) == files [ 1 ].count ( ) && base::same ( files [ 0 ].data ( ), files [ 1 ].data ( ), static_cast < size_t > ( files [ 0 ].count ( ) ) );
+		compared++;
+	}
+
+	comp::project_reset ( );
+
+	return same && compared >= 10;
 }

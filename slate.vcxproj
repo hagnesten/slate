@@ -38,6 +38,7 @@
     <ClCompile Include="src\actions\control_actions\control_actions.cpp" />
     <ClCompile Include="src\actions\curve_actions\curve_actions.cpp" />
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp" />
+    <ClCompile Include="src\actions\drive_actions\drive_actions.cpp" />
     <ClCompile Include="src\actions\edit_actions\edit_actions.cpp" />
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
     <ClCompile Include="src\actions\fill_actions\fill_actions.cpp" />
@@ -82,6 +83,7 @@
     <ClCompile Include="src\base\middle\middle.cpp" />
     <ClCompile Include="src\base\ring\ring.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
+    <ClCompile Include="src\base\table\table.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
     <ClCompile Include="src\comp\bezier\bezier.cpp" />
@@ -345,6 +347,7 @@
     <ClCompile Include="src\proof\bus_proof\bus_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
+    <ClCompile Include="src\proof\drive_proof\drive_proof.cpp" />
     <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp" />
     <ClCompile Include="src\proof\exr_proof\exr_proof.cpp" />
     <ClCompile Include="src\proof\flow_proof\flow_proof.cpp" />
@@ -440,6 +443,7 @@
     <ClInclude Include="src\actions\control_actions\control_actions.h" />
     <ClInclude Include="src\actions\curve_actions\curve_actions.h" />
     <ClInclude Include="src\actions\depth_actions\depth_actions.h" />
+    <ClInclude Include="src\actions\drive_actions\drive_actions.h" />
     <ClInclude Include="src\actions\edit_actions\edit_actions.h" />
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />
     <ClInclude Include="src\actions\fill_actions\fill_actions.h" />
@@ -485,6 +489,7 @@
     <ClInclude Include="src\base\middle\middle.h" />
     <ClInclude Include="src\base\ring\ring.h" />
     <ClInclude Include="src\base\strings\strings.h" />
+    <ClInclude Include="src\base\table\table.h" />
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\writer\writer.h" />
@@ -776,6 +781,7 @@
     <ClInclude Include="src\proof\bus_proof\bus_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
+    <ClInclude Include="src\proof\drive_proof\drive_proof.h" />
     <ClInclude Include="src\proof\dwa_proof\dwa_proof.h" />
     <ClInclude Include="src\proof\dwa_samples\dwa_samples.h" />
     <ClInclude Include="src\proof\exr_proof\exr_proof.h" />

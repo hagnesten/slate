@@ -43,6 +43,9 @@
     <Filter Include="src\actions\depth_actions">
       <UniqueIdentifier>{457B324B-DBF1-4F7B-807C-6EDB7A9FADED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\drive_actions">
+      <UniqueIdentifier>{81303E0C-C726-4D05-8163-B136C4A0593D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\edit_actions">
       <UniqueIdentifier>{D330F718-9332-46EC-8F9A-26D1AA411E06}</UniqueIdentifier>
     </Filter>
@@ -186,6 +189,9 @@
     </Filter>
     <Filter Include="src\base\strings">
       <UniqueIdentifier>{D0F46EDE-763E-4D5D-B454-1565C3514A48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\table">
+      <UniqueIdentifier>{72D0DFE1-B074-4523-8417-A8373799B246}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\base\text">
       <UniqueIdentifier>{060DA550-C1A8-4080-80AE-60D00C8A0D96}</UniqueIdentifier>
@@ -1120,6 +1126,9 @@
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\drive_proof">
+      <UniqueIdentifier>{8F878364-CD9C-4021-80CE-A748F7997373}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\dwa_proof">
       <UniqueIdentifier>{C72B7149-66DE-4C07-A840-F0E25FE4ECB6}</UniqueIdentifier>
     </Filter>
@@ -1446,6 +1455,9 @@
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp">
       <Filter>src\actions\depth_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\drive_actions\drive_actions.cpp">
+      <Filter>src\actions\drive_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\edit_actions\edit_actions.cpp">
       <Filter>src\actions\edit_actions</Filter>
     </ClCompile>
@@ -1577,6 +1589,9 @@
     </ClCompile>
     <ClCompile Include="src\base\strings\strings.cpp">
       <Filter>src\base\strings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\table\table.cpp">
+      <Filter>src\base\table</Filter>
     </ClCompile>
     <ClCompile Include="src\base\text\text.cpp">
       <Filter>src\base\text</Filter>
@@ -2367,6 +2382,9 @@
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\drive_proof\drive_proof.cpp">
+      <Filter>src\proof\drive_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp">
       <Filter>src\proof\dwa_proof</Filter>
     </ClCompile>
@@ -2646,6 +2664,9 @@
     <ClInclude Include="src\actions\depth_actions\depth_actions.h">
       <Filter>src\actions\depth_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\drive_actions\drive_actions.h">
+      <Filter>src\actions\drive_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\edit_actions\edit_actions.h">
       <Filter>src\actions\edit_actions</Filter>
     </ClInclude>
@@ -2780,6 +2801,9 @@
     </ClInclude>
     <ClInclude Include="src\base\strings\strings.h">
       <Filter>src\base\strings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\table\table.h">
+      <Filter>src\base\table</Filter>
     </ClInclude>
     <ClInclude Include="src\base\text\text.h">
       <Filter>src\base\text</Filter>
@@ -3653,6 +3677,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\drive_proof\drive_proof.h">
+      <Filter>src\proof\drive_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\dwa_proof\dwa_proof.h">
       <Filter>src\proof\dwa_proof</Filter>

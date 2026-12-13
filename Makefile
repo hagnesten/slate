@@ -51,6 +51,7 @@ SOURCES = \
 	src/actions/control_actions/control_actions.cpp \
 	src/actions/curve_actions/curve_actions.cpp \
 	src/actions/depth_actions/depth_actions.cpp \
+	src/actions/drive_actions/drive_actions.cpp \
 	src/actions/edit_actions/edit_actions.cpp \
 	src/actions/effect_actions/effect_actions.cpp \
 	src/actions/fill_actions/fill_actions.cpp \
@@ -95,6 +96,7 @@ SOURCES = \
 	src/base/middle/middle.cpp \
 	src/base/ring/ring.cpp \
 	src/base/strings/strings.cpp \
+	src/base/table/table.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
 	src/comp/bezier/bezier.cpp \
@@ -358,6 +360,7 @@ SOURCES = \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/drive_proof/drive_proof.cpp \
 	src/proof/dwa_proof/dwa_proof.cpp \
 	src/proof/exr_proof/exr_proof.cpp \
 	src/proof/flow_proof/flow_proof.cpp \
@@ -453,6 +456,7 @@ HEADERS = \
 	src/actions/control_actions/control_actions.h \
 	src/actions/curve_actions/curve_actions.h \
 	src/actions/depth_actions/depth_actions.h \
+	src/actions/drive_actions/drive_actions.h \
 	src/actions/edit_actions/edit_actions.h \
 	src/actions/effect_actions/effect_actions.h \
 	src/actions/fill_actions/fill_actions.h \
@@ -498,6 +502,7 @@ HEADERS = \
 	src/base/middle/middle.h \
 	src/base/ring/ring.h \
 	src/base/strings/strings.h \
+	src/base/table/table.h \
 	src/base/text/text.h \
 	src/base/types/types.h \
 	src/base/writer/writer.h \
@@ -789,6 +794,7 @@ HEADERS = \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/drive_proof/drive_proof.h \
 	src/proof/dwa_proof/dwa_proof.h \
 	src/proof/dwa_samples/dwa_samples.h \
 	src/proof/exr_proof/exr_proof.h \
