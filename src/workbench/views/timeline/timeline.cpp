@@ -182,6 +182,17 @@ void workbench::timeline_view ( draw::rect area ) {
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	timeline_ruler ( ruler, pixels_per_second, rate );
 
+	if ( open && open->work_to > open->work_from ) {
+		float start = base::round ( ruler.x + static_cast < float > ( comp::composition_work_start ( *open ) ) * pixels_per_second );
+		float end = base::round ( ruler.x + static_cast < float > ( comp::composition_work_end ( *open ) ) * pixels_per_second );
+
+		start = base::clamp ( start, ruler.x, ruler.x + ruler.w );
+		end = base::clamp ( end, ruler.x, ruler.x + ruler.w );
+
+		if ( end > start )
+			draw::fill ( target, draw::rect { start, ruler.y + ruler.h - studio::px ( 4.0f ), end - start, studio::px ( 4.0f ) }, studio::ink ( studio::tone::ACCENT ) );
+	}
+
 	for ( int32_t i = 0; open && i < open->markers.count ( ); i++ ) {
 		float x = base::round ( ruler.x + static_cast < float > ( open->markers [ i ].time ) * pixels_per_second );
 

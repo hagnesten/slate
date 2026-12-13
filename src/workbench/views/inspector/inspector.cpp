@@ -292,7 +292,7 @@ void workbench::inspector_view ( draw::rect area ) {
 
 void workbench::inspector_help ( comp::composition* open, comp::layer* chosen, draw::rect body ) {
 	const char* const starting [ 4 ] = { "comp_create", "footage_import", "project_open", "view_finder" };
-	const char* const composing [ 10 ] = { "layer_add_solid", "layer_add_shape", "layer_add_text", "layer_add_path", "footage_import", "layer_add_adjustment", "layer_add_null", "play_toggle", "comp_set", "render_add" };
+	const char* const composing [ 10 ] = { "layer_add_solid", "layer_add_shape", "layer_add_text", "layer_add_path", "comp_work_area", "layer_add_adjustment", "layer_add_null", "play_toggle", "comp_set", "render_add" };
 	const char* const layering [ 10 ] = { "key_add", "mask_add", "effect_add", "layer_set", "layer_duplicate", "layer_move", "layer_remove", "effect_kinds", "play_toggle", "render_add" };
 	const char* const* names = chosen ? layering : open ? composing : starting;
 	int32_t count = chosen || open ? 10 : 4;
