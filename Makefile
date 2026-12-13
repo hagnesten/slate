@@ -124,6 +124,7 @@ SOURCES = \
 	src/fx/stylize/stylize.cpp \
 	src/fx/stylize_shaders/stylize_shaders.cpp \
 	src/fx/table_shaders/table_shaders.cpp \
+	src/fx/time/time.cpp \
 	src/fx/tone_shaders/tone_shaders.cpp \
 	src/fx/tones/tones.cpp \
 	src/fx/tools/tools.cpp \
@@ -350,6 +351,7 @@ HEADERS = \
 	src/fx/stylize/stylize.h \
 	src/fx/stylize_shaders/stylize_shaders.h \
 	src/fx/table_shaders/table_shaders.h \
+	src/fx/time/time.h \
 	src/fx/tone_shaders/tone_shaders.h \
 	src/fx/tones/tones.h \
 	src/fx/tools/tools.h \

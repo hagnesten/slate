@@ -125,6 +125,7 @@
     <ClCompile Include="src\fx\stylize\stylize.cpp" />
     <ClCompile Include="src\fx\stylize_shaders\stylize_shaders.cpp" />
     <ClCompile Include="src\fx\table_shaders\table_shaders.cpp" />
+    <ClCompile Include="src\fx\time\time.cpp" />
     <ClCompile Include="src\fx\tone_shaders\tone_shaders.cpp" />
     <ClCompile Include="src\fx\tones\tones.cpp" />
     <ClCompile Include="src\fx\tools\tools.cpp" />
@@ -351,6 +352,7 @@
     <ClInclude Include="src\fx\stylize\stylize.h" />
     <ClInclude Include="src\fx\stylize_shaders\stylize_shaders.h" />
     <ClInclude Include="src\fx\table_shaders\table_shaders.h" />
+    <ClInclude Include="src\fx\time\time.h" />
     <ClInclude Include="src\fx\tone_shaders\tone_shaders.h" />
     <ClInclude Include="src\fx\tones\tones.h" />
     <ClInclude Include="src\fx\tools\tools.h" />

@@ -328,6 +328,9 @@
     <Filter Include="src\fx\table_shaders">
       <UniqueIdentifier>{4B07A380-C4F2-4175-8209-E48F8CAEF714}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\time">
+      <UniqueIdentifier>{51732017-EE9C-4F09-A386-ED28C725A037}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\tone_shaders">
       <UniqueIdentifier>{7EEB5672-E940-4C4D-BA1D-CD8BA6E3E898}</UniqueIdentifier>
     </Filter>
@@ -1068,6 +1071,9 @@
     <ClCompile Include="src\fx\table_shaders\table_shaders.cpp">
       <Filter>src\fx\table_shaders</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\time\time.cpp">
+      <Filter>src\fx\time</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\tone_shaders\tone_shaders.cpp">
       <Filter>src\fx\tone_shaders</Filter>
     </ClCompile>
@@ -1739,6 +1745,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\table_shaders\table_shaders.h">
       <Filter>src\fx\table_shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\time\time.h">
+      <Filter>src\fx\time</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\tone_shaders\tone_shaders.h">
       <Filter>src\fx\tone_shaders</Filter>
