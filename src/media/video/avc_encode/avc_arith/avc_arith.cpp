@@ -249,6 +249,7 @@ bool media::avc_put_residual ( avc_arith& engine, int32_t category, int32_t flag
 	int32_t sig_base = avc_significant_offsets [ 0 ] [ category ];
 	int32_t last_base = avc_last_offsets [ 0 ] [ category ];
 	int32_t level_base = avc_level_offsets [ category ];
+	bool wide = category == 5;
 	int32_t last = -1;
 
 	for ( int32_t i = start; i <= end; i++ )
@@ -262,7 +263,7 @@ bool media::avc_put_residual ( avc_arith& engine, int32_t category, int32_t flag
 		return false;
 
 	for ( int32_t i = start; i < end; i++ ) {
-		int32_t increment = category == 3 ? base::least ( i / chroma_count, 2 ) : i;
+		int32_t increment = category == 3 ? base::least ( i / chroma_count, 2 ) : wide ? avc_significance8 [ 0 ] [ i ] : i;
 		bool significant = levels [ i ] != 0;
 
 		avc_put_decision ( engine, sig_base + increment, significant ? 1 : 0 );
@@ -270,7 +271,7 @@ bool media::avc_put_residual ( avc_arith& engine, int32_t category, int32_t flag
 		if ( !significant )
 			continue;
 
-		avc_put_decision ( engine, last_base + increment, i == last ? 1 : 0 );
+		avc_put_decision ( engine, last_base + ( wide ? avc_last8 [ i ] : increment ), i == last ? 1 : 0 );
 
 		if ( i == last )
 			break;
