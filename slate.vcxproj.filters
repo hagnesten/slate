@@ -121,6 +121,9 @@
     <Filter Include="src\actions\shape_actions">
       <UniqueIdentifier>{145FBFFD-5B8B-4256-8F4A-3B6A6CB95920}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\sketch_actions">
+      <UniqueIdentifier>{7FEE8D6F-D3D6-4942-9DB2-330454744864}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\solve_actions">
       <UniqueIdentifier>{B2756033-7D23-426E-85E3-4D5A5FF3759E}</UniqueIdentifier>
     </Filter>
@@ -1551,6 +1554,9 @@
     <ClCompile Include="src\actions\shape_actions\shape_actions.cpp">
       <Filter>src\actions\shape_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\sketch_actions\sketch_actions.cpp">
+      <Filter>src\actions\sketch_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\solve_actions\solve_actions.cpp">
       <Filter>src\actions\solve_actions</Filter>
     </ClCompile>
@@ -2774,6 +2780,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\shape_actions\shape_actions.h">
       <Filter>src\actions\shape_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\sketch_actions\sketch_actions.h">
+      <Filter>src\actions\sketch_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\solve_actions\solve_actions.h">
       <Filter>src\actions\solve_actions</Filter>

@@ -280,7 +280,15 @@ bool actions::draw_stroke ( const base::json& args, base::json& result, base::wr
 	return layer_add_path ( forwarded, result, error );
 }
 
+bool actions::footage_reload ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json_put ( result, "reloaded", static_cast < double > ( comp::footage_refresh ( ) ) );
+
+	return true;
+}
+
 void actions::footage_actions_add ( ) {
+	registry_add ( "footage_reload", "Reload changed models", "File", "Reads again every model whose file changed on disk, such as a scene re-exported from Kiln. The open window does this on its own every half second.", footage_reload, true );
+
 	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, lossless WebP, SVG, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
 
 	with_keys ( with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" ), "Ctrl+I" );

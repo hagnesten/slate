@@ -1,4 +1,5 @@
 #include "comp/footage/footage.h"
+#include "comp/project/project.h"
 #include "comp/proxy/proxy.h"
 #include "media/video/mxf/mxf.h"
 #include "media/video/ivf/ivf.h"
@@ -230,6 +231,42 @@ bool comp::footage_load_layer ( footage& into, const char* path, int32_t split )
 	return true;
 }
 
+bool comp::footage_linked ( ) {
+	for ( const footage& each : project_now.media )
+		if ( !each.model.points.empty ( ) )
+			return true;
+
+	return false;
+}
+
+int32_t comp::footage_refresh ( ) {
+	int32_t changed = 0;
+
+	for ( footage& each : project_now.media ) {
+		if ( each.model.points.empty ( ) || each.path.empty ( ) )
+			continue;
+
+		int64_t stamp = host::file_stamp ( each.path.get ( ) );
+
+		if ( stamp < 0 || stamp == each.stamp )
+			continue;
+
+		footage fresh;
+
+		if ( !footage_load ( fresh, each.path.get ( ) ) || fresh.model.points.empty ( ) )
+			continue;
+
+		each.model = fresh.model;
+		each.stamp = fresh.stamp;
+		changed++;
+	}
+
+	if ( changed )
+		project_stamp++;
+
+	return changed;
+}
+
 bool comp::footage_load ( footage& into, const char* path ) {
 	base::list < uint8_t > file;
 	media::picture image;
@@ -266,6 +303,7 @@ bool comp::footage_load ( footage& into, const char* path ) {
 
 		const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
+		into.stamp = host::file_stamp ( path );
 		draw::canvas_size ( into.pixels, 2, 2 );
 		draw::canvas_clear ( into.pixels, clear );
 		into.missing = false;

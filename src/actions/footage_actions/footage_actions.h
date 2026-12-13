@@ -17,5 +17,7 @@ namespace actions {
 
 	bool draw_stroke ( const base::json& args, base::json& result, base::writer& error );
 
+	bool footage_reload ( const base::json& args, base::json& result, base::writer& error );
+
 	void footage_actions_add ( );
 }

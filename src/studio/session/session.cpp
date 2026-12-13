@@ -1,4 +1,5 @@
 #include "studio/session/session.h"
+#include "comp/footage/footage.h"
 #include "studio/frame/frame.h"
 #include "studio/watch/watch.h"
 #include "host/files/files.h"
@@ -104,9 +105,17 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	host::speaker_now.allowed = frame_limit == 0;
 	host::window_now.redraw = session_draw;
 
+	double checked = 0.0;
+
 	while ( session_now.open ) {
 		double began = host::seconds_now ( );
-		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0 && !serving;
+		bool linked = comp::footage_linked ( );
+		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0 && !serving && !linked;
+
+		if ( linked && began - checked > 0.5 ) {
+			checked = began;
+			comp::footage_refresh ( );
+		}
 
 		if ( !host::window_read ( session_now.input, idle ) )
 			break;
@@ -129,7 +138,7 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 		double spent = host::seconds_now ( ) - began;
 
-		double pause = serving && !motion_busy ( ) ? 1.0 / 30.0 : 1.0 / 120.0;
+		double pause = ( serving || linked ) && !motion_busy ( ) ? 1.0 / 30.0 : 1.0 / 120.0;
 
 		if ( spent < pause )
 			host::sleep_for ( pause - spent );

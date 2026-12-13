@@ -29,6 +29,7 @@ namespace comp {
 		base::text proxy_path;
 		int32_t proxy_size = 0;
 		media::mesh_model model;
+		int64_t stamp = 0;
 	};
 
 	struct footage_shown {
@@ -75,6 +76,10 @@ namespace comp {
 	bool footage_load_layer ( footage& into, const char* path, int32_t split );
 
 	bool footage_load ( footage& into, const char* path );
+
+	bool footage_linked ( );
+
+	int32_t footage_refresh ( );
 
 	void footage_name ( const char* path, base::text& out );
 

@@ -77,6 +77,7 @@ SOURCES = \
 	src/actions/scene_actions/scene_actions.cpp \
 	src/actions/script/script.cpp \
 	src/actions/shape_actions/shape_actions.cpp \
+	src/actions/sketch_actions/sketch_actions.cpp \
 	src/actions/solve_actions/solve_actions.cpp \
 	src/actions/template_actions/template_actions.cpp \
 	src/actions/text_actions/text_actions.cpp \
@@ -487,6 +488,7 @@ HEADERS = \
 	src/actions/scene_actions/scene_actions.h \
 	src/actions/script/script.h \
 	src/actions/shape_actions/shape_actions.h \
+	src/actions/sketch_actions/sketch_actions.h \
 	src/actions/solve_actions/solve_actions.h \
 	src/actions/template_actions/template_actions.h \
 	src/actions/text_actions/text_actions.h \

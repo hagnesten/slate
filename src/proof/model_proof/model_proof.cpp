@@ -5,6 +5,7 @@
 #include "comp/compose/compose.h"
 #include "actions/script/script.h"
 #include "host/files/files.h"
+#include "host/clock/clock.h"
 #include "base/base64/base64.h"
 #include "base/strings/strings.h"
 #include "base/memory/memory.h"
@@ -80,11 +81,36 @@ bool proof::models_load_and_draw_in_depth ( ) {
 		drawn = middle [ 0 ] > 0.9f && middle [ 2 ] < 0.05f && covered [ 2 ] > 0.9f && covered [ 0 ] < 0.05f && corner [ 0 ] < 0.01f && corner [ 3 ] > 0.99f;
 	}
 
+	base::writer swapped;
+	base::writer reloaded;
+	bool linked = false;
+	const char* green = "\"baseColorFactor\":[0,1,0,1]";
+	const char* red = "\"baseColorFactor\":[1,0,0,1]";
+	int32_t cut = base::find ( text.get ( ), red );
+
+	if ( drawn && cut >= 0 ) {
+		swapped.add ( text.get ( ), cut ).add ( green ).add ( text.get ( ) + cut + base::length ( red ) );
+		host::sleep_for ( 0.02 );
+
+		bool rewritten = host::write_file ( gltf_path.get ( ), swapped.get ( ), swapped.size ( ) );
+		bool counted = rewritten && actions::script_run ( "footage_reload\nlayer_remove layer=Second\nlayer_remove layer=Cover", reloaded ) == 0 && base::find ( reloaded.get ( ), "\"reloaded\":1" ) >= 0;
+
+		in = comp::project_find ( "Model" );
+
+		if ( counted && in ) {
+			comp::compose_frame ( *in, 0.0, frame );
+
+			const float* middle = frame.rgba.data ( ) + ( 100 * 200 + 100 ) * 4;
+
+			linked = middle [ 1 ] > 0.9f && middle [ 0 ] < 0.05f;
+		}
+	}
+
 	host::remove_file ( gltf_path.get ( ) );
 	host::remove_file ( glb_path.get ( ) );
 	comp::project_reset ( );
 
-	return parsed && binary && built && drawn;
+	return parsed && binary && built && drawn && linked;
 }
 
 bool proof::models_take_textures_and_cast_shadows ( ) {

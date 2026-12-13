@@ -64,6 +64,7 @@
     <ClCompile Include="src\actions\scene_actions\scene_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
     <ClCompile Include="src\actions\shape_actions\shape_actions.cpp" />
+    <ClCompile Include="src\actions\sketch_actions\sketch_actions.cpp" />
     <ClCompile Include="src\actions\solve_actions\solve_actions.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
     <ClCompile Include="src\actions\text_actions\text_actions.cpp" />
@@ -474,6 +475,7 @@
     <ClInclude Include="src\actions\scene_actions\scene_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
     <ClInclude Include="src\actions\shape_actions\shape_actions.h" />
+    <ClInclude Include="src\actions\sketch_actions\sketch_actions.h" />
     <ClInclude Include="src\actions\solve_actions\solve_actions.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
     <ClInclude Include="src\actions\text_actions\text_actions.h" />
