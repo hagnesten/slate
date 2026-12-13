@@ -1,5 +1,10 @@
 #include "draw/svg/svg.h"
+#include "draw/type/type.h"
+#include "draw/working/working.h"
+#include "media/fonts/library/library.h"
+#include "media/fonts/kerning/kerning.h"
 #include "base/strings/strings.h"
+#include "base/writer/writer.h"
 #include "base/math/math.h"
 
 const draw::svg_color_name draw::svg_color_names [ 20 ] = {
@@ -430,10 +435,48 @@ void draw::svg_property ( svg_state& state, const char* name, const char* value 
 	const char* at = value;
 	float number = 0.0f;
 
-	if ( base::equal ( name, "fill" ) ) {
-		svg_color ( value, state.fill );
-	} else if ( base::equal ( name, "stroke" ) ) {
-		svg_color ( value, state.stroke );
+	if ( base::equal ( name, "fill" ) || base::equal ( name, "stroke" ) ) {
+		svg_paint& paint = base::equal ( name, "fill" ) ? state.fill : state.stroke;
+
+		paint.link [ 0 ] = 0;
+
+		if ( base::starts ( base::skip_blank ( value ), "url(" ) ) {
+			svg_link ( value, paint.link );
+			paint.on = paint.link [ 0 ] != 0;
+		} else {
+			svg_color ( value, paint );
+		}
+	} else if ( base::equal ( name, "fill-rule" ) ) {
+		state.even_fill = base::starts ( base::skip_blank ( value ), "evenodd" );
+	} else if ( base::equal ( name, "clip-rule" ) ) {
+		state.even_clip = base::starts ( base::skip_blank ( value ), "evenodd" );
+	} else if ( base::equal ( name, "clip-path" ) ) {
+		svg_link ( value, state.clip_link );
+	} else if ( base::equal ( name, "stroke-dasharray" ) ) {
+		state.dash_count = 0;
+
+		while ( state.dash_count < svg_dash_room / 2 && svg_number ( at, number ) )
+			state.dashes [ state.dash_count++ ] = base::most ( number, 0.0f );
+
+		for ( int32_t i = 0; i < state.dash_count && state.dash_count % 2 == 1 && state.dash_count * 2 <= svg_dash_room; i++ )
+			state.dashes [ state.dash_count + i ] = state.dashes [ i ];
+
+		if ( state.dash_count % 2 == 1 )
+			state.dash_count *= 2;
+	} else if ( base::equal ( name, "stroke-dashoffset" ) && svg_number ( at, number ) ) {
+		state.dash_offset = number;
+	} else if ( base::equal ( name, "font-size" ) && svg_number ( at, number ) ) {
+		state.font_size = base::clamp ( number, 0.0f, 4096.0f );
+	} else if ( base::equal ( name, "font-family" ) ) {
+		svg_copy_name ( value, state.font_family );
+	} else if ( base::equal ( name, "font-weight" ) ) {
+		const char* weight = base::skip_blank ( value );
+
+		state.bold = base::starts ( weight, "bold" ) || ( svg_number ( at, number ) && number >= 600.0f );
+	} else if ( base::equal ( name, "text-anchor" ) ) {
+		const char* anchor = base::skip_blank ( value );
+
+		state.anchor = base::starts ( anchor, "middle" ) ? 1 : base::starts ( anchor, "end" ) ? 2 : 0;
 	} else if ( base::equal ( name, "stroke-width" ) && svg_number ( at, number ) ) {
 		state.stroke_width = base::most ( number, 0.0f );
 	} else if ( base::equal ( name, "opacity" ) && svg_number ( at, number ) ) {
@@ -499,49 +542,42 @@ float draw::svg_length ( const svg_reader& from, const char* name, float otherwi
 	return value && svg_number ( value, number ) ? number : otherwise;
 }
 
-void draw::svg_paint_shape ( const svg_state& state, const outline& shape, canvas& out ) {
-	outline placed;
-	cover covered;
+void draw::svg_link ( const char* value, char* out ) {
+	const char* at = base::skip_blank ( value );
+	int32_t used = 0;
 
-	if ( state.hidden || shape.xs.empty ( ) )
-		return;
+	out [ 0 ] = 0;
 
-	if ( state.fill.on && state.fill_opacity * state.opacity > 0.0f ) {
-		placed = shape;
-		outline_place ( placed, state.place );
-		outline_cover ( placed, out.width, out.height, covered );
-		canvas_cover ( out, covered, state.fill.rgba, state.fill_opacity * state.opacity, blend_mode::NORMAL, 0 );
-	}
+	if ( base::starts ( at, "url(" ) )
+		at += 4;
 
-	if ( state.stroke.on && state.stroke_width > 0.0f && state.stroke_opacity * state.opacity > 0.0f ) {
-		outline_clear ( placed );
-		outline_stroke ( shape, state.stroke_width, placed );
-		outline_place ( placed, state.place );
-		outline_cover_union ( placed, out.width, out.height, covered );
-		canvas_cover ( out, covered, state.stroke.rgba, state.stroke_opacity * state.opacity, blend_mode::NORMAL, 0 );
-	}
+	while ( *at == ' ' || *at == '\'' || *at == '"' || *at == '#' )
+		at++;
+
+	while ( *at && *at != ')' && *at != '\'' && *at != '"' && !svg_blank ( *at ) && used < svg_name_room - 1 )
+		out [ used++ ] = *at++;
+
+	out [ used ] = 0;
 }
 
-void draw::svg_shape ( svg_reader& from, const char* tag, canvas& out ) {
-	svg_state state = from.states.back ( );
-	outline shape;
+void draw::svg_copy_name ( const char* value, char* out ) {
+	const char* at = base::skip_blank ( value );
+	int32_t used = 0;
+
+	while ( *at == '\'' || *at == '"' )
+		at++;
+
+	while ( *at && *at != ',' && *at != '\'' && *at != '"' && used < svg_name_room - 1 )
+		out [ used++ ] = *at++;
+
+	while ( used > 0 && svg_blank ( out [ used - 1 ] ) )
+		used--;
+
+	out [ used ] = 0;
+}
+
+bool draw::svg_outline ( const svg_reader& from, const char* tag, outline& shape ) {
 	const char* value = nullptr;
-
-	for ( const svg_attribute& each : from.attributes )
-		if ( !base::equal ( each.name, "style" ) && !base::equal ( each.name, "transform" ) )
-			svg_property ( state, each.name, each.value );
-
-	if ( ( value = svg_find ( from, "style" ) ) )
-		svg_style ( state, value );
-
-	if ( ( value = svg_find ( from, "transform" ) ) )
-		svg_transform ( value, state.place );
-
-	if ( base::equal ( tag, "g" ) || base::equal ( tag, "svg" ) || base::equal ( tag, "a" ) ) {
-		from.states.push ( state );
-
-		return;
-	}
 
 	if ( base::equal ( tag, "rect" ) ) {
 		float rx = svg_length ( from, "rx", svg_length ( from, "ry", 0.0f ) );
@@ -565,16 +601,669 @@ void draw::svg_shape ( svg_reader& from, const char* tag, canvas& out ) {
 		outline_point ( shape, svg_length ( from, "x1", 0.0f ), svg_length ( from, "y1", 0.0f ) );
 		outline_point ( shape, svg_length ( from, "x2", 0.0f ), svg_length ( from, "y2", 0.0f ) );
 		outline_end ( shape, true );
-		state.fill.on = false;
 	} else if ( base::equal ( tag, "polyline" ) || base::equal ( tag, "polygon" ) ) {
 		if ( ( value = svg_find ( from, "points" ) ) )
 			svg_points ( value, base::equal ( tag, "polygon" ), shape );
 	} else if ( base::equal ( tag, "path" ) ) {
 		if ( ( value = svg_find ( from, "d" ) ) )
 			svg_path ( value, shape );
+	} else {
+		return false;
 	}
 
-	svg_paint_shape ( state, shape, out );
+	return !shape.xs.empty ( );
+}
+
+void draw::svg_bounds ( const outline& shape, float* box ) {
+	float low_x = 1.0e30f;
+	float low_y = 1.0e30f;
+	float high_x = -1.0e30f;
+	float high_y = -1.0e30f;
+
+	for ( int32_t i = 0; i < shape.xs.count ( ); i++ ) {
+		low_x = base::least ( low_x, shape.xs [ i ] );
+		low_y = base::least ( low_y, shape.ys [ i ] );
+		high_x = base::most ( high_x, shape.xs [ i ] );
+		high_y = base::most ( high_y, shape.ys [ i ] );
+	}
+
+	box [ 0 ] = shape.xs.empty ( ) ? 0.0f : low_x;
+	box [ 1 ] = shape.xs.empty ( ) ? 0.0f : low_y;
+	box [ 2 ] = shape.xs.empty ( ) ? 0.0f : high_x - low_x;
+	box [ 3 ] = shape.xs.empty ( ) ? 0.0f : high_y - low_y;
+}
+
+void draw::svg_stop_read ( const svg_reader& from, svg_gradient& into ) {
+	svg_stop& made = into.stops.emplace ( );
+	svg_paint color;
+	float opacity = 1.0f;
+
+	color.on = true;
+
+	for ( const svg_attribute& each : from.attributes ) {
+		const char* at = each.value;
+		float number = 0.0f;
+
+		if ( base::equal ( each.name, "offset" ) && svg_number ( at, number ) )
+			made.offset = base::clamp ( *at == '%' ? number / 100.0f : number, 0.0f, 1.0f );
+
+		if ( base::equal ( each.name, "stop-color" ) )
+			svg_color ( each.value, color );
+
+		if ( base::equal ( each.name, "stop-opacity" ) && svg_number ( at, number ) )
+			opacity = base::clamp ( number, 0.0f, 1.0f );
+
+		if ( !base::equal ( each.name, "style" ) )
+			continue;
+
+		const char* scan = each.value;
+
+		while ( *scan ) {
+			char name [ 32 ] = { };
+			char held [ 128 ] = { };
+			int32_t used = 0;
+
+			scan = base::skip_blank ( scan );
+
+			while ( *scan && *scan != ':' && *scan != ';' ) {
+				if ( used < 31 && !svg_blank ( *scan ) )
+					name [ used++ ] = *scan;
+
+				scan++;
+			}
+
+			used = 0;
+			scan += *scan == ':' ? 1 : 0;
+
+			while ( *scan && *scan != ';' ) {
+				if ( used < 127 )
+					held [ used++ ] = *scan;
+
+				scan++;
+			}
+
+			scan += *scan == ';' ? 1 : 0;
+
+			const char* value = held;
+
+			if ( base::equal ( name, "stop-color" ) )
+				svg_color ( held, color );
+
+			if ( base::equal ( name, "stop-opacity" ) && svg_number ( value, number ) )
+				opacity = base::clamp ( number, 0.0f, 1.0f );
+		}
+	}
+
+	if ( into.stops.count ( ) > 1 )
+		made.offset = base::most ( made.offset, into.stops [ into.stops.count ( ) - 2 ].offset );
+
+	for ( int32_t c = 0; c < 4; c++ )
+		made.rgba [ c ] = color.rgba [ c ];
+
+	made.rgba [ 3 ] *= opacity;
+}
+
+void draw::svg_gradient_read ( const svg_reader& from, bool radial, svg_gradient& into ) {
+	float* const slots [ 9 ] = { &into.x1, &into.y1, &into.x2, &into.y2, &into.cx, &into.cy, &into.r, &into.fx, &into.fy };
+	const char* const names [ 9 ] = { "x1", "y1", "x2", "y2", "cx", "cy", "r", "fx", "fy" };
+
+	into.radial = radial;
+
+	for ( const svg_attribute& each : from.attributes ) {
+		const char* at = each.value;
+		float number = 0.0f;
+
+		if ( base::equal ( each.name, "id" ) )
+			svg_copy_name ( each.value, into.id );
+
+		if ( base::equal ( each.name, "href" ) )
+			svg_link ( each.value, into.link );
+
+		if ( base::equal ( each.name, "gradientUnits" ) )
+			into.user = base::starts ( base::skip_blank ( each.value ), "userSpaceOnUse" );
+
+		if ( base::equal ( each.name, "gradientTransform" ) )
+			svg_transform ( each.value, into.shift );
+
+		if ( base::equal ( each.name, "spreadMethod" ) )
+			into.spread = base::starts ( base::skip_blank ( each.value ), "reflect" ) ? 1 : base::starts ( base::skip_blank ( each.value ), "repeat" ) ? 2 : 0;
+
+		for ( int32_t k = 0; k < 9; k++ )
+			if ( base::equal ( each.name, names [ k ] ) && svg_number ( at, number ) )
+				*slots [ k ] = *at == '%' ? number / 100.0f : number;
+	}
+}
+
+void draw::svg_collect ( const uint8_t* data, int64_t size, svg_reader& into ) {
+	svg_reader scan;
+	const char* name = nullptr;
+	bool closing = false;
+	bool empty = false;
+	int32_t gradient = -1;
+	int32_t clip = -1;
+
+	scan.text.resize ( static_cast < int32_t > ( size ) + 1 );
+
+	for ( int64_t i = 0; i < size; i++ )
+		scan.text [ static_cast < int32_t > ( i ) ] = data [ i ] ? static_cast < char > ( data [ i ] ) : ' ';
+
+	scan.text.back ( ) = 0;
+
+	while ( svg_tag ( scan, name, closing, empty ) ) {
+		bool linear = base::equal ( name, "linearGradient" );
+		bool radial = base::equal ( name, "radialGradient" );
+
+		if ( closing ) {
+			gradient = linear || radial ? -1 : gradient;
+			clip = base::equal ( name, "clipPath" ) ? -1 : clip;
+
+			continue;
+		}
+
+		if ( ( linear || radial ) && into.gradients.count ( ) < 1024 ) {
+			svg_gradient_read ( scan, radial, into.gradients.emplace ( ) );
+			gradient = empty ? -1 : into.gradients.count ( ) - 1;
+
+			continue;
+		}
+
+		if ( base::equal ( name, "stop" ) && gradient >= 0 && into.gradients [ gradient ].stops.count ( ) < 256 ) {
+			svg_stop_read ( scan, into.gradients [ gradient ] );
+
+			continue;
+		}
+
+		if ( base::equal ( name, "clipPath" ) && into.clips.count ( ) < 1024 ) {
+			svg_clip& made = into.clips.emplace ( );
+			const char* id = svg_find ( scan, "id" );
+			const char* units = svg_find ( scan, "clipPathUnits" );
+
+			if ( id )
+				svg_copy_name ( id, made.id );
+
+			made.box = units && base::starts ( base::skip_blank ( units ), "objectBoundingBox" );
+			clip = empty ? -1 : into.clips.count ( ) - 1;
+
+			continue;
+		}
+
+		if ( clip < 0 )
+			continue;
+
+		outline shape;
+		const char* value = nullptr;
+
+		if ( !svg_outline ( scan, name, shape ) )
+			continue;
+
+		if ( ( value = svg_find ( scan, "transform" ) ) ) {
+			affine moved;
+
+			svg_transform ( value, moved );
+			outline_place ( shape, moved );
+		}
+
+		if ( ( value = svg_find ( scan, "clip-rule" ) ) )
+			into.clips [ clip ].even = base::starts ( base::skip_blank ( value ), "evenodd" );
+
+		outline_join ( into.clips [ clip ].shape, shape );
+	}
+}
+
+int32_t draw::svg_gradient_find ( const svg_reader& from, const char* id ) {
+	for ( int32_t i = 0; i < from.gradients.count ( ) && id [ 0 ]; i++ )
+		if ( base::equal ( from.gradients [ i ].id, id ) )
+			return i;
+
+	return -1;
+}
+
+void draw::svg_gradient_color ( const svg_gradient& gradient, const base::list < svg_stop >& stops, float t, float* rgba ) {
+	if ( gradient.spread == 1 ) {
+		t = base::absolute ( t );
+		t -= 2.0f * base::floor ( t * 0.5f );
+		t = t > 1.0f ? 2.0f - t : t;
+	} else if ( gradient.spread == 2 ) {
+		t -= base::floor ( t );
+	}
+
+	t = base::clamp ( t, 0.0f, 1.0f );
+
+	if ( stops.empty ( ) ) {
+		rgba [ 3 ] = 0.0f;
+
+		return;
+	}
+
+	if ( t <= stops [ 0 ].offset || stops.count ( ) == 1 ) {
+		for ( int32_t c = 0; c < 4; c++ )
+			rgba [ c ] = stops [ 0 ].rgba [ c ];
+
+		return;
+	}
+
+	for ( int32_t i = 1; i < stops.count ( ); i++ ) {
+		if ( t > stops [ i ].offset && i + 1 < stops.count ( ) )
+			continue;
+
+		float span = stops [ i ].offset - stops [ i - 1 ].offset;
+		float along = span > 0.00001f ? base::clamp ( ( t - stops [ i - 1 ].offset ) / span, 0.0f, 1.0f ) : 1.0f;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			rgba [ c ] = base::mix ( stops [ i - 1 ].rgba [ c ], stops [ i ].rgba [ c ], along );
+
+		return;
+	}
+}
+
+void draw::svg_gradient_cover ( const svg_reader& from, const svg_gradient& gradient, const affine& place, const float* box, const cover& covered, float opacity, const base::list < float >* mask, canvas& out ) {
+	const base::list < svg_stop >* stops = &gradient.stops;
+	affine space = gradient.shift;
+	affine inverse;
+
+	if ( stops->empty ( ) ) {
+		int32_t linked = svg_gradient_find ( from, gradient.link );
+
+		if ( linked >= 0 )
+			stops = &from.gradients [ linked ].stops;
+	}
+
+	if ( !gradient.user )
+		space = affine_join ( affine_join ( affine_move ( box [ 0 ], box [ 1 ] ), affine_scale ( base::most ( box [ 2 ], 0.0001f ), base::most ( box [ 3 ], 0.0001f ) ) ), space );
+
+	if ( !affine_invert ( affine_join ( place, space ), inverse ) )
+		return;
+
+	float focus_x = gradient.fx < -1.0e29f ? gradient.cx : gradient.fx;
+	float focus_y = gradient.fy < -1.0e29f ? gradient.cy : gradient.fy;
+
+	for ( int32_t y = 0; y < covered.height; y++ ) {
+		for ( int32_t x = 0; x < covered.width; x++ ) {
+			float amount = covered.alpha [ y * covered.width + x ];
+			int32_t px = covered.x + x;
+			int32_t py = covered.y + y;
+
+			if ( mask )
+				amount *= ( *mask ) [ py * out.width + px ];
+
+			if ( amount <= 0.0f )
+				continue;
+
+			float gx = 0.0f;
+			float gy = 0.0f;
+			float t = 0.0f;
+			float encoded [ 4 ];
+			float linear [ 3 ];
+
+			affine_apply ( inverse, static_cast < float > ( px ) + 0.5f, static_cast < float > ( py ) + 0.5f, gx, gy );
+
+			if ( gradient.radial ) {
+				float cd_x = gradient.cx - focus_x;
+				float cd_y = gradient.cy - focus_y;
+				float pd_x = gx - focus_x;
+				float pd_y = gy - focus_y;
+				float a = cd_x * cd_x + cd_y * cd_y - gradient.r * gradient.r;
+				float b = pd_x * cd_x + pd_y * cd_y;
+				float c = pd_x * pd_x + pd_y * pd_y;
+
+				if ( base::absolute ( a ) < 0.000001f )
+					t = b != 0.0f ? c / ( 2.0f * b ) : 0.0f;
+				else
+					t = ( b - base::root ( base::most ( b * b - a * c, 0.0f ) ) ) / a;
+			} else {
+				float dx = gradient.x2 - gradient.x1;
+				float dy = gradient.y2 - gradient.y1;
+				float length = dx * dx + dy * dy;
+
+				t = length > 0.0000001f ? ( ( gx - gradient.x1 ) * dx + ( gy - gradient.y1 ) * dy ) / length : 0.0f;
+			}
+
+			svg_gradient_color ( gradient, *stops, t, encoded );
+			working_color ( encoded, linear );
+			blend_over ( out.rgba.data ( ) + ( py * out.width + px ) * 4, linear, base::clamp ( amount * encoded [ 3 ] * opacity, 0.0f, 1.0f ), blend_mode::NORMAL, static_cast < uint32_t > ( px ), static_cast < uint32_t > ( py ), 0 );
+		}
+	}
+}
+
+void draw::svg_mask_cover ( const base::list < float >* mask, int32_t width, cover& covered ) {
+	if ( !mask )
+		return;
+
+	for ( int32_t y = 0; y < covered.height; y++ )
+		for ( int32_t x = 0; x < covered.width; x++ )
+			covered.alpha [ y * covered.width + x ] *= ( *mask ) [ ( covered.y + y ) * width + covered.x + x ];
+}
+
+void draw::svg_clip_make ( svg_reader& from, svg_state& state, const float* box, int32_t width, int32_t height ) {
+	const svg_clip* found = nullptr;
+	outline shape;
+	cover covered;
+
+	for ( const svg_clip& each : from.clips )
+		if ( state.clip_link [ 0 ] && base::equal ( each.id, state.clip_link ) )
+			found = &each;
+
+	state.clip_link [ 0 ] = 0;
+
+	if ( !found || from.masks.count ( ) >= 4096 )
+		return;
+
+	shape = found->shape;
+
+	if ( found->box )
+		outline_place ( shape, affine_join ( affine_move ( box [ 0 ], box [ 1 ] ), affine_scale ( box [ 2 ], box [ 3 ] ) ) );
+
+	outline_place ( shape, state.place );
+	outline_cover ( shape, width, height, covered, found->even || state.even_clip );
+
+	base::list < float >& made = from.masks.emplace ( );
+
+	made.resize ( width * height );
+
+	for ( int32_t y = 0; y < covered.height; y++ )
+		for ( int32_t x = 0; x < covered.width; x++ )
+			made [ ( covered.y + y ) * width + covered.x + x ] = covered.alpha [ y * covered.width + x ];
+
+	if ( state.clip >= 0 )
+		for ( int32_t i = 0; i < width * height; i++ )
+			made [ i ] *= from.masks [ state.clip ] [ i ];
+
+	state.clip = from.masks.count ( ) - 1;
+}
+
+void draw::svg_fill_paint ( const svg_reader& from, const svg_state& state, const svg_paint& paint, const outline& placed, const float* box, float opacity, bool even, bool joined, canvas& out ) {
+	cover covered;
+	const base::list < float >* mask = state.clip >= 0 ? &from.masks [ state.clip ] : nullptr;
+
+	if ( joined )
+		outline_cover_union ( placed, out.width, out.height, covered );
+	else
+		outline_cover ( placed, out.width, out.height, covered, even );
+
+	if ( paint.link [ 0 ] ) {
+		int32_t found = svg_gradient_find ( from, paint.link );
+
+		if ( found >= 0 )
+			svg_gradient_cover ( from, from.gradients [ found ], state.place, box, covered, opacity, mask, out );
+
+		return;
+	}
+
+	svg_mask_cover ( mask, out.width, covered );
+	canvas_cover ( out, covered, paint.rgba, opacity, blend_mode::NORMAL, 0 );
+}
+
+void draw::svg_paint_shape ( const svg_reader& from, const svg_state& state, const outline& shape, canvas& out ) {
+	outline placed;
+	outline dashed;
+	float box [ 4 ];
+
+	if ( state.hidden || shape.xs.empty ( ) )
+		return;
+
+	svg_bounds ( shape, box );
+
+	if ( state.fill.on && state.fill_opacity * state.opacity > 0.0f ) {
+		placed = shape;
+		outline_place ( placed, state.place );
+		svg_fill_paint ( from, state, state.fill, placed, box, state.fill_opacity * state.opacity, state.even_fill, false, out );
+	}
+
+	if ( state.stroke.on && state.stroke_width > 0.0f && state.stroke_opacity * state.opacity > 0.0f ) {
+		outline_clear ( placed );
+
+		if ( state.dash_count > 0 ) {
+			outline_dash ( shape, state.dashes, state.dash_count, state.dash_offset, dashed );
+			outline_stroke ( dashed, state.stroke_width, placed );
+		} else {
+			outline_stroke ( shape, state.stroke_width, placed );
+		}
+
+		outline_place ( placed, state.place );
+		svg_fill_paint ( from, state, state.stroke, placed, box, state.stroke_opacity * state.opacity, false, true, out );
+	}
+}
+
+int32_t draw::svg_entity ( const char* at, uint32_t& code ) {
+	const char* const names [ 5 ] = { "&amp;", "&lt;", "&gt;", "&quot;", "&apos;" };
+	const uint32_t codes [ 5 ] = { '&', '<', '>', '"', '\'' };
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+		if ( !base::starts ( at, names [ i ] ) )
+			continue;
+
+		code = codes [ i ];
+
+		return base::length ( names [ i ] );
+	}
+
+	if ( at [ 1 ] != '#' )
+		return 0;
+
+	bool hex = at [ 2 ] == 'x' || at [ 2 ] == 'X';
+	int32_t read = hex ? 3 : 2;
+	uint32_t value = 0;
+
+	while ( at [ read ] && at [ read ] != ';' && read < 12 ) {
+		char letter = base::lower ( at [ read ] );
+		uint32_t digit = letter >= '0' && letter <= '9' ? static_cast < uint32_t > ( letter - '0' ) : hex && letter >= 'a' && letter <= 'f' ? static_cast < uint32_t > ( letter - 'a' + 10 ) : 99u;
+
+		if ( digit > ( hex ? 15u : 9u ) )
+			return 0;
+
+		value = value * ( hex ? 16u : 10u ) + digit;
+		read++;
+	}
+
+	if ( at [ read ] != ';' )
+		return 0;
+
+	code = value;
+
+	return read + 1;
+}
+
+void draw::svg_text_run ( const svg_state& state, const char* words, int32_t size, float x, float y, outline& out, float& advance ) {
+	const media::font_face* face = state.font_family [ 0 ] ? media::library_face ( state.font_family, state.bold ? "Bold" : "Regular" ) : nullptr;
+	base::list < media::font_point > points;
+	int32_t previous = -1;
+	int32_t at = 0;
+
+	advance = 0.0f;
+
+	if ( !face && type_load ( ) )
+		face = state.bold && type_shared.faces [ 1 ].ready ? &type_shared.faces [ 1 ] : &type_shared.faces [ 0 ];
+
+	if ( !face || face->units <= 0 )
+		return;
+
+	float scale = state.font_size / static_cast < float > ( face->units );
+
+	while ( at < size ) {
+		uint32_t code = 0;
+		int32_t ring = 0;
+
+		at += base::next_code ( words + at, code );
+
+		int32_t glyph = media::font_glyph ( *face, code );
+
+		if ( previous >= 0 )
+			advance += media::font_kern ( *face, previous, glyph ) * scale;
+
+		previous = glyph;
+		points.clear ( );
+
+		if ( media::font_outline ( *face, glyph, points ) ) {
+			for ( int32_t i = 0; i < points.count ( ); i++ ) {
+				if ( !points [ i ].last )
+					continue;
+
+				outline_font_ring ( points.data ( ) + ring, i + 1 - ring, scale, x + advance, y, out );
+				ring = i + 1;
+			}
+		}
+
+		advance += media::font_advance ( *face, glyph ) * scale;
+	}
+}
+
+void draw::svg_text ( svg_reader& from, svg_state state, canvas& out ) {
+	base::list < svg_state > saved;
+	base::list < svg_state > looks;
+	base::list < outline > shapes;
+	base::writer words;
+	float pen_x = svg_length ( from, "x", 0.0f );
+	float pen_y = svg_length ( from, "y", 0.0f );
+	float chunk_x = pen_x;
+	int32_t anchor = state.anchor;
+
+	state.fill.on = state.fill.on || state.fill.link [ 0 ];
+	const char* name = nullptr;
+	bool closing = false;
+	bool empty = false;
+	bool spaced = true;
+	char* text = from.text.data ( );
+	int32_t size = from.text.count ( ) - 1;
+
+	for ( ; ; ) {
+		while ( from.at < size && text [ from.at ] != '<' ) {
+			uint32_t code = static_cast < uint8_t > ( text [ from.at ] );
+			int32_t used = text [ from.at ] == '&' ? svg_entity ( text + from.at, code ) : 0;
+
+			from.at += used > 0 ? used : 1;
+
+			if ( code == '\n' || code == '\r' || code == '\t' )
+				code = ' ';
+
+			if ( code == ' ' && spaced )
+				continue;
+
+			spaced = code == ' ';
+
+			if ( code < 0x80 || used == 0 ) {
+				words.letter ( static_cast < char > ( code ) );
+
+				continue;
+			}
+
+			if ( code < 0x800 ) {
+				words.letter ( static_cast < char > ( 0xC0 | ( code >> 6 ) ) );
+			} else {
+				words.letter ( static_cast < char > ( 0xE0 | ( code >> 12 ) ) );
+				words.letter ( static_cast < char > ( 0x80 | ( ( code >> 6 ) & 0x3F ) ) );
+			}
+
+			words.letter ( static_cast < char > ( 0x80 | ( code & 0x3F ) ) );
+		}
+
+		float advance = 0.0f;
+		int32_t length = words.size ( );
+
+		while ( length > 0 && words.get ( ) [ length - 1 ] == ' ' && from.at < size && text [ from.at + 1 ] == '/' )
+			length--;
+
+		if ( length > 0 ) {
+			outline& shape = shapes.emplace ( );
+
+			svg_text_run ( state, words.get ( ), length, pen_x, pen_y, shape, advance );
+			looks.push ( state );
+			pen_x += advance;
+		}
+
+		words.clear ( );
+
+		bool more = svg_tag ( from, name, closing, empty );
+		bool moved = more && !closing && base::equal ( name, "tspan" ) && ( svg_find ( from, "x" ) || svg_find ( from, "y" ) );
+
+		if ( !more || moved || ( closing && base::equal ( name, "text" ) ) ) {
+			float shift = anchor == 1 ? -( pen_x - chunk_x ) * 0.5f : anchor == 2 ? -( pen_x - chunk_x ) : 0.0f;
+
+			for ( int32_t i = 0; i < shapes.count ( ); i++ ) {
+				outline_place ( shapes [ i ], affine_move ( shift, 0.0f ) );
+				svg_paint_shape ( from, looks [ i ], shapes [ i ], out );
+			}
+
+			shapes.clear ( );
+			looks.clear ( );
+		}
+
+		if ( !more || ( closing && base::equal ( name, "text" ) ) )
+			return;
+
+		if ( closing && base::equal ( name, "tspan" ) && !saved.empty ( ) ) {
+			state = saved.back ( );
+			saved.pop ( );
+
+			continue;
+		}
+
+		if ( closing || !base::equal ( name, "tspan" ) )
+			continue;
+
+		const char* value = nullptr;
+
+		if ( !empty )
+			saved.push ( state );
+
+		for ( const svg_attribute& each : from.attributes )
+			if ( !base::equal ( each.name, "style" ) && !base::equal ( each.name, "x" ) && !base::equal ( each.name, "y" ) )
+				svg_property ( state, each.name, each.value );
+
+		if ( ( value = svg_find ( from, "style" ) ) )
+			svg_style ( state, value );
+
+		pen_x = svg_length ( from, "x", pen_x );
+		pen_y = svg_length ( from, "y", pen_y );
+		chunk_x = svg_find ( from, "x" ) ? pen_x : chunk_x;
+		pen_x += svg_length ( from, "dx", 0.0f );
+		pen_y += svg_length ( from, "dy", 0.0f );
+	}
+}
+
+void draw::svg_shape ( svg_reader& from, const char* tag, canvas& out ) {
+	svg_state state = from.states.back ( );
+	outline shape;
+	const char* value = nullptr;
+	float box [ 4 ] = { };
+
+	state.clip_link [ 0 ] = 0;
+
+	for ( const svg_attribute& each : from.attributes )
+		if ( !base::equal ( each.name, "style" ) && !base::equal ( each.name, "transform" ) )
+			svg_property ( state, each.name, each.value );
+
+	if ( ( value = svg_find ( from, "style" ) ) )
+		svg_style ( state, value );
+
+	if ( ( value = svg_find ( from, "transform" ) ) )
+		svg_transform ( value, state.place );
+
+	if ( base::equal ( tag, "g" ) || base::equal ( tag, "svg" ) || base::equal ( tag, "a" ) ) {
+		svg_clip_make ( from, state, box, out.width, out.height );
+		from.states.push ( state );
+
+		return;
+	}
+
+	if ( base::equal ( tag, "text" ) ) {
+		if ( from.last_empty )
+			return;
+
+		svg_clip_make ( from, state, box, out.width, out.height );
+		svg_text ( from, state, out );
+
+		return;
+	}
+
+	if ( !svg_outline ( from, tag, shape ) )
+		return;
+
+	if ( base::equal ( tag, "line" ) )
+		state.fill.on = false;
+
+	svg_bounds ( shape, box );
+	svg_clip_make ( from, state, box, out.width, out.height );
+	svg_paint_shape ( from, state, shape, out );
 }
 
 bool draw::svg_tag ( svg_reader& from, const char*& name, bool& closing, bool& empty ) {
@@ -634,6 +1323,7 @@ bool draw::svg_tag ( svg_reader& from, const char*& name, bool& closing, bool& e
 
 		if ( text [ from.at ] == '>' ) {
 			text [ from.at++ ] = 0;
+			from.last_empty = empty;
 
 			return true;
 		}
@@ -701,9 +1391,10 @@ bool draw::svg_read ( const uint8_t* data, int64_t size, canvas& out ) {
 		from.text [ static_cast < int32_t > ( i ) ] = data [ i ] ? static_cast < char > ( data [ i ] ) : ' ';
 
 	from.text.back ( ) = 0;
+	svg_collect ( data, size, from );
 
 	while ( svg_tag ( from, name, closing, empty ) ) {
-		bool skipped_part = base::equal ( name, "defs" ) || base::equal ( name, "clipPath" ) || base::equal ( name, "mask" ) || base::equal ( name, "symbol" ) || base::equal ( name, "marker" ) || base::equal ( name, "pattern" ) || base::equal ( name, "style" ) || base::equal ( name, "text" ) || base::equal ( name, "linearGradient" ) || base::equal ( name, "radialGradient" ) || base::equal ( name, "title" ) || base::equal ( name, "desc" ) || base::equal ( name, "metadata" );
+		bool skipped_part = base::equal ( name, "defs" ) || base::equal ( name, "clipPath" ) || base::equal ( name, "mask" ) || base::equal ( name, "symbol" ) || base::equal ( name, "marker" ) || base::equal ( name, "pattern" ) || base::equal ( name, "style" ) || base::equal ( name, "linearGradient" ) || base::equal ( name, "radialGradient" ) || base::equal ( name, "title" ) || base::equal ( name, "desc" ) || base::equal ( name, "metadata" );
 		bool group = base::equal ( name, "g" ) || base::equal ( name, "svg" ) || base::equal ( name, "a" );
 
 		if ( from.skipping > 0 ) {
