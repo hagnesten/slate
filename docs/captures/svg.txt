@@ -1,0 +1,6 @@
+footage_import path=docs/captures/svg_extras.svg
+comp_create name="Vector" width=1920 height=1080 duration=4
+comp_set background=#14181d
+layer_add_footage footage=svg_extras.svg
+property_set property=scale value=110,110
+comp_time time=1
