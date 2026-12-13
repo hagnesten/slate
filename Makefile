@@ -260,6 +260,20 @@ SOURCES = \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
+	src/media/video/hevc/hevc_cabac/hevc_cabac.cpp \
+	src/media/video/hevc/hevc_deblock/hevc_deblock.cpp \
+	src/media/video/hevc/hevc_decode/hevc_decode.cpp \
+	src/media/video/hevc/hevc_film/hevc_film.cpp \
+	src/media/video/hevc/hevc_frames/hevc_frames.cpp \
+	src/media/video/hevc/hevc_inter/hevc_inter.cpp \
+	src/media/video/hevc/hevc_intra/hevc_intra.cpp \
+	src/media/video/hevc/hevc_motion/hevc_motion.cpp \
+	src/media/video/hevc/hevc_params/hevc_params.cpp \
+	src/media/video/hevc/hevc_residual/hevc_residual.cpp \
+	src/media/video/hevc/hevc_sao/hevc_sao.cpp \
+	src/media/video/hevc/hevc_slice/hevc_slice.cpp \
+	src/media/video/hevc/hevc_syntax/hevc_syntax.cpp \
+	src/media/video/hevc/hevc_transform/hevc_transform.cpp \
 	src/media/video/mkv/mkv.cpp \
 	src/media/video/mov/mov.cpp \
 	src/media/video/mxf/mxf.cpp \
@@ -296,6 +310,7 @@ SOURCES = \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
+	src/proof/hevc_proof/hevc_proof.cpp \
 	src/proof/join_proof/join_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
@@ -620,6 +635,22 @@ HEADERS = \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \
 	src/media/video/h264_tables/h264_tables.h \
+	src/media/video/hevc/hevc_cabac/hevc_cabac.h \
+	src/media/video/hevc/hevc_deblock/hevc_deblock.h \
+	src/media/video/hevc/hevc_decode/hevc_decode.h \
+	src/media/video/hevc/hevc_film/hevc_film.h \
+	src/media/video/hevc/hevc_frames/hevc_frames.h \
+	src/media/video/hevc/hevc_inter/hevc_inter.h \
+	src/media/video/hevc/hevc_intra/hevc_intra.h \
+	src/media/video/hevc/hevc_motion/hevc_motion.h \
+	src/media/video/hevc/hevc_params/hevc_params.h \
+	src/media/video/hevc/hevc_residual/hevc_residual.h \
+	src/media/video/hevc/hevc_sao/hevc_sao.h \
+	src/media/video/hevc/hevc_slice/hevc_slice.h \
+	src/media/video/hevc/hevc_state/hevc_state.h \
+	src/media/video/hevc/hevc_syntax/hevc_syntax.h \
+	src/media/video/hevc/hevc_tables/hevc_tables.h \
+	src/media/video/hevc/hevc_transform/hevc_transform.h \
 	src/media/video/mkv/mkv.h \
 	src/media/video/mov/mov.h \
 	src/media/video/mxf/mxf.h \
@@ -664,6 +695,8 @@ HEADERS = \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/grade_proof/grade_proof.h \
+	src/proof/hevc_proof/hevc_proof.h \
+	src/proof/hevc_samples/hevc_samples.h \
 	src/proof/join_proof/join_proof.h \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \

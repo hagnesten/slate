@@ -814,6 +814,57 @@
     <Filter Include="src\media\video\h264_tables">
       <UniqueIdentifier>{10991F19-C50E-47F1-954C-5ED833D54372}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\hevc">
+      <UniqueIdentifier>{66BF82DF-A4DD-4B71-A395-0852802C2850}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_cabac">
+      <UniqueIdentifier>{AE1073B9-E941-4F2E-84DA-325F0A938621}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_deblock">
+      <UniqueIdentifier>{A5537E2B-B578-4846-B8A9-54BB891FECEF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_decode">
+      <UniqueIdentifier>{C964981F-93CD-45F3-A212-56B42A8DA248}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_film">
+      <UniqueIdentifier>{DC4D53E3-BB40-4534-86F2-590D05AF744E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_frames">
+      <UniqueIdentifier>{8B7E5488-16A7-485A-80E3-E311F5BC8C3C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_inter">
+      <UniqueIdentifier>{92A52865-177C-4395-A430-02B449C15065}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_intra">
+      <UniqueIdentifier>{77CD5125-EC83-44AA-B7B6-8052138C9E8C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_motion">
+      <UniqueIdentifier>{0B1A7118-2AF0-4897-9A58-A7CED91BAB1D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_params">
+      <UniqueIdentifier>{BDE8ACC0-6F23-4A2B-B70F-723B2740F7F8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_residual">
+      <UniqueIdentifier>{75F67F80-3779-4EBB-98F5-5757050E6DC4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_sao">
+      <UniqueIdentifier>{9FA9F047-4EAA-49FB-A04B-A6FC929C2749}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_slice">
+      <UniqueIdentifier>{27774A3C-B530-4EE9-AD7C-A9EFF28C0FB9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_state">
+      <UniqueIdentifier>{61560208-3D0D-4B19-9A0B-40EDAEE36E08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_syntax">
+      <UniqueIdentifier>{427F3A19-5777-4EE2-81EA-3C47C2ADCC65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_tables">
+      <UniqueIdentifier>{341AEC08-ED16-4A5F-83E6-0E21B22491ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\hevc\hevc_transform">
+      <UniqueIdentifier>{CC4EC765-65F9-4304-92ED-C2EA4FB77662}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\mkv">
       <UniqueIdentifier>{45051796-AEC4-43C4-B269-B90D50807B6D}</UniqueIdentifier>
     </Filter>
@@ -951,6 +1002,12 @@
     </Filter>
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\hevc_proof">
+      <UniqueIdentifier>{5417F2F3-CBB1-4791-B575-DBA35E3CC0EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\hevc_samples">
+      <UniqueIdentifier>{E33579DF-B5AE-4B28-934E-DC21ED3657E7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\join_proof">
       <UniqueIdentifier>{49E1E6CD-E14E-4FF7-9B84-57941C8DB681}</UniqueIdentifier>
@@ -1908,6 +1965,48 @@
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp">
       <Filter>src\media\video\h264_tables</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_cabac\hevc_cabac.cpp">
+      <Filter>src\media\video\hevc\hevc_cabac</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_deblock\hevc_deblock.cpp">
+      <Filter>src\media\video\hevc\hevc_deblock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_decode\hevc_decode.cpp">
+      <Filter>src\media\video\hevc\hevc_decode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_film\hevc_film.cpp">
+      <Filter>src\media\video\hevc\hevc_film</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_frames\hevc_frames.cpp">
+      <Filter>src\media\video\hevc\hevc_frames</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_inter\hevc_inter.cpp">
+      <Filter>src\media\video\hevc\hevc_inter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_intra\hevc_intra.cpp">
+      <Filter>src\media\video\hevc\hevc_intra</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_motion\hevc_motion.cpp">
+      <Filter>src\media\video\hevc\hevc_motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_params\hevc_params.cpp">
+      <Filter>src\media\video\hevc\hevc_params</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_residual\hevc_residual.cpp">
+      <Filter>src\media\video\hevc\hevc_residual</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_sao\hevc_sao.cpp">
+      <Filter>src\media\video\hevc\hevc_sao</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_slice\hevc_slice.cpp">
+      <Filter>src\media\video\hevc\hevc_slice</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_syntax\hevc_syntax.cpp">
+      <Filter>src\media\video\hevc\hevc_syntax</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\hevc\hevc_transform\hevc_transform.cpp">
+      <Filter>src\media\video\hevc\hevc_transform</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\mkv\mkv.cpp">
       <Filter>src\media\video\mkv</Filter>
     </ClCompile>
@@ -2015,6 +2114,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\hevc_proof\hevc_proof.cpp">
+      <Filter>src\proof\hevc_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\join_proof\join_proof.cpp">
       <Filter>src\proof\join_proof</Filter>
@@ -2982,6 +3084,54 @@
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h">
       <Filter>src\media\video\h264_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_cabac\hevc_cabac.h">
+      <Filter>src\media\video\hevc\hevc_cabac</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_deblock\hevc_deblock.h">
+      <Filter>src\media\video\hevc\hevc_deblock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_decode\hevc_decode.h">
+      <Filter>src\media\video\hevc\hevc_decode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_film\hevc_film.h">
+      <Filter>src\media\video\hevc\hevc_film</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_frames\hevc_frames.h">
+      <Filter>src\media\video\hevc\hevc_frames</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_inter\hevc_inter.h">
+      <Filter>src\media\video\hevc\hevc_inter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_intra\hevc_intra.h">
+      <Filter>src\media\video\hevc\hevc_intra</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_motion\hevc_motion.h">
+      <Filter>src\media\video\hevc\hevc_motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_params\hevc_params.h">
+      <Filter>src\media\video\hevc\hevc_params</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_residual\hevc_residual.h">
+      <Filter>src\media\video\hevc\hevc_residual</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_sao\hevc_sao.h">
+      <Filter>src\media\video\hevc\hevc_sao</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_slice\hevc_slice.h">
+      <Filter>src\media\video\hevc\hevc_slice</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_state\hevc_state.h">
+      <Filter>src\media\video\hevc\hevc_state</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_syntax\hevc_syntax.h">
+      <Filter>src\media\video\hevc\hevc_syntax</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_tables\hevc_tables.h">
+      <Filter>src\media\video\hevc\hevc_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\hevc\hevc_transform\hevc_transform.h">
+      <Filter>src\media\video\hevc\hevc_transform</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\mkv\mkv.h">
       <Filter>src\media\video\mkv</Filter>
     </ClInclude>
@@ -3113,6 +3263,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\hevc_proof\hevc_proof.h">
+      <Filter>src\proof\hevc_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\hevc_samples\hevc_samples.h">
+      <Filter>src\proof\hevc_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\join_proof\join_proof.h">
       <Filter>src\proof\join_proof</Filter>

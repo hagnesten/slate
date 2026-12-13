@@ -32,6 +32,7 @@
 #include "proof/exr_proof/exr_proof.h"
 #include "proof/vp8_proof/vp8_proof.h"
 #include "proof/vp9_proof/vp9_proof.h"
+#include "proof/hevc_proof/hevc_proof.h"
 #include "proof/aac_encode_proof/aac_encode_proof.h"
 #include "proof/dwa_proof/dwa_proof.h"
 #include "proof/mp3_proof/mp3_proof.h"
@@ -194,6 +195,7 @@ const proof::entry proof::entries [ ] = {
 	{ "vp8_decodes_like_libwebp", vp8_decodes_like_libwebp },
 	{ "vp8_inter_frames_decode", vp8_inter_frames_decode },
 	{ "vp9_decodes_like_libvpx", vp9_decodes_like_libvpx },
+	{ "hevc_decodes_like_ffmpeg", hevc_decodes_like_ffmpeg },
 	{ "aac_encodes_and_decodes", aac_encodes_and_decodes },
 	{ "webp_animations_play", webp_animations_play },
 	{ "exr_reads_dwa_like_openexr", exr_reads_dwa_like_openexr },
