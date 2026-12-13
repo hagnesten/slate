@@ -28,7 +28,7 @@ void media::glyph_line ( glyph_edges& into, float x0, float y0, float x1, float 
 
 	int32_t first = static_cast < int32_t > ( y0 );
 	int32_t last = base::least ( into.height, static_cast < int32_t > ( base::ceil ( y1 ) ) );
-	float limit = static_cast < float > ( into.width - 1 );
+	float limit = static_cast < float > ( into.width );
 
 	for ( int32_t y = first; y < last; y++ ) {
 		float dy = base::least ( static_cast < float > ( y + 1 ), y1 ) - base::most ( static_cast < float > ( y ), y0 );

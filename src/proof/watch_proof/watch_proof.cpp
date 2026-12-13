@@ -321,7 +321,7 @@ bool proof::scopes_show_parade_and_vectors ( ) {
 	studio::menus_now.open = -1;
 	actions::script_run ( "comp_create name=Red width=200 height=100\ncomp_set background=#000000\nlayer_add_solid name=Red color=#ff0000 width=200 height=100\nscope_read", out );
 
-	bool told = base::find ( out.get ( ), "\"red_average\":0.99" ) >= 0 && base::find ( out.get ( ), "\"green_average\":0," ) >= 0 && base::find ( out.get ( ), "\"saturation_peak\":1.02" ) >= 0 && base::find ( out.get ( ), "\"hue\":102" ) >= 0;
+	bool told = base::find ( out.get ( ), "\"red_average\":1," ) >= 0 && base::find ( out.get ( ), "\"black_share\":0," ) >= 0 && base::find ( out.get ( ), "\"green_average\":0," ) >= 0 && base::find ( out.get ( ), "\"saturation_peak\":1.02" ) >= 0 && base::find ( out.get ( ), "\"hue\":102" ) >= 0;
 	actions::script_run ( "scope_view scope=sideways", picked );
 
 	bool refused = base::find ( picked.get ( ), "scope must be" ) >= 0;
