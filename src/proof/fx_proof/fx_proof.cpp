@@ -575,6 +575,31 @@ const media::lut* proof::proof_look_find ( uint64_t id ) {
 	return &proof_look;
 }
 
+draw::canvas proof::proof_frames;
+
+bool proof::proof_moment ( const void* from, double time, draw::canvas& out ) {
+	return proof_layer ( from, 0, time, out );
+}
+
+bool proof::proof_layer ( const void* from, int32_t index, double time, draw::canvas& out ) {
+	int32_t pixels = proof_frames.width * proof_frames.height;
+	int32_t shift = ( index % 97 ) * 5 + static_cast < int32_t > ( base::floor ( static_cast < float > ( time * 13.0 ) ) ) + 1;
+
+	if ( pixels <= 0 )
+		return false;
+
+	draw::canvas_size ( out, proof_frames.width, proof_frames.height );
+
+	for ( int32_t i = 0; i < pixels; i++ ) {
+		int32_t at = ( ( i + shift ) % pixels + pixels ) % pixels;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			out.rgba [ i * 4 + c ] = proof_frames.rgba [ at * 4 + c ];
+	}
+
+	return true;
+}
+
 bool proof::gpu_effects_match_the_processor ( ) {
 	draw::canvas start;
 	uint32_t seed = 77;
@@ -644,6 +669,10 @@ bool proof::gpu_effects_match_the_processor ( ) {
 
 			when.time = 0.5;
 			when.seed = 11;
+			when.length = 2.0;
+			when.fetch = proof_moment;
+			when.fetch_layer = proof_layer;
+			proof_frames = start;
 			each.apply ( processor, values, when );
 			fine = fx::shade_apply ( each, graphics, values, when );
 

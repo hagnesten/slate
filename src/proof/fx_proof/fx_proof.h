@@ -8,6 +8,12 @@ namespace proof {
 
 	const media::lut* proof_look_find ( uint64_t id );
 
+	extern draw::canvas proof_frames;
+
+	bool proof_moment ( const void* from, double time, draw::canvas& out );
+
+	bool proof_layer ( const void* from, int32_t index, double time, draw::canvas& out );
+
 	void fx_picture ( draw::canvas& out );
 
 	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f, double time = 0.5 );

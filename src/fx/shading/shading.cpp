@@ -82,7 +82,7 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 			params [ i * 4 + c ] = values [ i ] [ c ];
 
 	if ( of.prepare )
-		of.prepare ( picture, values, params + param_room * 4, entries );
+		of.prepare ( picture, values, when, params + param_room * 4, entries );
 
 	draw::canvas_size ( table, base::most ( entries.count ( ) / 4, 1 ), 1 );
 

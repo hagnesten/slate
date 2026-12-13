@@ -40,7 +40,7 @@ const char* const fx::curves_shade =
 	"c = mix(c, curved, mask);"
 	"rgb = decode(c) * under.w; out = vec(rgb.x, rgb.y, rgb.z, under.w);";
 
-void fx::lut_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
+void fx::lut_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
 	const media::lut* given = looks_source ? looks_source ( static_cast < uint64_t > ( values [ 0 ] [ 0 ] + 0.5f ) ) : nullptr;
 	media::lut baked;
 	const media::lut* found = given;
@@ -71,7 +71,7 @@ void fx::lut_prepare ( const draw::canvas& picture, const float values [ param_r
 	}
 }
 
-void fx::auto_levels_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
+void fx::auto_levels_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
 	int32_t counts [ 256 ];
 	int32_t total = tones_count ( picture, counts );
 	int32_t skip = static_cast < int32_t > ( static_cast < float > ( total ) * base::clamp ( values [ 0 ] [ 0 ], 0.0f, 25.0f ) / 100.0f );
@@ -89,7 +89,7 @@ void fx::auto_levels_prepare ( const draw::canvas& picture, const float values [
 	extra [ 2 ] = total >= 1 && high > low ? 1.0f : 0.0f;
 }
 
-void fx::equalize_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
+void fx::equalize_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
 	int32_t counts [ 256 ];
 	int32_t total = tones_count ( picture, counts );
 	int32_t seen = 0;
@@ -116,7 +116,7 @@ const char* const fx::point_curves_shade =
 	"rgb = decode(vec(rx, gy, bz, 0)) * under.w;"
 	"out = vec(rgb.x, rgb.y, rgb.z, under.w);";
 
-void fx::point_curves_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
+void fx::point_curves_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
 	float tables [ 4 ] [ curve_steps + 1 ];
 
 	for ( int32_t channel = 0; channel < 4; channel++ ) {

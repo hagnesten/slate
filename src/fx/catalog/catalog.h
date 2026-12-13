@@ -30,7 +30,7 @@ namespace fx {
 
 	constexpr int32_t prepare_room = 24;
 
-	using prepare_type = void ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table );
+	using prepare_type = void ( * ) ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table );
 
 	struct param {
 		const char* name = nullptr;
