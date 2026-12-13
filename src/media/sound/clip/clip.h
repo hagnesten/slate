@@ -29,4 +29,6 @@ namespace media {
 	float sound_decibels ( float level );
 
 	float sound_gain ( float decibels );
+
+	void sound_fold ( const float* interleaved, int32_t frames, int32_t from, int32_t channels, base::list < float >& samples );
 }

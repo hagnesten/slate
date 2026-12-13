@@ -939,28 +939,7 @@ int32_t media::vorbis_packet ( vorbis_decoder& decoder, const uint8_t* data, int
 }
 
 void media::vorbis_mix ( const vorbis_decoder& decoder, const base::list < float >& planar, int32_t frames, int32_t channels, base::list < float >& samples ) {
-	float half = 0.70710678118654752f;
-	int32_t from = decoder.channels;
-
-	for ( int32_t i = 0; i < frames; i++ ) {
-		const float* in = planar.data ( ) + i * from;
-
-		if ( channels == 1 ) {
-			samples.push ( in [ 0 ] );
-		} else if ( from == 2 ) {
-			samples.push ( in [ 0 ] );
-			samples.push ( in [ 1 ] );
-		} else if ( from == 3 ) {
-			samples.push ( in [ 0 ] + in [ 1 ] * half );
-			samples.push ( in [ 2 ] + in [ 1 ] * half );
-		} else if ( from == 4 ) {
-			samples.push ( in [ 0 ] + in [ 2 ] * half );
-			samples.push ( in [ 1 ] + in [ 3 ] * half );
-		} else {
-			samples.push ( in [ 0 ] + in [ 1 ] * half + in [ 3 ] * half );
-			samples.push ( in [ 2 ] + in [ 1 ] * half + in [ 4 ] * half );
-		}
-	}
+	sound_fold ( planar.data ( ), frames, decoder.channels, channels, samples );
 }
 
 bool media::vorbis_setup_lacing ( const uint8_t* data, int64_t size, vorbis_decoder& decoder ) {

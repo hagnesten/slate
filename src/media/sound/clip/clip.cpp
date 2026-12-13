@@ -143,3 +143,30 @@ float media::sound_decibels ( float level ) {
 float media::sound_gain ( float decibels ) {
 	return decibels <= -120.0f ? 0.0f : base::power ( 10.0f, decibels / 20.0f );
 }
+
+void media::sound_fold ( const float* interleaved, int32_t frames, int32_t from, int32_t channels, base::list < float >& samples ) {
+	float half = 0.70710678118654752f;
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+		const float* in = interleaved + static_cast < int64_t > ( i ) * from;
+
+		if ( channels == 1 ) {
+			samples.push ( in [ 0 ] );
+		} else if ( from == 1 ) {
+			samples.push ( in [ 0 ] );
+			samples.push ( in [ 0 ] );
+		} else if ( from == 2 ) {
+			samples.push ( in [ 0 ] );
+			samples.push ( in [ 1 ] );
+		} else if ( from == 3 ) {
+			samples.push ( in [ 0 ] + in [ 1 ] * half );
+			samples.push ( in [ 2 ] + in [ 1 ] * half );
+		} else if ( from == 4 ) {
+			samples.push ( in [ 0 ] + in [ 2 ] * half );
+			samples.push ( in [ 1 ] + in [ 3 ] * half );
+		} else {
+			samples.push ( in [ 0 ] + in [ 1 ] * half + in [ 3 ] * half );
+			samples.push ( in [ 2 ] + in [ 1 ] * half + in [ 4 ] * half );
+		}
+	}
+}
