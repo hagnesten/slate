@@ -3,6 +3,7 @@
 #include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
+#include "studio/widgets/button/button.h"
 #include "studio/audit/audit.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -42,6 +43,103 @@ void workbench::graph_range ( const comp::composition& in, const comp::layer& on
 
 float workbench::graph_y ( draw::rect plot, float value, float low, float high ) {
 	return plot.y + plot.h - ( value - low ) / ( high - low ) * plot.h;
+}
+
+float workbench::graph_speed ( const comp::composition& in, const comp::layer& on, const comp::property& which, double time ) {
+	double step = 0.25 / in.rate;
+	float before [ 4 ] = { };
+	float after [ 4 ] = { };
+	float sum = 0.0f;
+
+	anim::property_value ( in, on, which, time - step, before );
+	anim::property_value ( in, on, which, time + step, after );
+
+	for ( int32_t c = 0; c < which.size; c++ )
+		sum += ( after [ c ] - before [ c ] ) * ( after [ c ] - before [ c ] );
+
+	return base::root ( sum ) / static_cast < float > ( step * 2.0 );
+}
+
+float workbench::graph_even ( const comp::property& which, int32_t from ) {
+	if ( from < 0 || from + 1 >= which.keys.count ( ) )
+		return 0.0f;
+
+	float span = static_cast < float > ( which.keys [ from + 1 ].time - which.keys [ from ].time );
+
+	return span > 0.0f ? comp::key_distance ( which.keys [ from ], which.keys [ from + 1 ], which.size ) / span : 0.0f;
+}
+
+void workbench::graph_handles ( comp::composition& in, comp::layer& on, comp::property& which, int32_t index, draw::rect plot, float high, float pixels_per_second, draw::color tint ) {
+	draw::surface& target = *studio::stage_now.target;
+
+	for ( int32_t k = 0; k < which.keys.count ( ); k++ ) {
+		for ( int32_t side = 0; side < 2; side++ ) {
+			int32_t other = side == 0 ? k - 1 : k + 1;
+
+			if ( other < 0 || other >= which.keys.count ( ) || which.keys [ side == 0 ? other : k ].mode_out == comp::key_mode::HOLD )
+				continue;
+
+			comp::keyframe& key = which.keys [ k ];
+			bool shaped = side == 0 ? key.mode_in == comp::key_mode::BEZIER : key.mode_out == comp::key_mode::BEZIER;
+			float even = graph_even ( which, side == 0 ? other : k );
+			float reach = shaped ? base::clamp ( side == 0 ? key.influence_in : key.influence_out, 0.1f, 100.0f ) / 100.0f : 1.0f / 3.0f;
+			float speed = shaped ? ( side == 0 ? key.speed_in : key.speed_out ) : even;
+			float span = static_cast < float > ( base::absolute ( static_cast < float > ( which.keys [ other ].time - key.time ) ) );
+			float x0 = base::round ( plot.x + static_cast < float > ( key.time ) * pixels_per_second );
+			float y0 = base::round ( graph_y ( plot, speed, 0.0f, high ) );
+			float x1 = base::round ( x0 + ( side == 0 ? -1.0f : 1.0f ) * reach * span * pixels_per_second );
+			float half = studio::px ( 3.0f );
+			draw::rect grip { x1 - half, y0 - half, half * 2.0f, half * 2.0f };
+			uint64_t grip_id = studio::stage_id ( k * 2 + side, studio::stage_id ( index, studio::stage_id ( "graph_handle" ) ) );
+			bool dragging = studio::stage_drag ( grip_id, grip );
+
+			studio::stage_mark ( grip_id, grip );
+			draw::fill ( target, draw::rect { base::least ( x0, x1 ), y0, base::absolute ( x1 - x0 ), 1.0f }, tint );
+			draw::fill ( target, grip, dragging || studio::stage_over ( grip ) ? studio::ink ( studio::tone::INK ) : tint );
+
+			if ( !dragging ) {
+				if ( graph_now.drag == grip_id )
+					graph_now.drag = 0;
+
+				continue;
+			}
+
+			if ( graph_now.drag != grip_id ) {
+				base::writer label;
+
+				graph_now.drag = grip_id;
+				comp::history_mark ( label.add ( "Shape " ).add ( which.name.get ( ) ).add ( " keyframe" ).get ( ) );
+			}
+
+			float pulled = base::absolute ( ( studio::stage_now.mouse.x - x0 ) / pixels_per_second ) / base::most ( span, 0.0001f ) * 100.0f;
+			float lifted = base::most ( ( plot.y + plot.h - studio::stage_now.mouse.y ) / plot.h * high, 0.0f );
+
+			if ( side == 0 ) {
+				key.mode_in = comp::key_mode::BEZIER;
+				key.influence_in = base::clamp ( pulled, 0.1f, 100.0f );
+				key.speed_in = lifted;
+			} else {
+				key.mode_out = comp::key_mode::BEZIER;
+				key.influence_out = base::clamp ( pulled, 0.1f, 100.0f );
+				key.speed_out = lifted;
+			}
+
+			comp::project_stamp++;
+		}
+	}
+}
+
+void workbench::graph_switch ( draw::rect names ) {
+	float tall = studio::px ( 28.0f );
+	draw::rect row { names.x + studio::px ( 12.0f ), names.y + names.h - tall + studio::px ( 2.0f ), studio::px ( 64.0f ), tall - studio::px ( 4.0f ) };
+
+	if ( studio::button ( studio::stage_id ( "graph_value" ), row, "Value", graph_now.speed ? studio::button_kind::PLAIN : studio::button_kind::PRIMARY ) )
+		graph_now.speed = false;
+
+	row.x += row.w + studio::px ( 4.0f );
+
+	if ( studio::button ( studio::stage_id ( "graph_speed" ), row, "Speed", graph_now.speed ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		graph_now.speed = true;
 }
 
 void workbench::graph_view ( comp::composition& in, draw::rect names, draw::rect body, float pixels_per_second ) {
@@ -106,6 +204,34 @@ void workbench::graph_view ( comp::composition& in, draw::rect names, draw::rect
 		}
 
 		target.clip = draw::overlap ( kept, body );
+
+		if ( graph_now.speed ) {
+			float top = 0.0f;
+			float before = 0.0f;
+
+			for ( int32_t i = 0; i <= 128; i++ )
+				top = base::most ( top, graph_speed ( in, *chosen, each, in.duration * static_cast < double > ( i ) / 128.0 ) );
+
+			for ( const comp::keyframe& key : each.keys )
+				top = base::most ( top, base::most ( key.speed_in, key.speed_out ) );
+
+			top = base::most ( top * 1.15f, 0.001f );
+
+			for ( float x = 0.0f; x < plot.w; x += 1.0f ) {
+				float y = base::round ( graph_y ( plot, graph_speed ( in, *chosen, each, static_cast < double > ( x / pixels_per_second ) ), 0.0f, top ) );
+				float upper = x > 0.0f ? base::least ( y, before ) : y;
+				float lower = x > 0.0f ? base::most ( y, before ) : y;
+
+				draw::fill ( target, draw::rect { plot.x + x, upper, 1.0f, lower - upper + 1.0f }, tint );
+				before = y;
+			}
+
+			graph_handles ( in, *chosen, each, index, plot, top, pixels_per_second, tint );
+			target.clip = kept;
+			shown++;
+
+			continue;
+		}
 
 		for ( int32_t c = 0; c < parts; c++ ) {
 			float before = 0.0f;
@@ -183,5 +309,9 @@ void workbench::graph_view ( comp::composition& in, draw::rect names, draw::rect
 	if ( shown == 0 ) {
 		studio::pane_hint ( names, chosen->name.get ( ), "No animated properties" );
 		studio::pane_hint ( body, "No curves to show", "Keyframe a property to see its curve" );
+
+		return;
 	}
+
+	graph_switch ( names );
 }
