@@ -53,6 +53,9 @@
 #include "fx/union_shaders/union_shaders.h"
 #include "fx/paint_shaders/paint_shaders.h"
 #include "fx/matte_shaders/matte_shaders.h"
+#include "fx/controls/controls.h"
+#include "fx/grading/grading.h"
+#include "fx/grading_shaders/grading_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -214,6 +217,8 @@ void fx::catalog_fill ( ) {
 	scenes_add ( );
 	transitions_add ( );
 	sounds_add ( );
+	controls_add ( );
+	grading_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );
@@ -240,6 +245,7 @@ void fx::catalog_fill ( ) {
 	union_shaders_add ( );
 	paint_shaders_add ( );
 	matte_shaders_add ( );
+	grading_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

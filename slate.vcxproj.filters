@@ -373,6 +373,9 @@
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\controls">
+      <UniqueIdentifier>{8047F337-FE27-4585-A7CA-BF7153BC208A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\craft_shaders">
       <UniqueIdentifier>{295C7399-3800-49CC-B95D-748D5E4A801C}</UniqueIdentifier>
     </Filter>
@@ -411,6 +414,12 @@
     </Filter>
     <Filter Include="src\fx\grades">
       <UniqueIdentifier>{FA792865-0B60-4321-9616-94DBC77117E3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\grading">
+      <UniqueIdentifier>{1BAE042A-3103-47C3-905B-2D5AC8A41A0F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\grading_shaders">
+      <UniqueIdentifier>{023F3B8B-0570-427C-B355-6C0D2C995511}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\hue_shaders">
       <UniqueIdentifier>{E66A293A-D68E-4D75-9C11-3193527B9356}</UniqueIdentifier>
@@ -1818,6 +1827,9 @@
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\controls\controls.cpp">
+      <Filter>src\fx\controls</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\craft_shaders\craft_shaders.cpp">
       <Filter>src\fx\craft_shaders</Filter>
     </ClCompile>
@@ -1856,6 +1868,12 @@
     </ClCompile>
     <ClCompile Include="src\fx\grades\grades.cpp">
       <Filter>src\fx\grades</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\grading\grading.cpp">
+      <Filter>src\fx\grading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\grading_shaders\grading_shaders.cpp">
+      <Filter>src\fx\grading_shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\hue_shaders\hue_shaders.cpp">
       <Filter>src\fx\hue_shaders</Filter>
@@ -3087,6 +3105,9 @@
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\controls\controls.h">
+      <Filter>src\fx\controls</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\craft_shaders\craft_shaders.h">
       <Filter>src\fx\craft_shaders</Filter>
     </ClInclude>
@@ -3125,6 +3146,12 @@
     </ClInclude>
     <ClInclude Include="src\fx\grades\grades.h">
       <Filter>src\fx\grades</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grading\grading.h">
+      <Filter>src\fx\grading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grading_shaders\grading_shaders.h">
+      <Filter>src\fx\grading_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\hue_shaders\hue_shaders.h">
       <Filter>src\fx\hue_shaders</Filter>

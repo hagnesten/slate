@@ -739,7 +739,7 @@ bool proof::gpu_effects_match_the_processor ( ) {
 	fx::shading_now = fx::shading_state { };
 	fx::looks_source = kept_looks;
 
-	return fine && shaded >= 253;
+	return fine && shaded >= 275;
 }
 
 bool proof::golden_frames_agree ( ) {

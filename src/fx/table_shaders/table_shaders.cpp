@@ -71,6 +71,12 @@ void fx::lut_prepare ( const draw::canvas& picture, const float values [ param_r
 	}
 }
 
+const char* const fx::auto_levels_shade =
+	"c = encode(under / max(under.w, 0.00000001));"
+	"c = clamp((c - p8.x) / max(p8.y, 0.00000001), 0, 1);"
+	"rgb = decode(c) * under.w;"
+	"out = mix(under, vec(rgb.x, rgb.y, rgb.z, under.w), step(0.5, p8.z));";
+
 void fx::auto_levels_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
 	int32_t counts [ 256 ];
 	int32_t total = tones_count ( picture, counts );
@@ -142,11 +148,7 @@ void fx::table_shaders_add ( ) {
 	prepare_named ( "lut", lut_prepare );
 	shade_named ( "curves", curves_shade );
 
-	shade_named ( "auto_levels",
-		"c = encode(under / max(under.w, 0.00000001));"
-		"c = clamp((c - p8.x) / max(p8.y, 0.00000001), 0, 1);"
-		"rgb = decode(c) * under.w;"
-		"out = mix(under, vec(rgb.x, rgb.y, rgb.z, under.w), step(0.5, p8.z));" );
+	shade_named ( "auto_levels", auto_levels_shade );
 	prepare_named ( "auto_levels", auto_levels_prepare );
 
 	shade_named ( "equalize",

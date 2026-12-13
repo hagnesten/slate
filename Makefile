@@ -153,6 +153,7 @@ SOURCES = \
 	src/fx/channels/channels.cpp \
 	src/fx/color_shaders/color_shaders.cpp \
 	src/fx/colors/colors.cpp \
+	src/fx/controls/controls.cpp \
 	src/fx/craft_shaders/craft_shaders.cpp \
 	src/fx/crafts/crafts.cpp \
 	src/fx/distort/distort.cpp \
@@ -166,6 +167,8 @@ SOURCES = \
 	src/fx/generate/generate.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
+	src/fx/grading/grading.cpp \
+	src/fx/grading_shaders/grading_shaders.cpp \
 	src/fx/hue_shaders/hue_shaders.cpp \
 	src/fx/joins/joins.cpp \
 	src/fx/key_shaders/key_shaders.cpp \
@@ -578,6 +581,7 @@ HEADERS = \
 	src/fx/channels/channels.h \
 	src/fx/color_shaders/color_shaders.h \
 	src/fx/colors/colors.h \
+	src/fx/controls/controls.h \
 	src/fx/craft_shaders/craft_shaders.h \
 	src/fx/crafts/crafts.h \
 	src/fx/distort/distort.h \
@@ -591,6 +595,8 @@ HEADERS = \
 	src/fx/generate/generate.h \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
+	src/fx/grading/grading.h \
+	src/fx/grading_shaders/grading_shaders.h \
 	src/fx/hue_shaders/hue_shaders.h \
 	src/fx/joins/joins.h \
 	src/fx/key_shaders/key_shaders.h \
