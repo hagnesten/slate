@@ -80,6 +80,7 @@
     <ClCompile Include="src\base\matrix\matrix.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
     <ClCompile Include="src\base\middle\middle.cpp" />
+    <ClCompile Include="src\base\ring\ring.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
@@ -93,6 +94,7 @@
     <ClCompile Include="src\comp\letters\letters.cpp" />
     <ClCompile Include="src\comp\mask\mask.cpp" />
     <ClCompile Include="src\comp\mix\mix.cpp" />
+    <ClCompile Include="src\comp\nodes\nodes.cpp" />
     <ClCompile Include="src\comp\operators\operators.cpp" />
     <ClCompile Include="src\comp\parts\parts.cpp" />
     <ClCompile Include="src\comp\project\project.cpp" />
@@ -177,6 +179,7 @@
     <ClCompile Include="src\fx\wipes\wipes.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\cocoa\cocoa.cpp" />
+    <ClCompile Include="src\host\coreaudio\coreaudio.cpp" />
     <ClCompile Include="src\host\darwin\darwin.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
@@ -353,6 +356,7 @@
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\mp3_proof\mp3_proof.cpp" />
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp" />
+    <ClCompile Include="src\proof\node_proof\node_proof.cpp" />
     <ClCompile Include="src\proof\opus_proof\opus_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
@@ -412,6 +416,7 @@
     <ClCompile Include="src\workbench\views\graph\graph.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
+    <ClCompile Include="src\workbench\views\node_view\node_view.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp" />
@@ -476,6 +481,7 @@
     <ClInclude Include="src\base\matrix\matrix.h" />
     <ClInclude Include="src\base\memory\memory.h" />
     <ClInclude Include="src\base\middle\middle.h" />
+    <ClInclude Include="src\base\ring\ring.h" />
     <ClInclude Include="src\base\strings\strings.h" />
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
@@ -490,6 +496,7 @@
     <ClInclude Include="src\comp\letters\letters.h" />
     <ClInclude Include="src\comp\mask\mask.h" />
     <ClInclude Include="src\comp\mix\mix.h" />
+    <ClInclude Include="src\comp\nodes\nodes.h" />
     <ClInclude Include="src\comp\operators\operators.h" />
     <ClInclude Include="src\comp\parts\parts.h" />
     <ClInclude Include="src\comp\project\project.h" />
@@ -574,6 +581,7 @@
     <ClInclude Include="src\fx\wipes\wipes.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\cocoa\cocoa.h" />
+    <ClInclude Include="src\host\coreaudio\coreaudio.h" />
     <ClInclude Include="src\host\d3d11\d3d11.h" />
     <ClInclude Include="src\host\darwin\darwin.h" />
     <ClInclude Include="src\host\entry\entry.h" />
@@ -781,6 +789,7 @@
     <ClInclude Include="src\proof\mp3_proof\mp3_proof.h" />
     <ClInclude Include="src\proof\mp3_samples\mp3_samples.h" />
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h" />
+    <ClInclude Include="src\proof\node_proof\node_proof.h" />
     <ClInclude Include="src\proof\opus_proof\opus_proof.h" />
     <ClInclude Include="src\proof\opus_samples\opus_samples.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
@@ -846,6 +855,7 @@
     <ClInclude Include="src\workbench\views\graph\graph.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />
+    <ClInclude Include="src\workbench\views\node_view\node_view.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />
     <ClInclude Include="src\workbench\views\shelf\shelf.h" />

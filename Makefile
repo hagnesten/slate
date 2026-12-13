@@ -93,6 +93,7 @@ SOURCES = \
 	src/base/matrix/matrix.cpp \
 	src/base/memory/memory.cpp \
 	src/base/middle/middle.cpp \
+	src/base/ring/ring.cpp \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
@@ -106,6 +107,7 @@ SOURCES = \
 	src/comp/letters/letters.cpp \
 	src/comp/mask/mask.cpp \
 	src/comp/mix/mix.cpp \
+	src/comp/nodes/nodes.cpp \
 	src/comp/operators/operators.cpp \
 	src/comp/parts/parts.cpp \
 	src/comp/project/project.cpp \
@@ -190,6 +192,7 @@ SOURCES = \
 	src/fx/wipes/wipes.cpp \
 	src/host/clock/clock.cpp \
 	src/host/cocoa/cocoa.cpp \
+	src/host/coreaudio/coreaudio.cpp \
 	src/host/darwin/darwin.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
@@ -366,6 +369,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/mp3_proof/mp3_proof.cpp \
 	src/proof/mxf_proof/mxf_proof.cpp \
+	src/proof/node_proof/node_proof.cpp \
 	src/proof/opus_proof/opus_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
@@ -425,6 +429,7 @@ SOURCES = \
 	src/workbench/views/graph/graph.cpp \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
+	src/workbench/views/node_view/node_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
 	src/workbench/views/shelf/shelf.cpp \
@@ -489,6 +494,7 @@ HEADERS = \
 	src/base/matrix/matrix.h \
 	src/base/memory/memory.h \
 	src/base/middle/middle.h \
+	src/base/ring/ring.h \
 	src/base/strings/strings.h \
 	src/base/text/text.h \
 	src/base/types/types.h \
@@ -503,6 +509,7 @@ HEADERS = \
 	src/comp/letters/letters.h \
 	src/comp/mask/mask.h \
 	src/comp/mix/mix.h \
+	src/comp/nodes/nodes.h \
 	src/comp/operators/operators.h \
 	src/comp/parts/parts.h \
 	src/comp/project/project.h \
@@ -587,6 +594,7 @@ HEADERS = \
 	src/fx/wipes/wipes.h \
 	src/host/clock/clock.h \
 	src/host/cocoa/cocoa.h \
+	src/host/coreaudio/coreaudio.h \
 	src/host/d3d11/d3d11.h \
 	src/host/darwin/darwin.h \
 	src/host/entry/entry.h \
@@ -794,6 +802,7 @@ HEADERS = \
 	src/proof/mp3_proof/mp3_proof.h \
 	src/proof/mp3_samples/mp3_samples.h \
 	src/proof/mxf_proof/mxf_proof.h \
+	src/proof/node_proof/node_proof.h \
 	src/proof/opus_proof/opus_proof.h \
 	src/proof/opus_samples/opus_samples.h \
 	src/proof/output_proof/output_proof.h \
@@ -859,6 +868,7 @@ HEADERS = \
 	src/workbench/views/graph/graph.h \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \
+	src/workbench/views/node_view/node_view.h \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \
 	src/workbench/views/shelf/shelf.h \
@@ -876,7 +886,7 @@ all: $(OUT)/slate
 
 $(OUT)/slate: $(OBJECTS)
 ifeq ($(PLATFORM),macos)
-	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -weak_library stubs/macos/Metal.tbd -dead_strip $(OBJECTS) -o $@
+	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -weak_library stubs/macos/Metal.tbd -weak_library stubs/macos/AudioToolbox.tbd -dead_strip $(OBJECTS) -o $@
 else
 	$(CXX) $(filter --target=%,$(CXXFLAGS)) -c stubs/linux/libc.s -o $(OUT)/libc_stub.o
 	$(LD) -m $(EMULATION) -shared -soname libc.so.6 $(OUT)/libc_stub.o -o $(OUT)/libc.so.6

@@ -35,6 +35,7 @@
 #include "proof/hevc_proof/hevc_proof.h"
 #include "proof/av1_proof/av1_proof.h"
 #include "proof/speech_proof/speech_proof.h"
+#include "proof/node_proof/node_proof.h"
 #include "proof/aac_encode_proof/aac_encode_proof.h"
 #include "proof/dwa_proof/dwa_proof.h"
 #include "proof/mp3_proof/mp3_proof.h"
@@ -48,6 +49,7 @@
 
 const proof::entry proof::entries [ ] = {
 	{ "list_grows_and_removes", list_grows_and_removes },
+	{ "sound_ring_wraps_and_pads", sound_ring_wraps_and_pads },
 	{ "svg_pictures_draw_their_shapes", svg_pictures_draw_their_shapes },
 	{ "gpu_matches_the_processor", gpu_matches_the_processor },
 	{ "gpu_blends_match_the_processor", gpu_blends_match_the_processor },
@@ -200,6 +202,7 @@ const proof::entry proof::entries [ ] = {
 	{ "hevc_decodes_like_ffmpeg", hevc_decodes_like_ffmpeg },
 	{ "av1_decodes_like_dav1d", av1_decodes_like_dav1d },
 	{ "speech_parts_behave", speech_parts_behave },
+	{ "node_view_links_a_composition", node_view_links_a_composition },
 	{ "speech_transcribes_like_whisper", speech_transcribes_like_whisper },
 	{ "aac_encodes_and_decodes", aac_encodes_and_decodes },
 	{ "webp_animations_play", webp_animations_play },

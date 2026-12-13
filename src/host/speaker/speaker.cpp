@@ -1,6 +1,7 @@
 #include "host/speaker/speaker.h"
 #include "host/win32_sound/win32_sound.h"
 #include "host/pulse/pulse.h"
+#include "host/coreaudio/coreaudio.h"
 #include "base/math/math.h"
 
 host::speaker_state host::speaker_now;
@@ -104,6 +105,59 @@ void host::speaker_close ( ) {
 		waveOutUnprepareHeader ( speaker_now.device, reinterpret_cast < wave_block* > ( speaker_now.blocks.data ( ) ) + i, sizeof ( wave_block ) );
 
 	waveOutClose ( speaker_now.device );
+	speaker_now.device = nullptr;
+}
+
+#elif defined ( __APPLE__ )
+
+bool host::speaker_open ( int32_t rate ) {
+	if ( speaker_now.device && speaker_now.rate == rate )
+		return true;
+
+	if ( speaker_now.device )
+		speaker_close ( );
+
+	if ( !speaker_now.allowed || speaker_now.failed )
+		return false;
+
+	if ( !coreaudio_open ( rate ) ) {
+		speaker_now.failed = true;
+
+		return false;
+	}
+
+	speaker_now.device = &coreaudio_now;
+	speaker_now.rate = rate;
+
+	return true;
+}
+
+int32_t host::speaker_room ( ) {
+	return speaker_now.device ? base::ring_room ( coreaudio_now.ring ) : 0;
+}
+
+void host::speaker_write ( const float* stereo, int32_t frames ) {
+	if ( !speaker_now.device || frames <= 0 )
+		return;
+
+	speaker_now.samples.resize ( frames * 2 );
+
+	for ( int32_t i = 0; i < frames * 2; i++ )
+		speaker_now.samples [ i ] = static_cast < int16_t > ( base::clamp ( stereo [ i ], -1.0f, 1.0f ) * 32767.0f );
+
+	base::ring_put ( coreaudio_now.ring, speaker_now.samples.data ( ), frames );
+}
+
+void host::speaker_stop ( ) {
+	if ( speaker_now.device )
+		base::ring_drop ( coreaudio_now.ring );
+}
+
+void host::speaker_close ( ) {
+	if ( !speaker_now.device )
+		return;
+
+	coreaudio_close ( );
 	speaker_now.device = nullptr;
 }
 

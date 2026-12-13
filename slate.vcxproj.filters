@@ -181,6 +181,9 @@
     <Filter Include="src\base\middle">
       <UniqueIdentifier>{B97DAC4A-3818-4D93-BB96-BB7915C847DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\ring">
+      <UniqueIdentifier>{62B5354E-9FFC-4FD0-B4A7-9ED1BD73044F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\strings">
       <UniqueIdentifier>{D0F46EDE-763E-4D5D-B454-1565C3514A48}</UniqueIdentifier>
     </Filter>
@@ -225,6 +228,9 @@
     </Filter>
     <Filter Include="src\comp\mix">
       <UniqueIdentifier>{36988592-E90B-4735-89C0-DECF80373255}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\nodes">
+      <UniqueIdentifier>{033A7787-75B9-42EB-B95E-C1EB9B194E11}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\operators">
       <UniqueIdentifier>{59BFE9D5-2F87-491D-B96E-942475324CE7}</UniqueIdentifier>
@@ -486,6 +492,9 @@
     </Filter>
     <Filter Include="src\host\cocoa">
       <UniqueIdentifier>{531CD785-33C6-4055-8B32-CF55DF9E1718}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\coreaudio">
+      <UniqueIdentifier>{15F468F4-854E-4D75-B18B-4CC173A125CE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\d3d11">
       <UniqueIdentifier>{CFAA6609-8573-40A8-B571-E5EEC6EE3D07}</UniqueIdentifier>
@@ -1156,6 +1165,9 @@
     <Filter Include="src\proof\mxf_proof">
       <UniqueIdentifier>{5F7060A7-E215-41DC-A662-A582FEA1A6FE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\node_proof">
+      <UniqueIdentifier>{2A30690D-444C-4149-9B2D-40146C20866A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\opus_proof">
       <UniqueIdentifier>{4F285EEC-DE36-4C2E-A7FA-F0A3FDD123CB}</UniqueIdentifier>
     </Filter>
@@ -1366,6 +1378,9 @@
     <Filter Include="src\workbench\views\mixer">
       <UniqueIdentifier>{310EE46F-F72C-45AB-9E4A-9B4B9F836D9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\node_view">
+      <UniqueIdentifier>{E8109A79-ADE0-4015-9C46-C6938E2CE93A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\queue_view">
       <UniqueIdentifier>{719A91CD-BEAF-4571-B196-184E91DC6C6B}</UniqueIdentifier>
     </Filter>
@@ -1551,6 +1566,9 @@
     <ClCompile Include="src\base\middle\middle.cpp">
       <Filter>src\base\middle</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\ring\ring.cpp">
+      <Filter>src\base\ring</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\strings\strings.cpp">
       <Filter>src\base\strings</Filter>
     </ClCompile>
@@ -1589,6 +1607,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\mix\mix.cpp">
       <Filter>src\comp\mix</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\nodes\nodes.cpp">
+      <Filter>src\comp\nodes</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\operators\operators.cpp">
       <Filter>src\comp\operators</Filter>
@@ -1841,6 +1862,9 @@
     </ClCompile>
     <ClCompile Include="src\host\cocoa\cocoa.cpp">
       <Filter>src\host\cocoa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\coreaudio\coreaudio.cpp">
+      <Filter>src\host\coreaudio</Filter>
     </ClCompile>
     <ClCompile Include="src\host\darwin\darwin.cpp">
       <Filter>src\host\darwin</Filter>
@@ -2370,6 +2394,9 @@
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp">
       <Filter>src\proof\mxf_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\node_proof\node_proof.cpp">
+      <Filter>src\proof\node_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\opus_proof\opus_proof.cpp">
       <Filter>src\proof\opus_proof</Filter>
     </ClCompile>
@@ -2546,6 +2573,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp">
       <Filter>src\workbench\views\mixer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\node_view\node_view.cpp">
+      <Filter>src\workbench\views\node_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp">
       <Filter>src\workbench\views\queue_view</Filter>
@@ -2733,6 +2763,9 @@
     <ClInclude Include="src\base\middle\middle.h">
       <Filter>src\base\middle</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\ring\ring.h">
+      <Filter>src\base\ring</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\strings\strings.h">
       <Filter>src\base\strings</Filter>
     </ClInclude>
@@ -2774,6 +2807,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\mix\mix.h">
       <Filter>src\comp\mix</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\nodes\nodes.h">
+      <Filter>src\comp\nodes</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\operators\operators.h">
       <Filter>src\comp\operators</Filter>
@@ -3026,6 +3062,9 @@
     </ClInclude>
     <ClInclude Include="src\host\cocoa\cocoa.h">
       <Filter>src\host\cocoa</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\coreaudio\coreaudio.h">
+      <Filter>src\host\coreaudio</Filter>
     </ClInclude>
     <ClInclude Include="src\host\d3d11\d3d11.h">
       <Filter>src\host\d3d11</Filter>
@@ -3648,6 +3687,9 @@
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h">
       <Filter>src\proof\mxf_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\node_proof\node_proof.h">
+      <Filter>src\proof\node_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\opus_proof\opus_proof.h">
       <Filter>src\proof\opus_proof</Filter>
     </ClInclude>
@@ -3842,6 +3884,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\mixer\mixer.h">
       <Filter>src\workbench\views\mixer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\node_view\node_view.h">
+      <Filter>src\workbench\views\node_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h">
       <Filter>src\workbench\views\queue_view</Filter>
