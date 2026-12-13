@@ -14,13 +14,22 @@ int32_t media::avc_vector_bits ( int32_t value ) {
 }
 
 int32_t media::avc_whole_sad ( const avc_frame& frame, const int32_t* source, int32_t px, int32_t py, int32_t dx, int32_t dy, int32_t limit ) {
+	avc_area area;
+
+	area.w = 16;
+	area.h = 16;
+
+	return avc_area_sad ( frame, source, area, px, py, dx, dy, limit );
+}
+
+int32_t media::avc_area_sad ( const avc_frame& frame, const int32_t* source, const avc_area& area, int32_t px, int32_t py, int32_t dx, int32_t dy, int32_t limit ) {
 	const uint16_t* plane = frame.planes [ 0 ].data ( );
 	int32_t total = 0;
 
-	for ( int32_t y = 0; y < 16 && total < limit; y++ ) {
+	for ( int32_t y = area.y; y < area.y + area.h && total < limit; y++ ) {
 		int32_t row = base::clamp ( py + y + dy, 0, frame.height - 1 ) * frame.width;
 
-		for ( int32_t x = 0; x < 16; x++ ) {
+		for ( int32_t x = area.x; x < area.x + area.w; x++ ) {
 			int32_t difference = source [ y * 16 + x ] - plane [ row + base::clamp ( px + x + dx, 0, frame.width - 1 ) ];
 
 			total += difference < 0 ? -difference : difference;
@@ -36,15 +45,33 @@ void media::avc_predict16 ( const avc_frame& frame, int32_t px, int32_t py, int3
 			out [ y * 16 + x ] = avc_luma_sample ( frame, 0, frame.width, frame.height, -1, px + x + ( mx >> 2 ), py + y + ( my >> 2 ), mx & 3, my & 3, 8 );
 }
 
-int32_t media::avc_quarter_cost ( const avc_frame& frame, const int32_t* source, int32_t px, int32_t py, int32_t mx, int32_t my, int32_t pmx, int32_t pmy, int32_t lambda ) {
+int32_t media::avc_area_cost ( const avc_frame& frame, const int32_t* source, const avc_area& area, int32_t px, int32_t py, int32_t mx, int32_t my, int32_t pmx, int32_t pmy, int32_t lambda ) {
 	int32_t prediction [ 256 ];
+	int32_t wanted [ 256 ];
 
-	avc_predict16 ( frame, px, py, mx, my, prediction );
+	for ( int32_t y = 0; y < area.h; y++ ) {
+		for ( int32_t x = 0; x < area.w; x++ ) {
+			int32_t sx = area.x + x;
+			int32_t sy = area.y + y;
 
-	return avc_satd ( source, prediction, 16, 16 ) + lambda * ( avc_vector_bits ( mx - pmx ) + avc_vector_bits ( my - pmy ) );
+			prediction [ y * area.w + x ] = avc_luma_sample ( frame, 0, frame.width, frame.height, -1, px + sx + ( mx >> 2 ), py + sy + ( my >> 2 ), mx & 3, my & 3, 8 );
+			wanted [ y * area.w + x ] = source [ sy * 16 + sx ];
+		}
+	}
+
+	return avc_satd ( wanted, prediction, area.w, area.h ) + lambda * ( avc_vector_bits ( mx - pmx ) + avc_vector_bits ( my - pmy ) );
 }
 
-void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_t px, int32_t py, int32_t pmx, int32_t pmy, int32_t lambda, int32_t range, avc_motion_result& best ) {
+int32_t media::avc_quarter_cost ( const avc_frame& frame, const int32_t* source, int32_t px, int32_t py, int32_t mx, int32_t my, int32_t pmx, int32_t pmy, int32_t lambda ) {
+	avc_area area;
+
+	area.w = 16;
+	area.h = 16;
+
+	return avc_area_cost ( frame, source, area, px, py, mx, my, pmx, pmy, lambda );
+}
+
+void media::avc_search_area ( const avc_frame& frame, const int32_t* source, const avc_area& area, int32_t px, int32_t py, int32_t pmx, int32_t pmy, int32_t lambda, int32_t range, avc_motion_result& best ) {
 	const int32_t steps [ 4 ] [ 2 ] = { { 0, -1 }, { -1, 0 }, { 1, 0 }, { 0, 1 } };
 	int32_t starts [ 2 ] [ 2 ] = { { ( pmx + 2 ) >> 2, ( pmy + 2 ) >> 2 }, { 0, 0 } };
 	int32_t best_x = 0;
@@ -54,7 +81,7 @@ void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_
 	for ( int32_t s = 0; s < 2; s++ ) {
 		int32_t x = base::clamp ( starts [ s ] [ 0 ], -range, range );
 		int32_t y = base::clamp ( starts [ s ] [ 1 ], -range, range );
-		int32_t cost = avc_whole_sad ( frame, source, px, py, x, y, best_cost ) + lambda * ( avc_vector_bits ( x * 4 - pmx ) + avc_vector_bits ( y * 4 - pmy ) );
+		int32_t cost = avc_area_sad ( frame, source, area, px, py, x, y, best_cost ) + lambda * ( avc_vector_bits ( x * 4 - pmx ) + avc_vector_bits ( y * 4 - pmy ) );
 
 		if ( cost < best_cost ) {
 			best_cost = cost;
@@ -75,7 +102,7 @@ void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_
 				if ( x < -range || x > range || y < -range || y > range )
 					continue;
 
-				int32_t cost = avc_whole_sad ( frame, source, px, py, x, y, best_cost ) + lambda * ( avc_vector_bits ( x * 4 - pmx ) + avc_vector_bits ( y * 4 - pmy ) );
+				int32_t cost = avc_area_sad ( frame, source, area, px, py, x, y, best_cost ) + lambda * ( avc_vector_bits ( x * 4 - pmx ) + avc_vector_bits ( y * 4 - pmy ) );
 
 				if ( cost < best_cost ) {
 					best_cost = cost;
@@ -91,7 +118,7 @@ void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_
 
 	int32_t qx = best_x * 4;
 	int32_t qy = best_y * 4;
-	int32_t quarter_best = avc_quarter_cost ( frame, source, px, py, qx, qy, pmx, pmy, lambda );
+	int32_t quarter_best = avc_area_cost ( frame, source, area, px, py, qx, qy, pmx, pmy, lambda );
 
 	for ( int32_t size = 2; size >= 1; size-- ) {
 		int32_t center_x = qx;
@@ -102,7 +129,7 @@ void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_
 				if ( dx == 0 && dy == 0 )
 					continue;
 
-				int32_t cost = avc_quarter_cost ( frame, source, px, py, center_x + dx, center_y + dy, pmx, pmy, lambda );
+				int32_t cost = avc_area_cost ( frame, source, area, px, py, center_x + dx, center_y + dy, pmx, pmy, lambda );
 
 				if ( cost < quarter_best ) {
 					quarter_best = cost;
@@ -116,4 +143,12 @@ void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_
 	best.mx = qx;
 	best.my = qy;
 	best.cost = quarter_best;
+}
+
+void media::avc_search16 ( const avc_frame& frame, const int32_t* source, int32_t px, int32_t py, int32_t pmx, int32_t pmy, int32_t lambda, int32_t range, avc_motion_result& best ) {
+	avc_area area;
+
+	area.w = 16;
+	area.h = 16;
+	avc_search_area ( frame, source, area, px, py, pmx, pmy, lambda, range, best );
 }
