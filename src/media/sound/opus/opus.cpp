@@ -242,67 +242,192 @@ void media::opus_stream_prepare ( opus_stream& stream, int32_t channels ) {
 	stream.frame_size = 120;
 	stream.previous_redundancy = false;
 	celt_prepare ( stream.celt, channels );
+	silk_reset ( stream.silk );
+}
+
+void media::opus_smooth_fade ( const float* first, const float* second, float* out, int32_t overlap, int32_t channels ) {
+	for ( int32_t c = 0; c < channels; c++ )
+		for ( int32_t i = 0; i < overlap; i++ ) {
+			float w = celt_window [ i ] * celt_window [ i ];
+
+			out [ i * channels + c ] = w * second [ i * channels + c ] + ( 1.0f - w ) * first [ i * channels + c ];
+		}
+}
+
+int32_t media::opus_end_band ( int32_t bandwidth ) {
+	switch ( bandwidth ) {
+		case opus_narrowband:
+			return 13;
+		case opus_mediumband:
+		case opus_wideband:
+			return 17;
+		case opus_superwideband:
+			return 19;
+		default:
+			return 21;
+	}
 }
 
 int32_t media::opus_stream_frame ( opus_stream& stream, const uint8_t* data, int32_t length, float* pcm, int32_t frame_size ) {
-	int32_t audio_size = stream.frame_size;
-	int32_t mode = stream.mode;
 	int32_t channels = stream.channels;
+	int32_t f20 = 960;
+	int32_t f5 = 240;
+	int32_t f2_5 = 120;
 
-	if ( length <= 1 || data == nullptr ) {
-		for ( int32_t i = 0; i < frame_size * channels; i++ )
+	if ( length <= 1 )
+		data = nullptr;
+
+	if ( data == nullptr ) {
+		int32_t size = base::least ( frame_size, stream.frame_size );
+
+		for ( int32_t i = 0; i < size * channels; i++ )
 			pcm [ i ] = 0.0f;
 
-		return frame_size;
+		return size;
 	}
 
-	if ( audio_size > frame_size )
-		return -1;
-
+	int32_t audio_size = stream.frame_size;
+	int32_t mode = stream.mode;
+	int32_t bandwidth = stream.bandwidth;
 	opus_range from;
 
 	opus_range_start ( from, data, static_cast < uint32_t > ( length ) );
 
+	bool transition = stream.previous_mode > 0 && ( ( mode == opus_mode_celt && stream.previous_mode != opus_mode_celt && !stream.previous_redundancy ) || ( mode != opus_mode_celt && stream.previous_mode == opus_mode_celt ) );
+
+	if ( transition )
+		for ( int32_t i = 0; i < f5 * channels; i++ )
+			stream.transition [ i ] = 0.0f;
+
+	if ( audio_size > frame_size )
+		return -1;
+
+	frame_size = audio_size;
+
 	if ( mode != opus_mode_celt ) {
-		for ( int32_t i = 0; i < audio_size * channels; i++ )
+		if ( stream.previous_mode == opus_mode_celt )
+			silk_reset ( stream.silk );
+
+		silk_request request;
+
+		request.api_channels = channels;
+		request.internal_channels = stream.stream_channels;
+		request.payload_ms = base::most ( 10, 1000 * audio_size / 48000 );
+		request.api_rate = 48000;
+
+		if ( mode == opus_mode_silk )
+			request.internal_rate = bandwidth == opus_narrowband ? 8000 : bandwidth == opus_mediumband ? 12000 : 16000;
+		else
+			request.internal_rate = 16000;
+
+		int32_t decoded = 0;
+
+		do {
+			request.first_frame = decoded == 0;
+			decoded += silk_decode ( stream.silk, request, from, stream.silk_pcm + decoded * channels );
+		} while ( decoded < frame_size );
+	}
+
+	int32_t start_band = 0;
+	bool redundancy = false;
+	bool celt_to_silk = false;
+	int32_t redundancy_bytes = 0;
+
+	if ( mode != opus_mode_celt && opus_range_tell ( from ) + 17 + 20 * ( mode == opus_mode_hybrid ? 1 : 0 ) <= 8 * length ) {
+		redundancy = mode == opus_mode_hybrid ? opus_range_bit ( from, 12 ) != 0 : true;
+
+		if ( redundancy ) {
+			celt_to_silk = opus_range_bit ( from, 1 ) != 0;
+			redundancy_bytes = mode == opus_mode_hybrid ? static_cast < int32_t > ( opus_range_uint ( from, 256 ) ) + 2 : length - ( ( opus_range_tell ( from ) + 7 ) >> 3 );
+			length -= redundancy_bytes;
+
+			if ( length * 8 < opus_range_tell ( from ) ) {
+				length = 0;
+				redundancy_bytes = 0;
+				redundancy = false;
+			}
+
+			from.storage -= static_cast < uint32_t > ( redundancy_bytes );
+		}
+	}
+
+	if ( mode != opus_mode_celt )
+		start_band = 17;
+
+	if ( redundancy )
+		transition = false;
+
+	stream.celt.end = opus_end_band ( bandwidth );
+	stream.celt.stream_channels = stream.stream_channels;
+
+	if ( redundancy && celt_to_silk ) {
+		opus_range extra;
+
+		stream.celt.start = 0;
+		opus_range_start ( extra, data + length, static_cast < uint32_t > ( redundancy_bytes ) );
+		celt_decode ( stream.celt, extra, redundancy_bytes, stream.redundant, f5 );
+	}
+
+	stream.celt.start = start_band;
+
+	if ( mode != opus_mode_silk ) {
+		if ( mode != stream.previous_mode && stream.previous_mode > 0 && !stream.previous_redundancy )
+			celt_reset ( stream.celt );
+
+		if ( celt_decode ( stream.celt, from, length, pcm, base::least ( f20, frame_size ) ) < 0 )
+			return -1;
+	}
+	else {
+		for ( int32_t i = 0; i < frame_size * channels; i++ )
 			pcm [ i ] = 0.0f;
 
-		stream.previous_mode = mode;
-		stream.previous_redundancy = false;
+		if ( stream.previous_mode == opus_mode_hybrid && !( redundancy && celt_to_silk && stream.previous_redundancy ) ) {
+			float faded [ 2 * 120 ] = { };
 
-		return audio_size;
+			stream.celt.start = 0;
+			celt_silence_frame ( stream.celt, faded, f2_5 );
+
+			for ( int32_t i = 0; i < f2_5 * channels; i++ )
+				pcm [ i ] = faded [ i ];
+		}
 	}
 
-	int32_t end_band = 21;
+	if ( mode != opus_mode_celt )
+		for ( int32_t i = 0; i < frame_size * channels; i++ )
+			pcm [ i ] = pcm [ i ] + ( 1.0f / 32768.0f ) * static_cast < float > ( stream.silk_pcm [ i ] );
 
-	switch ( stream.bandwidth ) {
-		case opus_narrowband:
-			end_band = 13;
-			break;
-		case opus_mediumband:
-		case opus_wideband:
-			end_band = 17;
-			break;
-		case opus_superwideband:
-			end_band = 19;
-			break;
-		default:
-			end_band = 21;
-	}
+	if ( redundancy && !celt_to_silk ) {
+		opus_range extra;
 
-	stream.celt.end = end_band;
-	stream.celt.stream_channels = stream.stream_channels;
-	stream.celt.start = 0;
-
-	if ( mode != stream.previous_mode && stream.previous_mode > 0 && !stream.previous_redundancy )
 		celt_reset ( stream.celt );
+		stream.celt.start = 0;
+		opus_range_start ( extra, data + length, static_cast < uint32_t > ( redundancy_bytes ) );
+		celt_decode ( stream.celt, extra, redundancy_bytes, stream.redundant, f5 );
+		opus_smooth_fade ( pcm + channels * ( frame_size - f2_5 ), stream.redundant + channels * f2_5, pcm + channels * ( frame_size - f2_5 ), f2_5, channels );
+	}
 
-	int32_t result = celt_decode ( stream.celt, from, length, pcm, base::least ( 960, audio_size ) );
+	if ( redundancy && celt_to_silk && ( stream.previous_mode != opus_mode_silk || stream.previous_redundancy ) ) {
+		for ( int32_t i = 0; i < f2_5 * channels; i++ )
+			pcm [ i ] = stream.redundant [ i ];
+
+		opus_smooth_fade ( stream.redundant + channels * f2_5, pcm + channels * f2_5, pcm + channels * f2_5, f2_5, channels );
+	}
+
+	if ( transition ) {
+		if ( audio_size >= f5 ) {
+			for ( int32_t i = 0; i < channels * f2_5; i++ )
+				pcm [ i ] = stream.transition [ i ];
+
+			opus_smooth_fade ( stream.transition + channels * f2_5, pcm + channels * f2_5, pcm + channels * f2_5, f2_5, channels );
+		}
+		else
+			opus_smooth_fade ( stream.transition, pcm, pcm, f2_5, channels );
+	}
 
 	stream.previous_mode = mode;
-	stream.previous_redundancy = false;
+	stream.previous_redundancy = redundancy && !celt_to_silk;
 
-	return result < 0 ? result : audio_size;
+	return audio_size;
 }
 
 int32_t media::opus_stream_packet ( opus_stream& stream, const uint8_t* data, int32_t length, bool self_delimited, int32_t& used ) {

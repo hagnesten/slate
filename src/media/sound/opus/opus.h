@@ -2,6 +2,7 @@
 
 #include "media/sound/clip/clip.h"
 #include "media/sound/opus_celt/opus_celt.h"
+#include "media/sound/opus_silk/opus_silk.h"
 
 namespace media {
 	constexpr int32_t opus_mode_silk = 1000;
@@ -40,6 +41,7 @@ namespace media {
 
 	struct opus_stream {
 		celt_decoder celt;
+		silk_decoder silk;
 		int32_t channels = 2;
 		int32_t stream_channels = 2;
 		int32_t mode = 0;
@@ -48,6 +50,9 @@ namespace media {
 		int32_t frame_size = 0;
 		bool previous_redundancy = false;
 		float pcm [ 2 * 5760 ] = { };
+		int16_t silk_pcm [ 2 * 2880 ] = { };
+		float redundant [ 2 * 240 ] = { };
+		float transition [ 2 * 240 ] = { };
 	};
 
 	struct opus_decoder {
@@ -65,6 +70,10 @@ namespace media {
 	bool opus_frames_read ( const uint8_t* data, int32_t length, bool self_delimited, opus_frames& out );
 
 	void opus_stream_prepare ( opus_stream& stream, int32_t channels );
+
+	void opus_smooth_fade ( const float* first, const float* second, float* out, int32_t overlap, int32_t channels );
+
+	int32_t opus_end_band ( int32_t bandwidth );
 
 	int32_t opus_stream_frame ( opus_stream& stream, const uint8_t* data, int32_t length, float* pcm, int32_t frame_size );
 
