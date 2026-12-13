@@ -1,0 +1,11 @@
+comp_create name=Blend width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Backdrop width=1280 height=720
+fx_gradient start=#2e6fa3 end=#e6c34a angle=0
+layer_add_text text="LIGHT" name=Shape
+property_set property=font_size value=260
+property_set property=position value=640,360
+layer_add_solid name=Glow color=#c2412e width=1280 height=720
+layer_set matte=Shape blend=screen
+inspector_open list=blend
+comp_time time=1

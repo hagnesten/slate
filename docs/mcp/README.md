@@ -153,6 +153,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_key_reverse` | Plays a property's keyframes backward. |
 | `slate_key_ease` | Sets all keyframes of a property to `ease`, `linear` or `hold`. |
 | `slate_key_shape` | Sets the Bezier handles of the keyframe at `time` on `side` (in, out or both): `influence` in percent and `speed` in units a second. |
+| `slate_inspector_open` | Opens the `blend`, `matte` or `matte_mode` list under its row in the inspector for the selected layer, or `none` to close it. |
 | `slate_graph_mode` | Shows the graph editor in `value` or `speed` mode. |
 | `slate_key_rove` | Makes a property's keyframes between the first and last rove in time for an even speed; `on=false` pins them again. |
 | `slate_key_smooth` | Smoother: moves a property's inner keyframes toward their neighbors by `strength` for `passes` rounds, then drops those within `tolerance` of the line between their neighbors. |
