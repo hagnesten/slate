@@ -120,6 +120,75 @@ bool proof::simulation_effects_move ( ) {
 	return moving && born && held && kept && fx::catalog_now.count ( ) >= 260;
 }
 
+float proof::pixel_channel ( const draw::canvas& from, int32_t x, int32_t y, int32_t channel ) {
+	int32_t at = ( y * from.width + x ) * 4 + channel;
+
+	return x >= 0 && y >= 0 && x < from.width && at >= 0 && at < from.rgba.count ( ) ? from.rgba [ at ] : -1.0f;
+}
+
+bool proof::puppet_pins_bend_layers ( ) {
+	base::writer out;
+	draw::canvas bent;
+	draw::canvas slid;
+	draw::canvas still;
+	draw::canvas plain;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Stage width=200 height=100 rate=10 duration=4\nlayer_add_solid name=Rope width=200 height=100\npuppet_pin at=20,50\npuppet_pin at=180,50\npuppet_move pin=2 to=180,90 time=0\nlayer_add_solid name=Block width=200 height=100\npuppet_pin at=100,50\npuppet_move to=130,50 time=0\nlayer_add_solid name=Still width=200 height=100 color=#3080c0\npuppet_pin at=30,20\npuppet_pin at=170,80", out ) == 0;
+	comp::composition* stage = comp::project_find ( "Stage" );
+
+	if ( !built || !stage )
+		return false;
+
+	const comp::layer* rope = comp::composition_find ( *stage, "Rope" );
+	const comp::layer* block = comp::composition_find ( *stage, "Block" );
+	const comp::layer* calm = comp::composition_find ( *stage, "Still" );
+
+	if ( !rope || !block || !calm || rope->pins.count ( ) != 2 )
+		return false;
+
+	comp::layer unpinned = *calm;
+
+	unpinned.pins.clear ( );
+	comp::layer_picture ( *stage, *rope, 0.0, bent, 0 );
+	comp::layer_picture ( *stage, *block, 0.0, slid, 0 );
+	comp::layer_picture ( *stage, *calm, 0.0, still, 0 );
+	comp::layer_picture ( *stage, unpinned, 0.0, plain, 0 );
+
+	bool bends = pixel_channel ( bent, 10, 10, 3 ) > 0.99f && pixel_channel ( bent, 190, 20, 3 ) < 0.01f && pixel_channel ( bent, 190, 95, 3 ) > 0.99f;
+	bool slides = pixel_channel ( slid, 10, 50, 3 ) < 0.01f && pixel_channel ( slid, 40, 50, 3 ) > 0.99f;
+	bool rests = true;
+
+	for ( int32_t y = 2; y < 98; y++ )
+		for ( int32_t x = 2; x < 198; x++ )
+			for ( int32_t c = 0; c < 4; c++ )
+				if ( base::absolute ( pixel_channel ( still, x, y, c ) - pixel_channel ( plain, x, y, c ) ) > 0.01f )
+					rests = false;
+
+	base::json saved;
+	comp::layer again;
+
+	comp::layer_write ( *rope, saved );
+
+	bool kept = comp::layer_read ( saved, again ) && again.pins.count ( ) == 2 && again.pins [ 1 ].rest [ 0 ] == 180.0f && comp::layer_property ( again, "pin_2" ) && comp::layer_property ( again, "pin_2" )->keys.count ( ) == 1;
+
+	actions::script_run ( "layer_select layer=Rope\npuppet_list\npuppet_remove pin=1", out );
+	rope = comp::composition_find ( *stage, "Rope" );
+
+	bool removed = rope && rope->pins.count ( ) == 1 && rope->pins [ 0 ].name.is ( "pin_2" ) && !comp::layer_property ( *rope, "pin_1" );
+	int32_t refused = actions::script_run ( "puppet_move pin=9 to=1,1\npuppet_pin at=1\npuppet_remove pin=nope", out );
+
+	actions::script_run ( "puppet_clear", out );
+	rope = comp::composition_find ( *stage, "Rope" );
+
+	bool cleared = rope && rope->pins.empty ( ) && !comp::layer_property ( *rope, "pin_2" );
+
+	comp::project_reset ( );
+
+	return bends && slides && rests && kept && removed && refused == 3 && cleared;
+}
+
 bool proof::paint_strokes_brush_clone_and_erase ( ) {
 	base::writer out;
 	draw::canvas early;

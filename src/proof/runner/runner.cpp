@@ -97,6 +97,7 @@ const proof::entry proof::entries [ ] = {
 	{ "every_effect_gives_clean_pixels", every_effect_gives_clean_pixels },
 	{ "simulation_effects_move", simulation_effects_move },
 	{ "paint_strokes_brush_clone_and_erase", paint_strokes_brush_clone_and_erase },
+	{ "puppet_pins_bend_layers", puppet_pins_bend_layers },
 	{ "color_effects_do_their_math", color_effects_do_their_math },
 	{ "grade_effects_do_their_math", grade_effects_do_their_math },
 	{ "warps_and_patterns_work", warps_and_patterns_work },

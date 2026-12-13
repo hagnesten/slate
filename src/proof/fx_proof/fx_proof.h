@@ -18,6 +18,10 @@ namespace proof {
 
 	bool paint_strokes_brush_clone_and_erase ( );
 
+	float pixel_channel ( const draw::canvas& from, int32_t x, int32_t y, int32_t channel );
+
+	bool puppet_pins_bend_layers ( );
+
 	bool effect_catalog_is_complete ( );
 
 	bool gpu_effects_match_the_processor ( );
