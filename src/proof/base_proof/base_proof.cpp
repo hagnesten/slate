@@ -5,6 +5,29 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
+#include "base/ring/ring.h"
+
+bool proof::sound_ring_wraps_and_pads ( ) {
+	base::sound_ring ring;
+	int16_t in [ 20 ];
+	int16_t out [ 20 ];
+
+	for ( int32_t i = 0; i < 20; i++ )
+		in [ i ] = static_cast < int16_t > ( 100 + i );
+
+	base::ring_make ( ring, 8 );
+
+	bool first = base::ring_put ( ring, in, 6 ) == 6 && base::ring_room ( ring ) == 2;
+	bool taken = base::ring_take ( ring, out, 4 ) == 4 && out [ 0 ] == 100 && out [ 7 ] == 107;
+	bool wrapped = base::ring_put ( ring, in, 10 ) == 6 && base::ring_room ( ring ) == 0;
+	bool drained = base::ring_take ( ring, out, 10 ) == 8;
+	bool ordered = out [ 0 ] == 108 && out [ 3 ] == 111 && out [ 4 ] == 100 && out [ 15 ] == 111 && out [ 16 ] == 0 && out [ 19 ] == 0;
+
+	base::ring_put ( ring, in, 3 );
+	base::ring_drop ( ring );
+
+	return first && taken && wrapped && drained && ordered && base::ring_room ( ring ) == 8 && base::ring_take ( ring, out, 2 ) == 0 && out [ 0 ] == 0;
+}
 
 bool proof::list_grows_and_removes ( ) {
 	base::list < int32_t > numbers;
