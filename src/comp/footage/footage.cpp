@@ -1,6 +1,7 @@
 #include "comp/footage/footage.h"
 #include "comp/proxy/proxy.h"
 #include "media/video/mxf/mxf.h"
+#include "media/video/ivf/ivf.h"
 #include "media/images/psd_layers/psd_layers.h"
 #include "media/images/webp_anim/webp_anim.h"
 #include "media/images/png/png.h"
@@ -288,11 +289,12 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	bool quick = media::mov_is ( file.data ( ), file.count ( ) );
 	bool boxed = media::mkv_is ( file.data ( ), file.count ( ) );
 	bool packaged = media::mxf_is ( file.data ( ), file.count ( ) );
+	bool streamed = media::ivf_is ( file.data ( ), file.count ( ) );
 
-	if ( quick || boxed || packaged || media::avi_is ( file.data ( ), file.count ( ) ) ) {
+	if ( quick || boxed || packaged || streamed || media::avi_is ( file.data ( ), file.count ( ) ) ) {
 		into.film.file = static_cast < base::list < uint8_t >&& > ( file );
 
-		if ( !( packaged ? media::mxf_read ( into.film ) : boxed ? media::mkv_read ( into.film ) : quick ? media::mov_read ( into.film ) : media::avi_read ( into.film ) ) || !media::film_picture ( into.film, 0, image ) ) {
+		if ( !( streamed ? media::ivf_read ( into.film ) : packaged ? media::mxf_read ( into.film ) : boxed ? media::mkv_read ( into.film ) : quick ? media::mov_read ( into.film ) : media::avi_read ( into.film ) ) || !media::film_picture ( into.film, 0, image ) ) {
 			media::sound heard = static_cast < media::sound&& > ( into.film.audio );
 			bool sound_only = into.film.frames.empty ( );
 

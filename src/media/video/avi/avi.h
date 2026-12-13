@@ -23,6 +23,7 @@ namespace media {
 		bool vp8 = false;
 		bool vp9 = false;
 		bool hevc = false;
+		bool av1 = false;
 		int32_t bits = 24;
 		base::list < film_frame > frames;
 		base::list < film_frame > packets;

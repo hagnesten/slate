@@ -481,7 +481,7 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 
 		if ( id == 0x1F43B675 && state.picture_track == 0 && state.sound_track == 0 ) {
 			for ( const mkv_track& each : state.tracks ) {
-				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || each.codec.is ( "V_VP8" ) || each.codec.is ( "V_VP9" ) || ( ( each.codec.is ( "V_MPEG4/ISO/AVC" ) || each.codec.is ( "V_MPEGH/ISO/HEVC" ) ) && !each.setup.empty ( ) ) );
+				bool pictures = each.kind == 1 && ( each.codec.is ( "V_MJPEG" ) || each.codec.is ( "V_VP8" ) || each.codec.is ( "V_VP9" ) || each.codec.is ( "V_AV1" ) || ( ( each.codec.is ( "V_MPEG4/ISO/AVC" ) || each.codec.is ( "V_MPEGH/ISO/HEVC" ) ) && !each.setup.empty ( ) ) );
 				bool sounds = each.kind == 2 && each.codec.is ( "A_PCM/INT/LIT" ) && ( each.bits == 16 || each.bits == 24 ) && each.channels >= 1;
 				bool advanced = each.kind == 2 && base::starts ( each.codec.get ( ), "A_AAC" );
 				bool layered = each.kind == 2 && each.codec.is ( "A_MPEG/L3" );
@@ -584,6 +584,7 @@ bool media::mkv_read ( film& into ) {
 	into.vp8 = false;
 	into.vp9 = false;
 	into.hevc = false;
+	into.av1 = false;
 
 	if ( !mkv_is ( data, size ) )
 		return false;
@@ -600,6 +601,7 @@ bool media::mkv_read ( film& into ) {
 			into.vp8 = each.codec.is ( "V_VP8" );
 			into.vp9 = each.codec.is ( "V_VP9" );
 			into.hevc = each.codec.is ( "V_MPEGH/ISO/HEVC" );
+			into.av1 = each.codec.is ( "V_AV1" );
 			into.setup = into.vp8 || into.vp9 ? base::list < uint8_t > ( ) : each.setup;
 			into.rate = each.each > 0 ? 1000000000.0 / static_cast < double > ( each.each ) : span > 0.0 ? static_cast < double > ( into.frames.count ( ) - 1 ) / span : 24.0;
 		}

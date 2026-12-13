@@ -765,14 +765,15 @@ void media::mov_walk ( const uint8_t* data, int64_t from, int64_t to, base::list
 				}
 
 				bool hevc = track.format == mov_name ( "hvc1" ) || track.format == mov_name ( "hev1" );
+				bool av1 = track.format == mov_name ( "av01" );
 
-				for ( int64_t inner = 94; ( track.format == mov_name ( "avc1" ) || hevc ) && inner + 8 <= room; ) {
+				for ( int64_t inner = 94; ( track.format == mov_name ( "avc1" ) || hevc || av1 ) && inner + 8 <= room; ) {
 					int64_t size = mov_number ( in + inner, 4 );
 
 					if ( size < 8 || inner + size > room )
 						break;
 
-					bool wanted = mov_number ( in + inner + 4, 4 ) == mov_name ( hevc ? "hvcC" : "avcC" ) && track.setup.empty ( );
+					bool wanted = mov_number ( in + inner + 4, 4 ) == mov_name ( av1 ? "av1C" : hevc ? "hvcC" : "avcC" ) && track.setup.empty ( );
 
 					for ( int64_t i = 8; wanted && i < size; i++ )
 						track.setup.push ( in [ inner + i ] );
@@ -841,6 +842,7 @@ bool media::mov_read ( film& into ) {
 	into.prores = false;
 	into.vc3 = false;
 	into.hevc = false;
+	into.av1 = false;
 
 	if ( !mov_is ( data, size ) )
 		return false;
@@ -851,7 +853,8 @@ bool media::mov_read ( film& into ) {
 
 	for ( const mov_track& track : tracks ) {
 		bool hevc = ( track.format == mov_name ( "hvc1" ) || track.format == mov_name ( "hev1" ) ) && !track.setup.empty ( );
-		bool coded = ( track.format == mov_name ( "avc1" ) && !track.setup.empty ( ) ) || hevc;
+		bool av1 = track.format == mov_name ( "av01" ) && !track.setup.empty ( );
+		bool coded = ( track.format == mov_name ( "avc1" ) && !track.setup.empty ( ) ) || hevc || av1;
 		bool prores = prores_profile ( track.format ) >= 0;
 		bool vc3 = track.format == mov_name ( "AVdn" ) || track.format == mov_name ( "AVdh" );
 		bool pictures = track.handler == mov_name ( "vide" ) && ( coded || prores || vc3 || track.format == mov_name ( "jpeg" ) || track.format == mov_name ( "mjpa" ) || track.format == mov_name ( "MJPG" ) || track.format == mov_name ( "mjpg" ) );
@@ -917,6 +920,7 @@ bool media::mov_read ( film& into ) {
 			into.prores = prores;
 			into.vc3 = vc3;
 			into.hevc = hevc;
+			into.av1 = av1;
 			into.setup = prores || vc3 ? base::list < uint8_t > ( ) : track.setup;
 			into.width = track.width;
 			into.height = track.height;
