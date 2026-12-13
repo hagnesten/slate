@@ -1,6 +1,7 @@
 #include "workbench/views/queue_view/queue_view.h"
 #include "workbench/views/inspector/inspector.h"
 #include "output/preset/preset.h"
+#include "media/color/spaces/spaces.h"
 #include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
@@ -126,6 +127,18 @@ void workbench::queue_output ( draw::rect area ) {
 		changed = true;
 	}
 
+	if ( queue_setting ( studio::stage_id ( "space", id ), studio::cut_top ( area, tall ), "Color", media::spaces [ output::preset_now.space ].title ) ) {
+		const char* const outputs [ 5 ] = { "srgb", "rec709", "rec2020", "rec2020_pq", "p3" };
+		int32_t next = 0;
+
+		for ( int32_t i = 0; i < 5; i++ )
+			if ( media::space_find ( outputs [ i ] ) == output::preset_now.space )
+				next = ( i + 1 ) % 5;
+
+		base::json_put ( change, "space", outputs [ next ] );
+		changed = true;
+	}
+
 	if ( queue_setting ( studio::stage_id ( "folder", id ), studio::cut_top ( area, tall ), "Folder", folder.get ( ) [ 0 ] ? folder.get ( ) : comp::project_now.path.get ( ) [ 0 ] ? "Beside project" : "Choose" ) )
 		studio::finder_type ( "render_preset folder=" );
 
@@ -149,8 +162,8 @@ void workbench::queue_view ( draw::rect area ) {
 	draw::rect go = studio::cut_right ( buttons, studio::button_width ( "Render", draw::icon::DELIVER ) );
 	draw::rect kept = target.clip;
 	float tall = studio::px ( 56.0f );
-	bool roomy = body.h >= studio::px ( 28.0f * 5.0f + 8.0f + 56.0f );
-	draw::rect settings = roomy ? studio::cut_bottom ( body, studio::px ( 28.0f * 5.0f + 8.0f ) ) : draw::rect { };
+	bool roomy = body.h >= studio::px ( 28.0f * 6.0f + 8.0f + 56.0f );
+	draw::rect settings = roomy ? studio::cut_bottom ( body, studio::px ( 28.0f * 6.0f + 8.0f ) ) : draw::rect { };
 
 	studio::cut_right ( buttons, studio::px ( 8.0f ) );
 

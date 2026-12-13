@@ -1,9 +1,12 @@
 #include "workbench/views/bin/bin.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
+#include "media/color/spaces/spaces.h"
+#include "studio/finder/finder.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
+#include "studio/widgets/tool/tool.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -52,6 +55,9 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 	else
 		size.number ( each.pixels.width ).add ( " x " ).number ( each.pixels.height );
 
+	if ( each.space >= 0 && !heard )
+		size.add ( "  " ).add ( media::spaces [ each.space ].title );
+
 	draw::fill ( target, row, studio::ink ( studio::tone::HOVER, studio::stage_glow ( id, row ) * 0.6f ) );
 	draw::icon_draw ( target, heard ? draw::icon::AUDIO : draw::icon::VIEWER, row.x + studio::px ( 12.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( studio::tone::INK_SOFT ) );
 
@@ -59,6 +65,14 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 
 	studio::label ( draw::rect { words.x, words.y, words.w - note - studio::px ( 12.0f ), words.h }, each.name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK, born ) );
 	studio::label ( words, size.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT, born ), studio::align::RIGHT );
+
+	if ( heard || each.missing || media::lut_ready ( each.look ) || !studio::stage_pressed ( id, row ) )
+		return;
+
+	base::writer command;
+
+	command.add ( "footage_interpret footage=\"" ).add ( each.name.get ( ) ).add ( "\" space=" );
+	studio::finder_type ( command.get ( ) );
 }
 
 void workbench::bin_view ( draw::rect area ) {
@@ -99,7 +113,18 @@ void workbench::bin_view ( draw::rect area ) {
 
 	studio::divider_across ( foot.x, foot.y, foot.w );
 
-	if ( studio::button ( studio::stage_id ( "new_comp", id ), draw::inset ( foot, studio::px ( 8.0f ) ), "New composition", studio::button_kind::PLAIN, draw::icon::PLUS ) ) {
+	draw::rect buttons = draw::inset ( foot, studio::px ( 8.0f ) );
+	const char* working = media::spaces [ comp::project_now.working ].title;
+	bool roomy = buttons.w >= studio::button_width ( working, draw::icon::COLOR ) + studio::button_width ( "New composition", draw::icon::PLUS ) + studio::px ( 8.0f );
+	draw::rect space = studio::cut_right ( buttons, roomy ? studio::button_width ( working, draw::icon::COLOR ) : buttons.h );
+	bool pressed = roomy ? studio::button ( studio::stage_id ( "working", id ), space, working, studio::button_kind::PLAIN, draw::icon::COLOR ) : studio::tool ( studio::stage_id ( "working", id ), space, draw::icon::COLOR, studio::ink ( studio::tone::INK_SOFT ) );
+
+	studio::cut_right ( buttons, studio::px ( 8.0f ) );
+
+	if ( pressed )
+		studio::finder_type ( "color_working space=" );
+
+	if ( studio::button ( studio::stage_id ( "new_comp", id ), buttons, "New composition", studio::button_kind::PLAIN, draw::icon::PLUS ) ) {
 		base::json args;
 		base::json result;
 		base::writer error;
