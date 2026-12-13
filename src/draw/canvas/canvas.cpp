@@ -222,8 +222,30 @@ void draw::canvas_place ( canvas& target, const canvas& from, const affine& plac
 	region_rows ( target, y0, y1 );
 	region_columns ( target, x0, x1 );
 
-	for ( int32_t y = y0; y < y1; y++ ) {
-		for ( int32_t x = x0; x < x1; x++ ) {
+	if ( y1 <= y0 || x1 <= x0 )
+		return;
+
+	canvas_place_job job;
+
+	job.target = &target;
+	job.from = &from;
+	job.inverse = inverse;
+	job.taps = taps;
+	job.x0 = x0;
+	job.x1 = x1;
+	job.y0 = y0;
+	host::share_rows ( canvas_place_rows, &job, y1 - y0 );
+}
+
+void draw::canvas_place_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_place_job& job = *static_cast < canvas_place_job* > ( context );
+	canvas& target = *job.target;
+	const canvas& from = *job.from;
+	const affine& inverse = job.inverse;
+	int32_t taps = job.taps;
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		for ( int32_t x = job.x0; x < job.x1; x++ ) {
 			float sum [ 4 ] = { };
 
 			for ( int32_t tap = 0; tap < taps * taps; tap++ ) {
@@ -330,13 +352,35 @@ void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
 		return;
 	}
 
-	for ( int32_t y = y0; y < y1; y++ ) {
-		int32_t from_y0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y ) - area.y ) * step_y ), 0, from.height - 1 );
-		int32_t from_y1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y + 1 ) - area.y ) * step_y ), from_y0 + 1, from.height );
+	canvas_show_job job;
 
-		for ( int32_t x = x0; x < x1; x++ ) {
-			int32_t from_x0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x ) - area.x ) * step_x ), 0, from.width - 1 );
-			int32_t from_x1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x + 1 ) - area.x ) * step_x ), from_x0 + 1, from.width );
+	tone_byte ( 0.0f );
+	job.from = &from;
+	job.target = &target;
+	job.x0 = x0;
+	job.x1 = x1;
+	job.y0 = y0;
+	job.area = area;
+	job.step_x = step_x;
+	job.step_y = step_y;
+
+	if ( y1 > y0 && x1 > x0 )
+		host::share_rows ( canvas_scale_rows, &job, y1 - y0 );
+}
+
+void draw::canvas_scale_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_show_job& job = *static_cast < canvas_show_job* > ( context );
+	const canvas& from = *job.from;
+	surface& target = *job.target;
+	rect area = job.area;
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		int32_t from_y0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y ) - area.y ) * job.step_y ), 0, from.height - 1 );
+		int32_t from_y1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y + 1 ) - area.y ) * job.step_y ), from_y0 + 1, from.height );
+
+		for ( int32_t x = job.x0; x < job.x1; x++ ) {
+			int32_t from_x0 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x ) - area.x ) * job.step_x ), 0, from.width - 1 );
+			int32_t from_x1 = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x + 1 ) - area.x ) * job.step_x ), from_x0 + 1, from.width );
 			float sum [ 4 ] = { };
 			int32_t count = 0;
 

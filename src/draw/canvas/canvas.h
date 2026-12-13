@@ -33,6 +33,19 @@ namespace draw {
 		int32_t y0 = 0;
 		int32_t shift_x = 0;
 		int32_t shift_y = 0;
+		rect area;
+		float step_x = 1.0f;
+		float step_y = 1.0f;
+	};
+
+	struct canvas_place_job {
+		canvas* target = nullptr;
+		const canvas* from = nullptr;
+		affine inverse;
+		int32_t taps = 1;
+		int32_t x0 = 0;
+		int32_t x1 = 0;
+		int32_t y0 = 0;
 	};
 
 	struct canvas_fill_job {
@@ -66,6 +79,8 @@ namespace draw {
 
 	void canvas_sample ( const canvas& from, float x, float y, float* out );
 
+	void canvas_place_rows ( void* context, int32_t first, int32_t last );
+
 	void canvas_place ( canvas& target, const canvas& from, const affine& place );
 
 	uint32_t tone_byte ( float linear );
@@ -73,6 +88,8 @@ namespace draw {
 	uint32_t canvas_pixel ( const canvas& from, int32_t x, int32_t y );
 
 	void canvas_show_rows ( void* context, int32_t first, int32_t last );
+
+	void canvas_scale_rows ( void* context, int32_t first, int32_t last );
 
 	void canvas_show ( const canvas& from, surface& target, rect area );
 
