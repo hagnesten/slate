@@ -211,10 +211,25 @@ bool proof::maps_push_pixels_by_layers_and_handles ( ) {
 	fx_run ( "mesh_warp", bent, "right", 10.0f );
 
 	bool warped = pixel_channel ( bent, 55, 24, 3 ) > 0.9f && pixel_channel ( bent, 20, 24, 3 ) > 0.9f && pixel_channel ( bent, 5, 24, 3 ) < 0.1f;
+	draw::canvas shiny;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=Shine width=100 height=50 rate=10 duration=1\nlayer_add_solid name=Room color=#ff0000 width=100 height=50\nlayer_add_solid name=Chrome color=#808080 width=100 height=50\nfx_environment environment_layer=2 strength=100", out );
+
+	comp::composition* shine = comp::project_find ( "Shine" );
+	const comp::layer* chrome = shine ? comp::composition_find ( *shine, "Chrome" ) : nullptr;
+	const comp::layer* room = shine ? comp::composition_find ( *shine, "Room" ) : nullptr;
+
+	if ( !chrome || !room || room->id != 2 )
+		return false;
+
+	comp::layer_picture ( *shine, *chrome, 0.0, shiny, 0 );
+
+	bool reflected = pixel_channel ( shiny, 50, 25, 0 ) > 0.9f && pixel_channel ( shiny, 50, 25, 1 ) < 0.05f;
 
 	comp::project_reset ( );
 
-	return moved && warped && fx::catalog_now.count ( ) >= 263;
+	return moved && warped && reflected && fx::catalog_now.count ( ) >= 264;
 }
 
 bool proof::refine_matte_snaps_to_edges ( ) {
