@@ -510,6 +510,8 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	bool moving = true;
 	int32_t key_size = 0;
 	int32_t later_size = 0;
+	int32_t wide_seen = 0;
+	int32_t split_seen = 0;
 
 	media::avc_encode_begin ( moving_coder, 77, 50, 70 );
 	media::avc_encode_setup ( moving_coder, moving_setup );
@@ -530,6 +532,16 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 		key_size = step == 0 ? moving_sample.count ( ) : key_size;
 		later_size += step > 0 ? moving_sample.count ( ) : 0;
 		moving = media::avc_sample ( *decoder, moving_sample.data ( ), moving_sample.count ( ) );
+
+		for ( const media::avc_block& seen : decoder->blocks ) {
+			bool split = false;
+
+			for ( int32_t i = 1; !seen.intra && !seen.skip && i < 16; i++ )
+				split = split || seen.vectors [ 0 ] [ i ] [ 0 ] != seen.vectors [ 0 ] [ 0 ] [ 0 ] || seen.vectors [ 0 ] [ i ] [ 1 ] != seen.vectors [ 0 ] [ 0 ] [ 1 ];
+
+			wide_seen += seen.wide ? 1 : 0;
+			split_seen += split ? 1 : 0;
+		}
 
 		const media::avc_decoder& machine = moving_coder.machine [ 0 ];
 		int32_t newest = -1;
@@ -555,7 +567,12 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 
 	delete decoder;
 
-	return exact && close && moving && later_size < key_size * 3;
+	base::writer said;
+
+	said.add ( "h264 moving: " ).number ( split_seen ).add ( " split and " ).number ( wide_seen ).add ( " 8x8 macroblocks\n" );
+	host::print ( said.get ( ) );
+
+	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0;
 }
 
 bool proof::avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder ) {
