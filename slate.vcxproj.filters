@@ -847,6 +847,39 @@
     <Filter Include="src\media\video\vp8_tables">
       <UniqueIdentifier>{A36B5EE6-DD70-4759-841F-8A6FA960AE3D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\vp9">
+      <UniqueIdentifier>{F73E09B2-BD44-4358-B825-5F4ED4FA8D2B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_film">
+      <UniqueIdentifier>{8C0779FC-9106-46B7-90B9-05C6BFD73D94}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_inter">
+      <UniqueIdentifier>{EE66A865-7553-43CB-9F99-A0F41FADB197}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_intra">
+      <UniqueIdentifier>{C245AD56-D020-4E6A-B17F-E3FA6D5BC208}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_lookup">
+      <UniqueIdentifier>{9FC88D82-4CDC-44CB-9201-D37D6DBCC4C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_loop">
+      <UniqueIdentifier>{39B1F537-9A4A-4029-8E3D-BAB40D06CEE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_modes">
+      <UniqueIdentifier>{DB939A36-B34F-4D56-8B25-C5C1D61CA357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_probs">
+      <UniqueIdentifier>{EB4B9D35-09A9-4B5A-9914-9E3CAF91D3AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_tables">
+      <UniqueIdentifier>{13CF3C91-6B1D-47BC-8644-657744AF111E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_tokens">
+      <UniqueIdentifier>{EB792270-8A69-4D67-96C8-3DE3001F9038}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\video\vp9_transform">
+      <UniqueIdentifier>{4BDEDE94-CF9B-430E-90BD-F53B0B3EC3C3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
@@ -996,6 +1029,12 @@
     </Filter>
     <Filter Include="src\proof\vp8_samples">
       <UniqueIdentifier>{A92CAD4E-482B-4FC9-82A5-C3612A8C0D23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vp9_proof">
+      <UniqueIdentifier>{FF60A140-6EF1-4FE6-9681-709B13A8F43C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\vp9_samples">
+      <UniqueIdentifier>{7C78C882-8706-49C4-8465-03E670304C21}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\watch_proof">
       <UniqueIdentifier>{635E9B97-AE74-4F62-AA19-0C94A32C5EB1}</UniqueIdentifier>
@@ -1890,6 +1929,33 @@
     <ClCompile Include="src\media\video\vp8_predict\vp8_predict.cpp">
       <Filter>src\media\video\vp8_predict</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\vp9\vp9.cpp">
+      <Filter>src\media\video\vp9</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_film\vp9_film.cpp">
+      <Filter>src\media\video\vp9_film</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_inter\vp9_inter.cpp">
+      <Filter>src\media\video\vp9_inter</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_intra\vp9_intra.cpp">
+      <Filter>src\media\video\vp9_intra</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_loop\vp9_loop.cpp">
+      <Filter>src\media\video\vp9_loop</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_modes\vp9_modes.cpp">
+      <Filter>src\media\video\vp9_modes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_probs\vp9_probs.cpp">
+      <Filter>src\media\video\vp9_probs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_tokens\vp9_tokens.cpp">
+      <Filter>src\media\video\vp9_tokens</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\video\vp9_transform\vp9_transform.cpp">
+      <Filter>src\media\video\vp9_transform</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\keep\keep.cpp">
       <Filter>src\output\keep</Filter>
     </ClCompile>
@@ -2006,6 +2072,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\vp8_proof\vp8_proof.cpp">
       <Filter>src\proof\vp8_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\vp9_proof\vp9_proof.cpp">
+      <Filter>src\proof\vp9_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp">
       <Filter>src\proof\watch_proof</Filter>
@@ -2934,6 +3003,39 @@
     <ClInclude Include="src\media\video\vp8_tables\vp8_tables.h">
       <Filter>src\media\video\vp8_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\vp9\vp9.h">
+      <Filter>src\media\video\vp9</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_film\vp9_film.h">
+      <Filter>src\media\video\vp9_film</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_inter\vp9_inter.h">
+      <Filter>src\media\video\vp9_inter</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_intra\vp9_intra.h">
+      <Filter>src\media\video\vp9_intra</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_lookup\vp9_lookup.h">
+      <Filter>src\media\video\vp9_lookup</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_loop\vp9_loop.h">
+      <Filter>src\media\video\vp9_loop</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_modes\vp9_modes.h">
+      <Filter>src\media\video\vp9_modes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_probs\vp9_probs.h">
+      <Filter>src\media\video\vp9_probs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_tables\vp9_tables.h">
+      <Filter>src\media\video\vp9_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_tokens\vp9_tokens.h">
+      <Filter>src\media\video\vp9_tokens</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\vp9_transform\vp9_transform.h">
+      <Filter>src\media\video\vp9_transform</Filter>
+    </ClInclude>
     <ClInclude Include="src\output\keep\keep.h">
       <Filter>src\output\keep</Filter>
     </ClInclude>
@@ -3077,6 +3179,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\vp8_samples\vp8_samples.h">
       <Filter>src\proof\vp8_samples</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vp9_proof\vp9_proof.h">
+      <Filter>src\proof\vp9_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vp9_samples\vp9_samples.h">
+      <Filter>src\proof\vp9_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\watch_proof\watch_proof.h">
       <Filter>src\proof\watch_proof</Filter>

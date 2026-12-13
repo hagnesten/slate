@@ -269,6 +269,15 @@ SOURCES = \
 	src/media/video/vp8_film/vp8_film.cpp \
 	src/media/video/vp8_filter/vp8_filter.cpp \
 	src/media/video/vp8_predict/vp8_predict.cpp \
+	src/media/video/vp9/vp9.cpp \
+	src/media/video/vp9_film/vp9_film.cpp \
+	src/media/video/vp9_inter/vp9_inter.cpp \
+	src/media/video/vp9_intra/vp9_intra.cpp \
+	src/media/video/vp9_loop/vp9_loop.cpp \
+	src/media/video/vp9_modes/vp9_modes.cpp \
+	src/media/video/vp9_probs/vp9_probs.cpp \
+	src/media/video/vp9_tokens/vp9_tokens.cpp \
+	src/media/video/vp9_transform/vp9_transform.cpp \
 	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
@@ -308,6 +317,7 @@ SOURCES = \
 	src/proof/text_proof/text_proof.cpp \
 	src/proof/vorbis_proof/vorbis_proof.cpp \
 	src/proof/vp8_proof/vp8_proof.cpp \
+	src/proof/vp9_proof/vp9_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
 	src/studio/app/app.cpp \
@@ -619,6 +629,17 @@ HEADERS = \
 	src/media/video/vp8_filter/vp8_filter.h \
 	src/media/video/vp8_predict/vp8_predict.h \
 	src/media/video/vp8_tables/vp8_tables.h \
+	src/media/video/vp9/vp9.h \
+	src/media/video/vp9_film/vp9_film.h \
+	src/media/video/vp9_inter/vp9_inter.h \
+	src/media/video/vp9_intra/vp9_intra.h \
+	src/media/video/vp9_lookup/vp9_lookup.h \
+	src/media/video/vp9_loop/vp9_loop.h \
+	src/media/video/vp9_modes/vp9_modes.h \
+	src/media/video/vp9_probs/vp9_probs.h \
+	src/media/video/vp9_tables/vp9_tables.h \
+	src/media/video/vp9_tokens/vp9_tokens.h \
+	src/media/video/vp9_transform/vp9_transform.h \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
@@ -667,6 +688,8 @@ HEADERS = \
 	src/proof/vorbis_samples/vorbis_samples.h \
 	src/proof/vp8_proof/vp8_proof.h \
 	src/proof/vp8_samples/vp8_samples.h \
+	src/proof/vp9_proof/vp9_proof.h \
+	src/proof/vp9_samples/vp9_samples.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/webp_samples/webp_samples.h \
 	src/proof/workbench_proof/workbench_proof.h \
