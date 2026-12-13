@@ -70,6 +70,8 @@ namespace comp {
 
 	bool footage_load_stills ( footage& into, const char* pattern );
 
+	bool footage_load_layer ( footage& into, const char* path, int32_t split );
+
 	bool footage_load ( footage& into, const char* path );
 
 	void footage_name ( const char* path, base::text& out );

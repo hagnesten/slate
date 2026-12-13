@@ -1,6 +1,7 @@
 #include "comp/footage/footage.h"
 #include "comp/proxy/proxy.h"
 #include "media/video/mxf/mxf.h"
+#include "media/images/psd_layers/psd_layers.h"
 #include "media/images/png/png.h"
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
@@ -203,6 +204,27 @@ bool comp::footage_load_stills ( footage& into, const char* pattern ) {
 	return true;
 }
 
+bool comp::footage_load_layer ( footage& into, const char* path, int32_t split ) {
+	base::list < uint8_t > file;
+	base::writer name;
+	media::psd_document document;
+	int64_t index = 0;
+
+	for ( int32_t i = 0; i < split; i++ )
+		name.letter ( path [ i ] );
+
+	if ( !base::parse_whole ( path + split + 1, index ) || !host::read_file ( name.get ( ), file ) || !media::psd_layers_read ( file.data ( ), file.count ( ), document, true ) )
+		return false;
+
+	if ( index < 0 || index >= document.layers.count ( ) || document.layers [ static_cast < int32_t > ( index ) ].pixels.width < 1 )
+		return false;
+
+	footage_fill ( document.layers [ static_cast < int32_t > ( index ) ].pixels, into.pixels, into.space );
+	into.missing = false;
+
+	return true;
+}
+
 bool comp::footage_load ( footage& into, const char* path ) {
 	base::list < uint8_t > file;
 	media::picture image;
@@ -211,6 +233,10 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	into.missing = true;
 	into.working = draw::working_now.space;
 	footage_cache_now.clear ( );
+
+	for ( int32_t i = 0; path [ i ]; i++ )
+		if ( path [ i ] == '|' )
+			return footage_load_layer ( into, path, i );
 
 	for ( int32_t i = 0; path [ i ]; i++ )
 		if ( path [ i ] == '#' )
