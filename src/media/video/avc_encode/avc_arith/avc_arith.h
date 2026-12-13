@@ -30,6 +30,8 @@ namespace media {
 
 	void avc_put_p_type ( avc_arith& engine, int32_t type );
 
+	void avc_put_b_type ( avc_arith& engine, int32_t increment, int32_t type );
+
 	void avc_put_p_sub ( avc_arith& engine, int32_t sub );
 
 	void avc_put_reference ( avc_arith& engine, int32_t increment, int32_t value );

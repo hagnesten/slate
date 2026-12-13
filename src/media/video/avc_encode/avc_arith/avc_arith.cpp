@@ -158,6 +158,32 @@ void media::avc_put_p_type ( avc_arith& engine, int32_t type ) {
 	avc_put_decision ( engine, 17, type == 1 ? 1 : 0 );
 }
 
+void media::avc_put_b_type ( avc_arith& engine, int32_t increment, int32_t type ) {
+	avc_put_decision ( engine, 27 + increment, type == 0 ? 0 : 1 );
+
+	if ( type == 0 )
+		return;
+
+	if ( type == 1 || type == 2 ) {
+		avc_put_decision ( engine, 30, 0 );
+		avc_put_decision ( engine, 32, type == 2 ? 1 : 0 );
+
+		return;
+	}
+
+	avc_put_decision ( engine, 30, 1 );
+
+	int32_t bits = type >= 23 ? 13 : type - 3;
+
+	avc_put_decision ( engine, 31, static_cast < uint32_t > ( bits >> 3 & 1 ) );
+	avc_put_decision ( engine, 32, static_cast < uint32_t > ( bits >> 2 & 1 ) );
+	avc_put_decision ( engine, 32, static_cast < uint32_t > ( bits >> 1 & 1 ) );
+	avc_put_decision ( engine, 32, static_cast < uint32_t > ( bits & 1 ) );
+
+	if ( type >= 23 )
+		avc_put_intra_type ( engine, 32, 0, type - 23 );
+}
+
 void media::avc_put_p_sub ( avc_arith& engine, int32_t sub ) {
 	avc_put_decision ( engine, 21, sub == 0 ? 1 : 0 );
 
