@@ -628,6 +628,30 @@
     <Filter Include="src\media\sound\ogg">
       <UniqueIdentifier>{06E5C27A-3635-4454-B6D2-7AF330CD2C23}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\opus">
+      <UniqueIdentifier>{96EE61F0-DEE6-45C6-A2B3-693DF50D93FB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt">
+      <UniqueIdentifier>{C254BFA9-6FEF-45EC-8B01-77EC4EED7666}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt_allocation">
+      <UniqueIdentifier>{1F87E23D-E601-41A2-AFD7-A8853B63F704}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt_bands">
+      <UniqueIdentifier>{DF7AB587-412F-483B-AF50-1A7A34740583}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt_energy">
+      <UniqueIdentifier>{013AC312-6EC6-49B4-A8AF-ABADDF086896}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt_mdct">
+      <UniqueIdentifier>{B9EA6EA5-D63B-477E-B4E3-725B18532DFC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_celt_tables">
+      <UniqueIdentifier>{B3D1B14F-F99F-4E06-8429-120DE9C9FB8E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_range">
+      <UniqueIdentifier>{79ABE390-685B-4713-86C1-2540B63174BE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\vorbis">
       <UniqueIdentifier>{1071CEA7-0E4E-4990-B726-8BA769CC2689}</UniqueIdentifier>
     </Filter>
@@ -855,6 +879,9 @@
     </Filter>
     <Filter Include="src\proof\mxf_proof">
       <UniqueIdentifier>{5F7060A7-E215-41DC-A662-A582FEA1A6FE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\opus_proof">
+      <UniqueIdentifier>{4F285EEC-DE36-4C2E-A7FA-F0A3FDD123CB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\output_proof">
       <UniqueIdentifier>{CD12CC92-C618-4618-B31D-F30D18EC76D2}</UniqueIdentifier>
@@ -1623,6 +1650,27 @@
     <ClCompile Include="src\media\sound\ogg\ogg.cpp">
       <Filter>src\media\sound\ogg</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\sound\opus\opus.cpp">
+      <Filter>src\media\sound\opus</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_celt\opus_celt.cpp">
+      <Filter>src\media\sound\opus_celt</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_celt_allocation\opus_celt_allocation.cpp">
+      <Filter>src\media\sound\opus_celt_allocation</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_celt_bands\opus_celt_bands.cpp">
+      <Filter>src\media\sound\opus_celt_bands</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_celt_energy\opus_celt_energy.cpp">
+      <Filter>src\media\sound\opus_celt_energy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.cpp">
+      <Filter>src\media\sound\opus_celt_mdct</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_range\opus_range.cpp">
+      <Filter>src\media\sound\opus_range</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\sound\vorbis\vorbis.cpp">
       <Filter>src\media\sound\vorbis</Filter>
     </ClCompile>
@@ -1811,6 +1859,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp">
       <Filter>src\proof\mxf_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\opus_proof\opus_proof.cpp">
+      <Filter>src\proof\opus_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\output_proof\output_proof.cpp">
       <Filter>src\proof\output_proof</Filter>
@@ -2580,6 +2631,30 @@
     <ClInclude Include="src\media\sound\ogg\ogg.h">
       <Filter>src\media\sound\ogg</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\opus\opus.h">
+      <Filter>src\media\sound\opus</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt\opus_celt.h">
+      <Filter>src\media\sound\opus_celt</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt_allocation\opus_celt_allocation.h">
+      <Filter>src\media\sound\opus_celt_allocation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt_bands\opus_celt_bands.h">
+      <Filter>src\media\sound\opus_celt_bands</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt_energy\opus_celt_energy.h">
+      <Filter>src\media\sound\opus_celt_energy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.h">
+      <Filter>src\media\sound\opus_celt_mdct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_celt_tables\opus_celt_tables.h">
+      <Filter>src\media\sound\opus_celt_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_range\opus_range.h">
+      <Filter>src\media\sound\opus_range</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\vorbis\vorbis.h">
       <Filter>src\media\sound\vorbis</Filter>
     </ClInclude>
@@ -2789,6 +2864,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h">
       <Filter>src\proof\mxf_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\opus_proof\opus_proof.h">
+      <Filter>src\proof\opus_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\output_proof\output_proof.h">
       <Filter>src\proof\output_proof</Filter>

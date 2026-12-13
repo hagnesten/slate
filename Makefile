@@ -209,6 +209,13 @@ SOURCES = \
 	src/media/sound/mp3/mp3.cpp \
 	src/media/sound/mp3_synth/mp3_synth.cpp \
 	src/media/sound/ogg/ogg.cpp \
+	src/media/sound/opus/opus.cpp \
+	src/media/sound/opus_celt/opus_celt.cpp \
+	src/media/sound/opus_celt_allocation/opus_celt_allocation.cpp \
+	src/media/sound/opus_celt_bands/opus_celt_bands.cpp \
+	src/media/sound/opus_celt_energy/opus_celt_energy.cpp \
+	src/media/sound/opus_celt_mdct/opus_celt_mdct.cpp \
+	src/media/sound/opus_range/opus_range.cpp \
 	src/media/sound/vorbis/vorbis.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/spill/spill.cpp \
@@ -272,6 +279,7 @@ SOURCES = \
 	src/proof/media_proof/media_proof.cpp \
 	src/proof/mp3_proof/mp3_proof.cpp \
 	src/proof/mxf_proof/mxf_proof.cpp \
+	src/proof/opus_proof/opus_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
@@ -530,6 +538,14 @@ HEADERS = \
 	src/media/sound/mp3_synth/mp3_synth.h \
 	src/media/sound/mp3_tables/mp3_tables.h \
 	src/media/sound/ogg/ogg.h \
+	src/media/sound/opus/opus.h \
+	src/media/sound/opus_celt/opus_celt.h \
+	src/media/sound/opus_celt_allocation/opus_celt_allocation.h \
+	src/media/sound/opus_celt_bands/opus_celt_bands.h \
+	src/media/sound/opus_celt_energy/opus_celt_energy.h \
+	src/media/sound/opus_celt_mdct/opus_celt_mdct.h \
+	src/media/sound/opus_celt_tables/opus_celt_tables.h \
+	src/media/sound/opus_range/opus_range.h \
 	src/media/sound/vorbis/vorbis.h \
 	src/media/sound/vorbis_tables/vorbis_tables.h \
 	src/media/sound/wav/wav.h \
@@ -600,6 +616,7 @@ HEADERS = \
 	src/proof/mp3_proof/mp3_proof.h \
 	src/proof/mp3_samples/mp3_samples.h \
 	src/proof/mxf_proof/mxf_proof.h \
+	src/proof/opus_proof/opus_proof.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
 	src/proof/preview_proof/preview_proof.h \

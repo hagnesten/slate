@@ -210,6 +210,13 @@
     <ClCompile Include="src\media\sound\mp3\mp3.cpp" />
     <ClCompile Include="src\media\sound\mp3_synth\mp3_synth.cpp" />
     <ClCompile Include="src\media\sound\ogg\ogg.cpp" />
+    <ClCompile Include="src\media\sound\opus\opus.cpp" />
+    <ClCompile Include="src\media\sound\opus_celt\opus_celt.cpp" />
+    <ClCompile Include="src\media\sound\opus_celt_allocation\opus_celt_allocation.cpp" />
+    <ClCompile Include="src\media\sound\opus_celt_bands\opus_celt_bands.cpp" />
+    <ClCompile Include="src\media\sound\opus_celt_energy\opus_celt_energy.cpp" />
+    <ClCompile Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.cpp" />
+    <ClCompile Include="src\media\sound\opus_range\opus_range.cpp" />
     <ClCompile Include="src\media\sound\vorbis\vorbis.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
     <ClCompile Include="src\media\spill\spill.cpp" />
@@ -273,6 +280,7 @@
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
     <ClCompile Include="src\proof\mp3_proof\mp3_proof.cpp" />
     <ClCompile Include="src\proof\mxf_proof\mxf_proof.cpp" />
+    <ClCompile Include="src\proof\opus_proof\opus_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
@@ -531,6 +539,14 @@
     <ClInclude Include="src\media\sound\mp3_synth\mp3_synth.h" />
     <ClInclude Include="src\media\sound\mp3_tables\mp3_tables.h" />
     <ClInclude Include="src\media\sound\ogg\ogg.h" />
+    <ClInclude Include="src\media\sound\opus\opus.h" />
+    <ClInclude Include="src\media\sound\opus_celt\opus_celt.h" />
+    <ClInclude Include="src\media\sound\opus_celt_allocation\opus_celt_allocation.h" />
+    <ClInclude Include="src\media\sound\opus_celt_bands\opus_celt_bands.h" />
+    <ClInclude Include="src\media\sound\opus_celt_energy\opus_celt_energy.h" />
+    <ClInclude Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.h" />
+    <ClInclude Include="src\media\sound\opus_celt_tables\opus_celt_tables.h" />
+    <ClInclude Include="src\media\sound\opus_range\opus_range.h" />
     <ClInclude Include="src\media\sound\vorbis\vorbis.h" />
     <ClInclude Include="src\media\sound\vorbis_tables\vorbis_tables.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
@@ -601,6 +617,7 @@
     <ClInclude Include="src\proof\mp3_proof\mp3_proof.h" />
     <ClInclude Include="src\proof\mp3_samples\mp3_samples.h" />
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h" />
+    <ClInclude Include="src\proof\opus_proof\opus_proof.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
