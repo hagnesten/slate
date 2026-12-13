@@ -13,6 +13,90 @@
 #include "studio/theme/theme.h"
 #include "base/strings/strings.h"
 #include "base/memory/memory.h"
+#include "base/math/math.h"
+
+void proof::pointer_drag ( draw::surface& page, float x, float y, float to_x, double time ) {
+	pointer_frame ( page, x, y, true, true, false, time );
+	pointer_frame ( page, ( x + to_x ) * 0.5f, y, true, false, false, time + 0.01 );
+	pointer_frame ( page, to_x, y, true, false, false, time + 0.02 );
+	pointer_frame ( page, to_x, y, false, false, true, time + 0.03 );
+	pointer_frame ( page, to_x, y, false, false, false, time + 0.04 );
+}
+
+bool proof::timeline_tools_drag_clips ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Cut width=64 height=64 rate=10 duration=10\nlayer_add_solid name=C\nlayer_set in=6 out=9\nlayer_add_solid name=B\nlayer_set in=3 out=6\nlayer_add_solid name=A\nlayer_set in=0 out=3\ntimeline_tool tool=ripple", out ) == 0;
+	comp::composition* cut = comp::project_find ( "Cut" );
+
+	if ( !built || !cut )
+		return false;
+
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.0 );
+
+	draw::rect row;
+	comp::layer* a = comp::composition_find ( *cut, "A" );
+
+	if ( !a || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( a->id ), studio::stage_id ( "spot_layer" ) ), row ) )
+		return false;
+
+	float lane_x = row.x + studio::px ( 304.0f );
+	float pps = ( row.w - studio::px ( 304.0f ) - studio::px ( 24.0f ) ) / 10.0f;
+	float middle = row.y + row.h * 0.5f;
+
+	pointer_drag ( page, base::round ( lane_x + 3.0f * pps ), middle, base::round ( lane_x + 3.0f * pps ) - pps, 0.1 );
+	a = comp::composition_find ( *cut, "A" );
+
+	comp::layer* b = comp::composition_find ( *cut, "B" );
+	comp::layer* c = comp::composition_find ( *cut, "C" );
+	bool rippled = a && b && c && base::absolute ( static_cast < float > ( a->out_point - 2.0 ) ) < 0.06f && base::absolute ( static_cast < float > ( b->in_point - 2.0 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->out_point - 8.0 ) ) < 0.06f;
+
+	actions::script_run ( "timeline_tool tool=roll", out );
+	b = comp::composition_find ( *cut, "B" );
+
+	draw::rect lane_b;
+
+	if ( !b || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( b->id ), studio::stage_id ( "spot_layer" ) ), lane_b ) )
+		return false;
+
+	float edge = base::round ( lane_x + static_cast < float > ( b->out_point ) * pps );
+
+	pointer_drag ( page, edge, lane_b.y + lane_b.h * 0.5f, edge + pps * 0.5f, 0.3 );
+	b = comp::composition_find ( *cut, "B" );
+	c = comp::composition_find ( *cut, "C" );
+
+	bool rolled = b && c && base::absolute ( static_cast < float > ( b->out_point - 5.5 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->in_point - 5.5 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->out_point - 8.0 ) ) < 0.06f;
+
+	actions::script_run ( "timeline_tool tool=select", out );
+	c = comp::composition_find ( *cut, "C" );
+
+	draw::rect lane_c;
+
+	if ( !c || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( c->id ), studio::stage_id ( "spot_layer" ) ), lane_c ) )
+		return false;
+
+	float inside = base::round ( lane_x + static_cast < float > ( c->in_point + 1.0 ) * pps );
+
+	pointer_drag ( page, inside, lane_c.y + lane_c.h * 0.5f, inside + pps, 0.5 );
+	c = comp::composition_find ( *cut, "C" );
+
+	bool moved = c && base::absolute ( static_cast < float > ( c->in_point - 6.5 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->out_point - 9.0 ) ) < 0.06f;
+	int32_t refused = actions::script_run ( "timeline_tool tool=razor", out );
+
+	actions::script_run ( "timeline_tool tool=select", out );
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return rippled && rolled && moved && refused == 1;
+}
 
 bool proof::timecode_counts_frames ( ) {
 	base::writer first;

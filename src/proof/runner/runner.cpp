@@ -134,6 +134,7 @@ const proof::entry proof::entries [ ] = {
 	{ "keyframe_assistants_shape_motion", keyframe_assistants_shape_motion },
 	{ "time_effects_reach_other_frames", time_effects_reach_other_frames },
 	{ "work_area_bounds_playback_and_renders", work_area_bounds_playback_and_renders },
+	{ "timeline_tools_drag_clips", timeline_tools_drag_clips },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
 	{ "strokes_and_spectrum_draw", strokes_and_spectrum_draw },
