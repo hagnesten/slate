@@ -3,6 +3,7 @@
 #include "media/color/spaces/spaces.h"
 #include "base/matrix/matrix.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 draw::tone_table draw::tone_shared;
 
@@ -52,15 +53,26 @@ void draw::canvas_clear ( canvas& target, const float* encoded_rgba ) {
 
 	working_color ( encoded_rgba, linear );
 
-	float r = linear [ 0 ] * alpha;
-	float g = linear [ 1 ] * alpha;
-	float b = linear [ 2 ] * alpha;
+	canvas_fill_job job;
 
-	for ( int32_t i = 0; i < target.width * target.height; i++ ) {
-		target.rgba [ i * 4 ] = r;
-		target.rgba [ i * 4 + 1 ] = g;
-		target.rgba [ i * 4 + 2 ] = b;
-		target.rgba [ i * 4 + 3 ] = alpha;
+	job.target = &target;
+	job.value [ 0 ] = linear [ 0 ] * alpha;
+	job.value [ 1 ] = linear [ 1 ] * alpha;
+	job.value [ 2 ] = linear [ 2 ] * alpha;
+	job.value [ 3 ] = alpha;
+	host::share_rows ( canvas_fill_rows, &job, target.height );
+}
+
+void draw::canvas_fill_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_fill_job& job = *static_cast < canvas_fill_job* > ( context );
+	float* pixel = job.target->rgba.data ( ) + static_cast < int64_t > ( first ) * job.target->width * 4;
+	float* end = job.target->rgba.data ( ) + static_cast < int64_t > ( last ) * job.target->width * 4;
+
+	for ( ; pixel < end; pixel += 4 ) {
+		pixel [ 0 ] = job.value [ 0 ];
+		pixel [ 1 ] = job.value [ 1 ];
+		pixel [ 2 ] = job.value [ 2 ];
+		pixel [ 3 ] = job.value [ 3 ];
 	}
 }
 
@@ -269,6 +281,22 @@ uint32_t draw::canvas_pixel ( const canvas& from, int32_t x, int32_t y ) {
 	return ( a << 24 ) | ( r << 16 ) | ( g << 8 ) | b;
 }
 
+void draw::canvas_show_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_show_job& job = *static_cast < canvas_show_job* > ( context );
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		const float* pixel = job.from->rgba.data ( ) + ( ( y - job.shift_y ) * job.from->width + ( job.x0 - job.shift_x ) ) * 4;
+		uint32_t* out = job.target->pixels.data ( ) + y * job.target->width;
+
+		for ( int32_t x = job.x0; x < job.x1; x++, pixel += 4 ) {
+			float shown [ 3 ];
+
+			working_display ( pixel, shown );
+			out [ x ] = 0xFF000000u | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 0 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 16 ) | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 1 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 8 ) | tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 2 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ];
+		}
+	}
+}
+
 void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
 	rect seen = overlap ( area, target.clip );
 
@@ -285,19 +313,19 @@ void draw::canvas_show ( const canvas& from, surface& target, rect area ) {
 	int32_t shift_y = static_cast < int32_t > ( area.y );
 
 	if ( static_cast < float > ( shift_x ) == area.x && static_cast < float > ( shift_y ) == area.y && area.w == static_cast < float > ( from.width ) && area.h == static_cast < float > ( from.height ) ) {
+		canvas_show_job job;
+
 		tone_byte ( 0.0f );
+		job.from = &from;
+		job.target = &target;
+		job.x0 = x0;
+		job.x1 = x1;
+		job.y0 = y0;
+		job.shift_x = shift_x;
+		job.shift_y = shift_y;
 
-		for ( int32_t y = y0; y < y1; y++ ) {
-			const float* pixel = from.rgba.data ( ) + ( ( y - shift_y ) * from.width + ( x0 - shift_x ) ) * 4;
-			uint32_t* out = target.pixels.data ( ) + y * target.width;
-
-			for ( int32_t x = x0; x < x1; x++, pixel += 4 ) {
-				float shown [ 3 ];
-
-				working_display ( pixel, shown );
-				out [ x ] = 0xFF000000u | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 0 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 16 ) | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 1 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 8 ) | tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 2 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ];
-			}
-		}
+		if ( y1 > y0 && x1 > x0 )
+			host::share_rows ( canvas_show_rows, &job, y1 - y0 );
 
 		return;
 	}

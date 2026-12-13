@@ -25,6 +25,21 @@ namespace draw {
 		int32_t y1 = 0;
 	};
 
+	struct canvas_show_job {
+		const canvas* from = nullptr;
+		surface* target = nullptr;
+		int32_t x0 = 0;
+		int32_t x1 = 0;
+		int32_t y0 = 0;
+		int32_t shift_x = 0;
+		int32_t shift_y = 0;
+	};
+
+	struct canvas_fill_job {
+		canvas* target = nullptr;
+		float value [ 4 ] = { };
+	};
+
 	extern tone_table tone_shared;
 
 	extern region region_now;
@@ -41,6 +56,8 @@ namespace draw {
 
 	void canvas_size ( canvas& target, int32_t width, int32_t height );
 
+	void canvas_fill_rows ( void* context, int32_t first, int32_t last );
+
 	void canvas_clear ( canvas& target, const float* encoded_rgba );
 
 	float quad_cover ( const affine& inverse, float width, float height, int32_t px, int32_t py );
@@ -54,6 +71,8 @@ namespace draw {
 	uint32_t tone_byte ( float linear );
 
 	uint32_t canvas_pixel ( const canvas& from, int32_t x, int32_t y );
+
+	void canvas_show_rows ( void* context, int32_t first, int32_t last );
 
 	void canvas_show ( const canvas& from, surface& target, rect area );
 
