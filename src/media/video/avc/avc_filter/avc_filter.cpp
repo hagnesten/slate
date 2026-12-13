@@ -86,7 +86,11 @@ void media::avc_filter_samples ( uint16_t* samples, int32_t step, int32_t streng
 	int32_t q0 = samples [ 0 ];
 	int32_t q1 = samples [ step ];
 
-	if ( strength == 0 || base::absolute ( static_cast < float > ( p0 - q0 ) ) >= static_cast < float > ( alpha ) || base::absolute ( static_cast < float > ( p1 - p0 ) ) >= static_cast < float > ( beta ) || base::absolute ( static_cast < float > ( q1 - q0 ) ) >= static_cast < float > ( beta ) )
+	int32_t across = p0 > q0 ? p0 - q0 : q0 - p0;
+	int32_t before = p1 > p0 ? p1 - p0 : p0 - p1;
+	int32_t after = q1 > q0 ? q1 - q0 : q0 - q1;
+
+	if ( strength == 0 || across >= alpha || before >= beta || after >= beta )
 		return;
 
 	int32_t top = ( 1 << depth ) - 1;
@@ -175,6 +179,11 @@ void media::avc_filter_edge ( avc_decoder& decoder, int32_t address, int32_t pla
 	uint16_t* samples = frame.planes [ avc_plane_index ( decoder, plane ) ].data ( );
 	int32_t length = vertical ? height : width;
 	const avc_slice_record& slice = decoder.slices [ decoder.blocks [ address ].slice ];
+	int32_t known [ 6 ] = { -1, -1, -1, -1, -1, -1 };
+	int32_t strength = 0;
+	int32_t alpha = 0;
+	int32_t beta = 0;
+	int32_t tc0 = 0;
 
 	for ( int32_t k = 0; k < length; k++ ) {
 		int32_t qx = vertical ? ox + edge : ox + k;
@@ -187,17 +196,28 @@ void media::avc_filter_edge ( avc_decoder& decoder, int32_t address, int32_t pla
 		int32_t yp = 0;
 		int32_t q_address = avc_owner ( decoder, plane, qx, qy, xq, yq );
 		int32_t p_address = avc_owner ( decoder, plane, px, py, xp, yp );
-		const avc_block& q = decoder.blocks [ q_address ];
-		const avc_block& p = decoder.blocks [ p_address ];
-		int32_t strength = avc_strength ( decoder, q_address, xq * sub_w, yq * sub_h, p_address, xp * sub_w, yp * sub_h, p_address != q_address, vertical );
-		int32_t qp_q = plane == 0 ? q.qp : q.chroma_qp [ plane - 1 ];
-		int32_t qp_p = plane == 0 ? p.qp : p.chroma_qp [ plane - 1 ];
-		int32_t average = ( qp_p + qp_q + 1 ) >> 1;
-		int32_t index_a = base::clamp ( average + slice.alpha, 0, 51 );
-		int32_t index_b = base::clamp ( average + slice.beta, 0, 51 );
-		int32_t tc0 = strength > 0 && strength < 4 ? avc_tc0 [ index_a ] [ strength - 1 ] * scale : 0;
+		int32_t key [ 6 ] = { q_address, p_address, ( xq * sub_w ) >> 2, ( yq * sub_h ) >> 2, ( xp * sub_w ) >> 2, ( yp * sub_h ) >> 2 };
 
-		avc_filter_samples ( samples + static_cast < int64_t > ( qy ) * stride + qx, vertical ? 1 : dy * stride, strength, avc_alpha [ index_a ] * scale, avc_beta [ index_b ] * scale, tc0, !luma_like, depth );
+		if ( key [ 0 ] != known [ 0 ] || key [ 1 ] != known [ 1 ] || key [ 2 ] != known [ 2 ] || key [ 3 ] != known [ 3 ] || key [ 4 ] != known [ 4 ] || key [ 5 ] != known [ 5 ] ) {
+			const avc_block& q = decoder.blocks [ q_address ];
+			const avc_block& p = decoder.blocks [ p_address ];
+			int32_t qp_q = plane == 0 ? q.qp : q.chroma_qp [ plane - 1 ];
+			int32_t qp_p = plane == 0 ? p.qp : p.chroma_qp [ plane - 1 ];
+			int32_t average = ( qp_p + qp_q + 1 ) >> 1;
+			int32_t index_a = base::clamp ( average + slice.alpha, 0, 51 );
+			int32_t index_b = base::clamp ( average + slice.beta, 0, 51 );
+
+			strength = avc_strength ( decoder, q_address, xq * sub_w, yq * sub_h, p_address, xp * sub_w, yp * sub_h, p_address != q_address, vertical );
+			alpha = avc_alpha [ index_a ] * scale;
+			beta = avc_beta [ index_b ] * scale;
+			tc0 = strength > 0 && strength < 4 ? avc_tc0 [ index_a ] [ strength - 1 ] * scale : 0;
+
+			for ( int32_t i = 0; i < 6; i++ )
+				known [ i ] = key [ i ];
+		}
+
+		if ( strength > 0 )
+			avc_filter_samples ( samples + static_cast < int64_t > ( qy ) * stride + qx, vertical ? 1 : dy * stride, strength, alpha, beta, tc0, !luma_like, depth );
 	}
 }
 
