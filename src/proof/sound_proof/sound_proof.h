@@ -42,6 +42,10 @@ namespace proof {
 
 	bool noise_reduction_keeps_the_tone ( );
 
+	float tone_at ( const base::list < float >& stereo, int32_t from, int32_t count, float hertz );
+
+	bool pitch_shift_holds_steady ( );
+
 	bool work_area_bounds_playback_and_renders ( );
 
 	float time_sample ( const draw::canvas& from, int32_t x, int32_t channel );

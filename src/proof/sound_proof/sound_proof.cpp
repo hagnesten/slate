@@ -591,6 +591,60 @@ bool proof::noise_reduction_keeps_the_tone ( ) {
 	return base::absolute ( tone_after - tone_before ) < tone_before * 0.2f && noise_after < noise_before * 0.25f && noise_before > 0.0005f;
 }
 
+float proof::tone_at ( const base::list < float >& stereo, int32_t from, int32_t count, float hertz ) {
+	double sine_sum = 0.0;
+	double cosine_sum = 0.0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		float angle = 2.0f * base::pi * hertz * static_cast < float > ( i ) / 48000.0f;
+
+		sine_sum += static_cast < double > ( stereo [ ( from + i ) * 2 ] * base::sine ( angle ) );
+		cosine_sum += static_cast < double > ( stereo [ ( from + i ) * 2 ] * base::cosine ( angle ) );
+	}
+
+	float a = static_cast < float > ( sine_sum * 2.0 / count );
+	float b = static_cast < float > ( cosine_sum * 2.0 / count );
+
+	return base::root ( a * a + b * b );
+}
+
+bool proof::pitch_shift_holds_steady ( ) {
+	base::list < float > stereo;
+	float values [ fx::param_room ] [ 4 ] = { { 12.0f } };
+	fx::sound_memory memory;
+	fx::sound_apply shift = fx::sound_find ( "pitch_shift" );
+	int32_t frames = 48000 * 2;
+
+	if ( !shift )
+		return false;
+
+	stereo.resize ( frames * 2 );
+
+	for ( int32_t i = 0; i < frames; i++ ) {
+		float tone = 0.4f * base::sine ( 2.0f * base::pi * 440.0f * static_cast < float > ( i ) / 48000.0f );
+
+		stereo [ i * 2 ] = tone;
+		stereo [ i * 2 + 1 ] = tone;
+	}
+
+	for ( int32_t at = 0; at < frames; at += 1000 )
+		shift ( memory, stereo.data ( ) + at * 2, base::least ( 1000, frames - at ), 48000, values, 0.0 );
+
+	float lowest = 1.0f;
+	float highest = 0.0f;
+
+	for ( int32_t w = 0; w < 8; w++ ) {
+		float level = tone_at ( stereo, 24000 + w * 4800, 4800, 880.0f );
+
+		lowest = base::least ( lowest, level );
+		highest = base::most ( highest, level );
+	}
+
+	float left = tone_at ( stereo, 24000, 38400, 440.0f );
+
+	return lowest > 0.2f && highest - lowest < lowest * 0.05f && left < 0.02f;
+}
+
 bool proof::strokes_and_spectrum_draw ( ) {
 	media::sound made;
 	base::list < uint8_t > file;

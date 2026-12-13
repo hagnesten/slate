@@ -138,6 +138,7 @@ const proof::entry proof::entries [ ] = {
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
 	{ "strokes_and_spectrum_draw", strokes_and_spectrum_draw },
 	{ "noise_reduction_keeps_the_tone", noise_reduction_keeps_the_tone },
+	{ "pitch_shift_holds_steady", pitch_shift_holds_steady },
 	{ "camera_solver_recovers_a_known_move", camera_solver_recovers_a_known_move },
 	{ "camera_track_solves_a_rendered_scene", camera_track_solves_a_rendered_scene },
 	{ "timeline_edits_keep_cuts_closed", timeline_edits_keep_cuts_closed },
