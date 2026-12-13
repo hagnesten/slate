@@ -811,6 +811,9 @@
     <Filter Include="src\proof\studio_proof">
       <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\svg_proof">
+      <UniqueIdentifier>{B569D495-9A21-4575-8B05-5FDDA78048AE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\text_proof">
       <UniqueIdentifier>{0DEB6757-527F-4509-AE79-ACADF631682B}</UniqueIdentifier>
     </Filter>
@@ -1691,6 +1694,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
       <Filter>src\proof\studio_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\svg_proof\svg_proof.cpp">
+      <Filter>src\proof\svg_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\text_proof\text_proof.cpp">
       <Filter>src\proof\text_proof</Filter>
@@ -2579,6 +2585,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\studio_proof\studio_proof.h">
       <Filter>src\proof\studio_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\svg_proof\svg_proof.h">
+      <Filter>src\proof\svg_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\text_proof\text_proof.h">
       <Filter>src\proof\text_proof</Filter>

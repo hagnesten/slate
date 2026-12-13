@@ -266,6 +266,7 @@
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp" />
     <ClCompile Include="src\proof\stream_proof\stream_proof.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
+    <ClCompile Include="src\proof\svg_proof\svg_proof.cpp" />
     <ClCompile Include="src\proof\text_proof\text_proof.cpp" />
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp" />
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp" />
@@ -564,6 +565,7 @@
     <ClInclude Include="src\proof\sound_proof\sound_proof.h" />
     <ClInclude Include="src\proof\stream_proof\stream_proof.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
+    <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
     <ClInclude Include="src\proof\text_proof\text_proof.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />

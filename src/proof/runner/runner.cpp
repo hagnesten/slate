@@ -27,6 +27,7 @@
 #include "proof/preview_proof/preview_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
+#include "proof/svg_proof/svg_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -176,6 +177,7 @@ const proof::entry proof::entries [ ] = {
 	{ "proxies_stand_in_for_footage", proxies_stand_in_for_footage },
 	{ "mxf_round_trips", mxf_round_trips },
 	{ "scenes_sort_shadow_focus_and_extrude", scenes_sort_shadow_focus_and_extrude },
+	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
