@@ -99,7 +99,62 @@ void fx::mesh_warp ( draw::canvas& picture, const float values [ param_room ] [ 
 	}
 }
 
+void fx::environment ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
+	int32_t source = static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f );
+	float strength = base::clamp ( values [ 1 ] [ 0 ] / 100.0f, 0.0f, 1.0f );
+	float bump = values [ 2 ] [ 0 ];
+	float spin = values [ 3 ] [ 0 ] / 360.0f;
+	draw::canvas world;
+	base::list < float > light;
+	int32_t width = picture.width;
+	int32_t height = picture.height;
+
+	if ( strength <= 0.0f || source < 1 || !when.fetch_layer || !when.fetch_layer ( when.from, source, when.time, world ) || world.width < 2 || world.height < 2 )
+		return;
+
+	light.resize ( width * height );
+
+	for ( int32_t i = 0; i < width * height; i++ ) {
+		float rgb [ 3 ] = { 0.0f, 0.0f, 0.0f };
+
+		color_get ( picture.rgba.data ( ) + i * 4, rgb );
+		light [ i ] = encoded ( base::clamp ( luma_of ( rgb ), 0.0f, 1.0f ) ) * picture.rgba [ i * 4 + 3 ];
+	}
+
+	for ( int32_t y = 0; y < height; y++ ) {
+		for ( int32_t x = 0; x < width; x++ ) {
+			float* pixel = picture.rgba.data ( ) + ( y * width + x ) * 4;
+
+			if ( pixel [ 3 ] <= 0.0f )
+				continue;
+
+			float gx = ( light [ y * width + base::least ( x + 1, width - 1 ) ] - light [ y * width + base::most ( x - 1, 0 ) ] ) * bump;
+			float gy = ( light [ base::least ( y + 1, height - 1 ) * width + x ] - light [ base::most ( y - 1, 0 ) * width + x ] ) * bump;
+			float nx = ( static_cast < float > ( x ) + 0.5f ) / static_cast < float > ( width ) * 2.0f - 1.0f - gx;
+			float ny = ( static_cast < float > ( y ) + 0.5f ) / static_cast < float > ( height ) * 2.0f - 1.0f - gy;
+			float nz = 0.5f;
+			float length = base::root ( nx * nx + ny * ny + nz * nz );
+			float around = base::angle_of ( nx / length, nz / length ) / ( 2.0f * base::pi ) + 0.5f + spin;
+			float up = base::clamp ( 0.5f + ny / length * 0.5f, 0.0f, 1.0f );
+			float seen [ 4 ];
+
+			around -= base::floor ( around );
+			draw::canvas_sample ( world, around * static_cast < float > ( world.width ), up * static_cast < float > ( world.height ), seen );
+
+			for ( int32_t c = 0; c < 3; c++ )
+				pixel [ c ] = base::mix ( pixel [ c ], seen [ c ] * pixel [ 3 ], strength * seen [ 3 ] );
+		}
+	}
+}
+
 void fx::maps_add ( ) {
+	kind& mirror = catalog_add ( "environment", "Environment map", "Perspective", "Reflects another layer on the picture as if it were a shiny surface around the viewer, bent by the picture's own light and dark.", environment );
+
+	with_number ( mirror, "environment_layer", 0.0f, 0.0f, 1000000.0f, "Id of the layer to reflect, as layer_list reports it" );
+	with_number ( mirror, "strength", 60.0f, 0.0f, 100.0f, "How much of the reflection shows, in percent" );
+	with_number ( mirror, "bump", 4.0f, -100.0f, 100.0f, "How much the picture's light and dark bend the reflection" );
+	with_number ( mirror, "rotation", 0.0f, -3600.0f, 3600.0f, "Turns the surroundings around the viewer, in degrees" );
+
 	kind& displace = catalog_add ( "layer_displace", "Displace by layer", "Distort", "Pushes the layer's pixels by the brightness of another layer: bright moves one way, dark the other, middle gray stays.", layer_displace );
 
 	with_number ( displace, "map_layer", 0.0f, 0.0f, 1000000.0f, "Id of the layer whose brightness drives the push, as layer_list reports it, so it holds when layers are reordered; 0 uses this layer itself" );

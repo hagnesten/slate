@@ -9,5 +9,7 @@ namespace fx {
 
 	void mesh_warp ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
 
+	void environment ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
+
 	void maps_add ( );
 }
