@@ -161,6 +161,64 @@ bool proof::speed_graph_handles_shape_keys ( ) {
 	return eased && dragged && refused == 2;
 }
 
+bool proof::template_controls_change_the_design ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::MOTION;
+	workbench::inspector_now = workbench::inspector_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "template_apply name=lower_third comp=Name title=\"Ada Lovelace\" subtitle=Engineer color=#e6c34a", out ) == 0;
+	comp::composition* name = comp::project_find ( "Name" );
+
+	if ( !built || !name )
+		return false;
+
+	bool listed = name->controls.count ( ) == 4 && name->controls [ 0 ].label.is ( "Title" ) && name->controls [ 1 ].label.is ( "Subtitle" ) && name->controls [ 2 ].label.is ( "Accent" ) && name->controls [ 3 ].label.is ( "Background" );
+	bool changed = actions::script_run ( "comp_control_set label=Title value=\"Grace Hopper\"\ncomp_control_set label=Accent value=#ff0000\ncomp_control_set label=Background value=#203040\ncomp_expose layer=Bar property=opacity label=\"Bar fade\"\ncomp_control_set label=\"Bar fade\" value=40", out ) == 0;
+	comp::layer* title = comp::composition_find ( *name, "Title" );
+	comp::layer* bar = comp::composition_find ( *name, "Bar" );
+	float fade [ 4 ] = { };
+
+	float tint [ 4 ] = { };
+
+	if ( !title || !bar || !comp::layer_property ( *bar, "opacity" ) || !comp::layer_property ( *bar, "fill" ) )
+		return false;
+
+	comp::property_at ( *comp::layer_property ( *bar, "opacity" ), name->time, fade );
+	comp::property_at ( *comp::layer_property ( *bar, "fill" ), name->time, tint );
+
+	bool applied = title->words.is ( "Grace Hopper" ) && tint [ 0 ] > 0.99f && tint [ 1 ] < 0.01f && name->background [ 2 ] > 0.24f && name->background [ 2 ] < 0.26f && base::absolute ( fade [ 0 ] - 40.0f ) < 0.01f;
+	base::json saved;
+	comp::composition again;
+
+	comp::composition_write ( *name, saved );
+
+	bool kept_on_disk = comp::composition_read ( saved, again ) && again.controls.count ( ) == 5 && again.controls [ 4 ].label.is ( "Bar fade" ) && again.controls [ 4 ].layer == bar->id;
+	int32_t refused = actions::script_run ( "comp_control_set label=Nothing value=1\ncomp_expose property=wobble\ncomp_expose property=background label=Title\ncomp_control_set label=Background value=12", out );
+
+	comp::project_now.selected = 0;
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.0 );
+
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( name->id ), studio::stage_id ( "inspector_controls" ) );
+	draw::rect spot;
+	bool shown = proof::pick_spot ( studio::stage_id ( static_cast < int64_t > ( 0 ), id ), spot ) && proof::pick_spot ( studio::stage_id ( static_cast < int64_t > ( 4 ), id ), spot );
+
+	actions::script_run ( "comp_unexpose label=\"Bar fade\"", out );
+
+	bool removed = name->controls.count ( ) == 4;
+
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return listed && changed && applied && kept_on_disk && refused == 4 && shown && removed;
+}
+
 bool proof::pick_spot ( uint64_t id, draw::rect& out ) {
 	return studio::stage_find ( id, out );
 }

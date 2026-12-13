@@ -33,5 +33,7 @@ namespace proof {
 
 	bool inspector_pickers_set_blend_and_matte ( );
 
+	bool template_controls_change_the_design ( );
+
 	bool masks_morph_feather_and_flip ( );
 }
