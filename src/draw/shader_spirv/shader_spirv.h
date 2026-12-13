@@ -99,5 +99,7 @@ namespace draw {
 
 	bool spirv_instruction ( spirv_builder& in, const uint32_t* tokens, int32_t start, int32_t length );
 
+	bool shader_program ( const uint8_t* dxbc, int32_t size, const uint32_t*& tokens, int32_t& length );
+
 	bool shader_to_spirv ( const uint8_t* dxbc, int32_t size, base::list < uint8_t >& out );
 }

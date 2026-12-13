@@ -725,12 +725,11 @@ bool draw::spirv_instruction ( spirv_builder& in, const uint32_t* tokens, int32_
 	return false;
 }
 
-bool draw::shader_to_spirv ( const uint8_t* dxbc, int32_t size, base::list < uint8_t >& out ) {
-	spirv_builder in;
-	const uint32_t* tokens = nullptr;
+bool draw::shader_program ( const uint8_t* dxbc, int32_t size, const uint32_t*& tokens, int32_t& length ) {
 	int32_t count = 0;
 
-	out.clear ( );
+	tokens = nullptr;
+	length = 0;
 
 	if ( size < 32 || dxbc [ 0 ] != 'D' || dxbc [ 1 ] != 'X' || dxbc [ 2 ] != 'B' || dxbc [ 3 ] != 'C' )
 		return false;
@@ -759,7 +758,20 @@ bool draw::shader_to_spirv ( const uint8_t* dxbc, int32_t size, base::list < uin
 	if ( !tokens || count < 2 )
 		return false;
 
-	int32_t length = base::least ( static_cast < int32_t > ( tokens [ 1 ] ), count );
+	length = base::least ( static_cast < int32_t > ( tokens [ 1 ] ), count );
+
+	return true;
+}
+
+bool draw::shader_to_spirv ( const uint8_t* dxbc, int32_t size, base::list < uint8_t >& out ) {
+	spirv_builder in;
+	const uint32_t* tokens = nullptr;
+	int32_t length = 0;
+
+	out.clear ( );
+
+	if ( !shader_program ( dxbc, size, tokens, length ) )
+		return false;
 
 	for ( int32_t at = 2; at < length; ) {
 		uint32_t op = tokens [ at ] & 0x7FFu;
