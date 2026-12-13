@@ -25,6 +25,9 @@
     <Filter Include="src\actions\caption_actions">
       <UniqueIdentifier>{E0DFC7B2-6838-4A3A-82E3-8AD6C0B9DF4F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\color_actions">
+      <UniqueIdentifier>{D6011AC7-F4B3-4687-8621-FF6511F9648E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\comp_actions">
       <UniqueIdentifier>{844F82C8-E42E-4EB7-820F-307F33A6E92F}</UniqueIdentifier>
     </Filter>
@@ -151,6 +154,9 @@
     <Filter Include="src\base\math">
       <UniqueIdentifier>{8C6B1EDE-F95B-437D-B7F0-744DAB53B880}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\matrix">
+      <UniqueIdentifier>{FD51285B-F2BC-4064-9714-C3FB1A9BF3B9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\memory">
       <UniqueIdentifier>{E3EAF6EA-9D56-4657-93B1-B9D4A4A144EA}</UniqueIdentifier>
     </Filter>
@@ -270,6 +276,9 @@
     </Filter>
     <Filter Include="src\draw\type">
       <UniqueIdentifier>{35755BED-842F-4E27-96EC-8CFF4E4813AB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\working">
+      <UniqueIdentifier>{492CFC52-8BB4-4654-AE39-8A016EF79836}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx">
       <UniqueIdentifier>{273498AB-F343-469F-A830-A936E6ECA0DF}</UniqueIdentifier>
@@ -477,6 +486,9 @@
     </Filter>
     <Filter Include="src\media\color\cube">
       <UniqueIdentifier>{03D62051-4B66-492E-B4A0-1F8420749034}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\color\spaces">
+      <UniqueIdentifier>{EFB1DC2C-263E-4090-B51B-0776B1AF2F4A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\media\fonts">
       <UniqueIdentifier>{8CA326C7-29C9-4818-AA95-6DD12568D69F}</UniqueIdentifier>
@@ -876,6 +888,9 @@
     <ClCompile Include="src\actions\caption_actions\caption_actions.cpp">
       <Filter>src\actions\caption_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\color_actions\color_actions.cpp">
+      <Filter>src\actions\color_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp">
       <Filter>src\actions\comp_actions</Filter>
     </ClCompile>
@@ -990,6 +1005,9 @@
     <ClCompile Include="src\base\math\math.cpp">
       <Filter>src\base\math</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\matrix\matrix.cpp">
+      <Filter>src\base\matrix</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\memory\memory.cpp">
       <Filter>src\base\memory</Filter>
     </ClCompile>
@@ -1100,6 +1118,9 @@
     </ClCompile>
     <ClCompile Include="src\draw\type\type.cpp">
       <Filter>src\draw\type</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\working\working.cpp">
+      <Filter>src\draw\working</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp">
       <Filter>src\fx\blur_shaders</Filter>
@@ -1277,6 +1298,9 @@
     </ClCompile>
     <ClCompile Include="src\media\color\cube\cube.cpp">
       <Filter>src\media\color\cube</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\color\spaces\spaces.cpp">
+      <Filter>src\media\color\spaces</Filter>
     </ClCompile>
     <ClCompile Include="src\media\fonts\compact\compact.cpp">
       <Filter>src\media\fonts\compact</Filter>
@@ -1629,6 +1653,9 @@
     <ClInclude Include="src\actions\caption_actions\caption_actions.h">
       <Filter>src\actions\caption_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\color_actions\color_actions.h">
+      <Filter>src\actions\color_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\comp_actions\comp_actions.h">
       <Filter>src\actions\comp_actions</Filter>
     </ClInclude>
@@ -1746,6 +1773,9 @@
     <ClInclude Include="src\base\math\math.h">
       <Filter>src\base\math</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\matrix\matrix.h">
+      <Filter>src\base\matrix</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\memory\memory.h">
       <Filter>src\base\memory</Filter>
     </ClInclude>
@@ -1859,6 +1889,9 @@
     </ClInclude>
     <ClInclude Include="src\draw\type\type.h">
       <Filter>src\draw\type</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\working\working.h">
+      <Filter>src\draw\working</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\blur_shaders\blur_shaders.h">
       <Filter>src\fx\blur_shaders</Filter>
@@ -2051,6 +2084,9 @@
     </ClInclude>
     <ClInclude Include="src\media\color\cube\cube.h">
       <Filter>src\media\color\cube</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\color\spaces\spaces.h">
+      <Filter>src\media\color\spaces</Filter>
     </ClInclude>
     <ClInclude Include="src\media\fonts\compact\compact.h">
       <Filter>src\media\fonts\compact</Filter>

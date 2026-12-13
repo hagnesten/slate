@@ -32,6 +32,7 @@
     <ClCompile Include="src\actions\assist_actions\assist_actions.cpp" />
     <ClCompile Include="src\actions\audio_actions\audio_actions.cpp" />
     <ClCompile Include="src\actions\caption_actions\caption_actions.cpp" />
+    <ClCompile Include="src\actions\color_actions\color_actions.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
     <ClCompile Include="src\actions\control_actions\control_actions.cpp" />
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp" />
@@ -70,6 +71,7 @@
     <ClCompile Include="src\base\fourier\fourier.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
+    <ClCompile Include="src\base\matrix\matrix.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
     <ClCompile Include="src\base\middle\middle.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
@@ -107,6 +109,7 @@
     <ClCompile Include="src\draw\surface\surface.cpp" />
     <ClCompile Include="src\draw\svg\svg.cpp" />
     <ClCompile Include="src\draw\type\type.cpp" />
+    <ClCompile Include="src\draw\working\working.cpp" />
     <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\brushes\brushes.cpp" />
@@ -166,6 +169,7 @@
     <ClCompile Include="src\host\x11\x11.cpp" />
     <ClCompile Include="src\mcp\server\server.cpp" />
     <ClCompile Include="src\media\color\cube\cube.cpp" />
+    <ClCompile Include="src\media\color\spaces\spaces.cpp" />
     <ClCompile Include="src\media\fonts\compact\compact.cpp" />
     <ClCompile Include="src\media\fonts\glyphs\glyphs.cpp" />
     <ClCompile Include="src\media\fonts\kerning\kerning.cpp" />
@@ -285,6 +289,7 @@
     <ClInclude Include="src\actions\assist_actions\assist_actions.h" />
     <ClInclude Include="src\actions\audio_actions\audio_actions.h" />
     <ClInclude Include="src\actions\caption_actions\caption_actions.h" />
+    <ClInclude Include="src\actions\color_actions\color_actions.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
     <ClInclude Include="src\actions\control_actions\control_actions.h" />
     <ClInclude Include="src\actions\depth_actions\depth_actions.h" />
@@ -324,6 +329,7 @@
     <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\math\math.h" />
+    <ClInclude Include="src\base\matrix\matrix.h" />
     <ClInclude Include="src\base\memory\memory.h" />
     <ClInclude Include="src\base\middle\middle.h" />
     <ClInclude Include="src\base\strings\strings.h" />
@@ -362,6 +368,7 @@
     <ClInclude Include="src\draw\surface\surface.h" />
     <ClInclude Include="src\draw\svg\svg.h" />
     <ClInclude Include="src\draw\type\type.h" />
+    <ClInclude Include="src\draw\working\working.h" />
     <ClInclude Include="src\fx\blur_shaders\blur_shaders.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\brushes\brushes.h" />
@@ -426,6 +433,7 @@
     <ClInclude Include="src\host\x11\x11.h" />
     <ClInclude Include="src\mcp\server\server.h" />
     <ClInclude Include="src\media\color\cube\cube.h" />
+    <ClInclude Include="src\media\color\spaces\spaces.h" />
     <ClInclude Include="src\media\fonts\compact\compact.h" />
     <ClInclude Include="src\media\fonts\glyphs\glyphs.h" />
     <ClInclude Include="src\media\fonts\kerning\kerning.h" />

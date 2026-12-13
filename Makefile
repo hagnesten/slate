@@ -31,6 +31,7 @@ SOURCES = \
 	src/actions/assist_actions/assist_actions.cpp \
 	src/actions/audio_actions/audio_actions.cpp \
 	src/actions/caption_actions/caption_actions.cpp \
+	src/actions/color_actions/color_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
 	src/actions/control_actions/control_actions.cpp \
 	src/actions/depth_actions/depth_actions.cpp \
@@ -69,6 +70,7 @@ SOURCES = \
 	src/base/fourier/fourier.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
+	src/base/matrix/matrix.cpp \
 	src/base/memory/memory.cpp \
 	src/base/middle/middle.cpp \
 	src/base/strings/strings.cpp \
@@ -106,6 +108,7 @@ SOURCES = \
 	src/draw/surface/surface.cpp \
 	src/draw/svg/svg.cpp \
 	src/draw/type/type.cpp \
+	src/draw/working/working.cpp \
 	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/brushes/brushes.cpp \
@@ -165,6 +168,7 @@ SOURCES = \
 	src/host/x11/x11.cpp \
 	src/mcp/server/server.cpp \
 	src/media/color/cube/cube.cpp \
+	src/media/color/spaces/spaces.cpp \
 	src/media/fonts/compact/compact.cpp \
 	src/media/fonts/glyphs/glyphs.cpp \
 	src/media/fonts/kerning/kerning.cpp \
@@ -284,6 +288,7 @@ HEADERS = \
 	src/actions/assist_actions/assist_actions.h \
 	src/actions/audio_actions/audio_actions.h \
 	src/actions/caption_actions/caption_actions.h \
+	src/actions/color_actions/color_actions.h \
 	src/actions/comp_actions/comp_actions.h \
 	src/actions/control_actions/control_actions.h \
 	src/actions/depth_actions/depth_actions.h \
@@ -323,6 +328,7 @@ HEADERS = \
 	src/base/json/json.h \
 	src/base/list/list.h \
 	src/base/math/math.h \
+	src/base/matrix/matrix.h \
 	src/base/memory/memory.h \
 	src/base/middle/middle.h \
 	src/base/strings/strings.h \
@@ -361,6 +367,7 @@ HEADERS = \
 	src/draw/surface/surface.h \
 	src/draw/svg/svg.h \
 	src/draw/type/type.h \
+	src/draw/working/working.h \
 	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
 	src/fx/brushes/brushes.h \
@@ -425,6 +432,7 @@ HEADERS = \
 	src/host/x11/x11.h \
 	src/mcp/server/server.h \
 	src/media/color/cube/cube.h \
+	src/media/color/spaces/spaces.h \
 	src/media/fonts/compact/compact.h \
 	src/media/fonts/glyphs/glyphs.h \
 	src/media/fonts/kerning/kerning.h \
