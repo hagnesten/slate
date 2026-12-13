@@ -37,6 +37,7 @@
 #include "actions/bus_actions/bus_actions.h"
 #include "actions/scene_actions/scene_actions.h"
 #include "actions/psd_actions/psd_actions.h"
+#include "actions/drive_actions/drive_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -128,6 +129,7 @@ void actions::registry_fill ( ) {
 	bus_actions_add ( );
 	scene_actions_add ( );
 	psd_actions_add ( );
+	drive_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );
