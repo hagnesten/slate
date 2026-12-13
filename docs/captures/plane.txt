@@ -1,0 +1,21 @@
+comp_create name=Billboard width=640 height=360 rate=24 duration=2
+layer_add_solid name=Paper width=640 height=360
+fx_fractal_noise size=24 contrast=300 evolution=30
+fx_tint
+comp_create name=Street width=1280 height=720 rate=24 duration=2
+comp_set background=#1b2330
+layer_add_comp source=Billboard name=Board
+key_add property=position time=0 value=560,360
+key_add property=position time=2 value=720,330
+key_add property=scale time=0 value=100,100
+key_add property=scale time=2 value=115,115
+key_add property=rotation time=0 value=-4
+key_add property=rotation time=2 value=4
+comp_create name=Tracked width=1280 height=720 rate=24 duration=2
+comp_set background=#1b2330
+layer_add_comp source=Street name=Plate
+layer_add_solid name=Poster color=#e6c34a width=1280 height=720
+fx_checkerboard first=#e6c34a second=#c2412e size=80
+track_plane layer=Plate corners="300,220; 780,220; 780,500; 300,500" target=Poster from=0 to=2
+property_set layer=Poster property=opacity value=85
+comp_time time=1.5
