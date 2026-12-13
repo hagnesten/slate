@@ -243,6 +243,11 @@ namespace media {
 		int32_t last_qp_delta = 0;
 		avc_cabac cabac;
 		avc_residual work;
+		int32_t dirty_at [ 192 ] = { };
+		int32_t dirty_count [ 192 ] = { };
+		int32_t dirties = 0;
+		bool dirty_all = false;
+		bool dirty_pcm = false;
 		int32_t slice_index = 0;
 		int32_t previous_address = -1;
 		int32_t length_bytes = 4;

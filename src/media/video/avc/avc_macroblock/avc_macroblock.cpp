@@ -329,6 +329,61 @@ int32_t media::avc_flag_increment ( const avc_decoder& decoder, int32_t address,
 	return increment;
 }
 
+void media::avc_mark_dirty ( avc_decoder& decoder, const int32_t* at, int32_t count ) {
+	const int32_t* first = reinterpret_cast < const int32_t* > ( &decoder.work );
+	int64_t offset = at - first;
+	int64_t room = static_cast < int64_t > ( sizeof ( avc_residual ) / sizeof ( int32_t ) );
+
+	if ( offset < 0 || offset + count > room || decoder.dirties >= 192 ) {
+		decoder.dirty_all = true;
+
+		return;
+	}
+
+	decoder.dirty_at [ decoder.dirties ] = static_cast < int32_t > ( offset );
+	decoder.dirty_count [ decoder.dirties ] = count;
+	decoder.dirties++;
+}
+
+void media::avc_residual_clear ( avc_decoder& decoder ) {
+	avc_residual& work = decoder.work;
+
+	if ( decoder.dirty_all ) {
+		work = avc_residual { };
+	} else {
+		int32_t* first = reinterpret_cast < int32_t* > ( &work );
+
+		for ( int32_t i = 0; i < decoder.dirties; i++ )
+			for ( int32_t k = 0; k < decoder.dirty_count [ i ]; k++ )
+				first [ decoder.dirty_at [ i ] + k ] = 0;
+
+		if ( decoder.dirty_pcm )
+			for ( int32_t c = 0; c < 3; c++ )
+				for ( int32_t i = 0; i < 256; i++ )
+					work.pcm [ c ] [ i ] = 0;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			work.has_dc [ c ] = false;
+
+		work.mb_type = 0;
+		work.i16_mode = 0;
+
+		for ( int32_t i = 0; i < 4; i++ ) {
+			work.subs [ i ] = 0;
+			work.refs [ 0 ] [ i ] = 0;
+			work.refs [ 1 ] [ i ] = 0;
+		}
+
+		for ( int32_t l = 0; l < 2; l++ )
+			for ( int32_t i = 0; i < 16; i++ )
+				work.differences [ l ] [ i ] [ 0 ] = work.differences [ l ] [ i ] [ 1 ] = 0;
+	}
+
+	decoder.dirties = 0;
+	decoder.dirty_all = false;
+	decoder.dirty_pcm = false;
+}
+
 bool media::avc_read_levels ( avc_decoder& decoder, base::bits_in& from, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, int32_t count, int32_t* levels, int32_t& total ) {
 	avc_block& block = decoder.blocks [ address ];
 	bool chroma = category == 3 || category == 4;
@@ -337,6 +392,7 @@ bool media::avc_read_levels ( avc_decoder& decoder, base::bits_in& from, int32_t
 	int32_t index = chroma ? avc_chroma_index ( x / 4, y / 4 ) : avc_luma_index ( x / 4, y / 4 );
 
 	total = 0;
+	avc_mark_dirty ( decoder, levels, count );
 
 	if ( !decoder.set->cabac ) {
 		int32_t context = category == 3 ? ( array == 1 ? -1 : -2 ) : avc_total_context ( decoder, address, component, x / 4, y / 4, chroma );
@@ -390,6 +446,9 @@ bool media::avc_read_luma ( avc_decoder& decoder, base::bits_in& from, int32_t a
 
 			continue;
 		}
+
+		if ( block.wide )
+			avc_mark_dirty ( decoder, work.wide [ component ] [ i8 ], 64 );
 
 		for ( int32_t i4 = 0; i4 < 4; i4++ ) {
 			int32_t index = i8 * 4 + i4;
@@ -848,7 +907,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 	block = avc_block { };
 	block.slice = decoder.slice_index;
 	block.field = decoder.field_picture || ( decoder.mbaff && field );
-	work = avc_residual { };
+	avc_residual_clear ( decoder );
 
 	for ( int32_t list = 0; list < 2; list++ )
 		for ( int32_t i = 0; i < 4; i++ )
@@ -914,6 +973,7 @@ bool media::avc_read_macroblock ( avc_decoder& decoder, base::bits_in& from, int
 			samples.data = data;
 			samples.size = size;
 			samples.at = ( at + 7 ) & ~static_cast < int64_t > ( 7 );
+			decoder.dirty_pcm = true;
 
 			for ( int32_t i = 0; i < 256; i++ )
 				work.pcm [ 0 ] [ i ] = static_cast < uint16_t > ( base::bits_take ( samples, decoder.sequence->depth ) );

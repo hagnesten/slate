@@ -37,6 +37,10 @@ namespace media {
 
 	int32_t avc_component_of ( int32_t category );
 
+	void avc_mark_dirty ( avc_decoder& decoder, const int32_t* at, int32_t count );
+
+	void avc_residual_clear ( avc_decoder& decoder );
+
 	bool avc_read_levels ( avc_decoder& decoder, base::bits_in& from, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, int32_t count, int32_t* levels, int32_t& total );
 
 	bool avc_read_luma ( avc_decoder& decoder, base::bits_in& from, int32_t address, int32_t component );
