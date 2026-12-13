@@ -101,6 +101,9 @@ draw::affine comp::layer_place ( const composition& in, const layer& which, doub
 	layer_value ( in, which,"scale", time, scale );
 	layer_value ( in, which,"rotation", time, rotation );
 
+	if ( which.oriented )
+		rotation [ 0 ] += layer_heading ( in, which, time );
+
 	draw::affine made = draw::affine_join ( draw::affine_move ( position [ 0 ], position [ 1 ] ), draw::affine_join ( draw::affine_turn ( rotation [ 0 ] ), draw::affine_join ( draw::affine_scale ( scale [ 0 ] / 100.0f, scale [ 1 ] / 100.0f ), draw::affine_move ( -anchor [ 0 ], -anchor [ 1 ] ) ) ) );
 	const layer* parent = which.parent && depth < 64 ? compose_layer ( in, which.parent ) : nullptr;
 
@@ -108,6 +111,26 @@ draw::affine comp::layer_place ( const composition& in, const layer& which, doub
 		made = draw::affine_join ( layer_place ( in, *parent, time, depth + 1 ), made );
 
 	return made;
+}
+
+float comp::layer_heading ( const composition& in, const layer& which, double time ) {
+	double step = 0.5 / ( in.rate > 0.0 ? in.rate : 30.0 );
+
+	for ( int32_t reach = 1; reach <= 64; reach *= 2 ) {
+		float before [ 4 ] = { };
+		float after [ 4 ] = { };
+
+		layer_value ( in, which, "position", time - step * static_cast < double > ( reach ), before );
+		layer_value ( in, which, "position", time + step * static_cast < double > ( reach ), after );
+
+		float dx = after [ 0 ] - before [ 0 ];
+		float dy = after [ 1 ] - before [ 1 ];
+
+		if ( dx * dx + dy * dy > 0.0001f )
+			return base::angle_of ( dy, dx ) * 180.0f / base::pi;
+	}
+
+	return 0.0f;
 }
 
 bool comp::layer_drawn ( const composition& in, const layer& which, double time ) {

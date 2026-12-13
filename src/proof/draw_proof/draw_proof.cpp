@@ -438,6 +438,16 @@ bool proof::shape_layers_draw_and_animate ( ) {
 	comp::compose_frame ( *shapes, 2.0, frame );
 
 	bool grown = draw::canvas_pixel ( frame, 280, 150 ) == 0xFFFF0000u && draw::canvas_pixel ( frame, 200, 210 ) == 0xFF000000u;
+	int32_t fitting = 0;
+
+	for ( const comp::layer& each : shapes->layers ) {
+		bool star = each.form.is ( "star" );
+
+		if ( comp::layer_shows ( each, "roundness" ) == each.form.is ( "rectangle" ) && comp::layer_shows ( each, "inner" ) == star && comp::layer_shows ( each, "points" ) == star && comp::layer_shows ( each, "position" ) )
+			fitting++;
+	}
+
+	grown = grown && fitting == 3;
 
 	failed = actions::script_run ( "layer_set layer=Box shape=ellipse\nlayer_add_shape shape=blob\nlayer_set layer=Disc text=hello", out );
 	comp::project_reset ( );

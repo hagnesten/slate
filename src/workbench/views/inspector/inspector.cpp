@@ -250,6 +250,9 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 		if ( heard && !each.name.is ( "volume" ) && !each.name.is ( "pan" ) )
 			continue;
 
+		if ( !comp::layer_shows ( on, each.name.get ( ) ) )
+			continue;
+
 		inspector_property ( in, on, each, each.name.get ( ), studio::cut_top ( column, tall ) );
 		inspector_expression ( on, each.name.get ( ), column, tall );
 	}
@@ -452,6 +455,18 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_choice ( studio::stage_id ( "rove_keys", id ), studio::cut_top ( column, tall ), "Roving", "Even the speed", "key_rove property=" );
 	inspector_choice ( studio::stage_id ( "join_clips", id ), studio::cut_top ( column, tall ), "Transition in", "Join", "transition_join kind=dissolve from=" );
 	inspector_choice ( studio::stage_id ( "sketch_path", id ), studio::cut_top ( column, tall ), "Motion", "Sketch", "motion_sketch points=" );
+
+	const char* const orients [ 2 ] = { "off", "along path" };
+	int32_t orient_picked = inspector_pick ( studio::stage_id ( "auto_orient", id ), column, tall, "Auto-orient", orients [ on.oriented ? 1 : 0 ], orients, 2, on.oriented ? 1 : 0 );
+
+	if ( orient_picked >= 0 ) {
+		base::json_put ( args, "auto_orient", orient_picked == 1 );
+		actions::registry_call ( "layer_set", args, result, error );
+		target.clip = kept;
+
+		return;
+	}
+
 	inspector_choice ( studio::stage_id ( "solve_camera", id ), studio::cut_top ( column, tall ), "Camera", "Track", "camera_track points=" );
 	inspector_choice ( studio::stage_id ( "fill_object", id ), studio::cut_top ( column, tall ), "Remove object", on.fills.empty ( ) ? "Fill area" : "Fill another", "fill_remove box=" );
 	inspector_choice ( studio::stage_id ( "roto_cut", id ), studio::cut_top ( column, tall ), "Roto", on.cutout.keep.empty ( ) ? "Brush" : "Refine edge", on.cutout.keep.empty ( ) ? "roto_brush keep=" : "roto_refine feather=" );

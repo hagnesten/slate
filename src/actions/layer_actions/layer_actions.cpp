@@ -459,6 +459,7 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 	found->blurred = base::json_flag ( args, "motion_blur", found->blurred );
 	found->blended = base::json_flag ( args, "frame_blend", found->blended );
 	found->flowed = base::json_flag ( args, "pixel_motion", found->flowed );
+	found->oriented = base::json_flag ( args, "auto_orient", found->oriented );
 	found->in_point = base::json_number ( args, "in", found->in_point );
 	found->out_point = base::json_number ( args, "out", found->out_point );
 	found->shown = base::json_flag ( args, "shown", found->shown );
@@ -564,6 +565,7 @@ void actions::layer_actions_add ( ) {
 	with_flag ( set, "motion_blur", false, "Blur the layer along its movement, using the composition's shutter" );
 	with_flag ( set, "frame_blend", false, "Blend neighboring frames of a slowed-down movie instead of repeating them" );
 	with_flag ( set, "pixel_motion", false, "Build in-between frames of a retimed movie by moving pixels along their measured motion, instead of blending" );
+	with_flag ( set, "auto_orient", false, "Turn the layer to face along its motion path, on top of its own rotation" );
 	with_number ( set, "in", false, "In point in seconds" );
 	with_number ( set, "out", false, "Out point in seconds" );
 	with_flag ( set, "shown", false, "Whether the layer is visible" );

@@ -43,6 +43,8 @@ namespace comp {
 
 	draw::affine layer_place ( const composition& in, const layer& which, double time, int32_t depth = 0 );
 
+	float layer_heading ( const composition& in, const layer& which, double time );
+
 	bool layer_drawn ( const composition& in, const layer& which, double time );
 
 	float layer_opacity ( const composition& in, const layer& which, double time );

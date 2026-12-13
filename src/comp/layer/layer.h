@@ -36,6 +36,7 @@ namespace comp {
 		bool blurred = false;
 		bool blended = false;
 		bool flowed = false;
+		bool oriented = false;
 		bool caption = false;
 		double in_point = 0.0;
 		double out_point = 0.0;
@@ -97,6 +98,8 @@ namespace comp {
 	const property* layer_property ( const layer& in, const char* name );
 
 	bool layer_live ( const layer& in, double time );
+
+	bool layer_shows ( const layer& in, const char* property );
 
 	void layer_write ( const layer& from, base::json& out );
 
