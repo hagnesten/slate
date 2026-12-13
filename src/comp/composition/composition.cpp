@@ -92,6 +92,14 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 		base::json_put ( made, "text", each.words.get ( ) );
 	}
 
+	for ( const exposed& each : from.controls ) {
+		base::json& made = base::json_add ( base::json_set ( out, "controls" ) );
+
+		base::json_put ( made, "label", each.label.get ( ) );
+		base::json_put ( made, "layer", static_cast < double > ( each.layer ) );
+		base::json_put ( made, "property", each.property.get ( ) );
+	}
+
 	base::json& layers = base::json_set ( out, "layers" );
 
 	layers.kind = base::json_kind::ARRAY;
@@ -130,6 +138,16 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 
 		made.time = base::json_number ( markers->items [ i ], "time", 0.0 );
 		made.words = base::text ( base::json_text ( markers->items [ i ], "text", "" ) );
+	}
+
+	const base::json* controls = base::json_find ( from, "controls" );
+
+	for ( int32_t i = 0; controls && i < controls->items.count ( ); i++ ) {
+		exposed& made = out.controls.emplace ( );
+
+		made.label = base::text ( base::json_text ( controls->items [ i ], "label", "" ) );
+		made.layer = static_cast < uint64_t > ( base::json_number ( controls->items [ i ], "layer", 0.0 ) );
+		made.property = base::text ( base::json_text ( controls->items [ i ], "property", "" ) );
 	}
 
 	for ( const base::json& each : layers->items ) {

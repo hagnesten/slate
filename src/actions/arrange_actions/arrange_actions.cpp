@@ -317,6 +317,10 @@ bool actions::comp_duplicate ( const base::json& args, base::json& result, base:
 			if ( other.matte == old )
 				other.matte = each.id;
 		}
+
+		for ( comp::exposed& control : copy.controls )
+			if ( control.layer == old )
+				control.layer = each.id;
 	}
 
 	comp::project_now.comps.push ( copy );

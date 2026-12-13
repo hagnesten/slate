@@ -91,11 +91,7 @@ comp::property* comp::layer_property ( layer& in, const char* name ) {
 }
 
 const comp::property* comp::layer_property ( const layer& in, const char* name ) {
-	for ( const property& each : in.properties )
-		if ( base::equal_loose ( each.name.get ( ), name ) )
-			return &each;
-
-	return nullptr;
+	return layer_property ( const_cast < layer& > ( in ), name );
 }
 
 bool comp::layer_live ( const layer& in, double time ) {

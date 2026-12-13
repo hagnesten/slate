@@ -33,6 +33,7 @@
     <ClCompile Include="src\actions\audio_actions\audio_actions.cpp" />
     <ClCompile Include="src\actions\caption_actions\caption_actions.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
+    <ClCompile Include="src\actions\control_actions\control_actions.cpp" />
     <ClCompile Include="src\actions\depth_actions\depth_actions.cpp" />
     <ClCompile Include="src\actions\edit_actions\edit_actions.cpp" />
     <ClCompile Include="src\actions\effect_actions\effect_actions.cpp" />
@@ -278,6 +279,7 @@
     <ClInclude Include="src\actions\audio_actions\audio_actions.h" />
     <ClInclude Include="src\actions\caption_actions\caption_actions.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
+    <ClInclude Include="src\actions\control_actions\control_actions.h" />
     <ClInclude Include="src\actions\depth_actions\depth_actions.h" />
     <ClInclude Include="src\actions\edit_actions\edit_actions.h" />
     <ClInclude Include="src\actions\effect_actions\effect_actions.h" />

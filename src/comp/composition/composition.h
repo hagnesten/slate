@@ -8,6 +8,12 @@ namespace comp {
 		base::text words;
 	};
 
+	struct exposed {
+		base::text label;
+		uint64_t layer = 0;
+		base::text property;
+	};
+
 	struct composition {
 		uint64_t id = 0;
 		base::text name;
@@ -22,6 +28,7 @@ namespace comp {
 		double work_from = 0.0;
 		double work_to = -1.0;
 		base::list < marker > markers;
+		base::list < exposed > controls;
 		base::list < layer > layers;
 	};
 
