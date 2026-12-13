@@ -52,6 +52,8 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 		size.add ( "LUT " ).number ( each.look.size >= 2 ? each.look.size : each.look.line );
 	else if ( heard )
 		size.fixed ( media::sound_length ( each.audio ), 2 ).add ( " s" );
+	else if ( !each.model.points.empty ( ) )
+		size.number ( each.model.points.count ( ) / 9 ).add ( " triangles" );
 	else
 		size.number ( each.pixels.width ).add ( " x " ).number ( each.pixels.height );
 

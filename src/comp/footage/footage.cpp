@@ -250,6 +250,29 @@ bool comp::footage_load ( footage& into, const char* path ) {
 	if ( !host::read_file ( path, file ) )
 		return false;
 
+	if ( media::gltf_is ( file.data ( ), file.count ( ) ) ) {
+		base::writer folder;
+		int32_t cut = -1;
+
+		for ( int32_t i = 0; path [ i ]; i++ )
+			if ( path [ i ] == '/' || path [ i ] == '\\' )
+				cut = i;
+
+		for ( int32_t i = 0; i < cut; i++ )
+			folder.letter ( path [ i ] );
+
+		if ( !media::gltf_read ( file.data ( ), file.count ( ), folder.size ( ) ? folder.get ( ) : ".", into.model ) )
+			return false;
+
+		const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+		draw::canvas_size ( into.pixels, 2, 2 );
+		draw::canvas_clear ( into.pixels, clear );
+		into.missing = false;
+
+		return true;
+	}
+
 	bool lossless = media::flac_is ( file.data ( ), file.count ( ) );
 	bool advanced = !lossless && media::aac_is ( file.data ( ), file.count ( ) );
 	bool spoken = !lossless && media::ogg_is ( file.data ( ), file.count ( ) );

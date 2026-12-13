@@ -44,6 +44,17 @@ void actions::describe_footage ( const comp::footage& from, base::json& out ) {
 		return;
 	}
 
+	if ( !from.model.points.empty ( ) ) {
+		base::json_put ( out, "kind", "model" );
+		base::json_put ( out, "triangles", static_cast < double > ( from.model.points.count ( ) / 9 ) );
+
+		float span [ 3 ] = { from.model.high [ 0 ] - from.model.low [ 0 ], from.model.high [ 1 ] - from.model.low [ 1 ], from.model.high [ 2 ] - from.model.low [ 2 ] };
+
+		args_put_values ( out, "size", span, 3 );
+
+		return;
+	}
+
 	if ( !from.film.frames.empty ( ) ) {
 		base::json_put ( out, "kind", "video" );
 		base::json_put ( out, "width", static_cast < double > ( from.film.width ) );
@@ -115,6 +126,21 @@ bool actions::layer_add_footage ( const base::json& args, base::json& result, ba
 
 	made.source = source->id;
 	made.start = start;
+
+	if ( !source->model.points.empty ( ) ) {
+		const media::mesh_model& model = source->model;
+		float largest = base::most ( model.high [ 0 ] - model.low [ 0 ], base::most ( model.high [ 1 ] - model.low [ 1 ], model.high [ 2 ] - model.low [ 2 ] ) );
+		float fit = largest > 0.0f ? static_cast < float > ( in->height ) * 0.5f / largest : 100.0f;
+		comp::property* size = comp::layer_property ( made, "scale" );
+		float values [ 4 ] = { fit, fit, fit, 0.0f };
+
+		made.deep = true;
+		made.properties.push ( comp::property_make ( "rotation_x", 1, 0.0f ) );
+		made.properties.push ( comp::property_make ( "rotation_y", 1, 0.0f ) );
+
+		if ( size )
+			comp::property_set ( *size, values );
+	}
 
 	if ( heard || !source->film.frames.empty ( ) ) {
 		made.in_point = base::clamp ( start, 0.0, in->duration );

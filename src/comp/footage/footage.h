@@ -5,6 +5,7 @@
 #include "media/video/mov/mov.h"
 #include "media/video/mkv/mkv.h"
 #include "media/color/cube/cube.h"
+#include "media/models/gltf/gltf.h"
 #include "base/text/text.h"
 #include "base/json/json.h"
 #include "base/writer/writer.h"
@@ -27,6 +28,7 @@ namespace comp {
 		media::film proxy;
 		base::text proxy_path;
 		int32_t proxy_size = 0;
+		media::mesh_model model;
 	};
 
 	struct footage_shown {
