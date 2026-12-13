@@ -7,6 +7,7 @@
 #include "media/images/jpeg/jpeg.h"
 #include "media/sound/wav/wav.h"
 #include "media/sound/flac/flac.h"
+#include "media/sound/mp3/mp3.h"
 #include "media/images/gif_read/gif_read.h"
 #include "media/images/tiff/tiff.h"
 #include "media/images/exr/exr.h"
@@ -247,11 +248,13 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return false;
 
 	bool lossless = media::flac_is ( file.data ( ), file.count ( ) );
+	bool mpeg = !lossless && !media::wav_is ( file.data ( ), file.count ( ) ) && media::mp3_is ( file.data ( ), file.count ( ) );
 
-	if ( lossless || media::wav_is ( file.data ( ), file.count ( ) ) ) {
+	if ( lossless || mpeg || media::wav_is ( file.data ( ), file.count ( ) ) ) {
 		media::sound read;
+		bool decoded = lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : mpeg ? media::mp3_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read );
 
-		if ( !( lossless ? media::flac_read ( file.data ( ), file.count ( ), read ) : media::wav_read ( file.data ( ), file.count ( ), read ) ) || read.samples.empty ( ) )
+		if ( !decoded || read.samples.empty ( ) )
 			return false;
 
 		footage_hear ( into, read );
