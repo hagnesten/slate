@@ -1,6 +1,6 @@
 #pragma once
 
-#include "base/types/types.h"
+#include "base/list/list.h"
 
 namespace host {
 	struct gpu_state {
@@ -17,7 +17,22 @@ namespace host {
 		void* view = nullptr;
 		void* access = nullptr;
 		int32_t bytes = 0;
+		int32_t stride = 0;
+		bool writable = false;
+		bool constants = false;
 	};
+
+	struct gpu_pool {
+		base::list < gpu_buffer > spares;
+		void* staging = nullptr;
+		int32_t staging_bytes = 0;
+	};
+
+	extern gpu_pool gpu_pool_now;
+
+	bool gpu_reuse ( gpu_buffer& out, const void* data, int32_t bytes, int32_t stride, bool writable, bool constants );
+
+	void gpu_drain ( );
 
 	extern gpu_state gpu_now;
 

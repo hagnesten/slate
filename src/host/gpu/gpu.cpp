@@ -103,7 +103,50 @@ bool host::gpu_open ( bool software ) {
 #endif
 }
 
+host::gpu_pool host::gpu_pool_now;
+
+bool host::gpu_reuse ( gpu_buffer& out, const void* data, int32_t bytes, int32_t stride, bool writable, bool constants ) {
+	for ( int32_t i = gpu_pool_now.spares.count ( ) - 1; i >= 0; i-- ) {
+		gpu_buffer& spare = gpu_pool_now.spares [ i ];
+
+		if ( spare.bytes != bytes || spare.stride != stride || spare.writable != writable || spare.constants != constants )
+			continue;
+
+		out = spare;
+		gpu_pool_now.spares.remove_at ( i );
+
+		if ( data ) {
+#if defined ( _WIN32 )
+			reinterpret_cast < d3d11::update_call > ( gpu_table ( gpu_now.context ) [ d3d11::context_update ] ) ( gpu_now.context, out.buffer, 0, nullptr, data, 0, 0 );
+#elif defined ( __linux__ )
+			base::copy ( static_cast < vulkan_buffer* > ( out.buffer )->mapped, data, static_cast < size_t > ( bytes ) );
+#elif defined ( __APPLE__ )
+			base::copy ( static_cast < metal_buffer* > ( out.buffer )->contents, data, static_cast < size_t > ( bytes ) );
+#endif
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+void host::gpu_drain ( ) {
+	for ( gpu_buffer& each : gpu_pool_now.spares ) {
+		gpu_release ( each.access );
+		gpu_release ( each.view );
+		gpu_release ( each.buffer );
+	}
+
+	gpu_pool_now.spares.clear ( );
+	gpu_release ( gpu_pool_now.staging );
+	gpu_pool_now.staging = nullptr;
+	gpu_pool_now.staging_bytes = 0;
+}
+
 void host::gpu_close ( ) {
+	gpu_drain ( );
+
 #if defined ( _WIN32 )
 	gpu_release ( gpu_now.context );
 	gpu_release ( gpu_now.device );
@@ -135,6 +178,13 @@ void* host::gpu_kernel ( const uint8_t* code, int32_t size ) {
 
 bool host::gpu_make ( gpu_buffer& out, const void* data, int32_t count, int32_t stride, bool writable ) {
 	gpu_free ( out );
+
+	if ( gpu_now.ready && count > 0 && gpu_reuse ( out, data, count * stride, stride, writable, false ) )
+		return true;
+
+	out.stride = stride;
+	out.writable = writable;
+	out.constants = false;
 
 #if defined ( _WIN32 )
 	d3d11::buffer_desc desc;
@@ -198,6 +248,13 @@ bool host::gpu_make ( gpu_buffer& out, const void* data, int32_t count, int32_t 
 bool host::gpu_constants ( gpu_buffer& out, const void* data, int32_t bytes ) {
 	gpu_free ( out );
 
+	if ( gpu_now.ready && bytes >= 16 && gpu_reuse ( out, data, bytes, 0, false, true ) )
+		return true;
+
+	out.stride = 0;
+	out.writable = false;
+	out.constants = true;
+
 #if defined ( _WIN32 )
 	d3d11::buffer_desc desc;
 	d3d11::initial_data first;
@@ -242,6 +299,22 @@ bool host::gpu_constants ( gpu_buffer& out, const void* data, int32_t bytes ) {
 }
 
 void host::gpu_free ( gpu_buffer& which ) {
+	if ( gpu_now.ready && which.buffer && which.bytes > 0 ) {
+		if ( gpu_pool_now.spares.count ( ) >= 48 ) {
+			gpu_buffer& oldest = gpu_pool_now.spares [ 0 ];
+
+			gpu_release ( oldest.access );
+			gpu_release ( oldest.view );
+			gpu_release ( oldest.buffer );
+			gpu_pool_now.spares.remove_at ( 0 );
+		}
+
+		gpu_pool_now.spares.push ( which );
+		which = gpu_buffer { };
+
+		return;
+	}
+
 	gpu_release ( which.access );
 	gpu_release ( which.view );
 	gpu_release ( which.buffer );
@@ -335,8 +408,19 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 	desc.usage = d3d11::usage_staging;
 	desc.cpu = d3d11::cpu_read;
 
-	if ( reinterpret_cast < d3d11::create_buffer_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_buffer ] ) ( gpu_now.device, &desc, nullptr, &staging ) < 0 )
-		return false;
+	if ( gpu_pool_now.staging && gpu_pool_now.staging_bytes == from.bytes )
+		staging = gpu_pool_now.staging;
+	else {
+		gpu_release ( gpu_pool_now.staging );
+		gpu_pool_now.staging = nullptr;
+		gpu_pool_now.staging_bytes = 0;
+
+		if ( reinterpret_cast < d3d11::create_buffer_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_buffer ] ) ( gpu_now.device, &desc, nullptr, &staging ) < 0 )
+			return false;
+
+		gpu_pool_now.staging = staging;
+		gpu_pool_now.staging_bytes = from.bytes;
+	}
 
 	void** table = gpu_table ( gpu_now.context );
 
@@ -348,8 +432,6 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 		base::copy ( out, seen.data, static_cast < size_t > ( bytes ) );
 		reinterpret_cast < d3d11::unmap_call > ( table [ d3d11::context_unmap ] ) ( gpu_now.context, staging, 0 );
 	}
-
-	gpu_release ( staging );
 
 	return fine;
 #elif defined ( __linux__ )
