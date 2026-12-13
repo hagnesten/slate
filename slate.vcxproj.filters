@@ -55,6 +55,9 @@
     <Filter Include="src\actions\multicam_actions">
       <UniqueIdentifier>{A79972B5-EB08-4C3E-83BD-167564355104}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\paint_actions">
+      <UniqueIdentifier>{A09659BF-9F0E-46CC-8B9D-2F0923EF8D8F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\project_actions">
       <UniqueIdentifier>{96A5622A-F138-4B2D-8CC5-6304E7DC86E4}</UniqueIdentifier>
     </Filter>
@@ -171,6 +174,9 @@
     </Filter>
     <Filter Include="src\comp\property">
       <UniqueIdentifier>{1FE71C7A-EDB1-48A4-8D64-92727326DCD9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\stroke">
+      <UniqueIdentifier>{16263737-26E7-487D-842F-AE54ACA7D16C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw">
       <UniqueIdentifier>{84688416-ABC5-44FA-8E85-6EC795812C43}</UniqueIdentifier>
@@ -825,6 +831,9 @@
     <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp">
       <Filter>src\actions\multicam_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\paint_actions\paint_actions.cpp">
+      <Filter>src\actions\paint_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\project_actions\project_actions.cpp">
       <Filter>src\actions\project_actions</Filter>
     </ClCompile>
@@ -923,6 +932,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\property\property.cpp">
       <Filter>src\comp\property</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\stroke\stroke.cpp">
+      <Filter>src\comp\stroke</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\affine\affine.cpp">
       <Filter>src\draw\affine</Filter>
@@ -1497,6 +1509,9 @@
     <ClInclude Include="src\actions\multicam_actions\multicam_actions.h">
       <Filter>src\actions\multicam_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\paint_actions\paint_actions.h">
+      <Filter>src\actions\paint_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\project_actions\project_actions.h">
       <Filter>src\actions\project_actions</Filter>
     </ClInclude>
@@ -1601,6 +1616,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\property\property.h">
       <Filter>src\comp\property</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\stroke\stroke.h">
+      <Filter>src\comp\stroke</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\affine\affine.h">
       <Filter>src\draw\affine</Filter>

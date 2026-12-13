@@ -41,6 +41,7 @@ SOURCES = \
 	src/actions/look_actions/look_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
 	src/actions/multicam_actions/multicam_actions.cpp \
+	src/actions/paint_actions/paint_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/registry/registry.cpp \
@@ -74,6 +75,7 @@ SOURCES = \
 	src/comp/mix/mix.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
+	src/comp/stroke/stroke.cpp \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
 	src/draw/canvas/canvas.cpp \
@@ -267,6 +269,7 @@ HEADERS = \
 	src/actions/look_actions/look_actions.h \
 	src/actions/mask_actions/mask_actions.h \
 	src/actions/multicam_actions/multicam_actions.h \
+	src/actions/paint_actions/paint_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/registry/registry.h \
@@ -302,6 +305,7 @@ HEADERS = \
 	src/comp/mix/mix.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
+	src/comp/stroke/stroke.h \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
 	src/draw/canvas/canvas.h \
