@@ -1,0 +1,9 @@
+comp_create name="Vorbis" width=1920 height=1080 duration=6
+comp_set background=#14181d
+footage_import path=docs/captures/chords.ogg
+layer_add_footage footage=chords.ogg name=Chords
+footage_import path=docs/captures/zoom.webm
+layer_add_footage footage=zoom.webm name=Zoom
+property_set property=scale value=300,300
+comp_time time=2.4
+layer_select layer=Chords
