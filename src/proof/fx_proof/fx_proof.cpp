@@ -257,6 +257,62 @@ bool proof::maps_push_pixels_by_layers_and_handles ( ) {
 	return moved && warped && reflected && grained && fx::catalog_now.count ( ) >= 267;
 }
 
+float proof::fx_ripple ( const draw::canvas& from, int32_t left, int32_t right, int32_t row ) {
+	float total = 0.0f;
+
+	for ( int32_t x = left; x + 1 < right; x++ )
+		total += base::absolute ( pixel_channel ( from, x + 1, row, 0 ) - pixel_channel ( from, x, row, 0 ) );
+
+	return total;
+}
+
+bool proof::brush_effects_blur_tile_and_paint ( ) {
+	draw::canvas plain;
+	draw::canvas smooth;
+	draw::canvas tiled;
+	draw::canvas relief;
+	draw::canvas painted;
+	draw::canvas mixed;
+	base::writer out;
+
+	fx_picture ( plain );
+	smooth = plain;
+	tiled = plain;
+	relief = plain;
+	painted = plain;
+	fx_run ( "smart_blur", smooth, "radius", 3.0f );
+	fx_run ( "motion_tile", tiled );
+	fx_run ( "color_emboss", relief );
+	fx_run ( "brush_strokes", painted );
+
+	bool kept_edge = pixel_channel ( smooth, 16, 24, 3 ) > 0.99f && pixel_channel ( smooth, 15, 24, 3 ) < 0.01f;
+	bool repeated = pixel_channel ( plain, 8, 24, 3 ) < 0.01f && pixel_channel ( tiled, 8, 24, 3 ) > 0.9f;
+	bool raised = false;
+	bool smeared = false;
+
+	for ( int32_t i = 0; i < plain.rgba.count ( ); i++ ) {
+		raised = raised || base::absolute ( relief.rgba [ i ] - plain.rgba [ i ] ) > 0.01f;
+		smeared = smeared || base::absolute ( painted.rgba [ i ] - plain.rgba [ i ] ) > 0.01f;
+	}
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=Depth width=100 height=50 rate=10 duration=1\nlayer_add_solid name=Map color=#ffffff width=50 height=50\nproperty_set property=position value=25,25\nlayer_add_solid name=Board width=100 height=50\nfx_checkerboard size=3\nfx_compound_blur blur_layer=2 maximum=6", out );
+
+	comp::composition* depth = comp::project_find ( "Depth" );
+	const comp::layer* board = depth ? comp::composition_find ( *depth, "Board" ) : nullptr;
+
+	if ( !board )
+		return false;
+
+	comp::layer_picture ( *depth, *board, 0.0, mixed, 0 );
+
+	bool focused = fx_ripple ( mixed, 5, 40, 25 ) < fx_ripple ( mixed, 60, 95, 25 ) * 0.3f;
+
+	comp::project_reset ( );
+
+	return kept_edge && repeated && raised && smeared && focused && fx::catalog_now.count ( ) >= 273;
+}
+
 bool proof::refine_matte_snaps_to_edges ( ) {
 	draw::canvas picture;
 

@@ -173,6 +173,7 @@ bool proof::inspector_pickers_set_blend_and_matte ( ) {
 	comp::project_reset ( );
 	studio::stage_forget ( );
 	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::inspector_now = workbench::inspector_state { };
 	draw::surface_size ( page, 1920, 1080 );
 
 	bool built = actions::script_run ( "comp_create name=Pick width=64 height=64 rate=10 duration=2\nlayer_add_solid name=Cutter\nlayer_add_solid name=Top", out ) == 0;
@@ -261,6 +262,7 @@ bool proof::masks_morph_feather_and_flip ( ) {
 	comp::project_reset ( );
 	studio::stage_forget ( );
 	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::inspector_now = workbench::inspector_state { };
 	draw::surface_size ( page, 1920, 1080 );
 
 	bool built = actions::script_run ( "comp_create name=Shapes width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Soft color=#ffffff width=200 height=100\nmask_add points=\"50,20 150,20 150,80 50,80\"\nmask_feather_points feathers=\"0;20;20;0\"\nlayer_add_solid name=Morph color=#ffffff width=200 height=100\nmask_add points=\"50,20 150,20 150,80 50,80\"\nmask_path_key time=0 points=\"50,20 150,20 150,80 50,80\"\nmask_path_key time=1 points=\"50,20 190,20 190,80 50,80\"", out ) == 0;

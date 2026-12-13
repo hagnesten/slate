@@ -26,6 +26,10 @@ namespace proof {
 
 	bool refine_matte_snaps_to_edges ( );
 
+	float fx_ripple ( const draw::canvas& from, int32_t left, int32_t right, int32_t row );
+
+	bool brush_effects_blur_tile_and_paint ( );
+
 	bool maps_push_pixels_by_layers_and_handles ( );
 
 	bool object_removal_fills_from_time_and_edges ( );
