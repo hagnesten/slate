@@ -2,6 +2,7 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "base/strings/strings.h"
+#include "base/writer/writer.h"
 #include "base/math/math.h"
 
 comp::exposed* actions::control_find ( comp::composition& in, const char* label ) {
@@ -94,24 +95,18 @@ void actions::control_template ( comp::composition& in, const char* title, const
 			break;
 	}
 
-	for ( int32_t l = 0; colored && !control_find ( in, "Accent" ) && l < in.layers.count ( ); l++ ) {
-		const comp::layer& each = in.layers [ l ];
+	for ( int32_t l = 0; colored && !control_find ( in, "Accent" ) && l < in.layers.count ( ); l++ )
+		control_effect_color ( in, in.layers [ l ], wanted, "Accent" );
 
-		for ( int32_t e = 0; e < each.effects.count ( ); e++ ) {
-			for ( const comp::property& setting : each.effects [ e ].properties ) {
-				bool near = setting.size == 4;
+	for ( const comp::layer& each : in.layers ) {
+		const comp::property* stroke = colored && !control_find ( in, "Accent" ) ? comp::layer_property ( each, "stroke" ) : nullptr;
+		bool near = stroke && stroke->size == 4;
 
-				for ( int32_t c = 0; c < 3 && near; c++ )
-					near = base::absolute ( setting.value [ c ] - wanted [ c ] ) < 0.01f;
+		for ( int32_t c = 0; c < 3 && near; c++ )
+			near = base::absolute ( stroke->value [ c ] - wanted [ c ] ) < 0.01f;
 
-				base::writer path;
-
-				path.add ( "fx" ).number ( e + 1 ).add ( "." ).add ( setting.name.get ( ) );
-
-				if ( near && control_add ( in, "Accent", each.id, path.get ( ) ) )
-					break;
-			}
-		}
+		if ( near && control_add ( in, "Accent", each.id, "stroke" ) )
+			break;
 	}
 
 	float behind [ 4 ] = { };
@@ -126,9 +121,66 @@ void actions::control_template ( comp::composition& in, const char* title, const
 			if ( near && control_add ( in, "Background", each.id, "color" ) )
 				break;
 		}
+
+		for ( int32_t l = 0; !control_find ( in, "Background" ) && l < in.layers.count ( ); l++ )
+			control_effect_color ( in, in.layers [ l ], behind, "Background" );
 	}
 
 	control_add ( in, "Background", 0, "background" );
+
+	if ( !control_find ( in, "Accent" ) )
+		control_fallback ( in );
+}
+
+bool actions::control_effect_color ( comp::composition& in, const comp::layer& on, const float* wanted, const char* label ) {
+	for ( int32_t e = 0; e < on.effects.count ( ); e++ ) {
+		for ( const comp::property& setting : on.effects [ e ].properties ) {
+			bool near = setting.size == 4;
+
+			for ( int32_t c = 0; c < 3 && near; c++ )
+				near = base::absolute ( setting.value [ c ] - wanted [ c ] ) < 0.01f;
+
+			base::writer path;
+
+			path.add ( "fx" ).number ( e + 1 ).add ( "." ).add ( setting.name.get ( ) );
+
+			if ( near && control_add ( in, label, on.id, path.get ( ) ) )
+				return true;
+		}
+	}
+
+	return false;
+}
+
+void actions::control_fallback ( comp::composition& in ) {
+	for ( const comp::layer& each : in.layers ) {
+		for ( int32_t e = 0; e < each.effects.count ( ); e++ ) {
+			for ( const comp::property& setting : each.effects [ e ].properties ) {
+				if ( setting.size != 1 || setting.name.empty ( ) )
+					continue;
+
+				base::writer path;
+				base::writer label;
+				const char* name = setting.name.get ( );
+
+				path.add ( "fx" ).number ( e + 1 ).add ( "." ).add ( name );
+				label.letter ( base::upper ( name [ 0 ] ) );
+
+				for ( int32_t i = 1; name [ i ]; i++ )
+					label.letter ( name [ i ] == '_' ? ' ' : name [ i ] );
+
+				if ( control_add ( in, label.get ( ), each.id, path.get ( ) ) )
+					return;
+			}
+		}
+	}
+
+	for ( const comp::layer& each : in.layers ) {
+		bool shape = each.kind == comp::layer_kind::SHAPE && comp::layer_property ( each, "fill" );
+
+		if ( ( each.kind == comp::layer_kind::SOLID || shape ) && control_add ( in, "Accent", each.id, shape ? "fill" : "color" ) )
+			return;
+	}
 }
 
 bool actions::comp_expose ( const base::json& args, base::json& result, base::writer& error ) {

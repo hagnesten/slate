@@ -2178,7 +2178,7 @@ const templates::design templates::designs [ ] = {
 	{ "snowfall", "Snowfall", "Backgrounds", "Slow snow at three depths over a cold gradient.",
 		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
 		"layer_add_solid name=Sky color=#808080\n"
-		"fx_four_color top_left=#1c2a3c top_right=#22344a bottom_left=#3d5670 bottom_right=#2c4058\n"
+		"fx_four_color top_left={background} top_right=#22344a bottom_left=#3d5670 bottom_right={background}\n"
 		"fx_snow amount=45 size=7 speed=110" },
 	{ "woven_cloth", "Woven cloth", "Backgrounds", "A flat color with the texture of woven fabric.",
 		"comp_create name=\"{comp}\" width=1920 height=1080 rate=30 duration=10\n"
