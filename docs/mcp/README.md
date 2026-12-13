@@ -190,6 +190,8 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | --- | --- |
 | `slate_mask_add` | Adds a rectangle, ellipse or path mask to a layer. |
 | `slate_mask_set` | Changes a mask's mode, feather, opacity, expansion, position, size or points. |
+| `slate_mask_path_key` | Keys a path mask's `points` at `time` so the path morphs between keyframes. |
+| `slate_mask_feather_points` | Gives each path point its own feather width (`feathers`, one per point). |
 | `slate_mask_list` | Lists a layer's masks. |
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
