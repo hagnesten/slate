@@ -3,6 +3,7 @@
 #include "actions/registry/registry.h"
 #include "anim/expressions/run/run.h"
 #include "comp/project/project.h"
+#include "fx/joins/joins.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
 #include "studio/widgets/pane/pane.h"
@@ -252,6 +253,36 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 			return;
 		}
 
+		if ( on.effects [ i ].kind.is ( "join" ) ) {
+			float kind [ 4 ] = { };
+			float partner [ 4 ] = { };
+			base::writer command;
+			base::writer shown;
+			const char* name = fx::join_names [ 0 ];
+
+			comp::property_at ( *comp::effect_property ( on.effects [ i ], "kind" ), in.time, kind );
+			comp::property_at ( *comp::effect_property ( on.effects [ i ], "partner" ), in.time, partner );
+			name = fx::join_names [ base::clamp ( static_cast < int32_t > ( kind [ 0 ] + 0.5f ), 0, fx::join_count - 1 ) ];
+			command.add ( "transition_join to=id:" ).number ( static_cast < int64_t > ( on.id ) ).add ( " from=id:" ).number ( static_cast < int64_t > ( partner [ 0 ] + 0.5f ) ).add ( " kind=" );
+
+			for ( int32_t c = 0; name [ c ]; c++ )
+				shown.letter ( c == 0 ? base::upper ( name [ c ] ) : name [ c ] == '_' ? ' ' : name [ c ] );
+
+			inspector_choice ( studio::stage_id ( i, studio::stage_id ( "fx_join", id ) ), studio::cut_top ( column, tall ), "Kind", shown.get ( ), command.get ( ) );
+
+			for ( comp::property& each : on.effects [ i ].properties ) {
+				base::writer path;
+
+				if ( !each.name.is ( "length" ) && !each.name.is ( "softness" ) )
+					continue;
+
+				path.add ( "fx" ).number ( i + 1 ).add ( "." ).add ( each.name.get ( ) );
+				inspector_property ( in, on, each, path.get ( ), studio::cut_top ( column, tall ) );
+			}
+
+			continue;
+		}
+
 		if ( on.effects [ i ].kind.is ( "point_curves" ) ) {
 			inspector_choice ( studio::stage_id ( i, studio::stage_id ( "fx_curves", id ) ), studio::cut_top ( column, tall ), "Points", "Edit", "curves_set channel=master points=" );
 
@@ -326,6 +357,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
 	inspector_choice ( studio::stage_id ( "smooth_keys", id ), studio::cut_top ( column, tall ), "Keyframes", "Smooth", "key_smooth property=" );
 	inspector_choice ( studio::stage_id ( "rove_keys", id ), studio::cut_top ( column, tall ), "Roving", "Even the speed", "key_rove property=" );
+	inspector_choice ( studio::stage_id ( "join_clips", id ), studio::cut_top ( column, tall ), "Transition in", "Join", "transition_join kind=dissolve from=" );
 	inspector_choice ( studio::stage_id ( "sketch_path", id ), studio::cut_top ( column, tall ), "Motion", "Sketch", "motion_sketch points=" );
 	inspector_choice ( studio::stage_id ( "solve_camera", id ), studio::cut_top ( column, tall ), "Camera", "Track", "camera_track points=" );
 	inspector_choice ( studio::stage_id ( "fill_object", id ), studio::cut_top ( column, tall ), "Remove object", on.fills.empty ( ) ? "Fill area" : "Fill another", "fill_remove box=" );
