@@ -190,7 +190,7 @@ Linux, with clang and lld:
 make CONFIG=release
 ```
 
-The program is written to `build/release/linux/slate`. It is one static file that uses system calls directly. `make ARCH=arm64` builds for 64-bit ARM.
+The program is written to `build/release/linux/slate`. It makes its own system calls and links to nothing at build time; the system's dynamic linker is only asked for `dlopen`, so Slate can load the Vulkan driver for the GPU path when one is installed. `make ARCH=arm64` builds for 64-bit ARM.
 
 macOS, with clang and ld64.lld (from macOS or cross-built from Linux, no SDK needed):
 
