@@ -52,6 +52,7 @@ namespace comp {
 		float color [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
 		base::text form;
 		base::text words;
+		base::text words_expression;
 		base::text align;
 		base::text font;
 		base::text font_style;

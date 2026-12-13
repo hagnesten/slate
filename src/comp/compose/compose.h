@@ -45,6 +45,12 @@ namespace comp {
 
 	bool text_pieced ( const layer& which );
 
+	bool layer_inner_expressions ( const layer& which );
+
+	void layer_bake_inner ( const composition& in, layer& into, double time, int32_t depth );
+
+	void text_words ( const composition& in, const layer& which, double time, base::text& out );
+
 	void text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed );
 
 	bool layer_vector ( const layer& which );

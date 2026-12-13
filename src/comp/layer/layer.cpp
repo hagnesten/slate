@@ -184,6 +184,9 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 		if ( !from.voice.empty ( ) )
 			base::json_put ( out, "voice", from.voice.get ( ) );
 
+		if ( !from.words_expression.empty ( ) )
+			base::json_put ( out, "words_expression", from.words_expression.get ( ) );
+
 		if ( !from.range_unit.empty ( ) )
 			base::json_put ( out, "range_unit", from.range_unit.get ( ) );
 
@@ -253,6 +256,7 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.underline = base::json_flag ( from, "underline", false );
 	out.voice = base::text ( base::json_text ( from, "voice", "" ) );
 	out.range_unit = base::text ( base::json_text ( from, "range_unit", "" ) );
+	out.words_expression = base::text ( base::json_text ( from, "words_expression", "" ) );
 	out.box_width = static_cast < float > ( base::json_number ( from, "box_width", 0.0 ) );
 	out.box_height = static_cast < float > ( base::json_number ( from, "box_height", 0.0 ) );
 	out.font = base::text ( base::json_text ( from, "font", "" ) );

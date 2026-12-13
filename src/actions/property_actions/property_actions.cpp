@@ -2,6 +2,7 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "anim/expressions/run/run.h"
+#include "base/strings/strings.h"
 
 comp::property* actions::args_property ( const base::json& args, base::writer& error, comp::composition*& in ) {
 	in = args_comp ( args, error );
@@ -222,8 +223,48 @@ bool actions::key_clear ( const base::json& args, base::json& result, base::writ
 	return true;
 }
 
+bool actions::expression_words ( const base::json& args, base::json& result, base::writer& error, bool clear ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* owner = in ? args_layer ( *in, args, error ) : nullptr;
+	base::text source = args_lines ( base::json_text ( args, "expression", "" ) );
+	base::text problem;
+	base::text shown;
+
+	if ( !owner )
+		return false;
+
+	if ( owner->kind != comp::layer_kind::TEXT ) {
+		error.add ( "only text layers have a text source to drive" );
+
+		return false;
+	}
+
+	if ( clear ) {
+		base::json_put ( result, "had_expression", !owner->words_expression.empty ( ) );
+		owner->words_expression = base::text ( );
+
+		return true;
+	}
+
+	if ( !anim::expression_text ( *in, *owner, source.get ( ), in->time, shown, problem ) ) {
+		error.add ( "the expression does not work: " ).add ( problem.get ( ) );
+
+		return false;
+	}
+
+	owner->words_expression = source;
+	base::json_put ( result, "value", shown.get ( ) );
+	base::json_put ( result, "expression", source.get ( ) );
+
+	return true;
+}
+
 bool actions::expression_set ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = nullptr;
+
+	if ( base::equal_loose ( base::json_text ( args, "property", "" ), "text" ) )
+		return expression_words ( args, result, error, false );
+
 	comp::property* on = args_property ( args, error, in );
 	comp::layer* owner = in ? args_layer ( *in, args, error ) : nullptr;
 	base::text source = args_lines ( base::json_text ( args, "expression", "" ) );
@@ -248,6 +289,10 @@ bool actions::expression_set ( const base::json& args, base::json& result, base:
 
 bool actions::expression_clear ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = nullptr;
+
+	if ( base::equal_loose ( base::json_text ( args, "property", "" ), "text" ) )
+		return expression_words ( args, result, error, true );
+
 	comp::property* on = args_property ( args, error, in );
 
 	if ( !on )
@@ -287,6 +332,49 @@ bool actions::expression_list ( const base::json& args, base::json& result, base
 
 			if ( anim::expression_run ( *in, layer, each, in->time, start, now, problem, 0 ) )
 				args_put_values ( made, "value", now, each.size );
+			else
+				base::json_put ( made, "error", problem.get ( ) );
+		}
+
+		for ( int32_t e = 0; e < layer.effects.count ( ) + layer.masks.count ( ); e++ ) {
+			bool masked = e >= layer.effects.count ( );
+			const base::list < comp::property >& owned = masked ? layer.masks [ e - layer.effects.count ( ) ].properties : layer.effects [ e ].properties;
+
+			for ( const comp::property& each : owned ) {
+				base::writer path;
+				float start [ 4 ] = { };
+				float now [ 4 ] = { };
+				base::text problem;
+
+				if ( each.expression.empty ( ) )
+					continue;
+
+				base::json& made = base::json_add ( list );
+
+				path.add ( masked ? "mask" : "fx" ).number ( masked ? e - layer.effects.count ( ) + 1 : e + 1 ).add ( "." ).add ( each.name.get ( ) );
+				comp::property_at ( each, in->time, start );
+				base::json_put ( made, "layer", layer.name.get ( ) );
+				base::json_put ( made, "property", path.get ( ) );
+				base::json_put ( made, "expression", each.expression.get ( ) );
+
+				if ( anim::expression_run ( *in, layer, each, in->time, start, now, problem, 0 ) )
+					args_put_values ( made, "value", now, each.size );
+				else
+					base::json_put ( made, "error", problem.get ( ) );
+			}
+		}
+
+		if ( !layer.words_expression.empty ( ) ) {
+			base::json& made = base::json_add ( list );
+			base::text shown;
+			base::text problem;
+
+			base::json_put ( made, "layer", layer.name.get ( ) );
+			base::json_put ( made, "property", "text" );
+			base::json_put ( made, "expression", layer.words_expression.get ( ) );
+
+			if ( anim::expression_text ( *in, layer, layer.words_expression.get ( ), in->time, shown, problem ) )
+				base::json_put ( made, "value", shown.get ( ) );
 			else
 				base::json_put ( made, "error", problem.get ( ) );
 		}

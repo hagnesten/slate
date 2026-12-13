@@ -184,7 +184,10 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 		letters_style style;
 
 		text_style ( in, which, time, style );
-		letters_outline ( which.words.get ( ), style, out );
+		base::text words;
+
+		text_words ( in, which, time, words );
+		letters_outline ( words.get ( ), style, out );
 
 		return !out.ends.empty ( );
 	}
@@ -237,6 +240,61 @@ void comp::text_style ( const composition& in, const layer& which, double time, 
 	}
 }
 
+bool comp::layer_inner_expressions ( const layer& which ) {
+	for ( const effect& each : which.effects )
+		for ( const property& one : each.properties )
+			if ( !one.expression.empty ( ) )
+				return true;
+
+	for ( const mask& each : which.masks )
+		for ( const property& one : each.properties )
+			if ( !one.expression.empty ( ) )
+				return true;
+
+	return false;
+}
+
+void comp::layer_bake_inner ( const composition& in, layer& into, double time, int32_t depth ) {
+	const layer kept = into;
+
+	for ( int32_t e = 0; e < into.effects.count ( ); e++ ) {
+		for ( int32_t p = 0; p < into.effects [ e ].properties.count ( ); p++ ) {
+			property& one = into.effects [ e ].properties [ p ];
+			float value [ 4 ] = { };
+
+			if ( one.expression.empty ( ) )
+				continue;
+
+			anim::property_value ( in, kept, kept.effects [ e ].properties [ p ], time, value, depth + 1 );
+			one.keys.clear ( );
+			one.expression = base::text ( "" );
+			property_set ( one, value );
+		}
+	}
+
+	for ( int32_t m = 0; m < into.masks.count ( ); m++ ) {
+		for ( int32_t p = 0; p < into.masks [ m ].properties.count ( ); p++ ) {
+			property& one = into.masks [ m ].properties [ p ];
+			float value [ 4 ] = { };
+
+			if ( one.expression.empty ( ) )
+				continue;
+
+			anim::property_value ( in, kept, kept.masks [ m ].properties [ p ], time, value, depth + 1 );
+			one.keys.clear ( );
+			one.expression = base::text ( "" );
+			property_set ( one, value );
+		}
+	}
+}
+
+void comp::text_words ( const composition& in, const layer& which, double time, base::text& out ) {
+	base::text error;
+
+	if ( which.words_expression.empty ( ) || !anim::expression_text ( in, which, which.words_expression.get ( ), time, out, error ) )
+		out = which.words;
+}
+
 bool comp::text_pieced ( const layer& which ) {
 	return which.kind == layer_kind::TEXT && ( layer_property ( which, "char_opacity" ) || layer_property ( which, "char_fill" ) );
 }
@@ -254,7 +312,10 @@ void comp::text_letters_draw ( const composition& in, const layer& which, double
 	bool tinted = layer_property ( which, "char_fill" ) != nullptr;
 
 	text_style ( in, which, time, style );
-	letters_outline ( which.words.get ( ), style, letters, &ends, &weights );
+	base::text words;
+
+	text_words ( in, which, time, words );
+	letters_outline ( words.get ( ), style, letters, &ends, &weights );
 	layer_value ( in, which, "fill", time, fill );
 	layer_value ( in, which, "char_fill", time, tint );
 	layer_value ( in, which, "char_opacity", time, faded );
@@ -712,8 +773,17 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		}
 	}
 
+	layer baked;
+	const layer* inner = &which;
+
+	if ( layer_inner_expressions ( which ) ) {
+		baked = which;
+		layer_bake_inner ( in, baked, time, depth );
+		inner = &baked;
+	}
+
 	if ( !which.masks.empty ( ) )
-		layer_masks ( which, time, place, picture );
+		layer_masks ( *inner, time, place, picture );
 
 	if ( !which.fills.empty ( ) )
 		layer_fills ( in, which, time, place, picture, depth );
@@ -734,7 +804,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_mask = layer_fetch_mask;
 		start.fetch_sound = layer_fetch_sound;
 		start.from = &fetching;
-		effect_apply ( which.effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
+		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
 	}
 
 	if ( upto >= 0 )
