@@ -33,6 +33,8 @@ namespace host {
 
 	bool file_exists ( const char* path );
 
+	int64_t file_stamp ( const char* path );
+
 	bool remove_file ( const char* path );
 
 	bool make_folder ( const char* path );

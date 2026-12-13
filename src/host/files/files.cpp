@@ -161,6 +161,18 @@ bool host::file_exists ( const char* path ) {
 	return GetFileAttributesW ( wide ) != win32::no_attributes;
 }
 
+int64_t host::file_stamp ( const char* path ) {
+	wchar_t wide [ 1024 ];
+	uint32_t data [ 9 ] = { };
+
+	base::widen ( path, wide, 1024 );
+
+	if ( !GetFileAttributesExW ( wide, 0, data ) )
+		return -1;
+
+	return static_cast < int64_t > ( static_cast < uint64_t > ( data [ 6 ] ) << 32 | data [ 5 ] );
+}
+
 bool host::remove_file ( const char* path ) {
 	wchar_t wide [ 1024 ];
 
@@ -372,6 +384,20 @@ bool host::stream_close ( file_stream& into ) {
 	into.handle = -1;
 
 	return fine;
+}
+
+int64_t host::file_stamp ( const char* path ) {
+	uint8_t data [ 256 ] = { };
+	int64_t seconds = 0;
+	int64_t nanos = 0;
+
+	if ( system_call ( call_stat, open_at_here, reinterpret_cast < long > ( path ), reinterpret_cast < long > ( data ), 0 ) < 0 )
+		return -1;
+
+	base::copy ( &seconds, data + 88, 8 );
+	base::copy ( &nanos, data + 96, 8 );
+
+	return seconds * 1000000000 + nanos;
 }
 
 bool host::file_exists ( const char* path ) {

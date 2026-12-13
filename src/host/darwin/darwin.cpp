@@ -120,6 +120,17 @@ long host::system_call ( long number, long a, long b, long c, long d, long e, lo
 
 		result = clock_gettime ( a == 1 ? darwin::clock_monotonic : static_cast < int32_t > ( a ), out );
 	}
+	else if ( number == call_stat ) {
+		uint8_t stat [ 144 ] = { };
+		uint8_t* out = reinterpret_cast < uint8_t* > ( c );
+
+		result = fstatat ( here, reinterpret_cast < const char* > ( b ), stat, 0 );
+
+		if ( result >= 0 ) {
+			for ( int32_t i = 0; i < 16; i++ )
+				out [ 88 + i ] = stat [ 48 + i ];
+		}
+	}
 	else if ( number == call_exit )
 		_exit ( static_cast < int32_t > ( a ) );
 

@@ -9,4 +9,8 @@ exports:
                _connect, _lseek, _mkdirat, _mmap, _munmap, _nanosleep,
                _openat, _poll, _pread, _pwrite, _read, _socket, _socketpair,
                _unlinkat, _write, ___chkstk_darwin, ___bzero, _bzero, dyld_stub_binder ]
+  - targets: [ x86_64-macos ]
+    symbols: [ '_fstatat$INODE64' ]
+  - targets: [ arm64-macos ]
+    symbols: [ _fstatat ]
 ...

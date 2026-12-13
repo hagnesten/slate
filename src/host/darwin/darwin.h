@@ -63,6 +63,11 @@ extern "C" {
 	int32_t clock_gettime ( int32_t clock, darwin::timespec* out );
 	long __getdirentries64 ( int32_t file, void* data, size_t size, int64_t* base );
 	int32_t* __error ( );
+#if defined ( __x86_64__ )
+	int32_t fstatat ( int32_t folder, const char* path, void* out, int32_t flags ) __asm__ ( "_fstatat$INODE64" );
+#else
+	int32_t fstatat ( int32_t folder, const char* path, void* out, int32_t flags );
+#endif
 	void _exit ( int32_t code );
 }
 

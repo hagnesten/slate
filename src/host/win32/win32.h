@@ -50,6 +50,7 @@ extern "C" {
 	__declspec ( dllimport ) int32_t GetFileSizeEx ( void* file, int64_t* size );
 	__declspec ( dllimport ) int32_t SetFilePointerEx ( void* file, int64_t distance, int64_t* moved, uint32_t method );
 	__declspec ( dllimport ) uint32_t GetFileAttributesW ( const wchar_t* path );
+	__declspec ( dllimport ) int32_t GetFileAttributesExW ( const wchar_t* path, int32_t level, void* out );
 	__declspec ( dllimport ) int32_t DeleteFileW ( const wchar_t* path );
 	__declspec ( dllimport ) int32_t CreateDirectoryW ( const wchar_t* path, void* security );
 	__declspec ( dllimport ) void* FindFirstFileW ( const wchar_t* pattern, win32::find_data* found );
