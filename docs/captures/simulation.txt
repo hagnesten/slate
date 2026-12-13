@@ -1,0 +1,10 @@
+comp_create name=Burst width=1280 height=720 duration=4
+comp_set background=#10161e
+layer_add_solid name=Pool color=#1f5f7a width=1280 height=720
+fx_caustics scale=140 sharpness=5 brightness=70
+layer_add_solid name=Spray width=1280 height=720
+fx_particles producer=30,45 birth_rate=140 velocity=320 gravity=260 size=5 color=#f2b134
+layer_add_solid name=Card color=#c2412e width=360 height=240
+property_set property=position value=920,330
+fx_shatter pieces=10 center=60,40 start=1 force=260 gravity=500 spin=220
+comp_time time=1.6

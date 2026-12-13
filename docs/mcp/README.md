@@ -219,6 +219,7 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Stylize | `mosaic`, `noise`, `vignette`, `glow`, `drop_shadow`, `outline`, `emboss`, `find_edges`, `scanlines`, `halftone`, `dither`, `long_shadow`, `inner_shadow`, `bevel`, `cartoon`, `strobe`, `roughen_edges` |
 | Distort | `offset`, `flip`, `mirror`, `wave`, `bulge`, `twirl`, `ripple`, `polar`, `kaleidoscope`, `tile`, `lens_distortion`, `chromatic_aberration`, `rgb_split`, `glitch`, `turbulent_displace`, `transform` |
 | Time | `time_echo`, `posterize_time`, `time_difference`, `time_displacement`; these read the layer at other moments, so they work on ordinary layers rather than adjustment layers |
+| Simulation | `particles`, `star_burst`, `shatter`, `drizzle`, `caustics`, `ball_action` |
 | Generate | `gradient`, `radial_gradient`, `checkerboard`, `grid`, `fractal_noise`, `stripes`, `dots`, `cells`, `circle`, `four_color` |
 
 | Tool | Does |
