@@ -31,6 +31,10 @@ namespace comp {
 
 	bool solve_linear ( base::list < double >& matrix, base::list < double >& vector, int32_t size );
 
+	bool solve_homography ( const float* from, const float* to, const uint8_t* used, int32_t count, double* h );
+
+	void solve_map ( const double* h, float x, float y, float& out_x, float& out_y );
+
 	bool solve_camera ( const solve_input& from, solve_result& out );
 
 	float solve_refine ( const solve_input& from, base::list < float >& cameras, base::list < float >& depths, int32_t& rounds );

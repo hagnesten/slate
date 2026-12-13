@@ -150,6 +150,97 @@ bool comp::solve_linear ( base::list < double >& matrix, base::list < double >& 
 	return true;
 }
 
+bool comp::solve_homography ( const float* from, const float* to, const uint8_t* used, int32_t count, double* h ) {
+	base::list < double > normal;
+	base::list < double > right;
+	double scale = 0.0;
+	double center [ 4 ] = { };
+	int32_t taken = 0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		if ( !used [ i ] )
+			continue;
+
+		center [ 0 ] += from [ i * 2 ];
+		center [ 1 ] += from [ i * 2 + 1 ];
+		center [ 2 ] += to [ i * 2 ];
+		center [ 3 ] += to [ i * 2 + 1 ];
+		taken++;
+	}
+
+	if ( taken < 4 )
+		return false;
+
+	for ( int32_t c = 0; c < 4; c++ )
+		center [ c ] /= taken;
+
+	for ( int32_t i = 0; i < count; i++ )
+		if ( used [ i ] )
+			scale += static_cast < double > ( base::absolute ( from [ i * 2 ] - static_cast < float > ( center [ 0 ] ) ) + base::absolute ( from [ i * 2 + 1 ] - static_cast < float > ( center [ 1 ] ) ) );
+
+	scale = scale > 0.0 ? taken / scale : 1.0;
+	normal.resize ( 64 );
+	right.resize ( 8 );
+
+	for ( int32_t i = 0; i < 64; i++ )
+		normal [ i ] = 0.0;
+
+	for ( int32_t i = 0; i < 8; i++ )
+		right [ i ] = 0.0;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		if ( !used [ i ] )
+			continue;
+
+		double x = ( from [ i * 2 ] - center [ 0 ] ) * scale;
+		double y = ( from [ i * 2 + 1 ] - center [ 1 ] ) * scale;
+		double u = ( to [ i * 2 ] - center [ 2 ] ) * scale;
+		double v = ( to [ i * 2 + 1 ] - center [ 3 ] ) * scale;
+		double rows [ 2 ] [ 8 ] = { { x, y, 1.0, 0.0, 0.0, 0.0, -u * x, -u * y }, { 0.0, 0.0, 0.0, x, y, 1.0, -v * x, -v * y } };
+		double targets [ 2 ] = { u, v };
+
+		for ( int32_t r = 0; r < 2; r++ ) {
+			for ( int32_t a = 0; a < 8; a++ ) {
+				for ( int32_t b = 0; b < 8; b++ )
+					normal [ a * 8 + b ] += rows [ r ] [ a ] * rows [ r ] [ b ];
+
+				right [ a ] += rows [ r ] [ a ] * targets [ r ];
+			}
+		}
+	}
+
+	for ( int32_t i = 0; i < 8; i++ )
+		normal [ i * 8 + i ] += 1.0e-9;
+
+	if ( !solve_linear ( normal, right, 8 ) )
+		return false;
+
+	double inner [ 9 ] = { right [ 0 ], right [ 1 ], right [ 2 ], right [ 3 ], right [ 4 ], right [ 5 ], right [ 6 ], right [ 7 ], 1.0 };
+	double before [ 9 ] = { scale, 0.0, -scale * center [ 0 ], 0.0, scale, -scale * center [ 1 ], 0.0, 0.0, 1.0 };
+	double after [ 9 ] = { 1.0 / scale, 0.0, center [ 2 ], 0.0, 1.0 / scale, center [ 3 ], 0.0, 0.0, 1.0 };
+	double mid [ 9 ];
+
+	for ( int32_t r = 0; r < 3; r++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			mid [ r * 3 + c ] = inner [ r * 3 ] * before [ c ] + inner [ r * 3 + 1 ] * before [ 3 + c ] + inner [ r * 3 + 2 ] * before [ 6 + c ];
+
+	for ( int32_t r = 0; r < 3; r++ )
+		for ( int32_t c = 0; c < 3; c++ )
+			h [ r * 3 + c ] = after [ r * 3 ] * mid [ c ] + after [ r * 3 + 1 ] * mid [ 3 + c ] + after [ r * 3 + 2 ] * mid [ 6 + c ];
+
+	return true;
+}
+
+void comp::solve_map ( const double* h, float x, float y, float& out_x, float& out_y ) {
+	double w = h [ 6 ] * x + h [ 7 ] * y + h [ 8 ];
+
+	if ( w > -1.0e-12 && w < 1.0e-12 )
+		w = 1.0e-12;
+
+	out_x = static_cast < float > ( ( h [ 0 ] * x + h [ 1 ] * y + h [ 2 ] ) / w );
+	out_y = static_cast < float > ( ( h [ 3 ] * x + h [ 4 ] * y + h [ 5 ] ) / w );
+}
+
 bool comp::solve_camera ( const solve_input& from, solve_result& out ) {
 	int32_t frames = from.frames;
 	int32_t points = from.points;
