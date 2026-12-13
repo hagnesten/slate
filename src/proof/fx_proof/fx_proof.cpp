@@ -739,7 +739,153 @@ bool proof::gpu_effects_match_the_processor ( ) {
 	fx::shading_now = fx::shading_state { };
 	fx::looks_source = kept_looks;
 
-	return fine && shaded >= 275;
+	return fine && shaded >= 288;
+}
+
+bool proof::channel_effects_do_their_math ( ) {
+	const fx::kind* math = fx::catalog_find ( "arithmetic" );
+	const fx::kind* matte = fx::catalog_find ( "set_matte" );
+	const fx::kind* matting = fx::catalog_find ( "remove_color_matting" );
+	const fx::kind* combiner = fx::catalog_find ( "channel_combiner" );
+	float values [ fx::param_room ] [ 4 ] = { };
+	fx::context when;
+	draw::canvas picture;
+	float rgb [ 3 ];
+
+	if ( !math || !matte || !matting || !combiner )
+		return false;
+
+	fx::tones_ready ( );
+	draw::canvas_size ( picture, 2, 1 );
+
+	float lit = fx::linear ( 200.0f / 255.0f );
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		picture.rgba [ c ] = lit;
+		picture.rgba [ 4 + c ] = 0.0f;
+	}
+
+	picture.rgba [ 3 ] = 1.0f;
+	picture.rgba [ 7 ] = 1.0f;
+	values [ 0 ] [ 0 ] = 2.0f;
+	values [ 1 ] [ 0 ] = 255.0f;
+	values [ 2 ] [ 0 ] = 15.0f;
+	values [ 3 ] [ 0 ] = 0.0f;
+	values [ 4 ] [ 0 ] = 1.0f;
+	math->apply ( picture, values, when );
+	fx::color_get ( picture.rgba.data ( ), rgb );
+
+	bool xored = base::absolute ( rgb [ 0 ] * 255.0f - 55.0f ) < 0.6f && base::absolute ( rgb [ 1 ] * 255.0f - 199.0f ) < 0.6f && base::absolute ( rgb [ 2 ] * 255.0f - 200.0f ) < 0.6f;
+
+	values [ 0 ] [ 0 ] = 4.0f;
+	values [ 1 ] [ 0 ] = 250.0f;
+	values [ 4 ] [ 0 ] = 0.0f;
+	math->apply ( picture, values, when );
+	fx::color_get ( picture.rgba.data ( ), rgb );
+
+	bool wrapped = base::absolute ( rgb [ 0 ] * 255.0f - 61.0f ) < 0.6f;
+
+	for ( int32_t k = 0; k < 4; k++ )
+		values [ 0 ] [ k ] = 0.0f;
+
+	values [ 1 ] [ 0 ] = 4.0f;
+	values [ 2 ] [ 0 ] = 1.0f;
+	values [ 3 ] [ 0 ] = 0.0f;
+	matte->apply ( picture, values, when );
+
+	bool matted = picture.rgba [ 3 ] < 0.9f && picture.rgba [ 7 ] > 0.99f;
+
+	draw::canvas_size ( picture, 1, 1 );
+	picture.rgba [ 0 ] = picture.rgba [ 1 ] = picture.rgba [ 2 ] = 0.25f;
+	picture.rgba [ 3 ] = 0.5f;
+	values [ 0 ] [ 0 ] = values [ 0 ] [ 1 ] = values [ 0 ] [ 2 ] = 1.0f;
+	matting->apply ( picture, values, when );
+
+	bool cleaned = picture.rgba [ 0 ] < 0.001f && picture.rgba [ 3 ] == 0.5f;
+
+	picture.rgba [ 0 ] = 0.5f;
+	picture.rgba [ 1 ] = 0.0f;
+	picture.rgba [ 2 ] = 0.0f;
+	picture.rgba [ 3 ] = 1.0f;
+	values [ 0 ] [ 0 ] = 0.0f;
+	combiner->apply ( picture, values, when );
+	fx::color_get ( picture.rgba.data ( ), rgb );
+
+	bool split = rgb [ 0 ] < 0.01f && rgb [ 2 ] > 0.99f && base::absolute ( rgb [ 1 ] - fx::encoded ( 0.5f ) * 0.5f ) < 0.01f;
+
+	return xored && wrapped && matted && cleaned && split;
+}
+
+bool proof::noise_effects_behave ( ) {
+	const fx::kind* dust = fx::catalog_find ( "dust_and_scratches" );
+	const fx::kind* changing = fx::catalog_find ( "noise_hls_auto" );
+	const fx::kind* holes = fx::catalog_find ( "noise_alpha" );
+	float values [ fx::param_room ] [ 4 ] = { };
+	fx::context when;
+	draw::canvas picture;
+
+	if ( !dust || !changing || !holes )
+		return false;
+
+	fx::tones_ready ( );
+	draw::canvas_size ( picture, 9, 9 );
+
+	for ( int32_t i = 0; i < 81; i++ ) {
+		picture.rgba [ i * 4 ] = picture.rgba [ i * 4 + 1 ] = picture.rgba [ i * 4 + 2 ] = 0.2f;
+		picture.rgba [ i * 4 + 3 ] = 1.0f;
+	}
+
+	picture.rgba [ 40 * 4 ] = 1.0f;
+	values [ 0 ] [ 0 ] = 1.0f;
+	values [ 1 ] [ 0 ] = 20.0f;
+	dust->apply ( picture, values, when );
+
+	bool cleaned = base::absolute ( picture.rgba [ 40 * 4 ] - 0.2f ) < 0.0001f && picture.rgba [ 0 ] == 0.2f;
+
+	draw::canvas first;
+	draw::canvas later;
+
+	values [ 0 ] [ 0 ] = 0.0f;
+	values [ 1 ] [ 0 ] = 40.0f;
+	values [ 2 ] [ 0 ] = 0.0f;
+	values [ 3 ] [ 0 ] = 1.0f;
+	values [ 4 ] [ 0 ] = 10.0f;
+	first = picture;
+	later = picture;
+	when.time = 0.0;
+	changing->apply ( first, values, when );
+	when.time = 0.05;
+
+	draw::canvas same = picture;
+
+	changing->apply ( same, values, when );
+	when.time = 0.15;
+	changing->apply ( later, values, when );
+
+	int32_t moved = 0;
+	int32_t held = 0;
+
+	for ( int32_t i = 0; i < 81 * 4; i++ ) {
+		moved += first.rgba [ i ] != later.rgba [ i ] ? 1 : 0;
+		held += first.rgba [ i ] != same.rgba [ i ] ? 1 : 0;
+	}
+
+	values [ 0 ] [ 0 ] = 200.0f;
+	values [ 1 ] [ 0 ] = 0.0f;
+	values [ 2 ] [ 0 ] = 0.0f;
+	holes->apply ( picture, values, when );
+
+	bool bounded = true;
+	int32_t opened = 0;
+
+	for ( int32_t i = 0; i < 81; i++ ) {
+		float alpha = picture.rgba [ i * 4 + 3 ];
+
+		bounded = bounded && alpha >= 0.0f && alpha <= 1.0f && picture.rgba [ i * 4 ] <= alpha + 0.000001f;
+		opened += alpha < 0.99f ? 1 : 0;
+	}
+
+	return cleaned && moved > 20 && held == 0 && bounded && opened > 10;
 }
 
 bool proof::golden_frames_agree ( ) {

@@ -207,6 +207,8 @@ const proof::entry proof::entries [ ] = {
 	{ "exports_set_resolution_and_rate", exports_set_resolution_and_rate },
 	{ "auto_orient_follows_the_path", auto_orient_follows_the_path },
 	{ "expression_controls_feed_expressions", expression_controls_feed_expressions },
+	{ "channel_effects_do_their_math", channel_effects_do_their_math },
+	{ "noise_effects_behave", noise_effects_behave },
 	{ "mxf_round_trips", mxf_round_trips },
 	{ "scenes_sort_shadow_focus_and_extrude", scenes_sort_shadow_focus_and_extrude },
 	{ "svg_paints_gradients_clips_dashes_and_text", svg_paints_gradients_clips_dashes_and_text },

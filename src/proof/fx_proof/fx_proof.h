@@ -61,6 +61,10 @@ namespace proof {
 
 	bool grade_effects_do_their_math ( );
 
+	bool channel_effects_do_their_math ( );
+
+	bool noise_effects_behave ( );
+
 	bool warps_and_patterns_work ( );
 
 	bool finish_effects_work ( );
