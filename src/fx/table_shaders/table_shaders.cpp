@@ -1,6 +1,7 @@
 #include "fx/table_shaders/table_shaders.h"
 #include "fx/looks/looks.h"
 #include "fx/grades/grades.h"
+#include "fx/point_curves/point_curves.h"
 #include "base/math/math.h"
 
 const char* const fx::lut_shade =
@@ -104,7 +105,39 @@ void fx::equalize_prepare ( const draw::canvas& picture, const float values [ pa
 	}
 }
 
+const char* const fx::point_curves_shade =
+	"c = encode(under / max(under.w, 0.00000001));"
+	"px = clamp(c.x, 0, 1) * 256; lx = min(floor(px), 255); mx = mix(item(lx).x, item(lx + 1).x, px - lx);"
+	"py = clamp(c.y, 0, 1) * 256; ly = min(floor(py), 255); my = mix(item(ly).x, item(ly + 1).x, py - ly);"
+	"pz = clamp(c.z, 0, 1) * 256; lz = min(floor(pz), 255); mz = mix(item(lz).x, item(lz + 1).x, pz - lz);"
+	"qx = clamp(mx, 0, 1) * 256; kx = min(floor(qx), 255); rx = mix(item(kx).y, item(kx + 1).y, qx - kx);"
+	"qy = clamp(my, 0, 1) * 256; ky = min(floor(qy), 255); gy = mix(item(ky).z, item(ky + 1).z, qy - ky);"
+	"qz = clamp(mz, 0, 1) * 256; kz = min(floor(qz), 255); bz = mix(item(kz).w, item(kz + 1).w, qz - kz);"
+	"rgb = decode(vec(rx, gy, bz, 0)) * under.w;"
+	"out = vec(rgb.x, rgb.y, rgb.z, under.w);";
+
+void fx::point_curves_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
+	float tables [ 4 ] [ curve_steps + 1 ];
+
+	for ( int32_t channel = 0; channel < 4; channel++ ) {
+		float pairs [ curve_points * 2 ];
+
+		for ( int32_t k = 0; k < 4; k++ ) {
+			pairs [ k ] = values [ channel * 2 ] [ k ];
+			pairs [ 4 + k ] = values [ channel * 2 + 1 ] [ k ];
+		}
+
+		curve_table ( pairs, tables [ channel ] );
+	}
+
+	for ( int32_t step = 0; step <= curve_steps; step++ )
+		for ( int32_t channel = 0; channel < 4; channel++ )
+			table.push ( tables [ channel ] [ step ] );
+}
+
 void fx::table_shaders_add ( ) {
+	shade_named ( "point_curves", point_curves_shade );
+	prepare_named ( "point_curves", point_curves_prepare );
 	shade_named ( "lut", lut_shade );
 	prepare_named ( "lut", lut_prepare );
 	shade_named ( "curves", curves_shade );

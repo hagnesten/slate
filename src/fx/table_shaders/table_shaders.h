@@ -7,6 +7,10 @@ namespace fx {
 
 	extern const char* const curves_shade;
 
+	extern const char* const point_curves_shade;
+
+	void point_curves_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table );
+
 	void lut_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table );
 
 	void auto_levels_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table );
