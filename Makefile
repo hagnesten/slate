@@ -291,6 +291,7 @@ SOURCES = \
 	src/media/video/av1/av1_restore/av1_restore.cpp \
 	src/media/video/av1/av1_superres/av1_superres.cpp \
 	src/media/video/av1/av1_symbol/av1_symbol.cpp \
+	src/media/video/avc/avc_batch/avc_batch.cpp \
 	src/media/video/avc/avc_build/avc_build.cpp \
 	src/media/video/avc/avc_cabac/avc_cabac.cpp \
 	src/media/video/avc/avc_cavlc/avc_cavlc.cpp \
@@ -723,6 +724,7 @@ HEADERS = \
 	src/media/video/av1/av1_superres/av1_superres.h \
 	src/media/video/av1/av1_symbol/av1_symbol.h \
 	src/media/video/av1/av1_tables/av1_tables.h \
+	src/media/video/avc/avc_batch/avc_batch.h \
 	src/media/video/avc/avc_build/avc_build.h \
 	src/media/video/avc/avc_cabac/avc_cabac.h \
 	src/media/video/avc/avc_cavlc/avc_cavlc.h \

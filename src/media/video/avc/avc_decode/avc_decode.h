@@ -58,6 +58,8 @@ namespace media {
 
 	bool avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference );
 
+	bool avc_slice_read ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference );
+
 	void avc_enter_block ( avc_decoder& decoder, int32_t address, bool& field_read );
 
 	void avc_set_field ( avc_decoder& decoder, int32_t address, bool field, bool& field_read );

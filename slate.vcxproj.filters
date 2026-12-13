@@ -883,6 +883,9 @@
     <Filter Include="src\media\video\avc">
       <UniqueIdentifier>{F9A1506B-FEED-421B-BC05-E42FB3FB413F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc\avc_batch">
+      <UniqueIdentifier>{A53A6E8B-4694-49DE-BF76-81AEECF4BBCD}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avc\avc_build">
       <UniqueIdentifier>{1474D113-DBB6-4743-94E9-546C94524C6D}</UniqueIdentifier>
     </Filter>
@@ -2199,6 +2202,9 @@
     <ClCompile Include="src\media\video\av1\av1_symbol\av1_symbol.cpp">
       <Filter>src\media\video\av1\av1_symbol</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc\avc_batch\avc_batch.cpp">
+      <Filter>src\media\video\avc\avc_batch</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avc\avc_build\avc_build.cpp">
       <Filter>src\media\video\avc\avc_build</Filter>
     </ClCompile>
@@ -3488,6 +3494,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\av1\av1_tables\av1_tables.h">
       <Filter>src\media\video\av1\av1_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc\avc_batch\avc_batch.h">
+      <Filter>src\media\video\avc\avc_batch</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avc\avc_build\avc_build.h">
       <Filter>src\media\video\avc\avc_build</Filter>

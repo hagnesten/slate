@@ -11,6 +11,7 @@
 #include "media/video/avc/avc_groups/avc_groups.h"
 #include "media/video/avc/avc_planes/avc_planes.h"
 #include "media/video/avc/avc_filter/avc_filter.h"
+#include "media/video/avc/avc_batch/avc_batch.h"
 #include "base/math/math.h"
 #include "host/threads/threads.h"
 
@@ -214,6 +215,15 @@ void media::avc_begin_slice ( avc_decoder& decoder, const avc_header& head ) {
 }
 
 bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference ) {
+	bool fine = avc_slice_read ( decoder, rbsp, type, reference );
+
+	avc_batch_flush ( decoder );
+	avc_batch_now.on = false;
+
+	return fine;
+}
+
+bool media::avc_slice_read ( avc_decoder& decoder, const base::list < uint8_t >& rbsp, int32_t type, int32_t reference ) {
 	base::bits_in from;
 	avc_header head;
 
@@ -254,6 +264,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 	}
 
 	avc_begin_slice ( decoder, head );
+	avc_batch_begin ( decoder, head.kind < 3 && !decoder.head.sp );
 
 	int32_t total = decoder.width_mbs * decoder.height_mbs;
 	int32_t address = head.first * ( decoder.mbaff ? 2 : 1 );
@@ -289,7 +300,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 					if ( !avc_read_macroblock ( decoder, from, address, true ) )
 						return false;
 
-					avc_build_macroblock ( decoder, address );
+					avc_batch_keep ( decoder, address );
 					decoder.previous_address = address;
 					address = avc_next_address ( decoder, address );
 				}
@@ -329,7 +340,7 @@ bool media::avc_slice ( avc_decoder& decoder, const base::list < uint8_t >& rbsp
 		if ( !avc_read_macroblock ( decoder, from, address, skipped ) )
 			return false;
 
-		avc_build_macroblock ( decoder, address );
+		avc_batch_keep ( decoder, address );
 		decoder.previous_address = address;
 
 		if ( set.cabac )
