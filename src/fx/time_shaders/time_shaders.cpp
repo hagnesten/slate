@@ -31,7 +31,62 @@ void fx::time_difference_prepare ( const draw::canvas& picture, const float valu
 	table = other.rgba;
 }
 
+bool fx::time_echo_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table ) {
+	double gap = values [ 0 ] [ 0 ];
+	int32_t echoes = static_cast < int32_t > ( values [ 1 ] [ 0 ] + 0.5f );
+	float first = values [ 2 ] [ 0 ] / 100.0f;
+	float decay = values [ 3 ] [ 0 ] / 100.0f;
+	draw::canvas earlier;
+
+	if ( !when.fetch || echoes < 1 || base::absolute ( static_cast < float > ( gap ) ) < 0.0001f || round > echoes + 1 )
+		return false;
+
+	if ( round == 0 ) {
+		extra [ 0 ] = 0.0f;
+		extra [ 1 ] = first;
+		extra [ 2 ] = first;
+
+		return true;
+	}
+
+	extra [ 0 ] = round == echoes + 1 ? 2.0f : 3.0f;
+
+	if ( round == echoes + 1 )
+		return true;
+
+	double at = when.time + gap * static_cast < double > ( round );
+	float weight = first * base::power ( decay, static_cast < float > ( round ) );
+
+	if ( at < 0.0 || at > when.length || !when.fetch ( when.from, at, earlier ) || earlier.rgba.count ( ) != picture.rgba.count ( ) )
+		return true;
+
+	extra [ 0 ] = 1.0f;
+	extra [ 1 ] = weight;
+	extra [ 2 ] += weight;
+	table = earlier.rgba;
+
+	return true;
+}
+
 void fx::time_shaders_add ( ) {
+	shade_named ( "time_echo",
+		"stage = floor(p8.x + 0.5); mode = floor(p4.x + 0.5);"
+		"blending = step(0.5, stage) * (1 - step(1.5, stage));"
+		"past = item((pos.y * size.x + pos.x) * blending);"
+		"add = past * p8.y;"
+		"clear_here = 1 - under.w; clear_past = 1 - past.w * p8.y;"
+		"e1 = step(0.5, mode) * (1 - step(1.5, mode)); e2 = step(1.5, mode) * (1 - step(2.5, mode));"
+		"e3 = step(2.5, mode) * (1 - step(3.5, mode)); e4 = step(3.5, mode) * (1 - step(4.5, mode));"
+		"e5 = step(4.5, mode) * (1 - step(5.5, mode)); e6 = step(5.5, mode) * (1 - step(6.5, mode));"
+		"blended = mix(under + add, max(under, add), e1);"
+		"blended = mix(blended, min(under, add), e2);"
+		"blended = mix(blended, under + add - under * add, e3);"
+		"blended = mix(blended, under + add * clear_here, e4);"
+		"blended = mix(blended, add + under * clear_past, e5);"
+		"finished = clamp(mix(under, under / max(p8.z, 0.0001), e6 * step(0.0001, p8.z)), 0, 1);"
+		"out = mix(mix(mix(under * p8.y, blended, blending), finished, step(1.5, stage) * (1 - step(2.5, stage))), under, step(2.5, stage));" );
+	rounds_named ( "time_echo", time_echo_rounds );
+
 	shade_named ( "posterize_time",
 		"own = step(0.5, p8.x);"
 		"out = mix(under, item((pos.y * size.x + pos.x) * own), own);" );

@@ -7,5 +7,7 @@ namespace fx {
 
 	void time_difference_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table );
 
+	bool time_echo_rounds ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, int32_t round, float* extra, base::list < float >& table );
+
 	void time_shaders_add ( );
 }
