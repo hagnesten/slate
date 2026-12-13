@@ -24,6 +24,7 @@
 #include "proof/panel_proof/panel_proof.h"
 #include "proof/bus_proof/bus_proof.h"
 #include "proof/pulse_proof/pulse_proof.h"
+#include "proof/preview_proof/preview_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -168,6 +169,9 @@ const proof::entry proof::entries [ ] = {
 	{ "buses_group_pan_and_master", buses_group_pan_and_master },
 	{ "mixer_faders_drag", mixer_faders_drag },
 	{ "speaker_speaks_pulse", speaker_speaks_pulse },
+	{ "preview_caches_frames", preview_caches_frames },
+	{ "region_renders_only_inside", region_renders_only_inside },
+	{ "proxies_stand_in_for_footage", proxies_stand_in_for_footage },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },
