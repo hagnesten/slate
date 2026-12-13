@@ -111,18 +111,19 @@ void media::mkv_block_at ( mkv_writer& into, int32_t track, const uint8_t* data,
 		into.file.push ( data [ i ] );
 }
 
-void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size ) {
+void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size, bool webm ) {
 	into = mkv_writer { };
 	into.width = width;
 	into.height = height;
 	into.rate = rate > 0.0 ? rate : 24.0;
-	into.sound_rate = sound_rate;
+	into.sound_rate = webm ? 0 : sound_rate;
+	sound_rate = into.sound_rate;
 	mkv_open ( into, 0x1A45DFA3 );
 	mkv_number ( into, 0x4286, 1 );
 	mkv_number ( into, 0x42F7, 1 );
 	mkv_number ( into, 0x42F2, 4 );
 	mkv_number ( into, 0x42F3, 8 );
-	mkv_words ( into, 0x4282, "matroska" );
+	mkv_words ( into, 0x4282, webm ? "webm" : "matroska" );
 	mkv_number ( into, 0x4287, 4 );
 	mkv_number ( into, 0x4285, 2 );
 	mkv_close ( into );
@@ -148,7 +149,7 @@ void media::mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double 
 	mkv_number ( into, 0x73C5, 1 );
 	mkv_number ( into, 0x83, 1 );
 	mkv_number ( into, 0x9C, 0 );
-	mkv_words ( into, 0x86, setup_size > 0 ? "V_MPEG4/ISO/AVC" : "V_MJPEG" );
+	mkv_words ( into, 0x86, webm ? "V_VP8" : setup_size > 0 ? "V_MPEG4/ISO/AVC" : "V_MJPEG" );
 
 	if ( setup_size > 0 ) {
 		mkv_id ( into.file, 0x63A2 );

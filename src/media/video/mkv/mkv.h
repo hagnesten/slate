@@ -85,7 +85,7 @@ namespace media {
 
 	void mkv_block_at ( mkv_writer& into, int32_t track, const uint8_t* data, int64_t size, int32_t relative );
 
-	void mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size );
+	void mkv_begin ( mkv_writer& into, int32_t width, int32_t height, double rate, int32_t sound_rate, const uint8_t* setup, int32_t setup_size, bool webm = false );
 
 	void mkv_frame ( mkv_writer& into, const uint8_t* data, int32_t size );
 
