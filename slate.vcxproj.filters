@@ -700,6 +700,9 @@
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\angle_proof">
+      <UniqueIdentifier>{9E3DE99A-B8BD-406A-8631-2D1B972E4906}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\anim_proof">
       <UniqueIdentifier>{C7550B9E-941A-4C96-ABF6-87F3158D5700}</UniqueIdentifier>
     </Filter>
@@ -1514,6 +1517,9 @@
     </ClCompile>
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\angle_proof\angle_proof.cpp">
+      <Filter>src\proof\angle_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp">
       <Filter>src\proof\anim_proof</Filter>
@@ -2333,6 +2339,9 @@
     </ClInclude>
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\angle_proof\angle_proof.h">
+      <Filter>src\proof\angle_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\anim_proof\anim_proof.h">
       <Filter>src\proof\anim_proof</Filter>

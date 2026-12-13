@@ -230,6 +230,7 @@
     <ClCompile Include="src\output\keep\keep.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
+    <ClCompile Include="src\proof\angle_proof\angle_proof.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
@@ -505,6 +506,7 @@
     <ClInclude Include="src\output\keep\keep.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
+    <ClInclude Include="src\proof\angle_proof\angle_proof.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />

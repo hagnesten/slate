@@ -229,6 +229,7 @@ SOURCES = \
 	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
+	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
@@ -504,6 +505,7 @@ HEADERS = \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
+	src/proof/angle_proof/angle_proof.h \
 	src/proof/anim_proof/anim_proof.h \
 	src/proof/base_proof/base_proof.h \
 	src/proof/comp_proof/comp_proof.h \
