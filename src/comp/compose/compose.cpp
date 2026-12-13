@@ -5,6 +5,7 @@
 #include "fx/shading/shading.h"
 #include "fx/tools/tools.h"
 #include "comp/letters/letters.h"
+#include "comp/solve/solve.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
 #include "base/strings/strings.h"
@@ -613,6 +614,10 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 	float swing [ 4 ] = { };
 	float eye [ 4 ] = { static_cast < float > ( in.width ) * 0.5f, static_cast < float > ( in.height ) * 0.5f, -static_cast < float > ( in.width ) * 1.3889f, 0.0f };
 	float zoom [ 4 ] = { static_cast < float > ( in.width ) * 1.3889f, 0.0f, 0.0f, 0.0f };
+	float aim [ 6 ] = { };
+	float pan [ 4 ] = { };
+	float lean [ 4 ] = { };
+	float roll [ 4 ] = { };
 	draw::canvas flat;
 
 	layer_value ( in, which, "position", time, pivot );
@@ -625,9 +630,18 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 
 		layer_value ( in, each, "position", time, eye );
 		layer_value ( in, each, "zoom", time, zoom );
+		layer_value ( in, each, "rotation_y", time, pan );
+		layer_value ( in, each, "rotation_x", time, lean );
+		layer_value ( in, each, "rotation", time, roll );
 
 		break;
 	}
+
+	aim [ 3 ] = pan [ 0 ];
+	aim [ 4 ] = lean [ 0 ];
+	aim [ 5 ] = roll [ 0 ];
+
+	bool turned = aim [ 3 ] != 0.0f || aim [ 4 ] != 0.0f || aim [ 5 ] != 0.0f;
 
 	const layer* lamp = nullptr;
 	float lamp_at [ 4 ] = { };
@@ -648,7 +662,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 		break;
 	}
 
-	if ( !lamp && pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
+	if ( !lamp && !turned && pivot [ 2 ] == 0.0f && tilt [ 0 ] == 0.0f && swing [ 0 ] == 0.0f && eye [ 0 ] == static_cast < float > ( in.width ) * 0.5f && eye [ 1 ] == static_cast < float > ( in.height ) * 0.5f && eye [ 2 ] == -zoom [ 0 ] )
 		return;
 
 	float cos_x = base::cosine ( tilt [ 0 ] * base::pi / 180.0f );
@@ -658,6 +672,34 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 	float across [ 3 ] = { cos_y, 0.0f, -sin_y };
 	float down [ 3 ] = { sin_x * sin_y, cos_x, sin_x * cos_y };
 	float facing [ 3 ] = { cos_x * sin_y, -sin_x, cos_x * cos_y };
+	float center [ 2 ] = { pivot [ 0 ], pivot [ 1 ] };
+
+	if ( turned ) {
+		float view_x [ 3 ];
+		float view_y [ 3 ];
+		float view_z [ 3 ];
+		float* vectors [ 3 ] = { across, down, facing };
+		float* points [ 2 ] = { pivot, lamp_at };
+
+		solve_axes ( aim, view_x, view_y, view_z );
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+			float v [ 3 ] = { vectors [ k ] [ 0 ], vectors [ k ] [ 1 ], vectors [ k ] [ 2 ] };
+
+			vectors [ k ] [ 0 ] = view_x [ 0 ] * v [ 0 ] + view_x [ 1 ] * v [ 1 ] + view_x [ 2 ] * v [ 2 ];
+			vectors [ k ] [ 1 ] = view_y [ 0 ] * v [ 0 ] + view_y [ 1 ] * v [ 1 ] + view_y [ 2 ] * v [ 2 ];
+			vectors [ k ] [ 2 ] = view_z [ 0 ] * v [ 0 ] + view_z [ 1 ] * v [ 1 ] + view_z [ 2 ] * v [ 2 ];
+		}
+
+		for ( int32_t k = 0; k < 2; k++ ) {
+			float v [ 3 ] = { points [ k ] [ 0 ] - eye [ 0 ], points [ k ] [ 1 ] - eye [ 1 ], points [ k ] [ 2 ] - eye [ 2 ] };
+
+			points [ k ] [ 0 ] = eye [ 0 ] + view_x [ 0 ] * v [ 0 ] + view_x [ 1 ] * v [ 1 ] + view_x [ 2 ] * v [ 2 ];
+			points [ k ] [ 1 ] = eye [ 1 ] + view_y [ 0 ] * v [ 0 ] + view_y [ 1 ] * v [ 1 ] + view_y [ 2 ] * v [ 2 ];
+			points [ k ] [ 2 ] = eye [ 2 ] + view_z [ 0 ] * v [ 0 ] + view_z [ 1 ] * v [ 1 ] + view_z [ 2 ] * v [ 2 ];
+		}
+	}
+
 	float reach = facing [ 0 ] * ( pivot [ 0 ] - eye [ 0 ] ) + facing [ 1 ] * ( pivot [ 1 ] - eye [ 1 ] ) + facing [ 2 ] * ( pivot [ 2 ] - eye [ 2 ] );
 	float focal = base::most ( zoom [ 0 ], 1.0f );
 
@@ -674,6 +716,8 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 			view.lamp_tint [ c ] = draw::to_linear ( base::clamp ( lamp_tint [ c ], 0.0f, 1.0f ) );
 		}
 
+		view.center [ 0 ] = center [ 0 ];
+		view.center [ 1 ] = center [ 1 ];
 		view.reach = reach;
 		view.focal = focal;
 		view.lamp = lamp != nullptr;
@@ -705,7 +749,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 
 			float hit [ 3 ] = { eye [ 0 ] + ray [ 0 ] * along - pivot [ 0 ], eye [ 1 ] + ray [ 1 ] * along - pivot [ 1 ], eye [ 2 ] + ray [ 2 ] * along - pivot [ 2 ] };
 
-			draw::canvas_sample ( flat, pivot [ 0 ] + hit [ 0 ] * across [ 0 ] + hit [ 1 ] * across [ 1 ] + hit [ 2 ] * across [ 2 ], pivot [ 1 ] + hit [ 0 ] * down [ 0 ] + hit [ 1 ] * down [ 1 ] + hit [ 2 ] * down [ 2 ], pixel );
+			draw::canvas_sample ( flat, center [ 0 ] + hit [ 0 ] * across [ 0 ] + hit [ 1 ] * across [ 1 ] + hit [ 2 ] * across [ 2 ], center [ 1 ] + hit [ 0 ] * down [ 0 ] + hit [ 1 ] * down [ 1 ] + hit [ 2 ] * down [ 2 ], pixel );
 
 			if ( !lamp || pixel [ 3 ] <= 0.0f )
 				continue;

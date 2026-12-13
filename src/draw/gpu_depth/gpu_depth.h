@@ -5,6 +5,7 @@
 namespace draw {
 	struct depth_view {
 		float pivot [ 3 ] = { };
+		float center [ 2 ] = { };
 		float across [ 3 ] = { };
 		float down [ 3 ] = { };
 		float facing [ 3 ] = { };

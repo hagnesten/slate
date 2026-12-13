@@ -12,7 +12,7 @@ const char* const draw::depth_shade =
 	"steep = 1 - step(abs(toward), 0.00001);"
 	"along = mix(-1, p5.x / mix(1, toward, steep), steep);"
 	"hit = p4 + ray * along - p0;"
-	"got = sample(vec(p0.x + dot3(hit, p1), p0.y + dot3(hit, p2), 0, 0));"
+	"got = sample(vec(p8.x + dot3(hit, p1), p8.y + dot3(hit, p2), 0, 0));"
 	"lamp = p6 - p0 - hit;"
 	"far = sqrt(dot3(lamp, lamp));"
 	"side = mix(1, -1, 1 - step(p5.x, 0));"
@@ -64,6 +64,8 @@ bool draw::gpu_depth ( canvas& picture, const depth_view& view ) {
 	params [ 22 ] = view.lamp ? 1.0f : 0.0f;
 	params [ 23 ] = view.lamp_floor;
 	params [ 31 ] = view.lamp_power;
+	params [ 32 ] = view.center [ 0 ];
+	params [ 33 ] = view.center [ 1 ];
 
 	return gpu_shade ( gpu_depth_now.kernel, picture, inputs, 1, params, 60 );
 }

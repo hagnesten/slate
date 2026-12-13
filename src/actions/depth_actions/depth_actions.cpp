@@ -58,6 +58,8 @@ bool actions::layer_add_camera ( const base::json& args, base::json& result, bas
 
 	made.deep = true;
 	made.properties.push ( comp::property_make ( "zoom", 1, zoom ) );
+	made.properties.push ( comp::property_make ( "rotation_x", 1, 0.0f ) );
+	made.properties.push ( comp::property_make ( "rotation_y", 1, 0.0f ) );
 
 	comp::layer& put = layer_put_top ( *in, made );
 
