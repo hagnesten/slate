@@ -62,6 +62,8 @@ namespace media {
 		film* into = nullptr;
 	};
 
+	void mkv_laced ( mkv_reader& state, const uint8_t* data, int64_t at, int64_t size );
+
 	void mkv_id ( base::list < uint8_t >& out, uint32_t id );
 
 	void mkv_open ( mkv_writer& into, uint32_t id );

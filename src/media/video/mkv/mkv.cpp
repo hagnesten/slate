@@ -2,6 +2,7 @@
 #include "media/sound/aac/aac.h"
 #include "media/sound/aac_tables/aac_tables.h"
 #include "media/sound/mp3/mp3.h"
+#include "media/sound/vorbis/vorbis.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -292,6 +293,72 @@ bool media::mkv_head ( const uint8_t* data, int64_t to, int64_t& at, uint32_t& i
 	return size >= 0 && at + size <= to;
 }
 
+void media::mkv_laced ( mkv_reader& state, const uint8_t* data, int64_t at, int64_t size ) {
+	int32_t kind = ( data [ at + 3 ] >> 1 ) & 3;
+	int32_t count = data [ at + 4 ] + 1;
+	int64_t read = at + 5;
+	int64_t end = at + size;
+	base::list < int64_t > sizes;
+	int64_t total = 0;
+
+	if ( kind == 2 ) {
+		for ( int32_t i = 0; i < count; i++ )
+			sizes.push ( ( end - read ) / count );
+	} else if ( kind == 1 ) {
+		for ( int32_t i = 0; i + 1 < count; i++ ) {
+			int64_t length = 0;
+
+			while ( read < end && data [ read ] == 255 )
+				length += data [ read++ ];
+
+			if ( read >= end )
+				return;
+
+			length += data [ read++ ];
+			sizes.push ( length );
+			total += length;
+		}
+
+		sizes.push ( end - read - total );
+	} else {
+		int64_t previous = 0;
+
+		for ( int32_t i = 0; i + 1 < count; i++ ) {
+			if ( read >= end )
+				return;
+
+			int32_t width = 1;
+
+			while ( width < 8 && !( data [ read ] & ( 0x80 >> ( width - 1 ) ) ) )
+				width++;
+
+			if ( read + width > end )
+				return;
+
+			int64_t raw = static_cast < int64_t > ( mkv_whole ( data + read, width ) & ( ( 1ull << ( width * 7 ) ) - 1 ) );
+
+			read += width;
+
+			int64_t length = i == 0 ? raw : previous + raw - ( ( 1ll << ( width * 7 - 1 ) ) - 1 );
+
+			sizes.push ( length );
+			total += length;
+			previous = length;
+		}
+
+		sizes.push ( end - read - total );
+	}
+
+	for ( int64_t each : sizes ) {
+		if ( each < 0 || read + each > end )
+			return;
+
+		state.packets.push ( data + read );
+		state.packet_sizes.push ( static_cast < int32_t > ( each ) );
+		read += each;
+	}
+}
+
 void media::mkv_take_block ( mkv_reader& state, const uint8_t* data, int64_t at, int64_t size ) {
 	if ( size < 5 || !( data [ at ] & 0x80 ) )
 		return;
@@ -301,8 +368,12 @@ void media::mkv_take_block ( mkv_reader& state, const uint8_t* data, int64_t at,
 	bool laced = ( data [ at + 3 ] & 0x06 ) != 0;
 	uint64_t time = state.group_time + static_cast < uint64_t > ( offset );
 
-	if ( laced )
+	if ( laced ) {
+		if ( number == state.sound_track && state.sound_kind )
+			mkv_laced ( state, data, at, size );
+
 		return;
+	}
 
 	if ( number == state.picture_track && at + 4 < 0x7FFFFFF0 ) {
 		if ( state.picture_vp8 ) {
@@ -374,15 +445,16 @@ void media::mkv_walk ( mkv_reader& state, const uint8_t* data, int64_t from, int
 				bool sounds = each.kind == 2 && each.codec.is ( "A_PCM/INT/LIT" ) && ( each.bits == 16 || each.bits == 24 ) && each.channels >= 1;
 				bool advanced = each.kind == 2 && base::starts ( each.codec.get ( ), "A_AAC" );
 				bool layered = each.kind == 2 && each.codec.is ( "A_MPEG/L3" );
+				bool spoken = each.kind == 2 && each.codec.is ( "A_VORBIS" ) && !each.setup.empty ( );
 
 				if ( pictures && state.picture_track == 0 ) {
 					state.picture_track = each.number;
 					state.picture_vp8 = each.codec.is ( "V_VP8" );
 				}
 
-				if ( ( sounds || advanced || layered ) && state.sound_track == 0 ) {
+				if ( ( sounds || advanced || layered || spoken ) && state.sound_track == 0 ) {
 					state.sound_track = each.number;
-					state.sound_kind = advanced ? 1 : layered ? 2 : 0;
+					state.sound_kind = advanced ? 1 : layered ? 2 : spoken ? 3 : 0;
 				}
 			}
 		}
@@ -507,6 +579,8 @@ bool media::mkv_read ( film& into ) {
 
 				if ( state.sound_kind == 1 ) {
 					read = aac_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, into.audio );
+				} else if ( state.sound_kind == 3 ) {
+					read = vorbis_packets ( setup.data ( ), setup.count ( ), state.packets, state.packet_sizes, into.audio );
 				} else {
 					for ( int32_t p = 0; p < state.packets.count ( ); p++ )
 						for ( int32_t b = 0; b < state.packet_sizes [ p ]; b++ )
