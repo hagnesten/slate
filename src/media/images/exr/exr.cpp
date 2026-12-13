@@ -1,4 +1,5 @@
 #include "media/images/exr/exr.h"
+#include "media/images/exr_dwa/exr_dwa.h"
 #include "media/pack/deflate/deflate.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -119,6 +120,8 @@ void media::exr_channels ( exr_reader& from, int64_t end ) {
 		exr_channel& made = from.channels.emplace ( );
 
 		made.kind = static_cast < int32_t > ( exr_number ( from, 4 ) );
+		made.linear = from.at < from.size && from.data [ from.at ] != 0;
+		base::copy ( made.name, name, 256 );
 		from.at += 4;
 
 		uint32_t across = exr_number ( from, 4 );
@@ -515,7 +518,7 @@ void media::exr_put_field ( base::list < uint8_t >& out, const char* name, const
 }
 
 int32_t media::exr_lines ( int32_t packing ) {
-	return packing == 4 || packing == 6 || packing == 7 ? exr_piz_lines : packing == 3 || packing == 5 ? exr_block_lines : 1;
+	return packing == 8 ? exr_dwaa_lines : packing == 9 ? exr_dwab_lines : packing == 4 || packing == 6 || packing == 7 ? exr_piz_lines : packing == 3 || packing == 5 ? exr_block_lines : 1;
 }
 
 bool media::exr_unpack_pxr24 ( const uint8_t* data, int32_t size, const exr_reader& from, int32_t width, int32_t rows, base::list < uint8_t >& out ) {
@@ -703,6 +706,9 @@ bool media::exr_block ( const exr_reader& from, const uint8_t*& raw, int32_t pac
 	if ( ( from.packing == 6 || from.packing == 7 ) && ( !exr_unpack_b44 ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
 		return false;
 
+	if ( ( from.packing == 8 || from.packing == 9 ) && ( !exr_unpack_dwa ( raw, packed, from, width, rows, plain ) || plain.count ( ) != wanted ) )
+		return false;
+
 	if ( from.packing >= 1 && from.packing <= 3 )
 		exr_unfilter ( opened.data ( ), wanted, plain );
 
@@ -814,8 +820,11 @@ bool media::exr_read ( const uint8_t* data, int64_t size, int32_t& width, int32_
 	int64_t wide = static_cast < int64_t > ( from.right ) - from.left + 1;
 	int64_t tall = static_cast < int64_t > ( from.bottom ) - from.top + 1;
 
-	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 7 )
+	if ( wide < 1 || tall < 1 || wide > exr_side_limit || tall > exr_side_limit || from.channels.empty ( ) || from.packing < 0 || from.packing > 9 )
 		return false;
+
+	if ( from.packing == 8 || from.packing == 9 )
+		exr_dwa_table ( from.to_linear );
 
 	if ( from.tiled && ( from.tile_w < 1 || from.tile_h < 1 || from.tile_w > exr_side_limit || from.tile_h > exr_side_limit ) )
 		return false;

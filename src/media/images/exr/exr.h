@@ -13,9 +13,15 @@ namespace media {
 
 	constexpr int32_t exr_piz_longest = 58;
 
+	constexpr int32_t exr_dwaa_lines = 32;
+
+	constexpr int32_t exr_dwab_lines = 256;
+
 	struct exr_channel {
 		int32_t kind = 1;
 		int32_t slot = -1;
+		bool linear = false;
+		char name [ 256 ] = { };
 	};
 
 	struct exr_reader {
@@ -32,6 +38,7 @@ namespace media {
 		int32_t tile_w = 0;
 		int32_t tile_h = 0;
 		base::list < exr_channel > channels;
+		base::list < uint16_t > to_linear;
 	};
 
 	bool exr_is ( const uint8_t* data, int64_t size );

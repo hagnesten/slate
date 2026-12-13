@@ -191,6 +191,7 @@
     <ClCompile Include="src\media\fonts\names\names.cpp" />
     <ClCompile Include="src\media\fonts\truetype\truetype.cpp" />
     <ClCompile Include="src\media\images\exr\exr.cpp" />
+    <ClCompile Include="src\media\images\exr_dwa\exr_dwa.cpp" />
     <ClCompile Include="src\media\images\gif\gif.cpp" />
     <ClCompile Include="src\media\images\gif_read\gif_read.cpp" />
     <ClCompile Include="src\media\images\jpeg\jpeg.cpp" />
@@ -252,6 +253,7 @@
     <ClCompile Include="src\proof\bus_proof\bus_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
+    <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp" />
     <ClCompile Include="src\proof\exr_proof\exr_proof.cpp" />
     <ClCompile Include="src\proof\flow_proof\flow_proof.cpp" />
     <ClCompile Include="src\proof\font_proof\font_proof.cpp" />
@@ -498,6 +500,7 @@
     <ClInclude Include="src\media\fonts\names\names.h" />
     <ClInclude Include="src\media\fonts\truetype\truetype.h" />
     <ClInclude Include="src\media\images\exr\exr.h" />
+    <ClInclude Include="src\media\images\exr_dwa\exr_dwa.h" />
     <ClInclude Include="src\media\images\gif\gif.h" />
     <ClInclude Include="src\media\images\gif_read\gif_read.h" />
     <ClInclude Include="src\media\images\jpeg\jpeg.h" />
@@ -561,6 +564,8 @@
     <ClInclude Include="src\proof\bus_proof\bus_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
+    <ClInclude Include="src\proof\dwa_proof\dwa_proof.h" />
+    <ClInclude Include="src\proof\dwa_samples\dwa_samples.h" />
     <ClInclude Include="src\proof\exr_proof\exr_proof.h" />
     <ClInclude Include="src\proof\exr_samples\exr_samples.h" />
     <ClInclude Include="src\proof\flow_proof\flow_proof.h" />

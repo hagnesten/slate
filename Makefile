@@ -190,6 +190,7 @@ SOURCES = \
 	src/media/fonts/names/names.cpp \
 	src/media/fonts/truetype/truetype.cpp \
 	src/media/images/exr/exr.cpp \
+	src/media/images/exr_dwa/exr_dwa.cpp \
 	src/media/images/gif/gif.cpp \
 	src/media/images/gif_read/gif_read.cpp \
 	src/media/images/jpeg/jpeg.cpp \
@@ -251,6 +252,7 @@ SOURCES = \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
+	src/proof/dwa_proof/dwa_proof.cpp \
 	src/proof/exr_proof/exr_proof.cpp \
 	src/proof/flow_proof/flow_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
@@ -497,6 +499,7 @@ HEADERS = \
 	src/media/fonts/names/names.h \
 	src/media/fonts/truetype/truetype.h \
 	src/media/images/exr/exr.h \
+	src/media/images/exr_dwa/exr_dwa.h \
 	src/media/images/gif/gif.h \
 	src/media/images/gif_read/gif_read.h \
 	src/media/images/jpeg/jpeg.h \
@@ -560,6 +563,8 @@ HEADERS = \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
+	src/proof/dwa_proof/dwa_proof.h \
+	src/proof/dwa_samples/dwa_samples.h \
 	src/proof/exr_proof/exr_proof.h \
 	src/proof/exr_samples/exr_samples.h \
 	src/proof/flow_proof/flow_proof.h \

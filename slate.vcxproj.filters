@@ -559,6 +559,9 @@
     <Filter Include="src\media\images\exr">
       <UniqueIdentifier>{2A219F6A-B692-49C0-9806-C27D9FBB2086}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\images\exr_dwa">
+      <UniqueIdentifier>{72F339F9-A01D-48D1-AB60-1B4978D63217}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\images\gif">
       <UniqueIdentifier>{66C9AB86-D977-4F85-A05C-47D7A5AAA698}</UniqueIdentifier>
     </Filter>
@@ -771,6 +774,12 @@
     </Filter>
     <Filter Include="src\proof\draw_proof">
       <UniqueIdentifier>{0CCC5F7C-A7E5-462A-A65E-CFD09D5961AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\dwa_proof">
+      <UniqueIdentifier>{C72B7149-66DE-4C07-A840-F0E25FE4ECB6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\dwa_samples">
+      <UniqueIdentifier>{B77F8719-A31A-4CE2-8B7F-399BFA7384D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\exr_proof">
       <UniqueIdentifier>{49849740-A536-4DC1-A2CA-88CEB7CD179A}</UniqueIdentifier>
@@ -1506,6 +1515,9 @@
     <ClCompile Include="src\media\images\exr\exr.cpp">
       <Filter>src\media\images\exr</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\images\exr_dwa\exr_dwa.cpp">
+      <Filter>src\media\images\exr_dwa</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\images\gif\gif.cpp">
       <Filter>src\media\images\gif</Filter>
     </ClCompile>
@@ -1688,6 +1700,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp">
       <Filter>src\proof\draw_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp">
+      <Filter>src\proof\dwa_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\exr_proof\exr_proof.cpp">
       <Filter>src\proof\exr_proof</Filter>
@@ -2421,6 +2436,9 @@
     <ClInclude Include="src\media\images\exr\exr.h">
       <Filter>src\media\images\exr</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\images\exr_dwa\exr_dwa.h">
+      <Filter>src\media\images\exr_dwa</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\images\gif\gif.h">
       <Filter>src\media\images\gif</Filter>
     </ClInclude>
@@ -2609,6 +2627,12 @@
     </ClInclude>
     <ClInclude Include="src\proof\draw_proof\draw_proof.h">
       <Filter>src\proof\draw_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\dwa_proof\dwa_proof.h">
+      <Filter>src\proof\dwa_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\dwa_samples\dwa_samples.h">
+      <Filter>src\proof\dwa_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\exr_proof\exr_proof.h">
       <Filter>src\proof\exr_proof</Filter>
