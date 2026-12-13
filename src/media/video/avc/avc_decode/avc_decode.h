@@ -8,6 +8,8 @@ namespace media {
 		int32_t index = -1;
 		picture image;
 		bool waiting = false;
+		bool on_card = false;
+		uint64_t touched = 0;
 		int32_t generation = 0;
 		int32_t width = 0;
 		int32_t height = 0;
@@ -28,6 +30,7 @@ namespace media {
 		int32_t shown_next = 0;
 		uint64_t used = 0;
 		int32_t lane = 0;
+		uint64_t clock = 0;
 		avc_frame scratch;
 	};
 
@@ -97,4 +100,6 @@ namespace media {
 	bool avc_shown_ready ( avc_player& player, int32_t place );
 
 	void avc_shown_copy ( const avc_shown& from, picture& out );
+
+	void avc_shown_trim ( avc_player& player, int32_t skip );
 }

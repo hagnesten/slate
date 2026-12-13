@@ -5,7 +5,9 @@
 namespace host {
 	constexpr int32_t vdec_surfaces = 24;
 
-	constexpr int32_t vdec_kept = 24;
+	constexpr int32_t vdec_lane = 32;
+
+	constexpr int32_t vdec_kept = vdec_lane * 2;
 
 	struct vdec_guid {
 		uint32_t a = 0;

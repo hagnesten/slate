@@ -710,15 +710,42 @@ bool media::avc_shown_ready ( avc_player& player, int32_t place ) {
 	scratch.planes [ 1 ].resize ( shown.chroma_width * shown.chroma_height );
 	scratch.planes [ 2 ].resize ( shown.chroma_width * shown.chroma_height );
 
-	if ( !host::vdec_read_kept ( player.lane * 8 + place, scratch.planes [ 0 ].data ( ), scratch.planes [ 1 ].data ( ), scratch.planes [ 2 ].data ( ) ) ) {
+	if ( !host::vdec_read_kept ( player.lane * host::vdec_lane + place, scratch.planes [ 0 ].data ( ), scratch.planes [ 1 ].data ( ), scratch.planes [ 2 ].data ( ) ) ) {
 		shown.index = -1;
 
 		return false;
 	}
 
+	avc_shown_trim ( player, place );
 	avc_convert_frame ( player.decoder, scratch, shown.image );
+	shown.touched = ++player.clock;
 
 	return true;
+}
+
+void media::avc_shown_trim ( avc_player& player, int32_t skip ) {
+	for ( int32_t guard = 0; guard < player.shown.count ( ); guard++ ) {
+		int32_t held = 0;
+		int32_t oldest = -1;
+
+		for ( int32_t i = 0; i < player.shown.count ( ); i++ ) {
+			const avc_shown& each = player.shown [ i ];
+
+			if ( i == skip || each.index < 0 || each.waiting || each.image.rgba.empty ( ) )
+				continue;
+
+			held++;
+
+			if ( each.on_card && each.generation == host::vdec_now.generation && ( oldest < 0 || each.touched < player.shown [ oldest ].touched ) )
+				oldest = i;
+		}
+
+		if ( held <= 5 || oldest < 0 )
+			return;
+
+		player.shown [ oldest ].image = picture ( );
+		player.shown [ oldest ].waiting = true;
+	}
 }
 
 void media::avc_shown_copy ( const avc_shown& from, picture& out ) {
@@ -737,6 +764,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 
 	for ( int32_t i = 0; i < player.shown.count ( ); i++ ) {
 		if ( player.shown [ i ].index == index && avc_shown_ready ( player, i ) ) {
+			player.shown [ i ].touched = ++player.clock;
 			avc_shown_copy ( player.shown [ i ], out );
 
 			return true;
@@ -770,6 +798,12 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 		avc_decoder& decoder = player.decoder;
 		bool redo = false;
 
+		if ( decoder.hardware && player.lane < 2 && player.shown.count ( ) < host::vdec_lane ) {
+			player.shown.clear ( );
+			player.shown.resize ( host::vdec_lane );
+			player.shown_next = 0;
+		}
+
 		while ( player.ready_at < decoder.ready.count ( ) ) {
 			int32_t slot = decoder.ready [ player.ready_at++ ];
 			int32_t shown_index = player.next_display++;
@@ -789,16 +823,21 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			player.shown_next = ( player.shown_next + 1 ) % player.shown.count ( );
 			place.index = shown_index;
 			place.waiting = false;
+			place.on_card = decoder.hardware && player.lane < 2 && ring < host::vdec_lane && host::vdec_keep ( slot, player.lane * host::vdec_lane + ring );
 
-			if ( decoder.hardware && shown_index != index && host::vdec_keep ( slot, player.lane * 8 + ring ) ) {
+			if ( place.on_card ) {
 				const avc_frame& kept = decoder.store [ slot ];
 
-				place.waiting = true;
 				place.generation = host::vdec_now.generation;
 				place.width = kept.width;
 				place.height = kept.height;
 				place.chroma_width = kept.chroma_width;
 				place.chroma_height = kept.chroma_height;
+			}
+
+			if ( place.on_card && shown_index != index ) {
+				place.waiting = true;
+				place.image = picture ( );
 
 				continue;
 			}
@@ -810,7 +849,9 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 				break;
 			}
 
+			avc_shown_trim ( player, ring );
 			avc_convert ( decoder, slot, place.image );
+			place.touched = ++player.clock;
 
 			if ( place.index == index ) {
 				out.width = place.image.width;
@@ -844,7 +885,7 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 		if ( player.next_sample < count ) {
 			const film_frame& frame = from.frames [ player.next_sample++ ];
 
-			decoder.skip_unseen = !careful && index - player.next_display > 12;
+			decoder.skip_unseen = !careful && !decoder.hardware && index - player.next_display > 12;
 			avc_sample ( decoder, from.file.data ( ) + frame.at, frame.size );
 			decoder.skip_unseen = false;
 		} else {
