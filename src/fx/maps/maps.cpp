@@ -180,6 +180,23 @@ float fx::grain_level ( const draw::canvas& from, int32_t channel, int32_t radiu
 }
 
 void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
+	float amount = values [ 1 ] [ 0 ] / 100.0f;
+	draw::canvas grain;
+	float scales [ 3 ];
+	float size = 0.0f;
+
+	if ( !match_grain_plan ( picture, values, when, grain, scales, size ) )
+		return;
+
+	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
+		float* pixel = picture.rgba.data ( ) + i * 4;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			pixel [ c ] = base::clamp ( pixel [ c ] + grain.rgba [ i * 4 + c ] * scales [ c ] * amount * pixel [ 3 ], 0.0f, pixel [ 3 ] );
+	}
+}
+
+bool fx::match_grain_plan ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, draw::canvas& grain, float* scales, float& size ) {
 	int32_t source = static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f );
 	float amount = values [ 1 ] [ 0 ] / 100.0f;
 	bool moving = values [ 2 ] [ 0 ] > 0.5f;
@@ -190,7 +207,7 @@ void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] 
 	uint32_t seed = moving ? when.seed : 77u;
 
 	if ( amount <= 0.0f || source < 1 || !when.fetch_layer || !when.fetch_layer ( when.from, source, when.time, reference ) )
-		return;
+		return false;
 
 	for ( int32_t c = 0; c < 3; c++ ) {
 		wanted [ c ] = grain_level ( reference, c, 1 );
@@ -199,7 +216,6 @@ void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] 
 	}
 
 	float ratio = wanted [ 0 ] + wanted [ 1 ] + wanted [ 2 ] > 0.0f ? ( fine [ 0 ] + fine [ 1 ] + fine [ 2 ] ) / ( wanted [ 0 ] + wanted [ 1 ] + wanted [ 2 ] ) : 1.0f;
-	draw::canvas grain;
 
 	draw::canvas_size ( grain, picture.width, picture.height );
 
@@ -232,6 +248,7 @@ void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] 
 		if ( miss < closest ) {
 			closest = miss;
 			chosen = trial;
+			size = sizes [ s ];
 		}
 	}
 
@@ -239,16 +256,13 @@ void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] 
 
 	float spread [ 3 ] = { grain_level ( grain, 0, 1 ), grain_level ( grain, 1, 1 ), grain_level ( grain, 2, 1 ) };
 
-	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
-		float* pixel = picture.rgba.data ( ) + i * 4;
+	for ( int32_t c = 0; c < 3; c++ ) {
+		float add = base::most ( wanted [ c ] * wanted [ c ] - have [ c ] * have [ c ], 0.0f );
 
-		for ( int32_t c = 0; c < 3; c++ ) {
-			float add = base::most ( wanted [ c ] * wanted [ c ] - have [ c ] * have [ c ], 0.0f );
-			float scale = spread [ c ] > 0.000001f ? base::root ( add ) / spread [ c ] : 0.0f;
-
-			pixel [ c ] = base::clamp ( pixel [ c ] + grain.rgba [ i * 4 + c ] * scale * amount * pixel [ 3 ], 0.0f, pixel [ 3 ] );
-		}
+		scales [ c ] = spread [ c ] > 0.000001f ? base::root ( add ) / spread [ c ] : 0.0f;
 	}
+
+	return true;
 }
 
 void fx::maps_add ( ) {

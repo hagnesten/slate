@@ -15,5 +15,7 @@ namespace fx {
 
 	void match_grain ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
 
+	bool match_grain_plan ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, draw::canvas& grain, float* scales, float& size );
+
 	void maps_add ( );
 }
