@@ -64,6 +64,9 @@
     <Filter Include="src\actions\property_actions">
       <UniqueIdentifier>{CE916E90-7B95-4052-B9C8-198FD6FC9561}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\puppet_actions">
+      <UniqueIdentifier>{8152A84C-89CB-4F39-BB2B-32E1D54D01D9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\registry">
       <UniqueIdentifier>{984530BC-9DED-4CFE-A8A9-0A8E4AF98CBD}</UniqueIdentifier>
     </Filter>
@@ -174,6 +177,12 @@
     </Filter>
     <Filter Include="src\comp\property">
       <UniqueIdentifier>{1FE71C7A-EDB1-48A4-8D64-92727326DCD9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\puppet">
+      <UniqueIdentifier>{CD122BCB-9924-408E-A5F4-171E50E5770C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\roto">
+      <UniqueIdentifier>{6F78929E-F966-4C91-9A3D-3A29FE6E8531}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\stroke">
       <UniqueIdentifier>{16263737-26E7-487D-842F-AE54ACA7D16C}</UniqueIdentifier>
@@ -840,6 +849,9 @@
     <ClCompile Include="src\actions\property_actions\property_actions.cpp">
       <Filter>src\actions\property_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\puppet_actions\puppet_actions.cpp">
+      <Filter>src\actions\puppet_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\registry\registry.cpp">
       <Filter>src\actions\registry</Filter>
     </ClCompile>
@@ -932,6 +944,12 @@
     </ClCompile>
     <ClCompile Include="src\comp\property\property.cpp">
       <Filter>src\comp\property</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\puppet\puppet.cpp">
+      <Filter>src\comp\puppet</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\roto\roto.cpp">
+      <Filter>src\comp\roto</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\stroke\stroke.cpp">
       <Filter>src\comp\stroke</Filter>
@@ -1518,6 +1536,9 @@
     <ClInclude Include="src\actions\property_actions\property_actions.h">
       <Filter>src\actions\property_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\puppet_actions\puppet_actions.h">
+      <Filter>src\actions\puppet_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\registry\registry.h">
       <Filter>src\actions\registry</Filter>
     </ClInclude>
@@ -1616,6 +1637,12 @@
     </ClInclude>
     <ClInclude Include="src\comp\property\property.h">
       <Filter>src\comp\property</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\puppet\puppet.h">
+      <Filter>src\comp\puppet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\roto\roto.h">
+      <Filter>src\comp\roto</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\stroke\stroke.h">
       <Filter>src\comp\stroke</Filter>

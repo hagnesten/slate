@@ -44,6 +44,7 @@ SOURCES = \
 	src/actions/paint_actions/paint_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
+	src/actions/puppet_actions/puppet_actions.cpp \
 	src/actions/registry/registry.cpp \
 	src/actions/render_actions/render_actions.cpp \
 	src/actions/script/script.cpp \
@@ -75,6 +76,8 @@ SOURCES = \
 	src/comp/mix/mix.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
+	src/comp/puppet/puppet.cpp \
+	src/comp/roto/roto.cpp \
 	src/comp/stroke/stroke.cpp \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
@@ -272,6 +275,7 @@ HEADERS = \
 	src/actions/paint_actions/paint_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
+	src/actions/puppet_actions/puppet_actions.h \
 	src/actions/registry/registry.h \
 	src/actions/render_actions/render_actions.h \
 	src/actions/script/script.h \
@@ -305,6 +309,8 @@ HEADERS = \
 	src/comp/mix/mix.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
+	src/comp/puppet/puppet.h \
+	src/comp/roto/roto.h \
 	src/comp/stroke/stroke.h \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
