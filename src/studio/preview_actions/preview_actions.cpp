@@ -36,7 +36,7 @@ void studio::preview_size ( const comp::composition& open, int32_t& width, int32
 
 bool studio::preview_render ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
-	draw::canvas frame;
+	draw::canvas& frame = workbench::preview_now.scratch;
 	int32_t width = 0;
 	int32_t height = 0;
 	int32_t made = 0;

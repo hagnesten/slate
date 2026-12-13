@@ -20,6 +20,8 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
+comp::compose_state comp::compose_now;
+
 const comp::layer* comp::compose_layer ( const composition& in, uint64_t id ) {
 	for ( const layer& each : in.layers )
 		if ( each.id == id )
@@ -1128,8 +1130,11 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
-	draw::canvas picture;
-	draw::cover covered;
+	draw::canvas spare_picture;
+	draw::cover spare_cover;
+	bool kept_slot = depth >= 0 && depth < 16;
+	draw::canvas& picture = kept_slot ? compose_now.pictures [ depth ] : spare_picture;
+	draw::cover& covered = kept_slot ? compose_now.covers [ depth ] : spare_cover;
 	draw::region kept = draw::region_now;
 	bool flat = layer_flat_now;
 

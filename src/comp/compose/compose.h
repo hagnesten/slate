@@ -6,6 +6,13 @@
 #include "comp/letters/letters.h"
 
 namespace comp {
+	struct compose_state {
+		draw::canvas pictures [ 16 ];
+		draw::cover covers [ 16 ];
+	};
+
+	extern compose_state compose_now;
+
 	constexpr int32_t compose_depth = 12;
 
 	struct layer_fetching {

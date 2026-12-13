@@ -29,6 +29,7 @@ namespace workbench {
 		bool proxies = false;
 		int32_t view_w = 0;
 		int32_t view_h = 0;
+		draw::canvas scratch;
 	};
 
 	extern preview_state preview_now;
