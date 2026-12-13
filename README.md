@@ -134,6 +134,10 @@ Opus sound decodes through Slate's own CELT and SILK decoders, in Ogg files and 
 
 ![An Ogg Opus voice beside a WebM with Opus sound](docs/media/opus.png)
 
+HE-AAC and HE-AACv2 decode too, spectral band replication and parametric stereo included, from ADTS, M4A and MP4 files:
+
+![HE-AACv2 speech and HE-AAC music](docs/media/heaac.png)
+
 Viewed frames stay in a memory cache so they play back in real time, marked by a green line on the time ruler. A region of interest renders only part of the frame, and movies can be previewed from smaller proxy files:
 
 ![Region of interest and cached frames](docs/media/preview.png)
