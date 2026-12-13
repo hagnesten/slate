@@ -22,6 +22,7 @@
 #include "media/color/spaces/spaces.h"
 #include "base/matrix/matrix.h"
 #include "host/files/files.h"
+#include "host/threads/threads.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -33,26 +34,36 @@ void comp::footage_fill ( const media::picture& from, draw::canvas& out, int32_t
 	int32_t used = space >= 0 && space < media::space_count ? space : 0;
 	media::curve transfer = media::spaces [ used ].transfer;
 	bool moved = media::spaces [ used ].primaries != media::spaces [ draw::working_now.space ].primaries;
-	float decode [ 256 ];
-	float matrix [ 9 ];
+	footage_fill_job job;
 
 	for ( int32_t i = 0; i < 256; i++ )
-		decode [ i ] = transfer == media::curve::SRGB ? draw::to_linear ( static_cast < float > ( i ) / 255.0f ) : media::curve_decode ( transfer, static_cast < float > ( i ) / 255.0f );
+		job.decode [ i ] = transfer == media::curve::SRGB ? draw::to_linear ( static_cast < float > ( i ) / 255.0f ) : media::curve_decode ( transfer, static_cast < float > ( i ) / 255.0f );
 
-	draw::working_import_matrix ( used, matrix );
+	draw::working_import_matrix ( used, job.matrix );
 	draw::canvas_size ( out, from.width, from.height );
+	job.from = &from;
+	job.out = &out;
+	job.moved = moved;
+	host::share_rows ( footage_fill_rows, &job, from.height );
+}
 
-	for ( int32_t i = 0; i < from.width * from.height; i++ ) {
-		float alpha = static_cast < float > ( from.rgba [ i * 4 + 3 ] ) / 255.0f;
-		float rgb [ 3 ] = { decode [ from.rgba [ i * 4 ] ], decode [ from.rgba [ i * 4 + 1 ] ], decode [ from.rgba [ i * 4 + 2 ] ] };
+void comp::footage_fill_rows ( void* context, int32_t first, int32_t last ) {
+	footage_fill_job& job = *static_cast < footage_fill_job* > ( context );
+	const uint8_t* in = job.from->rgba.data ( );
+	float* out = job.out->rgba.data ( );
+	int32_t width = job.from->width;
 
-		if ( moved )
-			base::matrix_apply ( matrix, rgb, rgb );
+	for ( int32_t i = first * width; i < last * width; i++ ) {
+		float alpha = static_cast < float > ( in [ i * 4 + 3 ] ) / 255.0f;
+		float rgb [ 3 ] = { job.decode [ in [ i * 4 ] ], job.decode [ in [ i * 4 + 1 ] ], job.decode [ in [ i * 4 + 2 ] ] };
 
-		out.rgba [ i * 4 ] = rgb [ 0 ] * alpha;
-		out.rgba [ i * 4 + 1 ] = rgb [ 1 ] * alpha;
-		out.rgba [ i * 4 + 2 ] = rgb [ 2 ] * alpha;
-		out.rgba [ i * 4 + 3 ] = alpha;
+		if ( job.moved )
+			base::matrix_apply ( job.matrix, rgb, rgb );
+
+		out [ i * 4 ] = rgb [ 0 ] * alpha;
+		out [ i * 4 + 1 ] = rgb [ 1 ] * alpha;
+		out [ i * 4 + 2 ] = rgb [ 2 ] * alpha;
+		out [ i * 4 + 3 ] = alpha;
 	}
 }
 

@@ -11,6 +11,14 @@
 #include "base/writer/writer.h"
 
 namespace comp {
+	struct footage_fill_job {
+		const media::picture* from = nullptr;
+		draw::canvas* out = nullptr;
+		float decode [ 256 ] = { };
+		float matrix [ 9 ] = { };
+		bool moved = false;
+	};
+
 	struct footage {
 		uint64_t id = 0;
 		base::text name;
@@ -48,6 +56,8 @@ namespace comp {
 	extern int32_t footage_cache_next;
 
 	void footage_fill ( const media::picture& from, draw::canvas& out, int32_t space = -1 );
+
+	void footage_fill_rows ( void* context, int32_t first, int32_t last );
 
 	void footage_floats ( draw::canvas& pixels, int32_t space );
 
