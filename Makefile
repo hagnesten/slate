@@ -106,6 +106,7 @@ SOURCES = \
 	src/draw/type/type.cpp \
 	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
+	src/fx/brushes/brushes.cpp \
 	src/fx/catalog/catalog.cpp \
 	src/fx/channel_shaders/channel_shaders.cpp \
 	src/fx/channels/channels.cpp \
@@ -352,6 +353,7 @@ HEADERS = \
 	src/draw/type/type.h \
 	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
+	src/fx/brushes/brushes.h \
 	src/fx/catalog/catalog.h \
 	src/fx/channel_shaders/channel_shaders.h \
 	src/fx/channels/channels.h \

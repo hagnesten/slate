@@ -274,6 +274,9 @@
     <Filter Include="src\fx\blurs">
       <UniqueIdentifier>{56492524-45B6-4895-8E60-8E5D93773B4B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\brushes">
+      <UniqueIdentifier>{B515E9DD-2E90-43A1-837C-388B3F2BC360}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\catalog">
       <UniqueIdentifier>{64D94D88-30BE-4A25-AF55-A68DB2A6E705}</UniqueIdentifier>
     </Filter>
@@ -1074,6 +1077,9 @@
     <ClCompile Include="src\fx\blurs\blurs.cpp">
       <Filter>src\fx\blurs</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\brushes\brushes.cpp">
+      <Filter>src\fx\brushes</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\catalog\catalog.cpp">
       <Filter>src\fx\catalog</Filter>
     </ClCompile>
@@ -1805,6 +1811,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\blurs\blurs.h">
       <Filter>src\fx\blurs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\brushes\brushes.h">
+      <Filter>src\fx\brushes</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\catalog\catalog.h">
       <Filter>src\fx\catalog</Filter>
