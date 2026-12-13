@@ -31,6 +31,7 @@
     <ClCompile Include="src\actions\arrange_actions\arrange_actions.cpp" />
     <ClCompile Include="src\actions\assist_actions\assist_actions.cpp" />
     <ClCompile Include="src\actions\audio_actions\audio_actions.cpp" />
+    <ClCompile Include="src\actions\bus_actions\bus_actions.cpp" />
     <ClCompile Include="src\actions\caption_actions\caption_actions.cpp" />
     <ClCompile Include="src\actions\color_actions\color_actions.cpp" />
     <ClCompile Include="src\actions\comp_actions\comp_actions.cpp" />
@@ -237,6 +238,7 @@
     <ClCompile Include="src\proof\angle_proof\angle_proof.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
     <ClCompile Include="src\proof\base_proof\base_proof.cpp" />
+    <ClCompile Include="src\proof\bus_proof\bus_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
     <ClCompile Include="src\proof\flow_proof\flow_proof.cpp" />
@@ -308,6 +310,7 @@
     <ClInclude Include="src\actions\arrange_actions\arrange_actions.h" />
     <ClInclude Include="src\actions\assist_actions\assist_actions.h" />
     <ClInclude Include="src\actions\audio_actions\audio_actions.h" />
+    <ClInclude Include="src\actions\bus_actions\bus_actions.h" />
     <ClInclude Include="src\actions\caption_actions\caption_actions.h" />
     <ClInclude Include="src\actions\color_actions\color_actions.h" />
     <ClInclude Include="src\actions\comp_actions\comp_actions.h" />
@@ -521,6 +524,7 @@
     <ClInclude Include="src\proof\angle_proof\angle_proof.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
     <ClInclude Include="src\proof\base_proof\base_proof.h" />
+    <ClInclude Include="src\proof\bus_proof\bus_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
     <ClInclude Include="src\proof\flow_proof\flow_proof.h" />

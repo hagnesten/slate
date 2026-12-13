@@ -30,6 +30,7 @@ SOURCES = \
 	src/actions/arrange_actions/arrange_actions.cpp \
 	src/actions/assist_actions/assist_actions.cpp \
 	src/actions/audio_actions/audio_actions.cpp \
+	src/actions/bus_actions/bus_actions.cpp \
 	src/actions/caption_actions/caption_actions.cpp \
 	src/actions/color_actions/color_actions.cpp \
 	src/actions/comp_actions/comp_actions.cpp \
@@ -236,6 +237,7 @@ SOURCES = \
 	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
+	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/flow_proof/flow_proof.cpp \
@@ -307,6 +309,7 @@ HEADERS = \
 	src/actions/arrange_actions/arrange_actions.h \
 	src/actions/assist_actions/assist_actions.h \
 	src/actions/audio_actions/audio_actions.h \
+	src/actions/bus_actions/bus_actions.h \
 	src/actions/caption_actions/caption_actions.h \
 	src/actions/color_actions/color_actions.h \
 	src/actions/comp_actions/comp_actions.h \
@@ -520,6 +523,7 @@ HEADERS = \
 	src/proof/angle_proof/angle_proof.h \
 	src/proof/anim_proof/anim_proof.h \
 	src/proof/base_proof/base_proof.h \
+	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
 	src/proof/flow_proof/flow_proof.h \
