@@ -208,6 +208,7 @@ SOURCES = \
 	src/host/pulse/pulse.cpp \
 	src/host/screen/screen.cpp \
 	src/host/speaker/speaker.cpp \
+	src/host/threads/threads.cpp \
 	src/host/vulkan/vulkan.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
@@ -623,6 +624,7 @@ HEADERS = \
 	src/host/screen/screen.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
+	src/host/threads/threads.h \
 	src/host/vulkan/vulkan.h \
 	src/host/win32/win32.h \
 	src/host/win32_desktop/win32_desktop.h \

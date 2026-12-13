@@ -547,6 +547,9 @@
     <Filter Include="src\host\syscalls">
       <UniqueIdentifier>{E10C7EB3-03F5-455A-84A7-493C4AD8F284}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\threads">
+      <UniqueIdentifier>{623586F3-CD6D-4D75-8159-44E6173F6EFA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\vulkan">
       <UniqueIdentifier>{99DFE77F-3D3B-4F8C-A1BF-320A2A7A086C}</UniqueIdentifier>
     </Filter>
@@ -1947,6 +1950,9 @@
     <ClCompile Include="src\host\speaker\speaker.cpp">
       <Filter>src\host\speaker</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\threads\threads.cpp">
+      <Filter>src\host\threads</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\vulkan\vulkan.cpp">
       <Filter>src\host\vulkan</Filter>
     </ClCompile>
@@ -3185,6 +3191,9 @@
     </ClInclude>
     <ClInclude Include="src\host\syscalls\syscalls.h">
       <Filter>src\host\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\threads\threads.h">
+      <Filter>src\host\threads</Filter>
     </ClInclude>
     <ClInclude Include="src\host\vulkan\vulkan.h">
       <Filter>src\host\vulkan</Filter>

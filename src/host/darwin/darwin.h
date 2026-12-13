@@ -69,6 +69,13 @@ extern "C" {
 	int32_t fstatat ( int32_t folder, const char* path, void* out, int32_t flags );
 #endif
 	void _exit ( int32_t code );
+	int32_t pthread_create ( void** thread, const void* attributes, void* ( *start ) ( void* ), void* argument );
+	int32_t sysctlbyname ( const char* name, void* out, size_t* size, void* value, size_t value_size );
+	int32_t semaphore_create ( uint32_t task, uint32_t* semaphore, int32_t policy, int32_t value );
+	int32_t semaphore_signal ( uint32_t semaphore );
+	int32_t semaphore_wait ( uint32_t semaphore );
+	int32_t sched_yield ( );
+	extern uint32_t mach_task_self_;
 }
 
 #endif

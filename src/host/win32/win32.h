@@ -64,6 +64,12 @@ extern "C" {
 	__declspec ( dllimport ) __declspec ( noreturn ) void ExitProcess ( uint32_t code );
 	__declspec ( dllimport ) const wchar_t* GetCommandLineW ( );
 	__declspec ( dllimport ) uint32_t GetEnvironmentVariableW ( const wchar_t* name, wchar_t* out, uint32_t room );
+	__declspec ( dllimport ) void* CreateThread ( void* security, size_t stack, uint32_t ( *start ) ( void* ), void* argument, uint32_t flags, uint32_t* id );
+	__declspec ( dllimport ) void* CreateSemaphoreW ( void* security, int32_t initial, int32_t most, const wchar_t* name );
+	__declspec ( dllimport ) int32_t ReleaseSemaphore ( void* semaphore, int32_t count, int32_t* before );
+	__declspec ( dllimport ) uint32_t WaitForSingleObject ( void* object, uint32_t milliseconds );
+	__declspec ( dllimport ) uint32_t GetActiveProcessorCount ( uint16_t group );
+	__declspec ( dllimport ) int32_t SwitchToThread ( );
 }
 
 #endif
