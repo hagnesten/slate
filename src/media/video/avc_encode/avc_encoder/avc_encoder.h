@@ -25,6 +25,11 @@ namespace media {
 		base::list < uint8_t > planes [ 3 ];
 		base::list < avc_decoder > machine;
 		bool last_key = true;
+		bool bframes = false;
+		int32_t pushed = 0;
+		int32_t key_display = 0;
+		bool holding = false;
+		picture held;
 	};
 
 	struct avc_source {
@@ -46,6 +51,15 @@ namespace media {
 		int32_t parts = 1;
 		int32_t part_mv [ 4 ] [ 2 ] = { };
 		int32_t part_mvd [ 4 ] [ 2 ] = { };
+		int32_t b_type = 0;
+		int32_t list_mv [ 2 ] [ 2 ] = { };
+		int32_t list_mvd [ 2 ] [ 2 ] = { };
+	};
+
+	struct avc_access {
+		base::list < uint8_t > bytes;
+		int32_t display = 0;
+		bool key = false;
 	};
 
 	constexpr int32_t avc_shape_parts [ 4 ] = { 1, 2, 2, 4 };
@@ -75,6 +89,8 @@ namespace media {
 
 	void avc_encode_begin ( avc_encoder& encoder, int32_t width, int32_t height, int32_t quality );
 
+	void avc_encode_open ( avc_encoder& encoder, int32_t width, int32_t height, int32_t quality, bool bframes );
+
 	void avc_encode_setup ( const avc_encoder& encoder, base::list < uint8_t >& out );
 
 	void avc_load ( avc_encoder& encoder, const picture& from );
@@ -101,11 +117,21 @@ namespace media {
 
 	int32_t avc_try_shape ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t shape, avc_plan& plan );
 
+	int32_t avc_try_b_type ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t type, const avc_plan& searched, avc_plan& plan );
+
+	void avc_place_b_type ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
+
 	void avc_place_shape ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
 
 	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t itype, const avc_plan& plan );
 
 	void avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_decoder& decoder, int32_t address );
 
+	void avc_encode_picture ( avc_encoder& encoder, const picture& from, int32_t kind, int32_t display, base::list < uint8_t >& out );
+
 	void avc_encode_frame ( avc_encoder& encoder, const picture& from, base::list < uint8_t >& out );
+
+	void avc_encode_push ( avc_encoder& encoder, const picture& from, base::list < avc_access >& units );
+
+	void avc_encode_flush ( avc_encoder& encoder, base::list < avc_access >& units );
 }
