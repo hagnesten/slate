@@ -68,6 +68,7 @@
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
+    <ClCompile Include="src\base\middle\middle.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
@@ -310,6 +311,7 @@
     <ClInclude Include="src\base\list\list.h" />
     <ClInclude Include="src\base\math\math.h" />
     <ClInclude Include="src\base\memory\memory.h" />
+    <ClInclude Include="src\base\middle\middle.h" />
     <ClInclude Include="src\base\strings\strings.h" />
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />

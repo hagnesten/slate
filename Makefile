@@ -67,6 +67,7 @@ SOURCES = \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
 	src/base/memory/memory.cpp \
+	src/base/middle/middle.cpp \
 	src/base/strings/strings.cpp \
 	src/base/text/text.cpp \
 	src/base/writer/writer.cpp \
@@ -309,6 +310,7 @@ HEADERS = \
 	src/base/list/list.h \
 	src/base/math/math.h \
 	src/base/memory/memory.h \
+	src/base/middle/middle.h \
 	src/base/strings/strings.h \
 	src/base/text/text.h \
 	src/base/types/types.h \

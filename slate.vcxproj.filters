@@ -145,6 +145,9 @@
     <Filter Include="src\base\memory">
       <UniqueIdentifier>{E3EAF6EA-9D56-4657-93B1-B9D4A4A144EA}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\middle">
+      <UniqueIdentifier>{B97DAC4A-3818-4D93-BB96-BB7915C847DE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\strings">
       <UniqueIdentifier>{D0F46EDE-763E-4D5D-B454-1565C3514A48}</UniqueIdentifier>
     </Filter>
@@ -948,6 +951,9 @@
     <ClCompile Include="src\base\memory\memory.cpp">
       <Filter>src\base\memory</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\middle\middle.cpp">
+      <Filter>src\base\middle</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\strings\strings.cpp">
       <Filter>src\base\strings</Filter>
     </ClCompile>
@@ -1667,6 +1673,9 @@
     </ClInclude>
     <ClInclude Include="src\base\memory\memory.h">
       <Filter>src\base\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\middle\middle.h">
+      <Filter>src\base\middle</Filter>
     </ClInclude>
     <ClInclude Include="src\base\strings\strings.h">
       <Filter>src\base\strings</Filter>

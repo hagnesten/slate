@@ -1,5 +1,6 @@
 #include "fx/maps/maps.h"
 #include "fx/tools/tools.h"
+#include "base/middle/middle.h"
 #include "base/math/math.h"
 
 float fx::map_weight ( int32_t index, float t ) {
@@ -147,7 +148,116 @@ void fx::environment ( draw::canvas& picture, const float values [ param_room ] 
 	}
 }
 
+float fx::grain_level ( const draw::canvas& from, int32_t channel, int32_t radius ) {
+	base::list < float > residual;
+	int32_t width = from.width;
+	int32_t height = from.height;
+
+	for ( int32_t y = radius; y + radius < height; y += 2 ) {
+		for ( int32_t x = radius; x + radius < width; x += 2 ) {
+			float here = from.rgba [ ( y * width + x ) * 4 + channel ];
+			float sum = 0.0f;
+			int32_t count = 0;
+
+			if ( from.rgba [ ( y * width + x ) * 4 + 3 ] < 0.99f )
+				continue;
+
+			for ( int32_t dy = -radius; dy <= radius; dy++ ) {
+				for ( int32_t dx = -radius; dx <= radius; dx++ ) {
+					sum += from.rgba [ ( ( y + dy ) * width + x + dx ) * 4 + channel ];
+					count++;
+				}
+			}
+
+			residual.push ( base::absolute ( here - sum / static_cast < float > ( count ) ) );
+
+			if ( residual.count ( ) >= 60000 )
+				return base::middle_of ( residual ) * 1.4826f;
+		}
+	}
+
+	return residual.empty ( ) ? 0.0f : base::middle_of ( residual ) * 1.4826f;
+}
+
+void fx::match_grain ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
+	int32_t source = static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f );
+	float amount = values [ 1 ] [ 0 ] / 100.0f;
+	bool moving = values [ 2 ] [ 0 ] > 0.5f;
+	draw::canvas reference;
+	float wanted [ 3 ];
+	float fine [ 3 ];
+	float have [ 3 ];
+	uint32_t seed = moving ? when.seed : 77u;
+
+	if ( amount <= 0.0f || source < 1 || !when.fetch_layer || !when.fetch_layer ( when.from, source, when.time, reference ) )
+		return;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		wanted [ c ] = grain_level ( reference, c, 1 );
+		fine [ c ] = grain_level ( reference, c, 2 );
+		have [ c ] = grain_level ( picture, c, 1 );
+	}
+
+	float ratio = wanted [ 0 ] + wanted [ 1 ] + wanted [ 2 ] > 0.0f ? ( fine [ 0 ] + fine [ 1 ] + fine [ 2 ] ) / ( wanted [ 0 ] + wanted [ 1 ] + wanted [ 2 ] ) : 1.0f;
+	draw::canvas grain;
+
+	draw::canvas_size ( grain, picture.width, picture.height );
+
+	for ( int32_t i = 0; i < picture.width * picture.height; i++ )
+		grain.rgba [ i * 4 + 3 ] = 1.0f;
+
+	for ( int32_t y = 0; y < picture.height; y++ )
+		for ( int32_t x = 0; x < picture.width; x++ )
+			for ( int32_t c = 0; c < 3; c++ ) {
+				float u1 = base::most ( noise_at ( static_cast < uint32_t > ( x ), static_cast < uint32_t > ( y ), seed * 3u + static_cast < uint32_t > ( c ) ), 0.000001f );
+				float u2 = noise_at ( static_cast < uint32_t > ( x ), static_cast < uint32_t > ( y ), seed * 3u + 101u + static_cast < uint32_t > ( c ) );
+
+				grain.rgba [ ( y * picture.width + x ) * 4 + c ] = base::root ( -2.0f * base::logarithm ( u1 ) ) * base::cosine ( 2.0f * base::pi * u2 );
+			}
+
+	const float sizes [ 7 ] = { 0.0f, 0.4f, 0.7f, 1.0f, 1.5f, 2.2f, 3.0f };
+	float closest = 1.0e30f;
+	draw::canvas chosen = grain;
+
+	for ( int32_t s = 0; s < 7; s++ ) {
+		draw::canvas trial = grain;
+
+		if ( sizes [ s ] > 0.0f )
+			blur_canvas ( trial, sizes [ s ], sizes [ s ] );
+
+		float near = grain_level ( trial, 0, 1 );
+		float far = grain_level ( trial, 0, 2 );
+		float miss = near > 0.000001f ? base::absolute ( far / near - ratio ) : 1.0e20f;
+
+		if ( miss < closest ) {
+			closest = miss;
+			chosen = trial;
+		}
+	}
+
+	grain = chosen;
+
+	float spread [ 3 ] = { grain_level ( grain, 0, 1 ), grain_level ( grain, 1, 1 ), grain_level ( grain, 2, 1 ) };
+
+	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
+		float* pixel = picture.rgba.data ( ) + i * 4;
+
+		for ( int32_t c = 0; c < 3; c++ ) {
+			float add = base::most ( wanted [ c ] * wanted [ c ] - have [ c ] * have [ c ], 0.0f );
+			float scale = spread [ c ] > 0.000001f ? base::root ( add ) / spread [ c ] : 0.0f;
+
+			pixel [ c ] = base::clamp ( pixel [ c ] + grain.rgba [ i * 4 + c ] * scale * amount * pixel [ 3 ], 0.0f, pixel [ 3 ] );
+		}
+	}
+}
+
 void fx::maps_add ( ) {
+	kind& grain = catalog_add ( "match_grain", "Match grain", "Noise", "Measures the grain of another layer, its strength per color and its size, and adds just enough matching grain to this layer so the two sit together.", match_grain );
+
+	with_number ( grain, "reference_layer", 0.0f, 0.0f, 1000000.0f, "Id of the layer whose grain to match, as layer_list reports it" );
+	with_number ( grain, "amount", 100.0f, 0.0f, 200.0f, "How much of the measured grain to add, in percent" );
+	with_number ( grain, "moving", 1.0f, 0.0f, 1.0f, "1 changes the grain on every frame" );
+
 	kind& mirror = catalog_add ( "environment", "Environment map", "Perspective", "Reflects another layer on the picture as if it were a shiny surface around the viewer, bent by the picture's own light and dark.", environment );
 
 	with_number ( mirror, "environment_layer", 0.0f, 0.0f, 1000000.0f, "Id of the layer to reflect, as layer_list reports it" );
