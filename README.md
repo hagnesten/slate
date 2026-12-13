@@ -58,6 +58,10 @@ Captions keep the bold, italic, underline, color and placement written in their 
 
 ![Styled captions](docs/media/styled_captions.png)
 
+The project blends in a working color space such as ACEScg, and footage shot in a camera log curve is interpreted back to its real colors:
+
+![S-Log3 footage in an ACEScg project](docs/media/color_spaces.png)
+
 ![Masks, a track matte, a nested composition and drawn paths](docs/media/masks.png)
 
 ![Edit workspace](docs/media/edit.png)

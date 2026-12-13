@@ -1,0 +1,5 @@
+color_working space=acescg
+comp_create name="Camera" width=1920 height=1080 duration=4
+footage_import path=docs/captures/camera.png
+layer_add_footage footage=camera.png
+footage_interpret footage=camera.png space=slog3
