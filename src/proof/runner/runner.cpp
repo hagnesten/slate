@@ -62,6 +62,7 @@ const proof::entry proof::entries [ ] = {
 	{ "strings_parse_and_convert", strings_parse_and_convert },
 	{ "math_matches_known_values", math_matches_known_values },
 	{ "memory_returns_every_block", memory_returns_every_block },
+	{ "threads_cover_every_row", threads_cover_every_row },
 	{ "checksums_match_published_values", checksums_match_published_values },
 	{ "deflate_round_trips", deflate_round_trips },
 	{ "inflate_rejects_damage", inflate_rejects_damage },

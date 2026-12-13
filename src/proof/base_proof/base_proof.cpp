@@ -6,6 +6,63 @@
 #include "base/math/math.h"
 #include "base/memory/memory.h"
 #include "base/ring/ring.h"
+#include "host/threads/threads.h"
+
+void proof::share_check_inner ( void* context, int32_t first, int32_t last ) {
+	share_check& check = *static_cast < share_check* > ( context );
+
+	__atomic_add_fetch ( &check.nested, last - first, __ATOMIC_ACQ_REL );
+}
+
+void proof::share_check_rows ( void* context, int32_t first, int32_t last ) {
+	share_check& check = *static_cast < share_check* > ( context );
+
+	__atomic_add_fetch ( &check.calls, 1, __ATOMIC_ACQ_REL );
+
+	for ( int32_t row = first; row < last; row++ ) {
+		void* block = base::allocate ( static_cast < size_t > ( 64 + row ) );
+
+		base::fill ( block, static_cast < uint8_t > ( row ), static_cast < size_t > ( 64 + row ) );
+
+		if ( static_cast < uint8_t* > ( block ) [ 63 + row ] == static_cast < uint8_t > ( row ) )
+			__atomic_add_fetch ( &check.allocated, 1, __ATOMIC_ACQ_REL );
+
+		base::release ( block );
+		__atomic_add_fetch ( &check.marks [ row ], 1, __ATOMIC_ACQ_REL );
+	}
+
+	if ( first == 0 )
+		host::share_rows ( share_check_inner, context, 40, 1 );
+}
+
+bool proof::threads_cover_every_row ( ) {
+	int64_t before = base::live_blocks ( );
+	bool fine = true;
+
+	host::share_start ( );
+
+	for ( int32_t round = 0; round < 200 && fine; round++ ) {
+		share_check check;
+		int32_t rows = 1 + ( round * 37 ) % 997;
+
+		host::share_rows ( share_check_rows, &check, rows, 1 + round % 5 );
+
+		for ( int32_t row = 0; row < 997; row++ )
+			fine = fine && check.marks [ row ] == ( row < rows ? 1 : 0 );
+
+		fine = fine && check.nested == 40 && check.allocated == rows;
+	}
+
+	share_check single;
+	int32_t kept = host::share_now.limit;
+
+	host::share_now.limit = 1;
+	host::share_rows ( share_check_rows, &single, 500, 1 );
+	host::share_now.limit = kept;
+	fine = fine && single.calls == 1 && single.marks [ 499 ] == 1 && host::share_hands ( ) >= 1;
+
+	return fine && base::live_blocks ( ) == before && ( host::share_cores ( ) < 2 || host::share_now.workers > 0 );
+}
 
 bool proof::sound_ring_wraps_and_pads ( ) {
 	base::sound_ring ring;
