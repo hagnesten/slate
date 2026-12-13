@@ -1,6 +1,7 @@
 #include "comp/scene/scene.h"
 #include "comp/compose/compose.h"
 #include "comp/solve/solve.h"
+#include "comp/project/project.h"
 #include "draw/blend/blend.h"
 #include "draw/working/working.h"
 #include "base/math/math.h"
@@ -194,7 +195,7 @@ bool comp::scene_needed ( const composition& in, double time, int32_t first, int
 			return false;
 
 		layer_value ( in, each, "extrusion", time, thick );
-		special = special || thick [ 0 ] > 0.0f;
+		special = special || thick [ 0 ] > 0.0f || scene_model_for ( each );
 		drawn++;
 	}
 
@@ -259,6 +260,19 @@ void comp::scene_plane_read ( const composition& in, const layer& which, double 
 
 	out.reach = facing [ 0 ] * ( pivot [ 0 ] - view.eye [ 0 ] ) + facing [ 1 ] * ( pivot [ 1 ] - view.eye [ 1 ] ) + facing [ 2 ] * ( pivot [ 2 ] - view.eye [ 2 ] );
 	out.thick = base::clamp ( thick [ 0 ], 0.0f, 10000.0f );
+	out.model = scene_model_for ( which );
+
+	if ( out.model ) {
+		float size [ 4 ] = { 100.0f, 100.0f, 0.0f, 0.0f };
+		float turn [ 4 ] = { };
+
+		layer_value ( in, which, "scale", time, size );
+		layer_value ( in, which, "rotation", time, turn );
+		out.model_scale [ 0 ] = size [ 0 ] / 100.0f;
+		out.model_scale [ 1 ] = size [ 1 ] / 100.0f;
+		out.model_scale [ 2 ] = ( size [ 2 ] != 0.0f ? size [ 2 ] : size [ 0 ] ) / 100.0f;
+		out.spin = turn [ 0 ] * base::pi / 180.0f;
+	}
 	out.opacity = layer_opacity ( in, which, time );
 	out.blend = which.blend;
 	out.seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 977u;
@@ -278,7 +292,164 @@ float comp::scene_alpha ( const scene_plane& plane, const float* point ) {
 	return sample [ 3 ];
 }
 
+const media::mesh_model* comp::scene_model_for ( const layer& which ) {
+	if ( which.kind != layer_kind::FOOTAGE || !which.source )
+		return nullptr;
+
+	const footage* held = project_footage ( which.source );
+
+	return held && !held->model.points.empty ( ) ? &held->model : nullptr;
+}
+
+void comp::scene_model_point ( const scene_plane& plane, const float* from, float* out ) {
+	const media::mesh_model& model = *plane.model;
+	float lx = ( from [ 0 ] - ( model.low [ 0 ] + model.high [ 0 ] ) * 0.5f ) * plane.model_scale [ 0 ] * 100.0f;
+	float ly = -( from [ 1 ] - ( model.low [ 1 ] + model.high [ 1 ] ) * 0.5f ) * plane.model_scale [ 1 ] * 100.0f;
+	float lz = -( from [ 2 ] - ( model.low [ 2 ] + model.high [ 2 ] ) * 0.5f ) * plane.model_scale [ 2 ] * 100.0f;
+	float c = base::cosine ( plane.spin );
+	float s = base::sine ( plane.spin );
+	float rx = lx * c - ly * s;
+	float ry = lx * s + ly * c;
+
+	for ( int32_t k = 0; k < 3; k++ )
+		out [ k ] = plane.pivot [ k ] + rx * plane.across [ k ] + ry * plane.down [ k ] + lz * plane.facing [ k ];
+}
+
+void comp::scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32_t width, int32_t height ) {
+	const media::mesh_model& model = *plane.model;
+	float half_w = static_cast < float > ( width ) * 0.5f;
+	float half_h = static_cast < float > ( height ) * 0.5f;
+
+	plane.mesh_width = width;
+	plane.mesh_height = height;
+	plane.mesh_depth.resize ( width * height );
+	plane.mesh_color.resize ( width * height * 4 );
+	plane.mesh_normal.resize ( width * height * 3 );
+
+	for ( int32_t i = 0; i < width * height; i++ )
+		plane.mesh_depth [ i ] = 0.0f;
+
+	for ( int32_t t = 0; t * 9 + 8 < model.points.count ( ); t++ ) {
+		float points [ 3 ] [ 3 ];
+		float sx [ 3 ];
+		float sy [ 3 ];
+		float inverse [ 3 ];
+		bool behind = false;
+
+		for ( int32_t k = 0; k < 3; k++ ) {
+			scene_model_point ( plane, model.points.data ( ) + t * 9 + k * 3, points [ k ] );
+
+			float rx = points [ k ] [ 0 ] - view.eye [ 0 ];
+			float ry = points [ k ] [ 1 ] - view.eye [ 1 ];
+			float rz = points [ k ] [ 2 ] - view.eye [ 2 ];
+
+			if ( rz < 1.0f ) {
+				behind = true;
+
+				break;
+			}
+
+			sx [ k ] = view.focal * rx / rz + half_w;
+			sy [ k ] = view.focal * ry / rz + half_h;
+			inverse [ k ] = view.focal / rz;
+		}
+
+		if ( behind )
+			continue;
+
+		float area = ( sx [ 1 ] - sx [ 0 ] ) * ( sy [ 2 ] - sy [ 0 ] ) - ( sy [ 1 ] - sy [ 0 ] ) * ( sx [ 2 ] - sx [ 0 ] );
+
+		if ( base::absolute ( area ) < 1.0e-6f )
+			continue;
+
+		float e1 [ 3 ] = { points [ 1 ] [ 0 ] - points [ 0 ] [ 0 ], points [ 1 ] [ 1 ] - points [ 0 ] [ 1 ], points [ 1 ] [ 2 ] - points [ 0 ] [ 2 ] };
+		float e2 [ 3 ] = { points [ 2 ] [ 0 ] - points [ 0 ] [ 0 ], points [ 2 ] [ 1 ] - points [ 0 ] [ 1 ], points [ 2 ] [ 2 ] - points [ 0 ] [ 2 ] };
+		float normal [ 3 ] = { e1 [ 1 ] * e2 [ 2 ] - e1 [ 2 ] * e2 [ 1 ], e1 [ 2 ] * e2 [ 0 ] - e1 [ 0 ] * e2 [ 2 ], e1 [ 0 ] * e2 [ 1 ] - e1 [ 1 ] * e2 [ 0 ] };
+		float size = base::root ( normal [ 0 ] * normal [ 0 ] + normal [ 1 ] * normal [ 1 ] + normal [ 2 ] * normal [ 2 ] );
+		float toward = ( view.eye [ 0 ] - points [ 0 ] [ 0 ] ) * normal [ 0 ] + ( view.eye [ 1 ] - points [ 0 ] [ 1 ] ) * normal [ 1 ] + ( view.eye [ 2 ] - points [ 0 ] [ 2 ] ) * normal [ 2 ];
+
+		if ( size < 1.0e-12f )
+			continue;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			normal [ c ] = normal [ c ] / size * ( toward < 0.0f ? -1.0f : 1.0f );
+
+		const float* tint = model.colors.data ( ) + t * 4;
+		int32_t x0 = base::most ( static_cast < int32_t > ( base::floor ( base::least ( sx [ 0 ], base::least ( sx [ 1 ], sx [ 2 ] ) ) ) ), 0 );
+		int32_t x1 = base::least ( static_cast < int32_t > ( base::ceil ( base::most ( sx [ 0 ], base::most ( sx [ 1 ], sx [ 2 ] ) ) ) ), width - 1 );
+		int32_t y0 = base::most ( static_cast < int32_t > ( base::floor ( base::least ( sy [ 0 ], base::least ( sy [ 1 ], sy [ 2 ] ) ) ) ), 0 );
+		int32_t y1 = base::least ( static_cast < int32_t > ( base::ceil ( base::most ( sy [ 0 ], base::most ( sy [ 1 ], sy [ 2 ] ) ) ) ), height - 1 );
+
+		for ( int32_t py = y0; py <= y1; py++ ) {
+			for ( int32_t px = x0; px <= x1; px++ ) {
+				float cx = static_cast < float > ( px ) + 0.5f;
+				float cy = static_cast < float > ( py ) + 0.5f;
+				float w0 = ( ( sx [ 2 ] - sx [ 1 ] ) * ( cy - sy [ 1 ] ) - ( sy [ 2 ] - sy [ 1 ] ) * ( cx - sx [ 1 ] ) ) / area;
+				float w1 = ( ( sx [ 0 ] - sx [ 2 ] ) * ( cy - sy [ 2 ] ) - ( sy [ 0 ] - sy [ 2 ] ) * ( cx - sx [ 2 ] ) ) / area;
+				float w2 = 1.0f - w0 - w1;
+
+				if ( w0 < 0.0f || w1 < 0.0f || w2 < 0.0f )
+					continue;
+
+				float near = w0 * inverse [ 0 ] + w1 * inverse [ 1 ] + w2 * inverse [ 2 ];
+
+				if ( near <= 0.0f )
+					continue;
+
+				float depth = 1.0f / near;
+				int32_t at = py * width + px;
+
+				if ( plane.mesh_depth [ at ] > 0.0f && plane.mesh_depth [ at ] <= depth )
+					continue;
+
+				plane.mesh_depth [ at ] = depth;
+
+				for ( int32_t c = 0; c < 3; c++ ) {
+					plane.mesh_color [ at * 4 + c ] = tint [ c ] * tint [ 3 ];
+					plane.mesh_normal [ at * 3 + c ] = normal [ c ];
+				}
+
+				plane.mesh_color [ at * 4 + 3 ] = tint [ 3 ];
+			}
+		}
+	}
+}
+
+bool comp::scene_mesh_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out ) {
+	int32_t px = static_cast < int32_t > ( base::floor ( x + static_cast < float > ( plane.mesh_width ) * 0.5f ) );
+	int32_t py = static_cast < int32_t > ( base::floor ( y + static_cast < float > ( plane.mesh_height ) * 0.5f ) );
+
+	if ( px < 0 || py < 0 || px >= plane.mesh_width || py >= plane.mesh_height )
+		return false;
+
+	int32_t at = py * plane.mesh_width + px;
+	float depth = plane.mesh_depth [ at ];
+
+	if ( depth <= 0.0f )
+		return false;
+
+	float ray [ 3 ] = { x, y, view.focal };
+	float length = base::root ( x * x + y * y + view.focal * view.focal );
+	float facing = base::absolute ( ray [ 0 ] * plane.mesh_normal [ at * 3 ] + ray [ 1 ] * plane.mesh_normal [ at * 3 + 1 ] + ray [ 2 ] * plane.mesh_normal [ at * 3 + 2 ] ) / length;
+	float shade = plane.unlit ? 0.35f + 0.65f * facing : 1.0f;
+
+	for ( int32_t c = 0; c < 3; c++ ) {
+		out.color [ c ] = plane.mesh_color [ at * 4 + c ] * shade;
+		out.normal [ c ] = plane.mesh_normal [ at * 3 + c ];
+		out.point [ c ] = view.eye [ c ] + ray [ c ] * depth;
+	}
+
+	out.color [ 3 ] = plane.mesh_color [ at * 4 + 3 ];
+	out.depth = depth;
+	out.side = false;
+
+	return out.color [ 3 ] > 0.0f;
+}
+
 bool comp::scene_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out ) {
+	if ( plane.model )
+		return scene_mesh_cast ( view, plane, x, y, out );
+
 	float ray [ 3 ] = { x, y, view.focal };
 	float toward = plane.facing [ 0 ] * ray [ 0 ] + plane.facing [ 1 ] * ray [ 1 ] + plane.facing [ 2 ] * ray [ 2 ];
 
@@ -392,7 +563,7 @@ float comp::scene_shadow ( const scene_plane* planes, int32_t count, int32_t sel
 	for ( int32_t i = 0; i < count && lit > 0.0f; i++ ) {
 		const scene_plane& other = planes [ i ];
 
-		if ( i == self || !other.which->casts_shadows )
+		if ( i == self || !other.which->casts_shadows || other.model )
 			continue;
 
 		float denom = other.facing [ 0 ] * toward [ 0 ] + other.facing [ 1 ] * toward [ 1 ] + other.facing [ 2 ] * toward [ 2 ];
@@ -548,6 +719,15 @@ void comp::scene_draw ( const composition& in, double time, int32_t first, int32
 	}
 
 	int32_t count = planes.count ( );
+
+	for ( scene_plane& each : planes ) {
+		if ( !each.model )
+			continue;
+
+		each.unlit = lamp_count == 0;
+		scene_mesh_raster ( view, each, out.width, out.height );
+	}
+
 	int32_t y0 = 0;
 	int32_t y1 = out.height;
 	int32_t x0 = 0;

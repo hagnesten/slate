@@ -2,6 +2,7 @@
 
 #include "comp/composition/composition.h"
 #include "draw/canvas/canvas.h"
+#include "media/models/gltf/gltf.h"
 
 namespace comp {
 	constexpr int32_t scene_most_planes = 64;
@@ -54,6 +55,15 @@ namespace comp {
 		float opacity = 1.0f;
 		int32_t blend = 0;
 		uint32_t seed = 0;
+		const media::mesh_model* model = nullptr;
+		float model_scale [ 3 ] = { 1.0f, 1.0f, 1.0f };
+		float spin = 0.0f;
+		bool unlit = false;
+		int32_t mesh_width = 0;
+		int32_t mesh_height = 0;
+		base::list < float > mesh_depth;
+		base::list < float > mesh_color;
+		base::list < float > mesh_normal;
 	};
 
 	struct scene_lamp {
@@ -101,6 +111,14 @@ namespace comp {
 	bool scene_frame_for ( const composition& in, const layer& which, double time, flat_frame& out );
 
 	float scene_alpha ( const scene_plane& plane, const float* point );
+
+	const media::mesh_model* scene_model_for ( const layer& which );
+
+	void scene_model_point ( const scene_plane& plane, const float* from, float* out );
+
+	void scene_mesh_raster ( const scene_view& view, scene_plane& plane, int32_t width, int32_t height );
+
+	bool scene_mesh_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out );
 
 	bool scene_cast ( const scene_view& view, const scene_plane& plane, float x, float y, scene_hit& out );
 
