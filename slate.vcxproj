@@ -113,8 +113,10 @@
     <ClCompile Include="src\draw\gpu_kernels\gpu_kernels.cpp" />
     <ClCompile Include="src\draw\gpu_mask\gpu_mask.cpp" />
     <ClCompile Include="src\draw\gpu_place\gpu_place.cpp" />
+    <ClCompile Include="src\draw\gpu_program\gpu_program.cpp" />
     <ClCompile Include="src\draw\icons\icons.cpp" />
     <ClCompile Include="src\draw\path\path.cpp" />
+    <ClCompile Include="src\draw\shader_spirv\shader_spirv.cpp" />
     <ClCompile Include="src\draw\shader_tree\shader_tree.cpp" />
     <ClCompile Include="src\draw\shader_words\shader_words.cpp" />
     <ClCompile Include="src\draw\strokes\strokes.cpp" />
@@ -182,6 +184,7 @@
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\pulse\pulse.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
+    <ClCompile Include="src\host\vulkan\vulkan.cpp" />
     <ClCompile Include="src\host\window\window.cpp" />
     <ClCompile Include="src\host\x11\x11.cpp" />
     <ClCompile Include="src\mcp\server\server.cpp" />
@@ -505,8 +508,10 @@
     <ClInclude Include="src\draw\gpu_kernels\gpu_kernels.h" />
     <ClInclude Include="src\draw\gpu_mask\gpu_mask.h" />
     <ClInclude Include="src\draw\gpu_place\gpu_place.h" />
+    <ClInclude Include="src\draw\gpu_program\gpu_program.h" />
     <ClInclude Include="src\draw\icons\icons.h" />
     <ClInclude Include="src\draw\path\path.h" />
+    <ClInclude Include="src\draw\shader_spirv\shader_spirv.h" />
     <ClInclude Include="src\draw\shader_tree\shader_tree.h" />
     <ClInclude Include="src\draw\shader_words\shader_words.h" />
     <ClInclude Include="src\draw\strokes\strokes.h" />
@@ -576,6 +581,7 @@
     <ClInclude Include="src\host\pulse\pulse.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />
+    <ClInclude Include="src\host\vulkan\vulkan.h" />
     <ClInclude Include="src\host\win32\win32.h" />
     <ClInclude Include="src\host\win32_desktop\win32_desktop.h" />
     <ClInclude Include="src\host\win32_sound\win32_sound.h" />

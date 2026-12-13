@@ -1,6 +1,7 @@
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "host/gpu/gpu.h"
 #include "base/math/math.h"
 
@@ -45,7 +46,7 @@ bool draw::gpu_place ( canvas& target, const canvas& from, const affine& place )
 		base::writer error;
 
 		if ( shader_compile ( place_shade, code, error ) )
-			gpu_place_now.kernel = host::gpu_kernel ( code.data ( ), code.count ( ) );
+			gpu_place_now.kernel = gpu_program ( code.data ( ), code.count ( ) );
 
 		gpu_place_now.failed = !gpu_place_now.kernel;
 

@@ -1,6 +1,7 @@
 #include "draw/gpu_mask/gpu_mask.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/working/working.h"
 #include "host/gpu/gpu.h"
@@ -55,12 +56,12 @@ bool draw::gpu_mask_built ( ) {
 	base::writer error;
 
 	if ( shader_compile ( mask_cover_shade, code, error ) )
-		gpu_mask_now.cover = host::gpu_kernel ( code.data ( ), code.count ( ) );
+		gpu_mask_now.cover = gpu_program ( code.data ( ), code.count ( ) );
 
 	code.clear ( );
 
 	if ( shader_compile ( mask_apply_shade, code, error ) )
-		gpu_mask_now.apply = host::gpu_kernel ( code.data ( ), code.count ( ) );
+		gpu_mask_now.apply = gpu_program ( code.data ( ), code.count ( ) );
 
 	gpu_mask_now.failed = !gpu_mask_now.cover || !gpu_mask_now.apply;
 

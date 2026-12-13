@@ -1,6 +1,7 @@
 #include "draw/gpu_depth/gpu_depth.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "host/gpu/gpu.h"
 
 draw::gpu_depth_state draw::gpu_depth_now;
@@ -41,7 +42,7 @@ bool draw::gpu_depth ( canvas& picture, const depth_view& view ) {
 		base::writer error;
 
 		if ( shader_compile ( depth_shade, code, error ) )
-			gpu_depth_now.kernel = host::gpu_kernel ( code.data ( ), code.count ( ) );
+			gpu_depth_now.kernel = gpu_program ( code.data ( ), code.count ( ) );
 
 		gpu_depth_now.failed = !gpu_depth_now.kernel;
 

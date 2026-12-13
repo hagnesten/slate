@@ -1,6 +1,7 @@
 #include "fx/shading/shading.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "base/strings/strings.h"
 #include "base/memory/memory.h"
 #include "base/math/math.h"
@@ -52,7 +53,7 @@ const fx::shade_kernel* fx::shading_kernel ( const kind& of ) {
 		part.push ( 0 );
 		made.failed = !draw::shader_compile ( part.data ( ), code, error );
 
-		void* kernel = made.failed ? nullptr : host::gpu_kernel ( code.data ( ), code.count ( ) );
+		void* kernel = made.failed ? nullptr : draw::gpu_program ( code.data ( ), code.count ( ) );
 
 		made.failed = made.failed || !kernel;
 		made.passes.push ( kernel );

@@ -4,6 +4,7 @@
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/gpu_depth/gpu_depth.h"
 #include "draw/gpu_mask/gpu_mask.h"
+#include "draw/gpu_program/gpu_program.h"
 
 draw::gpu_kernels_state draw::gpu_kernels_now;
 
@@ -76,7 +77,7 @@ bool draw::gpu_ready ( bool software ) {
 	base::list < uint8_t > code;
 
 	kernel_over ( code );
-	gpu_kernels_now.over = host::gpu_kernel ( code.data ( ), code.count ( ) );
+	gpu_kernels_now.over = gpu_program ( code.data ( ), code.count ( ) );
 	gpu_kernels_now.built = true;
 
 	return gpu_kernels_now.over != nullptr;

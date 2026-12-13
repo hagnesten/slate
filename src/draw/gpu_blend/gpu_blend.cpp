@@ -1,6 +1,7 @@
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/shader_tree/shader_tree.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "host/gpu/gpu.h"
 #include "base/memory/memory.h"
 
@@ -124,7 +125,7 @@ void* draw::gpu_blend_kernel ( blend_mode mode ) {
 	blend_source ( mode, text );
 
 	if ( shader_compile ( text.get ( ), code, error ) )
-		gpu_blend_now.kernels [ index ] = host::gpu_kernel ( code.data ( ), code.count ( ) );
+		gpu_blend_now.kernels [ index ] = gpu_program ( code.data ( ), code.count ( ) );
 
 	gpu_blend_now.failed [ index ] = !gpu_blend_now.kernels [ index ];
 

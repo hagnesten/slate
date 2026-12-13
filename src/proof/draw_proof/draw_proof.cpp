@@ -2,6 +2,7 @@
 #include "draw/svg/svg.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_kernels/gpu_kernels.h"
+#include "draw/gpu_program/gpu_program.h"
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/gpu_place/gpu_place.h"
 #include "draw/shader_tree/shader_tree.h"
@@ -107,7 +108,7 @@ bool proof::gpu_matches_the_processor ( ) {
 	const float params [ 4 ] = { 0.6f, 0.35f, 4.0f, 0.0f };
 	float busy_worst = 0.0f;
 	bool compiled = draw::shader_compile ( blend, program, error );
-	void* kernel = compiled ? host::gpu_kernel ( program.data ( ), program.count ( ) ) : nullptr;
+	void* kernel = compiled ? draw::gpu_program ( program.data ( ), program.count ( ) ) : nullptr;
 	const draw::canvas* inputs [ 1 ] = { &over };
 	draw::canvas again = original;
 	bool shaded_fine = kernel && draw::gpu_shade ( kernel, again, inputs, 1, params, 4 );
@@ -119,7 +120,7 @@ bool proof::gpu_matches_the_processor ( ) {
 	draw::canvas busy_out = over;
 
 	compiled = compiled && draw::shader_compile ( busy, program, error );
-	kernel = compiled ? host::gpu_kernel ( program.data ( ), program.count ( ) ) : nullptr;
+	kernel = compiled ? draw::gpu_program ( program.data ( ), program.count ( ) ) : nullptr;
 	inputs [ 0 ] = &source;
 	shaded_fine = shaded_fine && kernel && draw::gpu_shade ( kernel, busy_out, inputs, 1, params, 4 );
 	host::gpu_release ( kernel );

@@ -32,10 +32,12 @@ CXXFLAGS += -fno-pic -fno-pie
 ifeq ($(ARCH),arm64)
 CXXFLAGS += --target=aarch64-linux-gnu -mno-outline-atomics
 EMULATION ?= aarch64linux
+INTERP ?= /lib/ld-linux-aarch64.so.1
 endif
 endif
 
 EMULATION ?= elf_x86_64
+INTERP ?= /lib64/ld-linux-x86-64.so.2
 
 SOURCES = \
 	src/actions/args/args.cpp \
@@ -124,8 +126,10 @@ SOURCES = \
 	src/draw/gpu_kernels/gpu_kernels.cpp \
 	src/draw/gpu_mask/gpu_mask.cpp \
 	src/draw/gpu_place/gpu_place.cpp \
+	src/draw/gpu_program/gpu_program.cpp \
 	src/draw/icons/icons.cpp \
 	src/draw/path/path.cpp \
+	src/draw/shader_spirv/shader_spirv.cpp \
 	src/draw/shader_tree/shader_tree.cpp \
 	src/draw/shader_words/shader_words.cpp \
 	src/draw/strokes/strokes.cpp \
@@ -193,6 +197,7 @@ SOURCES = \
 	src/host/heap/heap.cpp \
 	src/host/pulse/pulse.cpp \
 	src/host/speaker/speaker.cpp \
+	src/host/vulkan/vulkan.cpp \
 	src/host/window/window.cpp \
 	src/host/x11/x11.cpp \
 	src/mcp/server/server.cpp \
@@ -516,8 +521,10 @@ HEADERS = \
 	src/draw/gpu_kernels/gpu_kernels.h \
 	src/draw/gpu_mask/gpu_mask.h \
 	src/draw/gpu_place/gpu_place.h \
+	src/draw/gpu_program/gpu_program.h \
 	src/draw/icons/icons.h \
 	src/draw/path/path.h \
+	src/draw/shader_spirv/shader_spirv.h \
 	src/draw/shader_tree/shader_tree.h \
 	src/draw/shader_words/shader_words.h \
 	src/draw/strokes/strokes.h \
@@ -587,6 +594,7 @@ HEADERS = \
 	src/host/pulse/pulse.h \
 	src/host/speaker/speaker.h \
 	src/host/syscalls/syscalls.h \
+	src/host/vulkan/vulkan.h \
 	src/host/win32/win32.h \
 	src/host/win32_desktop/win32_desktop.h \
 	src/host/win32_sound/win32_sound.h \
@@ -866,7 +874,9 @@ $(OUT)/slate: $(OBJECTS)
 ifeq ($(PLATFORM),macos)
 	$(MACLD) -arch $(MACHO_ARCH) -platform_version macos 11.0 11.0 -L stubs/macos -lSystem -weak_library stubs/macos/libobjc.tbd -weak_library stubs/macos/CoreFoundation.tbd -weak_library stubs/macos/CoreGraphics.tbd -weak_library stubs/macos/AppKit.tbd -dead_strip $(OBJECTS) -o $@
 else
-	$(LD) -m $(EMULATION) -static -nostdlib -e _start --gc-sections $(OBJECTS) -o $@
+	$(CXX) $(filter --target=%,$(CXXFLAGS)) -c stubs/linux/libc.s -o $(OUT)/libc_stub.o
+	$(LD) -m $(EMULATION) -shared -soname libc.so.6 $(OUT)/libc_stub.o -o $(OUT)/libc.so.6
+	$(LD) -m $(EMULATION) -nostdlib -dynamic-linker $(INTERP) -e _start --gc-sections $(OBJECTS) $(OUT)/libc.so.6 -o $@
 endif
 
 $(OUT)/obj/%.o: %.cpp

@@ -289,11 +289,17 @@
     <Filter Include="src\draw\gpu_place">
       <UniqueIdentifier>{0FEDA1EF-423F-4759-BC52-54BD959F110C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\draw\gpu_program">
+      <UniqueIdentifier>{10E23EAC-37F8-431B-A042-FB206D725F03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\draw\icons">
       <UniqueIdentifier>{86C79D8C-7ECA-44A8-BE55-F56ED4CD1C8C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\path">
       <UniqueIdentifier>{CAAC32B2-0768-4228-8A32-5651996D0885}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\draw\shader_spirv">
+      <UniqueIdentifier>{D65D96FB-6ACE-4786-9C86-A710F9AEC667}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\draw\shader_tree">
       <UniqueIdentifier>{42C208B3-46A6-4C60-B746-4A1655FBDE3F}</UniqueIdentifier>
@@ -507,6 +513,9 @@
     </Filter>
     <Filter Include="src\host\syscalls">
       <UniqueIdentifier>{E10C7EB3-03F5-455A-84A7-493C4AD8F284}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\vulkan">
+      <UniqueIdentifier>{99DFE77F-3D3B-4F8C-A1BF-320A2A7A086C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\win32">
       <UniqueIdentifier>{8E1D6BF7-F96E-493F-AEF1-842E6D2294D5}</UniqueIdentifier>
@@ -1635,11 +1644,17 @@
     <ClCompile Include="src\draw\gpu_place\gpu_place.cpp">
       <Filter>src\draw\gpu_place</Filter>
     </ClCompile>
+    <ClCompile Include="src\draw\gpu_program\gpu_program.cpp">
+      <Filter>src\draw\gpu_program</Filter>
+    </ClCompile>
     <ClCompile Include="src\draw\icons\icons.cpp">
       <Filter>src\draw\icons</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\path\path.cpp">
       <Filter>src\draw\path</Filter>
+    </ClCompile>
+    <ClCompile Include="src\draw\shader_spirv\shader_spirv.cpp">
+      <Filter>src\draw\shader_spirv</Filter>
     </ClCompile>
     <ClCompile Include="src\draw\shader_tree\shader_tree.cpp">
       <Filter>src\draw\shader_tree</Filter>
@@ -1841,6 +1856,9 @@
     </ClCompile>
     <ClCompile Include="src\host\speaker\speaker.cpp">
       <Filter>src\host\speaker</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\vulkan\vulkan.cpp">
+      <Filter>src\host\vulkan</Filter>
     </ClCompile>
     <ClCompile Include="src\host\window\window.cpp">
       <Filter>src\host\window</Filter>
@@ -2805,11 +2823,17 @@
     <ClInclude Include="src\draw\gpu_place\gpu_place.h">
       <Filter>src\draw\gpu_place</Filter>
     </ClInclude>
+    <ClInclude Include="src\draw\gpu_program\gpu_program.h">
+      <Filter>src\draw\gpu_program</Filter>
+    </ClInclude>
     <ClInclude Include="src\draw\icons\icons.h">
       <Filter>src\draw\icons</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\path\path.h">
       <Filter>src\draw\path</Filter>
+    </ClInclude>
+    <ClInclude Include="src\draw\shader_spirv\shader_spirv.h">
+      <Filter>src\draw\shader_spirv</Filter>
     </ClInclude>
     <ClInclude Include="src\draw\shader_tree\shader_tree.h">
       <Filter>src\draw\shader_tree</Filter>
@@ -3017,6 +3041,9 @@
     </ClInclude>
     <ClInclude Include="src\host\syscalls\syscalls.h">
       <Filter>src\host\syscalls</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\vulkan\vulkan.h">
+      <Filter>src\host\vulkan</Filter>
     </ClInclude>
     <ClInclude Include="src\host\win32\win32.h">
       <Filter>src\host\win32</Filter>
