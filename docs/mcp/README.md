@@ -85,7 +85,9 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_duplicate` | Copies a layer with its keyframes. |
 | `slate_shape_trim` | Shows part of a shape's outline with `start`, `end` and `offset` in percent; `draw_seconds=1` keyframes it to draw itself on. Adds `trim_start`, `trim_end` and `trim_offset`. |
 | `slate_shape_repeat` | Draws `copies` of a shape, each stepped by `offset`, `rotation` and `scale`. Adds `repeat_copies`, `repeat_offset`, `repeat_rotation` and `repeat_scale`. |
-| `slate_text_animate` | Brings a text layer in or out letter by letter: `preset` type, pop, rise or spin, `at` in or out, `seconds`. It adds `range_start`, `range_end`, `range_soft`, `char_offset`, `char_scale` and `char_rotation`, which keyframe like any property. |
+| `slate_text_animate` | Brings a text layer in or out letter by letter: `preset` type, pop, rise, spin or fade, `at` in or out, `seconds`. It adds `range_start`, `range_end`, `range_soft`, `char_offset`, `char_scale`, `char_rotation` and for fade `char_opacity`, which keyframe like any property. |
+| `slate_text_range` | Sets a text layer's range selector: `unit` letters, words or lines, `start`, `end` and `soft` in percent, and what the selected part gets: `opacity`, `color`, `offset` as x,y, `scale` and `rotation`. |
+| `slate_text_box` | Turns a text layer into paragraph text that wraps inside a `width` by `height` box, or back to point text with width 0. |
 | `slate_font_list` | Lists the installed font families with their styles; optional `family` (part of a name) and `most`. |
 | `slate_font_add` | Adds a .ttf, .otf or .ttc file at `path` to this session's fonts without installing it. |
 | `slate_text_font` | Sets a text layer's `family` and optional `style` (such as Bold Italic); optional `layer` and `comp`. Without a family the layer goes back to the system face. |

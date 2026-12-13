@@ -54,6 +54,10 @@ Text uses any installed TrueType or OpenType family, read and kerned by Slate's 
 
 ![Text in three installed families](docs/media/fonts.png)
 
+Range selectors count by letters, words or lines and change opacity, color, position, size and turn, and paragraph boxes wrap text:
+
+![Word color, a letter fade and a paragraph box](docs/media/text_selectors.png)
+
 Captions keep the bold, italic, underline, color and placement written in their .srt or .vtt tags:
 
 ![Styled captions](docs/media/styled_captions.png)

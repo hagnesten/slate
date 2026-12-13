@@ -1,0 +1,13 @@
+comp_create name="Type" width=1920 height=1080 duration=4
+comp_set background=#14181d
+layer_add_text text="Every word can take its own color" name=Words size=96 color=#f2f2f2
+property_set property=position value=960,260
+text_range unit=words start=40 end=70 soft=0 color=#e6c34a
+layer_add_text text="Letters fade in one by one" name=Fade size=84 color=#9ad0ff
+property_set property=position value=960,430
+text_range unit=letters start=55 end=100 soft=40 opacity=10
+layer_add_text text="A paragraph box wraps long lines of text to its width and keeps them inside, line after line, with the alignment you choose." name=Box size=48 color=#f2f2f2 align=left
+property_set property=position value=420,560
+text_box width=1080 height=400
+text_range unit=lines start=50 end=100 soft=0 color=#e5484d
+layer_select layer=Box
