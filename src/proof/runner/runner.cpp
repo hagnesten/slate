@@ -17,6 +17,8 @@
 #include "proof/grade_proof/grade_proof.h"
 #include "proof/stream_proof/stream_proof.h"
 #include "proof/join_proof/join_proof.h"
+#include "proof/text_proof/text_proof.h"
+#include "proof/angle_proof/angle_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -151,6 +153,8 @@ const proof::entry proof::entries [ ] = {
 	{ "point_curves_grade_by_hand", point_curves_grade_by_hand },
 	{ "queue_streams_to_disk_and_is_kept", queue_streams_to_disk_and_is_kept },
 	{ "joined_clips_blend_across_the_cut", joined_clips_blend_across_the_cut },
+	{ "text_selects_words_lines_and_boxes", text_selects_words_lines_and_boxes },
+	{ "multicam_angles_cut_live", multicam_angles_cut_live },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },

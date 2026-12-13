@@ -246,6 +246,7 @@ SOURCES = \
 	src/proof/sound_proof/sound_proof.cpp \
 	src/proof/stream_proof/stream_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
+	src/proof/text_proof/text_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
 	src/studio/app/app.cpp \
@@ -520,6 +521,7 @@ HEADERS = \
 	src/proof/sound_proof/sound_proof.h \
 	src/proof/stream_proof/stream_proof.h \
 	src/proof/studio_proof/studio_proof.h \
+	src/proof/text_proof/text_proof.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/workbench_proof/workbench_proof.h \
 	src/studio/app/app.h \
