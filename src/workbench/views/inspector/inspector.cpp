@@ -254,6 +254,16 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 		inspector_expression ( on, each.name.get ( ), column, tall );
 	}
 
+	if ( heard ) {
+		studio::cut_top ( column, studio::px ( 8.0f ) );
+		studio::divider_across ( column.x, column.y, column.w );
+		inspector_caption ( studio::cut_top ( column, tall ), "Speech" );
+		inspector_choice ( studio::stage_id ( "speech_captions", id ), studio::cut_top ( column, tall ), "Word-timed captions", "Transcribe", "caption_transcribe " );
+		inspector_choice ( studio::stage_id ( "speech_text", id ), studio::cut_top ( column, tall ), "Transcript with word times", "Transcribe", "speech_transcribe " );
+		inspector_choice ( studio::stage_id ( "speech_quiet", id ), studio::cut_top ( column, tall ), "Quiet stretches", "Remove", "silence_remove " );
+		inspector_choice ( studio::stage_id ( "speech_beats", id ), studio::cut_top ( column, tall ), "Beats", "Mark", "beat_markers " );
+	}
+
 	for ( int32_t i = 0; i < on.masks.count ( ); i++ ) {
 		base::writer title;
 

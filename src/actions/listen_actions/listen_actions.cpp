@@ -3,6 +3,10 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "comp/mix/mix.h"
+#include "media/speech/speech_model/speech_model.h"
+#include "media/speech/speech_mel/speech_mel.h"
+#include "media/speech/speech_transcribe/speech_transcribe.h"
+#include "host/environment/environment.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -176,6 +180,225 @@ bool actions::caption_detect ( const base::json& args, base::json& result, base:
 	return true;
 }
 
+bool actions::listen_transcript ( const base::json& args, comp::composition*& in, media::speech_result& out, base::writer& error ) {
+	media::sound mixed;
+	base::list < float > samples;
+	char kept [ 512 ] = { };
+	const char* folder = base::json_text ( args, "model", "" );
+
+	in = args_comp ( args, error );
+
+	if ( !in )
+		return false;
+
+	if ( !folder [ 0 ] && media::speech_kept.loaded )
+		folder = media::speech_kept.folder.get ( );
+
+	if ( !folder [ 0 ] && host::environment_read ( "SLATE_SPEECH_MODEL", kept, 512 ) )
+		folder = kept;
+
+	media::speech_model* model = media::speech_shared ( folder, error );
+
+	if ( !model )
+		return false;
+
+	if ( !comp::mix_heard ( *in ) ) {
+		error.add ( "'" ).add ( in->name.get ( ) ).add ( "' has no sound to listen to; add a layer with audio first" );
+
+		return false;
+	}
+
+	comp::mix_range ( *in, 0.0, in->duration, mixed );
+	media::speech_mono ( mixed, samples );
+
+	if ( !media::speech_transcribe ( *model, samples, true, out ) ) {
+		error.add ( "the speech model could not read this sound" );
+
+		return false;
+	}
+
+	return true;
+}
+
+void actions::listen_cues ( const media::speech_result& said, int32_t per, double longest, base::list < media::cue >& out ) {
+	base::writer line;
+	int32_t held = 0;
+	double from = 0.0;
+	double to = 0.0;
+
+	out.clear ( );
+
+	for ( const media::speech_segment& segment : said.segments ) {
+		int32_t total = segment.words.count ( );
+		int32_t groups = ( total + per - 1 ) / base::most ( per, 1 );
+		int32_t group = 0;
+		int32_t ends = groups > 0 ? ( total + groups - 1 ) / groups : total;
+
+		for ( int32_t w = 0; w < total; w++ ) {
+			const media::speech_word& word = segment.words [ w ];
+			const char* text = word.text.get ( );
+
+			while ( *text == ' ' )
+				text++;
+
+			if ( !*text )
+				continue;
+
+			bool apart = held > 0 && ( w >= ends || held >= per || word.to - from > longest || word.from - to > 0.6 );
+
+			if ( apart ) {
+				media::cue& made = out.emplace ( );
+
+				made.from = from;
+				made.to = to;
+				made.words = base::text ( line.get ( ) );
+				line.clear ( );
+				held = 0;
+
+				if ( w >= ends ) {
+					group++;
+					ends = w + ( total - w + ( groups - group ) - 1 ) / base::most ( groups - group, 1 );
+				}
+			}
+
+			if ( held == 0 )
+				from = word.from;
+
+			line.add ( held > 0 ? " " : "" ).add ( text );
+			to = base::most ( word.to, from + 0.05 );
+			held++;
+		}
+
+		if ( held > 0 ) {
+			media::cue& made = out.emplace ( );
+
+			made.from = from;
+			made.to = to;
+			made.words = base::text ( line.get ( ) );
+			line.clear ( );
+			held = 0;
+		}
+	}
+}
+
+bool actions::transcribe_speech ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = nullptr;
+	media::speech_result said;
+	base::writer whole;
+	base::json list;
+	int32_t words = 0;
+
+	if ( !listen_transcript ( args, in, said, error ) )
+		return false;
+
+	list.kind = base::json_kind::ARRAY;
+
+	for ( const media::speech_segment& segment : said.segments ) {
+		base::json made;
+		base::json spoken;
+
+		made.kind = base::json_kind::OBJECT;
+		spoken.kind = base::json_kind::ARRAY;
+		base::json_put ( made, "from", segment.from );
+		base::json_put ( made, "to", segment.to );
+		base::json_put ( made, "text", segment.text.get ( ) );
+
+		for ( const media::speech_word& word : segment.words ) {
+			base::json one;
+			const char* text = word.text.get ( );
+
+			while ( *text == ' ' )
+				text++;
+
+			one.kind = base::json_kind::OBJECT;
+			base::json_put ( one, "word", text );
+			base::json_put ( one, "from", word.from );
+			base::json_put ( one, "to", word.to );
+			base::json_put ( one, "probability", static_cast < double > ( word.probability ) );
+			base::json_add ( spoken ) = one;
+			words++;
+		}
+
+		base::json_set ( made, "words" ) = spoken;
+		base::json_add ( list ) = made;
+		whole.add ( segment.text.get ( ), segment.text.size );
+	}
+
+	const char* text = whole.size ( ) > 0 ? whole.get ( ) : "";
+
+	while ( *text == ' ' )
+		text++;
+
+	base::json_put ( result, "comp", in->name.get ( ) );
+	base::json_put ( result, "text", text );
+	base::json_put ( result, "words", static_cast < double > ( words ) );
+	base::json_put ( result, "seconds", said.seconds );
+	base::json_set ( result, "segments" ) = list;
+
+	return true;
+}
+
+bool actions::caption_transcribe ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = nullptr;
+	media::speech_result said;
+	base::list < media::cue > cues;
+	int32_t per = static_cast < int32_t > ( base::json_number ( args, "per", 7.0 ) );
+	double longest = base::json_number ( args, "longest", 6.0 );
+	float fill [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	int32_t count = 0;
+	int32_t words = 0;
+
+	if ( per < 1 || per > 40 || longest < 0.5 || longest > 60.0 || !args_values ( base::json_text ( args, "color", "#ffffff" ), fill, count ) || count < 3 ) {
+		error.add ( "per must be 1 to 40 words, longest 0.5 to 60 seconds and color like #ffffff" );
+
+		return false;
+	}
+
+	if ( !listen_transcript ( args, in, said, error ) )
+		return false;
+
+	float size = static_cast < float > ( base::json_number ( args, "size", static_cast < double > ( in->height ) / 18.0 ) );
+
+	if ( size < 1.0f || size > 4000.0f ) {
+		error.add ( "size must be 1 to 4000" );
+
+		return false;
+	}
+
+	listen_cues ( said, per, longest, cues );
+
+	if ( cues.empty ( ) ) {
+		error.add ( "no words were heard in '" ).add ( in->name.get ( ) ).add ( "'" );
+
+		return false;
+	}
+
+	for ( const media::speech_segment& segment : said.segments )
+		words += segment.words.count ( );
+
+	base::json list;
+
+	list.kind = base::json_kind::ARRAY;
+
+	for ( const media::cue& each : cues ) {
+		base::json made;
+
+		caption_place ( *in, each, size, fill );
+		made.kind = base::json_kind::OBJECT;
+		base::json_put ( made, "from", each.from );
+		base::json_put ( made, "to", each.to );
+		base::json_put ( made, "text", each.words.get ( ) );
+		base::json_add ( list ) = made;
+	}
+
+	base::json_put ( result, "comp", in->name.get ( ) );
+	base::json_put ( result, "captions", static_cast < double > ( cues.count ( ) ) );
+	base::json_put ( result, "words", static_cast < double > ( words ) );
+	base::json_set ( result, "cues" ) = list;
+
+	return true;
+}
+
 bool actions::beat_markers ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = args_comp ( args, error );
 	media::sound mixed;
@@ -323,6 +546,20 @@ void actions::listen_actions_add ( ) {
 	with_number ( detect, "shortest", false, "Sounds shorter than this are ignored, in seconds" );
 	with_number ( detect, "size", false, "Font size in pixels" );
 	with_text ( detect, "color", false, "Text color, for example #ffffff" );
+
+	action& heard = registry_add ( "speech_transcribe", "Transcribe speech", "Composition", "Runs the built-in speech recognizer over the composition's sound and returns what is said, sentence by sentence, with the start and end of every word.", transcribe_speech, false );
+
+	with_text ( heard, "comp", false, "Composition name; the open one when left out" );
+	with_text ( heard, "model", false, "Folder holding a Whisper model in safetensors form; SLATE_SPEECH_MODEL when left out" );
+
+	action& written = registry_add ( "caption_transcribe", "Captions from transcript", "Layer", "Transcribes the composition's speech with the built-in recognizer and adds word-timed captions that follow what is said.", caption_transcribe, true );
+
+	with_text ( written, "comp", false, "Composition name; the open one when left out" );
+	with_text ( written, "model", false, "Folder holding a Whisper model in safetensors form; SLATE_SPEECH_MODEL when left out" );
+	with_number ( written, "per", false, "Most words in one caption; 7 when left out" );
+	with_number ( written, "longest", false, "Longest caption in seconds; 6 when left out" );
+	with_number ( written, "size", false, "Font size in pixels" );
+	with_text ( written, "color", false, "Text color, for example #ffffff" );
 
 	action& beat = registry_add ( "beat_markers", "Markers on beats", "Composition", "Listens for beats and sharp hits in the sound and puts a marker on each one.", beat_markers, true );
 
