@@ -29,6 +29,10 @@ namespace comp {
 
 	extern uint64_t project_stamp;
 
+	extern void ( *project_more_write ) ( base::json& out );
+
+	extern void ( *project_more_read ) ( const base::json& from );
+
 	void project_reset ( );
 
 	uint64_t project_id ( );

@@ -191,6 +191,7 @@
     <ClCompile Include="src\media\sound\flac\flac.cpp" />
     <ClCompile Include="src\media\sound\listen\listen.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
+    <ClCompile Include="src\media\spill\spill.cpp" />
     <ClCompile Include="src\media\text\captions\captions.cpp" />
     <ClCompile Include="src\media\video\avc\avc_build\avc_build.cpp" />
     <ClCompile Include="src\media\video\avc\avc_cabac\avc_cabac.cpp" />
@@ -224,6 +225,7 @@
     <ClCompile Include="src\media\video\prores\prores.cpp" />
     <ClCompile Include="src\media\video\vc3\vc3.cpp" />
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp" />
+    <ClCompile Include="src\output\keep\keep.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
@@ -240,6 +242,7 @@
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\solve_proof\solve_proof.cpp" />
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp" />
+    <ClCompile Include="src\proof\stream_proof\stream_proof.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp" />
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp" />
@@ -459,6 +462,7 @@
     <ClInclude Include="src\media\sound\flac\flac.h" />
     <ClInclude Include="src\media\sound\listen\listen.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
+    <ClInclude Include="src\media\spill\spill.h" />
     <ClInclude Include="src\media\text\captions\captions.h" />
     <ClInclude Include="src\media\video\avc\avc_build\avc_build.h" />
     <ClInclude Include="src\media\video\avc\avc_cabac\avc_cabac.h" />
@@ -492,6 +496,7 @@
     <ClInclude Include="src\media\video\prores\prores.h" />
     <ClInclude Include="src\media\video\vc3\vc3.h" />
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h" />
+    <ClInclude Include="src\output\keep\keep.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
@@ -508,6 +513,7 @@
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\solve_proof\solve_proof.h" />
     <ClInclude Include="src\proof\sound_proof\sound_proof.h" />
+    <ClInclude Include="src\proof\stream_proof\stream_proof.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />

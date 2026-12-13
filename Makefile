@@ -190,6 +190,7 @@ SOURCES = \
 	src/media/sound/flac/flac.cpp \
 	src/media/sound/listen/listen.cpp \
 	src/media/sound/wav/wav.cpp \
+	src/media/spill/spill.cpp \
 	src/media/text/captions/captions.cpp \
 	src/media/video/avc/avc_build/avc_build.cpp \
 	src/media/video/avc/avc_cabac/avc_cabac.cpp \
@@ -223,6 +224,7 @@ SOURCES = \
 	src/media/video/prores/prores.cpp \
 	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
+	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
@@ -239,6 +241,7 @@ SOURCES = \
 	src/proof/runner/runner.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
+	src/proof/stream_proof/stream_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
@@ -458,6 +461,7 @@ HEADERS = \
 	src/media/sound/flac/flac.h \
 	src/media/sound/listen/listen.h \
 	src/media/sound/wav/wav.h \
+	src/media/spill/spill.h \
 	src/media/text/captions/captions.h \
 	src/media/video/avc/avc_build/avc_build.h \
 	src/media/video/avc/avc_cabac/avc_cabac.h \
@@ -491,6 +495,7 @@ HEADERS = \
 	src/media/video/prores/prores.h \
 	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
+	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
 	src/proof/anim_proof/anim_proof.h \
@@ -507,6 +512,7 @@ HEADERS = \
 	src/proof/runner/runner.h \
 	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
+	src/proof/stream_proof/stream_proof.h \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/workbench_proof/workbench_proof.h \

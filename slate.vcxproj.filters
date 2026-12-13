@@ -565,6 +565,9 @@
     <Filter Include="src\media\sound\wav">
       <UniqueIdentifier>{42A710F4-9567-4392-8991-10847D003097}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\spill">
+      <UniqueIdentifier>{72C3D541-E12C-409B-B6E5-1A2170D2374F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\text">
       <UniqueIdentifier>{B53D0548-18C2-4425-87F0-2EC289D19114}</UniqueIdentifier>
     </Filter>
@@ -679,6 +682,9 @@
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\output\keep">
+      <UniqueIdentifier>{FE765ACA-F463-4F50-8F8B-D8B8CEC6A7E0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output\preset">
       <UniqueIdentifier>{CFA2D1A9-8572-46A9-B60D-635EE8F96123}</UniqueIdentifier>
     </Filter>
@@ -729,6 +735,9 @@
     </Filter>
     <Filter Include="src\proof\sound_proof">
       <UniqueIdentifier>{93798179-C12F-4DD3-98B8-5368BC66642F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\stream_proof">
+      <UniqueIdentifier>{87D6F668-80B9-47E8-9D2C-33C450FF4180}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\studio_proof">
       <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
@@ -1377,6 +1386,9 @@
     <ClCompile Include="src\media\sound\wav\wav.cpp">
       <Filter>src\media\sound\wav</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\spill\spill.cpp">
+      <Filter>src\media\spill</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\text\captions\captions.cpp">
       <Filter>src\media\text\captions</Filter>
     </ClCompile>
@@ -1476,6 +1488,9 @@
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp">
       <Filter>src\media\video\vc3_tables</Filter>
     </ClCompile>
+    <ClCompile Include="src\output\keep\keep.cpp">
+      <Filter>src\output\keep</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\preset\preset.cpp">
       <Filter>src\output\preset</Filter>
     </ClCompile>
@@ -1523,6 +1538,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp">
       <Filter>src\proof\sound_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\stream_proof\stream_proof.cpp">
+      <Filter>src\proof\stream_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
       <Filter>src\proof\studio_proof</Filter>
@@ -2175,6 +2193,9 @@
     <ClInclude Include="src\media\sound\wav\wav.h">
       <Filter>src\media\sound\wav</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\spill\spill.h">
+      <Filter>src\media\spill</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\text\captions\captions.h">
       <Filter>src\media\text\captions</Filter>
     </ClInclude>
@@ -2274,6 +2295,9 @@
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h">
       <Filter>src\media\video\vc3_tables</Filter>
     </ClInclude>
+    <ClInclude Include="src\output\keep\keep.h">
+      <Filter>src\output\keep</Filter>
+    </ClInclude>
     <ClInclude Include="src\output\preset\preset.h">
       <Filter>src\output\preset</Filter>
     </ClInclude>
@@ -2321,6 +2345,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\sound_proof\sound_proof.h">
       <Filter>src\proof\sound_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\stream_proof\stream_proof.h">
+      <Filter>src\proof\stream_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\studio_proof\studio_proof.h">
       <Filter>src\proof\studio_proof</Filter>

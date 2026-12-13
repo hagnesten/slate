@@ -4,6 +4,7 @@
 #include "comp/compose/compose.h"
 #include "output/queue/queue.h"
 #include "output/preset/preset.h"
+#include "output/keep/keep.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "media/images/png/png.h"
@@ -388,6 +389,9 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 }
 
 void actions::render_actions_add ( ) {
+	comp::project_more_write = output::queue_keep_write;
+	comp::project_more_read = output::queue_keep_read;
+
 	action& add = registry_add ( "render_add", "Add to render queue", "Composition", "Queues a composition for export as an MP4, QuickTime or AVI movie with sound, an animated GIF, or a numbered PNG or JPEG sequence.", render_add, false );
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );

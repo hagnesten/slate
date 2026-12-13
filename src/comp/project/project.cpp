@@ -9,6 +9,10 @@ comp::history comp::history_now;
 
 uint64_t comp::project_stamp = 1;
 
+void ( *comp::project_more_write ) ( base::json& out ) = nullptr;
+
+void ( *comp::project_more_read ) ( const base::json& from ) = nullptr;
+
 void comp::project_reset ( ) {
 	project_now = project { };
 	history_now = history { };
@@ -179,6 +183,10 @@ bool comp::project_save ( const char* path ) {
 	base::writer text;
 
 	project_write ( whole );
+
+	if ( project_more_write )
+		project_more_write ( whole );
+
 	base::json_write ( whole, text );
 
 	if ( !host::write_file ( path, text.get ( ), text.size ( ) ) )
@@ -199,6 +207,9 @@ bool comp::project_load ( const char* path ) {
 
 	if ( !project_read ( whole ) )
 		return false;
+
+	if ( project_more_read )
+		project_more_read ( whole );
 
 	history_now = history { };
 	project_now.path = base::text ( path );

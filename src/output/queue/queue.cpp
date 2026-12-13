@@ -86,6 +86,10 @@ output::job* output::queue_find ( uint64_t id ) {
 void output::queue_fail ( job& which, const char* note ) {
 	which.state = job_state::FAILED;
 	which.note = base::text ( note );
+	host::stream_close ( which.film.disk.out );
+	host::stream_close ( which.movie.disk.out );
+	host::stream_close ( which.reel.disk.out );
+	host::stream_close ( which.bundle.disk.out );
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
 	which.reel = media::mov_writer { };
@@ -123,8 +127,15 @@ bool output::queue_frame ( job& which ) {
 	if ( which.format.is ( "gif" ) ) {
 		base::list < uint32_t > pixels;
 
-		if ( which.done == 0 )
+		if ( which.done == 0 ) {
 			media::gif_begin ( which.film, frame.width, frame.height );
+
+			if ( !media::spill_start ( which.film.disk, which.path.get ( ) ) ) {
+				queue_fail ( which, "Could not create the file" );
+
+				return false;
+			}
+		}
 
 		pixels.resize ( frame.width * frame.height );
 
@@ -172,6 +183,12 @@ bool output::queue_frame ( job& which ) {
 
 		if ( which.done == 0 && !quick && !boxed )
 			media::avi_begin ( which.movie, frame.width, frame.height, source->rate, loud ? comp::footage_rate : 0 );
+
+		if ( which.done == 0 && !media::spill_start ( boxed ? which.bundle.disk : quick ? which.reel.disk : which.movie.disk, which.path.get ( ) ) ) {
+			queue_fail ( which, "Could not create the file" );
+
+			return false;
+		}
 
 		image.width = frame.width;
 		image.height = frame.height;
@@ -262,7 +279,7 @@ bool output::queue_frame ( job& which ) {
 	if ( which.format.is ( "gif" ) ) {
 		media::gif_end ( which.film );
 
-		if ( !host::write_file ( which.path.get ( ), which.film.file.data ( ), which.film.file.count ( ) ) ) {
+		if ( !media::spill_finish ( which.film.disk, which.film.file ) ) {
 			queue_fail ( which, "Could not write the file" );
 
 			return false;
@@ -274,7 +291,7 @@ bool output::queue_frame ( job& which ) {
 	if ( which.format.is ( "avi" ) ) {
 		media::avi_end ( which.movie );
 
-		if ( !host::write_file ( which.path.get ( ), which.movie.file.data ( ), which.movie.file.count ( ) ) ) {
+		if ( !media::spill_finish ( which.movie.disk, which.movie.file ) ) {
 			queue_fail ( which, "Could not write the file" );
 
 			return false;
@@ -287,7 +304,7 @@ bool output::queue_frame ( job& which ) {
 		media::mkv_end ( which.bundle );
 		which.coder = media::avc_encoder { };
 
-		if ( !host::write_file ( which.path.get ( ), which.bundle.file.data ( ), which.bundle.file.count ( ) ) ) {
+		if ( !media::spill_finish ( which.bundle.disk, which.bundle.file ) ) {
 			queue_fail ( which, "Could not write the file" );
 
 			return false;
@@ -300,7 +317,7 @@ bool output::queue_frame ( job& which ) {
 		media::mov_end ( which.reel );
 		which.coder = media::avc_encoder { };
 
-		if ( !host::write_file ( which.path.get ( ), which.reel.file.data ( ), which.reel.file.count ( ) ) ) {
+		if ( !media::spill_finish ( which.reel.disk, which.reel.file ) ) {
 			queue_fail ( which, "Could not write the file" );
 
 			return false;
@@ -344,5 +361,12 @@ bool output::queue_step ( int32_t frames ) {
 }
 
 void output::queue_reset ( ) {
+	for ( job& each : queue_now.jobs ) {
+		host::stream_close ( each.film.disk.out );
+		host::stream_close ( each.movie.disk.out );
+		host::stream_close ( each.reel.disk.out );
+		host::stream_close ( each.bundle.disk.out );
+	}
+
 	queue_now = queue_state { };
 }
