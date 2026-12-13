@@ -87,6 +87,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_add_light` | Adds a point light with `color`, `intensity` and `ambient` that shades 3D layers. |
 | `slate_track_point` | Follows a spot in the picture from `x`,`y` over `from` to `to` and records its path on a new null layer; with `x2`,`y2` it follows a second spot too and keys rotation and scale. Returns a confidence from 0 to 1. |
 | `slate_track_stabilize` | Moves a layer against a `track` so the tracked spot stays still, cancelling rotation and scale too when the track has them. |
+| `slate_stabilize_warp` | Smooths a shaky `layer`: measures whole-frame motion, smooths the path over `smoothness` seconds and keys the layer onto it, zooming in when `crop` is on. |
 | `slate_track_plane` | Follows a flat surface from four `corners` through a `layer` and pins a `target` layer onto it with a keyed corner pin. |
 | `slate_track_attach` | Makes a layer follow a `track`, keeping where it sits on the first tracked frame. |
 | `slate_caption_import` | Reads an .srt or .vtt file into timed caption layers. |

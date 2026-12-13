@@ -1,0 +1,19 @@
+comp_create name=Texture width=1500 height=900 rate=24 duration=2
+layer_add_solid name=Street width=1500 height=900
+fx_fractal_noise size=60 contrast=250 evolution=20
+fx_tint
+comp_create name=Handheld width=1280 height=720 rate=24 duration=2
+layer_add_comp source=Texture name=Shot
+key_add property=position time=0 value=640,360
+key_add property=position time=0.25 value=652,354
+key_add property=position time=0.5 value=631,368
+key_add property=position time=0.75 value=648,350
+key_add property=position time=1 value=628,371
+key_add property=position time=1.25 value=655,362
+key_add property=position time=1.5 value=634,352
+key_add property=position time=1.75 value=650,369
+comp_create name=Steady width=1280 height=720 rate=24 duration=2
+comp_set background=#1b2330
+layer_add_comp source=Handheld name=Plate
+stabilize_warp smoothness=1
+comp_time time=1
