@@ -88,6 +88,11 @@ bool proof::timeline_tools_drag_clips ( ) {
 	c = comp::composition_find ( *cut, "C" );
 
 	bool moved = c && base::absolute ( static_cast < float > ( c->in_point - 6.5 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->out_point - 9.0 ) ) < 0.06f;
+
+	pointer_click ( page, row.x + studio::px ( 304.0f ) - studio::px ( 16.0f ), lane_c.y + lane_c.h * 0.5f, 0.7 );
+	c = comp::composition_find ( *cut, "C" );
+
+	bool guided = c && c->guide;
 	int32_t refused = actions::script_run ( "timeline_tool tool=razor", out );
 
 	actions::script_run ( "timeline_tool tool=select", out );
@@ -95,7 +100,7 @@ bool proof::timeline_tools_drag_clips ( ) {
 	studio::frame_now = kept;
 	comp::project_reset ( );
 
-	return rippled && rolled && moved && refused == 1;
+	return rippled && rolled && moved && guided && refused == 1;
 }
 
 bool proof::timecode_counts_frames ( ) {
