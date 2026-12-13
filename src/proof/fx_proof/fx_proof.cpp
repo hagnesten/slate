@@ -189,6 +189,34 @@ bool proof::puppet_pins_bend_layers ( ) {
 	return bends && slides && rests && kept && removed && refused == 3 && cleared;
 }
 
+bool proof::maps_push_pixels_by_layers_and_handles ( ) {
+	base::writer out;
+	draw::canvas pushed;
+	draw::canvas bent;
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Push width=100 height=50 rate=10 duration=1\nlayer_add_solid name=Map color=#ffffff width=100 height=50\nlayer_add_shape name=Bar shape=rectangle width=20 color=#ff0000\nproperty_set property=size value=20,50\nproperty_set property=position value=40,25\nfx_layer_displace map_layer=2 horizontal=10 vertical=0", out ) == 0;
+	comp::composition* push = comp::project_find ( "Push" );
+	const comp::layer* bar = push ? comp::composition_find ( *push, "Bar" ) : nullptr;
+
+	if ( !built || !bar )
+		return false;
+
+	comp::layer_picture ( *push, *bar, 0.0, pushed, 0 );
+
+	bool moved = pixel_channel ( pushed, 25, 25, 3 ) > 0.9f && pixel_channel ( pushed, 45, 25, 3 ) < 0.1f;
+
+	fx_picture ( bent );
+	fx_run ( "mesh_warp", bent, "right", 10.0f );
+
+	bool warped = pixel_channel ( bent, 55, 24, 3 ) > 0.9f && pixel_channel ( bent, 20, 24, 3 ) > 0.9f && pixel_channel ( bent, 5, 24, 3 ) < 0.1f;
+
+	comp::project_reset ( );
+
+	return moved && warped && fx::catalog_now.count ( ) >= 263;
+}
+
 bool proof::refine_matte_snaps_to_edges ( ) {
 	draw::canvas picture;
 

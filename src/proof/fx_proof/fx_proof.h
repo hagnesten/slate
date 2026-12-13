@@ -26,6 +26,8 @@ namespace proof {
 
 	bool refine_matte_snaps_to_edges ( );
 
+	bool maps_push_pixels_by_layers_and_handles ( );
+
 	bool object_removal_fills_from_time_and_edges ( );
 
 	bool effect_catalog_is_complete ( );
