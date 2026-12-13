@@ -19,7 +19,7 @@ bool actions::lut_apply ( const base::json& args, base::json& result, base::writ
 
 	const comp::footage* source = comp::project_find_footage ( key );
 
-	if ( !source || source->look.size < 2 ) {
+	if ( !source || !media::lut_ready ( source->look ) ) {
 		error.add ( "no lookup table '" ).add ( key ).add ( "'; import a .cube file first with footage_import" );
 
 		return false;
@@ -35,6 +35,7 @@ bool actions::lut_apply ( const base::json& args, base::json& result, base::writ
 	base::json_put ( result, "layer", on->name.get ( ) );
 	base::json_put ( result, "lut", source->name.get ( ) );
 	base::json_put ( result, "size", static_cast < double > ( source->look.size ) );
+	base::json_put ( result, "curve", static_cast < double > ( source->look.line ) );
 	base::json_put ( result, "effects", static_cast < double > ( on->effects.count ( ) ) );
 
 	return true;

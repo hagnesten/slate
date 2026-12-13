@@ -45,8 +45,8 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 
 	if ( each.missing )
 		size.add ( "Missing" );
-	else if ( each.look.size >= 2 )
-		size.add ( "LUT " ).number ( each.look.size );
+	else if ( media::lut_ready ( each.look ) )
+		size.add ( "LUT " ).number ( each.look.size >= 2 ? each.look.size : each.look.line );
 	else if ( heard )
 		size.fixed ( media::sound_length ( each.audio ), 2 ).add ( " s" );
 	else

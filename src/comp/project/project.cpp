@@ -83,7 +83,7 @@ comp::footage* comp::project_footage ( uint64_t id ) {
 const media::lut* comp::project_look ( uint64_t id ) {
 	const footage* found = project_footage ( id );
 
-	return found && found->look.size >= 2 ? &found->look : nullptr;
+	return found && media::lut_ready ( found->look ) ? &found->look : nullptr;
 }
 
 comp::footage* comp::project_find_footage ( const char* key ) {

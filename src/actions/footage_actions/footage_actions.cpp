@@ -34,9 +34,12 @@ bool actions::footage_import ( const base::json& args, base::json& result, base:
 }
 
 void actions::describe_footage ( const comp::footage& from, base::json& out ) {
-	if ( from.look.size >= 2 ) {
+	if ( media::lut_ready ( from.look ) ) {
 		base::json_put ( out, "kind", "lut" );
 		base::json_put ( out, "size", static_cast < double > ( from.look.size ) );
+
+		if ( from.look.line >= 2 )
+			base::json_put ( out, "curve", static_cast < double > ( from.look.line ) );
 
 		return;
 	}
@@ -100,7 +103,7 @@ bool actions::layer_add_footage ( const base::json& args, base::json& result, ba
 		return false;
 	}
 
-	if ( source->look.size >= 2 ) {
+	if ( media::lut_ready ( source->look ) ) {
 		error.add ( "'" ).add ( key ).add ( "' is a lookup table, not a picture; put it on a layer with lut_apply" );
 
 		return false;

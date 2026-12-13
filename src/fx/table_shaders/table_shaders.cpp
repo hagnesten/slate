@@ -40,12 +40,19 @@ const char* const fx::curves_shade =
 	"rgb = decode(c) * under.w; out = vec(rgb.x, rgb.y, rgb.z, under.w);";
 
 void fx::lut_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], float* extra, base::list < float >& table ) {
-	const media::lut* found = looks_source ? looks_source ( static_cast < uint64_t > ( values [ 0 ] [ 0 ] + 0.5f ) ) : nullptr;
+	const media::lut* given = looks_source ? looks_source ( static_cast < uint64_t > ( values [ 0 ] [ 0 ] + 0.5f ) ) : nullptr;
+	media::lut baked;
+	const media::lut* found = given;
 
 	extra [ 1 ] = 0.0f;
 
-	if ( !found || found->size < 2 || found->rgb.count ( ) < found->size * found->size * found->size * 3 )
+	if ( !given || !media::lut_ready ( *given ) )
 		return;
+
+	if ( given->line >= 2 ) {
+		media::lut_bake ( *given, media::lut_bake_size, baked );
+		found = &baked;
+	}
 
 	extra [ 0 ] = static_cast < float > ( found->size );
 	extra [ 1 ] = 1.0f;
