@@ -10,6 +10,22 @@ comp::layer* comp::composition_layer ( composition& in, uint64_t id ) {
 	return nullptr;
 }
 
+comp::bus* comp::composition_bus ( composition& in, uint64_t id ) {
+	for ( bus& each : in.buses )
+		if ( each.id == id )
+			return &each;
+
+	return nullptr;
+}
+
+const comp::bus* comp::composition_bus ( const composition& in, uint64_t id ) {
+	for ( const bus& each : in.buses )
+		if ( each.id == id )
+			return &each;
+
+	return nullptr;
+}
+
 comp::layer* comp::composition_find ( composition& in, const char* key ) {
 	int64_t number = 0;
 
@@ -107,6 +123,19 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 		base::json_put ( made, "offset", each.offset );
 	}
 
+	for ( const bus& each : from.buses ) {
+		base::json& made = base::json_add ( base::json_set ( out, "buses" ) );
+
+		base::json_put ( made, "id", static_cast < double > ( each.id ) );
+		base::json_put ( made, "name", each.name.get ( ) );
+		base::json_put ( made, "volume", static_cast < double > ( each.volume ) );
+		base::json_put ( made, "pan", static_cast < double > ( each.pan ) );
+		base::json_put ( made, "muted", each.muted );
+	}
+
+	if ( from.master != 0.0f )
+		base::json_put ( out, "master", static_cast < double > ( from.master ) );
+
 	base::json& layers = base::json_set ( out, "layers" );
 
 	layers.kind = base::json_kind::ARRAY;
@@ -165,6 +194,20 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 		made.source = static_cast < uint64_t > ( base::json_number ( angles->items [ i ], "source", 0.0 ) );
 		made.offset = base::json_number ( angles->items [ i ], "offset", 0.0 );
 	}
+
+	const base::json* buses = base::json_find ( from, "buses" );
+
+	for ( int32_t i = 0; buses && i < buses->items.count ( ); i++ ) {
+		bus& made = out.buses.emplace ( );
+
+		made.id = static_cast < uint64_t > ( base::json_number ( buses->items [ i ], "id", 0.0 ) );
+		made.name = base::text ( base::json_text ( buses->items [ i ], "name", "" ) );
+		made.volume = static_cast < float > ( base::json_number ( buses->items [ i ], "volume", 0.0 ) );
+		made.pan = static_cast < float > ( base::json_number ( buses->items [ i ], "pan", 0.0 ) );
+		made.muted = base::json_flag ( buses->items [ i ], "muted", false );
+	}
+
+	out.master = static_cast < float > ( base::json_number ( from, "master", 0.0 ) );
 
 	for ( const base::json& each : layers->items ) {
 		layer made;

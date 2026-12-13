@@ -138,6 +138,10 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 
 	if ( from.muted )
 		base::json_put ( out, "muted", true );
+
+	if ( from.bus != 0 )
+		base::json_put ( out, "bus", static_cast < double > ( from.bus ) );
+
 	base::json_put ( out, "deep", from.deep );
 	base::json_put ( out, "blend", static_cast < double > ( from.blend ) );
 	base::json_put ( out, "label", static_cast < double > ( from.label ) );
@@ -250,6 +254,7 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.locked = base::json_flag ( from, "locked", false );
 	out.guide = base::json_flag ( from, "guide", false );
 	out.muted = base::json_flag ( from, "muted", false );
+	out.bus = static_cast < uint64_t > ( base::json_number ( from, "bus", 0.0 ) );
 	out.deep = base::json_flag ( from, "deep", false );
 	out.blend = static_cast < int32_t > ( base::json_number ( from, "blend", 0.0 ) );
 	out.label = static_cast < int32_t > ( base::json_number ( from, "label", 0.0 ) );

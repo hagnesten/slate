@@ -45,6 +45,7 @@ namespace comp {
 		bool locked = false;
 		bool guide = false;
 		bool muted = false;
+		uint64_t bus = 0;
 		bool deep = false;
 		int32_t blend = 0;
 		int32_t label = 0;

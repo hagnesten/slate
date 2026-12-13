@@ -19,6 +19,14 @@ namespace comp {
 		base::text property;
 	};
 
+	struct bus {
+		uint64_t id = 0;
+		base::text name;
+		float volume = 0.0f;
+		float pan = 0.0f;
+		bool muted = false;
+	};
+
 	struct composition {
 		uint64_t id = 0;
 		base::text name;
@@ -35,8 +43,14 @@ namespace comp {
 		base::list < marker > markers;
 		base::list < exposed > controls;
 		base::list < angle > angles;
+		base::list < bus > buses;
+		float master = 0.0f;
 		base::list < layer > layers;
 	};
+
+	bus* composition_bus ( composition& in, uint64_t id );
+
+	const bus* composition_bus ( const composition& in, uint64_t id );
 
 	layer* composition_layer ( composition& in, uint64_t id );
 
