@@ -1129,6 +1129,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::canvas picture;
+	draw::cover covered;
 	draw::region kept = draw::region_now;
 	bool flat = layer_flat_now;
 
@@ -1226,7 +1227,6 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 		if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( )&& each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
 			draw::outline shape;
-			draw::cover covered;
 			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
 
 			if ( !layer_outline ( in, each, time, shape ) )
