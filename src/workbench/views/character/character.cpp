@@ -58,6 +58,15 @@ void workbench::character_view ( draw::rect area ) {
 	studio::divider_across ( body.x, body.y, body.w );
 	inspector_caption ( studio::cut_top ( body, tall ), "Type" );
 
+	base::writer face;
+
+	face.add ( chosen->font.empty ( ) ? "System" : chosen->font.get ( ) );
+
+	if ( !chosen->font_style.empty ( ) )
+		face.add ( " " ).add ( chosen->font_style.get ( ) );
+
+	inspector_choice ( studio::stage_id ( "font", id ), studio::cut_top ( body, tall ), "Font", face.get ( ), "text_font family=" );
+
 	for ( const char* name : settings ) {
 		comp::property* found = comp::layer_property ( *chosen, name );
 
@@ -92,6 +101,14 @@ void workbench::character_view ( draw::rect area ) {
 	draw::rect weight = studio::cut_top ( body, tall );
 	draw::rect bold { weight.x + studio::px ( 12.0f ), weight.y + studio::px ( 2.0f ), wide, weight.h - studio::px ( 4.0f ) };
 
-	if ( studio::button ( studio::stage_id ( "bold", id ), bold, "Bold", chosen->bold ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	draw::rect under { bold.x + wide + gap, bold.y, wide, bold.h };
+
+	if ( studio::button ( studio::stage_id ( "bold", id ), bold, "Bold", chosen->bold ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
 		character_set ( *chosen, "bold", "", !chosen->bold, true );
+
+		return;
+	}
+
+	if ( studio::button ( studio::stage_id ( "underline", id ), under, "Underline", chosen->underline ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		character_set ( *chosen, "underline", "", !chosen->underline, true );
 }

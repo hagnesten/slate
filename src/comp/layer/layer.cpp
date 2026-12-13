@@ -171,6 +171,17 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 		base::json_put ( out, "words", from.words.get ( ) );
 		base::json_put ( out, "align", from.align.get ( ) );
 		base::json_put ( out, "bold", from.bold );
+
+		if ( from.underline )
+			base::json_put ( out, "underline", true );
+
+		if ( !from.voice.empty ( ) )
+			base::json_put ( out, "voice", from.voice.get ( ) );
+
+		if ( !from.font.empty ( ) ) {
+			base::json_put ( out, "font", from.font.get ( ) );
+			base::json_put ( out, "font_style", from.font_style.get ( ) );
+		}
 	}
 
 	for ( int32_t i = 0; i < 4; i++ ) {
@@ -223,6 +234,10 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.words = base::text ( base::json_text ( from, "words", "" ) );
 	out.align = base::text ( base::json_text ( from, "align", "" ) );
 	out.bold = base::json_flag ( from, "bold", false );
+	out.underline = base::json_flag ( from, "underline", false );
+	out.voice = base::text ( base::json_text ( from, "voice", "" ) );
+	out.font = base::text ( base::json_text ( from, "font", "" ) );
+	out.font_style = base::text ( base::json_text ( from, "font_style", "" ) );
 	out.matte = static_cast < uint64_t > ( base::json_number ( from, "matte", 0.0 ) );
 	out.matte_mode = base::text ( base::json_text ( from, "matte_mode", "" ) );
 

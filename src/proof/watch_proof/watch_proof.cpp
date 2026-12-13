@@ -371,13 +371,13 @@ bool proof::character_panel_sets_type ( ) {
 	comp::layer* quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 	bool began = quote && quote->align.is ( "left" ) && !quote->bold;
 
-	pointer_click ( page, 1267.0f, 382.0f, 1.5 );
+	pointer_click ( page, 1267.0f, 410.0f, 1.5 );
 	watch_frames ( page, 1.6, 2.0 );
 	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 
 	bool centered = quote && quote->align.is ( "center" );
 
-	pointer_click ( page, 1160.0f, 414.0f, 2.5 );
+	pointer_click ( page, 1160.0f, 442.0f, 2.5 );
 	watch_frames ( page, 2.6, 3.0 );
 	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 

@@ -192,6 +192,9 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 		style.leading = leading [ 0 ];
 		style.align = which.align.is ( "left" ) ? 0 : which.align.is ( "right" ) ? 2 : 1;
 		style.bold = which.bold;
+		style.underline = which.underline;
+		style.font = which.font.get ( );
+		style.font_style = which.font_style.get ( );
 
 		if ( layer_property ( which, "range_start" ) ) {
 			float start [ 4 ] = { };

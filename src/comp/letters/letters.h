@@ -2,6 +2,7 @@
 
 #include "draw/path/path.h"
 #include "media/fonts/truetype/truetype.h"
+#include "base/writer/writer.h"
 
 namespace comp {
 	struct letters_style {
@@ -10,6 +11,9 @@ namespace comp {
 		float leading = 120.0f;
 		int32_t align = 1;
 		bool bold = false;
+		bool underline = false;
+		const char* font = nullptr;
+		const char* font_style = nullptr;
 		bool lively = false;
 		float range_start = 0.0f;
 		float range_end = 100.0f;
@@ -24,7 +28,9 @@ namespace comp {
 
 	float letters_weight ( const letters_style& style, int32_t index, int32_t count );
 
-	const media::font_face* letters_face ( bool bold );
+	const media::font_face* letters_face ( const letters_style& style );
+
+	bool letters_system_family ( base::writer& out );
 
 	void letters_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, draw::outline& out );
 

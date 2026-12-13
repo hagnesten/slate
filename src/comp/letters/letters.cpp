@@ -1,13 +1,38 @@
 #include "comp/letters/letters.h"
 #include "draw/type/type.h"
+#include "media/fonts/kerning/kerning.h"
+#include "media/fonts/library/library.h"
+#include "media/fonts/names/names.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const media::font_face* comp::letters_face ( bool bold ) {
+const media::font_face* comp::letters_face ( const letters_style& style ) {
+	if ( style.font && style.font [ 0 ] ) {
+		const char* wanted = style.font_style && style.font_style [ 0 ] ? style.font_style : style.bold ? "Bold" : "Regular";
+		const media::font_face* chosen = media::library_face ( style.font, wanted );
+
+		if ( chosen )
+			return chosen;
+	}
+
 	if ( !draw::type_load ( ) )
 		return nullptr;
 
-	return bold && draw::type_shared.faces [ 1 ].ready ? &draw::type_shared.faces [ 1 ] : &draw::type_shared.faces [ 0 ];
+	return style.bold && draw::type_shared.faces [ 1 ].ready ? &draw::type_shared.faces [ 1 ] : &draw::type_shared.faces [ 0 ];
+}
+
+bool comp::letters_system_family ( base::writer& out ) {
+	base::writer style;
+
+	out.clear ( );
+
+	if ( !draw::type_load ( ) )
+		return false;
+
+	const media::font_face& face = draw::type_shared.faces [ 0 ];
+	uint32_t at = media::font_table ( face, "name" );
+
+	return at && media::names_family ( face.file.data ( ) + at, media::font_table_size ( face, "name" ), out, style );
 }
 
 void comp::letters_ring ( const media::font_point* ring, int32_t count, float scale, float pen_x, float pen_y, draw::outline& out ) {
@@ -70,12 +95,17 @@ float comp::letters_line_width ( const media::font_face& face, const char* words
 	float scale = style.size / static_cast < float > ( face.units );
 	float wide = 0.0f;
 	int32_t at = 0;
+	int32_t before = 0;
 
 	while ( at < size ) {
 		uint32_t code = 0;
 
 		at += base::next_code ( words + at, code );
-		wide += media::font_advance ( face, media::font_glyph ( face, code ) ) * scale + style.tracking * style.size / 1000.0f;
+
+		int32_t glyph = media::font_glyph ( face, code );
+
+		wide += ( media::font_advance ( face, glyph ) + media::font_kern ( face, before, glyph ) ) * scale + style.tracking * style.size / 1000.0f;
+		before = glyph;
 	}
 
 	return wide;
@@ -104,7 +134,7 @@ float comp::letters_weight ( const letters_style& style, int32_t index, int32_t 
 }
 
 void comp::letters_outline ( const char* words, const letters_style& style, draw::outline& out ) {
-	const media::font_face* face = letters_face ( style.bold );
+	const media::font_face* face = letters_face ( style );
 	base::list < media::font_point > points;
 	float pen_y = 0.0f;
 	int32_t begin = 0;
@@ -126,6 +156,10 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 		float wide = letters_line_width ( *face, words + begin, end - begin, style );
 		float pen_x = style.align == 1 ? -wide * 0.5f : style.align == 2 ? -wide : 0.0f;
 		int32_t at = begin;
+		int32_t previous = 0;
+
+		if ( style.underline && wide > 0.0f )
+			draw::outline_rect ( out, pen_x, pen_y + style.size * 0.1f, wide, base::most ( style.size * 0.05f, 1.0f ), 0.0f );
 
 		while ( at < end ) {
 			uint32_t code = 0;
@@ -134,6 +168,9 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 
 			int32_t glyph = media::font_glyph ( *face, code );
 			int32_t ring = 0;
+
+			pen_x += media::font_kern ( *face, previous, glyph ) * scale;
+			previous = glyph;
 			int32_t before = out.xs.count ( );
 			float advance = media::font_advance ( *face, glyph ) * scale;
 
@@ -178,7 +215,7 @@ void comp::letters_outline ( const char* words, const letters_style& style, draw
 }
 
 float comp::letters_width ( const char* words, const letters_style& style ) {
-	const media::font_face* face = letters_face ( style.bold );
+	const media::font_face* face = letters_face ( style );
 	float most = 0.0f;
 	int32_t begin = 0;
 	int32_t total = base::length ( words );

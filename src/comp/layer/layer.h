@@ -51,7 +51,11 @@ namespace comp {
 		base::text form;
 		base::text words;
 		base::text align;
+		base::text font;
+		base::text font_style;
+		base::text voice;
 		bool bold = false;
+		bool underline = false;
 		bezier path;
 		base::list < mask > masks;
 		base::list < effect > effects;
