@@ -13,7 +13,48 @@ void fx::layer_displace_prepare ( const draw::canvas& picture, const float value
 		table = map.rgba;
 }
 
+void fx::environment_prepare ( const draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when, float* extra, base::list < float >& table ) {
+	int32_t source = static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f );
+	draw::canvas world;
+	bool fetched = values [ 1 ] [ 0 ] > 0.0f && source >= 1 && when.fetch_layer && when.fetch_layer ( when.from, source, when.time, world ) && world.width >= 2 && world.height >= 2;
+
+	extra [ 0 ] = fetched ? 1.0f : 0.0f;
+	extra [ 1 ] = fetched ? static_cast < float > ( world.width ) : 1.0f;
+	extra [ 2 ] = fetched ? static_cast < float > ( world.height ) : 1.0f;
+
+	if ( fetched )
+		table = world.rgba;
+}
+
 void fx::map_shaders_add ( ) {
+	shade_named ( "environment",
+		"weights = vec(0.2126, 0.7152, 0.0722, 0);"
+		"r = fetch_edge(in1, 1, 0); l = fetch_edge(in1, -1, 0); d = fetch_edge(in1, 0, 1); t = fetch_edge(in1, 0, -1);"
+		"lr = encode(vec(clamp(dot3(encode(clamp(r / max(r.w, 0.00000001), 0, 1)), weights), 0, 1), 0, 0, 0)).x * r.w;"
+		"ll = encode(vec(clamp(dot3(encode(clamp(l / max(l.w, 0.00000001), 0, 1)), weights), 0, 1), 0, 0, 0)).x * l.w;"
+		"ld = encode(vec(clamp(dot3(encode(clamp(d / max(d.w, 0.00000001), 0, 1)), weights), 0, 1), 0, 0, 0)).x * d.w;"
+		"lt = encode(vec(clamp(dot3(encode(clamp(t / max(t.w, 0.00000001), 0, 1)), weights), 0, 1), 0, 0, 0)).x * t.w;"
+		"gx = (lr - ll) * p2.x; gy = (ld - lt) * p2.x;"
+		"nx = (pos.x + 0.5) / size.x * 2 - 1 - gx; ny = (pos.y + 0.5) / size.y * 2 - 1 - gy; nz = 0.5;"
+		"span = sqrt(nx * nx + ny * ny + nz * nz);"
+		"around = angle(vec(nx / span, nz / span, 0, 0)) / 6.2831853 + 0.5 + p3.x / 360;"
+		"around = around - floor(around);"
+		"up = clamp(0.5 + ny / span * 0.5, 0, 1);"
+		"wide = p8.y; tall = p8.z;"
+		"fx = around * wide - 0.5; fy = up * tall - 0.5;"
+		"left = floor(fx); top = floor(fy); tx = fx - left; ty = fy - top;"
+		"v00 = step(0, left) * step(0, top) * (1 - step(wide, left)) * (1 - step(tall, top)) * step(0.0000001, (1 - tx) * (1 - ty));"
+		"v10 = step(0, left + 1) * step(0, top) * (1 - step(wide, left + 1)) * (1 - step(tall, top)) * step(0.0000001, tx * (1 - ty));"
+		"v01 = step(0, left) * step(0, top + 1) * (1 - step(wide, left)) * (1 - step(tall, top + 1)) * step(0.0000001, (1 - tx) * ty);"
+		"v11 = step(0, left + 1) * step(0, top + 1) * (1 - step(wide, left + 1)) * (1 - step(tall, top + 1)) * step(0.0000001, tx * ty);"
+		"seen = item((top * wide + left) * v00) * (1 - tx) * (1 - ty) * v00 + item((top * wide + left + 1) * v10) * tx * (1 - ty) * v10"
+		" + item(((top + 1) * wide + left) * v01) * (1 - tx) * ty * v01 + item(((top + 1) * wide + left + 1) * v11) * tx * ty * v11;"
+		"strength = clamp(p1.x / 100, 0, 1);"
+		"mixed = mix(under, seen * under.w, strength * seen.w);"
+		"use = step(0.5, p8.x) * step(0.0000001, under.w);"
+		"out = mix(under, vec(mixed.x, mixed.y, mixed.z, under.w), use);" );
+	prepare_named ( "environment", environment_prepare );
+
 	shade_named ( "layer_displace",
 		"own = step(0.5, p8.y);"
 		"guide = mix(under, item((pos.y * size.x + pos.x) * own), own);"
