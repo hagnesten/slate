@@ -361,6 +361,12 @@
     <Filter Include="src\fx\catalog">
       <UniqueIdentifier>{64D94D88-30BE-4A25-AF55-A68DB2A6E705}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\channel_math">
+      <UniqueIdentifier>{4B173293-FD6B-4018-B805-57B0C5B4752D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\channel_math_shaders">
+      <UniqueIdentifier>{FD35E558-687A-4335-AA4B-03D8E6040C1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\channel_shaders">
       <UniqueIdentifier>{0AB17B6C-4C34-4B06-8B4C-5CC1FCB88D3E}</UniqueIdentifier>
     </Filter>
@@ -420,6 +426,12 @@
     </Filter>
     <Filter Include="src\fx\grading_shaders">
       <UniqueIdentifier>{023F3B8B-0570-427C-B355-6C0D2C995511}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\grain_noise">
+      <UniqueIdentifier>{DBC8A943-4AEA-4643-8D88-E759EB3F030C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\grain_noise_shaders">
+      <UniqueIdentifier>{0E1EFEED-26D4-449A-9C43-861DD7C118E3}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\hue_shaders">
       <UniqueIdentifier>{E66A293A-D68E-4D75-9C11-3193527B9356}</UniqueIdentifier>
@@ -1815,6 +1827,12 @@
     <ClCompile Include="src\fx\catalog\catalog.cpp">
       <Filter>src\fx\catalog</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\channel_math\channel_math.cpp">
+      <Filter>src\fx\channel_math</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\channel_math_shaders\channel_math_shaders.cpp">
+      <Filter>src\fx\channel_math_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\channel_shaders\channel_shaders.cpp">
       <Filter>src\fx\channel_shaders</Filter>
     </ClCompile>
@@ -1874,6 +1892,12 @@
     </ClCompile>
     <ClCompile Include="src\fx\grading_shaders\grading_shaders.cpp">
       <Filter>src\fx\grading_shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\grain_noise\grain_noise.cpp">
+      <Filter>src\fx\grain_noise</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\grain_noise_shaders\grain_noise_shaders.cpp">
+      <Filter>src\fx\grain_noise_shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\hue_shaders\hue_shaders.cpp">
       <Filter>src\fx\hue_shaders</Filter>
@@ -3093,6 +3117,12 @@
     <ClInclude Include="src\fx\catalog\catalog.h">
       <Filter>src\fx\catalog</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\channel_math\channel_math.h">
+      <Filter>src\fx\channel_math</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\channel_math_shaders\channel_math_shaders.h">
+      <Filter>src\fx\channel_math_shaders</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\channel_shaders\channel_shaders.h">
       <Filter>src\fx\channel_shaders</Filter>
     </ClInclude>
@@ -3152,6 +3182,12 @@
     </ClInclude>
     <ClInclude Include="src\fx\grading_shaders\grading_shaders.h">
       <Filter>src\fx\grading_shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grain_noise\grain_noise.h">
+      <Filter>src\fx\grain_noise</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\grain_noise_shaders\grain_noise_shaders.h">
+      <Filter>src\fx\grain_noise_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\hue_shaders\hue_shaders.h">
       <Filter>src\fx\hue_shaders</Filter>

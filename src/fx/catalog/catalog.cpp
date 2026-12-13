@@ -56,6 +56,10 @@
 #include "fx/controls/controls.h"
 #include "fx/grading/grading.h"
 #include "fx/grading_shaders/grading_shaders.h"
+#include "fx/channel_math/channel_math.h"
+#include "fx/channel_math_shaders/channel_math_shaders.h"
+#include "fx/grain_noise/grain_noise.h"
+#include "fx/grain_noise_shaders/grain_noise_shaders.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -219,6 +223,8 @@ void fx::catalog_fill ( ) {
 	sounds_add ( );
 	controls_add ( );
 	grading_add ( );
+	channel_math_add ( );
+	grain_noise_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );
@@ -246,6 +252,8 @@ void fx::catalog_fill ( ) {
 	paint_shaders_add ( );
 	matte_shaders_add ( );
 	grading_shaders_add ( );
+	channel_math_shaders_add ( );
+	grain_noise_shaders_add ( );
 }
 
 const fx::kind* fx::catalog_find ( const char* name ) {

@@ -149,6 +149,8 @@ SOURCES = \
 	src/fx/brush_shaders/brush_shaders.cpp \
 	src/fx/brushes/brushes.cpp \
 	src/fx/catalog/catalog.cpp \
+	src/fx/channel_math/channel_math.cpp \
+	src/fx/channel_math_shaders/channel_math_shaders.cpp \
 	src/fx/channel_shaders/channel_shaders.cpp \
 	src/fx/channels/channels.cpp \
 	src/fx/color_shaders/color_shaders.cpp \
@@ -169,6 +171,8 @@ SOURCES = \
 	src/fx/grades/grades.cpp \
 	src/fx/grading/grading.cpp \
 	src/fx/grading_shaders/grading_shaders.cpp \
+	src/fx/grain_noise/grain_noise.cpp \
+	src/fx/grain_noise_shaders/grain_noise_shaders.cpp \
 	src/fx/hue_shaders/hue_shaders.cpp \
 	src/fx/joins/joins.cpp \
 	src/fx/key_shaders/key_shaders.cpp \
@@ -577,6 +581,8 @@ HEADERS = \
 	src/fx/brush_shaders/brush_shaders.h \
 	src/fx/brushes/brushes.h \
 	src/fx/catalog/catalog.h \
+	src/fx/channel_math/channel_math.h \
+	src/fx/channel_math_shaders/channel_math_shaders.h \
 	src/fx/channel_shaders/channel_shaders.h \
 	src/fx/channels/channels.h \
 	src/fx/color_shaders/color_shaders.h \
@@ -597,6 +603,8 @@ HEADERS = \
 	src/fx/grades/grades.h \
 	src/fx/grading/grading.h \
 	src/fx/grading_shaders/grading_shaders.h \
+	src/fx/grain_noise/grain_noise.h \
+	src/fx/grain_noise_shaders/grain_noise_shaders.h \
 	src/fx/hue_shaders/hue_shaders.h \
 	src/fx/joins/joins.h \
 	src/fx/key_shaders/key_shaders.h \

@@ -136,6 +136,8 @@
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp" />
     <ClCompile Include="src\fx\brushes\brushes.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
+    <ClCompile Include="src\fx\channel_math\channel_math.cpp" />
+    <ClCompile Include="src\fx\channel_math_shaders\channel_math_shaders.cpp" />
     <ClCompile Include="src\fx\channel_shaders\channel_shaders.cpp" />
     <ClCompile Include="src\fx\channels\channels.cpp" />
     <ClCompile Include="src\fx\color_shaders\color_shaders.cpp" />
@@ -156,6 +158,8 @@
     <ClCompile Include="src\fx\grades\grades.cpp" />
     <ClCompile Include="src\fx\grading\grading.cpp" />
     <ClCompile Include="src\fx\grading_shaders\grading_shaders.cpp" />
+    <ClCompile Include="src\fx\grain_noise\grain_noise.cpp" />
+    <ClCompile Include="src\fx\grain_noise_shaders\grain_noise_shaders.cpp" />
     <ClCompile Include="src\fx\hue_shaders\hue_shaders.cpp" />
     <ClCompile Include="src\fx\joins\joins.cpp" />
     <ClCompile Include="src\fx\key_shaders\key_shaders.cpp" />
@@ -564,6 +568,8 @@
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h" />
     <ClInclude Include="src\fx\brushes\brushes.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
+    <ClInclude Include="src\fx\channel_math\channel_math.h" />
+    <ClInclude Include="src\fx\channel_math_shaders\channel_math_shaders.h" />
     <ClInclude Include="src\fx\channel_shaders\channel_shaders.h" />
     <ClInclude Include="src\fx\channels\channels.h" />
     <ClInclude Include="src\fx\color_shaders\color_shaders.h" />
@@ -584,6 +590,8 @@
     <ClInclude Include="src\fx\grades\grades.h" />
     <ClInclude Include="src\fx\grading\grading.h" />
     <ClInclude Include="src\fx\grading_shaders\grading_shaders.h" />
+    <ClInclude Include="src\fx\grain_noise\grain_noise.h" />
+    <ClInclude Include="src\fx\grain_noise_shaders\grain_noise_shaders.h" />
     <ClInclude Include="src\fx\hue_shaders\hue_shaders.h" />
     <ClInclude Include="src\fx\joins\joins.h" />
     <ClInclude Include="src\fx\key_shaders\key_shaders.h" />
