@@ -719,7 +719,7 @@ anim::value anim::run_call ( run_state& state, const value& callee, const base::
 		}
 
 		for ( const comp::property& each : callee.layer->effects [ callee.index ].properties ) {
-			if ( !base::equal_loose ( each.name.get ( ), args [ 0 ].string.get ( ) ) )
+			if ( !base::equal_words ( each.name.get ( ), args [ 0 ].string.get ( ) ) )
 				continue;
 
 			made.kind = value_kind::PROPERTY;
@@ -994,7 +994,7 @@ anim::value anim::run_call ( run_state& state, const value& callee, const base::
 		for ( int32_t i = 0; i < callee.layer->effects.count ( ); i++ ) {
 			const fx::kind* known = fx::catalog_find ( callee.layer->effects [ i ].kind.get ( ) );
 
-			if ( args [ 0 ].kind == value_kind::STRING ? ( callee.layer->effects [ i ].kind.is ( args [ 0 ].string.get ( ) ) || ( known && base::equal_loose ( known->title, args [ 0 ].string.get ( ) ) ) ) : i + 1 == static_cast < int32_t > ( a [ 0 ] ) )
+			if ( args [ 0 ].kind == value_kind::STRING ? ( base::equal_words ( callee.layer->effects [ i ].kind.get ( ), args [ 0 ].string.get ( ) ) || ( known && base::equal_words ( known->title, args [ 0 ].string.get ( ) ) ) ) : i + 1 == static_cast < int32_t > ( a [ 0 ] ) )
 				made.index = made.index < 0 ? i : made.index;
 		}
 

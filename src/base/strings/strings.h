@@ -13,6 +13,8 @@ namespace base {
 
 	bool equal_loose ( const char* a, const char* b );
 
+	bool equal_words ( const char* a, const char* b );
+
 	bool starts ( const char* text, const char* head );
 
 	bool ends ( const char* text, const char* tail );

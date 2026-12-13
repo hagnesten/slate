@@ -41,6 +41,21 @@ bool base::equal_loose ( const char* a, const char* b ) {
 	return lower ( *a ) == lower ( *b );
 }
 
+bool base::equal_words ( const char* a, const char* b ) {
+	if ( !a || !b )
+		return a == b;
+
+	for ( ; *a && *b; a++, b++ ) {
+		char left = *a == '_' ? ' ' : lower ( *a );
+		char right = *b == '_' ? ' ' : lower ( *b );
+
+		if ( left != right )
+			return false;
+	}
+
+	return *a == *b;
+}
+
 bool base::starts ( const char* text, const char* head ) {
 	if ( !text || !head )
 		return false;
