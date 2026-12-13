@@ -4,6 +4,7 @@
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
 #include "media/video/avc_encode/avc_encoder/avc_encoder.h"
+#include "media/video/avi/avi.h"
 
 namespace proof {
 	bool checksums_match_published_values ( );
@@ -37,6 +38,10 @@ namespace proof {
 	bool h264_decodes_what_it_encodes ( );
 
 	bool h264_reorders_b_frames ( );
+
+	void avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out );
+
+	bool hardware_decoding_matches ( );
 
 	bool avc_matches ( const base::list < uint8_t >& setup, const base::list < uint8_t >& sample, const media::avc_encoder& coder );
 

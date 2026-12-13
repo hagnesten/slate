@@ -12,6 +12,7 @@
 #include "media/images/webp/webp.h"
 #include "media/video/avc/avc_decode/avc_decode.h"
 #include "media/video/avc/avc_frames/avc_frames.h"
+#include "host/vdec/vdec.h"
 #include "base/math/math.h"
 #include "draw/type/type.h"
 #include "base/memory/memory.h"
@@ -575,6 +576,91 @@ bool proof::h264_decodes_what_it_encodes ( ) {
 	host::print ( said.get ( ) );
 
 	return exact && close && moving && later_size < key_size * 3 && split_seen > 0 && wide_seen > 0 && intra8_seen > 0;
+}
+
+void proof::avc_test_movie ( int32_t width, int32_t height, int32_t frames, media::film& out ) {
+	media::avc_encoder* coder = new media::avc_encoder ( );
+	media::mov_writer made;
+	media::picture frame;
+	base::list < uint8_t > setup;
+	base::list < media::avc_access > units;
+
+	frame.width = width;
+	frame.height = height;
+	frame.rgba.resize ( width * height * 4 );
+	media::avc_encode_open ( *coder, width, height, 80, true );
+	media::avc_encode_setup ( *coder, setup );
+	media::mov_begin ( made, coder->width, coder->height, 25.0, 0, true );
+	media::mov_coded ( made, setup.data ( ), setup.count ( ) );
+
+	for ( int32_t step = 0; step <= frames; step++ ) {
+		units.clear ( );
+
+		if ( step < frames ) {
+			for ( int32_t p = 0; p < width * height; p++ ) {
+				int32_t x = p % width;
+				int32_t y = p / width;
+				bool dot = x >= 8 + step * 9 && x < 40 + step * 9 && y >= height / 3 && y < height / 3 + 40;
+
+				frame.rgba [ p * 4 ] = static_cast < uint8_t > ( dot ? 230 : ( x * 3 + y ) & 255 );
+				frame.rgba [ p * 4 + 1 ] = static_cast < uint8_t > ( dot ? 220 : ( x + y * 2 + step * 5 ) & 255 );
+				frame.rgba [ p * 4 + 2 ] = static_cast < uint8_t > ( dot ? 30 : ( 90 + ( x ^ y ) ) & 255 );
+				frame.rgba [ p * 4 + 3 ] = 255;
+			}
+
+			media::avc_encode_push ( *coder, frame, units );
+		} else {
+			media::avc_encode_flush ( *coder, units );
+		}
+
+		for ( const media::avc_access& unit : units ) {
+			media::mov_frame_shown ( made, unit.bytes.data ( ), unit.bytes.count ( ), unit.display );
+
+			if ( !unit.key )
+				media::mov_not_key ( made );
+		}
+	}
+
+	media::mov_end ( made );
+	delete coder;
+	out = media::film ( );
+	out.file = made.file;
+	media::mov_read ( out );
+}
+
+bool proof::hardware_decoding_matches ( ) {
+	media::film movie;
+	base::list < media::picture > soft;
+	bool kept = host::vdec_now.enabled;
+	int64_t before = host::vdec_now.decoded;
+	bool fine = true;
+
+	avc_test_movie ( 320, 176, 12, movie );
+	fine = movie.frames.count ( ) == 12;
+	host::vdec_now.enabled = false;
+	media::avc_players_now.players.clear ( );
+
+	for ( int32_t i = 0; fine && i < 12; i++ )
+		fine = media::film_picture ( movie, ( i * 5 ) % 12, soft.emplace ( ) );
+
+	host::vdec_now.enabled = true;
+	media::avc_players_now.players.clear ( );
+
+	for ( int32_t i = 0; fine && i < 12; i++ ) {
+		media::picture hard;
+
+		fine = media::film_picture ( movie, ( i * 5 ) % 12, hard ) && hard.rgba.count ( ) == soft [ i ].rgba.count ( ) && base::same ( hard.rgba.data ( ), soft [ i ].rgba.data ( ), hard.rgba.count ( ) );
+	}
+
+	bool used = host::vdec_now.decoded > before;
+	base::writer said;
+
+	said.add ( "hardware decoding: " ).add ( used ? "used, every frame matches the processor" : "not available here, frames came from the processor" ).add ( "\n" );
+	host::print ( said.get ( ) );
+	host::vdec_now.enabled = kept;
+	media::avc_players_now.players.clear ( );
+
+	return fine;
 }
 
 bool proof::h264_reorders_b_frames ( ) {

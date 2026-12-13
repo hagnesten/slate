@@ -76,6 +76,7 @@ const proof::entry proof::entries [ ] = {
 	{ "h264_stream_is_well_formed", h264_stream_is_well_formed },
 	{ "h264_decodes_what_it_encodes", h264_decodes_what_it_encodes },
 	{ "h264_reorders_b_frames", h264_reorders_b_frames },
+	{ "hardware_decoding_matches", hardware_decoding_matches },
 	{ "flac_round_trips_exactly", flac_round_trips_exactly },
 	{ "mkv_round_trips", mkv_round_trips },
 	{ "gif_reads_back_its_frames", gif_reads_back_its_frames },
