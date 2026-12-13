@@ -28,4 +28,8 @@ namespace proof {
 	bool timeline_tools_drag_clips ( );
 
 	bool speed_graph_handles_shape_keys ( );
+
+	bool pick_spot ( uint64_t id, draw::rect& out );
+
+	bool inspector_pickers_set_blend_and_matte ( );
 }

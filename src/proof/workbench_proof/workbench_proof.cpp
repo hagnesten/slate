@@ -1,6 +1,8 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/viewer/viewer.h"
+#include "workbench/views/inspector/inspector.h"
+#include "draw/blend/blend.h"
 #include "studio/capture/capture.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
@@ -156,6 +158,96 @@ bool proof::speed_graph_handles_shape_keys ( ) {
 	comp::project_reset ( );
 
 	return eased && dragged && refused == 2;
+}
+
+bool proof::pick_spot ( uint64_t id, draw::rect& out ) {
+	return studio::stage_find ( id, out );
+}
+
+bool proof::inspector_pickers_set_blend_and_matte ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Pick width=64 height=64 rate=10 duration=2\nlayer_add_solid name=Cutter\nlayer_add_solid name=Top", out ) == 0;
+	comp::composition* pick = comp::project_find ( "Pick" );
+	comp::layer* top = pick ? comp::composition_find ( *pick, "Top" ) : nullptr;
+
+	if ( !built || !top )
+		return false;
+
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( top->id ), studio::stage_id ( "inspector_layer" ) );
+	uint64_t blend = studio::stage_id ( "blend", id );
+	uint64_t matte = studio::stage_id ( "matte", id );
+	int32_t multiply = -1;
+	draw::rect spot;
+
+	for ( int32_t i = 0; i < draw::blend_count; i++ )
+		if ( base::equal ( draw::blend_names [ i ], "multiply" ) )
+			multiply = i;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.0 );
+
+	if ( multiply < 0 || !pick_spot ( blend, spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.1 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.2 );
+
+	if ( !pick_spot ( studio::stage_id ( multiply, blend ), spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.3 );
+	top = comp::composition_find ( *pick, "Top" );
+
+	bool blended = top && base::equal ( draw::blend_names [ top->blend ], "multiply" ) && workbench::inspector_now.picking == 0;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.4 );
+
+	if ( !pick_spot ( matte, spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.5 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.6 );
+
+	if ( !pick_spot ( studio::stage_id ( 1, matte ), spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.7 );
+	top = comp::composition_find ( *pick, "Top" );
+
+	const comp::layer* cutter = comp::composition_find ( *pick, "Cutter" );
+	bool matted = top && cutter && top->matte == cutter->id;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.8 );
+
+	uint64_t mode = studio::stage_id ( "matte_mode", id );
+
+	if ( !pick_spot ( mode, spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 0.9 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, 1.0 );
+
+	if ( !pick_spot ( studio::stage_id ( 2, mode ), spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 1.1 );
+	top = comp::composition_find ( *pick, "Top" );
+
+	bool luma = top && top->matte_mode.is ( "luma" );
+
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	workbench::inspector_now.picking = 0;
+	comp::project_reset ( );
+
+	return blended && matted && luma;
 }
 
 bool proof::timecode_counts_frames ( ) {
