@@ -190,6 +190,7 @@ SOURCES = \
 	src/fx/warps/warps.cpp \
 	src/fx/wipe_shaders/wipe_shaders.cpp \
 	src/fx/wipes/wipes.cpp \
+	src/host/alsa/alsa.cpp \
 	src/host/clock/clock.cpp \
 	src/host/cocoa/cocoa.cpp \
 	src/host/coreaudio/coreaudio.cpp \
@@ -349,6 +350,7 @@ SOURCES = \
 	src/output/queue/queue.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
+	src/proof/alsa_proof/alsa_proof.cpp \
 	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/av1_proof/av1_proof.cpp \
@@ -592,6 +594,7 @@ HEADERS = \
 	src/fx/warps/warps.h \
 	src/fx/wipe_shaders/wipe_shaders.h \
 	src/fx/wipes/wipes.h \
+	src/host/alsa/alsa.h \
 	src/host/clock/clock.h \
 	src/host/cocoa/cocoa.h \
 	src/host/coreaudio/coreaudio.h \
@@ -777,6 +780,7 @@ HEADERS = \
 	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \
 	src/proof/aac_samples/aac_samples.h \
+	src/proof/alsa_proof/alsa_proof.h \
 	src/proof/angle_proof/angle_proof.h \
 	src/proof/anim_proof/anim_proof.h \
 	src/proof/av1_proof/av1_proof.h \

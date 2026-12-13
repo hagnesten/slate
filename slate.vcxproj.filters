@@ -487,6 +487,9 @@
     <Filter Include="src\host">
       <UniqueIdentifier>{B58417C9-21EF-4D58-929B-7C3DA9EC0833}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\alsa">
+      <UniqueIdentifier>{1DF257E3-FCBC-4FED-B217-126E53BE4A4C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\clock">
       <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
     </Filter>
@@ -1089,6 +1092,9 @@
     </Filter>
     <Filter Include="src\proof\aac_samples">
       <UniqueIdentifier>{2D7A2A37-A008-401B-9739-456A6B468D5D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\alsa_proof">
+      <UniqueIdentifier>{575DD7E5-F4FB-474A-AB89-AF694060D0AC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\angle_proof">
       <UniqueIdentifier>{9E3DE99A-B8BD-406A-8631-2D1B972E4906}</UniqueIdentifier>
@@ -1857,6 +1863,9 @@
     <ClCompile Include="src\fx\wipes\wipes.cpp">
       <Filter>src\fx\wipes</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\alsa\alsa.cpp">
+      <Filter>src\host\alsa</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
     </ClCompile>
@@ -2333,6 +2342,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp">
       <Filter>src\proof\aac_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\alsa_proof\alsa_proof.cpp">
+      <Filter>src\proof\alsa_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\angle_proof\angle_proof.cpp">
       <Filter>src\proof\angle_proof</Filter>
@@ -3057,6 +3069,9 @@
     <ClInclude Include="src\fx\wipes\wipes.h">
       <Filter>src\fx\wipes</Filter>
     </ClInclude>
+    <ClInclude Include="src\host\alsa\alsa.h">
+      <Filter>src\host\alsa</Filter>
+    </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
     </ClInclude>
@@ -3611,6 +3626,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\aac_samples\aac_samples.h">
       <Filter>src\proof\aac_samples</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\alsa_proof\alsa_proof.h">
+      <Filter>src\proof\alsa_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\angle_proof\angle_proof.h">
       <Filter>src\proof\angle_proof</Filter>

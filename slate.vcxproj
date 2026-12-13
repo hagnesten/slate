@@ -177,6 +177,7 @@
     <ClCompile Include="src\fx\warps\warps.cpp" />
     <ClCompile Include="src\fx\wipe_shaders\wipe_shaders.cpp" />
     <ClCompile Include="src\fx\wipes\wipes.cpp" />
+    <ClCompile Include="src\host\alsa\alsa.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\cocoa\cocoa.cpp" />
     <ClCompile Include="src\host\coreaudio\coreaudio.cpp" />
@@ -336,6 +337,7 @@
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp" />
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp" />
+    <ClCompile Include="src\proof\alsa_proof\alsa_proof.cpp" />
     <ClCompile Include="src\proof\angle_proof\angle_proof.cpp" />
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp" />
     <ClCompile Include="src\proof\av1_proof\av1_proof.cpp" />
@@ -579,6 +581,7 @@
     <ClInclude Include="src\fx\warps\warps.h" />
     <ClInclude Include="src\fx\wipe_shaders\wipe_shaders.h" />
     <ClInclude Include="src\fx\wipes\wipes.h" />
+    <ClInclude Include="src\host\alsa\alsa.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\cocoa\cocoa.h" />
     <ClInclude Include="src\host\coreaudio\coreaudio.h" />
@@ -764,6 +767,7 @@
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h" />
     <ClInclude Include="src\proof\aac_proof\aac_proof.h" />
     <ClInclude Include="src\proof\aac_samples\aac_samples.h" />
+    <ClInclude Include="src\proof\alsa_proof\alsa_proof.h" />
     <ClInclude Include="src\proof\angle_proof\angle_proof.h" />
     <ClInclude Include="src\proof\anim_proof\anim_proof.h" />
     <ClInclude Include="src\proof\av1_proof\av1_proof.h" />
