@@ -1,0 +1,4 @@
+psd_import path=docs/captures/layers.psd name=Poster
+layer_set layer=Disc blend=multiply
+comp_time time=1
+layer_select layer=Disc

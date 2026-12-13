@@ -102,6 +102,10 @@ Panels move between the left, right and bottom of each workspace by dragging the
 
 ![Rearranged panels](docs/media/panels.png)
 
+Photoshop files import as compositions with one layer per Photoshop layer, keeping places, opacity, blend modes and visibility:
+
+![Photoshop layers as a composition](docs/media/psd_layers.png)
+
 The Mixer panel has faders for the master, each bus and each sound layer; layers are routed to buses that sum them before the master:
 
 ![Mixer with buses](docs/media/mixer.png)
