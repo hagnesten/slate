@@ -234,6 +234,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	inspector_choice ( studio::stage_id ( "add_fx", id ), studio::cut_top ( column, tall ), "Effects", "Add", "fx_" );
 	inspector_choice ( studio::stage_id ( "smooth_keys", id ), studio::cut_top ( column, tall ), "Keyframes", "Smooth", "key_smooth property=" );
 	inspector_choice ( studio::stage_id ( "sketch_path", id ), studio::cut_top ( column, tall ), "Motion", "Sketch", "motion_sketch points=" );
+	inspector_choice ( studio::stage_id ( "paint_layer", id ), studio::cut_top ( column, tall ), "Paint", on.strokes.empty ( ) ? "Add" : "Add stroke", "paint_stroke tool=brush points=" );
 	studio::cut_top ( column, studio::px ( 8.0f ) );
 
 	float total = column.y + inspector_now.scroll - body.y;
