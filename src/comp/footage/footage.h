@@ -11,6 +11,12 @@
 #include "base/writer/writer.h"
 
 namespace comp {
+	struct footage_scratch {
+		media::picture image;
+	};
+
+	extern footage_scratch footage_scratch_now;
+
 	struct footage_fill_job {
 		const media::picture* from = nullptr;
 		draw::canvas* out = nullptr;

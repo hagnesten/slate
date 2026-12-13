@@ -660,7 +660,10 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 
 	for ( const avc_shown& each : player.shown ) {
 		if ( each.index == index ) {
-			out = each.image;
+			out.width = each.image.width;
+			out.height = each.image.height;
+			out.rgba.resize ( each.image.rgba.count ( ) );
+			host::share_copy ( out.rgba.data ( ), each.image.rgba.data ( ), static_cast < size_t > ( each.image.rgba.count ( ) ) );
 
 			return true;
 		}
@@ -705,7 +708,10 @@ bool media::avc_film_picture ( const film& from, int32_t index, picture& out ) {
 			avc_convert ( decoder, slot, place.image );
 
 			if ( place.index == index ) {
-				out = place.image;
+				out.width = place.image.width;
+				out.height = place.image.height;
+				out.rgba.resize ( place.image.rgba.count ( ) );
+				host::share_copy ( out.rgba.data ( ), place.image.rgba.data ( ), static_cast < size_t > ( place.image.rgba.count ( ) ) );
 
 				return true;
 			}

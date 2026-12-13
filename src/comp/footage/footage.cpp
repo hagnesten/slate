@@ -30,6 +30,8 @@ base::list < comp::footage_shown > comp::footage_cache_now;
 
 int32_t comp::footage_cache_next = 0;
 
+comp::footage_scratch comp::footage_scratch_now;
+
 void comp::footage_fill ( const media::picture& from, draw::canvas& out, int32_t space ) {
 	int32_t used = space >= 0 && space < media::space_count ? space : 0;
 	media::curve transfer = media::spaces [ used ].transfer;
@@ -418,7 +420,7 @@ double comp::footage_length ( const footage& from ) {
 }
 
 const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) {
-	media::picture image;
+	media::picture& image = footage_scratch_now.image;
 
 	if ( from.film.frames.empty ( ) )
 		return from.pixels;
