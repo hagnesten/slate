@@ -1,0 +1,11 @@
+comp_create name=Chrome width=1280 height=720 duration=4
+comp_set background=#1b2330
+layer_add_solid name=Room width=1280 height=720
+fx_gradient start=#ff9a1a end=#1a6cff angle=0
+layer_set shown=false
+layer_add_text text="CHROME" name=Logo
+property_set property=font_size value=220
+property_set property=position value=640,360
+fx_bevel
+fx_environment environment_layer=2 strength=85 bump=40
+comp_time time=1
