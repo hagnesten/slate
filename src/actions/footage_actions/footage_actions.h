@@ -5,6 +5,8 @@
 namespace actions {
 	bool footage_import ( const base::json& args, base::json& result, base::writer& error );
 
+	bool footage_browse ( const base::json& args, base::json& result, base::writer& error );
+
 	void describe_footage ( const comp::footage& from, base::json& out );
 
 	bool footage_list ( const base::json& args, base::json& result, base::writer& error );

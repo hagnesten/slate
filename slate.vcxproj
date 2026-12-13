@@ -202,6 +202,7 @@
     <ClCompile Include="src\host\darwin\darwin.cpp" />
     <ClCompile Include="src\host\entry\entry.cpp" />
     <ClCompile Include="src\host\environment\environment.cpp" />
+    <ClCompile Include="src\host\file_pick\file_pick.cpp" />
     <ClCompile Include="src\host\files\files.cpp" />
     <ClCompile Include="src\host\gpu\gpu.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
@@ -635,6 +636,7 @@
     <ClInclude Include="src\host\darwin\darwin.h" />
     <ClInclude Include="src\host\entry\entry.h" />
     <ClInclude Include="src\host\environment\environment.h" />
+    <ClInclude Include="src\host\file_pick\file_pick.h" />
     <ClInclude Include="src\host\files\files.h" />
     <ClInclude Include="src\host\gpu\gpu.h" />
     <ClInclude Include="src\host\heap\heap.h" />

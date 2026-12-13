@@ -215,6 +215,7 @@ SOURCES = \
 	src/host/darwin/darwin.cpp \
 	src/host/entry/entry.cpp \
 	src/host/environment/environment.cpp \
+	src/host/file_pick/file_pick.cpp \
 	src/host/files/files.cpp \
 	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
@@ -648,6 +649,7 @@ HEADERS = \
 	src/host/darwin/darwin.h \
 	src/host/entry/entry.h \
 	src/host/environment/environment.h \
+	src/host/file_pick/file_pick.h \
 	src/host/files/files.h \
 	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \

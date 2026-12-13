@@ -98,7 +98,13 @@ void workbench::bin_view ( draw::rect area ) {
 	draw::outline_round ( target, row, studio::px ( studio::radius_control ), 1.0f, studio::ink ( studio::tone::LINE ) );
 	draw::icon_draw ( target, draw::icon::SEARCH, row.x + studio::px ( 8.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( studio::tone::INK_FAINT ) );
 	studio::label ( draw::rect { row.x + studio::px ( 32.0f ), row.y, row.w - studio::px ( 40.0f ), row.h }, "Search", draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ) );
-	studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT );
+	if ( studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT ) ) {
+		base::json args;
+		base::json result;
+		base::writer error;
+
+		actions::registry_call ( "footage_browse", args, result, error );
+	}
 	studio::divider_across ( tools.x, tools.y + tools.h - 1.0f, tools.w );
 
 	if ( count == 0 )

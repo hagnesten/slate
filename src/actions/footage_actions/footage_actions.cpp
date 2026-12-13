@@ -4,6 +4,51 @@
 #include "actions/args/args.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+#include "host/file_pick/file_pick.h"
+#include "host/window/window.h"
+
+bool actions::footage_browse ( const base::json& args, base::json& result, base::writer& error ) {
+	base::list < base::text > chosen;
+	base::json& brought = base::json_set ( result, "imported" );
+	int32_t failed = 0;
+
+	brought.kind = base::json_kind::ARRAY;
+
+	if ( !host::window_now.handle ) {
+		error.add ( "import with a file dialog needs the Slate window; use footage_import path= instead" );
+
+		return false;
+	}
+
+	if ( !host::pick_files ( host::window_now.handle, chosen ) ) {
+		error.add ( "no files were chosen" );
+
+		return false;
+	}
+
+	for ( const base::text& each : chosen ) {
+		base::json one;
+		base::json made;
+		base::writer why;
+
+		base::json_put ( one, "path", each.get ( ) );
+
+		if ( !footage_import ( one, made, why ) ) {
+			failed++;
+
+			if ( error.size ( ) > 0 )
+				error.add ( "; " );
+
+			error.add ( each.get ( ) ).add ( ": " ).add ( why.get ( ) );
+
+			continue;
+		}
+
+		base::json_add ( brought ) = made;
+	}
+
+	return failed < chosen.count ( );
+}
 
 bool actions::footage_import ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* path = base::json_text ( args, "path", "" );
@@ -291,7 +336,8 @@ void actions::footage_actions_add ( ) {
 
 	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, lossless WebP, SVG, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
 
-	with_keys ( with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" ), "Ctrl+I" );
+	with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" );
+	with_keys ( registry_add ( "footage_browse", "Import files", "File", "Opens the system file dialog and imports every file chosen in it, several at once if you like. Needs the Slate window; scripts and tools use footage_import with a path.", footage_browse, true ), "Ctrl+I" );
 	with_number ( bring, "rate", false, "Frames per second for a picture sequence; 24 when left out" );
 	registry_add ( "footage_list", "List footage", "File", "Lists the imported files with their sizes.", footage_list, false );
 

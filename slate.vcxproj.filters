@@ -565,6 +565,9 @@
     <Filter Include="src\host\environment">
       <UniqueIdentifier>{A1F2C126-D5B8-4774-82CE-C63847F99530}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\file_pick">
+      <UniqueIdentifier>{9A5BF807-2BAD-46BF-865C-06252306DC68}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\files">
       <UniqueIdentifier>{9D96454B-1177-4B72-8216-057E77F6F598}</UniqueIdentifier>
     </Filter>
@@ -2025,6 +2028,9 @@
     <ClCompile Include="src\host\environment\environment.cpp">
       <Filter>src\host\environment</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\file_pick\file_pick.cpp">
+      <Filter>src\host\file_pick</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\files\files.cpp">
       <Filter>src\host\files</Filter>
     </ClCompile>
@@ -3317,6 +3323,9 @@
     </ClInclude>
     <ClInclude Include="src\host\environment\environment.h">
       <Filter>src\host\environment</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\file_pick\file_pick.h">
+      <Filter>src\host\file_pick</Filter>
     </ClInclude>
     <ClInclude Include="src\host\files\files.h">
       <Filter>src\host\files</Filter>
