@@ -181,6 +181,7 @@ SOURCES = \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
 	src/fx/simulate/simulate.cpp \
+	src/fx/simulate_shaders/simulate_shaders.cpp \
 	src/fx/sounds/sounds.cpp \
 	src/fx/strokes/strokes.cpp \
 	src/fx/stylize/stylize.cpp \
@@ -601,6 +602,7 @@ HEADERS = \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \
 	src/fx/simulate/simulate.h \
+	src/fx/simulate_shaders/simulate_shaders.h \
 	src/fx/sounds/sounds.h \
 	src/fx/strokes/strokes.h \
 	src/fx/stylize/stylize.h \

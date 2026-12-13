@@ -457,6 +457,9 @@
     <Filter Include="src\fx\simulate">
       <UniqueIdentifier>{D4634F54-4B94-469C-BC42-6A7FAAA190C3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\simulate_shaders">
+      <UniqueIdentifier>{80FF0BC7-C4AF-4ADC-8E93-03D29C723F09}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\sounds">
       <UniqueIdentifier>{5212681A-1F34-4434-9D8C-D4B67DF2B900}</UniqueIdentifier>
     </Filter>
@@ -1887,6 +1890,9 @@
     <ClCompile Include="src\fx\simulate\simulate.cpp">
       <Filter>src\fx\simulate</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\simulate_shaders\simulate_shaders.cpp">
+      <Filter>src\fx\simulate_shaders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\sounds\sounds.cpp">
       <Filter>src\fx\sounds</Filter>
     </ClCompile>
@@ -3140,6 +3146,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\simulate\simulate.h">
       <Filter>src\fx\simulate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\simulate_shaders\simulate_shaders.h">
+      <Filter>src\fx\simulate_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\sounds\sounds.h">
       <Filter>src\fx\sounds</Filter>
