@@ -38,5 +38,11 @@ namespace base {
 
 	float logarithm ( float value );
 
+	double exponent_wide ( double value );
+
+	double logarithm_wide ( double value );
+
+	double power_wide ( double value, double exponent );
+
 	bool finite ( float value );
 }

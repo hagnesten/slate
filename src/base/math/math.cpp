@@ -120,6 +120,82 @@ float base::power ( float value, float exponent_of ) {
 	return exponent ( logarithm ( value ) * exponent_of );
 }
 
+double base::exponent_wide ( double value ) {
+	uint64_t bits = 0x7FF0000000000000ull;
+	double result = 0.0;
+
+	if ( value > 709.0 ) {
+		__builtin_memcpy ( &result, &bits, 8 );
+
+		return result;
+	}
+
+	if ( value < -708.0 )
+		return 0.0;
+
+	double scaled = value * 1.4426950408889634;
+	int64_t whole = static_cast < int64_t > ( scaled < 0.0 ? scaled - 0.5 : scaled + 0.5 );
+	double rest = value - static_cast < double > ( whole ) * 6.93147180369123816490e-01 - static_cast < double > ( whole ) * 1.90821492927058770002e-10;
+	double term = 1.0;
+	double sum = 1.0;
+
+	for ( int32_t i = 1; i < 18; i++ ) {
+		term *= rest / static_cast < double > ( i );
+		sum += term;
+	}
+
+	bits = static_cast < uint64_t > ( whole + 1023 ) << 52;
+	__builtin_memcpy ( &result, &bits, 8 );
+
+	return sum * result;
+}
+
+double base::logarithm_wide ( double value ) {
+	if ( value <= 0.0 )
+		return -1.0e300;
+
+	uint64_t bits = 0;
+	int64_t power_of_two = 0;
+
+	__builtin_memcpy ( &bits, &value, 8 );
+
+	if ( !( ( bits >> 52 ) & 2047 ) ) {
+		value *= 18014398509481984.0;
+		power_of_two = -54;
+		__builtin_memcpy ( &bits, &value, 8 );
+	}
+
+	power_of_two += static_cast < int64_t > ( ( bits >> 52 ) & 2047 ) - 1023;
+	bits = ( bits & 0x000FFFFFFFFFFFFFull ) | 0x3FF0000000000000ull;
+
+	double mantissa = 1.0;
+
+	__builtin_memcpy ( &mantissa, &bits, 8 );
+
+	if ( mantissa > 1.4142135623730951 ) {
+		mantissa *= 0.5;
+		power_of_two++;
+	}
+
+	double y = ( mantissa - 1.0 ) / ( mantissa + 1.0 );
+	double y2 = y * y;
+	double series = 0.0;
+
+	for ( int32_t k = 14; k >= 0; k-- )
+		series = series * y2 + 1.0 / static_cast < double > ( 2 * k + 1 );
+
+	double whole = static_cast < double > ( power_of_two );
+
+	return whole * 6.93147180369123816490e-01 + ( 2.0 * y * series + whole * 1.90821492927058770002e-10 );
+}
+
+double base::power_wide ( double value, double exponent_of ) {
+	if ( value <= 0.0 )
+		return 0.0;
+
+	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
+}
+
 bool base::finite ( float value ) {
 	uint32_t bits = 0;
 
