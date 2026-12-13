@@ -652,6 +652,24 @@
     <Filter Include="src\media\sound\opus_range">
       <UniqueIdentifier>{79ABE390-685B-4713-86C1-2540B63174BE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\sound\opus_silk">
+      <UniqueIdentifier>{A3A7B6F0-93B7-4866-8F20-E6EF5789C7F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_silk_frame">
+      <UniqueIdentifier>{03E5C41C-1B44-4ADE-9CB1-EA49317D008F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_silk_lpc">
+      <UniqueIdentifier>{80BF07DE-EB69-4D78-BFCB-EA29A9503583}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_silk_math">
+      <UniqueIdentifier>{64779A70-7D13-4177-BDF2-D84E751B051A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_silk_resampler">
+      <UniqueIdentifier>{2046C41F-B952-4EDF-94F4-2549DC4305B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\media\sound\opus_silk_tables">
+      <UniqueIdentifier>{E0F11D0C-4975-49BF-880A-DF856A8D3B0B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\sound\vorbis">
       <UniqueIdentifier>{1071CEA7-0E4E-4990-B726-8BA769CC2689}</UniqueIdentifier>
     </Filter>
@@ -882,6 +900,9 @@
     </Filter>
     <Filter Include="src\proof\opus_proof">
       <UniqueIdentifier>{4F285EEC-DE36-4C2E-A7FA-F0A3FDD123CB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\opus_samples">
+      <UniqueIdentifier>{2E2F0D6F-D1AE-474A-A8C6-0D756C82AD35}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\output_proof">
       <UniqueIdentifier>{CD12CC92-C618-4618-B31D-F30D18EC76D2}</UniqueIdentifier>
@@ -1670,6 +1691,21 @@
     </ClCompile>
     <ClCompile Include="src\media\sound\opus_range\opus_range.cpp">
       <Filter>src\media\sound\opus_range</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_silk\opus_silk.cpp">
+      <Filter>src\media\sound\opus_silk</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_silk_frame\opus_silk_frame.cpp">
+      <Filter>src\media\sound\opus_silk_frame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_silk_lpc\opus_silk_lpc.cpp">
+      <Filter>src\media\sound\opus_silk_lpc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_silk_math\opus_silk_math.cpp">
+      <Filter>src\media\sound\opus_silk_math</Filter>
+    </ClCompile>
+    <ClCompile Include="src\media\sound\opus_silk_resampler\opus_silk_resampler.cpp">
+      <Filter>src\media\sound\opus_silk_resampler</Filter>
     </ClCompile>
     <ClCompile Include="src\media\sound\vorbis\vorbis.cpp">
       <Filter>src\media\sound\vorbis</Filter>
@@ -2655,6 +2691,24 @@
     <ClInclude Include="src\media\sound\opus_range\opus_range.h">
       <Filter>src\media\sound\opus_range</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk\opus_silk.h">
+      <Filter>src\media\sound\opus_silk</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk_frame\opus_silk_frame.h">
+      <Filter>src\media\sound\opus_silk_frame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk_lpc\opus_silk_lpc.h">
+      <Filter>src\media\sound\opus_silk_lpc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk_math\opus_silk_math.h">
+      <Filter>src\media\sound\opus_silk_math</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk_resampler\opus_silk_resampler.h">
+      <Filter>src\media\sound\opus_silk_resampler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\sound\opus_silk_tables\opus_silk_tables.h">
+      <Filter>src\media\sound\opus_silk_tables</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\sound\vorbis\vorbis.h">
       <Filter>src\media\sound\vorbis</Filter>
     </ClInclude>
@@ -2867,6 +2921,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\opus_proof\opus_proof.h">
       <Filter>src\proof\opus_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\opus_samples\opus_samples.h">
+      <Filter>src\proof\opus_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\output_proof\output_proof.h">
       <Filter>src\proof\output_proof</Filter>

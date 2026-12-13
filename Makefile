@@ -216,6 +216,11 @@ SOURCES = \
 	src/media/sound/opus_celt_energy/opus_celt_energy.cpp \
 	src/media/sound/opus_celt_mdct/opus_celt_mdct.cpp \
 	src/media/sound/opus_range/opus_range.cpp \
+	src/media/sound/opus_silk/opus_silk.cpp \
+	src/media/sound/opus_silk_frame/opus_silk_frame.cpp \
+	src/media/sound/opus_silk_lpc/opus_silk_lpc.cpp \
+	src/media/sound/opus_silk_math/opus_silk_math.cpp \
+	src/media/sound/opus_silk_resampler/opus_silk_resampler.cpp \
 	src/media/sound/vorbis/vorbis.cpp \
 	src/media/sound/wav/wav.cpp \
 	src/media/spill/spill.cpp \
@@ -546,6 +551,12 @@ HEADERS = \
 	src/media/sound/opus_celt_mdct/opus_celt_mdct.h \
 	src/media/sound/opus_celt_tables/opus_celt_tables.h \
 	src/media/sound/opus_range/opus_range.h \
+	src/media/sound/opus_silk/opus_silk.h \
+	src/media/sound/opus_silk_frame/opus_silk_frame.h \
+	src/media/sound/opus_silk_lpc/opus_silk_lpc.h \
+	src/media/sound/opus_silk_math/opus_silk_math.h \
+	src/media/sound/opus_silk_resampler/opus_silk_resampler.h \
+	src/media/sound/opus_silk_tables/opus_silk_tables.h \
 	src/media/sound/vorbis/vorbis.h \
 	src/media/sound/vorbis_tables/vorbis_tables.h \
 	src/media/sound/wav/wav.h \
@@ -617,6 +628,7 @@ HEADERS = \
 	src/proof/mp3_samples/mp3_samples.h \
 	src/proof/mxf_proof/mxf_proof.h \
 	src/proof/opus_proof/opus_proof.h \
+	src/proof/opus_samples/opus_samples.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
 	src/proof/preview_proof/preview_proof.h \

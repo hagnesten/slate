@@ -217,6 +217,11 @@
     <ClCompile Include="src\media\sound\opus_celt_energy\opus_celt_energy.cpp" />
     <ClCompile Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.cpp" />
     <ClCompile Include="src\media\sound\opus_range\opus_range.cpp" />
+    <ClCompile Include="src\media\sound\opus_silk\opus_silk.cpp" />
+    <ClCompile Include="src\media\sound\opus_silk_frame\opus_silk_frame.cpp" />
+    <ClCompile Include="src\media\sound\opus_silk_lpc\opus_silk_lpc.cpp" />
+    <ClCompile Include="src\media\sound\opus_silk_math\opus_silk_math.cpp" />
+    <ClCompile Include="src\media\sound\opus_silk_resampler\opus_silk_resampler.cpp" />
     <ClCompile Include="src\media\sound\vorbis\vorbis.cpp" />
     <ClCompile Include="src\media\sound\wav\wav.cpp" />
     <ClCompile Include="src\media\spill\spill.cpp" />
@@ -547,6 +552,12 @@
     <ClInclude Include="src\media\sound\opus_celt_mdct\opus_celt_mdct.h" />
     <ClInclude Include="src\media\sound\opus_celt_tables\opus_celt_tables.h" />
     <ClInclude Include="src\media\sound\opus_range\opus_range.h" />
+    <ClInclude Include="src\media\sound\opus_silk\opus_silk.h" />
+    <ClInclude Include="src\media\sound\opus_silk_frame\opus_silk_frame.h" />
+    <ClInclude Include="src\media\sound\opus_silk_lpc\opus_silk_lpc.h" />
+    <ClInclude Include="src\media\sound\opus_silk_math\opus_silk_math.h" />
+    <ClInclude Include="src\media\sound\opus_silk_resampler\opus_silk_resampler.h" />
+    <ClInclude Include="src\media\sound\opus_silk_tables\opus_silk_tables.h" />
     <ClInclude Include="src\media\sound\vorbis\vorbis.h" />
     <ClInclude Include="src\media\sound\vorbis_tables\vorbis_tables.h" />
     <ClInclude Include="src\media\sound\wav\wav.h" />
@@ -618,6 +629,7 @@
     <ClInclude Include="src\proof\mp3_samples\mp3_samples.h" />
     <ClInclude Include="src\proof\mxf_proof\mxf_proof.h" />
     <ClInclude Include="src\proof\opus_proof\opus_proof.h" />
+    <ClInclude Include="src\proof\opus_samples\opus_samples.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />

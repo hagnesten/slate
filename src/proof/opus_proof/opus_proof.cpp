@@ -1,4 +1,5 @@
 #include "proof/opus_proof/opus_proof.h"
+#include "proof/opus_samples/opus_samples.h"
 #include "media/sound/ogg/ogg.h"
 #include "media/sound/opus/opus.h"
 #include "media/video/mkv/mkv.h"
@@ -135,8 +136,23 @@ bool proof::opus_framing_splits ( ) {
 bool proof::opus_decodes_like_libopus ( ) {
 	char folder [ 512 ] = { };
 
+	media::sound decoded;
+
 	if ( host::environment_read ( "SLATE_OPUS_DIR", folder, 512 ) && folder [ 0 ] && opus_compare_folder ( folder ) != 0 )
 		return false;
 
-	return opus_framing_splits ( );
+	bool read = media::ogg_is ( opus_sample, opus_sample_size ) && media::ogg_read ( opus_sample, opus_sample_size, decoded ) && decoded.rate == 48000 && decoded.channels == 2 && decoded.samples.count ( ) == opus_sample_values;
+	bool close = read;
+	double energy = 0.0;
+
+	for ( int32_t i = 0; close && i < 6; i++ )
+		close = base::absolute ( decoded.samples [ opus_sample_picks [ i ] ] - opus_sample_expected [ i ] ) < 1.0e-5f;
+
+	for ( int32_t i = 0; read && i < decoded.samples.count ( ); i++ )
+		energy += static_cast < double > ( decoded.samples [ i ] ) * decoded.samples [ i ];
+
+	bool level = read && base::absolute ( static_cast < float > ( energy / opus_sample_energy - 1.0 ) ) < 1.0e-4f;
+	bool refused = !media::ogg_read ( opus_sample, 120, decoded );
+
+	return close && level && refused && opus_framing_splits ( );
 }
