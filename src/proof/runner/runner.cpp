@@ -144,6 +144,7 @@ const proof::entry proof::entries [ ] = {
 	{ "fonts_read_outlines_kerning_and_names", fonts_read_outlines_kerning_and_names },
 	{ "curves_and_shapers_grade", curves_and_shapers_grade },
 	{ "captions_keep_their_style", captions_keep_their_style },
+	{ "color_spaces_convert_and_manage", color_spaces_convert_and_manage },
 	{ "masks_morph_feather_and_flip", masks_morph_feather_and_flip },
 	{ "roving_keys_even_the_speed", roving_keys_even_the_speed },
 	{ "auto_reframe_follows_the_action", auto_reframe_follows_the_action },

@@ -2,6 +2,9 @@
 #include "proof/matte_proof/matte_proof.h"
 #include "media/color/cube/cube.h"
 #include "media/text/captions/captions.h"
+#include "media/color/spaces/spaces.h"
+#include "draw/working/working.h"
+#include "base/matrix/matrix.h"
 #include "comp/letters/letters.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
@@ -78,6 +81,95 @@ bool proof::curves_and_shapers_grade ( ) {
 	comp::project_reset ( );
 
 	return bent && bakes && both && written && halved;
+}
+
+bool proof::color_spaces_convert_and_manage ( ) {
+	float matrix [ 9 ];
+	float red [ 3 ] = { 1.0f, 0.0f, 0.0f };
+	float wide [ 3 ];
+	float cg [ 3 ];
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	draw::canvas frame;
+
+	media::gamut_convert ( media::gamut::REC709, media::gamut::REC2020, matrix );
+	base::matrix_apply ( matrix, red, wide );
+	media::gamut_convert ( media::gamut::REC709, media::gamut::AP1, matrix );
+	base::matrix_apply ( matrix, red, cg );
+
+	bool matrices = base::absolute ( wide [ 0 ] - 0.6274f ) < 0.002f && base::absolute ( wide [ 1 ] - 0.0691f ) < 0.002f && base::absolute ( wide [ 2 ] - 0.0164f ) < 0.002f && base::absolute ( cg [ 0 ] - 0.6131f ) < 0.003f && base::absolute ( cg [ 1 ] - 0.0702f ) < 0.003f && base::absolute ( cg [ 2 ] - 0.0206f ) < 0.003f;
+	bool curves = base::absolute ( media::curve_encode ( media::curve::LOGC3, 0.18f ) - 0.3910f ) < 0.001f && base::absolute ( media::curve_encode ( media::curve::SLOG3, 0.18f ) - 0.4106f ) < 0.001f && base::absolute ( media::curve_encode ( media::curve::VLOG, 0.18f ) - 0.4233f ) < 0.002f && base::absolute ( media::curve_encode ( media::curve::ACESCCT, 0.18f ) - 0.4136f ) < 0.001f && base::absolute ( media::curve_encode ( media::curve::PQ, 1.0f ) - 0.5081f ) < 0.002f;
+
+	for ( int32_t c = 1; c < static_cast < int32_t > ( media::curve::COUNT ); c++ ) {
+		float probes [ 2 ] = { 0.05f, 0.5f };
+
+		for ( float probe : probes )
+			curves = curves && base::absolute ( media::curve_decode ( static_cast < media::curve > ( c ), media::curve_encode ( static_cast < media::curve > ( c ), probe ) ) - probe ) < 0.001f;
+	}
+
+	comp::project_reset ( );
+
+	bool built = actions::script_run ( "comp_create name=Mix width=16 height=16 duration=1\nlayer_add_solid name=Green color=#40c0ff\nlayer_add_solid name=Red color=#ff8020\nlayer_set blend=multiply", out ) == 0;
+	comp::composition* mix = comp::project_find ( "Mix" );
+
+	if ( !built || !mix )
+		return false;
+
+	comp::compose_frame ( *mix, 0.0, frame );
+
+	uint32_t plain = draw::canvas_pixel ( frame, 8, 8 );
+	bool switched = actions::script_run ( "color_working space=acescg", out ) == 0 && comp::project_now.working == media::space_find ( "acescg" ) && !draw::working_now.plain;
+
+	comp::compose_frame ( *mix, 0.0, frame );
+
+	uint32_t graded = draw::canvas_pixel ( frame, 8, 8 );
+	int32_t solo = actions::script_run ( "layer_set layer=Red blend=normal color=#ff0000", out );
+
+	comp::compose_frame ( *mix, 0.0, frame );
+
+	uint32_t pure = draw::canvas_pixel ( frame, 8, 8 );
+	bool managed = switched && solo == 0 && graded != plain && ( pure & 0xFFFFFF ) == 0xFF0000u;
+
+	bool output = actions::script_run ( "color_working space=srgb_linear\nlayer_set layer=Red color=#808080", out ) == 0;
+
+	comp::compose_frame ( *mix, 0.0, frame );
+
+	base::list < uint8_t > packed;
+
+	draw::canvas_pack_space ( frame, media::space_find ( "rec709" ), packed );
+	output = output && packed.count ( ) > 4 && packed [ 0 ] >= 133 && packed [ 0 ] <= 135;
+
+	temp_path ( "slate_proof_gray.png", path );
+	script.clear ( );
+	script.add ( "render_frame comp=Mix path=\"" ).add ( path.get ( ) ).add ( "\" inline=false\ncomp_create name=Read width=16 height=16 duration=1\nfootage_import path=\"" ).add ( path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_gray.png\nfootage_interpret footage=slate_proof_gray.png space=slog3" );
+
+	bool interpreted = actions::script_run ( script.get ( ), out ) == 0;
+	comp::composition* read = comp::project_find ( "Read" );
+
+	if ( !interpreted || !read )
+		return false;
+
+	comp::compose_frame ( *read, 0.0, frame );
+
+	uint32_t logged = draw::canvas_pixel ( frame, 8, 8 );
+	int32_t level = static_cast < int32_t > ( ( logged >> 16 ) & 255 );
+
+	interpreted = level >= 171 && level <= 177 && comp::project_find_footage ( "slate_proof_gray.png" )->space == media::space_find ( "slog3" );
+
+	base::json saved;
+
+	actions::script_run ( "color_working space=p3_linear", out );
+	comp::project_write ( saved );
+	comp::project_reset ( );
+
+	bool kept = comp::project_read ( saved ) && comp::project_now.working == media::space_find ( "p3_linear" ) && draw::working_now.space == comp::project_now.working && comp::project_find_footage ( "slate_proof_gray.png" ) && comp::project_find_footage ( "slate_proof_gray.png" )->space == media::space_find ( "slog3" );
+	int32_t refused = actions::script_run ( "color_working space=slog3\nfootage_interpret footage=slate_proof_gray.png space=nowhere\nrender_frame comp=Mix space=nowhere", out );
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return matrices && curves && managed && output && interpreted && kept && refused == 3 && draw::working_now.plain;
 }
 
 bool proof::captions_keep_their_style ( ) {
