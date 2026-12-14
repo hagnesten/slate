@@ -172,6 +172,8 @@ namespace script {
 
 	bool js_callback ( machine& m, const value& callee, const value* args, int32_t count, value& out );
 
+	bool js_iterable ( machine& m, value& from );
+
 	int64_t js_place ( const value& one, int64_t size, int64_t otherwise );
 
 	bool js_sort ( machine& m, base::list < value >& items, const value& compare );

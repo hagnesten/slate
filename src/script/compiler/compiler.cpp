@@ -1170,6 +1170,23 @@ void script::compile_store ( compiler& c, int32_t target ) {
 		return;
 	}
 
+	if ( goal.kind == node_kind::ASSIGN && goal.how == op::NONE && c.out->dialect == style::JAVASCRIPT && goal.kids.count ( ) == 2 ) {
+		compiler_emit ( c, code_op::DUP, target );
+		code_arg ( compiler_proto ( c ), 1 );
+		compile_nothing ( c, target );
+		compiler_emit ( c, code_op::BINARY, target );
+		code_arg ( compiler_proto ( c ), static_cast < int32_t > ( op::STRICT_EQUAL ) );
+
+		int32_t keep = compiler_jump ( c, code_op::JUMP_FALSE, target );
+
+		compiler_emit ( c, code_op::POP, target );
+		compile_expression ( c, goal.kids [ 1 ] );
+		compiler_patch ( c, keep );
+		compile_store ( c, goal.kids [ 0 ] );
+
+		return;
+	}
+
 	if ( goal.kind == node_kind::MAP ) {
 		int32_t held = compile_temp ( c, target, name.get ( ) );
 
@@ -1201,10 +1218,23 @@ void script::compile_store ( compiler& c, int32_t target ) {
 		compiler_emit ( c, code_op::POP, target );
 
 		for ( int32_t i = 0; i < goal.kids.count ( ); i++ ) {
+			const node& one = compiler_node ( c, goal.kids [ i ] );
+
 			compiler_emit ( c, code_op::GET_LOCAL, target );
 			code_arg ( compiler_proto ( c ), held );
 			compiler_emit ( c, code_op::CONSTANT, target );
 			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( i ) ) );
+
+			if ( one.kind == node_kind::SPREAD && c.out->dialect == style::JAVASCRIPT ) {
+				compiler_emit ( c, code_op::METHOD, target );
+				code_arg ( compiler_proto ( c ), compiler_text ( c, "slice" ) );
+				code_arg ( compiler_proto ( c ), 1 );
+				code_arg ( compiler_proto ( c ), 0 );
+				compile_store ( c, one.kids [ 0 ] );
+
+				break;
+			}
+
 			compiler_emit ( c, code_op::INDEX, target );
 			compile_store ( c, goal.kids [ i ] );
 		}
@@ -1223,6 +1253,9 @@ void script::compile_declare_targets ( compiler& c, int32_t target ) {
 
 		return;
 	}
+
+	if ( ( goal.kind == node_kind::ASSIGN || goal.kind == node_kind::SPREAD ) && !goal.kids.empty ( ) )
+		compile_declare_targets ( c, goal.kids [ 0 ] );
 
 	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE )
 		for ( int32_t kid : goal.kids )

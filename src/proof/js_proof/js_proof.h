@@ -12,4 +12,6 @@ namespace proof {
 	bool javascript_drives_the_ae_model ( );
 
 	bool javascript_runs_regular_expressions ( );
+
+	bool javascript_runs_maps_sets_and_patterns ( );
 }

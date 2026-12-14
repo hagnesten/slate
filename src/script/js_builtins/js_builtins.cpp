@@ -321,6 +321,32 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 			bool list = one.type == kind::LIST;
 			const char* name = list ? nullptr : js_class_name ( one );
 
+			if ( name && ( base::equal ( name, "Map" ) || base::equal ( name, "Set" ) ) ) {
+				bool keyed = base::equal ( name, "Map" );
+				int32_t keys_at = map_find_text ( *one.ref, keyed ? "__keys" : "__items" );
+				int32_t values_at = keyed ? map_find_text ( *one.ref, "__values" ) : keys_at;
+
+				if ( keys_at >= 0 && values_at >= 0 && one.ref->items [ keys_at ].type == kind::LIST && one.ref->items [ values_at ].type == kind::LIST ) {
+					const value& keys = one.ref->items [ keys_at ];
+					const value& items = one.ref->items [ values_at ];
+
+					out.add ( name ).letter ( '(' ).number ( keys.ref->items.count ( ) ).add ( ") {" );
+
+					for ( int32_t i = 0; i < keys.ref->items.count ( ) && i < items.ref->items.count ( ); i++ ) {
+						out.add ( i == 0 ? " " : ", " );
+						js_inspect_at ( m, keys.ref->items [ i ], out, level + 1, current );
+
+						if ( keyed ) {
+							out.add ( " => " );
+							js_inspect_at ( m, items.ref->items [ i ], out, level + 1, current );
+						}
+					}
+
+					out.add ( keys.ref->items.empty ( ) ? "}" : " }" );
+					break;
+				}
+			}
+
 			if ( level > 2 ) {
 				out.add ( list ? "[Array]" : "[" ).add ( list ? "" : name ? name : "Object" ).add ( list ? "" : "]" );
 				break;
@@ -1106,6 +1132,30 @@ bool script::js_callback ( machine& m, const value& callee, const value* args, i
 	}
 
 	return js_invoke ( m, callee, nullptr, args, count, out );
+}
+
+bool script::js_iterable ( machine& m, value& from ) {
+	if ( from.type != kind::MAP || js_is_regexp ( from ) )
+		return true;
+
+	value method;
+	bool present = false;
+
+	if ( !js_lookup ( m, from, make_text ( *m.memory, "__iterate" ), method, present ) )
+		return false;
+
+	if ( !present || ( method.type != kind::FUNCTION && method.type != kind::NATIVE ) )
+		return true;
+
+	value made;
+	value self = from;
+
+	if ( !js_invoke ( m, method, &self, nullptr, 0, made ) )
+		return false;
+
+	from = made;
+
+	return true;
 }
 
 script::js script::js_method_find ( const value& self, const char* name, bool& found ) {
@@ -2174,6 +2224,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			return true;
 		case js::ARRAY_FROM: {
 			out = make_list ( *m.memory );
+
+			if ( !js_iterable ( m, first ) )
+				return false;
 
 			if ( first.type == kind::LIST ) {
 				out.ref->items = first.ref->items;

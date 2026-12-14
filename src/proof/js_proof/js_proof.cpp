@@ -56,6 +56,20 @@ bool proof::javascript_runs_regular_expressions ( ) {
 	return ok;
 }
 
+bool proof::javascript_runs_maps_sets_and_patterns ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = js_gives ( "const m = new Map([['a', 1], ['b', 2]]);\nm.set('c', 3).set('a', 10);\nconsole.log(m.size, m.get('a'), m.get('z'), m.has('b'), m.delete('b'), m.delete('b'), m.size);\nfor (const [k, v] of m) console.log(k, v);\nconsole.log([...m.keys()], [...m.values()], Array.from(m), m);", "3 10 undefined true true false 2\na 10\nc 3\n[ 'a', 'c' ] [ 10, 3 ] [ [ 'a', 10 ], [ 'c', 3 ] ] Map(2) { 'a' => 10, 'c' => 3 }\n" ) && ok;
+	ok = js_gives ( "const s = new Set([3, 1, 3, NaN, NaN]);\ns.add(2).add(1);\nconsole.log(s.size, s.has(NaN), s.has(5), [...s], s);\nconst seen = [];\ns.forEach((v) => seen.push(v * 2));\nconsole.log(seen.join(' '), new Map(), new Set(), [...new Set('hello')].join(''), s instanceof Set, typeof s);\nconst counts = new Map();\nfor (const w of 'the cat and the hat'.split(' ')) counts.set(w, (counts.get(w) ?? 0) + 1);\nconsole.log([...counts].map(([w, n]) => `${w}:${n}`).join(','));", "4 true false [ 3, 1, NaN, 2 ] Set(4) { 3, 1, NaN, 2 }\n6 2 NaN 4 Map(0) {} Set(0) {} helo true object\nthe:2,cat:1,and:1,hat:1\n" ) && ok;
+	ok = js_gives ( "function area({ width, height = 2 }, [x, y] = [0, 0], ...rest) {\n  return `${width * height} at ${x},${y} + ${rest.length}`;\n}\nconsole.log(area({ width: 3 }), area({ width: 3, height: 4 }, [5, 6], 7, 8));\nconst pick = ({ name, tags: [first] }) => name + ':' + first;\nclass Box {\n  constructor({ w, h }) { this.w = w; this.h = h; }\n  scale([sx, sy]) { return [this.w * sx, this.h * sy]; }\n}\nconst obj = { show({ a }) { return a * 2; } };\nconsole.log(pick({ name: 'clip', tags: ['a', 'b'] }), new Box({ w: 2, h: 3 }).scale([10, 100]), obj.show({ a: 21 }), [[1, 2], [3, 4]].map(([a, b]) => a + b));", "6 at 0,0 + 0 12 at 5,6 + 2\nclip:a [ 20, 300 ] 42 [ 3, 7 ]\n" ) && ok;
+	ok = js_gives ( "let [p = 5, q = 6, ...others] = [1, undefined, 3, 4];\nconst { r = 7, s: t = 8, u = null } = { s: 9, u: undefined };\nlet m, n;\n[m = 'm', n] = [null, 'n'];\nconsole.log(p, q, others, r, t, u, m, n);", "1 6 [ 3, 4 ] 7 9 null null n\n" ) && ok;
+	ok = js_fails_with ( "for (const x of {}) console.log(x);", "TypeError: object is not iterable" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_programs ( ) {
 	comp::project_reset ( );
 

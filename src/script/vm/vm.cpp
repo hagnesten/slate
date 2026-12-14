@@ -1647,6 +1647,21 @@ bool script::vm_step ( machine& m ) {
 				break;
 			}
 
+			if ( m.dialect == style::JAVASCRIPT && m.stack [ now.base + items ].type == kind::MAP ) {
+				value source = m.stack [ now.base + items ];
+				int32_t slot = now.base + items;
+
+				if ( !js_iterable ( m, source ) )
+					return false;
+
+				if ( source.type == kind::MAP )
+					return vm_raise ( m, "TypeError", "object is not iterable" );
+
+				m.stack [ slot ] = source;
+				m.frames.back ( ).pc -= 4;
+				break;
+			}
+
 			value& from = m.stack [ now.base + items ];
 			value& index = m.stack [ now.base + place ];
 			int64_t count = 0;
@@ -1866,6 +1881,10 @@ bool script::vm_step ( machine& m ) {
 		}
 		case code_op::EXTEND: {
 			value from = vm_pop ( m );
+
+			if ( m.dialect == style::JAVASCRIPT && !js_iterable ( m, from ) )
+				return false;
+
 			value into = vm_top ( m, 0 );
 
 			if ( from.type == kind::LIST ) {

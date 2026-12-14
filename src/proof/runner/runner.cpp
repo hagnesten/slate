@@ -240,6 +240,7 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_reports_errors", javascript_reports_errors },
 	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },
 	{ "javascript_runs_regular_expressions", javascript_runs_regular_expressions },
+	{ "javascript_runs_maps_sets_and_patterns", javascript_runs_maps_sets_and_patterns },
 	{ "scripting_examples_match", scripting_examples_match },
 	{ "code_editor_edits_text", code_editor_edits_text },
 	{ "jit_matches_the_interpreter", jit_matches_the_interpreter },

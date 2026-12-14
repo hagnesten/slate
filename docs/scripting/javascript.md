@@ -46,7 +46,8 @@ The whole run is one undo step whether or not the script calls `beginUndoGroup`.
 
 | Area | Supported |
 | --- | --- |
-| Values | numbers (doubles, with whole numbers kept exact), strings, booleans, `null`, `undefined`, arrays, objects, functions, classes |
+| Values | numbers (doubles, with whole numbers kept exact), strings, booleans, `null`, `undefined`, arrays, objects, functions, classes, `Map` and `Set` (`get`, `set`, `has`, `delete`, `clear`, `size`, `forEach`, `keys`, `values`, `entries`, `for...of`, spread and `Array.from`; keys compare like `===` with `NaN` equal to itself) |
+| Destructuring | array and object patterns in `let`, `const`, assignments, `for...of` heads and function and arrow parameters, with defaults (`{ size = 2 }`, `[a = 1]`, used only for `undefined`), renaming (`{ s: t }`), nesting and array rest (`[first, ...rest]`) |
 | Declarations | `let`, `const` (assigning again is an error), `var`, function declarations (usable before the line that defines them), destructuring of arrays and objects in `let`, `const`, assignments and `for ... of` |
 | Operators | `+ - * / % **`, `== != === !==`, `< <= > >=`, `&& || ??`, `&&= ||= ??=` and every other compound assignment, `?.` on members, indexes and calls, bit operators including `>>>`, `typeof`, `void`, `delete`, `in`, `instanceof`, `++` and `--` both ways, `? :`, spread in arrays, objects and calls |
 | Statements | `if/else`, `while`, `do ... while`, `for (;;)`, `for ... of`, `for ... in`, `switch` with fall-through, `break`, `continue`, `return`, `throw`, `try/catch/finally` (the binding in `catch` is optional) |
@@ -81,8 +82,7 @@ Some of the messages: `TypeError: Cannot read properties of null (reading 'x')`,
 These are part of the plan and not done:
 
 - generators, `async` and `await`, labels, the comma operator, tagged templates
-- `Map`, `Set`, `Symbol`, `Date`, `Promise`, typed arrays
-- destructuring in function parameters, defaults inside destructuring patterns
+- `WeakMap`, `Symbol` (so `[Symbol.iterator]` on your own classes), `Date`, `Promise`, typed arrays
+- object rest in patterns (`{ a, ...others }`)
 - `let` in a `for (;;)` loop is one binding for the whole loop rather than a new one for each pass
-- `finally` blocks do not run when `return`, `break` or `continue` leaves the `try`
 - the rest of AE's object model: footage and folder items, effects (`property("Effects")`), masks, text documents, markers and render queue

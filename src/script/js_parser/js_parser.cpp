@@ -253,6 +253,72 @@ bool script::js_arrow_ahead ( js_parser& p ) {
 	}
 }
 
+void script::js_pattern_declare ( js_parser& p, int32_t pattern, int32_t value, bool fixed, base::list < int32_t >& statements ) {
+	base::list < int32_t > names;
+	base::list < int32_t > walk;
+
+	walk.push ( pattern );
+
+	while ( !walk.empty ( ) ) {
+		int32_t one = walk.back ( );
+		const node& item = p.at.out->nodes [ one ];
+
+		walk.pop ( );
+
+		if ( item.kind == node_kind::NAME ) {
+			names.push ( one );
+		} else if ( item.kind == node_kind::LIST ) {
+			for ( int32_t kid : item.kids )
+				walk.push ( kid );
+		} else if ( item.kind == node_kind::MAP ) {
+			for ( int32_t i = 1; i < item.kids.count ( ); i += 2 )
+				walk.push ( item.kids [ i ] );
+		} else if ( ( item.kind == node_kind::ASSIGN || item.kind == node_kind::SPREAD ) && !item.kids.empty ( ) ) {
+			walk.push ( item.kids [ 0 ] );
+		}
+	}
+
+	for ( int32_t one : names ) {
+		int32_t declare = js_node ( p, node_kind::LET );
+
+		p.at.out->nodes [ declare ].text = p.at.out->nodes [ one ].text;
+		p.at.out->nodes [ declare ].whole = fixed ? 1 : 0;
+		statements.push ( declare );
+	}
+
+	int32_t assign = js_node ( p, node_kind::ASSIGN );
+	int32_t statement = js_node ( p, node_kind::EXPRESSION );
+
+	tree_kid ( *p.at.out, assign, pattern );
+	tree_kid ( *p.at.out, assign, value );
+	tree_kid ( *p.at.out, statement, assign );
+	statements.push ( statement );
+}
+
+void script::js_prologue ( js_parser& p, int32_t function, int32_t body ) {
+	base::list < int32_t > kids;
+
+	for ( int32_t i = 0; i < p.prologue_owners.count ( ); i++ )
+		if ( p.prologue_owners [ i ] == function )
+			kids.push ( p.prologue_items [ i ] );
+
+	if ( kids.empty ( ) || body < 0 )
+		return;
+
+	for ( int32_t kid : p.at.out->nodes [ body ].kids )
+		kids.push ( kid );
+
+	p.at.out->nodes [ body ].kids = kids;
+
+	for ( int32_t i = p.prologue_owners.count ( ) - 1; i >= 0; i-- ) {
+		if ( p.prologue_owners [ i ] != function )
+			continue;
+
+		p.prologue_owners.remove_at ( i );
+		p.prologue_items.remove_at ( i );
+	}
+}
+
 int32_t script::js_params ( js_parser& p, int32_t function ) {
 	if ( !js_expect ( p, "(" ) )
 		return -1;
@@ -261,8 +327,35 @@ int32_t script::js_params ( js_parser& p, int32_t function ) {
 		bool rest = js_take ( p, "..." );
 		const token& name = parser_peek ( p.at, 0 );
 
+		if ( !rest && ( js_mark ( p, "[" ) || js_mark ( p, "{" ) ) ) {
+			base::writer hidden;
+			int32_t param = js_node ( p, node_kind::NAME );
+			int32_t pattern = js_mark ( p, "[" ) ? js_array ( p ) : js_object ( p );
+			base::list < int32_t > statements;
+
+			hidden.add ( "(param " ).number ( p.hidden++ ).add ( ")" );
+			p.at.out->nodes [ param ].text = base::text ( hidden.get ( ) );
+
+			if ( js_take ( p, "=" ) )
+				tree_kid ( *p.at.out, param, js_assignment ( p ) );
+
+			js_pattern_declare ( p, pattern, js_name ( p, hidden.get ( ) ), false, statements );
+
+			for ( int32_t one : statements ) {
+				p.prologue_owners.push ( function );
+				p.prologue_items.push ( one );
+			}
+
+			tree_kid ( *p.at.out, function, param );
+
+			if ( !js_take ( p, "," ) )
+				break;
+
+			continue;
+		}
+
 		if ( name.kind != token_kind::NAME || js_reserved ( name.text.get ( ) ) )
-			return js_fail ( p, "destructuring parameters are not supported yet; take the object and pick from it" );
+			return js_fail ( p, "Unexpected token in parameter list" );
 
 		int32_t param = js_node ( p, node_kind::NAME );
 
@@ -295,6 +388,7 @@ int32_t script::js_function_body ( js_parser& p, int32_t function ) {
 
 	int32_t body = js_block ( p );
 
+	js_prologue ( p, function, body );
 	tree_kid ( *p.at.out, function, body );
 
 	return function;
@@ -327,6 +421,7 @@ int32_t script::js_function ( js_parser& p, bool method, bool arrow ) {
 
 		tree_kid ( *p.at.out, back, js_assignment ( p ) );
 		tree_kid ( *p.at.out, body, back );
+		js_prologue ( p, made, body );
 		tree_kid ( *p.at.out, made, body );
 
 		return made;
@@ -638,8 +733,18 @@ int32_t script::js_object ( js_parser& p ) {
 			tree_kid ( *p.at.out, made, key );
 			tree_kid ( *p.at.out, made, js_assignment ( p ) );
 		} else if ( shorthand ) {
+			int32_t named = js_name ( p, p.at.out->nodes [ key ].text.get ( ) );
+
+			if ( js_take ( p, "=" ) ) {
+				int32_t fallback = js_node ( p, node_kind::ASSIGN );
+
+				tree_kid ( *p.at.out, fallback, named );
+				tree_kid ( *p.at.out, fallback, js_assignment ( p ) );
+				named = fallback;
+			}
+
 			tree_kid ( *p.at.out, made, key );
-			tree_kid ( *p.at.out, made, js_name ( p, p.at.out->nodes [ key ].text.get ( ) ) );
+			tree_kid ( *p.at.out, made, named );
 		} else {
 			return js_fail ( p, "expected ':'" );
 		}
@@ -1195,6 +1300,8 @@ void script::js_declaration ( js_parser& p, int32_t block, bool loop_head ) {
 				} else if ( item.kind == node_kind::MAP ) {
 					for ( int32_t i = 1; i < item.kids.count ( ); i += 2 )
 						walk.push ( item.kids [ i ] );
+				} else if ( ( item.kind == node_kind::ASSIGN || item.kind == node_kind::SPREAD ) && !item.kids.empty ( ) ) {
+					walk.push ( item.kids [ 0 ] );
 				}
 			}
 

@@ -13,6 +13,8 @@ namespace script {
 		base::list < js_class_scope > classes;
 		int32_t hidden = 0;
 		base::list < int32_t > pending_lets;
+		base::list < int32_t > prologue_owners;
+		base::list < int32_t > prologue_items;
 	};
 
 	bool js_word ( js_parser& p, const char* word );
@@ -40,6 +42,10 @@ namespace script {
 	int32_t js_template ( js_parser& p, const token& part );
 
 	bool js_arrow_ahead ( js_parser& p );
+
+	void js_pattern_declare ( js_parser& p, int32_t pattern, int32_t value, bool fixed, base::list < int32_t >& statements );
+
+	void js_prologue ( js_parser& p, int32_t function, int32_t body );
 
 	int32_t js_params ( js_parser& p, int32_t function );
 

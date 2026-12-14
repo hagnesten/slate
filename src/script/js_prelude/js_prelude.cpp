@@ -189,6 +189,93 @@ class Project {
   }
 }
 
+class Map {
+  constructor(entries) {
+    this.__keys = [];
+    this.__values = [];
+    if (entries !== undefined && entries !== null) {
+      for (const pair of entries) this.set(pair[0], pair[1]);
+    }
+  }
+  __find(key) {
+    for (let i = 0; i < this.__keys.length; i++) {
+      const held = this.__keys[i];
+      if (held === key || (held !== held && key !== key)) return i;
+    }
+    return -1;
+  }
+  get size() { return this.__keys.length; }
+  get(key) {
+    const at = this.__find(key);
+    return at < 0 ? undefined : this.__values[at];
+  }
+  set(key, value) {
+    const at = this.__find(key);
+    if (at < 0) {
+      this.__keys.push(key);
+      this.__values.push(value);
+    } else {
+      this.__values[at] = value;
+    }
+    return this;
+  }
+  has(key) { return this.__find(key) >= 0; }
+  delete(key) {
+    const at = this.__find(key);
+    if (at < 0) return false;
+    this.__keys.splice(at, 1);
+    this.__values.splice(at, 1);
+    return true;
+  }
+  clear() {
+    this.__keys = [];
+    this.__values = [];
+  }
+  forEach(callback, self) {
+    for (let i = 0; i < this.__keys.length; i++) callback.call(self, this.__values[i], this.__keys[i], this);
+  }
+  keys() { return this.__keys.slice(); }
+  values() { return this.__values.slice(); }
+  entries() { return this.__keys.map((key, i) => [key, this.__values[i]]); }
+  __iterate() { return this.entries(); }
+}
+
+class Set {
+  constructor(items) {
+    this.__items = [];
+    if (items !== undefined && items !== null) {
+      for (const item of items) this.add(item);
+    }
+  }
+  __find(item) {
+    for (let i = 0; i < this.__items.length; i++) {
+      const held = this.__items[i];
+      if (held === item || (held !== held && item !== item)) return i;
+    }
+    return -1;
+  }
+  get size() { return this.__items.length; }
+  add(item) {
+    if (this.__find(item) < 0) this.__items.push(item);
+    return this;
+  }
+  has(item) { return this.__find(item) >= 0; }
+  delete(item) {
+    const at = this.__find(item);
+    if (at < 0) return false;
+    this.__items.splice(at, 1);
+    return true;
+  }
+  clear() { this.__items = []; }
+  forEach(callback, self) {
+    for (const item of this.__items.slice()) callback.call(self, item, item, this);
+  }
+  keys() { return this.__items.slice(); }
+  values() { return this.__items.slice(); }
+  entries() { return this.__items.map((item) => [item, item]); }
+  __iterate() { return this.__items.slice(); }
+}
+
 const app = {
   project: new Project(),
   version: "Slate",
