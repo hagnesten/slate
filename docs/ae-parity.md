@@ -11,7 +11,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
 | Panels and interface | 5 | 10 | 9 |
 | Timeline | 17 | 6 | 2 |
-| Viewer | 10 | 3 | 7 |
+| Viewer | 11 | 4 | 5 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 3 | 7 |
@@ -87,7 +87,8 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Channels: RGB, R, G, B, alpha, RGB straight | Channel button in the options strip (`viewer_set channel`) | Done |
 | Exposure adjustment | Exposure scrub in the options strip, -10 to 10 stops, view only (`viewer_set exposure`) | Done |
 | Guides, rulers, grid, proportional grid, safe margins | Rulers (Ctrl+R) with guides dragged out of them, grid with its own step, thirds, action-safe and title-safe margins (`viewer_set`, `viewer_guide`) | Done |
-| 3D view: active camera, front/left/top/back/right/bottom, custom views, 1/2/4-view layouts | Camera view | Missing |
+| 3D view: active camera, front/left/top/back/right/bottom, custom views, 1/2/4-view layouts | 3D view button and `viewer_view3d` (active camera, the six straight-on views, three custom views orbited by dragging and moved closer with the wheel), `viewer_layout` for 1, 2 or 4 panes each with its own view; F10 front, F11 custom view 1, F12 active camera. Only the viewer changes; renders use the active camera | Done |
+| Multiple viewers, locked viewer | 2 and 4 pane layouts of one composition | Partial: no second viewer of another composition, no lock |
 | On-picture transform handles (move, scale, rotate, anchor) | none | Missing |
 | Mask, pen, shape drawing and editing on the picture | Actions with points | Missing in the viewer |
 | Motion paths and keyframes on the picture | none | Missing |
@@ -97,7 +98,6 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Comparison view (A/B) | Multicam angles view | Partial |
 | Color management display, view LUT | Working space | Partial |
 | Pixel aspect correction | none | Missing |
-| Multiple viewers, locked viewer | none | Missing |
 | Show channel / alpha boundary | Channel button and the Edges toggle, which outlines where the picture turns transparent (`viewer_set boundary`) | Done |
 | Preview with audio, cache bar | Playback, cache line | Done |
 | Viewer zoom and pan with mouse | Wheel zooms around the cursor, dragging pans when zoomed in (`viewer_set center_x center_y`) | Done |
