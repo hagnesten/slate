@@ -113,6 +113,7 @@ SOURCES = \
 	src/comp/footage/footage.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
+	src/comp/look/look.cpp \
 	src/comp/mask/mask.cpp \
 	src/comp/mix/mix.cpp \
 	src/comp/nodes/nodes.cpp \
@@ -489,7 +490,8 @@ SOURCES = \
 	src/workbench/views/viewer/viewer.cpp \
 	src/workbench/views/viewer_display/viewer_display.cpp \
 	src/workbench/views/viewer_options/viewer_options.cpp \
-	src/workbench/views/viewer_overlay/viewer_overlay.cpp
+	src/workbench/views/viewer_overlay/viewer_overlay.cpp \
+	src/workbench/views/viewer_panes/viewer_panes.cpp
 
 HEADERS = \
 	src/actions/args/args.h \
@@ -567,6 +569,7 @@ HEADERS = \
 	src/comp/footage/footage.h \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
+	src/comp/look/look.h \
 	src/comp/mask/mask.h \
 	src/comp/mix/mix.h \
 	src/comp/nodes/nodes.h \
@@ -981,7 +984,8 @@ HEADERS = \
 	src/workbench/views/viewer/viewer.h \
 	src/workbench/views/viewer_display/viewer_display.h \
 	src/workbench/views/viewer_options/viewer_options.h \
-	src/workbench/views/viewer_overlay/viewer_overlay.h
+	src/workbench/views/viewer_overlay/viewer_overlay.h \
+	src/workbench/views/viewer_panes/viewer_panes.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 

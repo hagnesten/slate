@@ -1,6 +1,7 @@
 #include "comp/compose/compose.h"
 #include "comp/proxy/proxy.h"
 #include "comp/scene/scene.h"
+#include "comp/look/look.h"
 #include "draw/working/working.h"
 #include "draw/flow/flow.h"
 #include "comp/operators/operators.h"
@@ -1080,6 +1081,7 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 		break;
 	}
 
+	look_camera ( in, eye, zoom, pan, lean, roll );
 	aim [ 3 ] = pan [ 0 ];
 	aim [ 4 ] = lean [ 0 ];
 	aim [ 5 ] = roll [ 0 ];

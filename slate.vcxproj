@@ -100,6 +100,7 @@
     <ClCompile Include="src\comp\footage\footage.cpp" />
     <ClCompile Include="src\comp\layer\layer.cpp" />
     <ClCompile Include="src\comp\letters\letters.cpp" />
+    <ClCompile Include="src\comp\look\look.cpp" />
     <ClCompile Include="src\comp\mask\mask.cpp" />
     <ClCompile Include="src\comp\mix\mix.cpp" />
     <ClCompile Include="src\comp\nodes\nodes.cpp" />
@@ -477,6 +478,7 @@
     <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp" />
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp" />
     <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\actions\args\args.h" />
@@ -554,6 +556,7 @@
     <ClInclude Include="src\comp\footage\footage.h" />
     <ClInclude Include="src\comp\layer\layer.h" />
     <ClInclude Include="src\comp\letters\letters.h" />
+    <ClInclude Include="src\comp\look\look.h" />
     <ClInclude Include="src\comp\mask\mask.h" />
     <ClInclude Include="src\comp\mix\mix.h" />
     <ClInclude Include="src\comp\nodes\nodes.h" />
@@ -969,6 +972,7 @@
     <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h" />
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h" />
     <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h" />
+    <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

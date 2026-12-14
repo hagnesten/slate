@@ -1,6 +1,7 @@
 #include "comp/scene/scene.h"
 #include "comp/compose/compose.h"
 #include "comp/solve/solve.h"
+#include "comp/look/look.h"
 #include "comp/project/project.h"
 #include "draw/blend/blend.h"
 #include "draw/working/working.h"
@@ -110,6 +111,11 @@ void comp::scene_view_read ( const composition& in, double time, scene_view& out
 		out.blur = each.focus_blur && aperture [ 0 ] > 0.0f;
 
 		break;
+	}
+
+	if ( look_camera ( in, eye, zoom, pan, lean, roll ) ) {
+		out.blur = false;
+		focus [ 0 ] = zoom [ 0 ];
 	}
 
 	for ( int32_t c = 0; c < 3; c++ )

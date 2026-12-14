@@ -19,5 +19,15 @@ namespace studio {
 
 	bool viewer_rulers ( const base::json& args, base::json& result, base::writer& error );
 
+	bool viewer_view3d ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_layout ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_front ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_custom ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_camera ( const base::json& args, base::json& result, base::writer& error );
+
 	void viewer_actions_add ( );
 }

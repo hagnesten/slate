@@ -3,6 +3,7 @@
 #include "draw/surface/surface.h"
 #include "draw/canvas/canvas.h"
 #include "comp/composition/composition.h"
+#include "comp/look/look.h"
 
 namespace workbench {
 	enum class viewer_channel : int32_t {
@@ -45,6 +46,13 @@ namespace workbench {
 		bool dragging_across = false;
 		float pan_from_x = 0.0f;
 		float pan_from_y = 0.0f;
+		int32_t layout = 1;
+		int32_t pane = 0;
+		comp::look_kind views [ 4 ] = { comp::look_kind::ACTIVE, comp::look_kind::TOP, comp::look_kind::FRONT, comp::look_kind::RIGHT };
+		draw::canvas sides [ 4 ];
+		uint64_t side_stamps [ 4 ] = { };
+		double side_times [ 4 ] = { -1.0, -1.0, -1.0, -1.0 };
+		uint64_t side_shown [ 4 ] = { };
 	};
 
 	constexpr int32_t viewer_zoom_count = 14;

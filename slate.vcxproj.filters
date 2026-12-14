@@ -247,6 +247,9 @@
     <Filter Include="src\comp\letters">
       <UniqueIdentifier>{530AB0A5-470F-4D4B-9E17-226C38314923}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\comp\look">
+      <UniqueIdentifier>{BE822C1E-9102-409C-B960-08176C04ED3F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\comp\mask">
       <UniqueIdentifier>{1EFAC1E1-C61D-4767-B0E9-6AC5442AE4AC}</UniqueIdentifier>
     </Filter>
@@ -1567,6 +1570,9 @@
     <Filter Include="src\workbench\views\viewer_overlay">
       <UniqueIdentifier>{4A8077EE-BE8C-4F07-A94A-3B2D219DD555}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\viewer_panes">
+      <UniqueIdentifier>{7D9F5C27-2B86-461C-92FB-91BF35CEAF14}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\actions\args\args.cpp">
@@ -1787,6 +1793,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\letters\letters.cpp">
       <Filter>src\comp\letters</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\look\look.cpp">
+      <Filter>src\comp\look</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\mask\mask.cpp">
       <Filter>src\comp\mask</Filter>
@@ -2919,6 +2928,9 @@
     <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp">
       <Filter>src\workbench\views\viewer_overlay</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp">
+      <Filter>src\workbench\views\viewer_panes</Filter>
+    </ClCompile>
     <ClInclude Include="src\actions\args\args.h">
       <Filter>src\actions\args</Filter>
     </ClInclude>
@@ -3143,6 +3155,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\letters\letters.h">
       <Filter>src\comp\letters</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\look\look.h">
+      <Filter>src\comp\look</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\mask\mask.h">
       <Filter>src\comp\mask</Filter>
@@ -4388,6 +4403,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h">
       <Filter>src\workbench\views\viewer_overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h">
+      <Filter>src\workbench\views\viewer_panes</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

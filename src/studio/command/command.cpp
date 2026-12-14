@@ -89,6 +89,8 @@ studio::shortcut studio::shortcut_parse ( const char* keys ) {
 		made.code = host::key::SPACE;
 	else if ( keys [ 0 ] == 'F' && keys [ 1 ] >= '1' && keys [ 1 ] <= '9' && keys [ 2 ] == 0 )
 		made.code = static_cast < host::key > ( 112 + keys [ 1 ] - '1' );
+	else if ( keys [ 0 ] == 'F' && keys [ 1 ] == '1' && keys [ 2 ] >= '0' && keys [ 2 ] <= '2' && keys [ 3 ] == 0 )
+		made.code = static_cast < host::key > ( 121 + keys [ 2 ] - '0' );
 	else if ( keys [ 0 ] && keys [ 1 ] == 0 && ( ( keys [ 0 ] >= 'A' && keys [ 0 ] <= 'Z' ) || ( keys [ 0 ] >= '0' && keys [ 0 ] <= '9' ) ) )
 		made.code = static_cast < host::key > ( keys [ 0 ] );
 

@@ -36,6 +36,103 @@ void studio::viewer_report ( base::json& result ) {
 	base::json_put ( result, "guides_y", static_cast < double > ( now.guides_y.count ( ) ) );
 	base::json_put ( result, "snapshot", now.snapshot.width > 0 );
 	base::json_put ( result, "snapshot_shown", now.snapshot_shown );
+	base::json_put ( result, "layout", static_cast < double > ( now.layout ) );
+	base::json_put ( result, "pane", static_cast < double > ( now.pane + 1 ) );
+	base::json_put ( result, "view", comp::look_names [ static_cast < int32_t > ( now.views [ now.pane ] ) ] );
+}
+
+bool studio::viewer_view3d ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_state& now = workbench::viewer_now;
+	const char* view = base::json_text ( args, "view", "" );
+	int32_t pane = now.pane;
+	comp::look_kind kind = now.views [ pane ];
+
+	if ( base::json_find ( args, "pane" ) ) {
+		double wanted = base::json_number ( args, "pane", 1.0 );
+
+		if ( wanted < 1.0 || wanted > static_cast < double > ( now.layout ) ) {
+			error.add ( "pane must be from 1 to " ).number ( now.layout ).add ( ", the number of views in the layout" );
+
+			return false;
+		}
+
+		pane = static_cast < int32_t > ( wanted ) - 1;
+		kind = now.views [ pane ];
+	}
+
+	if ( view [ 0 ] && !comp::look_find ( view, kind ) ) {
+		error.add ( "view must be active, front, left, top, back, right, bottom, custom1, custom2 or custom3" );
+
+		return false;
+	}
+
+	bool orbits = base::json_find ( args, "orbit_across" ) || base::json_find ( args, "orbit_down" ) || base::json_find ( args, "distance" );
+
+	if ( orbits && kind < comp::look_kind::CUSTOM_1 ) {
+		error.add ( "orbit_across, orbit_down and distance only move custom views" );
+
+		return false;
+	}
+
+	if ( orbits ) {
+		int32_t custom = static_cast < int32_t > ( kind ) - static_cast < int32_t > ( comp::look_kind::CUSTOM_1 );
+		double down = base::json_number ( args, "orbit_down", comp::look_now.orbit_down [ custom ] );
+		double distance = base::json_number ( args, "distance", comp::look_now.distance [ custom ] );
+
+		if ( down < -89.0 || down > 89.0 || distance < 0.2 || distance > 20.0 ) {
+			error.add ( "orbit_down must be from -89 to 89 degrees and distance from 0.2 to 20 times the standard camera distance" );
+
+			return false;
+		}
+
+		comp::look_now.orbit_across [ custom ] = static_cast < float > ( base::json_number ( args, "orbit_across", comp::look_now.orbit_across [ custom ] ) );
+		comp::look_now.orbit_down [ custom ] = static_cast < float > ( down );
+		comp::look_now.distance [ custom ] = static_cast < float > ( distance );
+	}
+
+	now.pane = pane;
+	now.views [ pane ] = kind;
+	viewer_report ( result );
+
+	return true;
+}
+
+bool studio::viewer_layout ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_state& now = workbench::viewer_now;
+	double views = base::json_number ( args, "views", 1.0 );
+
+	if ( views != 1.0 && views != 2.0 && views != 4.0 ) {
+		error.add ( "views must be 1, 2 or 4" );
+
+		return false;
+	}
+
+	now.layout = static_cast < int32_t > ( views );
+	now.pane = base::clamp ( now.pane, 0, now.layout - 1 );
+	viewer_report ( result );
+
+	return true;
+}
+
+bool studio::viewer_front ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_now.views [ workbench::viewer_now.pane ] = comp::look_kind::FRONT;
+	viewer_report ( result );
+
+	return true;
+}
+
+bool studio::viewer_custom ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_now.views [ workbench::viewer_now.pane ] = comp::look_kind::CUSTOM_1;
+	viewer_report ( result );
+
+	return true;
+}
+
+bool studio::viewer_camera ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_now.views [ workbench::viewer_now.pane ] = comp::look_kind::ACTIVE;
+	viewer_report ( result );
+
+	return true;
 }
 
 bool studio::viewer_set ( const base::json& args, base::json& result, base::writer& error ) {
@@ -247,5 +344,16 @@ void studio::viewer_actions_add ( ) {
 	actions::with_number ( guide, "index", false, "Which guide to remove, counting from 1 along its axis" );
 	actions::with_keys ( actions::registry_add ( "viewer_snapshot", "Take snapshot", "View", "Keeps a full-size picture of the current frame to compare against later.", viewer_snapshot, false ), "Shift+F5" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "viewer_snapshot_show", "Show snapshot", "View", "Shows the kept snapshot in the viewer instead of the composition, or goes back.", viewer_snapshot_show, false ), "on", false, "true shows the snapshot, false the composition; switches when left out" ), "F5" );
+	actions::action& view = actions::registry_add ( "viewer_view3d", "3D view", "View", "Picks which view of the 3D scene a viewer pane shows: the active camera, the front, left, top, back, right or bottom straight on, or one of three custom views that orbit the composition's center. Only the viewer changes; renders always use the active camera.", viewer_view3d, false );
+
+	actions::with_text ( view, "view", false, "active, front, left, top, back, right, bottom, custom1, custom2 or custom3" );
+	actions::with_number ( view, "pane", false, "Which pane of a 2 or 4 view layout, counting from 1; it becomes the active pane. The active pane when left out" );
+	actions::with_number ( view, "orbit_across", false, "For a custom view: degrees it is turned around the composition's center, left and right" );
+	actions::with_number ( view, "orbit_down", false, "For a custom view: degrees it looks down from above (negative) or up from below, -89 to 89" );
+	actions::with_number ( view, "distance", false, "For a custom view: how far away it is, as a multiple of the standard camera distance, 0.2 to 20" );
+	actions::with_number ( actions::registry_add ( "viewer_layout", "Viewer layout", "View", "Splits the viewer into 1, 2 or 4 views, each with its own 3D view; click a view to make it the active one.", viewer_layout, false ), "views", true, "1, 2 or 4" );
+	actions::with_keys ( actions::registry_add ( "viewer_front", "Front view", "View", "Shows the 3D scene straight from the front in the active pane.", viewer_front, false ), "F10" );
+	actions::with_keys ( actions::registry_add ( "viewer_custom", "Custom view 1", "View", "Shows custom view 1 in the active pane; drag to orbit it and use the wheel to move closer.", viewer_custom, false ), "F11" );
+	actions::with_keys ( actions::registry_add ( "viewer_camera", "Active camera view", "View", "Shows the scene through the active camera in the active pane.", viewer_camera, false ), "F12" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "viewer_rulers", "Rulers", "View", "Shows or hides the viewer's pixel rulers.", viewer_rulers, false ), "on", false, "true shows them; switches when left out" ), "Ctrl+R" );
 }

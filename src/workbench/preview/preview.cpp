@@ -4,6 +4,7 @@
 #include "comp/proxy/proxy.h"
 #include "comp/footage/footage.h"
 #include "comp/scene/scene.h"
+#include "comp/look/look.h"
 #include "fx/shading/shading.h"
 #include "host/clock/clock.h"
 #include "base/memory/memory.h"
@@ -28,6 +29,7 @@ uint64_t workbench::preview_key ( ) {
 		key ^= 0xc2b2ae3d27d4eb4full;
 
 	key ^= static_cast < uint64_t > ( preview_now.resolution ) * 0x27d4eb2f165667c5ull;
+	key ^= comp::look_key ( );
 
 	return key;
 }
