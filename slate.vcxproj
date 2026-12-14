@@ -930,6 +930,7 @@
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />
     <None Include="assets\slate.manifest" />
+    <Image Include="assets\slate.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

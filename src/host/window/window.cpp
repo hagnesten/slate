@@ -247,6 +247,8 @@ bool host::window_open ( const char* title, int32_t width, int32_t height ) {
 	made.proc = window_message;
 	made.instance = GetModuleHandleW ( nullptr );
 	made.cursor = LoadCursorW ( nullptr, reinterpret_cast < const wchar_t* > ( static_cast < uintptr_t > ( 32512 ) ) );
+	made.icon = LoadIconW ( made.instance, reinterpret_cast < const wchar_t* > ( static_cast < uintptr_t > ( 1 ) ) );
+	made.small_icon = LoadImageW ( made.instance, reinterpret_cast < const wchar_t* > ( static_cast < uintptr_t > ( 1 ) ), 1, GetSystemMetrics ( 49 ), GetSystemMetrics ( 50 ), 0 );
 	made.name = L"slate_window";
 
 	if ( !RegisterClassExW ( &made ) )

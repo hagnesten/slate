@@ -4200,5 +4200,8 @@
     <None Include="assets\slate.manifest">
       <Filter>assets</Filter>
     </None>
+    <Image Include="assets\slate.ico">
+      <Filter>assets</Filter>
+    </Image>
   </ItemGroup>
 </Project>

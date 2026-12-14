@@ -149,6 +149,10 @@ extern "C" {
 	__declspec ( dllimport ) int32_t ReleaseDC ( void* window, void* context );
 	__declspec ( dllimport ) int32_t ValidateRect ( void* window, const win32::box* area );
 	__declspec ( dllimport ) void* LoadCursorW ( void* instance, const wchar_t* name );
+
+	__declspec ( dllimport ) void* LoadIconW ( void* instance, const wchar_t* name );
+
+	__declspec ( dllimport ) void* LoadImageW ( void* instance, const wchar_t* name, uint32_t kind, int32_t width, int32_t height, uint32_t flags );
 	__declspec ( dllimport ) void* SetCapture ( void* window );
 	__declspec ( dllimport ) int32_t ReleaseCapture ( );
 	__declspec ( dllimport ) int32_t ScreenToClient ( void* window, win32::point* where );
