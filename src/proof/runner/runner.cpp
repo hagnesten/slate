@@ -27,6 +27,7 @@
 #include "proof/pulse_proof/pulse_proof.h"
 #include "proof/preview_proof/preview_proof.h"
 #include "proof/viewer_proof/viewer_proof.h"
+#include "proof/docs_proof/docs_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -213,6 +214,7 @@ const proof::entry proof::entries [ ] = {
 	{ "viewer_3d_views_look_around", viewer_3d_views_look_around },
 	{ "viewer_handles_drag_layers", viewer_handles_drag_layers },
 	{ "viewer_masks_edit_by_hand", viewer_masks_edit_by_hand },
+	{ "api_docs_match_the_program", api_docs_match_the_program },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },

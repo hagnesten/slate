@@ -40,6 +40,7 @@ EMULATION ?= elf_x86_64
 INTERP ?= /lib64/ld-linux-x86-64.so.2
 
 SOURCES = \
+	src/actions/api_docs/api_docs.cpp \
 	src/actions/args/args.cpp \
 	src/actions/arrange_actions/arrange_actions.cpp \
 	src/actions/assist_actions/assist_actions.cpp \
@@ -400,6 +401,7 @@ SOURCES = \
 	src/proof/beat_proof/beat_proof.cpp \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
+	src/proof/docs_proof/docs_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/drive_proof/drive_proof.cpp \
 	src/proof/dwa_proof/dwa_proof.cpp \
@@ -500,6 +502,7 @@ SOURCES = \
 	src/workbench/views/viewer_panes/viewer_panes.cpp
 
 HEADERS = \
+	src/actions/api_docs/api_docs.h \
 	src/actions/args/args.h \
 	src/actions/arrange_actions/arrange_actions.h \
 	src/actions/assist_actions/assist_actions.h \
@@ -889,6 +892,7 @@ HEADERS = \
 	src/proof/beat_proof/beat_proof.h \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
+	src/proof/docs_proof/docs_proof.h \
 	src/proof/draw_proof/draw_proof.h \
 	src/proof/drive_proof/drive_proof.h \
 	src/proof/dwa_proof/dwa_proof.h \

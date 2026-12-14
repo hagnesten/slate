@@ -27,6 +27,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="props\slate.props" />
   <ItemGroup>
+    <ClCompile Include="src\actions\api_docs\api_docs.cpp" />
     <ClCompile Include="src\actions\args\args.cpp" />
     <ClCompile Include="src\actions\arrange_actions\arrange_actions.cpp" />
     <ClCompile Include="src\actions\assist_actions\assist_actions.cpp" />
@@ -387,6 +388,7 @@
     <ClCompile Include="src\proof\beat_proof\beat_proof.cpp" />
     <ClCompile Include="src\proof\bus_proof\bus_proof.cpp" />
     <ClCompile Include="src\proof\comp_proof\comp_proof.cpp" />
+    <ClCompile Include="src\proof\docs_proof\docs_proof.cpp" />
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
     <ClCompile Include="src\proof\drive_proof\drive_proof.cpp" />
     <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp" />
@@ -487,6 +489,7 @@
     <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\actions\api_docs\api_docs.h" />
     <ClInclude Include="src\actions\args\args.h" />
     <ClInclude Include="src\actions\arrange_actions\arrange_actions.h" />
     <ClInclude Include="src\actions\assist_actions\assist_actions.h" />
@@ -876,6 +879,7 @@
     <ClInclude Include="src\proof\beat_proof\beat_proof.h" />
     <ClInclude Include="src\proof\bus_proof\bus_proof.h" />
     <ClInclude Include="src\proof\comp_proof\comp_proof.h" />
+    <ClInclude Include="src\proof\docs_proof\docs_proof.h" />
     <ClInclude Include="src\proof\draw_proof\draw_proof.h" />
     <ClInclude Include="src\proof\drive_proof\drive_proof.h" />
     <ClInclude Include="src\proof\dwa_proof\dwa_proof.h" />

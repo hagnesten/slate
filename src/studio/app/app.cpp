@@ -1,4 +1,5 @@
 #include "studio/app/app.h"
+#include "actions/api_docs/api_docs.h"
 #include "studio/theme/theme.h"
 #include "studio/scale/scale.h"
 #include "studio/frame/frame.h"
@@ -59,6 +60,9 @@ int32_t studio::run ( const host::arguments& given ) {
 
 		return 0;
 	}
+
+	if ( argument_after ( given, "--docs" ) )
+		return actions::api_docs_write ( argument_after ( given, "--docs" ) ) ? 0 : 1;
 
 	if ( argument_has ( given, "--self-test" ) )
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
