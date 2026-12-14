@@ -189,7 +189,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	draw::rect eye = studio::cut_left ( cells, studio::px ( 32.0f ) );
 	draw::rect kind = studio::cut_left ( cells, studio::px ( 24.0f ) );
 	draw::rect number = studio::cut_left ( cells, studio::px ( 24.0f ) );
-	draw::color tint = studio::label_color ( each.label ? each.label : static_cast < int32_t > ( each.kind ) + 5 );
+	draw::color tint = studio::label_color ( each.label ? each.label : ( static_cast < int32_t > ( each.kind ) + 5 ) % 8 );
 	base::writer count;
 	float glow = studio::stage_glow ( id, whole );
 	float picked = studio::stage_fade ( studio::stage_id ( "picked", id ), chosen );

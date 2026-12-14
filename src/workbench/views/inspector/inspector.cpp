@@ -228,7 +228,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 			parent = &each;
 
 	kind.letter ( static_cast < char > ( comp::layer_kind_names [ static_cast < int32_t > ( on.kind ) ] [ 0 ] - 32 ) ).add ( comp::layer_kind_names [ static_cast < int32_t > ( on.kind ) ] + 1 );
-	draw::icon_draw ( target, timeline_icon ( on.kind ), head.x + studio::px ( 12.0f ), head.y + studio::px ( 12.0f ), studio::px ( 16.0f ), studio::label_color ( on.label ? on.label : static_cast < int32_t > ( on.kind ) + 5 ) );
+	draw::icon_draw ( target, timeline_icon ( on.kind ), head.x + studio::px ( 12.0f ), head.y + studio::px ( 12.0f ), studio::px ( 16.0f ), studio::label_color ( on.label ? on.label : ( static_cast < int32_t > ( on.kind ) + 5 ) % 8 ) );
 	studio::label ( draw::rect { head.x + studio::px ( 40.0f ), head.y, head.w - studio::px ( 52.0f ), head.h }, on.name.get ( ), draw::type_role::STRONG, studio::ink ( studio::tone::INK ) );
 	studio::label ( draw::rect { head.x + studio::px ( 40.0f ), head.y, head.w - studio::px ( 52.0f ), head.h }, kind.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	studio::divider_across ( head.x, head.y + head.h - 1.0f, head.w );

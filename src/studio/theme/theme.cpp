@@ -59,7 +59,7 @@ draw::color studio::ink ( tone which, float alpha ) {
 }
 
 draw::color studio::label_color ( int32_t index ) {
-	const uint32_t labels [ 8 ] = { 0xB5645E, 0xB98A4E, 0xA9A85A, 0x6FA36E, 0x5E9FA6, 0x6688B8, 0x8C78B0, 0xA86F98 };
+	const uint32_t labels [ 16 ] = { 0xB5645E, 0xB98A4E, 0xA9A85A, 0x6FA36E, 0x5E9FA6, 0x6688B8, 0x8C78B0, 0xA86F98, 0xC4877A, 0x8E9A58, 0x4F8E80, 0x7F92C4, 0xB07AA0, 0x9C7F5E, 0x6B7682, 0xC9A96B };
 
-	return draw::from_hex ( labels [ ( ( index % 8 ) + 8 ) % 8 ] );
+	return draw::from_hex ( labels [ ( ( index % 16 ) + 16 ) % 16 ] );
 }
