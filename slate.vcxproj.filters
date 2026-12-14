@@ -1567,6 +1567,9 @@
     <Filter Include="src\studio\audit">
       <UniqueIdentifier>{A2284990-FC5A-4405-B81C-196C56256BCD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\brush_actions">
+      <UniqueIdentifier>{714C6F49-BA27-4B91-BB3F-1CFB792A409D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\capture">
       <UniqueIdentifier>{9DFDCDC6-3E0D-4FD2-A772-F320283D51F0}</UniqueIdentifier>
     </Filter>
@@ -1722,6 +1725,9 @@
     </Filter>
     <Filter Include="src\workbench\views\node_view">
       <UniqueIdentifier>{E8109A79-ADE0-4015-9C46-C6938E2CE93A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\paint_view">
+      <UniqueIdentifier>{46FE7CC5-061B-4178-A819-1216E787C039}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\plugin_panel_view">
       <UniqueIdentifier>{77588287-0CDA-4966-B66D-88321E77C177}</UniqueIdentifier>
@@ -3141,6 +3147,9 @@
     <ClCompile Include="src\studio\audit\audit.cpp">
       <Filter>src\studio\audit</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\brush_actions\brush_actions.cpp">
+      <Filter>src\studio\brush_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\capture\capture.cpp">
       <Filter>src\studio\capture</Filter>
     </ClCompile>
@@ -3284,6 +3293,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp">
       <Filter>src\workbench\views\node_view</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\paint_view\paint_view.cpp">
+      <Filter>src\workbench\views\paint_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp">
       <Filter>src\workbench\views\plugin_panel_view</Filter>
@@ -4824,6 +4836,9 @@
     <ClInclude Include="src\studio\audit\audit.h">
       <Filter>src\studio\audit</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\brush_actions\brush_actions.h">
+      <Filter>src\studio\brush_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\capture\capture.h">
       <Filter>src\studio\capture</Filter>
     </ClInclude>
@@ -4967,6 +4982,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\node_view\node_view.h">
       <Filter>src\workbench\views\node_view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\paint_view\paint_view.h">
+      <Filter>src\workbench\views\paint_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h">
       <Filter>src\workbench\views\plugin_panel_view</Filter>

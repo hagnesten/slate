@@ -1302,7 +1302,7 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		return i;
 	}
 
-	if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && !each.preserve && stroke_width [ 0 ] <= 0.0f ) {
+	if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( ) && each.effects.empty ( ) && each.strokes.empty ( ) && each.pins.empty ( ) && each.fills.empty ( ) && !each.cutout.on && !each.matte && !each.deep && !each.preserve && stroke_width [ 0 ] <= 0.0f ) {
 		draw::outline shape;
 		float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
 

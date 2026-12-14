@@ -8,10 +8,11 @@
 namespace workbench {
 	enum class viewer_tool : int32_t {
 		SELECT,
-		PEN
+		PEN,
+		PAINT
 	};
 
-	constexpr int32_t viewer_tool_plugin_first = 2;
+	constexpr int32_t viewer_tool_plugin_first = 3;
 
 	constexpr float viewer_point_size = 7.0f;
 

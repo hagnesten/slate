@@ -9,6 +9,9 @@
 #include "workbench/views/effect_controls/effect_controls.h"
 #include "workbench/views/tracker/tracker.h"
 #include "workbench/views/shelf/shelf.h"
+#include "workbench/views/paint_view/paint_view.h"
+#include "workbench/views/viewer_masks/viewer_masks.h"
+#include "comp/stroke/stroke.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "comp/effect/effect.h"
 #include "comp/property/property.h"
@@ -1386,6 +1389,129 @@ bool proof::paragraphs_justify_indent_and_space ( ) {
 	studio::frame_now = kept;
 
 	return justified && indented && spaced && refused && clicked && undone && kept_after;
+}
+
+bool proof::paint_drag ( draw::surface& page, float from_x, float from_y, float to_x, float to_y, double time ) {
+	draw::rect canvas;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time );
+
+	if ( !pick_spot ( studio::stage_id ( "paint_brush" ), canvas ) )
+		return false;
+
+	float x0 = canvas.x + canvas.w * from_x;
+	float y0 = canvas.y + canvas.h * from_y;
+	float x1 = canvas.x + canvas.w * to_x;
+	float y1 = canvas.y + canvas.h * to_y;
+
+	pointer_frame ( page, x0, y0, true, true, false, time + 0.01 );
+
+	for ( int32_t i = 1; i <= 8; i++ ) {
+		float t = static_cast < float > ( i ) / 8.0f;
+
+		pointer_frame ( page, x0 + ( x1 - x0 ) * t, y0 + ( y1 - y0 ) * t, true, false, false, time + 0.01 + 0.01 * static_cast < double > ( i ) );
+	}
+
+	pointer_frame ( page, x1, y1, false, false, true, time + 0.2 );
+	pointer_frame ( page, x1, y1, false, false, false, time + 0.21 );
+
+	return true;
+}
+
+bool proof::paint_panel_paints_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	draw::canvas frame;
+	base::writer out;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::paint_now = workbench::paint_state { };
+	workbench::viewer_now.tool = 0;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Wall width=160 height=90 rate=10 duration=1\nlayer_add_solid name=Back color=#000000\nlayer_select layer=Back\npanel_place slot=right panel=paint\nview_workspace name=edit", out ) == 0;
+	comp::composition* wall = comp::project_find ( "Wall" );
+
+	if ( !built || !wall )
+		return false;
+
+	uint64_t id = studio::stage_id ( "paint" );
+	bool armed = panel_click ( page, studio::stage_id ( "toggle", id ), time += 1.0 ) && workbench::viewer_now.tool == static_cast < int32_t > ( workbench::viewer_tool::PAINT );
+
+	armed = armed && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 2 ), studio::stage_id ( "swatch", id ) ), time += 1.0 ) && base::equal ( workbench::paint_color ( ), "#e5484d" );
+	armed = armed && panel_click ( page, studio::stage_id ( "plus", studio::stage_id ( "size", id ) ), time += 1.0 ) && workbench::paint_now.size == 25.0f;
+
+	bool painted = armed && paint_drag ( page, 0.2f, 0.5f, 0.8f, 0.5f, time += 1.0 );
+
+	wall = comp::project_find ( "Wall" );
+
+	comp::layer* back = wall ? comp::composition_find ( *wall, "Back" ) : nullptr;
+
+	if ( armed && !( back && back->strokes.count ( ) == 1 ) ) {
+		base::writer said;
+		draw::rect seen;
+
+		said.add ( "paint drag: brush spot " ).add ( pick_spot ( studio::stage_id ( "paint_brush" ), seen ) ? "found" : "missing" ).add ( ", strokes " ).number ( back ? back->strokes.count ( ) : -1 ).add ( ", painting " ).add ( workbench::paint_now.painting ? "yes" : "no" ).add ( ", tool " ).number ( workbench::viewer_now.tool ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	painted = painted && back && back->strokes.count ( ) == 1 && back->strokes [ 0 ].tool == comp::stroke_tool::BRUSH && back->strokes [ 0 ].points.count ( ) >= 8 && back->strokes [ 0 ].size == 25.0f;
+
+	if ( painted ) {
+		comp::layer_guides_now = false;
+		comp::compose_frame ( *wall, 0.0, frame );
+		comp::layer_guides_now = true;
+		painted = frame.width == 160 && frame.rgba [ ( 45 * 160 + 80 ) * 4 ] > 0.5f && frame.rgba [ ( 45 * 160 + 80 ) * 4 + 2 ] < 0.2f && frame.rgba [ ( 10 * 160 + 80 ) * 4 ] < 0.05f;
+
+		if ( !painted ) {
+			base::writer said;
+
+			said.add ( "paint pixels: middle " ).fixed ( frame.rgba [ ( 45 * 160 + 80 ) * 4 ], 3 ).letter ( ' ' ).fixed ( frame.rgba [ ( 45 * 160 + 80 ) * 4 + 2 ], 3 ).add ( " top " ).fixed ( frame.rgba [ ( 10 * 160 + 80 ) * 4 ], 3 ).add ( " first point " ).fixed ( back->strokes [ 0 ].points [ 0 ], 1 ).letter ( ',' ).fixed ( back->strokes [ 0 ].points [ 1 ], 1 ).add ( "\n" );
+			host::print ( said.get ( ) );
+		}
+	}
+
+	bool cloned = painted && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 1 ), studio::stage_id ( "tool", id ) ), time += 1.0 ) && paint_drag ( page, 0.3f, 0.2f, 0.6f, 0.3f, time += 1.0 );
+
+	wall = comp::project_find ( "Wall" );
+	back = wall ? comp::composition_find ( *wall, "Back" ) : nullptr;
+	cloned = cloned && back && back->strokes.count ( ) == 2 && back->strokes [ 1 ].tool == comp::stroke_tool::CLONE && back->strokes [ 1 ].clone_offset [ 0 ] == -40.0f;
+
+	bool removed = cloned && panel_click ( page, studio::stage_id ( "remove", studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "stroke", id ) ) ), time += 1.0 );
+
+	wall = comp::project_find ( "Wall" );
+	back = wall ? comp::composition_find ( *wall, "Back" ) : nullptr;
+	removed = removed && back && back->strokes.count ( ) == 1 && back->strokes [ 0 ].tool == comp::stroke_tool::CLONE;
+
+	bool undone = removed && actions::script_run ( "edit_undo", out ) == 0;
+
+	wall = comp::project_find ( "Wall" );
+	back = wall ? comp::composition_find ( *wall, "Back" ) : nullptr;
+	undone = undone && back && back->strokes.count ( ) == 2;
+
+	bool settings = actions::script_run ( "paint_settings tool=eraser duration=write_on write_on=2 color=#00ff00 size=40", out ) == 0 && workbench::paint_now.tool == 2 && workbench::paint_now.duration == 2 && workbench::paint_now.size == 40.0f;
+	bool refused = actions::script_run ( "paint_settings tool=spray", out ) != 0 && actions::script_run ( "paint_settings color=red", out ) != 0 && actions::script_run ( "paint_settings size=0", out ) != 0 && actions::script_run ( "viewer_tool tool=brushes", out ) != 0;
+
+	if ( !armed || !painted || !cloned || !removed || !undone || !settings || !refused ) {
+		base::writer said;
+
+		said.add ( "paint by hand: armed " ).add ( armed ? "ok" : "no" ).add ( ", painted " ).add ( painted ? "ok" : "no" ).add ( ", cloned " ).add ( cloned ? "ok" : "no" ).add ( ", removed " ).add ( removed ? "ok" : "no" ).add ( ", undone " ).add ( undone ? "ok" : "no" ).add ( ", settings " ).add ( settings ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::paint_now = workbench::paint_state { };
+	workbench::viewer_now.tool = 0;
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return armed && painted && cloned && removed && undone && settings && refused;
 }
 
 bool proof::tracker_panel_tracks_by_hand ( ) {

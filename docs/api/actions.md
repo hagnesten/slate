@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 621 actions.
+There are 622 actions.
 
 ## Contents
 
@@ -15,7 +15,7 @@ There are 621 actions.
 - [Effect](#effect) (328)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
-- [View](#view) (40)
+- [View](#view) (41)
 - [Window](#window) (6)
 - [Script](#script) (4)
 
@@ -8635,14 +8635,14 @@ Takes no arguments.
 
 ### `viewer_tool`
 
-**Viewer tool**. Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), or a tool a plugin added.
+**Viewer tool**. Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), paint (drag to paint a stroke on the selected layer with the Paint panel's settings), or a tool a plugin added.
 
 - MCP tool: `slate_viewer_tool`
 - Undo: not recorded
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `tool` | text | yes | select, pen or a plugin tool's name |
+| `tool` | text | yes | select, pen, paint or a plugin tool's name |
 
 ### `viewer_tool_select`
 
@@ -8719,6 +8719,25 @@ Takes no arguments.
 | `x` | number | no | Composition pixels from the left; the pointer's point when left out |
 | `y` | number | no | Composition pixels from the top |
 | `pin` | true or false | no | false reads the point without pinning the panel to it; true when x and y are given |
+
+### `paint_settings`
+
+**Paint panel settings**. Sets the Paint panel's tool, color, brush size, hardness, opacity, duration and clone offset, which the viewer's paint tool uses for the next stroke; reports them all.
+
+- MCP tool: `slate_paint_settings`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `tool` | text | no | brush, clone or eraser |
+| `color` | text | no | Brush color as #rrggbb |
+| `size` | number | no | Brush diameter in pixels, 1 to 500 |
+| `hardness` | number | no | Edge hardness, 0 to 100 |
+| `opacity` | number | no | Strength, 0 to 100 |
+| `duration` | text | no | constant (from the playhead on), single_frame or write_on |
+| `write_on` | number | no | Seconds a write-on stroke takes |
+| `clone_x` | number | no | Clone source offset across, in pixels |
+| `clone_y` | number | no | Clone source offset down, in pixels |
 
 ## Window
 

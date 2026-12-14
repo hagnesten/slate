@@ -107,10 +107,12 @@ bool studio::viewer_tool ( const base::json& args, base::json& result, base::wri
 		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::SELECT );
 	} else if ( base::equal ( tool, "pen" ) ) {
 		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PEN );
+	} else if ( base::equal ( tool, "paint" ) ) {
+		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PAINT );
 	} else if ( plugins::tool_find ( tool ) >= 0 && plugins::tool_usable ( plugins::tool_find ( tool ) ) ) {
 		workbench::viewer_now.tool = workbench::viewer_tool_plugin_first + plugins::tool_find ( tool );
 	} else {
-		error.add ( "tool must be select, pen or the name of a plugin tool" );
+		error.add ( "tool must be select, pen, paint or the name of a plugin tool" );
 
 		return false;
 	}
@@ -391,7 +393,7 @@ void studio::viewer_actions_add ( ) {
 	actions::with_number ( view, "orbit_down", false, "For a custom view: degrees it looks down from above (negative) or up from below, -89 to 89" );
 	actions::with_number ( view, "distance", false, "For a custom view: how far away it is, as a multiple of the standard camera distance, 0.2 to 20" );
 	actions::with_number ( actions::registry_add ( "viewer_layout", "Viewer layout", "View", "Splits the viewer into 1, 2 or 4 views, each with its own 3D view; click a view to make it the active one.", viewer_layout, false ), "views", true, "1, 2 or 4" );
-	actions::with_text ( actions::registry_add ( "viewer_tool", "Viewer tool", "View", "Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), or a tool a plugin added.", viewer_tool, false ), "tool", true, "select, pen or a plugin tool's name" );
+	actions::with_text ( actions::registry_add ( "viewer_tool", "Viewer tool", "View", "Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), paint (drag to paint a stroke on the selected layer with the Paint panel's settings), or a tool a plugin added.", viewer_tool, false ), "tool", true, "select, pen, paint or a plugin tool's name" );
 	actions::with_keys ( actions::registry_add ( "viewer_tool_select", "Selection tool", "View", "Switches the viewer to the selection tool.", viewer_tool_select, false ), "V" );
 	actions::with_keys ( actions::registry_add ( "viewer_tool_pen", "Pen tool", "View", "Switches the viewer to the pen tool for drawing masks.", viewer_tool_pen, false ), "G" );
 	actions::with_keys ( actions::registry_add ( "viewer_front", "Front view", "View", "Shows the 3D scene straight from the front in the active pane.", viewer_front, false ), "F10" );

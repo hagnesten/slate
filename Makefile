@@ -490,6 +490,7 @@ SOURCES = \
 	src/script/vm/vm.cpp \
 	src/studio/app/app.cpp \
 	src/studio/audit/audit.cpp \
+	src/studio/brush_actions/brush_actions.cpp \
 	src/studio/capture/capture.cpp \
 	src/studio/command/command.cpp \
 	src/studio/finder/finder.cpp \
@@ -538,6 +539,7 @@ SOURCES = \
 	src/workbench/views/marker_view/marker_view.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/node_view/node_view.cpp \
+	src/workbench/views/paint_view/paint_view.cpp \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.cpp \
 	src/workbench/views/plugin_view/plugin_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
@@ -1053,6 +1055,7 @@ HEADERS = \
 	src/script/vm/vm.h \
 	src/studio/app/app.h \
 	src/studio/audit/audit.h \
+	src/studio/brush_actions/brush_actions.h \
 	src/studio/capture/capture.h \
 	src/studio/command/command.h \
 	src/studio/finder/finder.h \
@@ -1101,6 +1104,7 @@ HEADERS = \
 	src/workbench/views/marker_view/marker_view.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/node_view/node_view.h \
+	src/workbench/views/paint_view/paint_view.h \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.h \
 	src/workbench/views/plugin_view/plugin_view.h \
 	src/workbench/views/queue_view/queue_view.h \

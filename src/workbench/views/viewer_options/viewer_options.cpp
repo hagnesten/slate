@@ -163,6 +163,11 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 	if ( viewer_option_button ( left, studio::stage_id ( "pen", id ), "Pen", penning ) )
 		viewer_option_call ( "viewer_tool", "tool", penning ? "select" : "pen" );
 
+	bool painting = now.tool == static_cast < int32_t > ( viewer_tool::PAINT );
+
+	if ( viewer_option_button ( left, studio::stage_id ( "paint", id ), "Paint", painting ) )
+		viewer_option_call ( "viewer_tool", "tool", painting ? "select" : "paint" );
+
 	for ( int32_t i = 0; i < plugins::tools_now.entries.count ( ); i++ ) {
 		if ( !plugins::tool_usable ( i ) )
 			continue;

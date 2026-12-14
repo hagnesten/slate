@@ -35,7 +35,8 @@ namespace studio {
 		INFO,
 		ALIGN,
 		MARKERS,
-		EFFECT_CONTROLS
+		EFFECT_CONTROLS,
+		PAINT
 	};
 
 	struct workspace_plan {
@@ -56,7 +57,7 @@ namespace studio {
 
 	constexpr int32_t workspace_count = static_cast < int32_t > ( workspace::COUNT );
 
-	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::EFFECT_CONTROLS ) + 1;
+	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::PAINT ) + 1;
 
 	constexpr int32_t dock_slot_count = static_cast < int32_t > ( dock_slot::COUNT );
 

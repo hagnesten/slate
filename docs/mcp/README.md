@@ -120,6 +120,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_plugin_load` | Loads a `.slx` plugin from `path` and returns what it adds. Its effects then work with `slate_effect_add` and their own `slate_fx_` tools, and its actions appear as `slate_` tools. See [docs/plugins](../plugins/README.md). |
 | `slate_plugin_enable` | Turns the `plugin` named on or off with `on`; a plugin that crashed is off until turned on again. |
 | `slate_plugin_log` | Returns the plugin `log` and how many plugin `crashes` were caught; `clear=true` empties the log. |
+| `slate_paint_settings` | Sets the Paint panel's `tool` (brush, clone, eraser), `color`, `size`, `hardness`, `opacity`, `duration` (constant, single_frame, write_on), `write_on` seconds and clone offset (`clone_x`, `clone_y`) for strokes painted with `slate_viewer_tool tool=paint`. |
 | `slate_text_paragraph` | Sets a text layer's paragraph `align` (left, center, right, justify_left, justify_center, justify_right, justify_all), `indent_left`, `indent_right`, `indent_first`, `space_before` and `space_after` in pixels. |
 | `slate_preset_save`, `slate_preset_apply` | Save a layer's effects (settings, keyframes relative to the playhead, expressions) as a named preset in the project, and add a preset's effects to a layer with its animation starting at the playhead. |
 | `slate_preset_list`, `slate_preset_remove` | List the project's presets with their effects and key counts, or delete one. |

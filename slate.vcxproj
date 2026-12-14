@@ -477,6 +477,7 @@
     <ClCompile Include="src\script\vm\vm.cpp" />
     <ClCompile Include="src\studio\app\app.cpp" />
     <ClCompile Include="src\studio\audit\audit.cpp" />
+    <ClCompile Include="src\studio\brush_actions\brush_actions.cpp" />
     <ClCompile Include="src\studio\capture\capture.cpp" />
     <ClCompile Include="src\studio\command\command.cpp" />
     <ClCompile Include="src\studio\finder\finder.cpp" />
@@ -525,6 +526,7 @@
     <ClCompile Include="src\workbench\views\marker_view\marker_view.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp" />
+    <ClCompile Include="src\workbench\views\paint_view\paint_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_view\plugin_view.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
@@ -1040,6 +1042,7 @@
     <ClInclude Include="src\script\vm\vm.h" />
     <ClInclude Include="src\studio\app\app.h" />
     <ClInclude Include="src\studio\audit\audit.h" />
+    <ClInclude Include="src\studio\brush_actions\brush_actions.h" />
     <ClInclude Include="src\studio\capture\capture.h" />
     <ClInclude Include="src\studio\command\command.h" />
     <ClInclude Include="src\studio\finder\finder.h" />
@@ -1088,6 +1091,7 @@
     <ClInclude Include="src\workbench\views\marker_view\marker_view.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />
     <ClInclude Include="src\workbench\views\node_view\node_view.h" />
+    <ClInclude Include="src\workbench\views\paint_view\paint_view.h" />
     <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h" />
     <ClInclude Include="src\workbench\views\plugin_view\plugin_view.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />

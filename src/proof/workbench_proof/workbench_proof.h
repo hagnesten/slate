@@ -67,4 +67,8 @@ namespace proof {
 	void outline_reach ( const comp::composition& in, const char* name, float* box );
 
 	bool paragraphs_justify_indent_and_space ( );
+
+	bool paint_drag ( draw::surface& page, float from_x, float from_y, float to_x, float to_y, double time );
+
+	bool paint_panel_paints_by_hand ( );
 }
