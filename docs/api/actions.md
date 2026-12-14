@@ -181,17 +181,18 @@ Takes no arguments.
 
 ### `run_script`
 
-**Run script**. Runs a script of Slate commands, one per line, as one undo step. It stops at the first line that fails unless keep_going is set, and always stops when a line that picks the composition or project fails, so later lines never edit the wrong one.
+**Run script**. Runs a script as one undo step: Slate's command lines, or a program in Slate Script. Command lines stop at the first line that fails unless keep_going is set, and always stop when a line that picks the composition or project fails. A program is checked completely before it starts, stops at the step limit, and reports errors with file, line and column; it returns what it printed and the value of its last statement.
 
 - MCP tool: `slate_run_script`
 - Undo: not recorded
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `script` | text | no | The script text, one command per line |
-| `path` | text | no | A script file to run instead of script text |
-| `language` | text | no | commands (Slate's command lines); the default |
-| `keep_going` | true or false | no | true runs the remaining lines after a failure, except one that picks the composition or project |
+| `script` | text | no | The script text |
+| `path` | text | no | A script file to run instead of script text; its ending picks the language when language is left out |
+| `language` | text | no | commands (Slate's command lines, the default), ssc (Slate Script), python or js |
+| `keep_going` | true or false | no | For command lines: run the remaining lines after a failure, except one that picks the composition or project |
+| `steps` | number | no | For programs: how many steps may run before the script is stopped; 200000000 when left out |
 
 ### `footage_interpret`
 

@@ -61,7 +61,7 @@ The decoders are checked against ffmpeg, libvpx, libwebp, libopus and dav1d; AV1
 
 ![Effects](docs/media/effects.png)
 
-[docs/coverage.md](docs/coverage.md) lists every feature against After Effects, with where it lives and how it is tested. [docs/mcp](docs/mcp/README.md) describes every tool. [docs/api](docs/api/README.md) explains the action API that the interface, scripts and MCP share, with [every action](docs/api/actions.md) and [every keyboard shortcut](docs/shortcuts.md) listed straight from the program.
+[docs/coverage.md](docs/coverage.md) lists every feature against After Effects, with where it lives and how it is tested. [docs/mcp](docs/mcp/README.md) describes every tool. [docs/api](docs/api/README.md) explains the action API that the interface, scripts and MCP share, with [every action](docs/api/actions.md) and [every keyboard shortcut](docs/shortcuts.md) listed straight from the program. [docs/scripting](docs/scripting/README.md) covers running scripts and [Slate Script](docs/scripting/slate-script.md), Slate's own scripting language.
 
 ## Building
 

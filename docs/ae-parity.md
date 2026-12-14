@@ -14,7 +14,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
-| Expressions and scripting | 2 | 3 | 7 |
+| Expressions and scripting | 2 | 6 | 4 |
 | Plugins | 0 | 0 | 5 |
 | Project, import, render, preferences | 16 | 9 | 9 |
 
@@ -171,10 +171,10 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Expression pick-whip, error bar, language menu | none | Missing |
 | Scripting language (ExtendScript / JavaScript) with object model | Line-by-line script commands | Missing |
 | Script UI panels (ScriptUI), dockable script panels | none | Missing |
-| Run script file, scripts menu, startup scripts | `--script` command files | Partial |
-| Slate's own language, Python, JavaScript on one API | none | Missing |
-| Scripting docs and examples | none | Missing |
-| JIT and interpreter | none | Missing |
+| Run script file, scripts menu, startup scripts | `--script` runs command files and `.ssc` programs, `run_script` over MCP with `language` | Partial: no menu, Ctrl+F7 or drop on the window yet |
+| Slate's own language, Python, JavaScript on one API | Slate Script runs on a shared runtime (syntax tree, bytecode compiler, VM) that reaches every action and the whole project; Python and JavaScript front ends still to come | Partial |
+| Scripting docs and examples | [docs/scripting](scripting/README.md) with the full Slate Script page | Partial: Python and JavaScript pages and the shared examples still to come |
+| JIT and interpreter | Bytecode interpreter with step, call-depth and memory limits | Partial: no JIT yet |
 | Debugging scripts (breakpoints, console) | none | Missing |
 | Bake expressions | `expression_bake` | Done |
 
