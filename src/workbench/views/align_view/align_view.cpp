@@ -27,6 +27,8 @@ void workbench::align_buttons ( draw::rect& area, const char* const* labels, con
 	for ( int32_t i = 0; i < count; i++ ) {
 		draw::rect cell { base::round ( row.x + pad + static_cast < float > ( i ) * ( wide + gap ) ), row.y, base::round ( wide ), tall };
 
+		studio::stage_mark ( studio::stage_id ( static_cast < int64_t > ( i ), id ), cell );
+
 		if ( !studio::button ( studio::stage_id ( static_cast < int64_t > ( i ), id ), cell, labels [ i ], usable ? studio::button_kind::PLAIN : studio::button_kind::QUIET ) || !usable )
 			continue;
 

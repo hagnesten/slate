@@ -518,6 +518,7 @@
     <ClCompile Include="src\workbench\views\graph\graph.cpp" />
     <ClCompile Include="src\workbench\views\info_view\info_view.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
+    <ClCompile Include="src\workbench\views\marker_view\marker_view.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp" />
@@ -1076,6 +1077,7 @@
     <ClInclude Include="src\workbench\views\graph\graph.h" />
     <ClInclude Include="src\workbench\views\info_view\info_view.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
+    <ClInclude Include="src\workbench\views\marker_view\marker_view.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />
     <ClInclude Include="src\workbench\views\node_view\node_view.h" />
     <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h" />

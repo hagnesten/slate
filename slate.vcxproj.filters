@@ -1702,6 +1702,9 @@
     <Filter Include="src\workbench\views\inspector">
       <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\marker_view">
+      <UniqueIdentifier>{2A077847-D09F-44B7-AF94-F506D0569088}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\mixer">
       <UniqueIdentifier>{310EE46F-F72C-45AB-9E4A-9B4B9F836D9E}</UniqueIdentifier>
     </Filter>
@@ -3248,6 +3251,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
       <Filter>src\workbench\views\inspector</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\marker_view\marker_view.cpp">
+      <Filter>src\workbench\views\marker_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp">
       <Filter>src\workbench\views\mixer</Filter>
@@ -4916,6 +4922,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\inspector\inspector.h">
       <Filter>src\workbench\views\inspector</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\marker_view\marker_view.h">
+      <Filter>src\workbench\views\marker_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\mixer\mixer.h">
       <Filter>src\workbench\views\mixer</Filter>

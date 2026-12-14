@@ -5,6 +5,9 @@
 #include "workbench/views/bin/bin.h"
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/views/timeline_columns/timeline_columns.h"
+#include "workbench/views/marker_view/marker_view.h"
+#include "comp/property/property.h"
+#include "host/files/files.h"
 #include "proof/grade_proof/grade_proof.h"
 #include "studio/widgets/scroller/scroller.h"
 #include "draw/blend/blend.h"
@@ -1003,4 +1006,90 @@ bool proof::lists_scroll_with_wheel_and_bar ( ) {
 	studio::frame_now = kept;
 
 	return scrolled && zoomed && shifted && dragged && binned && told;
+}
+
+bool proof::panel_click ( draw::surface& page, uint64_t id, double time ) {
+	draw::rect spot;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time );
+
+	if ( !pick_spot ( id, spot ) )
+		return false;
+
+	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, time + 0.05 );
+
+	return true;
+}
+
+bool proof::marker_and_align_panels_work_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::marker_view_now = workbench::marker_view_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Marks width=320 height=180 rate=10 duration=4\nlayer_add_solid name=Back\nlayer_add_solid name=Chip width=40 height=20\nlayer_select layer=Chip\ncomp_time time=1.5\npanel_place slot=right panel=markers\nview_workspace name=edit", out ) == 0;
+	comp::composition* marks = comp::project_find ( "Marks" );
+
+	if ( !built || !marks )
+		return false;
+
+	bool typed = panel_click ( page, studio::stage_id ( "marker_note" ), time += 1.0 );
+
+	if ( !typed ) {
+		draw::rect seen;
+		base::writer said;
+
+		pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+		said.add ( "markers panel: note " ).add ( pick_spot ( studio::stage_id ( "marker_note" ), seen ) ? "found" : "missing" ).add ( ", add " ).add ( pick_spot ( studio::stage_id ( "marker_add_button" ), seen ) ? "found" : "missing" ).add ( ", right view " ).number ( static_cast < int32_t > ( studio::workspace_layouts [ static_cast < int32_t > ( studio::frame_now.active ) ].right ) ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	type_text ( page, "Drop", time += 1.0 );
+
+	bool added = typed && panel_click ( page, studio::stage_id ( "marker_add_button" ), time += 1.0 ) && marks->markers.count ( ) == 1 && marks->markers [ 0 ].time == 1.5 && marks->markers [ 0 ].words.is ( "Drop" );
+
+	actions::script_run ( "marker_add time=3 text=End\ncomp_time time=0", out );
+
+	uint64_t second = studio::stage_id ( static_cast < int64_t > ( 1 ), studio::stage_id ( "marker_rows" ) );
+	bool jumped = panel_click ( page, second, time += 1.0 ) && marks->time == 3.0 && base::equal ( studio::field_get ( workbench::marker_view_now.note ), "End" );
+	bool removed = panel_click ( page, studio::stage_id ( "remove", studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "marker_rows" ) ) ), time += 1.0 ) && marks->markers.count ( ) == 1 && marks->markers [ 0 ].words.is ( "End" );
+
+	actions::script_run ( "panel_place slot=right panel=align\nview_workspace name=edit", out );
+
+	comp::layer* chip = comp::composition_find ( *marks, "Chip" );
+	bool aligned = chip && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 2 ), studio::stage_id ( "align_across" ) ), time += 1.0 );
+
+	chip = comp::composition_find ( *marks, "Chip" );
+	aligned = aligned && chip && base::absolute ( comp::layer_property ( *chip, "position" )->value [ 0 ] - 300.0f ) < 0.01f;
+	aligned = aligned && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 2 ), studio::stage_id ( "align_down" ) ), time += 1.0 );
+	chip = comp::composition_find ( *marks, "Chip" );
+	aligned = aligned && chip && base::absolute ( comp::layer_property ( *chip, "position" )->value [ 1 ] - 170.0f ) < 0.01f;
+
+	bool undone = actions::script_run ( "edit_undo", out ) == 0;
+
+	chip = comp::composition_find ( *marks, "Chip" );
+	undone = undone && chip && base::absolute ( comp::layer_property ( *chip, "position" )->value [ 1 ] - 170.0f ) > 1.0f;
+
+	if ( !added || !jumped || !removed || !aligned || !undone ) {
+		base::writer said;
+
+		said.add ( "panels by hand: added " ).add ( added ? "ok" : "no" ).add ( ", jumped " ).add ( jumped ? "ok" : "no" ).add ( ", removed " ).add ( removed ? "ok" : "no" ).add ( ", aligned " ).add ( aligned ? "ok" : "no" ).add ( ", undone " ).add ( undone ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::marker_view_now = workbench::marker_view_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return added && jumped && removed && aligned && undone;
 }

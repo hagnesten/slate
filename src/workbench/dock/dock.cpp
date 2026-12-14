@@ -16,6 +16,7 @@
 #include "workbench/views/plugin_panel_view/plugin_panel_view.h"
 #include "workbench/views/info_view/info_view.h"
 #include "workbench/views/align_view/align_view.h"
+#include "workbench/views/marker_view/marker_view.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -73,6 +74,8 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		info_view ( area );
 	else if ( kind == studio::view_kind::ALIGN )
 		align_view ( area );
+	else if ( kind == studio::view_kind::MARKERS )
+		marker_view ( area );
 	else
 		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 

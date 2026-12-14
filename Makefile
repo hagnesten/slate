@@ -531,6 +531,7 @@ SOURCES = \
 	src/workbench/views/graph/graph.cpp \
 	src/workbench/views/info_view/info_view.cpp \
 	src/workbench/views/inspector/inspector.cpp \
+	src/workbench/views/marker_view/marker_view.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/node_view/node_view.cpp \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.cpp \
@@ -1089,6 +1090,7 @@ HEADERS = \
 	src/workbench/views/graph/graph.h \
 	src/workbench/views/info_view/info_view.h \
 	src/workbench/views/inspector/inspector.h \
+	src/workbench/views/marker_view/marker_view.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/node_view/node_view.h \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.h \

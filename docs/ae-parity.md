@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 8 | 10 | 7 |
+| Panels and interface | 8 | 11 | 6 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -39,7 +39,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Essential Graphics panel | Template controls | Partial |
 | Libraries / Learn / Properties panels | none | Missing (Properties panel replaces with inspector: Done) |
 | Lumetri Scopes panel | Scopes | Done |
-| Metadata / Markers panel | Markers list | Missing as a panel |
+| Metadata / Markers panel | Markers panel listing the composition's markers by timecode with their notes; clicking one moves the playhead there and loads its note, Mark playhead adds or renames the marker at the playhead, Remove deletes one; `marker_add`, `marker_remove`, `marker_list`, `marker_go`, `marker_move`. [Picture](media/markers_panel.png), [light](media/markers_panel_light.png) | Partial: no file metadata panel, no marker durations |
 | Flowchart | Node view | Done |
 | Render Queue panel | Render queue | Done |
 | Scripts panel (script editor, run, open, save) | Scripts panel with an editor for Slate Script, Python and JavaScript, output with clickable errors, `scripts_set`, `scripts_run`, `scripts_open`, `scripts_save`. [Picture](media/scripts_panel.png), [light](media/scripts_panel_light.png) | Done |
