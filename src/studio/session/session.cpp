@@ -14,6 +14,7 @@
 #include "output/handoff/handoff.h"
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/playback/playback.h"
+#include "workbench/preview/preview.h"
 #include "comp/project/project.h"
 
 studio::session_state studio::session_now;
@@ -37,7 +38,7 @@ void studio::session_draw ( ) {
 		return;
 
 	if ( session_now.frame.width != input.width || session_now.frame.height != input.height )
-		draw::surface_size ( session_now.frame, input.width, input.height );
+		draw::surface_size_raw ( session_now.frame, input.width, input.height );
 
 	if ( scale_now != input.scale ) {
 		scale_set ( input.scale );
@@ -159,8 +160,13 @@ void studio::session_pace_drive ( ) {
 	if ( phase == 5 ) {
 		float swing = static_cast < float > ( step % 20 ) / 20.0f;
 
-		input.width = session_now.open_width - static_cast < int32_t > ( 240.0f * swing );
-		input.height = session_now.open_height - static_cast < int32_t > ( 140.0f * swing );
+		if ( step == 0 ) {
+			session_now.pace_width = input.width;
+			session_now.pace_height = input.height;
+		}
+
+		input.width = session_now.pace_width - static_cast < int32_t > ( 240.0f * swing );
+		input.height = session_now.pace_height - static_cast < int32_t > ( 140.0f * swing );
 	}
 }
 
@@ -175,14 +181,14 @@ bool studio::session_pace_report ( ) {
 		double frames = static_cast < double > ( base::most ( each.frames, 1 ) );
 		double gap = each.gap_total / frames;
 
-		line.add ( names [ i ] ).add ( ": draw " ).fixed ( each.draw_total / frames * 1000.0, 2 ).add ( " ms average, " ).fixed ( each.draw_most * 1000.0, 2 ).add ( " ms worst; frame gap " ).fixed ( gap * 1000.0, 2 ).add ( " ms average (" ).fixed ( 1.0 / base::most ( gap, 0.000001 ), 0 ).add ( " fps), " ).fixed ( each.gap_most * 1000.0, 2 ).add ( " ms worst, " ).number ( each.missed ).add ( " of " ).number ( each.frames ).add ( " frames missed\n" );
+		line.add ( names [ i ] ).add ( ": draw " ).fixed ( each.draw_total / frames * 1000.0, 2 ).add ( " ms average, " ).fixed ( each.draw_most * 1000.0, 2 ).add ( " ms worst; frame gap " ).fixed ( gap * 1000.0, 2 ).add ( " ms average (" ).fixed ( 1.0 / base::most ( gap, 0.000001 ), 0 ).add ( " fps), " ).fixed ( each.gap_most * 1000.0, 2 ).add ( " ms worst at step " ).number ( each.worst_step ).add ( ", " ).number ( each.missed ).add ( " of " ).number ( each.frames ).add ( " frames missed\n" );
 		host::print ( line.get ( ) );
-		steady = steady && each.draw_most < budget;
+		steady = steady && each.missed == 0 && each.gap_most < budget * 1.25;
 	}
 
 	base::writer summary;
 
-	summary.add ( "window " ).number ( session_now.open_width ).add ( "x" ).number ( session_now.open_height ).add ( ", present " ).fixed ( session_now.show_total / static_cast < double > ( base::most < int64_t > ( session_now.frames, 1 ) ) * 1000.0, 2 ).add ( " ms average, every draw " ).add ( steady ? "inside" : "over" ).add ( " the 4.17 ms budget of 240 fps\n" );
+	summary.add ( "window " ).number ( session_now.open_width ).add ( "x" ).number ( session_now.open_height ).add ( ", present " ).fixed ( session_now.show_total / static_cast < double > ( base::most < int64_t > ( session_now.frames, 1 ) ) * 1000.0, 2 ).add ( " ms average, " ).add ( steady ? "every frame on its refresh at 240 fps\n" : "some frames missed a refresh at 240 fps\n" );
 	host::print ( summary.get ( ) );
 
 	return steady;
@@ -197,6 +203,7 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 	session_now.open = true;
 	session_now.frame_limit = frame_limit;
+	workbench::preview_now.live = frame_limit == 0 || session_now.pacing;
 	output::handoff_allowed = frame_limit == 0;
 	host::speaker_now.allowed = frame_limit == 0;
 	host::window_now.redraw = session_draw;
@@ -259,8 +266,11 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 			into.draw_total += drawn;
 			into.draw_most = base::most ( into.draw_most, drawn );
 			into.gap_total += gap;
-			into.gap_most = base::most ( into.gap_most, gap );
-			into.missed += gap > 1.5 / 240.0 ? 1 : 0;
+			if ( gap > into.gap_most ) {
+				into.gap_most = gap;
+				into.worst_step = into.frames;
+			}
+			into.missed += gap > 1.25 / 240.0 ? 1 : 0;
 			into.frames++;
 		}
 

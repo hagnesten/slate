@@ -17,6 +17,7 @@ namespace studio {
 		double gap_most = 0.0;
 		int32_t frames = 0;
 		int32_t missed = 0;
+		int32_t worst_step = -1;
 	};
 
 	struct session_state {
@@ -35,6 +36,8 @@ namespace studio {
 		double show_total = 0.0;
 		double last_end = 0.0;
 		pace_phase phases [ pace_phases ];
+		int32_t pace_width = 0;
+		int32_t pace_height = 0;
 	};
 
 	int32_t session_pace_phase ( int64_t frame );
