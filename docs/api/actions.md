@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 611 actions.
+There are 612 actions.
 
 ## Contents
 
@@ -15,7 +15,7 @@ There are 611 actions.
 - [Effect](#effect) (321)
 - [Text](#text) (4)
 - [Plugin](#plugin) (7)
-- [View](#view) (39)
+- [View](#view) (40)
 - [Window](#window) (6)
 - [Script](#script) (4)
 
@@ -8584,6 +8584,20 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `on` | true or false | no | true shows them; switches when left out |
+
+### `info_read`
+
+**Read the Info panel**. Reports what the Info panel shows for a composition point: the color in 8-bit display values and in linear light, the top layer there, the time and frame. With x and y it also pins the Info panel to that point while the pointer is away from the viewer; without them it reads the point under the pointer.
+
+- MCP tool: `slate_info_read`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `x` | number | no | Composition pixels from the left; the pointer's point when left out |
+| `y` | number | no | Composition pixels from the top |
+| `pin` | true or false | no | false reads the point without pinning the panel to it; true when x and y are given |
 
 ## Window
 

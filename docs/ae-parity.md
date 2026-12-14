@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 6 | 10 | 9 |
+| Panels and interface | 7 | 10 | 8 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -26,7 +26,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Composition panel | Viewer | Partial: see Viewer |
 | Timeline panel | Timeline | Partial: see Timeline |
 | Effect Controls panel | Effect rows in the inspector | Partial: no panel of its own, no twirl-down groups per effect |
-| Info panel (color under cursor, position) | `render_pixel`, scopes | Missing as a panel |
+| Info panel (color under cursor, position) | Info panel with the color under the pointer (swatch, hex, 8-bit and linear values), position, layer, and the composition's size, rate, time and selection; `info_read` reads and pins any point. [Picture](media/info_panel.png), [light](media/info_panel_light.png) | Done |
 | Preview panel (play options, range, frame rate, skip, resolution) | Transport, drafts, region | Partial |
 | Audio panel (levels meter) | Mixer | Done |
 | Effects & Presets panel (search, categories, presets, drag onto layer) | Effects shelf | Partial: no presets, no drag onto a layer in the viewer |

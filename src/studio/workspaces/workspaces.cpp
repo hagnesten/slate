@@ -13,7 +13,7 @@ studio::workspace_plan studio::workspace_layouts [ workspace_count ] = {
 	workspace_plans [ 6 ]
 };
 
-const char* const studio::view_names [ view_count ] = { "none", "bin", "viewer", "inspector", "timeline", "effects", "scopes", "mixer", "templates", "character", "tracker", "queue", "curves", "nodes", "scripts", "plugins", "plugin_panels" };
+const char* const studio::view_names [ view_count ] = { "none", "bin", "viewer", "inspector", "timeline", "effects", "scopes", "mixer", "templates", "character", "tracker", "queue", "curves", "nodes", "scripts", "plugins", "plugin_panels", "info" };
 
 const char* const studio::dock_slot_names [ dock_slot_count ] = { "left", "right", "bottom" };
 
@@ -84,13 +84,13 @@ void studio::workspace_reset ( workspace which ) {
 const draw::icon studio::workspace_icons [ workspace_count ] = { draw::icon::EDIT, draw::icon::MOTION, draw::icon::COLOR, draw::icon::AUDIO, draw::icon::TEXT, draw::icon::TRACK, draw::icon::DELIVER };
 
 draw::icon studio::view_icon ( view_kind kind ) {
-	const draw::icon icons [ ] = { draw::icon::NONE, draw::icon::BIN, draw::icon::VIEWER, draw::icon::INSPECTOR, draw::icon::TIMELINE, draw::icon::EFFECTS, draw::icon::SCOPES, draw::icon::MIXER, draw::icon::TEMPLATES, draw::icon::CHARACTER, draw::icon::TRACK, draw::icon::QUEUE, draw::icon::COLOR, draw::icon::COMP, draw::icon::SCRIPT, draw::icon::FX, draw::icon::INSPECTOR };
+	const draw::icon icons [ ] = { draw::icon::NONE, draw::icon::BIN, draw::icon::VIEWER, draw::icon::INSPECTOR, draw::icon::TIMELINE, draw::icon::EFFECTS, draw::icon::SCOPES, draw::icon::MIXER, draw::icon::TEMPLATES, draw::icon::CHARACTER, draw::icon::TRACK, draw::icon::QUEUE, draw::icon::COLOR, draw::icon::COMP, draw::icon::SCRIPT, draw::icon::FX, draw::icon::INSPECTOR, draw::icon::SCOPES };
 
 	return icons [ static_cast < int32_t > ( kind ) ];
 }
 
 const char* studio::view_title ( view_kind kind ) {
-	const char* const titles [ ] = { "", "Bin", "Viewer", "Inspector", "Timeline", "Effects", "Scopes", "Mixer", "Templates", "Character", "Tracker", "Render queue", "Curves", "Node view", "Scripts", "Plugins", "Plugin panels" };
+	const char* const titles [ ] = { "", "Bin", "Viewer", "Inspector", "Timeline", "Effects", "Scopes", "Mixer", "Templates", "Character", "Tracker", "Render queue", "Curves", "Node view", "Scripts", "Plugins", "Plugin panels", "Info" };
 
 	return titles [ static_cast < int32_t > ( kind ) ];
 }

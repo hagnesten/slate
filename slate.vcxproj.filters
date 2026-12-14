@@ -1576,6 +1576,9 @@
     <Filter Include="src\studio\frame">
       <UniqueIdentifier>{CC7A91AC-42B6-4643-A7EE-9CAC9CAEBE4F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\info_actions">
+      <UniqueIdentifier>{E2F0013D-1B95-4FC3-A92F-A4E02A9E7058}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\layout">
       <UniqueIdentifier>{25FF521F-43E7-4E77-8601-EBC7D946F42C}</UniqueIdentifier>
     </Filter>
@@ -1689,6 +1692,9 @@
     </Filter>
     <Filter Include="src\workbench\views\graph">
       <UniqueIdentifier>{352C12AF-F89B-4148-9AA6-011182881E17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\info_view">
+      <UniqueIdentifier>{6808C96A-5D1A-4CF6-BC7A-86381B1251AC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\inspector">
       <UniqueIdentifier>{070D70E4-F1DC-49BB-A596-711CD0382A14}</UniqueIdentifier>
@@ -3126,6 +3132,9 @@
     <ClCompile Include="src\studio\frame\frame.cpp">
       <Filter>src\studio\frame</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\info_actions\info_actions.cpp">
+      <Filter>src\studio\info_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\layout\layout.cpp">
       <Filter>src\studio\layout</Filter>
     </ClCompile>
@@ -3227,6 +3236,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\graph\graph.cpp">
       <Filter>src\workbench\views\graph</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\info_view\info_view.cpp">
+      <Filter>src\workbench\views\info_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp">
       <Filter>src\workbench\views\inspector</Filter>
@@ -4785,6 +4797,9 @@
     <ClInclude Include="src\studio\frame\frame.h">
       <Filter>src\studio\frame</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\info_actions\info_actions.h">
+      <Filter>src\studio\info_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\layout\layout.h">
       <Filter>src\studio\layout</Filter>
     </ClInclude>
@@ -4886,6 +4901,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\graph\graph.h">
       <Filter>src\workbench\views\graph</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\info_view\info_view.h">
+      <Filter>src\workbench\views\info_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\inspector\inspector.h">
       <Filter>src\workbench\views\inspector</Filter>

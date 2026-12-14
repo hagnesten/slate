@@ -25,4 +25,6 @@ namespace proof {
 	bool menus_run_actions ( );
 
 	bool shortcuts_reach_actions ( );
+
+	bool info_panel_reads_the_picture ( );
 }

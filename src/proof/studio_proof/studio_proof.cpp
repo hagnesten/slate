@@ -9,6 +9,8 @@
 #include "studio/command/command.h"
 #include "studio/widgets/field/field.h"
 #include "proof/workbench_proof/workbench_proof.h"
+#include "workbench/views/info_view/info_view.h"
+#include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
 #include "base/strings/strings.h"
@@ -340,4 +342,44 @@ bool proof::round_shapes_cover_whole_pixels ( ) {
 	uint32_t mirrored = page.pixels [ 55 * 64 + 55 ] & 0xFF;
 
 	return corner < 128 && edge == 255 && middle == 255 && outside == 0 && mirrored == corner;
+}
+
+bool proof::info_panel_reads_the_picture ( ) {
+	base::writer out;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	comp::project_reset ( );
+	workbench::info_now = workbench::info_state { };
+
+	bool made = actions::script_run ( "comp_create name=Info width=64 height=36 duration=1 rate=24\nlayer_add_solid name=Back color=#204080\nlayer_add_solid name=Box color=#e6c34a width=16 height=16", out ) == 0;
+	bool unpinned = actions::script_run ( "info_read", out ) != 0;
+
+	args.kind = base::json_kind::OBJECT;
+	base::json_put ( args, "x", 4.0 );
+	base::json_put ( args, "y", 4.0 );
+
+	bool corner = actions::registry_call ( "info_read", args, result, error ) && base::equal ( base::json_text ( result, "color", "" ), "#204080" ) && base::equal ( base::json_text ( result, "layer", "" ), "Back" ) && base::json_flag ( result, "pinned", false );
+	const base::json* bytes = base::json_find ( result, "rgba" );
+	const base::json* linear = base::json_find ( result, "linear" );
+	bool values = bytes && bytes->items.count ( ) == 4 && bytes->items [ 0 ].number == 32.0 && bytes->items [ 1 ].number == 64.0 && bytes->items [ 2 ].number == 128.0 && bytes->items [ 3 ].number == 255.0 && linear && linear->items.count ( ) == 4 && base::absolute ( static_cast < float > ( linear->items [ 3 ].number ) - 1.0f ) < 0.001f && linear->items [ 2 ].number > linear->items [ 0 ].number;
+	bool pinned = workbench::info_now.pinned && workbench::info_now.pin_x == 4.0f;
+	bool center = actions::script_run ( "info_read x=32 y=18 pin=false", out ) == 0 && workbench::info_now.pin_x == 4.0f;
+	base::json again;
+
+	center = center && actions::registry_call ( "info_read", args, again, error );
+	base::json_put ( args, "x", 32.0 );
+	base::json_put ( args, "y", 18.0 );
+	center = center && actions::registry_call ( "info_read", args, again, error ) && base::equal ( base::json_text ( again, "color", "" ), "#e6c34a" ) && base::equal ( base::json_text ( again, "layer", "" ), "Box" );
+
+	bool outside = actions::script_run ( "info_read x=64 y=0", out ) != 0 && actions::script_run ( "info_read x=-1 y=3", out ) != 0;
+	bool follows = actions::script_run ( "layer_set layer=Box shown=false\ninfo_read x=32 y=18", out ) == 0;
+	base::json hidden;
+
+	follows = follows && actions::registry_call ( "info_read", args, hidden, error ) && base::equal ( base::json_text ( hidden, "color", "" ), "#204080" );
+	comp::project_reset ( );
+	workbench::info_now = workbench::info_state { };
+
+	return made && unpinned && corner && values && pinned && center && outside && follows;
 }

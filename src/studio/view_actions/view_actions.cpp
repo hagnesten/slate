@@ -3,6 +3,7 @@
 #include "studio/scripts_actions/scripts_actions.h"
 #include "studio/preview_actions/preview_actions.h"
 #include "studio/viewer_actions/viewer_actions.h"
+#include "studio/info_actions/info_actions.h"
 #include "studio/frame/frame.h"
 #include "studio/finder/finder.h"
 #include "studio/watch/watch.h"
@@ -571,4 +572,5 @@ void studio::view_actions_add ( ) {
 	scripts_actions_add ( );
 	preview_actions_add ( );
 	viewer_actions_add ( );
+	info_actions_add ( );
 }

@@ -493,6 +493,7 @@ SOURCES = \
 	src/studio/finder/finder.cpp \
 	src/studio/finder_paths/finder_paths.cpp \
 	src/studio/frame/frame.cpp \
+	src/studio/info_actions/info_actions.cpp \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
@@ -527,6 +528,7 @@ SOURCES = \
 	src/workbench/views/character/character.cpp \
 	src/workbench/views/curves/curves.cpp \
 	src/workbench/views/graph/graph.cpp \
+	src/workbench/views/info_view/info_view.cpp \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/node_view/node_view.cpp \
@@ -1048,6 +1050,7 @@ HEADERS = \
 	src/studio/finder/finder.h \
 	src/studio/finder_paths/finder_paths.h \
 	src/studio/frame/frame.h \
+	src/studio/info_actions/info_actions.h \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
@@ -1082,6 +1085,7 @@ HEADERS = \
 	src/workbench/views/character/character.h \
 	src/workbench/views/curves/curves.h \
 	src/workbench/views/graph/graph.h \
+	src/workbench/views/info_view/info_view.h \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/node_view/node_view.h \
