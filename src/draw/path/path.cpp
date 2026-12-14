@@ -705,6 +705,11 @@ void draw::cover_rows ( void* context, int32_t first, int32_t last ) {
 	}
 }
 
+void draw::cover_harden ( cover& from ) {
+	for ( float& each : from.alpha )
+		each = each >= 0.5f ? 1.0f : 0.0f;
+}
+
 void draw::canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed ) {
 	float alpha = base::clamp ( encoded_rgba [ 3 ] * opacity, 0.0f, 1.0f );
 	float tint [ 3 ];

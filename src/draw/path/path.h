@@ -98,4 +98,6 @@ namespace draw {
 	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed );
 
 	void canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed );
+
+	void cover_harden ( cover& from );
 }

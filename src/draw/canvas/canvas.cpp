@@ -9,6 +9,8 @@ draw::tone_table draw::tone_shared;
 
 draw::region draw::region_now;
 
+draw::place_state draw::place_now;
+
 bool draw::region_applies ( const canvas& target ) {
 	return region_now.on && target.width == region_now.width && target.height == region_now.height;
 }
@@ -191,6 +193,27 @@ void draw::canvas_sample ( const canvas& from, float x, float y, float* out ) {
 	}
 }
 
+void draw::canvas_sample_near ( const canvas& from, float x, float y, float* out ) {
+	int32_t sx = static_cast < int32_t > ( base::floor ( x ) );
+	int32_t sy = static_cast < int32_t > ( base::floor ( y ) );
+
+	if ( sx < 0 || sy < 0 || sx >= from.width || sy >= from.height ) {
+		out [ 0 ] = 0.0f;
+		out [ 1 ] = 0.0f;
+		out [ 2 ] = 0.0f;
+		out [ 3 ] = 0.0f;
+
+		return;
+	}
+
+	const float* pixel = from.rgba.data ( ) + ( static_cast < int64_t > ( sy ) * from.width + sx ) * 4;
+
+	out [ 0 ] = pixel [ 0 ];
+	out [ 1 ] = pixel [ 1 ];
+	out [ 2 ] = pixel [ 2 ];
+	out [ 3 ] = pixel [ 3 ];
+}
+
 void draw::canvas_place ( canvas& target, const canvas& from, const affine& place ) {
 	affine inverse;
 	float low_x = 1.0e30f;
@@ -230,7 +253,8 @@ void draw::canvas_place ( canvas& target, const canvas& from, const affine& plac
 	job.target = &target;
 	job.from = &from;
 	job.inverse = inverse;
-	job.taps = taps;
+	job.rough = place_now.rough;
+	job.taps = job.rough ? 1 : taps;
 	job.x0 = x0;
 	job.x1 = x1;
 	job.y0 = y0;
@@ -301,7 +325,11 @@ void draw::canvas_place_rows ( void* context, int32_t first, int32_t last ) {
 				float got [ 4 ] = { };
 
 				affine_apply ( inverse, static_cast < float > ( x ) + ( static_cast < float > ( tap % taps ) + 0.5f ) / static_cast < float > ( taps ), static_cast < float > ( y ) + ( static_cast < float > ( tap / taps ) + 0.5f ) / static_cast < float > ( taps ), lx, ly );
-				canvas_sample ( from, lx, ly, got );
+
+				if ( job.rough )
+					canvas_sample_near ( from, lx, ly, got );
+				else
+					canvas_sample ( from, lx, ly, got );
 				sum [ 0 ] += got [ 0 ];
 				sum [ 1 ] += got [ 1 ];
 				sum [ 2 ] += got [ 2 ];

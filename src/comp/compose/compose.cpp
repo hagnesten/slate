@@ -34,7 +34,19 @@ bool comp::compose_draftable ( const composition& in, bool effects ) {
 }
 
 float comp::compose_draft ( int32_t depth ) {
-	return depth == 0 ? compose_now.draft : 1.0f;
+	if ( depth == 0 )
+		return compose_now.draft;
+
+	return depth > 0 && depth < compose_scale_room ? compose_now.scales [ depth ] : 1.0f;
+}
+
+float comp::compose_collapse_scale ( const draw::affine& place ) {
+	float shown = base::root ( base::absolute ( place.a * place.d - place.b * place.c ) );
+
+	if ( shown <= 0.0f )
+		return 1.0f;
+
+	return base::clamp ( shown, compose_collapse_least, compose_collapse_most );
 }
 
 int32_t comp::compose_size ( int32_t full, int32_t depth ) {
@@ -893,6 +905,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		else
 			shape_cover ( in, which, time, place, picture.width, picture.height, covered );
 
+		if ( which.draft )
+			draw::cover_harden ( covered );
+
 		draw::canvas_cover ( picture, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
 
 		if ( !which.caption ) {
@@ -909,7 +924,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		int32_t whole = static_cast < int32_t > ( exact + 0.0001 );
 		float part = static_cast < float > ( exact - static_cast < double > ( whole ) );
 
-		if ( source && !source->missing && ( which.blended || which.flowed ) && part > 0.01f && whole + 1 < source->film.frames.count ( ) ) {
+		if ( source && !source->missing && in.blend_on && ( which.blended || which.flowed ) && part > 0.01f && whole + 1 < source->film.frames.count ( ) ) {
 			draw::canvas mixed;
 			const draw::canvas& first = footage_frame ( *source, at );
 
@@ -958,13 +973,22 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 		if ( inner && inner != &in && depth < compose_depth ) {
 			bool guides = layer_guides_now;
+			float factor = which.collapsed ? compose_collapse_scale ( place ) : 1.0f;
+			float kept_scale = depth + 1 < compose_scale_room ? compose_now.scales [ depth + 1 ] : 1.0f;
+			draw::affine spot = factor != 1.0f ? draw::affine_join ( place, draw::affine_scale ( 1.0f / factor, 1.0f / factor ) ) : place;
+
+			if ( depth + 1 < compose_scale_room )
+				compose_now.scales [ depth + 1 ] = factor;
 
 			layer_guides_now = false;
 			compose_frame ( *inner, base::clamp ( layer_time ( in, which, time ), 0.0, inner->duration ), frame, depth + 1, false );
 			layer_guides_now = guides;
 
-			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, frame, place ) )
-				draw::canvas_place ( picture, frame, place );
+			if ( depth + 1 < compose_scale_room )
+				compose_now.scales [ depth + 1 ] = kept_scale;
+
+			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_place ( picture, frame, spot ) )
+				draw::canvas_place ( picture, frame, spot );
 		}
 	}
 
@@ -988,7 +1012,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	int32_t last = upto < 0 ? which.effects.count ( ) : base::least ( upto, which.effects.count ( ) );
 
-	for ( int32_t i = 0; i < last && which.kind != layer_kind::ADJUSTMENT; i++ ) {
+	for ( int32_t i = 0; i < last && which.kind != layer_kind::ADJUSTMENT && !which.effects_off; i++ ) {
 		layer_fetching fetching { &in, &which, depth, i };
 		fx::context start;
 
@@ -1221,7 +1245,7 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 	if ( each.kind == layer_kind::ADJUSTMENT ) {
 		draw::canvas changed;
 
-		if ( each.effects.empty ( ) )
+		if ( each.effects.empty ( ) || each.effects_off )
 			return i;
 
 		draw::gpu_settle ( out );
@@ -1244,7 +1268,7 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		return i;
 	}
 
-	if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 && !layer_holds_still ( in, each, time, in.shutter / 360.0 / in.rate ) ) {
+	if ( each.blurred && in.blur_on && in.blur_samples > 1 && in.shutter > 0.0 && !layer_holds_still ( in, each, time, in.shutter / 360.0 / in.rate ) ) {
 		draw::canvas streak;
 		int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
 		float share = 1.0f / static_cast < float > ( samples );
@@ -1255,7 +1279,9 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		for ( int32_t k = 0; k < samples; k++ ) {
 			double moment = time + ( ( static_cast < double > ( k ) + 0.5 ) / static_cast < double > ( samples ) - 0.5 ) * in.shutter / 360.0 / in.rate;
 
+			draw::place_now.rough = each.draft;
 			layer_picture ( in, each, moment, picture, depth );
+			draw::place_now.rough = false;
 
 			for ( int32_t p = 0; p < streak.rgba.count ( ); p++ )
 				streak.rgba [ p ] += picture.rgba [ p ] * share;
@@ -1269,7 +1295,7 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		return i;
 	}
 
-	if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( )&& each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
+	if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( ) && each.effects.empty ( ) && !each.matte && !each.deep && !each.preserve && stroke_width [ 0 ] <= 0.0f ) {
 		draw::outline shape;
 		float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
 
@@ -1282,20 +1308,58 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 			return i;
 
 		draw::outline_cover ( shape, out.width, out.height, covered );
+
+		if ( each.draft )
+			draw::cover_harden ( covered );
+
 		draw::gpu_settle ( out );
 		draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
 
 		return i;
 	}
 
+	draw::place_now.rough = each.draft;
 	layer_picture ( in, each, time, picture, depth );
+	draw::place_now.rough = false;
 
-	if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
+	if ( each.preserve ) {
+		draw::gpu_settle ( out );
+		compose_preserving ( out, picture, opacity, mode, seed );
+	} else if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
 		draw::gpu_settle ( out );
 		draw::canvas_merge ( out, picture, opacity, mode, seed );
 	}
 
 	return i;
+}
+
+void comp::compose_preserving ( draw::canvas& out, draw::canvas& picture, float opacity, draw::blend_mode mode, uint32_t seed ) {
+	int32_t count = base::least ( out.width * out.height, picture.width * picture.height );
+	base::list < float > under;
+
+	under.resize ( count );
+
+	for ( int32_t p = 0; p < count; p++ ) {
+		float alpha = out.rgba [ p * 4 + 3 ];
+
+		under [ p ] = alpha;
+
+		for ( int32_t c = 0; c < 4; c++ )
+			picture.rgba [ p * 4 + c ] *= alpha;
+	}
+
+	draw::canvas_merge ( out, picture, opacity, mode, seed );
+
+	for ( int32_t p = 0; p < count; p++ ) {
+		float now = out.rgba [ p * 4 + 3 ];
+		float wanted = under [ p ];
+		float scale = now > 0.000001f ? wanted / now : 0.0f;
+
+		for ( int32_t c = 0; c < 3; c++ )
+			out.rgba [ p * 4 + c ] *= scale;
+
+		out.rgba [ p * 4 + 3 ] = wanted;
+	}
 }
 
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {

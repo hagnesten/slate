@@ -46,6 +46,11 @@ namespace draw {
 		int32_t x0 = 0;
 		int32_t x1 = 0;
 		int32_t y0 = 0;
+		bool rough = false;
+	};
+
+	struct place_state {
+		bool rough = false;
 	};
 
 	struct canvas_fill_job {
@@ -56,6 +61,10 @@ namespace draw {
 	extern tone_table tone_shared;
 
 	extern region region_now;
+
+	extern place_state place_now;
+
+	void canvas_sample_near ( const canvas& from, float x, float y, float* out );
 
 	bool region_applies ( const canvas& target );
 

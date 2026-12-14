@@ -6,10 +6,17 @@
 #include "comp/letters/letters.h"
 
 namespace comp {
+	constexpr int32_t compose_scale_room = 16;
+
+	constexpr float compose_collapse_least = 0.125f;
+
+	constexpr float compose_collapse_most = 4.0f;
+
 	struct compose_state {
 		draw::canvas pictures [ 16 ];
 		draw::cover covers [ 16 ];
 		float draft = 1.0f;
+		float scales [ compose_scale_room ] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 	};
 
 	extern compose_state compose_now;
@@ -87,6 +94,8 @@ namespace comp {
 
 	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
 
+	void compose_preserving ( draw::canvas& out, draw::canvas& picture, float opacity, draw::blend_mode mode, uint32_t seed );
+
 	int32_t compose_layer ( const composition& in, double time, draw::canvas& out, int32_t i, int32_t depth, draw::canvas& picture, draw::cover& covered );
 
 	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
@@ -94,6 +103,8 @@ namespace comp {
 	bool compose_draftable ( const composition& in, bool effects = false );
 
 	float compose_draft ( int32_t depth );
+
+	float compose_collapse_scale ( const draw::affine& place );
 
 	int32_t compose_size ( int32_t full, int32_t depth );
 }
