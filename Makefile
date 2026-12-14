@@ -225,6 +225,7 @@ SOURCES = \
 	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
 	src/host/metal/metal.cpp \
+	src/host/present/present.cpp \
 	src/host/process/process.cpp \
 	src/host/pulse/pulse.cpp \
 	src/host/screen/screen.cpp \
@@ -672,6 +673,7 @@ HEADERS = \
 	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \
 	src/host/metal/metal.h \
+	src/host/present/present.h \
 	src/host/process/process.h \
 	src/host/pulse/pulse.h \
 	src/host/screen/screen.h \

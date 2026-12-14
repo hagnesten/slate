@@ -595,6 +595,9 @@
     <Filter Include="src\host\metal">
       <UniqueIdentifier>{C27965A3-E2BB-40F6-9BF7-B894427DBC59}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\present">
+      <UniqueIdentifier>{08F2AC10-87D0-41F9-89D0-03C3B0F2F30F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\process">
       <UniqueIdentifier>{350B270D-A7BF-4FE9-9507-4E2583F170CA}</UniqueIdentifier>
     </Filter>
@@ -2100,6 +2103,9 @@
     <ClCompile Include="src\host\metal\metal.cpp">
       <Filter>src\host\metal</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\present\present.cpp">
+      <Filter>src\host\present</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\process\process.cpp">
       <Filter>src\host\process</Filter>
     </ClCompile>
@@ -3434,6 +3440,9 @@
     </ClInclude>
     <ClInclude Include="src\host\metal\metal.h">
       <Filter>src\host\metal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\present\present.h">
+      <Filter>src\host\present</Filter>
     </ClInclude>
     <ClInclude Include="src\host\process\process.h">
       <Filter>src\host\process</Filter>

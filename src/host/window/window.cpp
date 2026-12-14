@@ -6,6 +6,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "host/clock/clock.h"
+#include "host/present/present.h"
 
 host::window_state host::window_now;
 
@@ -327,6 +328,9 @@ void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height )
 	if ( !window_now.handle || !pixels || width <= 0 || height <= 0 )
 		return;
 
+	if ( window_now.flipping && present_show ( window_now.handle, pixels, width, height ) )
+		return;
+
 	void* context = GetDC ( window_now.handle );
 
 	header.size = 40;
@@ -340,6 +344,9 @@ void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height )
 
 void host::window_vblank ( ) {
 	double began = seconds_now ( );
+
+	if ( window_now.flipping && present_wait ( ) )
+		return;
 
 	if ( !window_now.flush_tried ) {
 		void* library = LoadLibraryW ( L"dwmapi.dll" );
@@ -372,6 +379,8 @@ void host::window_zoom ( ) {
 }
 
 void host::window_close ( ) {
+	present_close ( );
+
 	if ( window_now.handle )
 		DestroyWindow ( window_now.handle );
 

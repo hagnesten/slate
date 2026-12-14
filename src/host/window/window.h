@@ -77,6 +77,7 @@ namespace host {
 		void ( *redraw ) ( ) = nullptr;
 		int32_t ( *flush ) ( ) = nullptr;
 		bool flush_tried = false;
+		bool flipping = true;
 		uint32_t pending_high = 0;
 		bool tracking = false;
 		bool drawing = false;

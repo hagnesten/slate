@@ -212,6 +212,7 @@
     <ClCompile Include="src\host\gpu\gpu.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\metal\metal.cpp" />
+    <ClCompile Include="src\host\present\present.cpp" />
     <ClCompile Include="src\host\process\process.cpp" />
     <ClCompile Include="src\host\pulse\pulse.cpp" />
     <ClCompile Include="src\host\screen\screen.cpp" />
@@ -659,6 +660,7 @@
     <ClInclude Include="src\host\gpu\gpu.h" />
     <ClInclude Include="src\host\heap\heap.h" />
     <ClInclude Include="src\host\metal\metal.h" />
+    <ClInclude Include="src\host\present\present.h" />
     <ClInclude Include="src\host\process\process.h" />
     <ClInclude Include="src\host\pulse\pulse.h" />
     <ClInclude Include="src\host\screen\screen.h" />
