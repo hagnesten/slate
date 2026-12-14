@@ -29,7 +29,91 @@ comp::property comp::property_make ( const char* name, int32_t size, float a, fl
 	return made;
 }
 
+bool comp::key_curved ( const keyframe& from, const keyframe& to, int32_t size ) {
+	if ( size < 2 )
+		return false;
+
+	for ( int32_t i = 0; i < size && i < 3; i++ )
+		if ( from.path_out [ i ] != 0.0f || to.path_in [ i ] != 0.0f )
+			return true;
+
+	return false;
+}
+
+void comp::key_path_point ( const keyframe& from, const keyframe& to, int32_t size, float u, float* out ) {
+	float inv = 1.0f - u;
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		float tangent_out = i < 3 ? from.path_out [ i ] : 0.0f;
+		float tangent_in = i < 3 ? to.path_in [ i ] : 0.0f;
+		float p1 = from.value [ i ] + tangent_out;
+		float p2 = to.value [ i ] + tangent_in;
+
+		out [ i ] = inv * inv * inv * from.value [ i ] + 3.0f * inv * inv * u * p1 + 3.0f * inv * u * u * p2 + u * u * u * to.value [ i ];
+	}
+}
+
+float comp::key_path_place ( const keyframe& from, const keyframe& to, int32_t size, float share ) {
+	float lengths [ key_path_steps + 1 ] = { };
+	float last [ 4 ] = { };
+	float now [ 4 ] = { };
+
+	key_path_point ( from, to, size, 0.0f, last );
+
+	for ( int32_t k = 1; k <= key_path_steps; k++ ) {
+		float sum = 0.0f;
+
+		key_path_point ( from, to, size, static_cast < float > ( k ) / static_cast < float > ( key_path_steps ), now );
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			sum += ( now [ i ] - last [ i ] ) * ( now [ i ] - last [ i ] );
+			last [ i ] = now [ i ];
+		}
+
+		lengths [ k ] = lengths [ k - 1 ] + base::root ( sum );
+	}
+
+	float total = lengths [ key_path_steps ];
+
+	if ( total <= 0.0f )
+		return share;
+
+	float wanted = base::clamp ( share, 0.0f, 1.0f ) * total;
+	int32_t k = 1;
+
+	while ( k < key_path_steps && lengths [ k ] < wanted )
+		k++;
+
+	float piece = lengths [ k ] - lengths [ k - 1 ];
+	float inside = piece > 0.0f ? ( wanted - lengths [ k - 1 ] ) / piece : 0.0f;
+
+	return ( static_cast < float > ( k - 1 ) + inside ) / static_cast < float > ( key_path_steps );
+}
+
 float comp::key_distance ( const keyframe& from, const keyframe& to, int32_t size ) {
+	if ( key_curved ( from, to, size ) ) {
+		float last [ 4 ] = { };
+		float now [ 4 ] = { };
+		float total = 0.0f;
+
+		key_path_point ( from, to, size, 0.0f, last );
+
+		for ( int32_t k = 1; k <= key_path_steps; k++ ) {
+			float sum = 0.0f;
+
+			key_path_point ( from, to, size, static_cast < float > ( k ) / static_cast < float > ( key_path_steps ), now );
+
+			for ( int32_t i = 0; i < size; i++ ) {
+				sum += ( now [ i ] - last [ i ] ) * ( now [ i ] - last [ i ] );
+				last [ i ] = now [ i ];
+			}
+
+			total += base::root ( sum );
+		}
+
+		return total;
+	}
+
 	float sum = 0.0f;
 
 	for ( int32_t i = 0; i < size; i++ )
@@ -114,6 +198,12 @@ void comp::property_at ( const property& from, double time, float* out ) {
 	const keyframe& second = from.keys [ after ];
 	float t = static_cast < float > ( ( time - first.time ) / ( second.time - first.time ) );
 	float p = key_progress ( first, second, from.size, t );
+
+	if ( key_curved ( first, second, from.size ) && first.mode_out != key_mode::HOLD ) {
+		key_path_point ( first, second, from.size, key_path_place ( first, second, from.size, p ), out );
+
+		return;
+	}
 
 	for ( int32_t i = 0; i < from.size; i++ )
 		out [ i ] = first.value [ i ] + ( second.value [ i ] - first.value [ i ] ) * p;
@@ -217,6 +307,21 @@ void comp::property_write ( const property& from, base::json& out ) {
 
 		if ( key.roving )
 			base::json_put ( made, "roving", true );
+
+		bool path = false;
+
+		for ( int32_t i = 0; i < 3; i++ )
+			path = path || key.path_in [ i ] != 0.0f || key.path_out [ i ] != 0.0f;
+
+		for ( int32_t i = 0; path && i < from.size && i < 3; i++ ) {
+			base::json& in_part = base::json_add ( base::json_set ( made, "path_in" ) );
+			base::json& out_part = base::json_add ( base::json_set ( made, "path_out" ) );
+
+			in_part.kind = base::json_kind::NUMBER;
+			in_part.number = key.path_in [ i ];
+			out_part.kind = base::json_kind::NUMBER;
+			out_part.number = key.path_out [ i ];
+		}
 	}
 }
 
@@ -285,6 +390,14 @@ bool comp::property_read ( const base::json& from, property& out ) {
 		key.speed_in = static_cast < float > ( base::json_number ( made, "speed_in", 0.0 ) );
 		key.speed_out = static_cast < float > ( base::json_number ( made, "speed_out", 0.0 ) );
 		key.roving = base::json_flag ( made, "roving", false );
+
+		const base::json* path_in = base::json_find ( made, "path_in" );
+		const base::json* path_out = base::json_find ( made, "path_out" );
+
+		for ( int32_t i = 0; path_in && path_out && i < path_in->items.count ( ) && i < path_out->items.count ( ) && i < 3; i++ ) {
+			key.path_in [ i ] = static_cast < float > ( path_in->items [ i ].number );
+			key.path_out [ i ] = static_cast < float > ( path_out->items [ i ].number );
+		}
 	}
 
 	return true;

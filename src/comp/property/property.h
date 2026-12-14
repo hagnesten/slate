@@ -21,7 +21,11 @@ namespace comp {
 		float speed_in = 0.0f;
 		float speed_out = 0.0f;
 		bool roving = false;
+		float path_in [ 3 ] = { };
+		float path_out [ 3 ] = { };
 	};
+
+	constexpr int32_t key_path_steps = 24;
 
 	struct property {
 		base::text name;
@@ -36,6 +40,12 @@ namespace comp {
 	key_mode key_mode_from ( const char* name );
 
 	property property_make ( const char* name, int32_t size, float a, float b = 0.0f, float c = 0.0f, float d = 0.0f );
+
+	bool key_curved ( const keyframe& from, const keyframe& to, int32_t size );
+
+	void key_path_point ( const keyframe& from, const keyframe& to, int32_t size, float u, float* out );
+
+	float key_path_place ( const keyframe& from, const keyframe& to, int32_t size, float share );
 
 	float key_distance ( const keyframe& from, const keyframe& to, int32_t size );
 
