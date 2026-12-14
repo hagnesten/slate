@@ -5,6 +5,8 @@
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "host/threads/threads.h"
+#include "host/vdec/vdec.h"
+#include "fx/shading/shading.h"
 #include "host/environment/environment.h"
 #include "base/strings/strings.h"
 #include "base/json/json.h"
@@ -76,6 +78,14 @@ void output::handoff_plan ( int32_t index, int32_t slots ) {
 	join.join = true;
 }
 
+void output::handoff_settings ( base::writer& command ) {
+	if ( fx::shading_now.device == fx::render_device::GPU )
+		command.add ( "render_device device=gpu software=" ).add ( fx::shading_now.software ? "true" : "false" ).add ( "\n" );
+
+	if ( !host::vdec_now.enabled )
+		command.add ( "video_hardware on=false\n" );
+}
+
 bool output::handoff_launch ( handoff_task& task ) {
 	base::writer script;
 	base::writer command;
@@ -91,6 +101,7 @@ bool output::handoff_launch ( handoff_task& task ) {
 
 	script.add ( handoff_now.project.get ( ) ).add ( "." ).number ( number ).add ( ".txt" );
 	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
+	handoff_settings ( command );
 
 	if ( task.join )
 		command.add ( "render_join progress=true only=" ).number ( task.job ).add ( " parts=" ).number ( task.parts ).add ( "\n" );
@@ -393,7 +404,9 @@ bool output::handoff_detach ( base::writer& error ) {
 
 	project.add ( folder ).add ( "/slate_finish_" ).number ( static_cast < int64_t > ( host::seconds_now ( ) * 1000.0 ) ).add ( ".slate" );
 	script.add ( project.get ( ) ).add ( ".txt" );
-	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\nrender_start processes=true remove_after=\"" ).add ( project.get ( ) ).add ( ";" ).add ( script.get ( ) ).add ( "\"\n" );
+	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\n" );
+	handoff_settings ( command );
+	command.add ( "render_start processes=true remove_after=\"" ).add ( project.get ( ) ).add ( ";" ).add ( script.get ( ) ).add ( "\"\n" );
 
 	if ( !handoff_write ( project.get ( ) ) || !host::write_file ( script.get ( ), command.get ( ), command.size ( ) ) ) {
 		error.add ( "could not write the render for the background process" );

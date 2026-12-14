@@ -42,6 +42,8 @@ namespace output {
 
 	bool handoff_write ( const char* path );
 
+	void handoff_settings ( base::writer& command );
+
 	void handoff_plan ( int32_t index, int32_t slots );
 
 	bool handoff_launch ( handoff_task& task );
