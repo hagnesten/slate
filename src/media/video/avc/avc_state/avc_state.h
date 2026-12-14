@@ -253,6 +253,7 @@ namespace media {
 		bool hardware_wanted = false;
 		bool hardware = false;
 		bool hardware_failed = false;
+		int32_t hardware_generation = -1;
 		bool hardware_intra = true;
 		const uint8_t* hardware_unit = nullptr;
 		int32_t hardware_unit_size = 0;

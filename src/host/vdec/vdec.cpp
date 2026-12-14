@@ -245,8 +245,8 @@ void host::vdec_read_rows ( void* context, int32_t first, int32_t last ) {
 	}
 }
 
-bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
-	if ( !vdec_now.ready || surface < 0 || surface >= vdec_surfaces )
+bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height ) {
+	if ( !vdec_now.ready || surface < 0 || surface >= vdec_surfaces || width != vdec_now.width || height != vdec_now.height )
 		return false;
 
 	return vdec_unpack ( vdec_now.surfaces, surface, luma, blue, red );
@@ -261,8 +261,8 @@ bool host::vdec_keep ( int32_t surface, int32_t place ) {
 	return true;
 }
 
-bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
-	if ( !vdec_now.ready || !vdec_now.kept || place < 0 || place >= vdec_kept )
+bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height ) {
+	if ( !vdec_now.ready || !vdec_now.kept || place < 0 || place >= vdec_kept || width != vdec_now.width || height != vdec_now.height )
 		return false;
 
 	return vdec_unpack ( vdec_now.kept, place, luma, blue, red );
@@ -314,7 +314,7 @@ bool host::vdec_decode ( int32_t surface, const void* params, int32_t params_siz
 	return false;
 }
 
-bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
+bool host::vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height ) {
 	return false;
 }
 
@@ -322,7 +322,7 @@ bool host::vdec_keep ( int32_t surface, int32_t place ) {
 	return false;
 }
 
-bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red ) {
+bool host::vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height ) {
 	return false;
 }
 

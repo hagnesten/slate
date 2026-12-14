@@ -122,11 +122,11 @@ namespace host {
 
 	bool vdec_decode ( int32_t surface, const void* params, int32_t params_size, const void* matrix, int32_t matrix_size, const void* slices, int32_t slices_size, const uint8_t* stream, int32_t stream_size, int32_t blocks );
 
-	bool vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red );
+	bool vdec_read ( int32_t surface, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height );
 
 	bool vdec_keep ( int32_t surface, int32_t place );
 
-	bool vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red );
+	bool vdec_read_kept ( int32_t place, uint16_t* luma, uint16_t* blue, uint16_t* red, int32_t width, int32_t height );
 
 	bool vdec_unpack ( void* texture, int32_t sub, uint16_t* luma, uint16_t* blue, uint16_t* red );
 

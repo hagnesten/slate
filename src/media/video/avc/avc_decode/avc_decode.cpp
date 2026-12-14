@@ -712,7 +712,7 @@ bool media::avc_shown_ready ( avc_player& player, int32_t place ) {
 	scratch.planes [ 1 ].resize ( shown.chroma_width * shown.chroma_height );
 	scratch.planes [ 2 ].resize ( shown.chroma_width * shown.chroma_height );
 
-	if ( !host::vdec_read_kept ( player.lane * host::vdec_lane + place, scratch.planes [ 0 ].data ( ), scratch.planes [ 1 ].data ( ), scratch.planes [ 2 ].data ( ) ) ) {
+	if ( !host::vdec_read_kept ( player.lane * host::vdec_lane + place, scratch.planes [ 0 ].data ( ), scratch.planes [ 1 ].data ( ), scratch.planes [ 2 ].data ( ), shown.width, shown.height ) ) {
 		shown.index = -1;
 
 		return false;

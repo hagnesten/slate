@@ -17,8 +17,13 @@ bool media::avc_dxva_begin ( avc_decoder& decoder ) {
 	if ( !decoder.hardware_wanted || decoder.hardware_failed )
 		return false;
 
-	if ( !decoder.hardware && decoder.head.idr && avc_dxva_allowed ( decoder ) )
+	if ( decoder.hardware && decoder.hardware_generation != host::vdec_now.generation )
+		decoder.hardware = false;
+
+	if ( !decoder.hardware && decoder.head.idr && avc_dxva_allowed ( decoder ) ) {
 		decoder.hardware = host::vdec_open ( decoder.sequence->width_mbs * 16, decoder.sequence->height_mbs * 16 );
+		decoder.hardware_generation = host::vdec_now.generation;
+	}
 
 	if ( decoder.hardware && !avc_dxva_allowed ( decoder ) )
 		decoder.hardware_failed = true;
@@ -159,7 +164,7 @@ bool media::avc_dxva_submit ( avc_decoder& decoder ) {
 bool media::avc_dxva_fetch ( avc_decoder& decoder, int32_t slot ) {
 	avc_frame& frame = decoder.store [ slot ];
 
-	if ( frame.planes [ 1 ].empty ( ) || !host::vdec_read ( slot, frame.planes [ 0 ].data ( ), frame.planes [ 1 ].data ( ), frame.planes [ 2 ].data ( ) ) ) {
+	if ( frame.planes [ 1 ].empty ( ) || decoder.hardware_generation != host::vdec_now.generation || frame.planes [ 0 ].count ( ) < host::vdec_now.width * host::vdec_now.height || !host::vdec_read ( slot, frame.planes [ 0 ].data ( ), frame.planes [ 1 ].data ( ), frame.planes [ 2 ].data ( ), host::vdec_now.width, host::vdec_now.height ) ) {
 		decoder.hardware_failed = true;
 
 		return false;
