@@ -26,4 +26,10 @@ namespace base {
 
 		const char* get ( );
 	};
+
+	void write_digits ( writer& out, uint64_t digits, int32_t count, int32_t exponent, bool scientific );
+
+	void write_shortest ( writer& out, double value );
+
+	void write_quoted ( writer& out, const char* text );
 }

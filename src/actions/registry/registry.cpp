@@ -212,6 +212,26 @@ bool actions::registry_fit ( const action& on, base::json& args, base::writer& e
 			}
 		}
 
+		if ( wanted.kind == arg_kind::TEXT && given->kind == base::json_kind::ARRAY ) {
+			base::writer text;
+
+			for ( int32_t k = 0; k < given->items.count ( ); k++ ) {
+				const base::json& part = given->items [ k ];
+
+				if ( k > 0 )
+					text.add ( "," );
+
+				if ( part.kind == base::json_kind::STRING )
+					text.add ( part.string.get ( ) );
+				else
+					base::json_write ( part, text );
+			}
+
+			*given = base::json { };
+			given->kind = base::json_kind::STRING;
+			given->string = base::text ( text.size ( ) ? text.get ( ) : "" );
+		}
+
 		if ( wanted.kind == arg_kind::TEXT && given->kind == base::json_kind::NUMBER ) {
 			base::writer text;
 
