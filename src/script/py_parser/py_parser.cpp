@@ -462,10 +462,14 @@ int32_t script::py_postfix ( parser& from ) {
 				const token& name = parser_peek ( from, 0 );
 				const token& after = parser_peek ( from, 1 );
 
-				if ( parser_is ( from, "*" ) || parser_is ( from, "**" ) )
-					return py_fail ( from, "*args and **kwargs in calls are not supported yet" );
+				if ( parser_is ( from, "*" ) || parser_is ( from, "**" ) ) {
+					int32_t spread = parser_node ( from, node_kind::SPREAD );
 
-				if ( name.kind == token_kind::NAME && after.kind == token_kind::MARK && after.text.is ( "=" ) ) {
+					from.out->nodes [ spread ].whole = parser_is ( from, "**" ) ? 2 : 0;
+					from.at++;
+					tree_kid ( *from.out, spread, py_test ( from ) );
+					tree_kid ( *from.out, call, spread );
+				} else if ( name.kind == token_kind::NAME && after.kind == token_kind::MARK && after.text.is ( "=" ) ) {
 					int32_t named = parser_node ( from, node_kind::NAMED );
 
 					from.out->nodes [ named ].text = name.text;
@@ -919,8 +923,13 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	py_expect ( from, "(" );
 
 	base::list < base::text > params;
+	bool keyword_only = false;
+	bool keywords_taken = false;
 
 	while ( !from.failed && !parser_is ( from, ")" ) ) {
+		if ( keywords_taken )
+			return py_fail ( from, "arguments cannot follow var-keyword argument" );
+
 		if ( parser_take ( from, "/" ) ) {
 			if ( !parser_take ( from, "," ) )
 				break;
@@ -929,12 +938,24 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 		}
 
 		if ( parser_is ( from, "*" ) && parser_peek ( from, 1 ).kind == token_kind::MARK && parser_peek ( from, 1 ).text.is ( "," ) ) {
+			if ( keyword_only )
+				return py_fail ( from, "* argument may appear only once" );
+
+			keyword_only = true;
 			from.at += 2;
 			continue;
 		}
 
-		if ( parser_is ( from, "*" ) || parser_is ( from, "**" ) )
-			return py_fail ( from, "*args and **kwargs parameters are not supported yet" );
+		int64_t star = 0;
+
+		if ( parser_is ( from, "*" ) || parser_is ( from, "**" ) ) {
+			star = parser_is ( from, "**" ) ? 2 : 1;
+
+			if ( star == 1 && keyword_only )
+				return py_fail ( from, "* argument may appear only once" );
+
+			from.at++;
+		}
 
 		const token& param_name = parser_peek ( from, 0 );
 
@@ -944,15 +965,25 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 		int32_t param = parser_node ( from, node_kind::NAME );
 
 		from.out->nodes [ param ].text = param_name.text;
+		from.out->nodes [ param ].whole = star != 0 ? star : keyword_only ? 3 : 0;
 		params.push ( param_name.text );
 		from.at++;
+
+		if ( star == 1 )
+			keyword_only = true;
+
+		if ( star == 2 )
+			keywords_taken = true;
 
 		if ( parser_take ( from, ":" ) )
 			py_test ( from );
 
+		if ( parser_is ( from, "=" ) && star != 0 )
+			return py_fail ( from, "var-positional and var-keyword arguments cannot have default values" );
+
 		if ( parser_take ( from, "=" ) )
 			tree_kid ( *from.out, param, py_test ( from ) );
-		else if ( !from.out->nodes [ made ].kids.empty ( ) && !from.out->nodes [ from.out->nodes [ made ].kids.back ( ) ].kids.empty ( ) )
+		else if ( star == 0 && !keyword_only && !from.out->nodes [ made ].kids.empty ( ) && !from.out->nodes [ from.out->nodes [ made ].kids.back ( ) ].kids.empty ( ) )
 			return py_fail ( from, "parameter without a default follows parameter with a default" );
 
 		tree_kid ( *from.out, made, param );
@@ -1224,6 +1255,150 @@ int32_t script::py_if ( parser& from ) {
 	}
 
 	return made;
+}
+
+int32_t script::py_hidden_set ( parser& from, const char* name, int32_t value ) {
+	int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+	int32_t assign = parser_node ( from, node_kind::ASSIGN );
+
+	tree_kid ( *from.out, assign, py_text ( from, node_kind::NAME, name ) );
+	tree_kid ( *from.out, assign, value );
+	tree_kid ( *from.out, statement, assign );
+
+	return statement;
+}
+
+int32_t script::py_hidden_method ( parser& from, const char* owner, const char* method ) {
+	int32_t call = parser_node ( from, node_kind::CALL );
+	int32_t member = parser_node ( from, node_kind::MEMBER );
+
+	from.out->nodes [ member ].text = base::text ( method );
+	tree_kid ( *from.out, member, py_text ( from, node_kind::NAME, owner ) );
+	tree_kid ( *from.out, call, member );
+
+	return call;
+}
+
+int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial ) {
+	base::writer manager;
+	base::writer failed;
+	base::writer caught;
+
+	manager.add ( "__with_" ).number ( serial );
+	failed.add ( "__with_failed_" ).number ( serial );
+	caught.add ( "__with_error_" ).number ( serial );
+
+	int32_t block = parser_node ( from, node_kind::BLOCK );
+
+	tree_kid ( *from.out, block, py_hidden_set ( from, manager.get ( ), context ) );
+
+	int32_t entered = py_hidden_method ( from, manager.get ( ), "__enter__" );
+
+	if ( target >= 0 ) {
+		int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+		int32_t assign = parser_node ( from, node_kind::ASSIGN );
+
+		tree_kid ( *from.out, assign, target );
+		tree_kid ( *from.out, assign, entered );
+		tree_kid ( *from.out, statement, assign );
+		tree_kid ( *from.out, block, statement );
+	} else {
+		int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+
+		tree_kid ( *from.out, statement, entered );
+		tree_kid ( *from.out, block, statement );
+	}
+
+	tree_kid ( *from.out, block, py_hidden_set ( from, failed.get ( ), parser_node ( from, node_kind::FALSE_VALUE ) ) );
+
+	int32_t guard = parser_node ( from, node_kind::TRY );
+	int32_t handler = parser_node ( from, node_kind::HANDLER );
+	int32_t handled = parser_node ( from, node_kind::BLOCK );
+	int32_t check = parser_node ( from, node_kind::IF );
+	int32_t negate = parser_node ( from, node_kind::UNARY );
+	int32_t leave = py_hidden_method ( from, manager.get ( ), "__exit__" );
+	int32_t rethrow = parser_node ( from, node_kind::BLOCK );
+
+	tree_kid ( *from.out, guard, inner );
+	from.out->nodes [ handler ].text = base::text ( "BaseException" );
+	tree_kid ( *from.out, handler, py_text ( from, node_kind::NAME, caught.get ( ) ) );
+	tree_kid ( *from.out, handled, py_hidden_set ( from, failed.get ( ), parser_node ( from, node_kind::TRUE_VALUE ) ) );
+	tree_kid ( *from.out, leave, py_call ( from, "type", py_text ( from, node_kind::NAME, caught.get ( ) ), -1 ) );
+	tree_kid ( *from.out, leave, py_text ( from, node_kind::NAME, caught.get ( ) ) );
+	tree_kid ( *from.out, leave, parser_node ( from, node_kind::NONE_VALUE ) );
+	from.out->nodes [ negate ].how = op::NOT;
+	tree_kid ( *from.out, negate, leave );
+	tree_kid ( *from.out, rethrow, parser_node ( from, node_kind::RAISE ) );
+	tree_kid ( *from.out, check, negate );
+	tree_kid ( *from.out, check, rethrow );
+	tree_kid ( *from.out, handled, check );
+	tree_kid ( *from.out, handler, handled );
+	tree_kid ( *from.out, guard, handler );
+
+	int32_t closing = parser_node ( from, node_kind::BLOCK );
+	int32_t clean = parser_node ( from, node_kind::IF );
+	int32_t calm = parser_node ( from, node_kind::UNARY );
+	int32_t quiet_leave = py_hidden_method ( from, manager.get ( ), "__exit__" );
+	int32_t quiet_block = parser_node ( from, node_kind::BLOCK );
+	int32_t quiet_statement = parser_node ( from, node_kind::EXPRESSION );
+
+	from.out->nodes [ calm ].how = op::NOT;
+	tree_kid ( *from.out, calm, py_text ( from, node_kind::NAME, failed.get ( ) ) );
+
+	for ( int32_t i = 0; i < 3; i++ )
+		tree_kid ( *from.out, quiet_leave, parser_node ( from, node_kind::NONE_VALUE ) );
+
+	tree_kid ( *from.out, quiet_statement, quiet_leave );
+	tree_kid ( *from.out, quiet_block, quiet_statement );
+	tree_kid ( *from.out, clean, calm );
+	tree_kid ( *from.out, clean, quiet_block );
+	tree_kid ( *from.out, closing, clean );
+	from.out->nodes [ guard ].whole = 1;
+	tree_kid ( *from.out, guard, closing );
+	tree_kid ( *from.out, block, guard );
+
+	return block;
+}
+
+int32_t script::py_with ( parser& from ) {
+	base::list < int32_t > contexts;
+	base::list < int32_t > targets;
+
+	from.at++;
+
+	bool wrapped = parser_take ( from, "(" );
+
+	while ( !from.failed ) {
+		contexts.push ( py_test ( from ) );
+
+		if ( py_is_word ( from, "as" ) ) {
+			from.at++;
+			targets.push ( py_postfix ( from ) );
+		} else {
+			targets.push ( -1 );
+		}
+
+		if ( !parser_take ( from, "," ) )
+			break;
+
+		if ( wrapped && parser_is ( from, ")" ) )
+			break;
+	}
+
+	if ( wrapped )
+		py_expect ( from, ")" );
+
+	int32_t inner = py_suite ( from );
+
+	if ( from.failed )
+		return -1;
+
+	for ( int32_t i = contexts.count ( ) - 1; i >= 0; i-- ) {
+		from.with_serial++;
+		inner = py_with_wrap ( from, contexts [ i ], targets [ i ], inner, from.with_serial );
+	}
+
+	return inner;
 }
 
 int32_t script::py_try ( parser& from ) {
@@ -1749,6 +1924,8 @@ void script::py_statement ( parser& from, int32_t block ) {
 		tree_kid ( *from.out, block, py_def ( from, decorators ) );
 	} else if ( py_is_word ( from, "try" ) ) {
 		tree_kid ( *from.out, block, py_try ( from ) );
+	} else if ( py_is_word ( from, "with" ) ) {
+		tree_kid ( *from.out, block, py_with ( from ) );
 	} else if ( parser_peek ( from, 0 ).kind == token_kind::INDENT ) {
 		py_fail ( from, "unexpected indent" );
 	} else {

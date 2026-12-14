@@ -97,6 +97,65 @@ bool proof::python_runs_generators ( ) {
 	return ok;
 }
 
+bool proof::python_spreads_arguments ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "def total(first, *rest, scale=1, **extra):\n    return (first + sum(rest)) * scale, rest, sorted(extra.items())\nprint(total(1, 2, 3))\nprint(total(1, 2, scale=10, name='x', size=4))", "(6, (2, 3), [])\n(30, (2,), [('name', 'x'), ('size', 4)])\n" ) && ok;
+	ok = py_gives ( "def total(first, *rest, scale=1, **extra):\n    return (first + sum(rest)) * scale, sorted(extra)\nnumbers = [4, 5, 6]\noptions = {'scale': 2, 'tag': 't'}\nprint(total(*numbers, **options))\nprint(total(0, *range(3), *numbers))", "(30, ['tag'])\n(18, [])\n" ) && ok;
+	ok = py_gives ( "def only(a, *, b, c=3):\n    return a, b, c\nprint(only(1, b=2))\nprint(only(1, c=4, b=5))", "(1, 2, 3)\n(1, 5, 4)\n" ) && ok;
+	ok = py_gives ( "class Box:\n    def put(self, *items, **labels):\n        return len(items), sorted(labels)\nprint(Box().put(*'abc', **{'x': 1}))\nprint(max(*[3, 9, 2]))", "(3, ['x'])\n9\n" ) && ok;
+	ok = py_gives ( "def keys(**kw):\n    return kw\nprint(keys())\nprint(keys(a=1, **{'b': 2}))", "{}\n{'a': 1, 'b': 2}\n" ) && ok;
+	ok = py_fails_with ( "def only(a, *, b):\n    pass\nonly(1, 2)", "TypeError: only() takes 1 positional argument but 2 were given" ) && ok;
+	ok = py_fails_with ( "def f(*a):\n    pass\nf(b=1)", "TypeError: f() got an unexpected keyword argument 'b'" ) && ok;
+	ok = py_fails_with ( "def f(**a, b):\n    pass", "SyntaxError: arguments cannot follow var-keyword argument" ) && ok;
+	ok = py_fails_with ( "def f(*a=1):\n    pass", "SyntaxError: var-positional and var-keyword arguments cannot have default values" ) && ok;
+
+	return ok;
+}
+
+bool proof::python_runs_with_blocks ( ) {
+	comp::project_reset ( );
+
+	const char* guard = "log = []\nclass Guard:\n    def __init__(self, name):\n        self.name = name\n    def __enter__(self):\n        log.append('enter ' + self.name)\n        return self.name.upper()\n    def __exit__(self, kind, error, trace):\n        log.append('exit ' + self.name + ' ' + ('clean' if kind is None else kind.__name__))\n        return self.name == 'quiet'\n";
+	base::writer nested;
+	base::writer quiet;
+	base::writer loud;
+	base::writer early;
+	bool ok = true;
+
+	nested.add ( guard ).add ( "with Guard('a') as value, Guard('b') as other:\n    log.append(value + other)\nprint(log)" );
+	quiet.add ( guard ).add ( "with Guard('quiet'):\n    raise ValueError('hidden')\nprint(log)" );
+	loud.add ( guard ).add ( "try:\n    with Guard('loud'):\n        raise KeyError('shown')\nexcept KeyError:\n    log.append('caught')\nprint(log)" );
+	early.add ( guard ).add ( "def early():\n    with Guard('ret'):\n        return 7\nfor i in range(2):\n    with Guard(str(i)):\n        if i == 0:\n            continue\n        break\nprint(early(), log)" );
+	ok = py_gives ( nested.get ( ), "['enter a', 'enter b', 'AB', 'exit b clean', 'exit a clean']\n" ) && ok;
+	ok = py_gives ( quiet.get ( ), "['enter quiet', 'exit quiet ValueError']\n" ) && ok;
+	ok = py_gives ( loud.get ( ), "['enter loud', 'exit loud KeyError', 'caught']\n" ) && ok;
+	ok = py_gives ( early.get ( ), "7 ['enter 0', 'exit 0 clean', 'enter 1', 'exit 1 clean', 'enter ret', 'exit ret clean']\n" ) && ok;
+	ok = py_fails_with ( "with 5:\n    pass", "AttributeError: 'int' object has no attribute '__enter__'" ) && ok;
+
+	return ok;
+}
+
+bool proof::finally_runs_on_every_exit ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	script::run_report report;
+
+	ok = py_gives ( "log = []\ndef early():\n    try:\n        return 7\n    finally:\n        log.append('finally')\nprint(early(), log)", "7 ['finally']\n" ) && ok;
+	ok = py_gives ( "log = []\nfor i in range(3):\n    try:\n        if i == 1:\n            break\n        continue\n    finally:\n        log.append(i)\nprint(log)", "[0, 1]\n" ) && ok;
+	ok = py_gives ( "log = []\ndef deep():\n    try:\n        try:\n            return 'in'\n        finally:\n            log.append('inner')\n    finally:\n        log.append('outer')\nprint(deep(), log)", "in ['inner', 'outer']\n" ) && ok;
+	ok = py_gives ( "def swallow():\n    try:\n        try:\n            return 1\n        finally:\n            raise ValueError('late')\n    except ValueError as e:\n        return str(e)\nprint(swallow())", "late\n" ) && ok;
+
+	bool js_ran = script::run_source ( script::language::JAVASCRIPT, "const log = [];\nfunction early() { try { return 7; } finally { log.push('f'); } }\nfor (let i = 0; i < 3; i++) { try { if (i == 1) break; } finally { log.push(i); } }\nconsole.log(early(), log.join(','));", "case.js", 0, report );
+
+	ok = js_ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", "7 0,1,f\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 

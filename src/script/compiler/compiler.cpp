@@ -519,6 +519,12 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			bool named = false;
 			bool spread = compile_spreads ( c, at );
 
+			if ( spread && c.out->dialect == style::PYTHON ) {
+				compile_expression ( c, callee );
+				compile_python_spread_call ( c, at );
+				break;
+			}
+
 			if ( target.kind == node_kind::MEMBER ) {
 				compile_expression ( c, target.kids [ 0 ] );
 
@@ -604,6 +610,66 @@ void script::compile_spread_list ( compiler& c, int32_t at, int32_t first ) {
 	}
 }
 
+void script::compile_python_spread_call ( compiler& c, int32_t at ) {
+	const node& made = compiler_node ( c, at );
+	int32_t names = 0;
+
+	compiler_emit ( c, code_op::LIST, at );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	for ( int32_t i = 1; i < made.kids.count ( ); i++ ) {
+		int32_t kid = made.kids [ i ];
+		const node& one = compiler_node ( c, kid );
+
+		if ( one.kind == node_kind::NAMED || ( one.kind == node_kind::SPREAD && one.whole == 2 ) ) {
+			names++;
+			continue;
+		}
+
+		if ( names > 0 ) {
+			compiler_fail ( c, kid, "positional argument follows keyword argument" );
+
+			return;
+		}
+
+		if ( one.kind == node_kind::SPREAD ) {
+			compile_name_get ( c, kid, "list" );
+			compile_expression ( c, one.kids [ 0 ] );
+			compiler_emit ( c, code_op::CALL, kid );
+			code_arg ( compiler_proto ( c ), 1 );
+			code_arg ( compiler_proto ( c ), 0 );
+			compiler_emit ( c, code_op::EXTEND, kid );
+		} else {
+			compile_expression ( c, kid );
+			compiler_emit ( c, code_op::PUSH_INTO, kid );
+		}
+	}
+
+	compiler_emit ( c, code_op::MAP, at );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	for ( int32_t i = 1; i < made.kids.count ( ); i++ ) {
+		int32_t kid = made.kids [ i ];
+		const node& one = compiler_node ( c, kid );
+
+		if ( one.kind == node_kind::SPREAD && one.whole == 2 ) {
+			compile_expression ( c, one.kids [ 0 ] );
+			compiler_emit ( c, code_op::MERGE, kid );
+		} else if ( one.kind == node_kind::NAMED ) {
+			compiler_emit ( c, code_op::DUP, kid );
+			code_arg ( compiler_proto ( c ), 1 );
+			compiler_emit ( c, code_op::CONSTANT, kid );
+			code_arg ( compiler_proto ( c ), compiler_text ( c, one.text.get ( ) ) );
+			compile_expression ( c, one.kids [ 0 ] );
+			compiler_emit ( c, code_op::SET_INDEX, kid );
+			compiler_emit ( c, code_op::POP, kid );
+		}
+	}
+
+	compiler_emit ( c, code_op::APPLY, at );
+	code_arg ( compiler_proto ( c ), 2 );
+}
+
 void script::compile_object ( compiler& c, int32_t at ) {
 	const node& made = compiler_node ( c, at );
 
@@ -675,8 +741,23 @@ void script::compile_function ( compiler& c, int32_t at ) {
 
 	int32_t required = 0;
 
-	while ( required + 1 < made.kids.count ( ) && compiler_node ( c, made.kids [ required ] ).kids.empty ( ) )
+	while ( required + 1 < made.kids.count ( ) && compiler_node ( c, made.kids [ required ] ).kids.empty ( ) && compiler_node ( c, made.kids [ required ] ).whole == 0 )
 		required++;
+
+	if ( c.out->dialect == style::PYTHON ) {
+		for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
+			int64_t mark = compiler_node ( c, made.kids [ i ] ).whole;
+
+			if ( mark == 1 )
+				c.out->protos [ index ].star_at = i + shift;
+
+			if ( mark == 2 )
+				c.out->protos [ index ].keywords_at = i + shift;
+
+			if ( mark != 0 && c.out->protos [ index ].keyword_from < 0 )
+				c.out->protos [ index ].keyword_from = i + shift;
+		}
+	}
 
 	c.out->protos [ index ].required = c.out->dialect == style::PYTHON ? required : 0;
 
@@ -726,12 +807,35 @@ void script::compile_block ( compiler& c, int32_t at ) {
 	scope_end ( c );
 }
 
+int32_t script::compile_finals ( compiler& c, int32_t at, int32_t floor ) {
+	int32_t kept_tries = compiler_state ( c ).tries;
+	base::list < final_mark > kept = compiler_state ( c ).finals;
+
+	while ( !compiler_state ( c ).finals.empty ( ) && compiler_state ( c ).finals.back ( ).tries >= floor ) {
+		final_mark mark = compiler_state ( c ).finals.back ( );
+
+		compiler_state ( c ).finals.pop ( );
+
+		for ( int32_t i = mark.tries; i < compiler_state ( c ).tries; i++ )
+			compiler_emit ( c, code_op::UNTRY, at );
+
+		compiler_state ( c ).tries = mark.tries;
+		compile_block ( c, mark.block );
+	}
+
+	int32_t level = compiler_state ( c ).tries;
+
+	compiler_state ( c ).tries = kept_tries;
+	compiler_state ( c ).finals = kept;
+
+	return level;
+}
+
 void script::compile_loop_exit ( compiler& c, int32_t at, bool leave ) {
-	function_state& state = compiler_state ( c );
 	int32_t found = -1;
 
-	for ( int32_t i = state.loops.count ( ) - 1; i >= 0 && found < 0; i-- )
-		if ( leave || !state.loops [ i ].choice )
+	for ( int32_t i = compiler_state ( c ).loops.count ( ) - 1; i >= 0 && found < 0; i-- )
+		if ( leave || !compiler_state ( c ).loops [ i ].choice )
 			found = i;
 
 	if ( found < 0 ) {
@@ -740,7 +844,10 @@ void script::compile_loop_exit ( compiler& c, int32_t at, bool leave ) {
 		return;
 	}
 
-	for ( int32_t i = state.loops [ found ].tries; i < state.tries; i++ )
+	int32_t level = compile_finals ( c, at, compiler_state ( c ).loops [ found ].tries );
+	function_state& state = compiler_state ( c );
+
+	for ( int32_t i = state.loops [ found ].tries; i < level; i++ )
 		compiler_emit ( c, code_op::UNTRY, at );
 
 	compiler_emit ( c, code_op::CLOSE, at );
@@ -1135,11 +1242,23 @@ void script::compile_try ( compiler& c, int32_t at ) {
 
 	name.add ( "(error " ).number ( at ).add ( ")" );
 
+	final_mark mark;
+
+	mark.block = final_block;
+	mark.tries = compiler_state ( c ).tries;
+
 	int32_t caught = compiler_jump ( c, code_op::TRY, at );
+
+	if ( finishing )
+		compiler_state ( c ).finals.push ( mark );
 
 	compiler_state ( c ).tries++;
 	compile_block ( c, made.kids [ 0 ] );
 	compiler_state ( c ).tries--;
+
+	if ( finishing )
+		compiler_state ( c ).finals.pop ( );
+
 	compiler_emit ( c, code_op::UNTRY, at );
 
 	if ( finishing )
@@ -1161,6 +1280,7 @@ void script::compile_try ( compiler& c, int32_t at ) {
 
 	if ( finishing ) {
 		outer = compiler_jump ( c, code_op::TRY, at );
+		compiler_state ( c ).finals.push ( mark );
 		compiler_state ( c ).tries++;
 	}
 
@@ -1201,6 +1321,7 @@ void script::compile_try ( compiler& c, int32_t at ) {
 
 	if ( finishing ) {
 		compiler_state ( c ).tries--;
+		compiler_state ( c ).finals.pop ( );
 		compiler_emit ( c, code_op::UNTRY, at );
 		compile_block ( c, final_block );
 
@@ -1486,6 +1607,7 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			else
 				compile_nothing ( c, at );
 
+			compile_finals ( c, at, 0 );
 			compiler_emit ( c, code_op::RETURN, at );
 			break;
 		case node_kind::INCLUDE:

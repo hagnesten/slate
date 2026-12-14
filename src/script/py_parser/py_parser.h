@@ -67,6 +67,14 @@ namespace script {
 
 	int32_t py_if ( parser& from );
 
+	int32_t py_hidden_set ( parser& from, const char* name, int32_t value );
+
+	int32_t py_hidden_method ( parser& from, const char* owner, const char* method );
+
+	int32_t py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial );
+
+	int32_t py_with ( parser& from );
+
 	int32_t py_try ( parser& from );
 
 	int32_t py_import ( parser& from );

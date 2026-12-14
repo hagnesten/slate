@@ -65,6 +65,9 @@ namespace script {
 		bool takes_this = false;
 		bool rest = false;
 		bool generator = false;
+		int32_t star_at = -1;
+		int32_t keywords_at = -1;
+		int32_t keyword_from = -1;
 		int32_t locals = 0;
 		int32_t file = 0;
 		base::list < base::text > param_names;

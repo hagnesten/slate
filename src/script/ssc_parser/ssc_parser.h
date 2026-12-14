@@ -14,6 +14,7 @@ namespace script {
 		base::list < base::text > classes;
 		base::list < base::text > selves;
 		bool class_body = false;
+		int32_t with_serial = 0;
 	};
 
 	constexpr int32_t parser_depth_limit = 400;

@@ -13,5 +13,11 @@ namespace proof {
 
 	bool python_reports_errors ( );
 
+	bool python_spreads_arguments ( );
+
+	bool python_runs_with_blocks ( );
+
+	bool finally_runs_on_every_exit ( );
+
 	bool languages_build_the_same_project ( );
 }

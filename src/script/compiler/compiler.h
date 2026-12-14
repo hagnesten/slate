@@ -19,6 +19,11 @@ namespace script {
 		bool choice = false;
 	};
 
+	struct final_mark {
+		int32_t block = -1;
+		int32_t tries = 0;
+	};
+
 	struct function_state {
 		int32_t proto = 0;
 		int32_t parent = -1;
@@ -28,6 +33,7 @@ namespace script {
 		int32_t depth = 0;
 		int32_t tries = 0;
 		base::list < int32_t > errors;
+		base::list < final_mark > finals;
 		bool top = false;
 	};
 
@@ -90,6 +96,10 @@ namespace script {
 	void compile_expression ( compiler& c, int32_t at );
 
 	bool compile_spreads ( compiler& c, int32_t at );
+
+	int32_t compile_finals ( compiler& c, int32_t at, int32_t floor );
+
+	void compile_python_spread_call ( compiler& c, int32_t at );
 
 	void compile_spread_list ( compiler& c, int32_t at, int32_t first );
 

@@ -933,18 +933,37 @@ bool script::vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t
 		return true;
 	}
 	int32_t positional = named ? count - 1 : count;
+	int32_t fixed = callee.keyword_from >= 0 ? callee.keyword_from : callee.params;
 	base::list < value > placed;
 
 	for ( int32_t i = 0; i < callee.params; i++ )
-		placed.push ( i < positional ? m.stack [ base + i ] : vm_missing ( ) );
+		placed.push ( i < positional && i < fixed ? m.stack [ base + i ] : vm_missing ( ) );
 
-	if ( positional > callee.params ) {
+	if ( callee.star_at >= 0 ) {
+		value extra = make_list ( *m.memory );
+
+		extra.ref->frozen = true;
+
+		for ( int32_t i = fixed; i < positional; i++ )
+			extra.ref->items.push ( m.stack [ base + i ] );
+
+		placed [ callee.star_at ] = extra;
+	}
+
+	value spare = make_none ( );
+
+	if ( callee.keywords_at >= 0 ) {
+		spare = make_map ( *m.memory );
+		placed [ callee.keywords_at ] = spare;
+	}
+
+	if ( positional > fixed && callee.star_at < 0 ) {
 		base::writer text;
 
 		if ( python )
-			text.add ( callee.name.get ( ) ).add ( "() takes " ).number ( callee.params ).add ( callee.params == 1 ? " positional argument but " : " positional arguments but " ).number ( positional ).add ( positional == 1 ? " was given" : " were given" );
+			text.add ( callee.name.get ( ) ).add ( "() takes " ).number ( fixed ).add ( fixed == 1 ? " positional argument but " : " positional arguments but " ).number ( positional ).add ( positional == 1 ? " was given" : " were given" );
 		else
-			text.add ( callee.name.get ( ) ).add ( " takes " ).number ( callee.params ).add ( callee.params == 1 ? " argument, not " : " arguments, not " ).number ( positional );
+			text.add ( callee.name.get ( ) ).add ( " takes " ).number ( fixed ).add ( fixed == 1 ? " argument, not " : " arguments, not " ).number ( positional );
 
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
@@ -957,8 +976,13 @@ bool script::vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t
 			int32_t found = -1;
 
 			for ( int32_t i = 0; i < callee.params; i++ )
-				if ( callee.param_names [ i ].is ( key.ref->text.get ( ) ) )
+				if ( i != callee.star_at && i != callee.keywords_at && callee.param_names [ i ].is ( key.ref->text.get ( ) ) )
 					found = i;
+
+			if ( found < 0 && callee.keywords_at >= 0 ) {
+				map_put ( *spare.ref, key, names.ref->items [ k ] );
+				continue;
+			}
 
 			if ( found < 0 || !vm_is_missing ( placed [ found ] ) ) {
 				base::writer text;
@@ -1811,7 +1835,25 @@ bool script::vm_step ( machine& m ) {
 			break;
 		}
 		case code_op::APPLY: {
-			bool receiver = stream [ now.pc++ ] != 0;
+			int32_t mode = stream [ now.pc++ ];
+
+			if ( mode == 2 ) {
+				value names = vm_pop ( m );
+				value given = vm_pop ( m );
+				int32_t count = given.ref->items.count ( );
+
+				for ( const value& each : given.ref->items )
+					m.stack.push ( each );
+
+				if ( names.ref->keys.empty ( ) )
+					return vm_call ( m, count, false );
+
+				m.stack.push ( names );
+
+				return vm_call ( m, count + 1, true );
+			}
+
+			bool receiver = mode != 0;
 			value given = vm_pop ( m );
 			int32_t count = receiver ? 1 : 0;
 
