@@ -11,7 +11,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
 | Panels and interface | 5 | 10 | 9 |
 | Timeline | 17 | 6 | 2 |
-| Viewer | 4 | 3 | 13 |
+| Viewer | 10 | 3 | 7 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 3 | 7 |
@@ -81,26 +81,26 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Magnification, fit, resolution (full, half, third, quarter, custom) | Fit, full, drafts | Partial |
+| Magnification, fit, resolution (full, half, third, quarter, custom) | Options strip with fit, 1.5% to 3200% zoom steps and auto, full, half, third and quarter resolution (`viewer_set zoom resolution`) | Partial: no custom resolution |
 | Region of interest | `viewer_region` | Done |
 | Transparency grid | Checker | Done |
-| Channels: RGB, R, G, B, alpha, RGB straight | `show_channel` effect only | Missing as viewer control |
-| Exposure adjustment | none | Missing |
-| Guides, rulers, grid, proportional grid, safe margins | none | Missing |
+| Channels: RGB, R, G, B, alpha, RGB straight | Channel button in the options strip (`viewer_set channel`) | Done |
+| Exposure adjustment | Exposure scrub in the options strip, -10 to 10 stops, view only (`viewer_set exposure`) | Done |
+| Guides, rulers, grid, proportional grid, safe margins | Rulers (Ctrl+R) with guides dragged out of them, grid with its own step, thirds, action-safe and title-safe margins (`viewer_set`, `viewer_guide`) | Done |
 | 3D view: active camera, front/left/top/back/right/bottom, custom views, 1/2/4-view layouts | Camera view | Missing |
 | On-picture transform handles (move, scale, rotate, anchor) | none | Missing |
 | Mask, pen, shape drawing and editing on the picture | Actions with points | Missing in the viewer |
 | Motion paths and keyframes on the picture | none | Missing |
 | Snapping | none | Missing |
 | Fast previews, adaptive resolution | Drafts | Done |
-| Take snapshot / show snapshot | none | Missing |
+| Take snapshot / show snapshot | Shift+F5 takes one, F5 shows it (`viewer_snapshot`, `viewer_snapshot_show`) | Done |
 | Comparison view (A/B) | Multicam angles view | Partial |
 | Color management display, view LUT | Working space | Partial |
 | Pixel aspect correction | none | Missing |
 | Multiple viewers, locked viewer | none | Missing |
-| Show channel / alpha boundary | none | Missing |
+| Show channel / alpha boundary | Channel button and the Edges toggle, which outlines where the picture turns transparent (`viewer_set boundary`) | Done |
 | Preview with audio, cache bar | Playback, cache line | Done |
-| Viewer zoom and pan with mouse | none | Missing |
+| Viewer zoom and pan with mouse | Wheel zooms around the cursor, dragging pans when zoomed in (`viewer_set center_x center_y`) | Done |
 
 ## Layers, keyframes, masks, text and 3D
 
