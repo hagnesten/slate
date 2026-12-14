@@ -14,6 +14,7 @@
 #include "actions/look_actions/look_actions.h"
 #include "actions/caption_actions/caption_actions.h"
 #include "actions/listen_actions/listen_actions.h"
+#include "actions/beat_actions/beat_actions.h"
 #include "actions/multicam_actions/multicam_actions.h"
 #include "actions/edit_actions/edit_actions.h"
 #include "actions/tidy_actions/tidy_actions.h"
@@ -109,6 +110,7 @@ void actions::registry_fill ( ) {
 	look_actions_add ( );
 	caption_actions_add ( );
 	listen_actions_add ( );
+	beat_actions_add ( );
 	multicam_actions_add ( );
 	edit_actions_add ( );
 	tidy_actions_add ( );
