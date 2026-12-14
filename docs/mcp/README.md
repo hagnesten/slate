@@ -362,10 +362,13 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_curves_set` | Sets a layer's point curves for a `channel` (`master`, `red`, `green` or `blue`) as up to four `points` given as input,output pairs in percent, such as `"25,15 75,90"`, adding the Point curves effect when needed. |
 | `slate_curves_reset` | Straightens a layer's point curves for one `channel` or `all`. |
 | `slate_footage_interpret` | Says which color `space` a `footage` item was recorded in, such as `slog3`, `logc3`, `vlog`, `acescct` or `rec709`, or `auto`. |
-| `slate_render_start` | Renders every waiting job. With the Slate window open the jobs run in a separate background Slate process, so the window never stalls; the call returns at once with `background: true` and the queue shows progress. Without a window it renders in place and returns when done unless `wait=false`; `progress=true` prints a line after every frame, and `here=true` forces an in-place render. In the background, H.264 movies are split into slices encoded side by side, one process per core. `only` renders one job; with `part` and `parts` it encodes just that slice of an H.264 job into a part file. |
+| `slate_render_start` | Renders every waiting job. With the Slate window open the jobs run in a separate background Slate process, so the window never stalls; the call returns at once with `background: true` and the queue shows progress. Without a window it renders in place and returns when done unless `wait=false`; `progress=true` prints a line after every frame, and `here=true` forces an in-place render. In the background, H.264 movies are split into slices encoded side by side, one process per core. `only` renders one job; with `part` and `parts` it encodes just that slice of an H.264 job into a part file. Without a window, `processes=true` renders on every core in background processes too and returns when done. Closing the window during a render hands the unfinished jobs to a detached Slate process that finishes them on every core and then deletes its own hand-off files. |
 | `slate_render_join` | Joins the part files `slate_render_start part=` wrote for job `only` (split into `parts`) into the finished movie, mixes its sound once and removes the parts. |
 | `slate_render_list` | Lists jobs with state and progress. |
-| `slate_render_remove` | Removes one job, or all of them. |
+| `slate_render_remove` | Removes one job, or all of them. A job that is rendering is refused; cancel it first. |
+| `slate_render_cancel` | Stops a waiting, rendering or paused `job` (every job when left out), ends its background processes and deletes its part files and the unfinished movie or frames. |
+| `slate_render_pause` | Pauses a waiting or rendering `job` (every job when left out). Finished slices of a split movie are kept, so resuming only encodes the rest, as long as the project has not changed in between. |
+| `slate_render_resume` | Carries on with paused jobs, reusing their finished slices. `wait` as for render_start. |
 
 ### Playback
 
