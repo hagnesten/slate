@@ -121,6 +121,9 @@
     <Filter Include="src\actions\script">
       <UniqueIdentifier>{6CFF6CF0-FCD2-4AD3-A9D6-3B85B062AF5D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\script_actions">
+      <UniqueIdentifier>{0AD66BB7-F6DA-4F8F-90DA-B3AAFD463D19}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\shape_actions">
       <UniqueIdentifier>{145FBFFD-5B8B-4256-8F4A-3B6A6CB95920}</UniqueIdentifier>
     </Filter>
@@ -1650,6 +1653,9 @@
     <ClCompile Include="src\actions\script\script.cpp">
       <Filter>src\actions\script</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\script_actions\script_actions.cpp">
+      <Filter>src\actions\script_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\shape_actions\shape_actions.cpp">
       <Filter>src\actions\shape_actions</Filter>
     </ClCompile>
@@ -2972,6 +2978,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\script\script.h">
       <Filter>src\actions\script</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\script_actions\script_actions.h">
+      <Filter>src\actions\script_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\shape_actions\shape_actions.h">
       <Filter>src\actions\shape_actions</Filter>

@@ -77,6 +77,7 @@ SOURCES = \
 	src/actions/roto_actions/roto_actions.cpp \
 	src/actions/scene_actions/scene_actions.cpp \
 	src/actions/script/script.cpp \
+	src/actions/script_actions/script_actions.cpp \
 	src/actions/shape_actions/shape_actions.cpp \
 	src/actions/shot_actions/shot_actions.cpp \
 	src/actions/sketch_actions/sketch_actions.cpp \
@@ -520,6 +521,7 @@ HEADERS = \
 	src/actions/roto_actions/roto_actions.h \
 	src/actions/scene_actions/scene_actions.h \
 	src/actions/script/script.h \
+	src/actions/script_actions/script_actions.h \
 	src/actions/shape_actions/shape_actions.h \
 	src/actions/shot_actions/shot_actions.h \
 	src/actions/sketch_actions/sketch_actions.h \
