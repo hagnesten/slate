@@ -26,6 +26,7 @@ namespace workbench {
 		int32_t next = -1;
 		int32_t layers = 0;
 		double spent = 0.0;
+		bool final = false;
 		draw::canvas building;
 	};
 
@@ -51,6 +52,7 @@ namespace workbench {
 		int32_t last_w = 0;
 		int32_t last_h = 0;
 		preview_slice slice;
+		bool live = false;
 	};
 
 	constexpr double preview_slice_budget = 0.0004;
@@ -65,7 +67,7 @@ namespace workbench {
 
 	void preview_motion ( bool moving, double now );
 
-	bool preview_slicing ( const comp::composition& open );
+	bool preview_slicing ( const comp::composition& open, bool final );
 
 	void preview_adapt ( double cost );
 

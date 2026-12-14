@@ -189,7 +189,7 @@ bool proof::moving_previews_adapt_and_slice ( ) {
 	workbench::preview_now.adaptive = 0.5f;
 	workbench::preview_now.slice = workbench::preview_slice ( );
 
-	bool allowed = workbench::preview_slicing ( *open ) && !comp::compose_draftable ( *open ) && comp::compose_draftable ( *open, true );
+	bool allowed = workbench::preview_slicing ( *open, false ) && !workbench::preview_slicing ( *open, true ) && !comp::compose_draftable ( *open ) && comp::compose_draftable ( *open, true );
 	double shown = -1.0;
 	int32_t steps = 0;
 
@@ -209,7 +209,27 @@ bool proof::moving_previews_adapt_and_slice ( ) {
 	for ( int32_t i = 0; same && i < whole.rgba.count ( ); i++ )
 		same = whole.rgba [ i ] == sliced.rgba [ i ];
 
+	draw::canvas final_frame;
+	draw::canvas final_whole;
+	double final_shown = -1.0;
+
 	workbench::preview_now.slice = workbench::preview_slice ( );
+	workbench::preview_now.moving = false;
+	workbench::preview_now.live = true;
+
+	for ( int32_t i = 0; i < 1000 && workbench::preview_slicing ( *open, true ); i++ )
+		if ( workbench::preview_slice_run ( *open, 1.0, final_frame, final_shown ) )
+			break;
+
+	comp::compose_frame ( *open, 1.0, final_whole );
+
+	bool final_same = final_shown == 1.0 && workbench::preview_now.slice.final && final_frame.width == 640 && final_whole.width == 640 && final_frame.rgba.count ( ) == final_whole.rgba.count ( );
+
+	for ( int32_t i = 0; final_same && i < final_whole.rgba.count ( ); i++ )
+		final_same = final_whole.rgba [ i ] == final_frame.rgba [ i ];
+
+	workbench::preview_now.slice = workbench::preview_slice ( );
+	workbench::preview_now.moving = true;
 	workbench::preview_now.adaptive = 1.0f;
 	workbench::preview_now.full_cost = 0.1;
 	workbench::preview_adapt ( 0.1 );
@@ -224,7 +244,7 @@ bool proof::moving_previews_adapt_and_slice ( ) {
 	comp::project_reset ( );
 	actions::script_run ( "render_device device=processor", out );
 
-	return same && steps >= 1 && dropped && climbed;
+	return same && final_same && steps >= 1 && dropped && climbed;
 }
 
 bool proof::speed_budget_composition ( ) {

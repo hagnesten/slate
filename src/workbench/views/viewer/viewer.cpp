@@ -228,13 +228,13 @@ void workbench::viewer_view ( draw::rect area ) {
 				double moment = static_cast < double > ( index ) / open->rate;
 				bool stale = viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment || ( viewer_now.rough && !preview_now.moving );
 
-				if ( stale && preview_slicing ( *open ) ) {
+				if ( stale && ( preview_slicing ( *open, false ) || preview_slicing ( *open, true ) ) ) {
 					double finished = 0.0;
 
 					comp::footage_scratch_now.quick = scrubbing;
 
 					if ( preview_slice_run ( *open, moment, viewer_now.frame, finished ) ) {
-						viewer_now.rough = true;
+						viewer_now.rough = !preview_now.slice.final;
 						viewer_now.shown = open->id;
 						viewer_now.stamp = preview_key ( );
 						viewer_now.time = finished;
@@ -252,7 +252,7 @@ void workbench::viewer_view ( draw::rect area ) {
 					viewer_now.time = moment;
 				}
 
-				if ( !viewer_now.rough ) {
+				if ( !viewer_now.rough && viewer_now.shown == open->id && viewer_now.time == moment && viewer_now.stamp == preview_key ( ) ) {
 					preview_store ( *open, index, viewer_now.frame, view_w, view_h );
 					cached = preview_find ( *open, index, view_w, view_h );
 				}

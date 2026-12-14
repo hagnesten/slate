@@ -4,6 +4,7 @@
 #include "comp/proxy/proxy.h"
 #include "comp/footage/footage.h"
 #include "comp/scene/scene.h"
+#include "fx/shading/shading.h"
 #include "host/clock/clock.h"
 #include "base/memory/memory.h"
 #include "base/math/math.h"
@@ -177,30 +178,42 @@ void workbench::preview_adapt ( double cost ) {
 		preview_now.adaptive = base::least ( preview_now.adaptive * 2.0f, 1.0f );
 }
 
-bool workbench::preview_slicing ( const comp::composition& open ) {
-	return preview_now.moving && preview_now.drafts && !preview_now.region && !preview_now.proxies && comp::compose_draftable ( open, true );
+bool workbench::preview_slicing ( const comp::composition& open, bool final ) {
+	if ( preview_now.region || preview_now.proxies || fx::shading_now.device == fx::render_device::GPU )
+		return false;
+
+	if ( final )
+		return preview_now.live && !preview_now.moving;
+
+	return preview_now.moving && preview_now.drafts && comp::compose_draftable ( open, true );
 }
 
 bool workbench::preview_slice_run ( const comp::composition& open, double time, draw::canvas& out, double& shown_time ) {
 	preview_slice& slice = preview_now.slice;
 	uint64_t key = preview_key ( );
 
-	if ( slice.active && ( slice.comp != open.id || slice.key != key || slice.layers != open.layers.count ( ) ) )
+	bool final = !preview_now.moving;
+
+	if ( slice.active && ( slice.comp != open.id || slice.key != key || slice.layers != open.layers.count ( ) || slice.final != final || ( final && slice.time != time ) ) )
 		slice.active = false;
 
 	if ( !slice.active ) {
 		float draft = preview_draft ( open );
+		bool unknown = preview_now.adaptive >= 1.0f && !final;
 
-		if ( preview_now.adaptive >= 1.0f && preview_now.full_cost > preview_adapt_slow )
+		if ( unknown && preview_now.full_cost > preview_adapt_slow )
 			preview_now.adaptive = preview_adapt_scale ( preview_now.full_cost );
+		else if ( unknown && preview_now.full_cost <= 0.0 )
+			preview_now.adaptive = preview_adapt_least;
 
 		slice.active = true;
+		slice.final = final;
 		slice.comp = open.id;
 		slice.key = key;
 		slice.time = time;
 		slice.layers = open.layers.count ( );
 		slice.next = open.layers.count ( ) - 1;
-		slice.draft = base::least ( draft, preview_now.adaptive );
+		slice.draft = final ? draft : base::least ( draft, preview_now.adaptive );
 		slice.spent = 0.0;
 		comp::compose_now.draft = slice.draft;
 		draw::canvas_size ( slice.building, comp::compose_size ( open.width, 0 ), comp::compose_size ( open.height, 0 ) );
@@ -234,7 +247,11 @@ bool workbench::preview_slice_run ( const comp::composition& open, double time, 
 	shown_time = slice.time;
 	slice.active = false;
 	preview_now.cost = slice.spent;
-	preview_adapt ( slice.spent );
+
+	if ( slice.final )
+		preview_now.full_cost = slice.spent;
+	else
+		preview_adapt ( slice.spent );
 
 	return true;
 }
