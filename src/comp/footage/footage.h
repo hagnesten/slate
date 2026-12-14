@@ -46,6 +46,9 @@ namespace comp {
 		int32_t proxy_size = 0;
 		media::mesh_model model;
 		int64_t stamp = 0;
+		base::list < double > cuts;
+		double cuts_sensitivity = -1.0;
+		int64_t cuts_stamp = 0;
 	};
 
 	struct footage_shown {

@@ -111,6 +111,7 @@
     <ClCompile Include="src\comp\roto\roto.cpp" />
     <ClCompile Include="src\comp\scene\scene.cpp" />
     <ClCompile Include="src\comp\solve\solve.cpp" />
+    <ClCompile Include="src\comp\source_cuts\source_cuts.cpp" />
     <ClCompile Include="src\comp\stroke\stroke.cpp" />
     <ClCompile Include="src\draw\affine\affine.cpp" />
     <ClCompile Include="src\draw\blend\blend.cpp" />
@@ -555,6 +556,7 @@
     <ClInclude Include="src\comp\roto\roto.h" />
     <ClInclude Include="src\comp\scene\scene.h" />
     <ClInclude Include="src\comp\solve\solve.h" />
+    <ClInclude Include="src\comp\source_cuts\source_cuts.h" />
     <ClInclude Include="src\comp\stroke\stroke.h" />
     <ClInclude Include="src\draw\affine\affine.h" />
     <ClInclude Include="src\draw\blend\blend.h" />

@@ -280,6 +280,9 @@
     <Filter Include="src\comp\solve">
       <UniqueIdentifier>{64C1E819-74D8-4A2E-B67C-80367D3A55F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\comp\source_cuts">
+      <UniqueIdentifier>{417F1566-A77E-427D-AE59-56384AD60490}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\comp\stroke">
       <UniqueIdentifier>{16263737-26E7-487D-842F-AE54ACA7D16C}</UniqueIdentifier>
     </Filter>
@@ -1788,6 +1791,9 @@
     <ClCompile Include="src\comp\solve\solve.cpp">
       <Filter>src\comp\solve</Filter>
     </ClCompile>
+    <ClCompile Include="src\comp\source_cuts\source_cuts.cpp">
+      <Filter>src\comp\source_cuts</Filter>
+    </ClCompile>
     <ClCompile Include="src\comp\stroke\stroke.cpp">
       <Filter>src\comp\stroke</Filter>
     </ClCompile>
@@ -3113,6 +3119,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\solve\solve.h">
       <Filter>src\comp\solve</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\source_cuts\source_cuts.h">
+      <Filter>src\comp\source_cuts</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\stroke\stroke.h">
       <Filter>src\comp\stroke</Filter>

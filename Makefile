@@ -124,6 +124,7 @@ SOURCES = \
 	src/comp/roto/roto.cpp \
 	src/comp/scene/scene.cpp \
 	src/comp/solve/solve.cpp \
+	src/comp/source_cuts/source_cuts.cpp \
 	src/comp/stroke/stroke.cpp \
 	src/draw/affine/affine.cpp \
 	src/draw/blend/blend.cpp \
@@ -568,6 +569,7 @@ HEADERS = \
 	src/comp/roto/roto.h \
 	src/comp/scene/scene.h \
 	src/comp/solve/solve.h \
+	src/comp/source_cuts/source_cuts.h \
 	src/comp/stroke/stroke.h \
 	src/draw/affine/affine.h \
 	src/draw/blend/blend.h \
