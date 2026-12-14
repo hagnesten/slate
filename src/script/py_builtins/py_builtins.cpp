@@ -1,12 +1,13 @@
 #include "script/py_builtins/py_builtins.h"
 #include "script/py_class/py_class.h"
+#include "script/py_generator/py_generator.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "next" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -33,7 +34,7 @@ script::value script::py_global ( machine& m, const char* name ) {
 	if ( base::equal ( name, "__delete__" ) )
 		return py_native ( *m.memory, py::DELETE, name );
 
-	for ( int32_t i = static_cast < int32_t > ( py::TYPE ); i <= static_cast < int32_t > ( py::PYSUPER ); i++ )
+	for ( int32_t i = static_cast < int32_t > ( py::TYPE ); i <= static_cast < int32_t > ( py::NEXT_ITEM ); i++ )
 		if ( base::equal ( py_names [ i ], name ) )
 			return py_native ( *m.memory, static_cast < py > ( i ), name );
 
@@ -268,6 +269,12 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 			out.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
 
 		return true;
+	}
+
+	if ( from.type == kind::GENERATOR ) {
+		value source = from;
+
+		return py_generator_drain ( m, source, out );
 	}
 
 	if ( from.type == kind::INSTANCE ) {
@@ -1471,6 +1478,37 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 			return py_class_make ( m, given.items, given.count, out );
 		case py::PYSUPER:
 			return py_super_make ( m, given.items, given.count, out );
+		case py::NEXT_ITEM: {
+			if ( !py_need ( m, "next", given, 1, 2 ) )
+				return false;
+
+			if ( given.items [ 0 ].type != kind::GENERATOR ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( given.items [ 0 ], style::PYTHON ) ).add ( "' object is not an iterator" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			value source = given.items [ 0 ];
+			value fallback = given.count > 1 ? given.items [ 1 ] : make_none ( );
+			bool has_fallback = given.count > 1;
+			bool done = false;
+
+			if ( !py_generator_next ( m, source, out, done ) )
+				return false;
+
+			if ( !done )
+				return true;
+
+			if ( has_fallback ) {
+				out = fallback;
+
+				return true;
+			}
+
+			return vm_raise ( m, "StopIteration", "" );
+		}
 		case py::STATICMETHOD:
 		case py::CLASSMETHOD:
 		case py::PROPERTY:
@@ -1588,7 +1626,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::MATH_SQRT && which <= py::MATH_ISCLOSE )
 		return py_math ( m, which, given, out );
 
-	if ( which >= py::TYPE && which <= py::PYSUPER )
+	if ( which >= py::TYPE && which <= py::NEXT_ITEM )
 		return py_object_call ( m, which, given, out );
 
 	switch ( which ) {

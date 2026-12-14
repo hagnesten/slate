@@ -3,6 +3,7 @@
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/py_class/py_class.h"
+#include "script/py_generator/py_generator.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -68,7 +69,7 @@ bool script::vm_raise ( machine& m, const char* type, const char* message ) {
 	head.add ( where.size ( ) ? where.get ( ) : "", cut );
 
 	if ( m.dialect != style::SSC && !base::equal ( type, "SlateError" ) )
-		head.add ( type ).add ( ": " );
+		head.add ( type ).add ( message && message [ 0 ] ? ": " : "" );
 
 	head.add ( message );
 
@@ -1090,6 +1091,15 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 	while ( m.stack.count ( ) < base + code.locals )
 		m.stack.push ( make_none ( ) );
 
+	if ( code.generator ) {
+		value made = py_generator_make ( m, callee, base, code.locals );
+
+		m.stack.resize ( base - 1 );
+		m.stack.push ( made );
+
+		return true;
+	}
+
 	frame& made = m.frames.emplace ( );
 
 	made.proto = callee.ref->proto;
@@ -1379,6 +1389,9 @@ bool script::vm_step ( machine& m ) {
 				result.ref = now.made;
 			}
 
+			if ( now.generator )
+				now.generator->role = py_generator_done;
+
 			while ( !m.handlers.empty ( ) && m.handlers.back ( ).frames >= depth )
 				m.handlers.pop ( );
 
@@ -1523,6 +1536,22 @@ bool script::vm_step ( machine& m ) {
 				break;
 			}
 
+			if ( m.stack [ now.base + items ].type == kind::GENERATOR ) {
+				value source = m.stack [ now.base + items ];
+				value got;
+				bool done = false;
+
+				if ( !py_generator_next ( m, source, got, done ) )
+					return false;
+
+				if ( done )
+					m.frames.back ( ).pc = leave;
+				else
+					m.stack.push ( got );
+
+				break;
+			}
+
 			value& from = m.stack [ now.base + items ];
 			value& index = m.stack [ now.base + place ];
 			int64_t count = 0;
@@ -1578,6 +1607,8 @@ bool script::vm_step ( machine& m ) {
 			break;
 		case code_op::RAISE:
 			return vm_throw ( m, vm_pop ( m ) );
+		case code_op::YIELD:
+			return py_generator_yield ( m );
 		case code_op::MATCH: {
 			const value& wanted = code.constants [ stream [ now.pc++ ] ];
 			value error = vm_top ( m, 0 );
@@ -1659,6 +1690,16 @@ bool script::vm_step ( machine& m ) {
 
 				if ( found && got.type != kind::INSTANCE )
 					vm_top ( m, 0 ) = got;
+			}
+
+			if ( vm_top ( m, 0 ).type == kind::GENERATOR ) {
+				value source = vm_top ( m, 0 );
+				value drained = make_list ( *m.memory );
+
+				if ( !py_generator_drain ( m, source, drained.ref->items ) )
+					return false;
+
+				vm_top ( m, 0 ) = drained;
 			}
 
 			const value& from = vm_top ( m, 0 );

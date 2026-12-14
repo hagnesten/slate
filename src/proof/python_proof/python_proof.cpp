@@ -86,6 +86,17 @@ bool proof::python_runs_classes ( ) {
 	return ok;
 }
 
+bool proof::python_runs_generators ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "def count_up(n):\n    i = 0\n    while i < n:\n        yield i\n        i += 1\n\ndef squares(items):\n    for x in items:\n        yield x * x\n    yield 'done'\n\ndef chain(a, b):\n    yield from a\n    yield from b\n\ngen = count_up(3)\nprint(next(gen), next(gen), next(gen), next(gen, 'empty'))\nprint(list(count_up(5)), sum(count_up(10)), list(squares([1, 2, 3])))\nprint(list(chain([1, 2], count_up(2))), sorted(squares([3, 1, 2]), key=str))\nfor i, v in enumerate(count_up(3)):\n    print(i, v, end='; ')\nprint()\na, b = count_up(2)\nprint(a, b, type(gen).__name__)", "0 1 2 empty\n[0, 1, 2, 3, 4] 45 [1, 4, 9, 'done']\n[1, 2, 0, 1] [1, 4, 9, 'done']\n0 0; 1 1; 2 2; \n0 1 generator\n" ) && ok;
+	ok = py_gives ( "def fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nout = []\nfor n in fib():\n    if n > 50:\n        break\n    out.append(n)\nprint(out)\ng = fib()\nprint([next(g) for _ in range(5)], next(g))\n\nclass Box:\n    def __init__(self, items):\n        self.items = items\n    def __iter__(self):\n        return [i * 10 for i in self.items]\n    def evens(self):\n        for i in self.items:\n            if i % 2 == 0:\n                yield i\nprint(list(Box([1, 2, 3, 4]).evens()), list(Box([1, 2])))\n\ndef outer():\n    def inner(k):\n        for j in range(k):\n            yield j * k\n    return [list(inner(k)) for k in range(1, 4)]\nprint(outer())", "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n[0, 1, 1, 2, 3] 5\n[2, 4] [10, 20]\n[[0], [0, 2], [0, 3, 6]]\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 
@@ -126,6 +137,11 @@ bool proof::python_reports_errors ( ) {
 	ok = py_fails_with ( "class A:\n    def f(self):\n        raise ValueError('inside')\n    def g(self):\n        self.f()\nA().g()", "case.py:3:9: ValueError: inside\n  called from A.g at case.py:5\n  called from (script) at case.py:6" ) && ok;
 	ok = py_fails_with ( "class A:\n    print('hi')", "SyntaxError: only assignments and methods are supported in a class body yet" ) && ok;
 	ok = py_fails_with ( "class E(Exception):\n    pass", "TypeError: classes based on exceptions are not supported yet" ) && ok;
+	ok = py_fails_with ( "def g():\n    try:\n        yield 1\n    except ValueError:\n        pass", "case.py:3:9: SyntaxError: yield inside try is not supported yet" ) && ok;
+	ok = py_fails_with ( "yield 5", "SyntaxError: 'yield' outside function" ) && ok;
+	ok = py_fails_with ( "def g():\n    yield 1\nx = g()\nnext(x)\nnext(x)", "case.py:5:5: StopIteration" ) && ok;
+	ok = py_fails_with ( "def g():\n    yield 1\n    raise ValueError('inside gen')\nfor v in g():\n    print(v)", "case.py:3:5: ValueError: inside gen\n  called from (script) at case.py:4" ) && ok;
+	ok = py_fails_with ( "next([1, 2])", "TypeError: 'list' object is not an iterator" ) && ok;
 
 	return ok;
 }

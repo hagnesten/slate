@@ -878,6 +878,30 @@ void script::py_collect ( tree& from, int32_t at, base::list < base::text >& nam
 	}
 }
 
+bool script::py_find_yield ( const tree& from, int32_t at, bool in_try, int32_t& guarded ) {
+	if ( at < 0 )
+		return false;
+
+	const node& made = from.nodes [ at ];
+
+	if ( made.kind == node_kind::FUNCTION || made.kind == node_kind::COMPREHENSION )
+		return false;
+
+	if ( made.kind == node_kind::YIELD ) {
+		if ( in_try && guarded < 0 )
+			guarded = at;
+
+		return true;
+	}
+
+	bool found = false;
+
+	for ( int32_t kid : made.kids )
+		found = py_find_yield ( from, kid, in_try || made.kind == node_kind::TRY, guarded ) || found;
+
+	return found;
+}
+
 int32_t script::py_def ( parser& from, int32_t decorators ) {
 	int32_t made = parser_node ( from, node_kind::FUNCTION );
 	int32_t line = parser_peek ( from, 0 ).line;
@@ -954,6 +978,23 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 
 	if ( from.failed )
 		return -1;
+
+	int32_t guarded = -1;
+
+	if ( py_find_yield ( *from.out, body, false, guarded ) )
+		from.out->nodes [ made ].whole |= 4;
+
+	if ( guarded >= 0 ) {
+		int32_t line_of = from.out->nodes [ guarded ].line;
+		int32_t column_of = from.out->nodes [ guarded ].column;
+
+		from.at = 0;
+
+		while ( from.at < from.tokens.count ( ) - 1 && ( from.tokens [ from.at ].line < line_of || ( from.tokens [ from.at ].line == line_of && from.tokens [ from.at ].column < column_of ) ) )
+			from.at++;
+
+		return py_fail ( from, "yield inside try is not supported yet" );
+	}
 
 	base::list < base::text > names;
 	base::list < base::text > outside;
@@ -1396,6 +1437,41 @@ int32_t script::py_simple ( parser& from ) {
 		return made;
 	}
 
+	if ( py_is_word ( from, "yield" ) ) {
+		int32_t made = parser_node ( from, node_kind::YIELD );
+		int32_t line = parser_peek ( from, 0 ).line;
+		int32_t column = parser_peek ( from, 0 ).column;
+
+		from.at++;
+
+		if ( py_is_word ( from, "from" ) ) {
+			base::writer hidden;
+			int32_t loop = parser_node ( from, node_kind::FOR_IN );
+			int32_t body = tree_add ( *from.out, node_kind::BLOCK, line, column );
+			int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
+
+			from.at++;
+			hidden.add ( "(yield " ).number ( line ).letter ( ' ' ).number ( column ).add ( ")" );
+			from.out->nodes [ loop ].text = base::text ( hidden.get ( ) );
+			tree_kid ( *from.out, loop, py_tests ( from ) );
+			tree_kid ( *from.out, made, py_text ( from, node_kind::NAME, hidden.get ( ) ) );
+			tree_kid ( *from.out, statement, made );
+			tree_kid ( *from.out, body, statement );
+			tree_kid ( *from.out, loop, body );
+
+			return loop;
+		}
+
+		if ( !py_end_of_line ( from ) )
+			tree_kid ( *from.out, made, py_tests ( from ) );
+
+		int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
+
+		tree_kid ( *from.out, statement, made );
+
+		return statement;
+	}
+
 	if ( py_is_word ( from, "raise" ) ) {
 		int32_t made = parser_node ( from, node_kind::RAISE );
 
@@ -1494,7 +1570,7 @@ int32_t script::py_simple ( parser& from ) {
 	if ( py_is_word ( from, "import" ) || py_is_word ( from, "from" ) )
 		return py_import ( from );
 
-	if ( py_is_word ( from, "yield" ) || py_is_word ( from, "with" ) || py_is_word ( from, "async" ) || py_is_word ( from, "await" ) ) {
+	if ( py_is_word ( from, "with" ) || py_is_word ( from, "async" ) || py_is_word ( from, "await" ) ) {
 		base::writer message;
 
 		message.add ( "'" ).add ( parser_peek ( from, 0 ).text.get ( ) ).add ( "' is not supported yet" );

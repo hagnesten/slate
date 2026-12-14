@@ -9,6 +9,8 @@ namespace proof {
 
 	bool python_runs_classes ( );
 
+	bool python_runs_generators ( );
+
 	bool python_reports_errors ( );
 
 	bool languages_build_the_same_project ( );

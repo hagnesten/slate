@@ -12,6 +12,7 @@ namespace script {
 		int32_t base = 0;
 		int32_t at = 0;
 		object* made = nullptr;
+		object* generator = nullptr;
 	};
 
 	struct handler {

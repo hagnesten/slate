@@ -59,6 +59,7 @@ bool proof::jit_matches_the_interpreter ( ) {
 	ok = jit_same ( script::language::PYTHON, "def f(a, b, c):\n    return (a < b < c, a > b > c, a < b > c, a and b or c, a or b and c)\nprint(3 > 2 > 1, 1 < 2 > 3, f(1, 2, 3), f(0, 5, 4), 'yes' if 1 < 2 < 3 else 'no')", 0 ) && ok;
 	ok = jit_same ( script::language::JAVASCRIPT, "function f(a, b) { return [a && b, a || b, a ?? b, !a && b > 1, a > 1 || b < 1]; }\nconsole.log(f(true, false), f(false, 3), f(null, 2));", 0 ) && ok;
 	ok = jit_same ( script::language::SSC, "fn f(a, b) { return [a && b, a || b, a < b && b < 10, a > b || b == 2] }\nprint(f(true, false), f(1, 2), f(3, 2))", 0 ) && ok;
+	ok = jit_same ( script::language::PYTHON, "def up(n):\n    i = 0\n    while i < n:\n        yield i * i\n        i = i + 1\nclass P:\n    def __init__(self, x):\n        self.x = x\n    def __lt__(self, o):\n        return self.x < o.x\nprint(sum(up(300)), sorted([P(3), P(1)])[0].x)", 0 ) && ok;
 	ok = jit_same ( script::language::PYTHON, "def f():\n    a = 3037000500\n    return a * a\nprint(f())", 0 ) && ok;
 	ok = jit_same ( script::language::PYTHON, "def f():\n    x = 0\n    while True:\n        x = x + 1\n        if x > 50:\n            raise ValueError('stop at ' + str(x))\nf()", 0 ) && ok;
 	ok = jit_same ( script::language::JAVASCRIPT, "function f(n) {\n  let t = 0;\n  for (let i = 0; i < n; i++) {\n    t += i * 2;\n    if (t > 1e6) t = t - 1e6;\n    if (i === 7) continue;\n  }\n  return t;\n}\nconsole.log(f(5000));", 0 ) && ok;

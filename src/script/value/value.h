@@ -20,7 +20,8 @@ namespace script {
 		UNDEFINED,
 		ACCESSOR,
 		CLASS,
-		INSTANCE
+		INSTANCE,
+		GENERATOR
 	};
 
 	enum class style : int32_t {

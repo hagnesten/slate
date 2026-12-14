@@ -57,6 +57,8 @@ namespace script {
 
 	void py_add_name ( base::list < base::text >& names, const char* name );
 
+	bool py_find_yield ( const tree& from, int32_t at, bool in_try, int32_t& guarded );
+
 	int32_t py_def ( parser& from, int32_t decorators );
 
 	int32_t py_class ( parser& from, int32_t decorators );

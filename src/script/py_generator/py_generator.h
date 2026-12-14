@@ -1,0 +1,21 @@
+#pragma once
+
+#include "script/vm/vm.h"
+
+namespace script {
+	constexpr int32_t py_generator_fresh = 0;
+
+	constexpr int32_t py_generator_paused = 1;
+
+	constexpr int32_t py_generator_running = 2;
+
+	constexpr int32_t py_generator_done = 3;
+
+	value py_generator_make ( machine& m, const value& callee, int32_t base, int32_t locals );
+
+	bool py_generator_next ( machine& m, const value& generator, value& out, bool& done );
+
+	bool py_generator_yield ( machine& m );
+
+	bool py_generator_drain ( machine& m, const value& generator, base::list < value >& out );
+}

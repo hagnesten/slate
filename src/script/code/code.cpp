@@ -30,15 +30,15 @@ int32_t script::code_constant ( proto& into, const value& item ) {
 }
 
 const char* script::code_name ( code_op what ) {
-	const char* names [ 51 ] = { "constant", "none", "true", "false", "pop", "dup", "get_local", "set_local", "get_up", "set_up", "get_global", "set_global", "unary", "binary", "jump", "jump_false", "jump_false_keep", "jump_true_keep", "call", "method", "return", "closure", "close", "list", "map", "index", "set_index", "member", "set_member", "next", "swap", "try", "untry", "raise", "match", "default", "tuple", "module", "append", "unpack", "new", "jump_nullish", "jump_present_keep", "push_into", "extend", "merge", "apply", "delete_member", "delete_index", "define", "get_global_soft" };
+	const char* names [ 52 ] = { "constant", "none", "true", "false", "pop", "dup", "get_local", "set_local", "get_up", "set_up", "get_global", "set_global", "unary", "binary", "jump", "jump_false", "jump_false_keep", "jump_true_keep", "call", "method", "return", "closure", "close", "list", "map", "index", "set_index", "member", "set_member", "next", "swap", "try", "untry", "raise", "match", "default", "tuple", "module", "append", "unpack", "new", "jump_nullish", "jump_present_keep", "push_into", "extend", "merge", "apply", "delete_member", "delete_index", "define", "get_global_soft", "yield" };
 	int32_t at = static_cast < int32_t > ( what );
 
-	return at >= 0 && at < 51 ? names [ at ] : "?";
+	return at >= 0 && at < 52 ? names [ at ] : "?";
 }
 
 int32_t script::code_operands ( code_op what ) {
-	const int8_t counts [ 51 ] = { 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 0, 1, 1, 1, 1, 0, 0, 1, 1, 3, 0, 1, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1 };
+	const int8_t counts [ 52 ] = { 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 0, 1, 1, 1, 1, 0, 0, 1, 1, 3, 0, 1, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0 };
 	int32_t at = static_cast < int32_t > ( what );
 
-	return at >= 0 && at < 51 ? counts [ at ] : -1;
+	return at >= 0 && at < 52 ? counts [ at ] : -1;
 }

@@ -104,6 +104,7 @@ namespace script {
 		PROPERTY,
 		PYCLASS,
 		PYSUPER,
+		NEXT_ITEM,
 		COUNT
 	};
 

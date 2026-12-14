@@ -1486,6 +1486,9 @@
     <Filter Include="src\script\py_class">
       <UniqueIdentifier>{FDF2E15C-EF7A-4AD1-B7C9-3D983238112C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_generator">
+      <UniqueIdentifier>{93468FE0-DF4A-4F00-80C2-3BD84BC965CF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_lexer">
       <UniqueIdentifier>{2A203103-17AD-43CD-87E5-6B43EDEFC7D1}</UniqueIdentifier>
     </Filter>
@@ -2987,6 +2990,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_class\py_class.cpp">
       <Filter>src\script\py_class</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_generator\py_generator.cpp">
+      <Filter>src\script\py_generator</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_lexer\py_lexer.cpp">
       <Filter>src\script\py_lexer</Filter>
@@ -4595,6 +4601,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_class\py_class.h">
       <Filter>src\script\py_class</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_generator\py_generator.h">
+      <Filter>src\script\py_generator</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_lexer\py_lexer.h">
       <Filter>src\script\py_lexer</Filter>

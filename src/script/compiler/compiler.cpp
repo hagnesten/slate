@@ -393,6 +393,19 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			compiler_emit ( c, code_op::MAP, at );
 			code_arg ( compiler_proto ( c ), made.kids.count ( ) / 2 );
 			break;
+		case node_kind::YIELD:
+			if ( !compiler_proto ( c ).generator ) {
+				compiler_fail ( c, at, "SyntaxError: 'yield' outside function" );
+				break;
+			}
+
+			if ( made.kids.empty ( ) )
+				compiler_emit ( c, code_op::NONE_VALUE, at );
+			else
+				compile_expression ( c, made.kids [ 0 ] );
+
+			compiler_emit ( c, code_op::YIELD, at );
+			break;
 		case node_kind::NEW: {
 			compile_expression ( c, made.kids [ 0 ] );
 
@@ -651,6 +664,7 @@ void script::compile_function ( compiler& c, int32_t at ) {
 	}
 
 	c.out->protos [ index ].rest = ( made.whole & 2 ) != 0;
+	c.out->protos [ index ].generator = ( made.whole & 4 ) != 0 && c.out->dialect == style::PYTHON;
 
 	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
 		const char* name = compiler_node ( c, made.kids [ i ] ).text.get ( );

@@ -48,7 +48,8 @@ namespace script {
 		NEW,
 		SPREAD,
 		DELETE,
-		THIS
+		THIS,
+		YIELD
 	};
 
 	enum class op : int32_t {

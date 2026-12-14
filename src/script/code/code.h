@@ -54,7 +54,8 @@ namespace script {
 		DELETE_MEMBER,
 		DELETE_INDEX,
 		DEFINE,
-		GET_GLOBAL_SOFT
+		GET_GLOBAL_SOFT,
+		YIELD
 	};
 
 	struct proto {
@@ -63,6 +64,7 @@ namespace script {
 		int32_t required = 0;
 		bool takes_this = false;
 		bool rest = false;
+		bool generator = false;
 		int32_t locals = 0;
 		int32_t file = 0;
 		base::list < base::text > param_names;
