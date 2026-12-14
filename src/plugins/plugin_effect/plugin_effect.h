@@ -18,5 +18,9 @@ namespace plugins {
 
 	bool plugin_effect_render ( const fx::kind& which, draw::canvas& picture, const float values [ fx::param_room ] [ 4 ], const fx::context& when, float scale );
 
+	bool plugin_shade_render ( const fx::kind& which, draw::canvas& picture, const float values [ fx::param_room ] [ 4 ], const fx::context& when );
+
+	bool plugin_shade_check ( const char* source, base::writer& error );
+
 	void plugin_fail ( int32_t plugin, const char* what, const char* name, uint32_t signal );
 }

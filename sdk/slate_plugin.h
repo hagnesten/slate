@@ -74,6 +74,7 @@ typedef struct slate_effect {
 	const slate_param* params;
 	int param_count;
 	int ( *render ) ( const slate_host* host, const slate_frame* frame );
+	const char* shade;
 } slate_effect;
 
 typedef struct slate_argument {

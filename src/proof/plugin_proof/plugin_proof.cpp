@@ -4,6 +4,9 @@
 #include "plugins/plugin_host/plugin_host.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_menus/plugin_menus.h"
+#include "plugins/plugin_effect/plugin_effect.h"
+#include "fx/catalog/catalog.h"
+#include "fx/shading/shading.h"
 #include "actions/registry/registry.h"
 #include "media/sound/wav/wav.h"
 #include "actions/script/script.h"
@@ -305,6 +308,52 @@ bool proof::plugins_build_load_and_render ( ) {
 	}
 
 	ok = ok && sky_layer && sky_drawn && sky_undone;
+
+	const fx::kind* sky_kind = fx::catalog_find ( "sample_sky" );
+	bool sky_gpu = sky_kind && sky_kind->shade;
+
+	fx::shading_now.software = true;
+
+	if ( sky_gpu && fx::shading_ready ( ) ) {
+		float values [ fx::param_room ] [ 4 ] = { };
+		fx::context when;
+		draw::canvas processor;
+		draw::canvas graphics;
+		const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+		draw::canvas_size ( processor, 37, 29 );
+		draw::canvas_clear ( processor, clear );
+		graphics = processor;
+
+		for ( int32_t i = 0; i < sky_kind->param_count; i++ )
+			for ( int32_t c = 0; c < 4; c++ )
+				values [ i ] [ c ] = sky_kind->params [ i ].start [ c ];
+
+		values [ 3 ] [ 0 ] = 43.0f;
+		sky_gpu = plugins::plugin_effect_render ( *sky_kind, processor, values, when, 1.0f ) && plugins::plugin_shade_render ( *sky_kind, graphics, values, when );
+
+		float worst = 0.0f;
+
+		for ( int32_t i = 0; sky_gpu && i < processor.rgba.count ( ); i++ )
+			worst = base::most ( worst, base::absolute ( processor.rgba [ i ] - graphics.rgba [ i ] ) );
+
+		if ( !sky_gpu || worst > 0.003f ) {
+			base::writer said;
+
+			said.add ( "the sky's GPU path does not match its processor path: ran " ).add ( sky_gpu ? "yes" : "no" ).add ( ", worst " ).fixed ( worst, 5 ).add ( "\n" );
+			host::print ( said.get ( ) );
+		}
+
+		sky_gpu = sky_gpu && worst <= 0.003f;
+	}
+
+	fx::shading_forget ( );
+	fx::shading_now = fx::shading_state { };
+
+	base::writer bad_shade;
+
+	sky_gpu = sky_gpu && !plugins::plugin_shade_check ( "out = nothing_here;", bad_shade ) && bad_shade.size ( ) > 0;
+	ok = ok && sky_gpu;
 
 	base::writer y4m_path;
 	base::writer y4m_script;

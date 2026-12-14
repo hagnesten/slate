@@ -49,8 +49,17 @@ const slate_param sky_params [ 4 ] = {
 	{ "horizon", "Where the horizon sits, in percent from the top", SLATE_NUMBER, { 70.0f }, 0.0f, 100.0f }
 };
 
+const char sky_shade [ ] =
+	"down = pos.y / max(size.y - 1, 1);"
+	"h = p3.x / 100;"
+	"blend = mix(down / max(h, 0.001), 1, step(h, down));"
+	"shine = max(1 - abs(down - h) * 6, 0);"
+	"shine = shine * shine;"
+	"rgb = p0 + (p1 - p0) * blend + p2 * shine;"
+	"out = vec(rgb.x, rgb.y, rgb.z, 1);";
+
 const slate_effect sky_effects [ 1 ] = {
-	{ "sample_sky", "Sample Sky", "Generate", "Draws a sky that blends from one color at the top to another at the horizon, with a glow along it.", sky_params, 4, sky_render }
+	{ "sample_sky", "Sample Sky", "Generate", "Draws a sky that blends from one color at the top to another at the horizon, with a glow along it.", sky_params, 4, sky_render, sky_shade }
 };
 
 const slate_layer_type sky_types [ 2 ] = {

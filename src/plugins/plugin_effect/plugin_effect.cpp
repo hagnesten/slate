@@ -2,6 +2,8 @@
 #include "plugins/plugin_guard/plugin_guard.h"
 #include "actions/registry/registry.h"
 #include "actions/effect_actions/effect_actions.h"
+#include "draw/shader_tree/shader_tree.h"
+#include "fx/shading/shading.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
@@ -24,6 +26,7 @@ void plugins::plugin_effect_add ( int32_t plugin, int32_t part ) {
 
 	made.plugin = plugin;
 	made.plugin_part = part;
+	made.shade = one.shade && one.shade [ 0 ] ? plugin_keep ( one.shade ) : nullptr;
 
 	for ( int32_t i = 0; i < one.param_count; i++ ) {
 		const slate_param& setting = one.params [ i ];
@@ -65,6 +68,42 @@ void plugins::plugin_effect_add ( int32_t plugin, int32_t part ) {
 		else
 			actions::with_text ( added, made.params [ i ].name, false, made.params [ i ].about );
 	}
+}
+
+bool plugins::plugin_shade_render ( const fx::kind& which, draw::canvas& picture, const float values [ fx::param_room ] [ 4 ], const fx::context& when ) {
+	if ( which.plugin < 0 || which.plugin >= plugins_now.loaded.count ( ) || !plugins_now.loaded [ which.plugin ].enabled )
+		return false;
+
+	if ( !fx::shade_apply ( which, picture, values, when ) )
+		return false;
+
+	plugins_now.loaded [ which.plugin ].calls++;
+
+	return true;
+}
+
+bool plugins::plugin_shade_check ( const char* source, base::writer& error ) {
+	base::list < char > part;
+	base::list < uint8_t > code;
+
+	for ( const char* at = source; at && *at; ) {
+		int32_t cut = base::find ( at, "---" );
+		int32_t size = cut < 0 ? base::length ( at ) : cut;
+
+		part.clear ( );
+
+		for ( int32_t i = 0; i < size; i++ )
+			part.push ( at [ i ] );
+
+		part.push ( 0 );
+
+		if ( !draw::shader_compile ( part.data ( ), code, error ) )
+			return false;
+
+		at += cut < 0 ? size : cut + 3;
+	}
+
+	return true;
 }
 
 void plugins::plugin_fail ( int32_t plugin, const char* what, const char* name, uint32_t signal ) {

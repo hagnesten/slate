@@ -37,6 +37,24 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `about` | One sentence shown in the panel and the API |
 | `params`, `param_count` | Its settings, at most eight |
 | `render` | `int render ( const slate_host* host, const slate_frame* frame )`; returns 1 when it drew the frame, 0 to leave the picture as it was |
+| `shade` | Optional GPU path: the same effect written in Slate's shading language (see below), or 0 |
+
+### GPU path
+
+When the render device is the GPU (`render_device device=gpu`, on Windows through Direct3D), an effect with `shade` runs as a GPU program instead of calling `render`, in previews, the render queue and background renders alike; with the processor, or when the GPU is not available, Slate calls `render`. Both paths must draw the same picture. Slate checks that the shader compiles when it loads the plugin, and refuses the plugin with the compiler's message when it does not.
+
+The shader is a short program run once per pixel. It reads `under` (the pixel before the effect, premultiplied linear RGBA), `pos` (the pixel's column and row) and `size` (the picture's width and height), and the settings as `p0`, `p1` and so on in the order of `params`, each four numbers: a number in `.x`, a point in `.x` and `.y`, a color in all four. It writes the result to `out`. Names are made by assigning to them; `vec`, `mix`, `step`, `clamp`, `min`, `max`, `abs`, `pow`, `exp2`, `encode` and `decode` (to and from the display curve) are among its functions, and passes separated by `---` run one after another. The sky sample's shader:
+
+```c
+const char sky_shade [ ] =
+	"down = pos.y / max(size.y - 1, 1);"
+	"h = p3.x / 100;"
+	"blend = mix(down / max(h, 0.001), 1, step(h, down));"
+	"shine = max(1 - abs(down - h) * 6, 0);"
+	"shine = shine * shine;"
+	"rgb = p0 + (p1 - p0) * blend + p2 * shine;"
+	"out = vec(rgb.x, rgb.y, rgb.z, 1);";
+```
 
 ## slate_param
 

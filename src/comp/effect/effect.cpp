@@ -61,6 +61,9 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 	fx::tones_ready ( );
 
 	if ( known->plugin >= 0 ) {
+		if ( fx::shading_now.device == fx::render_device::GPU && known->shade && plugins::plugin_shade_render ( *known, picture, values, when ) )
+			return;
+
 		plugins::plugin_effect_render ( *known, picture, values, when, scale );
 
 		return;

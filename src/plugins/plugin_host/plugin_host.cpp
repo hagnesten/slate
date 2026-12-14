@@ -268,6 +268,14 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 
 			return false;
 		}
+
+		base::writer shade_error;
+
+		if ( one.shade && one.shade [ 0 ] && !plugin_shade_check ( one.shade, shade_error ) ) {
+			problem.add ( "the GPU shader of effect " ).add ( one.name ).add ( " does not compile: " ).add ( shade_error.get ( ) );
+
+			return false;
+		}
 	}
 
 	if ( table->importer_count < 0 || table->importer_count > 16 || ( table->importer_count > 0 && !table->importers ) ) {

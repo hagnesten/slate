@@ -81,6 +81,6 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 | `plugin_panel_press panel= item=` | Presses a button or flips a checkbox in a plugin's panel |
 | `plugin_tool_use tool= x= y= to_x= to_y=` | Presses, drags and lets go with a plugin's viewer tool |
 
-## Not yet
+## GPU paths
 
-The interface will grow in later versions with GPU paths for effects.
+Effects can also carry a GPU path, the same effect in Slate's shading language, which runs when the render device is the GPU (see the [SDK reference](sdk.md#gpu-path)).
