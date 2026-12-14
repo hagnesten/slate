@@ -268,9 +268,9 @@ void workbench::scopes_view ( draw::rect area ) {
 	average.number ( static_cast < int32_t > ( now.average * 100.0f + 0.5f ) ).add ( "%" );
 	range.number ( static_cast < int32_t > ( now.darkest * 100.0f + 0.5f ) ).add ( " to " ).number ( static_cast < int32_t > ( now.brightest * 100.0f + 0.5f ) ).add ( "%" );
 	limits.number ( static_cast < int32_t > ( now.crushed * 100.0f + 0.5f ) ).add ( "% / " ).number ( static_cast < int32_t > ( now.clipped * 100.0f + 0.5f ) ).add ( "%" );
-	inspector_fact ( studio::cut_top ( body, tall ), "Average", average.get ( ) );
-	inspector_fact ( studio::cut_top ( body, tall ), "Range", range.get ( ) );
-	inspector_fact ( studio::cut_top ( body, tall ), "Black / clipped", limits.get ( ) );
+	inspector_fact_flush ( studio::cut_top ( body, tall ), "Average", average.get ( ) );
+	inspector_fact_flush ( studio::cut_top ( body, tall ), "Range", range.get ( ) );
+	inspector_fact_flush ( studio::cut_top ( body, tall ), "Black / clipped", limits.get ( ) );
 
 	base::writer channels;
 	base::writer chroma;
@@ -279,7 +279,7 @@ void workbench::scopes_view ( draw::rect area ) {
 	chroma.number ( static_cast < int32_t > ( now.chroma_average * 200.0f + 0.5f ) ).add ( "% at " ).number ( static_cast < int32_t > ( now.hue + 0.5f ) ).add ( " degrees" );
 
 	if ( body.h >= tall * 2.0f ) {
-		inspector_fact ( studio::cut_top ( body, tall ), "Red / green / blue", channels.get ( ) );
-		inspector_fact ( studio::cut_top ( body, tall ), "Saturation", chroma.get ( ) );
+		inspector_fact_flush ( studio::cut_top ( body, tall ), "Red / green / blue", channels.get ( ) );
+		inspector_fact_flush ( studio::cut_top ( body, tall ), "Saturation", chroma.get ( ) );
 	}
 }

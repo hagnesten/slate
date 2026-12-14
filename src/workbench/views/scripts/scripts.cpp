@@ -215,19 +215,23 @@ void workbench::scripts_view ( draw::rect area ) {
 	uint64_t id = studio::stage_id ( "scripts" );
 	float tall = studio::px ( studio::row_default );
 	float gap = studio::px ( studio::gap );
-	draw::rect bar = studio::cut_top ( body, tall + gap * 2.0f );
-	draw::rect inside { bar.x + gap, bar.y + gap, bar.w - gap * 2.0f, tall };
+	bool has_save = !scripts_now.paths [ which ].empty ( );
 	float run_wide = studio::button_width ( "Run", draw::icon::PLAY );
 	float open_wide = studio::button_width ( "Open" );
-	float save_wide = studio::button_width ( "Save" );
+	float save_wide = has_save ? studio::button_width ( "Save" ) : 0.0f;
+	float tabs_wide = studio::tabs_width ( scripts_language_names, 3 );
+	float buttons_wide = run_wide + gap + open_wide + ( has_save ? save_wide + gap : 0.0f );
+	bool stacked = tabs_wide + gap + buttons_wide > body.w - gap * 2.0f;
+	draw::rect bar = studio::cut_top ( body, tall * ( stacked ? 2.0f : 1.0f ) + gap * ( stacked ? 3.0f : 2.0f ) );
+	draw::rect tabs_row { bar.x + gap, bar.y + gap, bar.w - gap * 2.0f, tall };
+	draw::rect inside { tabs_row.x, stacked ? tabs_row.y + tall + gap : tabs_row.y, tabs_row.w, tall };
 	draw::rect run_area { inside.x + inside.w - run_wide, inside.y, run_wide, tall };
 	draw::rect save_area { run_area.x - gap - save_wide, inside.y, save_wide, tall };
-	draw::rect open_area { save_area.x - gap - open_wide, inside.y, open_wide, tall };
-	float tabs_room = open_area.x - gap - inside.x;
+	draw::rect open_area { ( has_save ? save_area.x : run_area.x ) - gap - open_wide, inside.y, open_wide, tall };
 	bool wants_run = false;
 
-	if ( studio::tabs_width ( scripts_language_names, 3 ) <= tabs_room ) {
-		int32_t picked = studio::tabs ( studio::stage_id ( "language", id ), draw::rect { inside.x, inside.y, studio::tabs_width ( scripts_language_names, 3 ), tall }, scripts_language_names, 3, which );
+	if ( tabs_wide <= tabs_row.w ) {
+		int32_t picked = studio::tabs ( studio::stage_id ( "language", id ), draw::rect { tabs_row.x, tabs_row.y, tabs_wide, tall }, scripts_language_names, 3, which );
 
 		if ( picked != which ) {
 			scripts_now.language = picked;
@@ -238,7 +242,7 @@ void workbench::scripts_view ( draw::rect area ) {
 	if ( studio::button ( studio::stage_id ( "open", id ), open_area, "Open" ) )
 		scripts_open ( );
 
-	if ( !scripts_now.paths [ which ].empty ( ) && studio::button ( studio::stage_id ( "save", id ), save_area, "Save" ) )
+	if ( has_save && studio::button ( studio::stage_id ( "save", id ), save_area, "Save" ) )
 		scripts_save ( );
 
 	if ( studio::button ( studio::stage_id ( "run", id ), run_area, "Run", studio::button_kind::PRIMARY, draw::icon::PLAY ) )

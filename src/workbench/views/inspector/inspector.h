@@ -38,6 +38,8 @@ namespace workbench {
 
 	void inspector_fact ( draw::rect row, const char* name, const char* value );
 
+	void inspector_fact_flush ( draw::rect row, const char* name, const char* value );
+
 	void inspector_layer ( comp::composition& in, comp::layer& on, draw::rect body );
 
 	void inspector_controls ( comp::composition& in, draw::rect body );

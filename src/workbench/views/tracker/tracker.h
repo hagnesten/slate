@@ -13,6 +13,8 @@ namespace workbench {
 		bool picking = false;
 		uint64_t track = 0;
 		uint64_t target = 0;
+		float scroll = 0.0f;
+		float used = 0.0f;
 	};
 
 	extern tracker_state tracker_now;
@@ -30,6 +32,10 @@ namespace workbench {
 	void tracker_track ( bool backward );
 
 	void tracker_apply ( const char* action );
+
+	void tracker_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command );
+
+	void tracker_body ( comp::composition& open, draw::rect& body );
 
 	void tracker_view ( draw::rect area );
 }

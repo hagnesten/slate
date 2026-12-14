@@ -1118,7 +1118,7 @@ bool proof::effect_controls_work_by_hand ( ) {
 	workbench::effect_controls_now = workbench::effect_controls_state { };
 	draw::surface_size ( page, 1920, 1080 );
 
-	bool built = actions::script_run ( "comp_create name=Fx width=160 height=90 rate=10 duration=2\nlayer_add_solid name=Plate color=#808080\neffect_add effect=gaussian_blur radius=12\neffect_add effect=invert amount=40\nlayer_select layer=Plate\npanel_place slot=right panel=effect_controls\nview_workspace name=edit", out ) == 0;
+	bool built = actions::script_run ( "comp_create name=Fx width=160 height=90 rate=10 duration=2\nlayer_add_solid name=Plate color=#808080\neffect_add effect=gaussian_blur radius=12\neffect_add effect=invert amount=40\nlayer_select layer=Plate\npanel_place slot=right panel=effect_controls\npanel_size right=440\nview_workspace name=edit", out ) == 0;
 	comp::composition* fx_comp = comp::project_find ( "Fx" );
 
 	if ( !built || !fx_comp )

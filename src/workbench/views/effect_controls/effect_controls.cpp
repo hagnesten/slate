@@ -67,8 +67,20 @@ bool workbench::effect_controls_header ( draw::rect row, comp::layer& on, int32_
 	bool usable [ 4 ] = { index > 0, index + 1 < on.effects.count ( ), true, true };
 	float right = row.x + row.w - pad;
 	draw::rect buttons [ 4 ];
+	float all_wide = 0.0f;
 
-	for ( int32_t i = 3; i >= 0; i-- ) {
+	for ( int32_t i = 0; i < 4; i++ )
+		all_wide += studio::button_width ( labels [ i ] ) + studio::px ( 4.0f );
+
+	float title_room = row.w - pad - studio::px ( 18.0f ) - studio::label_width ( title, draw::type_role::STRONG ) - studio::px ( 40.0f ) - pad;
+	int32_t first = all_wide <= title_room ? 0 : 2;
+
+	for ( int32_t i = 0; i < first; i++ ) {
+		usable [ i ] = false;
+		buttons [ i ] = draw::rect { };
+	}
+
+	for ( int32_t i = 3; i >= first; i-- ) {
 		float wide = studio::button_width ( labels [ i ] );
 
 		buttons [ i ] = draw::rect { right - wide, y, wide, tall };
@@ -101,8 +113,12 @@ bool workbench::effect_controls_header ( draw::rect row, comp::layer& on, int32_
 	for ( int32_t i = 0; i < 4; i++ ) {
 		uint64_t button_id = studio::stage_id ( labels [ i ], id );
 
-		if ( !usable [ i ] )
+		if ( !usable [ i ] ) {
+			if ( i >= first )
+				studio::label ( buttons [ i ], labels [ i ], draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ), studio::align::CENTER );
+
 			continue;
+		}
 
 		studio::stage_mark ( button_id, buttons [ i ] );
 

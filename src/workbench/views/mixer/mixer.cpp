@@ -135,7 +135,7 @@ void workbench::mixer_output ( comp::composition& open, draw::rect& body ) {
 	else
 		peak.add ( "Silent" );
 
-	inspector_fact ( studio::cut_top ( body, tall ), "Peak", peak.get ( ) );
+	inspector_fact_flush ( studio::cut_top ( body, tall ), "Peak", peak.get ( ) );
 
 	draw::rect row = studio::cut_top ( body, tall );
 	draw::rect number = studio::cut_right ( row, studio::px ( 76.0f ) );

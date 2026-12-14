@@ -214,6 +214,12 @@ void workbench::inspector_fact ( draw::rect row, const char* name, const char* v
 	studio::label ( words, value, draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ), studio::align::RIGHT );
 }
 
+void workbench::inspector_fact_flush ( draw::rect row, const char* name, const char* value ) {
+	float pad = studio::px ( 12.0f );
+
+	inspector_fact ( draw::rect { row.x + pad - studio::px ( 40.0f ), row.y, row.w - pad + studio::px ( 40.0f ), row.h }, name, value );
+}
+
 void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::rect body ) {
 	draw::surface& target = *studio::stage_now.target;
 	draw::rect head = studio::cut_top ( body, studio::px ( 40.0f ) );

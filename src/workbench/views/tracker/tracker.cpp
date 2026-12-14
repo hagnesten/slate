@@ -4,6 +4,8 @@
 #include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/finder/finder.h"
+#include "studio/widgets/scroller/scroller.h"
+#include "studio/audit/audit.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/label/label.h"
@@ -153,14 +155,21 @@ void workbench::tracker_apply ( const char* action ) {
 	studio::command_run ( action, args );
 }
 
+void workbench::tracker_choice ( uint64_t id, draw::rect row, const char* name, const char* value, const char* command ) {
+	float pad = studio::px ( 12.0f );
+	float wide = studio::button_width ( value );
+	draw::rect box { row.x + row.w - pad - wide, row.y + studio::px ( 2.0f ), wide, row.h - studio::px ( 4.0f ) };
+
+	studio::label ( draw::rect { row.x + pad, row.y, box.x - row.x - pad - studio::px ( 8.0f ), row.h }, name, draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+	studio::stage_mark ( id, box );
+
+	if ( studio::button ( id, box, value, studio::button_kind::PLAIN ) )
+		studio::finder_type ( command );
+}
+
 void workbench::tracker_view ( draw::rect area ) {
-	draw::surface& target = *studio::stage_now.target;
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
 	draw::rect body = studio::pane ( area, "Tracker", open ? open->name.get ( ) : nullptr, draw::icon::TRACK );
-	float tall = studio::px ( 28.0f );
-	float pad = studio::px ( 12.0f );
-	uint64_t id = studio::stage_id ( "tracker" );
-	int32_t pressed = -1;
 
 	if ( !open ) {
 		studio::pane_hint ( body, "Tracker", "Opens with a composition" );
@@ -168,6 +177,33 @@ void workbench::tracker_view ( draw::rect area ) {
 		return;
 	}
 
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	float room = studio::px ( 2000.0f );
+
+	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
+		tracker_now.scroll -= studio::stage_now.mouse.wheel * studio::px ( 28.0f ) * 3.0f;
+
+	tracker_now.scroll = base::round ( base::clamp ( tracker_now.scroll, 0.0f, base::most ( tracker_now.used - body.h, 0.0f ) ) );
+	target.clip = draw::overlap ( kept, body );
+
+	draw::rect inner { body.x, body.y - tracker_now.scroll, body.w, room };
+
+	studio::audit_now.loose = tracker_now.used > body.h;
+	tracker_body ( *open, inner );
+	studio::audit_now.loose = false;
+	tracker_now.used = room - inner.h;
+	target.clip = kept;
+	studio::scroll_bar ( studio::stage_id ( "tracker_scroll" ), body, tracker_now.used, tracker_now.scroll, studio::scroll_way::DOWN );
+}
+
+void workbench::tracker_body ( comp::composition& open_comp, draw::rect& body ) {
+	draw::surface& target = *studio::stage_now.target;
+	comp::composition* open = &open_comp;
+	float tall = studio::px ( 28.0f );
+	float pad = studio::px ( 12.0f );
+	uint64_t id = studio::stage_id ( "tracker" );
+	int32_t pressed = -1;
 	const comp::layer* track = nullptr;
 	const comp::layer* aim = nullptr;
 
@@ -297,7 +333,8 @@ void workbench::tracker_view ( draw::rect area ) {
 	studio::cut_top ( body, studio::px ( 8.0f ) );
 	studio::divider_across ( body.x, body.y, body.w );
 	inspector_caption ( studio::cut_top ( body, tall ), "More tools" );
-	inspector_choice ( studio::stage_id ( "plane", id ), studio::cut_top ( body, tall ), "Pin onto a surface", "Plane", "track_plane corners=" );
-	inspector_choice ( studio::stage_id ( "warp", id ), studio::cut_top ( body, tall ), "Smooth a shaky shot", "Warp", "stabilize_warp smoothness=" );
-	inspector_choice ( studio::stage_id ( "camera", id ), studio::cut_top ( body, tall ), "Solve the camera", "Camera", "camera_track points=" );
+	tracker_choice ( studio::stage_id ( "plane", id ), studio::cut_top ( body, tall ), "Pin onto a surface", "Plane", "track_plane corners=" );
+	tracker_choice ( studio::stage_id ( "warp", id ), studio::cut_top ( body, tall ), "Smooth a shaky shot", "Warp", "stabilize_warp smoothness=" );
+	tracker_choice ( studio::stage_id ( "camera", id ), studio::cut_top ( body, tall ), "Solve the camera", "Camera", "camera_track points=" );
+	studio::cut_top ( body, studio::px ( 8.0f ) );
 }

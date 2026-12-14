@@ -124,8 +124,9 @@ void workbench::character_body ( comp::composition& open_comp, comp::layer& chos
 	studio::cut_top ( body, studio::px ( 4.0f ) );
 
 	draw::rect weight = studio::cut_top ( body, tall );
-	draw::rect bold { weight.x + studio::px ( 12.0f ), weight.y + studio::px ( 2.0f ), wide, weight.h - studio::px ( 4.0f ) };
-	draw::rect under { bold.x + wide + gap, bold.y, wide, bold.h };
+	float half = base::floor ( ( body.w - studio::px ( 24.0f ) - gap ) / 2.0f );
+	draw::rect bold { weight.x + studio::px ( 12.0f ), weight.y + studio::px ( 2.0f ), half, weight.h - studio::px ( 4.0f ) };
+	draw::rect under { weight.x + weight.w - studio::px ( 12.0f ) - half, bold.y, half, bold.h };
 
 	studio::stage_mark ( studio::stage_id ( "bold", id ), bold );
 	studio::stage_mark ( studio::stage_id ( "underline", id ), under );
