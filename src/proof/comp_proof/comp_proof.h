@@ -35,5 +35,7 @@ namespace proof {
 
 	bool cuts_land_on_their_frames ( );
 
+	bool transparent_pictures_keep_clean_edges ( );
+
 	bool failed_lines_stop_safely ( );
 }

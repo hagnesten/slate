@@ -11,6 +11,7 @@
 #include "base/math/math.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "host/files/files.h"
+#include "draw/canvas/canvas.h"
 
 bool proof::cuts_land_on_their_frames ( ) {
 	base::writer script;
@@ -52,6 +53,93 @@ bool proof::cuts_land_on_their_frames ( ) {
 	comp::project_reset ( );
 
 	return cuts && exact;
+}
+
+bool proof::transparent_pictures_keep_clean_edges ( ) {
+	media::picture ring;
+	base::list < uint8_t > bytes;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+
+	ring.width = 200;
+	ring.height = 150;
+	ring.rgba.resize ( ring.width * ring.height * 4 );
+
+	for ( int32_t y = 0; y < ring.height; y++ ) {
+		for ( int32_t x = 0; x < ring.width; x++ ) {
+			float dx = ( static_cast < float > ( x ) - 100.0f ) / 75.0f;
+			float dy = ( static_cast < float > ( y ) - 75.0f ) / 50.0f;
+			float alpha = base::clamp ( ( 1.0f - dx * dx - dy * dy ) * 6.0f, 0.0f, 1.0f );
+			uint8_t* pixel = ring.rgba.data ( ) + ( y * ring.width + x ) * 4;
+
+			if ( x > 90 && x < 110 )
+				alpha = 0.0f;
+
+			pixel [ 0 ] = 255;
+			pixel [ 1 ] = 255;
+			pixel [ 2 ] = 255;
+			pixel [ 3 ] = static_cast < uint8_t > ( alpha * 255.0f + 0.5f );
+		}
+	}
+
+	temp_path ( "slate_proof_ring.png", path );
+
+	if ( !media::png_write ( ring, true, bytes ) || !host::write_file ( path.get ( ), bytes.data ( ), bytes.count ( ) ) )
+		return false;
+
+	comp::project_reset ( );
+	script.add ( "footage_import path=\"" ).add ( path.get ( ) ).add ( "\"\ncomp_create name=Ring width=320 height=240\nlayer_add_solid name=Back color=#2060c0\nlayer_add_footage footage=slate_proof_ring.png\nproperty_set layer=slate_proof_ring.png property=rotation value=33\nproperty_set layer=slate_proof_ring.png property=position value=150.5,122.25" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	const comp::composition* made = comp::project_find ( "Ring" );
+	const float back [ 3 ] = { 32.0f / 255.0f, 96.0f / 255.0f, 192.0f / 255.0f };
+	const char* scales [ 2 ] = { "property_set layer=slate_proof_ring.png property=scale value=63,63", "property_set layer=slate_proof_ring.png property=scale value=231,231" };
+	float worst = 0.0f;
+	int32_t edges = 0;
+
+	for ( int32_t pass = 0; made && pass < 2; pass++ ) {
+		draw::canvas frame;
+
+		out.clear ( );
+
+		if ( actions::script_run ( scales [ pass ], out ) != 0 )
+			return false;
+
+		comp::compose_frame ( *made, 0.0, frame );
+
+		for ( int32_t y = 0; y < frame.height; y++ ) {
+			for ( int32_t x = 0; x < frame.width; x++ ) {
+				uint32_t pixel = draw::canvas_pixel ( frame, x, y );
+				float seen [ 3 ] = { static_cast < float > ( ( pixel >> 16 ) & 255 ) / 255.0f, static_cast < float > ( ( pixel >> 8 ) & 255 ) / 255.0f, static_cast < float > ( pixel & 255 ) / 255.0f };
+				float red = draw::to_linear ( back [ 0 ] );
+				float cover = ( draw::to_linear ( seen [ 0 ] ) - red ) / ( 1.0f - red );
+
+				if ( cover > 0.02f && cover < 0.98f )
+					edges++;
+
+				for ( int32_t k = 1; k < 3; k++ ) {
+					float under = draw::to_linear ( back [ k ] );
+					float expected = draw::to_encoded ( cover + ( 1.0f - cover ) * under ) * 255.0f;
+
+					float off = expected - seen [ k ] * 255.0f;
+
+					if ( off < 0.0f )
+						off = -off;
+
+					if ( off > worst )
+						worst = off;
+				}
+			}
+		}
+	}
+
+	comp::project_reset ( );
+	host::remove_file ( path.get ( ) );
+
+	return made && edges > 500 && worst < 2.5f;
 }
 
 bool proof::failed_lines_stop_safely ( ) {
