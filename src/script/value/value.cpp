@@ -141,7 +141,7 @@ bool script::same ( const value& a, const value& b ) {
 		return a.ref->text.size == b.ref->text.size && base::same ( a.ref->text.get ( ), b.ref->text.get ( ), a.ref->text.size );
 
 	if ( a.type == kind::LIST ) {
-		if ( a.ref->items.count ( ) != b.ref->items.count ( ) )
+		if ( a.ref->items.count ( ) != b.ref->items.count ( ) || a.ref->frozen != b.ref->frozen )
 			return false;
 
 		for ( int32_t i = 0; i < a.ref->items.count ( ); i++ )
@@ -169,18 +169,41 @@ bool script::same ( const value& a, const value& b ) {
 }
 
 const char* script::type_name ( const value& one ) {
-	const char* names [ 10 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell" };
+	return type_name_in ( one, style::SSC );
+}
 
-	return names [ static_cast < int32_t > ( one.type ) ];
+const char* script::type_name_in ( const value& one, style how ) {
+	const char* names [ 11 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error" };
+	const char* python [ 11 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception" };
+
+	if ( how == style::PYTHON && one.type == kind::ERROR )
+		return one.ref->held.ref->text.get ( );
+
+	return how == style::PYTHON ? python [ static_cast < int32_t > ( one.type ) ] : names [ static_cast < int32_t > ( one.type ) ];
+}
+
+script::value script::make_error ( heap& from, const char* type, const char* message ) {
+	value made;
+
+	made.type = kind::ERROR;
+	made.ref = heap_new ( from, kind::ERROR );
+	made.ref->text = base::text ( message );
+	made.ref->held = make_text ( from, type );
+
+	return made;
 }
 
 void script::write_value ( const value& one, base::writer& out, bool quoted ) {
+	write_value_in ( one, out, quoted, style::SSC );
+}
+
+void script::write_value_in ( const value& one, base::writer& out, bool quoted, style how ) {
 	switch ( one.type ) {
 		case kind::NONE:
-			out.add ( "null" );
+			out.add ( how == style::PYTHON ? "None" : "null" );
 			break;
 		case kind::BOOL:
-			out.add ( one.flag ? "true" : "false" );
+			out.add ( how == style::PYTHON ? ( one.flag ? "True" : "False" ) : ( one.flag ? "true" : "false" ) );
 			break;
 		case kind::INT:
 			out.number ( one.whole );
@@ -189,23 +212,25 @@ void script::write_value ( const value& one, base::writer& out, bool quoted ) {
 			base::write_shortest ( out, one.real );
 			break;
 		case kind::TEXT:
-			if ( quoted )
+			if ( quoted && how == style::PYTHON )
+				base::write_quoted_single ( out, one.ref->text.get ( ) );
+			else if ( quoted )
 				base::write_quoted ( out, one.ref->text.get ( ) );
 			else
 				out.add ( one.ref->text.get ( ) );
 
 			break;
 		case kind::LIST:
-			out.add ( "[" );
+			out.add ( one.ref->frozen ? "(" : "[" );
 
 			for ( int32_t i = 0; i < one.ref->items.count ( ); i++ ) {
 				if ( i > 0 )
 					out.add ( ", " );
 
-				write_value ( one.ref->items [ i ], out, true );
+				write_value_in ( one.ref->items [ i ], out, true, how );
 			}
 
-			out.add ( "]" );
+			out.add ( one.ref->frozen && one.ref->items.count ( ) == 1 ? ",)" : one.ref->frozen ? ")" : "]" );
 			break;
 		case kind::MAP:
 			out.add ( "{" );
@@ -214,12 +239,24 @@ void script::write_value ( const value& one, base::writer& out, bool quoted ) {
 				if ( i > 0 )
 					out.add ( ", " );
 
-				write_value ( one.ref->keys [ i ], out, true );
+				write_value_in ( one.ref->keys [ i ], out, true, how );
 				out.add ( ": " );
-				write_value ( one.ref->items [ i ], out, true );
+				write_value_in ( one.ref->items [ i ], out, true, how );
 			}
 
 			out.add ( "}" );
+			break;
+		case kind::ERROR:
+			if ( quoted && one.ref->held.ref->text.is ( "KeyError" ) ) {
+				out.add ( "KeyError(" ).add ( one.ref->text.get ( ) ).add ( ")" );
+			} else if ( quoted ) {
+				out.add ( one.ref->held.ref->text.get ( ) ).add ( "(" );
+				base::write_quoted_single ( out, one.ref->text.get ( ) );
+				out.add ( ")" );
+			} else {
+				out.add ( one.ref->text.get ( ) );
+			}
+
 			break;
 		default:
 			out.add ( "<function>" );

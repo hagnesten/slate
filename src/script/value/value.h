@@ -15,7 +15,14 @@ namespace script {
 		MAP,
 		FUNCTION,
 		NATIVE,
-		CELL
+		CELL,
+		ERROR
+	};
+
+	enum class style : int32_t {
+		SSC,
+		PYTHON,
+		JAVASCRIPT
 	};
 
 	struct object;
@@ -39,6 +46,7 @@ namespace script {
 		value held;
 		int32_t slot = -1;
 		bool open = false;
+		bool frozen = false;
 	};
 
 	struct heap {
@@ -78,7 +86,13 @@ namespace script {
 
 	const char* type_name ( const value& one );
 
+	const char* type_name_in ( const value& one, style how );
+
+	value make_error ( heap& from, const char* type, const char* message );
+
 	void write_value ( const value& one, base::writer& out, bool quoted );
+
+	void write_value_in ( const value& one, base::writer& out, bool quoted, style how );
 
 	int32_t map_find ( const object& map, const value& key );
 

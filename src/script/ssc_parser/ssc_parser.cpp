@@ -23,7 +23,7 @@ bool script::parser_word ( const parser& from, const char* word ) {
 }
 
 bool script::parser_keyword ( const char* word ) {
-	const char* words [ 22 ] = { "let", "const", "var", "fn", "function", "return", "if", "else", "while", "for", "in", "of", "switch", "case", "default", "break", "continue", "true", "false", "null", "include", "do" };
+	const char* words [ 26 ] = { "let", "const", "var", "fn", "function", "return", "if", "else", "while", "for", "in", "of", "switch", "case", "default", "break", "continue", "true", "false", "null", "include", "do", "try", "catch", "finally", "throw" };
 
 	for ( const char* each : words )
 		if ( base::equal ( each, word ) )
@@ -571,6 +571,56 @@ int32_t script::parse_statement ( parser& from ) {
 		parser_end ( from );
 	} else if ( parser_word ( from, "return" ) ) {
 		made = parser_node ( from, node_kind::RETURN );
+		from.at++;
+
+		if ( !parser_is ( from, ";" ) && !parser_is ( from, "}" ) && parser_peek ( from, 0 ).kind != token_kind::END )
+			tree_kid ( *from.out, made, parse_expression ( from ) );
+
+		parser_end ( from );
+	} else if ( parser_word ( from, "try" ) ) {
+		made = parser_node ( from, node_kind::TRY );
+		from.at++;
+		tree_kid ( *from.out, made, parse_block ( from ) );
+
+		bool handled = false;
+
+		if ( parser_word ( from, "catch" ) ) {
+			int32_t one = parser_node ( from, node_kind::HANDLER );
+
+			from.at++;
+			handled = true;
+
+			if ( parser_take ( from, "(" ) ) {
+				const token& name = parser_peek ( from, 0 );
+
+				if ( name.kind != token_kind::NAME || parser_keyword ( name.text.get ( ) ) )
+					return parser_fail ( from, "expected the error's name" );
+
+				int32_t alias = parser_node ( from, node_kind::NAME );
+
+				from.out->nodes [ alias ].text = name.text;
+				from.at++;
+				parser_expect ( from, ")" );
+				tree_kid ( *from.out, one, alias );
+			} else {
+				tree_kid ( *from.out, one, -1 );
+			}
+
+			tree_kid ( *from.out, one, parse_block ( from ) );
+			tree_kid ( *from.out, made, one );
+		}
+
+		if ( parser_word ( from, "finally" ) ) {
+			from.at++;
+			from.out->nodes [ made ].whole = 1;
+			tree_kid ( *from.out, made, parse_block ( from ) );
+			handled = true;
+		}
+
+		if ( !handled )
+			return parser_fail ( from, "try needs catch or finally" );
+	} else if ( parser_word ( from, "throw" ) ) {
+		made = parser_node ( from, node_kind::RAISE );
 		from.at++;
 
 		if ( !parser_is ( from, ";" ) && !parser_is ( from, "}" ) && parser_peek ( from, 0 ).kind != token_kind::END )

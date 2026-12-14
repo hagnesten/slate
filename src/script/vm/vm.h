@@ -12,12 +12,20 @@ namespace script {
 		int32_t at = 0;
 	};
 
+	struct handler {
+		int32_t frames = 0;
+		int32_t stack = 0;
+		int32_t target = 0;
+	};
+
 	struct machine {
 		program* code = nullptr;
 		heap* memory = nullptr;
+		style dialect = style::SSC;
 		base::list < value > stack;
 		base::list < frame > frames;
 		base::list < object* > open_ups;
+		base::list < handler > handlers;
 		object* globals = nullptr;
 		object* natives = nullptr;
 		int64_t steps = 0;
@@ -25,6 +33,9 @@ namespace script {
 		base::writer* output = nullptr;
 		base::writer error;
 		bool failed = false;
+		bool fatal = false;
+		bool named_native = false;
+		value thrown;
 		value last;
 	};
 
@@ -32,9 +43,33 @@ namespace script {
 
 	constexpr int32_t stack_limit = 1000000;
 
+	constexpr int32_t error_type_count = 22;
+
+	extern const char* const error_types [ error_type_count ];
+
+	extern const int32_t error_parents [ error_type_count ];
+
+	bool error_matches ( const char* have, const char* wanted );
+
+	void vm_locate ( machine& m, base::writer& out );
+
+	bool vm_raise ( machine& m, const char* type, const char* message );
+
+	bool vm_fatal ( machine& m, const char* message );
+
+	bool vm_throw ( machine& m, const value& error );
+
+	bool vm_recover ( machine& m );
+
 	bool vm_fail ( machine& m, const char* message );
 
 	bool vm_fail_with ( machine& m, const char* message, const value& one );
+
+	bool vm_type_error ( machine& m, const char* python, const char* ssc );
+
+	value vm_missing ( );
+
+	bool vm_is_missing ( const value& one );
 
 	value vm_native ( machine& m, const value& name );
 
@@ -50,15 +85,21 @@ namespace script {
 
 	bool vm_int_math ( machine& m, op how, int64_t a, int64_t b, value& out );
 
+	bool vm_contains ( machine& m, const value& where, const value& item, bool& out );
+
 	bool vm_binary ( machine& m, op how, const value& a, const value& b, value& out );
 
 	bool vm_index ( machine& m, const value& from, const value& key, value& out );
 
 	bool vm_set_index ( machine& m, value& into, const value& key, const value& item );
 
+	bool vm_member ( machine& m, const value& owner, const value& name, value& out );
+
 	bool vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t& count, bool named );
 
 	bool vm_call ( machine& m, int32_t count, bool named );
+
+	bool vm_step ( machine& m );
 
 	bool vm_run ( machine& m );
 

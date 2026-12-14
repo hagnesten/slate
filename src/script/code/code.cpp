@@ -30,8 +30,8 @@ int32_t script::code_constant ( proto& into, const value& item ) {
 }
 
 const char* script::code_name ( code_op what ) {
-	const char* names [ 31 ] = { "constant", "none", "true", "false", "pop", "dup", "get_local", "set_local", "get_up", "set_up", "get_global", "set_global", "unary", "binary", "jump", "jump_false", "jump_false_keep", "jump_true_keep", "call", "method", "return", "closure", "close", "list", "map", "index", "set_index", "member", "set_member", "next", "swap" };
+	const char* names [ 40 ] = { "constant", "none", "true", "false", "pop", "dup", "get_local", "set_local", "get_up", "set_up", "get_global", "set_global", "unary", "binary", "jump", "jump_false", "jump_false_keep", "jump_true_keep", "call", "method", "return", "closure", "close", "list", "map", "index", "set_index", "member", "set_member", "next", "swap", "try", "untry", "raise", "match", "default", "tuple", "module", "append", "unpack" };
 	int32_t at = static_cast < int32_t > ( what );
 
-	return at >= 0 && at < 31 ? names [ at ] : "?";
+	return at >= 0 && at < 40 ? names [ at ] : "?";
 }

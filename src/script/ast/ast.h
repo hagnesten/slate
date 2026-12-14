@@ -38,7 +38,13 @@ namespace script {
 		RETURN,
 		EXPRESSION,
 		INCLUDE,
-		PROGRAM
+		PROGRAM,
+		TRY,
+		HANDLER,
+		RAISE,
+		COMPREHENSION,
+		TUPLE,
+		IMPORT
 	};
 
 	enum class op : int32_t {
@@ -62,7 +68,12 @@ namespace script {
 		LESS,
 		LESS_EQUAL,
 		GREATER,
-		GREATER_EQUAL
+		GREATER_EQUAL,
+		FLOOR_DIVIDE,
+		IN,
+		NOT_IN,
+		IS,
+		IS_NOT
 	};
 
 	struct node {

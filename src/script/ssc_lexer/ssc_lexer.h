@@ -11,7 +11,11 @@ namespace script {
 		INT,
 		REAL,
 		TEXT,
-		MARK
+		MARK,
+		NEWLINE,
+		INDENT,
+		DEDENT,
+		FORMAT
 	};
 
 	struct token {

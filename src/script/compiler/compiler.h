@@ -14,6 +14,7 @@ namespace script {
 		base::list < int32_t > breaks;
 		base::list < int32_t > continues;
 		int32_t slot_base = 0;
+		int32_t tries = 0;
 		bool choice = false;
 	};
 
@@ -24,6 +25,8 @@ namespace script {
 		base::list < base::text > up_names;
 		base::list < loop_mark > loops;
 		int32_t depth = 0;
+		int32_t tries = 0;
+		base::list < int32_t > errors;
 		bool top = false;
 	};
 
@@ -95,6 +98,24 @@ namespace script {
 	void compile_switch ( compiler& c, int32_t at );
 
 	void compile_include ( compiler& c, int32_t at );
+
+	int32_t compile_temp ( compiler& c, int32_t at, const char* name );
+
+	void compile_store ( compiler& c, int32_t target );
+
+	void compile_declare_targets ( compiler& c, int32_t target );
+
+	void compile_try ( compiler& c, int32_t at );
+
+	void compile_raise ( compiler& c, int32_t at );
+
+	void compile_clause ( compiler& c, int32_t at, int32_t clause, int32_t result );
+
+	void compile_comprehension ( compiler& c, int32_t at );
+
+	void compile_import ( compiler& c, int32_t at );
+
+	void compile_loop_start ( compiler& c );
 
 	void compile_statement ( compiler& c, int32_t at );
 

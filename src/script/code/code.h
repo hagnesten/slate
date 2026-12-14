@@ -34,12 +34,22 @@ namespace script {
 		MEMBER,
 		SET_MEMBER,
 		NEXT,
-		SWAP
+		SWAP,
+		TRY,
+		UNTRY,
+		RAISE,
+		MATCH,
+		DEFAULT,
+		TUPLE,
+		MODULE,
+		APPEND,
+		UNPACK
 	};
 
 	struct proto {
 		base::text name;
 		int32_t params = 0;
+		int32_t required = 0;
 		int32_t locals = 0;
 		int32_t file = 0;
 		base::list < base::text > param_names;
@@ -53,6 +63,7 @@ namespace script {
 	};
 
 	struct program {
+		style dialect = style::SSC;
 		base::list < proto > protos;
 		base::list < base::text > files;
 		heap constants;
