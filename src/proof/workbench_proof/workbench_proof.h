@@ -29,6 +29,10 @@ namespace proof {
 
 	bool timeline_tools_drag_clips ( );
 
+	draw::rect timeline_row_of ( uint64_t layer );
+
+	bool timeline_twirls_and_switches_by_hand ( );
+
 	bool speed_graph_handles_shape_keys ( );
 
 	bool pick_spot ( uint64_t id, draw::rect& out );

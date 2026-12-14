@@ -4,6 +4,8 @@
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/bin/bin.h"
 #include "workbench/views/timeline/timeline.h"
+#include "workbench/views/timeline_columns/timeline_columns.h"
+#include "proof/grade_proof/grade_proof.h"
 #include "studio/widgets/scroller/scroller.h"
 #include "draw/blend/blend.h"
 #include "comp/compose/compose.h"
@@ -53,8 +55,8 @@ bool proof::timeline_tools_drag_clips ( ) {
 	if ( !a || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( a->id ), studio::stage_id ( "spot_layer" ) ), row ) )
 		return false;
 
-	float lane_x = row.x + studio::px ( 304.0f );
-	float pps = ( row.w - studio::px ( 304.0f ) - studio::px ( 24.0f ) ) / 10.0f;
+	float lane_x = row.x + workbench::timeline_left_width ( );
+	float pps = ( row.w - workbench::timeline_left_width ( ) - studio::px ( 24.0f ) ) / 10.0f;
 	float middle = row.y + row.h * 0.5f;
 
 	pointer_drag ( page, base::round ( lane_x + 3.0f * pps ), middle, base::round ( lane_x + 3.0f * pps ) - pps, 0.1 );
@@ -95,7 +97,7 @@ bool proof::timeline_tools_drag_clips ( ) {
 
 	bool moved = c && base::absolute ( static_cast < float > ( c->in_point - 6.5 ) ) < 0.06f && base::absolute ( static_cast < float > ( c->out_point - 9.0 ) ) < 0.06f;
 
-	pointer_click ( page, row.x + studio::px ( 304.0f ) - studio::px ( 16.0f ), lane_c.y + lane_c.h * 0.5f, 0.7 );
+	pointer_click ( page, row.x + studio::px ( workbench::timeline_names_width ) - studio::px ( 16.0f ), lane_c.y + lane_c.h * 0.5f, 0.7 );
 	c = comp::composition_find ( *cut, "C" );
 
 	bool guided = c && c->guide;
@@ -107,6 +109,138 @@ bool proof::timeline_tools_drag_clips ( ) {
 	comp::project_reset ( );
 
 	return rippled && rolled && moved && guided && refused == 1;
+}
+
+draw::rect proof::timeline_row_of ( uint64_t layer ) {
+	for ( const workbench::timeline_spot& spot : workbench::timeline_now.rows )
+		if ( spot.layer == layer )
+			return spot.area;
+
+	return draw::rect { };
+}
+
+bool proof::timeline_twirls_and_switches_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	draw::surface page;
+	base::writer out;
+	float tall = studio::px ( 28.0f );
+	float name_w = studio::px ( workbench::timeline_names_width );
+	float columns_w = studio::px ( workbench::timeline_columns_width );
+	float cell = studio::px ( workbench::timeline_switch_width );
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::timeline_now = workbench::timeline_state { };
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+
+	if ( actions::script_run ( "comp_create name=Twirl width=64 height=64 rate=10 duration=10\nlayer_add_solid name=B\neffect_add layer=B effect=gaussian_blur\nlayer_add_solid name=A\nkey_add layer=A property=rotation time=0 value=0\nkey_add layer=A property=rotation time=1 value=90", out ) != 0 )
+		return false;
+
+	comp::composition* twirl = comp::project_find ( "Twirl" );
+	comp::layer* a = twirl ? comp::composition_find ( *twirl, "A" ) : nullptr;
+	comp::layer* b = twirl ? comp::composition_find ( *twirl, "B" ) : nullptr;
+
+	if ( !a || !b )
+		return false;
+
+	uint64_t a_id = a->id;
+	uint64_t b_id = b->id;
+
+	comp::project_now.selected = 0;
+	out.clear ( );
+	actions::script_run ( "timeline_reveal show=keyed", out );
+
+	bool keyed = workbench::timeline_now.lines.count ( ) == 3 && workbench::timeline_now.lines [ 1 ].kind == workbench::timeline_line_kind::PROPERTY;
+
+	out.clear ( );
+	actions::script_run ( "timeline_reveal show=none", out );
+
+	bool closed = workbench::timeline_now.lines.count ( ) == 2;
+
+	out.clear ( );
+	actions::script_run ( "timeline_reveal show=effects", out );
+
+	bool effects = workbench::timeline_now.lines.count ( ) == 4 && workbench::timeline_now.lines [ 2 ].group == workbench::timeline_group_effect;
+
+	out.clear ( );
+	actions::script_run ( "timeline_reveal show=all", out );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.0 );
+
+	draw::rect row_a = timeline_row_of ( a_id );
+	draw::rect row_b = timeline_row_of ( b_id );
+
+	if ( row_a.w <= 0.0f || row_b.w <= 0.0f )
+		return false;
+
+	int32_t opacity_line = -1;
+
+	for ( int32_t i = 0; i < workbench::timeline_now.lines.count ( ); i++ ) {
+		const workbench::timeline_line& line = workbench::timeline_now.lines [ i ];
+
+		if ( line.kind == workbench::timeline_line_kind::PROPERTY && line.layer == 0 && twirl->layers [ 0 ].properties [ line.property ].name.is ( "opacity" ) )
+			opacity_line = i;
+	}
+
+	bool found = opacity_line > 0;
+	float opacity_y = row_a.y + tall * static_cast < float > ( opacity_line ) + tall * 0.5f;
+
+	pointer_click ( page, row_a.x + studio::px ( 22.0f + workbench::timeline_indent * 2.0f ) + studio::px ( 10.0f ), opacity_y, 0.1 );
+	a = comp::composition_find ( *twirl, "A" );
+
+	const comp::property* opacity = a ? comp::layer_property ( *a, "opacity" ) : nullptr;
+	bool watched = opacity && opacity->keys.count ( ) == 1;
+
+	pointer_click ( page, row_a.x + studio::px ( 44.0f ) + studio::px ( 11.0f ), row_a.y + tall * 0.5f, 0.2 );
+	a = comp::composition_find ( *twirl, "A" );
+
+	bool soloed = a && a->solo;
+
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.3 );
+	row_b = timeline_row_of ( b_id );
+	pointer_click ( page, row_b.x + name_w + cell * 3.0f + cell * 0.5f, row_b.y + tall * 0.5f, 0.4 );
+	b = comp::composition_find ( *twirl, "B" );
+
+	bool switched = b && b->effects_off;
+
+	out.clear ( );
+	actions::script_run ( "view_columns show=modes", out );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.5 );
+	row_b = timeline_row_of ( b_id );
+	pointer_click ( page, row_b.x + name_w + studio::px ( 40.0f ), row_b.y + tall * 0.5f, 0.6 );
+	b = comp::composition_find ( *twirl, "B" );
+
+	bool moded = b && b->blend == 1;
+
+	out.clear ( );
+	actions::script_run ( "view_columns show=switches\ntimeline_reveal show=none", out );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.7 );
+	row_a = timeline_row_of ( a_id );
+	row_b = timeline_row_of ( b_id );
+	pointer_move ( page, row_a.x + name_w + columns_w + studio::px ( 11.0f ), row_a.y + tall * 0.5f, row_b.x + name_w * 0.5f, row_b.y + tall * 0.5f, 0.8 );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 0.9 );
+	a = comp::composition_find ( *twirl, "A" );
+
+	bool whipped = a && a->parent == b_id;
+
+	row_b = timeline_row_of ( b_id );
+	pointer_click ( page, row_b.x + studio::px ( 22.0f * 4.0f + 14.0f + 22.0f + 8.0f ), row_b.y + tall * 0.5f, 1.0 );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 1.1 );
+
+	bool twirled = workbench::timeline_now.lines.count ( ) > 2;
+
+	out.clear ( );
+	actions::script_run ( "timeline_reveal show=none\nlayer_set layer=B shy=true\ncomp_set hide_shy=true", out );
+	pointer_frame ( page, 10.0f, 10.0f, false, false, false, 1.2 );
+
+	bool shy = workbench::timeline_now.lines.count ( ) == 1 && timeline_row_of ( b_id ).w <= 0.0f;
+
+	workbench::timeline_now = workbench::timeline_state { };
+	studio::stage_forget ( );
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return keyed && closed && effects && found && watched && soloed && switched && moded && whipped && twirled && shy;
 }
 
 bool proof::speed_graph_handles_shape_keys ( ) {
@@ -639,7 +773,7 @@ bool proof::views_edit_the_project ( ) {
 	int32_t steps = comp::history_now.past.count ( );
 
 	pointer_frame ( page, 700.0f, 800.0f, false, false, false, 0.0 );
-	pointer_click ( page, 200.0f, 626.0f, 0.1 );
+	pointer_click ( page, 260.0f, 626.0f, 0.1 );
 
 	bool selected = intro->layers [ 1 ].name.is ( "Card" ) && comp::project_now.selected == intro->layers [ 1 ].id;
 
@@ -652,13 +786,17 @@ bool proof::views_edit_the_project ( ) {
 
 	bool shown_again = intro->layers [ 0 ].shown;
 
-	pointer_frame ( page, 1000.0f, 570.0f, true, true, false, 0.3 );
-	pointer_frame ( page, 1000.0f, 570.0f, true, false, false, 0.31 );
-	pointer_frame ( page, 1000.0f, 570.0f, false, false, true, 0.32 );
+	draw::rect first_row = timeline_row_of ( intro->layers [ 0 ].id );
+	float left = workbench::timeline_left_width ( );
+	float scrub_x = base::round ( first_row.x + left + 3.0f * ( first_row.w - left - studio::px ( 24.0f ) ) / 5.0f );
+
+	pointer_frame ( page, scrub_x, 570.0f, true, true, false, 0.3 );
+	pointer_frame ( page, scrub_x, 570.0f, true, false, false, 0.31 );
+	pointer_frame ( page, scrub_x, 570.0f, false, false, true, 0.32 );
 
 	bool scrubbed = intro->time > 2.9 && intro->time < 3.1;
 
-	pointer_click ( page, 200.0f, 598.0f, 0.4 );
+	pointer_click ( page, 260.0f, 598.0f, 0.4 );
 	steps = comp::history_now.past.count ( );
 	pointer_frame ( page, 1327.0f, 182.0f, true, true, false, 0.5 );
 	pointer_frame ( page, 1347.0f, 182.0f, true, false, false, 0.51 );

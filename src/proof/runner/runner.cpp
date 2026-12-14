@@ -181,6 +181,7 @@ const proof::entry proof::entries [ ] = {
 	{ "time_effects_reach_other_frames", time_effects_reach_other_frames },
 	{ "work_area_bounds_playback_and_renders", work_area_bounds_playback_and_renders },
 	{ "timeline_tools_drag_clips", timeline_tools_drag_clips },
+	{ "timeline_twirls_and_switches_by_hand", timeline_twirls_and_switches_by_hand },
 	{ "speed_graph_handles_shape_keys", speed_graph_handles_shape_keys },
 	{ "inspector_pickers_set_blend_and_matte", inspector_pickers_set_blend_and_matte },
 	{ "template_controls_change_the_design", template_controls_change_the_design },
