@@ -2,6 +2,9 @@
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
 #include "comp/proxy/proxy.h"
+#include "comp/footage/footage.h"
+#include "comp/scene/scene.h"
+#include "host/clock/clock.h"
 #include "base/memory/memory.h"
 #include "base/math/math.h"
 
@@ -137,12 +140,125 @@ void workbench::preview_compose ( const comp::composition& open, double time, dr
 		draw::region_now.y1 = base::clamp ( preview_now.region_y + preview_now.region_h, 0, open.height );
 	}
 
+	float draft = preview_draft ( open );
+
+	if ( preview_now.moving && preview_now.adaptive >= 1.0f && preview_now.full_cost > preview_adapt_slow )
+		preview_now.adaptive = preview_adapt_scale ( preview_now.full_cost );
+
+	bool adapting = preview_now.moving && preview_now.drafts && !preview_now.region && preview_now.adaptive < draft && comp::compose_draftable ( open, true );
+
+	if ( adapting ) {
+		draft = preview_now.adaptive;
+		comp::footage_scratch_now.rough = true;
+	}
+
+	double began = host::seconds_now ( );
+
 	comp::footage_proxies_now = preview_now.proxies;
-	comp::compose_now.draft = preview_draft ( open );
+	comp::compose_now.draft = draft;
 	comp::compose_frame ( open, time, out );
 	comp::compose_now.draft = 1.0f;
+	preview_now.cost = host::seconds_now ( ) - began;
+
+	if ( !adapting )
+		preview_now.full_cost = preview_now.cost;
+
+	if ( preview_now.moving )
+		preview_adapt ( preview_now.cost );
+
 	comp::footage_proxies_now = proxies;
 	draw::region_now = kept;
+}
+
+void workbench::preview_adapt ( double cost ) {
+	if ( cost > preview_adapt_slow )
+		preview_now.adaptive = base::most ( preview_now.adaptive * preview_adapt_scale ( cost ), preview_adapt_least );
+	else if ( cost < preview_adapt_quick )
+		preview_now.adaptive = base::least ( preview_now.adaptive * 2.0f, 1.0f );
+}
+
+bool workbench::preview_slicing ( const comp::composition& open ) {
+	return preview_now.moving && preview_now.drafts && !preview_now.region && !preview_now.proxies && comp::compose_draftable ( open, true );
+}
+
+bool workbench::preview_slice_run ( const comp::composition& open, double time, draw::canvas& out, double& shown_time ) {
+	preview_slice& slice = preview_now.slice;
+	uint64_t key = preview_key ( );
+
+	if ( slice.active && ( slice.comp != open.id || slice.key != key || slice.layers != open.layers.count ( ) ) )
+		slice.active = false;
+
+	if ( !slice.active ) {
+		float draft = preview_draft ( open );
+
+		if ( preview_now.adaptive >= 1.0f && preview_now.full_cost > preview_adapt_slow )
+			preview_now.adaptive = preview_adapt_scale ( preview_now.full_cost );
+
+		slice.active = true;
+		slice.comp = open.id;
+		slice.key = key;
+		slice.time = time;
+		slice.layers = open.layers.count ( );
+		slice.next = open.layers.count ( ) - 1;
+		slice.draft = base::least ( draft, preview_now.adaptive );
+		slice.spent = 0.0;
+		comp::compose_now.draft = slice.draft;
+		draw::canvas_size ( slice.building, comp::compose_size ( open.width, 0 ), comp::compose_size ( open.height, 0 ) );
+		draw::canvas_clear ( slice.building, open.background );
+		comp::compose_now.draft = 1.0f;
+	}
+
+	double began = host::seconds_now ( );
+	bool flat = comp::layer_flat_now;
+
+	comp::layer_flat_now = false;
+	comp::compose_now.draft = slice.draft;
+
+	while ( slice.next >= 0 ) {
+		slice.next = comp::compose_layer ( open, slice.time, slice.building, slice.next, 0, comp::compose_now.pictures [ 0 ], comp::compose_now.covers [ 0 ] ) - 1;
+
+		if ( host::seconds_now ( ) - began > preview_slice_budget )
+			break;
+	}
+
+	comp::compose_now.draft = 1.0f;
+	comp::layer_flat_now = flat;
+	slice.spent += host::seconds_now ( ) - began;
+
+	if ( slice.next >= 0 )
+		return false;
+
+	out.width = slice.building.width;
+	out.height = slice.building.height;
+	out.rgba.swap ( slice.building.rgba );
+	shown_time = slice.time;
+	slice.active = false;
+	preview_now.cost = slice.spent;
+	preview_adapt ( slice.spent );
+
+	return true;
+}
+
+float workbench::preview_adapt_scale ( double cost ) {
+	double wanted = base::root_wide ( preview_adapt_slow * 0.5 / base::most ( cost, 0.000001 ) );
+	float step = 1.0f;
+
+	while ( step > preview_adapt_least && static_cast < double > ( step ) > wanted )
+		step *= 0.5f;
+
+	return step;
+}
+
+void workbench::preview_motion ( bool moving, double now ) {
+	bool resized = preview_now.view_w != preview_now.last_w || preview_now.view_h != preview_now.last_h;
+
+	preview_now.last_w = preview_now.view_w;
+	preview_now.last_h = preview_now.view_h;
+
+	if ( moving || resized )
+		preview_now.moved_at = now;
+
+	preview_now.moving = preview_now.moved_at >= 0.0 && now - preview_now.moved_at < preview_settle;
 }
 
 int32_t workbench::preview_cached ( const comp::composition& open, int64_t first, int64_t last ) {

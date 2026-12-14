@@ -146,6 +146,19 @@ namespace base {
 			items [ --used ].~type ( );
 		}
 
+		void swap ( list& other ) {
+			type* kept_items = items;
+			int32_t kept_used = used;
+			int32_t kept_room = room;
+
+			items = other.items;
+			used = other.used;
+			room = other.room;
+			other.items = kept_items;
+			other.used = kept_used;
+			other.room = kept_room;
+		}
+
 		int32_t count ( ) const { return used; }
 
 		bool empty ( ) const { return used == 0; }

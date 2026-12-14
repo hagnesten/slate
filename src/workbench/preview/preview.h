@@ -17,6 +17,18 @@ namespace workbench {
 		base::list < uint32_t > pixels;
 	};
 
+	struct preview_slice {
+		bool active = false;
+		uint64_t comp = 0;
+		uint64_t key = 0;
+		double time = 0.0;
+		float draft = 1.0f;
+		int32_t next = -1;
+		int32_t layers = 0;
+		double spent = 0.0;
+		draw::canvas building;
+	};
+
 	struct preview_state {
 		base::list < preview_frame > frames;
 		int64_t budget_mb = preview_budget_start;
@@ -31,7 +43,35 @@ namespace workbench {
 		int32_t view_h = 0;
 		draw::canvas scratch;
 		bool drafts = true;
+		bool moving = false;
+		float adaptive = 1.0f;
+		double cost = 0.0;
+		double full_cost = 0.0;
+		double moved_at = -1.0;
+		int32_t last_w = 0;
+		int32_t last_h = 0;
+		preview_slice slice;
 	};
+
+	constexpr double preview_slice_budget = 0.0004;
+
+	constexpr double preview_adapt_slow = 0.0012;
+
+	constexpr double preview_adapt_quick = 0.0003;
+
+	constexpr float preview_adapt_least = 0.125f;
+
+	constexpr double preview_settle = 0.2;
+
+	void preview_motion ( bool moving, double now );
+
+	bool preview_slicing ( const comp::composition& open );
+
+	void preview_adapt ( double cost );
+
+	bool preview_slice_run ( const comp::composition& open, double time, draw::canvas& out, double& shown_time );
+
+	float preview_adapt_scale ( double cost );
 
 	extern preview_state preview_now;
 

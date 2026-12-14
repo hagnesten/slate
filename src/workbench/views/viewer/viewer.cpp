@@ -10,6 +10,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
+#include "studio/motion/motion.h"
 #include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -217,15 +218,30 @@ void workbench::viewer_view ( draw::rect area ) {
 			int32_t view_h = static_cast < int32_t > ( canvas.h );
 			int64_t index = preview_index ( *open, open->time );
 			preview_frame* cached = preview_find ( *open, index, view_w, view_h );
+			bool scrubbing = studio::stage_now.held == studio::stage_id ( "timeline_scrub" );
 
 			preview_now.view_w = view_w;
 			preview_now.view_h = view_h;
+			preview_motion ( scrubbing || playback_now.playing, studio::motion_shared.time );
 
 			if ( !cached ) {
 				double moment = static_cast < double > ( index ) / open->rate;
-				bool scrubbing = studio::stage_now.held == studio::stage_id ( "timeline_scrub" );
+				bool stale = viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment || ( viewer_now.rough && !preview_now.moving );
 
-				if ( viewer_now.shown != open->id || viewer_now.stamp != preview_key ( ) || viewer_now.time != moment || ( viewer_now.rough && !scrubbing ) ) {
+				if ( stale && preview_slicing ( *open ) ) {
+					double finished = 0.0;
+
+					comp::footage_scratch_now.quick = scrubbing;
+
+					if ( preview_slice_run ( *open, moment, viewer_now.frame, finished ) ) {
+						viewer_now.rough = true;
+						viewer_now.shown = open->id;
+						viewer_now.stamp = preview_key ( );
+						viewer_now.time = finished;
+					}
+
+					comp::footage_scratch_now.quick = false;
+				} else if ( stale ) {
 					comp::footage_scratch_now.quick = scrubbing;
 					comp::footage_scratch_now.rough = false;
 					preview_compose ( *open, moment, viewer_now.frame );
