@@ -1,4 +1,5 @@
 #include "workbench/views/inspector/inspector.h"
+#include "studio/widgets/scroller/scroller.h"
 #include "workbench/views/timeline/timeline.h"
 #include "actions/registry/registry.h"
 #include "anim/expressions/run/run.h"
@@ -475,20 +476,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 	studio::cut_top ( column, studio::px ( 8.0f ) );
 
 	float total = column.y + inspector_now.scroll - body.y;
-	float most = base::most ( total - body.h, 0.0f );
-
-	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
-		inspector_now.scroll -= studio::stage_now.mouse.wheel * studio::px ( 56.0f );
-
-	inspector_now.scroll = base::clamp ( inspector_now.scroll, 0.0f, most );
-
-	if ( most > 0.0f ) {
-		float bar_tall = base::most ( body.h * body.h / total, studio::px ( 24.0f ) );
-		float bar_y = body.y + ( body.h - bar_tall ) * inspector_now.scroll / most;
-
-		draw::fill_round ( target, draw::rect { body.x + body.w - studio::px ( 6.0f ), bar_y, studio::px ( 4.0f ), bar_tall }, studio::px ( 2.0f ), studio::ink ( studio::tone::INK_FAINT, 0.6f ) );
-	}
-
+	studio::scroll_bar ( studio::stage_id ( "inspector_scroll" ), body, total, inspector_now.scroll, studio::scroll_way::DOWN );
 	target.clip = kept;
 }
 

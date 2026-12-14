@@ -1,4 +1,5 @@
 #include "workbench/views/shelf/shelf.h"
+#include "studio/widgets/scroller/scroller.h"
 #include "workbench/views/inspector/inspector.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
@@ -86,20 +87,7 @@ int32_t workbench::shelf_draw ( uint64_t id, draw::rect body, const base::list <
 	}
 
 	float total = y + scroll - body.y + studio::px ( 8.0f );
-	float most = base::most ( total - body.h, 0.0f );
-
-	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
-		scroll -= studio::stage_now.mouse.wheel * studio::px ( 56.0f );
-
-	scroll = base::clamp ( scroll, 0.0f, most );
-
-	if ( most > 0.0f ) {
-		float bar_tall = base::most ( body.h * body.h / total, studio::px ( 24.0f ) );
-		float bar_y = body.y + ( body.h - bar_tall ) * scroll / most;
-
-		draw::fill_round ( target, draw::rect { body.x + body.w - studio::px ( 6.0f ), bar_y, studio::px ( 4.0f ), bar_tall }, studio::px ( 2.0f ), studio::ink ( studio::tone::INK_FAINT, 0.6f ) );
-	}
-
+	studio::scroll_bar ( studio::stage_id ( "scroll", id ), body, total, scroll, studio::scroll_way::DOWN );
 	target.clip = kept;
 
 	return picked;

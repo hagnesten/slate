@@ -8,6 +8,7 @@
 namespace workbench {
 	struct bin_state {
 		studio::field_text search;
+		float scroll = 0.0f;
 	};
 
 	extern bin_state bin_now;

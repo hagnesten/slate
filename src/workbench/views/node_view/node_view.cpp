@@ -1,4 +1,5 @@
 #include "workbench/views/node_view/node_view.h"
+#include "studio/widgets/scroller/scroller.h"
 #include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
@@ -86,13 +87,7 @@ void workbench::node_view ( draw::rect area ) {
 	draw::rect kept = target.clip;
 	uint64_t id = studio::stage_id ( "node_view" );
 	float total = studio::px ( 32.0f ) + studio::px ( 52.0f ) * static_cast < float > ( graph.rows );
-	float most = base::most ( total - body.h, 0.0f );
-
-	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
-		node_view_now.scroll -= studio::stage_now.mouse.wheel * studio::px ( 52.0f );
-
-	node_view_now.scroll = base::clamp ( node_view_now.scroll, 0.0f, most );
-	node_view_now.overflow = most > 0.0f;
+	node_view_now.overflow = total > body.h;
 	target.clip = draw::overlap ( kept, body );
 
 	for ( const comp::node_link& each : graph.links )
@@ -129,12 +124,6 @@ void workbench::node_view ( draw::rect area ) {
 		}
 	}
 
-	if ( most > 0.0f ) {
-		float bar_tall = base::most ( body.h * body.h / total, studio::px ( 24.0f ) );
-		float bar_y = body.y + ( body.h - bar_tall ) * node_view_now.scroll / most;
-
-		draw::fill_round ( target, draw::rect { body.x + body.w - studio::px ( 6.0f ), bar_y, studio::px ( 4.0f ), bar_tall }, studio::px ( 2.0f ), studio::ink ( studio::tone::INK_FAINT, 0.6f ) );
-	}
-
+	studio::scroll_bar ( studio::stage_id ( "scroll", id ), body, total, node_view_now.scroll, studio::scroll_way::DOWN );
 	target.clip = kept;
 }

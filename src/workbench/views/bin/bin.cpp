@@ -14,6 +14,9 @@
 #include "base/strings/strings.h"
 #include "host/file_pick/file_pick.h"
 #include "studio/finder_paths/finder_paths.h"
+#include "studio/widgets/scroller/scroller.h"
+#include "studio/audit/audit.h"
+#include "base/math/math.h"
 
 workbench::bin_state workbench::bin_now;
 
@@ -63,6 +66,7 @@ void workbench::bin_row ( const comp::composition& each, draw::rect row ) {
 	float picked = studio::stage_fade ( studio::stage_id ( "picked", id ), open );
 	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
 
+	studio::stage_mark ( id, row );
 	draw::fill ( target, row, studio::ink ( studio::tone::HOVER, studio::stage_glow ( id, row ) * 0.6f * ( 1.0f - picked ) ) );
 	draw::fill ( target, row, studio::ink ( studio::tone::RAISED, picked ) );
 	draw::fill ( target, draw::rect { row.x, row.y, studio::px ( 2.0f ), row.h }, studio::ink ( studio::tone::ACCENT, picked ) );
@@ -149,24 +153,42 @@ void workbench::bin_view ( draw::rect area ) {
 	else if ( shown == 0 )
 		studio::pane_hint ( body, "Nothing matches", "Try fewer letters" );
 
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	float content = tall * static_cast < float > ( shown );
+	bool spill = content > body.h;
 	int32_t placed = 0;
 
-	for ( int32_t i = 0; i < count && static_cast < float > ( placed + 1 ) * tall <= body.h; i++ ) {
+	target.clip = draw::overlap ( kept, draw::rect { body.x, body.y, body.w - ( spill ? studio::px ( studio::scroll_thick ) : 0.0f ), body.h } );
+
+	for ( int32_t i = 0; i < count; i++ ) {
 		const char* name = i < comps ? comp::project_now.comps [ i ].name.get ( ) : comp::project_now.media [ i - comps ].name.get ( );
 
 		if ( !bin_shows ( name ) )
 			continue;
 
-		draw::rect line { body.x, body.y + tall * static_cast < float > ( placed ), body.w, tall };
+		draw::rect line { body.x, base::round ( body.y + tall * static_cast < float > ( placed ) - bin_now.scroll ), body.w, tall };
 
 		placed++;
+
+		if ( line.y + line.h <= body.y )
+			continue;
+
+		if ( line.y >= body.y + body.h )
+			break;
+
+		studio::audit_now.loose = line.y < body.y || line.y + line.h > body.y + body.h;
 
 		if ( i < comps )
 			bin_row ( comp::project_now.comps [ i ], line );
 		else
 			bin_media_row ( comp::project_now.media [ i - comps ], line );
+
+		studio::audit_now.loose = false;
 	}
 
+	target.clip = kept;
+	studio::scroll_bar ( studio::stage_id ( "bin_scroll" ), body, content, bin_now.scroll, studio::scroll_way::DOWN );
 	studio::divider_across ( foot.x, foot.y, foot.w );
 
 	draw::rect buttons = draw::inset ( foot, studio::px ( 8.0f ) );

@@ -1,4 +1,5 @@
 #include "workbench/views/mixer/mixer.h"
+#include "studio/widgets/scroller/scroller.h"
 #include "workbench/views/inspector/inspector.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -329,20 +330,7 @@ void workbench::mixer_view ( draw::rect area ) {
 	studio::audit_now.loose = false;
 
 	float total = inner.y - start + studio::px ( 8.0f );
-	float most = base::most ( total - body.h, 0.0f );
-
-	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
-		mixer_now.scroll -= studio::stage_now.mouse.wheel * studio::px ( 56.0f );
-
-	mixer_now.scroll = base::clamp ( mixer_now.scroll, 0.0f, most );
-	mixer_now.overflow = most > 0.0f;
-
-	if ( most > 0.0f ) {
-		float bar_tall = base::most ( body.h * body.h / total, studio::px ( 24.0f ) );
-		float bar_y = body.y + ( body.h - bar_tall ) * mixer_now.scroll / most;
-
-		draw::fill_round ( target, draw::rect { body.x + body.w - studio::px ( 6.0f ), bar_y, studio::px ( 4.0f ), bar_tall }, studio::px ( 2.0f ), studio::ink ( studio::tone::INK_FAINT, 0.6f ) );
-	}
-
+	mixer_now.overflow = total > body.h;
+	studio::scroll_bar ( studio::stage_id ( "mixer_scroll" ), body, total, mixer_now.scroll, studio::scroll_way::DOWN );
 	target.clip = kept;
 }
