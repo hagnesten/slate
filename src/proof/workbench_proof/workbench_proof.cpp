@@ -2,6 +2,7 @@
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/inspector/inspector.h"
+#include "workbench/views/bin/bin.h"
 #include "draw/blend/blend.h"
 #include "comp/compose/compose.h"
 #include "studio/capture/capture.h"
@@ -437,6 +438,23 @@ bool proof::masks_morph_feather_and_flip ( ) {
 	comp::project_reset ( );
 
 	return morphed && feathered && kept_keys && refused == 2 && flipped;
+}
+
+bool proof::bin_search_filters_names ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Alpha width=64 height=64\ncomp_create name=Beta width=64 height=64\ncomp_create name=Gamma width=64 height=64\nview_bin_search text=ET", out );
+	bool narrowed = failed == 0 && workbench::bin_matches ( ) == 1 && workbench::bin_shows ( "Beta" ) && workbench::bin_shows ( "beta" ) && !workbench::bin_shows ( "Alpha" ) && !workbench::bin_shows ( "Gamma" );
+
+	failed += actions::script_run ( "view_bin_search", out );
+
+	bool cleared = workbench::bin_matches ( ) == 3;
+
+	comp::project_reset ( );
+
+	return failed == 0 && narrowed && cleared;
 }
 
 bool proof::timecode_counts_frames ( ) {

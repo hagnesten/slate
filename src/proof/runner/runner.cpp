@@ -99,6 +99,7 @@ const proof::entry proof::entries [ ] = {
 	{ "menus_run_actions", menus_run_actions },
 	{ "shortcuts_reach_actions", shortcuts_reach_actions },
 	{ "timecode_counts_frames", timecode_counts_frames },
+	{ "bin_search_filters_names", bin_search_filters_names },
 	{ "layout_cuts_stay_on_pixels", layout_cuts_stay_on_pixels },
 	{ "frame_draws_the_same_twice", frame_draws_the_same_twice },
 	{ "workspace_switch_lands_on_rest", workspace_switch_lands_on_rest },

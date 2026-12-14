@@ -5,6 +5,8 @@
 namespace proof {
 	bool timecode_counts_frames ( );
 
+	bool bin_search_filters_names ( );
+
 	bool layout_cuts_stay_on_pixels ( );
 
 	bool frame_draws_the_same_twice ( );
