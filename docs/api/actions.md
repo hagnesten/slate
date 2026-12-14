@@ -2,11 +2,11 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 607 actions.
+There are 609 actions.
 
 ## Contents
 
-- [File](#file) (21)
+- [File](#file) (22)
 - [Edit](#edit) (19)
 - [Help](#help) (2)
 - [Composition](#composition) (59)
@@ -14,7 +14,7 @@ There are 607 actions.
 - [Animation](#animation) (44)
 - [Effect](#effect) (321)
 - [Text](#text) (4)
-- [Plugin](#plugin) (4)
+- [Plugin](#plugin) (5)
 - [View](#view) (39)
 - [Window](#window) (6)
 - [Script](#script) (4)
@@ -180,6 +180,17 @@ Takes no arguments.
 | --- | --- | --- | --- |
 | `comp` | text | no | Composition name; the open one when left out |
 | `path` | text | yes | File to write, ending in .srt or .vtt |
+
+### `file_read_text`
+
+**Read a text file**. Returns the text of a file of up to 16 MB, with line endings made \n, so scripts can read data such as CSV or JSON.
+
+- MCP tool: `slate_file_read_text`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | yes | The file to read |
 
 ### `run_script`
 
@@ -8053,14 +8064,23 @@ Takes no arguments.
 
 ### `plugin_load`
 
-**Load a plugin**. Loads a .slx plugin file and adds its effects and actions. Plugins in the plugins folder next to Slate load by themselves at start.
+**Load a plugin**. Loads a .slx plugin file, or a script plugin folder with a plugin.json, and adds what it brings. Plugins in the plugins folder next to Slate load by themselves at start.
 
 - MCP tool: `slate_plugin_load`
 - Undo: not recorded
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `path` | text | yes | The .slx file |
+| `path` | text | yes | The .slx file or the script plugin's folder |
+
+### `plugin_reload`
+
+**Reload script plugins**. Reads the plugin.json of every script plugin again when it changed, adding, updating or dropping its actions. Slate also does this by itself once a second while it runs; scripts themselves are read fresh on every run.
+
+- MCP tool: `slate_plugin_reload`
+- Undo: not recorded
+
+Takes no arguments.
 
 ### `plugin_enable`
 

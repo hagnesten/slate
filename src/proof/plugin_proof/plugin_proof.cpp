@@ -1,5 +1,10 @@
 #include "proof/plugin_proof/plugin_proof.h"
+#include "proof/matte_proof/matte_proof.h"
+#include "proof/beat_proof/beat_proof.h"
 #include "plugins/plugin_host/plugin_host.h"
+#include "plugins/plugin_scripts/plugin_scripts.h"
+#include "actions/registry/registry.h"
+#include "media/sound/wav/wav.h"
 #include "actions/script/script.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
@@ -263,6 +268,133 @@ bool proof::plugins_build_load_and_render ( ) {
 
 	if ( !ok )
 		host::print ( out.size ( ) ? out.get ( ) : "plugins failed\n" );
+
+	return ok;
+}
+
+int32_t proof::plugin_layer_keys ( const char* comp, const char* layer, const char* property ) {
+	comp::composition* found = comp::project_find ( comp );
+
+	if ( !found )
+		return -1;
+
+	for ( comp::layer& each : found->layers ) {
+		if ( !each.name.is ( layer ) )
+			continue;
+
+		const comp::property* kept = comp::layer_property ( each, property );
+
+		return kept ? kept->keys.count ( ) : -1;
+	}
+
+	return -1;
+}
+
+bool proof::script_plugins_run_and_reload ( ) {
+	base::writer out;
+	base::writer sound_path;
+	base::writer csv_path;
+	base::writer live;
+	base::writer script;
+	media::sound track;
+	base::list < uint8_t > file;
+	draw::canvas frame;
+	bool ok = true;
+
+	comp::project_reset ( );
+	ok = actions::script_run ( "plugin_load path=sdk/samples/scripts/neon_glow\nplugin_load path=sdk/samples/scripts/soft_wipe\nplugin_load path=sdk/samples/scripts/beat_bounce\nplugin_load path=sdk/samples/scripts/csv_titles\nplugin_load path=sdk/samples/scripts/lower_third", out ) == 0 && ok;
+	ok = actions::script_run ( "comp_create name=Scripted width=320 height=180 duration=6 rate=24\nlayer_add_text name=Sign text=OPEN size=60 color=#ffffff\nneon_glow layer=Sign color=#33ffcc size=12", out ) == 0 && ok;
+
+	comp::composition* scripted = comp::project_find ( "Scripted" );
+	bool glowing = scripted && !scripted->layers.empty ( ) && scripted->layers [ 0 ].effects.count ( ) == 3;
+
+	ok = actions::script_run ( "layer_add_solid name=Plate color=#ff0000\ncomp_time time=1\nsoft_wipe_in layer=Plate seconds=2 angle=45", out ) == 0 && ok;
+	ok = plugin_frame ( "Scripted", 1.0, frame ) && ok;
+
+	float hidden = plugin_pixel ( frame, 160, 90, 0 );
+
+	ok = plugin_frame ( "Scripted", 3.5, frame ) && ok;
+
+	float shown = plugin_pixel ( frame, 160, 90, 0 );
+	bool wiped = hidden < 0.05f && shown > 0.95f && plugin_layer_keys ( "Scripted", "Plate", "fx1.progress" ) == 2;
+
+	temp_path ( "slate_proof_plugin_beat.wav", sound_path );
+	beat_track ( track, 120.0, 0.25, 6.0 );
+	ok = media::wav_write ( track, 16, file ) && host::write_file ( sound_path.get ( ), file.data ( ), file.count ( ) ) && ok;
+	script.add ( "footage_import path=\"" ).add ( sound_path.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_plugin_beat.wav\nbeat_bounce layer=Sign strength=20" );
+	ok = actions::script_run ( script.get ( ), out ) == 0 && ok;
+
+	int32_t bounces = plugin_layer_keys ( "Scripted", "Sign", "scale" );
+	bool bounced = bounces >= 20;
+
+	temp_path ( "slate_proof_titles.csv", csv_path );
+	const char* rows = "start,end,text\n0,2,Hello\n2,4,\"World, again\"\n";
+
+	ok = host::write_file ( csv_path.get ( ), rows, base::length ( rows ) ) && ok;
+	script.clear ( );
+	script.add ( "import_csv_titles path=\"" ).add ( csv_path.get ( ) ).add ( "\" size=40" );
+
+	int32_t before = scripted ? scripted->layers.count ( ) : 0;
+
+	ok = actions::script_run ( script.get ( ), out ) == 0 && ok;
+	scripted = comp::project_find ( "Scripted" );
+
+	bool titled = scripted && scripted->layers.count ( ) == before + 2 && scripted->layers [ 0 ].name.is ( "Title 2" ) && base::absolute ( scripted->layers [ 0 ].in_point - 2.0 ) < 0.001;
+	int32_t steps = comp::history_now.past.count ( );
+
+	ok = actions::script_run ( "comp_time time=0\nlower_third name=Ada title=Engineer", out ) == 0 && ok;
+
+	bool third = plugin_layer_keys ( "Scripted", "Ada bar", "position" ) == 4 && plugin_layer_keys ( "Scripted", "Ada title", "position" ) == 4 && comp::history_now.past.count ( ) == steps + 1;
+
+	temp_path ( "slate_proof_live_plugin", live );
+	host::make_folder ( live.get ( ) );
+
+	base::writer manifest;
+	base::writer source;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	manifest.add ( live.get ( ) ).add ( "/plugin.json" );
+	source.add ( live.get ( ) ).add ( "/hello.ssc" );
+	const char* first_manifest = "{\"name\": \"Live\", \"actions\": [{\"name\": \"live_hello\", \"script\": \"hello.ssc\"}]}";
+	const char* second_manifest = "{\"name\": \"Live\", \"actions\": [{\"name\": \"live_bye\", \"script\": \"hello.ssc\"}]}";
+
+	ok = host::write_file ( manifest.get ( ), first_manifest, base::length ( first_manifest ) ) && ok;
+	ok = host::write_file ( source.get ( ), "print(\"one\")", 12 ) && ok;
+	ok = plugins::plugin_load ( live.get ( ), error ) && ok;
+	args.kind = base::json_kind::OBJECT;
+
+	bool first = actions::registry_call ( "live_hello", args, result, error ) && base::equal ( base::json_text ( result, "output", "" ), "one\n" );
+
+	ok = host::write_file ( source.get ( ), "print(\"two\")", 12 ) && ok;
+
+	bool second = actions::registry_call ( "live_hello", args, result, error ) && base::equal ( base::json_text ( result, "output", "" ), "two\n" );
+
+	host::sleep_for ( 0.05 );
+	ok = host::write_file ( manifest.get ( ), second_manifest, base::length ( second_manifest ) ) && ok;
+
+	bool reloaded = plugins::script_reload ( ) >= 1;
+	bool added = actions::registry_call ( "live_bye", args, result, error );
+	base::writer gone_error;
+	bool gone = !actions::registry_call ( "live_hello", args, result, gone_error ) && base::find ( gone_error.get ( ), "no longer" ) >= 0;
+
+	if ( !glowing || !wiped || !bounced || !titled || !third || !first || !second || !reloaded || !added || !gone ) {
+		base::writer said;
+
+		said.add ( "script plugins: glow " ).add ( glowing ? "ok" : "no" ).add ( ", wipe " ).add ( wiped ? "ok" : "no" ).add ( ", bounce " ).number ( bounces ).add ( ", titles " ).add ( titled ? "ok" : "no" ).add ( ", lower third " ).add ( third ? "ok" : "no" ).add ( ", live " ).add ( first ? "1" : "-" ).add ( second ? "2" : "-" ).add ( reloaded ? "r" : "-" ).add ( added ? "a" : "-" ).add ( gone ? "g" : "-" ).add ( "\n" ).add ( error.size ( ) ? error.get ( ) : "" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && glowing && wiped && bounced && titled && third && first && second && reloaded && added && gone;
+	host::remove_file ( source.get ( ) );
+	host::remove_file ( manifest.get ( ) );
+	host::remove_file ( sound_path.get ( ) );
+	host::remove_file ( csv_path.get ( ) );
+	comp::project_reset ( );
+
+	if ( !ok )
+		host::print ( out.size ( ) ? out.get ( ) : "script plugins failed\n" );
 
 	return ok;
 }

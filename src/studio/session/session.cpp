@@ -15,6 +15,7 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/playback/playback.h"
 #include "workbench/preview/preview.h"
+#include "plugins/plugin_scripts/plugin_scripts.h"
 #include "comp/project/project.h"
 
 studio::session_state studio::session_now;
@@ -63,6 +64,7 @@ void studio::session_draw ( ) {
 		stage_now.keys.push ( input.keys [ i ] );
 
 	session_now.input.key_count = 0;
+	plugins::script_tick ( );
 	stage_begin ( session_now.frame, mouse, host::seconds_now ( ) );
 	frame_draw ( );
 	host::window_drag ( session_zone ( frame_now.drag ) );

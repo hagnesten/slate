@@ -2,6 +2,7 @@
 #include "script/ssc_parser/ssc_parser.h"
 #include "script/py_parser/py_parser.h"
 #include "script/py_builtins/py_builtins.h"
+#include "script/builtins/builtins.h"
 #include "script/js_parser/js_parser.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
@@ -68,7 +69,7 @@ void script::folder_of ( const char* path, base::writer& out ) {
 		out.add ( path, cut );
 }
 
-bool script::run_source ( language which, const char* source, const char* file, int64_t steps, run_report& report ) {
+bool script::run_source ( language which, const char* source, const char* file, int64_t steps, run_report& report, const base::json* given ) {
 	tree parsed;
 	program code;
 	base::writer problem;
@@ -118,6 +119,9 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	heap memory;
 	machine m;
 	object* globals = heap_new ( memory, kind::MAP );
+
+	if ( given )
+		map_put ( memory, *globals, "args", value_from_json ( memory, *given ) );
 
 	m.output = &report.output;
 	m.step_limit = steps > 0 ? steps : default_steps;

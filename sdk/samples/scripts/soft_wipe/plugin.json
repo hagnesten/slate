@@ -1,0 +1,17 @@
+{
+	"name": "Soft Wipe",
+	"about": "Script plugin sample: a custom transition built from Slate's linear wipe with eased keyframes.",
+	"actions": [
+		{
+			"name": "soft_wipe_in",
+			"title": "Soft wipe in",
+			"about": "Reveals a layer with a feathered, angled wipe that starts at the playhead.",
+			"script": "soft_wipe.js",
+			"arguments": [
+				{ "name": "layer", "about": "Layer name; the selected layer when left out" },
+				{ "name": "seconds", "about": "How long the wipe takes" },
+				{ "name": "angle", "about": "The wipe's angle in degrees" }
+			]
+		}
+	]
+}

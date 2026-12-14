@@ -1,0 +1,33 @@
+let comp = {}
+
+for (each in comp_list().compositions) {
+	if (each.open) {
+		comp = each
+	}
+}
+
+let who = args.name
+let line = has(args, "title") ? args.title : ""
+let color = has(args, "color") ? args.color : "#e6c34a"
+let left = comp.width * 0.08
+let bottom = comp.height * 0.82
+let start = comp.time
+let leave = comp.duration - 2
+
+layer_add_shape(name: who + " bar", shape: "rectangle", width: comp.width * 0.36, height: comp.height * 0.11, color: color, roundness: 6)
+layer_add_text(name: who + " name", text: who, size: comp.height * 0.045, color: "#101010", align: "left", bold: true)
+layer_add_text(name: who + " title", text: line, size: comp.height * 0.03, color: "#ffffff", align: "left")
+
+let parts = [[who + " bar", comp.width * 0.18, 0], [who + " name", comp.width * 0.02, -comp.height * 0.015], [who + " title", comp.width * 0.02, comp.height * 0.07]]
+
+for (part in parts) {
+	let x = left + part[1]
+	let y = bottom + part[2]
+
+	key_add(layer: part[0], property: "position", time: start, value: [-comp.width * 0.4, y], ease: "ease")
+	key_add(layer: part[0], property: "position", time: start + 0.6, value: [x, y], ease: "ease")
+	key_add(layer: part[0], property: "position", time: leave, value: [x, y], ease: "ease")
+	key_add(layer: part[0], property: "position", time: leave + 0.6, value: [-comp.width * 0.4, y], ease: "ease")
+}
+
+print("lower third for", who)

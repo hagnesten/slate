@@ -7,6 +7,7 @@ Slate loads native plugins written in C or C++ against one header, [sdk/slate_pl
 | [SDK reference](sdk.md) | Every type and function in the header, what Slate guarantees and what a plugin must do |
 | [Tutorial](tutorial.md) | A plugin from an empty file to an effect in the Effects panel, step by step |
 | [Samples](samples.md) | The sample plugins in [sdk/samples](../../sdk/samples) and how to build them |
+| [Script plugins](scripts.md) | Plugins written as a `plugin.json` and Slate Script, Python or JavaScript files, which reload while Slate runs |
 
 ## What a plugin is
 
@@ -50,4 +51,4 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 
 ## Not yet
 
-The interface will grow in later versions with movie importers and exporters, layer types, panels, menu items and tools, script plugins (a folder with a manifest and `.ssc`, `.py` or `.js` files that reload while Slate runs) and GPU paths for effects.
+The interface will grow in later versions with movie importers and exporters, layer types, panels, menu items and tools, and GPU paths for effects.

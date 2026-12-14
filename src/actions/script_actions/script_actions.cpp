@@ -100,7 +100,50 @@ bool actions::run_script ( const base::json& args, base::json& result, base::wri
 	return true;
 }
 
+bool actions::file_read_text ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* path = base::json_text ( args, "path", "" );
+	base::list < uint8_t > bytes;
+
+	if ( !path [ 0 ] || !host::read_file ( path, bytes ) ) {
+		error.add ( "cannot read " ).add ( path );
+
+		return false;
+	}
+
+	if ( bytes.count ( ) > 16 * 1024 * 1024 ) {
+		error.add ( "the file is larger than 16 MB" );
+
+		return false;
+	}
+
+	int32_t lines = bytes.empty ( ) ? 0 : 1;
+	base::writer text;
+
+	for ( int32_t i = 0; i < bytes.count ( ); i++ ) {
+		if ( bytes [ i ] == 0 ) {
+			error.add ( "the file is not text" );
+
+			return false;
+		}
+
+		if ( bytes [ i ] == '\r' )
+			continue;
+
+		if ( bytes [ i ] == '\n' && i + 1 < bytes.count ( ) )
+			lines++;
+
+		text.letter ( static_cast < char > ( bytes [ i ] ) );
+	}
+
+	base::json_put ( result, "text", text.size ( ) ? text.get ( ) : "" );
+	base::json_put ( result, "lines", static_cast < double > ( lines ) );
+
+	return true;
+}
+
 void actions::script_actions_add ( ) {
+	with_text ( registry_add ( "file_read_text", "Read a text file", "File", "Returns the text of a file of up to 16 MB, with line endings made \\n, so scripts can read data such as CSV or JSON.", file_read_text, false ), "path", true, "The file to read" );
+
 	action& run = registry_add ( "run_script", "Run script", "File", "Runs a script as one undo step: Slate's command lines, or a program in Slate Script. Command lines stop at the first line that fails unless keep_going is set, and always stop when a line that picks the composition or project fails. A program is checked completely before it starts, stops at the step limit, and reports errors with file, line and column; it returns what it printed and the value of its last statement.", run_script, false );
 
 	with_text ( run, "script", false, "The script text" );

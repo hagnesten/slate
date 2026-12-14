@@ -1,0 +1,24 @@
+let layer = has(args, "layer") ? args.layer : layer_list().layers[0].name
+let strength = has(args, "strength") ? float(args.strength) : 12.0
+let grid = beat_grid()
+let open = comp_list().compositions
+let length = 0.0
+
+for (each in open) {
+	if (each.open) {
+		length = each.duration
+	}
+}
+
+let beat = grid.beat
+let at = grid.first
+let count = 0
+
+while (at < length) {
+	key_add(layer: layer, property: "scale", time: at, value: [100 + strength, 100 + strength], ease: "hold")
+	key_add(layer: layer, property: "scale", time: at + beat * 0.5, value: [100, 100], ease: "ease")
+	at = at + beat
+	count = count + 1
+}
+
+print(layer, "bounces on", count, "beats at", round(grid.tempo), "bpm")

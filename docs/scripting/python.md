@@ -38,6 +38,8 @@ Run it with `Slate --script titles.py`, or over MCP with `slate_run_script` and 
 | `dict` methods | `keys`, `values`, `items`, `get`, `update`, `pop`, `setdefault`, `clear`, `copy` |
 | Modules | `slate`, `math` (`sqrt`, `floor`, `ceil`, `sin`, `cos`, `tan`, `atan2`, `log`, `exp`, `pow`, `fabs`, `radians`, `degrees`, `hypot`, `isclose`, `pi`, `e`, `tau`, `inf`, `nan`), `json` (`dumps`, `loads`); `import x as y` and `from x import a, b` |
 
+Every Slate action also takes its arguments as one dict, which is how to pass names that are Python keywords: `slate.layer_set({"layer": "Title", "in": 2, "out": 4})`.
+
 Printing follows CPython: `print(0.1 + 0.2)` shows `0.30000000000000004`, `repr("it's")` shows `"it's"`, a one-item tuple prints as `(1,)`, and `json.dumps` escapes non-ASCII text the way CPython's default does.
 
 ## Errors

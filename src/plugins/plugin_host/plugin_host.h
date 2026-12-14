@@ -16,6 +16,8 @@ namespace plugins {
 		const slate_plugin* table = nullptr;
 		bool enabled = true;
 		bool crashed = false;
+		bool script = false;
+		int64_t stamp = 0;
 		int32_t effects = 0;
 		int32_t actions = 0;
 		int32_t importers = 0;

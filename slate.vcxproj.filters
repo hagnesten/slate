@@ -1237,6 +1237,9 @@
     <Filter Include="src\plugins\plugin_import">
       <UniqueIdentifier>{8E4D5120-389D-4A67-8795-B461F178D015}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\plugin_scripts">
+      <UniqueIdentifier>{F4973E69-7158-44BA-9D9D-CA1F24F2B67E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
@@ -2816,6 +2819,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp">
       <Filter>src\plugins\plugin_import</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp">
+      <Filter>src\plugins\plugin_scripts</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp">
       <Filter>src\proof\aac_encode_proof</Filter>
@@ -4403,6 +4409,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h">
       <Filter>src\plugins\plugin_import</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h">
+      <Filter>src\plugins\plugin_scripts</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h">
       <Filter>src\proof\aac_encode_proof</Filter>

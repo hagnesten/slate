@@ -15,4 +15,8 @@ namespace proof {
 	float plugin_pixel ( const draw::canvas& from, int32_t x, int32_t y, int32_t channel );
 
 	bool plugins_build_load_and_render ( );
+
+	int32_t plugin_layer_keys ( const char* comp, const char* layer, const char* property );
+
+	bool script_plugins_run_and_reload ( );
 }

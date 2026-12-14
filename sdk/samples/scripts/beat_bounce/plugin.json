@@ -1,0 +1,16 @@
+{
+	"name": "Beat Bounce",
+	"about": "Script plugin sample: a beat-reactive animation that makes a layer bounce on every beat of the music.",
+	"actions": [
+		{
+			"name": "beat_bounce",
+			"title": "Bounce on the beat",
+			"about": "Finds the composition's beats and keys the layer's scale to jump on each one and settle before the next.",
+			"script": "beat_bounce.ssc",
+			"arguments": [
+				{ "name": "layer", "about": "Layer name; the selected layer when left out" },
+				{ "name": "strength", "about": "How much bigger the layer gets on a beat, in percent" }
+			]
+		}
+	]
+}

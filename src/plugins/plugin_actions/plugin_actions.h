@@ -28,6 +28,8 @@ namespace plugins {
 
 	bool plugin_enable ( const base::json& args, base::json& result, base::writer& error );
 
+	bool plugin_reload ( const base::json& args, base::json& result, base::writer& error );
+
 	bool plugin_log ( const base::json& args, base::json& result, base::writer& error );
 
 	void plugin_actions_add ( );

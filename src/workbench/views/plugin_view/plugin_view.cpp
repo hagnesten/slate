@@ -1,5 +1,6 @@
 #include "workbench/views/plugin_view/plugin_view.h"
 #include "workbench/views/inspector/inspector.h"
+#include "plugins/plugin_scripts/plugin_scripts.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/button/button.h"
 #include "studio/widgets/label/label.h"
@@ -40,7 +41,7 @@ void workbench::plugin_view_row ( draw::rect row, int32_t index, const plugins::
 	base::writer counts;
 
 	draw::fill ( target, row, studio::ink ( chosen ? studio::tone::RAISED : studio::tone::HOVER, chosen ? 1.0f : studio::stage_glow ( id, row ) * 0.6f ) );
-	draw::icon_draw ( target, draw::icon::FX, row.x + pad, row.y + half * 0.5f - studio::px ( 8.0f ) + studio::px ( 4.0f ), studio::px ( 16.0f ), studio::ink ( failed || record.crashed ? studio::tone::RECORD : record.enabled ? studio::tone::ACCENT : studio::tone::INK_FAINT ) );
+	draw::icon_draw ( target, record.script ? draw::icon::SCRIPT : draw::icon::FX, row.x + pad, row.y + half * 0.5f - studio::px ( 8.0f ) + studio::px ( 4.0f ), studio::px ( 16.0f ), studio::ink ( failed || record.crashed ? studio::tone::RECORD : record.enabled ? studio::tone::ACCENT : studio::tone::INK_FAINT ) );
 
 	if ( failed ) {
 		counts.add ( "Not loaded" );
@@ -110,6 +111,24 @@ void workbench::plugin_view_details ( draw::rect area, const plugins::plugin_rec
 
 		studio::label ( draw::rect { row.x + pad, row.y, studio::px ( 72.0f ), row.h }, names [ i ], draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
 		studio::label ( draw::rect { row.x + pad + studio::px ( 80.0f ), row.y, row.w - pad * 2.0f - studio::px ( 80.0f ), row.h }, values [ i ], draw::type_role::BODY, studio::ink ( i == 2 && record.crashed ? studio::tone::RECORD : studio::tone::INK ) );
+	}
+
+	if ( record.script && area.h >= tall ) {
+		int32_t index = plugins::plugin_find ( record.name.get ( ) );
+
+		inspector_caption ( studio::cut_top ( area, studio::px ( studio::row_default ) ), "Adds" );
+
+		for ( const plugins::script_action& each : plugins::scripts_now.actions ) {
+			if ( each.plugin != index || each.missing || area.h < tall )
+				continue;
+
+			draw::rect row = studio::cut_top ( area, tall );
+
+			studio::label ( draw::rect { row.x + pad, row.y, row.w * 0.45f, row.h }, each.title, draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
+			studio::label ( draw::rect { row.x, row.y, row.w - pad, row.h }, each.script.get ( ) ? each.script.get ( ) : "", draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+		}
+
+		return;
 	}
 
 	if ( !record.table || area.h < tall )

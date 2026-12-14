@@ -2,6 +2,7 @@
 #include "plugins/plugin_guard/plugin_guard.h"
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "plugins/plugin_actions/plugin_actions.h"
+#include "plugins/plugin_scripts/plugin_scripts.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -186,8 +187,11 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		if ( each.path.is ( path ) )
 			return true;
 
+	if ( script_folder ( path ) )
+		return script_plugin_load ( path, problem );
+
 	if ( !plugin_ending ( path ) ) {
-		problem.add ( "plugins are .slx files" );
+		problem.add ( "plugins are .slx files or folders with a plugin.json" );
 
 		return false;
 	}
@@ -327,13 +331,13 @@ void plugins::plugin_scan ( const char* folder ) {
 		return;
 
 	for ( const host::folder_entry& each : entries ) {
-		if ( each.folder || !plugin_ending ( each.name.get ( ) ) )
-			continue;
-
 		base::writer path;
 		base::writer problem;
 
 		path.add ( folder ).letter ( '/' ).add ( each.name.get ( ) );
+
+		if ( each.folder ? !script_folder ( path.get ( ) ) : !plugin_ending ( each.name.get ( ) ) )
+			continue;
 
 		bool known = false;
 

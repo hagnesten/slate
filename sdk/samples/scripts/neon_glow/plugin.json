@@ -1,0 +1,17 @@
+{
+	"name": "Neon Glow",
+	"about": "Script plugin sample: turns a layer into a glowing neon sign with Slate's own effects.",
+	"actions": [
+		{
+			"name": "neon_glow",
+			"title": "Neon glow",
+			"about": "Fills a layer with one color and makes it glow like neon.",
+			"script": "neon_glow.py",
+			"arguments": [
+				{ "name": "layer", "about": "Layer name; the selected layer when left out" },
+				{ "name": "color", "about": "The neon color, like #ff3cac" },
+				{ "name": "size", "about": "How far the glow reaches, in pixels" }
+			]
+		}
+	]
+}

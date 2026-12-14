@@ -1,6 +1,7 @@
 #include "plugins/plugin_actions/plugin_actions.h"
 #include "plugins/plugin_guard/plugin_guard.h"
 #include "plugins/plugin_effect/plugin_effect.h"
+#include "plugins/plugin_scripts/plugin_scripts.h"
 #include "actions/registry/registry.h"
 #include "host/heap/heap.h"
 #include "base/strings/strings.h"
@@ -27,7 +28,7 @@ bool plugins::plugin_action_run ( const base::json& args, base::json& result, ba
 	for ( int32_t p = 0; p < plugins_now.loaded.count ( ); p++ ) {
 		plugin_record& record = plugins_now.loaded [ p ];
 
-		for ( int32_t i = 0; i < record.actions; i++ ) {
+		for ( int32_t i = 0; record.table && i < record.actions; i++ ) {
 			const slate_action& one = record.table->actions [ i ];
 
 			if ( !base::equal ( one.name, name ) )
@@ -103,13 +104,27 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 	base::json_put ( out, "importers", static_cast < double > ( from.importers ) );
 	base::json_put ( out, "calls", static_cast < double > ( from.calls ) );
 	base::json_put ( out, "problem", from.problem.get ( ) ? from.problem.get ( ) : "" );
-
-	if ( !from.table )
-		return;
+	base::json_put ( out, "kind", from.script ? "script" : "native" );
 
 	base::json& names = base::json_set ( out, "adds" );
 
 	names.kind = base::json_kind::ARRAY;
+
+	if ( from.script ) {
+		for ( const script_action& each : scripts_now.actions ) {
+			if ( each.missing || plugin_find ( from.name.get ( ) ) != each.plugin )
+				continue;
+
+			base::json_add ( names ) = base::json ( );
+			names.items.back ( ).kind = base::json_kind::STRING;
+			names.items.back ( ).string = base::text ( each.name );
+		}
+
+		return;
+	}
+
+	if ( !from.table )
+		return;
 
 	for ( int32_t i = 0; i < from.effects; i++ ) {
 		base::writer one;
@@ -190,6 +205,12 @@ bool plugins::plugin_enable ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool plugins::plugin_reload ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json_put ( result, "changed", static_cast < double > ( script_reload ( ) ) );
+
+	return plugin_list ( args, result, error );
+}
+
 bool plugins::plugin_log ( const base::json& args, base::json& result, base::writer& error ) {
 	base::json_put ( result, "log", plugins_now.log.size ( ) ? plugins_now.log.get ( ) : "" );
 	base::json_put ( result, "crashes", static_cast < double > ( guard_now.crashes ) );
@@ -202,7 +223,8 @@ bool plugins::plugin_log ( const base::json& args, base::json& result, base::wri
 
 void plugins::plugin_actions_add ( ) {
 	actions::registry_add ( "plugin_list", "List plugins", "Plugin", "Lists the plugins Slate has loaded with what each adds, whether it is on, how often it ran and its last problem, and the plugin files that could not be loaded and why.", plugin_list, false );
-	actions::with_text ( actions::registry_add ( "plugin_load", "Load a plugin", "Plugin", "Loads a .slx plugin file and adds its effects and actions. Plugins in the plugins folder next to Slate load by themselves at start.", plugin_load_action, false ), "path", true, "The .slx file" );
+	actions::with_text ( actions::registry_add ( "plugin_load", "Load a plugin", "Plugin", "Loads a .slx plugin file, or a script plugin folder with a plugin.json, and adds what it brings. Plugins in the plugins folder next to Slate load by themselves at start.", plugin_load_action, false ), "path", true, "The .slx file or the script plugin's folder" );
+	actions::registry_add ( "plugin_reload", "Reload script plugins", "Plugin", "Reads the plugin.json of every script plugin again when it changed, adding, updating or dropping its actions. Slate also does this by itself once a second while it runs; scripts themselves are read fresh on every run.", plugin_reload, false );
 
 	actions::action& enable = actions::registry_add ( "plugin_enable", "Turn a plugin on or off", "Plugin", "Turns a plugin's effects and actions on or off. A plugin that crashed is turned off; turning it on again clears the problem.", plugin_enable, false );
 

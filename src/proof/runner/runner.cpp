@@ -335,7 +335,8 @@ const proof::entry proof::entries [ ] = {
 	{ "failed_lines_stop_safely", failed_lines_stop_safely },
 	{ "beat_grid_reads_known_tempos", beat_grid_reads_known_tempos },
 	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep },
-	{ "plugins_build_load_and_render", plugins_build_load_and_render }
+	{ "plugins_build_load_and_render", plugins_build_load_and_render },
+	{ "script_plugins_run_and_reload", script_plugins_run_and_reload }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

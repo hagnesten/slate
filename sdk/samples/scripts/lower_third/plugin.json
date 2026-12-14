@@ -1,0 +1,17 @@
+{
+	"name": "Lower Third",
+	"about": "Script plugin sample: an MCP action that builds an animated lower third, available to agents as slate_lower_third.",
+	"actions": [
+		{
+			"name": "lower_third",
+			"title": "Add a lower third",
+			"about": "Adds a bar with a name and a title that slide in at the playhead and out two seconds before the end.",
+			"script": "lower_third.ssc",
+			"arguments": [
+				{ "name": "name", "about": "The person's name", "required": true },
+				{ "name": "title", "about": "The line under the name" },
+				{ "name": "color", "about": "The bar's color" }
+			]
+		}
+	]
+}

@@ -386,6 +386,7 @@
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
+    <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp" />
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp" />
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp" />
     <ClCompile Include="src\proof\alsa_proof\alsa_proof.cpp" />
@@ -917,6 +918,7 @@
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />
+    <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h" />
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h" />
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h" />
     <ClInclude Include="src\proof\aac_proof\aac_proof.h" />

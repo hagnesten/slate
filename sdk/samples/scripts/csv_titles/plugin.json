@@ -1,0 +1,16 @@
+{
+	"name": "CSV Titles",
+	"about": "Script plugin sample: an importer that turns the rows of a CSV file into timed text layers.",
+	"actions": [
+		{
+			"name": "import_csv_titles",
+			"title": "Import titles from CSV",
+			"about": "Reads a CSV file with start, end and text columns and adds a text layer for each row, shown from its start to its end time.",
+			"script": "csv_titles.py",
+			"arguments": [
+				{ "name": "path", "about": "The CSV file", "required": true },
+				{ "name": "size", "about": "Font size in pixels" }
+			]
+		}
+	]
+}

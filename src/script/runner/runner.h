@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/writer/writer.h"
+#include "base/json/json.h"
 
 namespace script {
 	enum class language : int32_t {
@@ -27,7 +28,7 @@ namespace script {
 
 	void folder_of ( const char* path, base::writer& out );
 
-	bool run_source ( language which, const char* source, const char* file, int64_t steps, run_report& report );
+	bool run_source ( language which, const char* source, const char* file, int64_t steps, run_report& report, const base::json* given = nullptr );
 
 	bool run_file ( const char* path, int64_t steps, run_report& report );
 }
