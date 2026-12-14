@@ -1,6 +1,7 @@
 #include "studio/app/app.h"
 #include "actions/api_docs/api_docs.h"
 #include "script/runner/runner.h"
+#include "script/jit/jit_run/jit_run.h"
 #include "studio/theme/theme.h"
 #include "studio/scale/scale.h"
 #include "studio/frame/frame.h"
@@ -82,6 +83,9 @@ int32_t studio::run ( const host::arguments& given ) {
 	const char* script_file = argument_after ( given, "--script" );
 	base::list < uint8_t > script_text;
 	script::language coded = script::language::SSC;
+
+	if ( argument_has ( given, "--interpret" ) )
+		script::jit_now.on = false;
 
 	if ( script_file && script::language_of_file ( script_file, coded ) ) {
 		script::run_report report;

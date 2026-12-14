@@ -402,6 +402,7 @@
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp" />
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp" />
     <ClCompile Include="src\proof\hevc_proof\hevc_proof.cpp" />
+    <ClCompile Include="src\proof\jit_proof\jit_proof.cpp" />
     <ClCompile Include="src\proof\join_proof\join_proof.cpp" />
     <ClCompile Include="src\proof\js_proof\js_proof.cpp" />
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
@@ -441,6 +442,10 @@
     <ClCompile Include="src\script\builtins\builtins.cpp" />
     <ClCompile Include="src\script\code\code.cpp" />
     <ClCompile Include="src\script\compiler\compiler.cpp" />
+    <ClCompile Include="src\script\jit\jit_compile\jit_compile.cpp" />
+    <ClCompile Include="src\script\jit\jit_emit\jit_emit.cpp" />
+    <ClCompile Include="src\script\jit\jit_memory\jit_memory.cpp" />
+    <ClCompile Include="src\script\jit\jit_run\jit_run.cpp" />
     <ClCompile Include="src\script\js_builtins\js_builtins.cpp" />
     <ClCompile Include="src\script\js_lexer\js_lexer.cpp" />
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
@@ -925,6 +930,7 @@
     <ClInclude Include="src\proof\grade_proof\grade_proof.h" />
     <ClInclude Include="src\proof\hevc_proof\hevc_proof.h" />
     <ClInclude Include="src\proof\hevc_samples\hevc_samples.h" />
+    <ClInclude Include="src\proof\jit_proof\jit_proof.h" />
     <ClInclude Include="src\proof\join_proof\join_proof.h" />
     <ClInclude Include="src\proof\js_proof\js_proof.h" />
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
@@ -972,6 +978,11 @@
     <ClInclude Include="src\script\builtins\builtins.h" />
     <ClInclude Include="src\script\code\code.h" />
     <ClInclude Include="src\script\compiler\compiler.h" />
+    <ClInclude Include="src\script\jit\jit_compile\jit_compile.h" />
+    <ClInclude Include="src\script\jit\jit_emit\jit_emit.h" />
+    <ClInclude Include="src\script\jit\jit_memory\jit_memory.h" />
+    <ClInclude Include="src\script\jit\jit_run\jit_run.h" />
+    <ClInclude Include="src\script\jit\jit_types\jit_types.h" />
     <ClInclude Include="src\script\js_builtins\js_builtins.h" />
     <ClInclude Include="src\script\js_lexer\js_lexer.h" />
     <ClInclude Include="src\script\js_parser\js_parser.h" />

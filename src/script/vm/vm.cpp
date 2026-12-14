@@ -2,6 +2,7 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_builtins/js_builtins.h"
+#include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -1742,6 +1743,9 @@ bool script::vm_run ( machine& m ) {
 	int32_t floor = m.frames.count ( ) - 1;
 
 	while ( !m.frames.empty ( ) && m.frames.count ( ) > floor ) {
+		if ( m.jit )
+			jit_fast ( m );
+
 		if ( vm_step ( m ) )
 			continue;
 

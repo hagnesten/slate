@@ -415,6 +415,7 @@ SOURCES = \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/hevc_proof/hevc_proof.cpp \
+	src/proof/jit_proof/jit_proof.cpp \
 	src/proof/join_proof/join_proof.cpp \
 	src/proof/js_proof/js_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
@@ -454,6 +455,10 @@ SOURCES = \
 	src/script/builtins/builtins.cpp \
 	src/script/code/code.cpp \
 	src/script/compiler/compiler.cpp \
+	src/script/jit/jit_compile/jit_compile.cpp \
+	src/script/jit/jit_emit/jit_emit.cpp \
+	src/script/jit/jit_memory/jit_memory.cpp \
+	src/script/jit/jit_run/jit_run.cpp \
 	src/script/js_builtins/js_builtins.cpp \
 	src/script/js_lexer/js_lexer.cpp \
 	src/script/js_parser/js_parser.cpp \
@@ -938,6 +943,7 @@ HEADERS = \
 	src/proof/grade_proof/grade_proof.h \
 	src/proof/hevc_proof/hevc_proof.h \
 	src/proof/hevc_samples/hevc_samples.h \
+	src/proof/jit_proof/jit_proof.h \
 	src/proof/join_proof/join_proof.h \
 	src/proof/js_proof/js_proof.h \
 	src/proof/look_proof/look_proof.h \
@@ -985,6 +991,11 @@ HEADERS = \
 	src/script/builtins/builtins.h \
 	src/script/code/code.h \
 	src/script/compiler/compiler.h \
+	src/script/jit/jit_compile/jit_compile.h \
+	src/script/jit/jit_emit/jit_emit.h \
+	src/script/jit/jit_memory/jit_memory.h \
+	src/script/jit/jit_run/jit_run.h \
+	src/script/jit/jit_types/jit_types.h \
 	src/script/js_builtins/js_builtins.h \
 	src/script/js_lexer/js_lexer.h \
 	src/script/js_parser/js_parser.h \

@@ -112,6 +112,10 @@ extern "C" {
 	__declspec ( dllimport ) int32_t SetWaitableTimer ( void* timer, const int64_t* due, int32_t period, void* routine, void* argument, int32_t resume );
 	__declspec ( dllimport ) uint32_t GetActiveProcessorCount ( uint16_t group );
 	__declspec ( dllimport ) int32_t SwitchToThread ( );
+	__declspec ( dllimport ) void* VirtualAlloc ( void* at, size_t size, uint32_t kind, uint32_t protect );
+	__declspec ( dllimport ) int32_t VirtualFree ( void* at, size_t size, uint32_t kind );
+	__declspec ( dllimport ) int32_t FlushInstructionCache ( void* process, const void* at, size_t size );
+	__declspec ( dllimport ) void* GetCurrentProcess ( );
 }
 
 #endif

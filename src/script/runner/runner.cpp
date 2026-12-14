@@ -5,6 +5,8 @@
 #include "script/js_parser/js_parser.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
+#include "script/jit/jit_run/jit_run.h"
+#include "script/jit/jit_memory/jit_memory.h"
 #include "script/compiler/compiler.h"
 #include "script/vm/vm.h"
 #include "comp/project/project.h"
@@ -119,6 +121,7 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	m.output = &report.output;
 	m.step_limit = steps > 0 ? steps : default_steps;
+	m.jit = jit_now.on && jit_available ( );
 	if ( comp::history_now.holding == 0 )
 		comp::history_mark ( "Run script" );
 
@@ -140,6 +143,7 @@ bool script::run_source ( language which, const char* source, const char* file, 
 		report.error.add ( m.error.size ( ) ? m.error.get ( ) : "the script failed" );
 	}
 
+	jit_release ( m );
 	heap_clear ( memory );
 	heap_clear ( code.constants );
 	report.ok = ran;

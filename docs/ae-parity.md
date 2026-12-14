@@ -175,7 +175,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Run script file, scripts menu, startup scripts | A dockable Scripts panel with an editor per language (syntax colors, line numbers, undo, indenting, clipboard), Open, Save, Run and Ctrl+Enter, output with clickable error lines; `--script` runs command files and programs in all three languages; `run_script` and `scripts_run` over MCP | Partial: no startup scripts or drop on the window yet |
 | Slate's own language, Python, JavaScript on one API | Slate Script, Slate's own Python 3 and Slate's own JavaScript run on one shared runtime (syntax tree, bytecode compiler, VM with exceptions) that reaches every action and the whole project, and build byte-identical projects and renders | Partial: Python classes, generators and big integers still to come |
 | Scripting docs and examples | [docs/scripting](scripting/README.md) with Slate Script, Python and JavaScript pages and [six examples](scripting/examples/README.md) written in all three, checked to build the same project, output and picture | Done |
-| JIT and interpreter | Bytecode interpreter with step, call-depth and memory limits | Partial: no JIT yet |
+| JIT and interpreter | Bytecode interpreter with step, call-depth and memory limits, and an x86-64 JIT that writes machine code for locals, constants, whole-number math and comparisons and jumps, hands everything else to the interpreter and gives the same output, errors and step counts (`jit_matches_the_interpreter`) | Partial: ARM64 runs the interpreter only |
 | Debugging scripts (breakpoints, console) | none | Missing |
 | Bake expressions | `expression_bake` | Done |
 

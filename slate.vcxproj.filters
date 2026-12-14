@@ -1303,6 +1303,9 @@
     <Filter Include="src\proof\hevc_samples">
       <UniqueIdentifier>{E33579DF-B5AE-4B28-934E-DC21ED3657E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\jit_proof">
+      <UniqueIdentifier>{05F4776F-80CE-4243-89A8-63897E0F5D37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\join_proof">
       <UniqueIdentifier>{49E1E6CD-E14E-4FF7-9B84-57941C8DB681}</UniqueIdentifier>
     </Filter>
@@ -1446,6 +1449,24 @@
     </Filter>
     <Filter Include="src\script\compiler">
       <UniqueIdentifier>{E2FABA6C-48BE-4CB1-A8B0-F86DCD18D0B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit">
+      <UniqueIdentifier>{C5593DC1-5F0E-4510-B640-BACE2968D73A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_compile">
+      <UniqueIdentifier>{3F308671-3CBE-479F-A5E4-2C38972B8B80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_emit">
+      <UniqueIdentifier>{ADC06B8C-1989-40D4-B7B5-23B5727E5040}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_memory">
+      <UniqueIdentifier>{D9F392FF-5FC4-4157-B6DE-1BFE90795F18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_run">
+      <UniqueIdentifier>{689BB92E-F74A-4D87-854E-3E19B52A6BD6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_types">
+      <UniqueIdentifier>{9CDBD624-4ABA-4A87-9F25-B935FA46F778}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\js_builtins">
       <UniqueIdentifier>{1E9A56CC-FD1F-4DDA-B239-78F716C20E30}</UniqueIdentifier>
@@ -2814,6 +2835,9 @@
     <ClCompile Include="src\proof\hevc_proof\hevc_proof.cpp">
       <Filter>src\proof\hevc_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\jit_proof\jit_proof.cpp">
+      <Filter>src\proof\jit_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\join_proof\join_proof.cpp">
       <Filter>src\proof\join_proof</Filter>
     </ClCompile>
@@ -2930,6 +2954,18 @@
     </ClCompile>
     <ClCompile Include="src\script\compiler\compiler.cpp">
       <Filter>src\script\compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\jit\jit_compile\jit_compile.cpp">
+      <Filter>src\script\jit\jit_compile</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\jit\jit_emit\jit_emit.cpp">
+      <Filter>src\script\jit\jit_emit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\jit\jit_memory\jit_memory.cpp">
+      <Filter>src\script\jit\jit_memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\jit\jit_run\jit_run.cpp">
+      <Filter>src\script\jit\jit_run</Filter>
     </ClCompile>
     <ClCompile Include="src\script\js_builtins\js_builtins.cpp">
       <Filter>src\script\js_builtins</Filter>
@@ -4377,6 +4413,9 @@
     <ClInclude Include="src\proof\hevc_samples\hevc_samples.h">
       <Filter>src\proof\hevc_samples</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\jit_proof\jit_proof.h">
+      <Filter>src\proof\jit_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\join_proof\join_proof.h">
       <Filter>src\proof\join_proof</Filter>
     </ClInclude>
@@ -4517,6 +4556,21 @@
     </ClInclude>
     <ClInclude Include="src\script\compiler\compiler.h">
       <Filter>src\script\compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_compile\jit_compile.h">
+      <Filter>src\script\jit\jit_compile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_emit\jit_emit.h">
+      <Filter>src\script\jit\jit_emit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_memory\jit_memory.h">
+      <Filter>src\script\jit\jit_memory</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_run\jit_run.h">
+      <Filter>src\script\jit\jit_run</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_types\jit_types.h">
+      <Filter>src\script\jit\jit_types</Filter>
     </ClInclude>
     <ClInclude Include="src\script\js_builtins\js_builtins.h">
       <Filter>src\script\js_builtins</Filter>

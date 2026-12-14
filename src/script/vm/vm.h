@@ -2,6 +2,7 @@
 
 #include "script/code/code.h"
 #include "script/ast/ast.h"
+#include "script/jit/jit_types/jit_types.h"
 
 namespace script {
 	struct frame {
@@ -39,6 +40,8 @@ namespace script {
 		uint64_t seed = 0x2545f4914f6cdd1dull;
 		value thrown;
 		value last;
+		bool jit = false;
+		base::list < jit_code > jitted;
 	};
 
 	constexpr int32_t call_limit = 400;

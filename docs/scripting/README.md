@@ -39,6 +39,17 @@ The editor keeps the usual keys: arrows, Home (once to the first letter, again t
 
 The panel's actions work without the window too: `scripts_set` puts text or a file in the editor, `scripts_run` runs it and reports the output and error line, `scripts_open` and `scripts_save` read and write files. Over MCP they are `slate_scripts_set`, `slate_scripts_run`, `slate_scripts_open` and `slate_scripts_save`.
 
+## JIT and interpreter
+
+On x86-64 (Windows, Linux and Intel Macs) scripts run through a JIT: the first time a function runs, Slate writes machine code for its hot instructions (reading and writing local variables, constants, whole-number adding, subtracting, multiplying and comparing, `if` and loop jumps, `and` and `or`; in JavaScript, adding and comparing) and hands every other instruction to the interpreter, one at a time, before going back into the machine code. The machine code checks the same things the interpreter does before each instruction: the step limit, and that the values are the kinds it handles. When anything is different, for example a number that overflows 64 bits or a JavaScript sum past 2^53, it stops and the interpreter does that instruction instead. So a script prints the same, stops on the same line with the same error and counts the same steps either way.
+
+| | Interpreter | JIT |
+| --- | --- | --- |
+| A Python loop adding 3,000,000 numbers in a function, Windows | 313 ms | 82 ms |
+| The same loop, Linux | 292 ms | 84 ms |
+
+On ARM64 the interpreter runs everything. `Slate --script edit.py --interpret` turns the JIT off for one run. The self-test `jit_matches_the_interpreter` runs loops, overflows, step-limit stops, errors, chained comparisons and all eighteen example files both ways and requires the same output, errors, last value, step count and project.
+
 ## What every run guarantees
 
 - The whole program is read and checked before anything runs. A syntax error stops the script with nothing changed and names the file, line and column.

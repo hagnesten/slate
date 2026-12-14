@@ -35,3 +35,10 @@ const char* script::code_name ( code_op what ) {
 
 	return at >= 0 && at < 51 ? names [ at ] : "?";
 }
+
+int32_t script::code_operands ( code_op what ) {
+	const int8_t counts [ 51 ] = { 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 0, 1, 1, 1, 1, 0, 0, 1, 1, 3, 0, 1, 0, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1 };
+	int32_t at = static_cast < int32_t > ( what );
+
+	return at >= 0 && at < 51 ? counts [ at ] : -1;
+}

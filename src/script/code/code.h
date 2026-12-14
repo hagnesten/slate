@@ -89,4 +89,6 @@ namespace script {
 	int32_t code_constant ( proto& into, const value& item );
 
 	const char* code_name ( code_op what );
+
+	int32_t code_operands ( code_op what );
 }

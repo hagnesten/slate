@@ -33,6 +33,7 @@
 #include "proof/js_proof/js_proof.h"
 #include "proof/examples_proof/examples_proof.h"
 #include "proof/scripts_proof/scripts_proof.h"
+#include "proof/jit_proof/jit_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -231,6 +232,7 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },
 	{ "scripting_examples_match", scripting_examples_match },
 	{ "code_editor_edits_text", code_editor_edits_text },
+	{ "jit_matches_the_interpreter", jit_matches_the_interpreter },
 	{ "scripts_panel_runs_scripts", scripts_panel_runs_scripts },
 	{ "languages_build_the_same_project", languages_build_the_same_project },
 	{ "speed_budget_composition", speed_budget_composition },
