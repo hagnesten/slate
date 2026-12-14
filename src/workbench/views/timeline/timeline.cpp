@@ -292,6 +292,8 @@ void workbench::timeline_view ( draw::rect area ) {
 	base::writer rate_text;
 	int32_t rate = open ? static_cast < int32_t > ( open->rate + 0.5 ) : 24;
 
+	timeline_now.shown = area;
+
 	if ( open )
 		note.number ( open->layers.count ( ) ).add ( open->layers.count ( ) == 1 ? " layer" : " layers" );
 

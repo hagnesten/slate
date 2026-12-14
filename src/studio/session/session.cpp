@@ -12,6 +12,9 @@
 #include "base/math/math.h"
 #include "base/writer/writer.h"
 #include "output/handoff/handoff.h"
+#include "workbench/views/timeline/timeline.h"
+#include "workbench/playback/playback.h"
+#include "comp/project/project.h"
 
 studio::session_state studio::session_now;
 
@@ -102,16 +105,87 @@ void studio::session_serve ( ) {
 	watch_now.replies.clear ( );
 }
 
-void studio::session_pace_report ( ) {
-	base::writer line;
-	double frames = static_cast < double > ( base::most < int64_t > ( session_now.timed, 1 ) );
-	double gap = session_now.gap_total / frames;
+int32_t studio::session_pace_phase ( int64_t frame ) {
+	if ( frame < pace_warmup )
+		return -1;
 
-	line.add ( "window " ).number ( session_now.frame.width ).add ( "x" ).number ( session_now.frame.height );
-	line.add ( ", present " ).fixed ( session_now.show_total / static_cast < double > ( base::most < int64_t > ( session_now.frames, 1 ) ) * 1000.0, 2 ).add ( " ms" );
-	line.add ( ", draw " ).fixed ( session_now.draw_total / frames * 1000.0, 2 ).add ( " ms average, " ).fixed ( session_now.draw_most * 1000.0, 2 ).add ( " ms worst" );
-	line.add ( ", frame gap " ).fixed ( gap * 1000.0, 2 ).add ( " ms average (" ).fixed ( 1.0 / base::most ( gap, 0.000001 ), 0 ).add ( " fps), " ).fixed ( session_now.gap_most * 1000.0, 2 ).add ( " ms worst\n" );
-	host::print ( line.get ( ) );
+	int64_t phase = ( frame - pace_warmup ) / pace_length;
+
+	return phase < pace_phases ? static_cast < int32_t > ( phase ) : -1;
+}
+
+void studio::session_pace_drive ( ) {
+	host::window_input& input = session_now.input;
+	int64_t frame = session_now.frames;
+	int32_t phase = session_pace_phase ( frame );
+	int32_t step = static_cast < int32_t > ( ( frame - pace_warmup ) % pace_length );
+	draw::rect lanes = workbench::timeline_now.shown;
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	input.wheel = 0.0f;
+	input.wheel_ctrl = false;
+	input.pressed = false;
+	input.released = false;
+
+	if ( phase < 0 || lanes.w <= 0.0f || lanes.h <= 0.0f )
+		return;
+
+	input.inside = true;
+	input.x = lanes.x + lanes.w * 0.6f;
+	input.y = lanes.y + lanes.h * 0.6f;
+
+	if ( phase == 1 )
+		input.wheel = ( step / 15 ) % 2 == 0 ? -1.0f : 1.0f;
+
+	if ( phase == 2 ) {
+		input.wheel = ( step / 15 ) % 2 == 0 ? 1.0f : -1.0f;
+		input.wheel_ctrl = true;
+	}
+
+	if ( phase == 3 && open && step == 0 )
+		workbench::playback_set ( true );
+
+	if ( phase == 3 && step == pace_length - 1 )
+		workbench::playback_set ( false );
+
+	if ( phase == 4 ) {
+		input.y = lanes.y + studio::px ( 40.0f );
+		input.x = lanes.x + lanes.w * ( 0.35f + 0.5f * static_cast < float > ( step ) / static_cast < float > ( pace_length ) );
+		input.pressed = step == 0;
+		input.down = step < pace_length - 1;
+		input.released = step == pace_length - 1;
+	}
+
+	if ( phase == 5 ) {
+		float swing = static_cast < float > ( step % 20 ) / 20.0f;
+
+		input.width = session_now.open_width - static_cast < int32_t > ( 240.0f * swing );
+		input.height = session_now.open_height - static_cast < int32_t > ( 140.0f * swing );
+	}
+}
+
+bool studio::session_pace_report ( ) {
+	const char* names [ pace_phases ] = { "idle", "scroll", "zoom", "playback", "scrub", "resize" };
+	double budget = 1.0 / 240.0;
+	bool steady = true;
+
+	for ( int32_t i = 0; i < pace_phases; i++ ) {
+		const pace_phase& each = session_now.phases [ i ];
+		base::writer line;
+		double frames = static_cast < double > ( base::most ( each.frames, 1 ) );
+		double gap = each.gap_total / frames;
+
+		line.add ( names [ i ] ).add ( ": draw " ).fixed ( each.draw_total / frames * 1000.0, 2 ).add ( " ms average, " ).fixed ( each.draw_most * 1000.0, 2 ).add ( " ms worst; frame gap " ).fixed ( gap * 1000.0, 2 ).add ( " ms average (" ).fixed ( 1.0 / base::most ( gap, 0.000001 ), 0 ).add ( " fps), " ).fixed ( each.gap_most * 1000.0, 2 ).add ( " ms worst, " ).number ( each.missed ).add ( " of " ).number ( each.frames ).add ( " frames missed\n" );
+		host::print ( line.get ( ) );
+		steady = steady && each.draw_most < budget;
+	}
+
+	base::writer summary;
+
+	summary.add ( "window " ).number ( session_now.open_width ).add ( "x" ).number ( session_now.open_height ).add ( ", present " ).fixed ( session_now.show_total / static_cast < double > ( base::most < int64_t > ( session_now.frames, 1 ) ) * 1000.0, 2 ).add ( " ms average, every draw " ).add ( steady ? "inside" : "over" ).add ( " the 4.17 ms budget of 240 fps\n" );
+	host::print ( summary.get ( ) );
+
+	return steady;
 }
 
 int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
@@ -143,6 +217,9 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 		if ( !host::window_read ( session_now.input, idle ) )
 			break;
 
+		if ( session_now.pacing )
+			session_pace_drive ( );
+
 		if ( serving )
 			session_serve ( );
 
@@ -173,14 +250,18 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 		double ended = host::seconds_now ( );
 
-		if ( session_now.pacing && session_now.frames > 10 ) {
+		int32_t phase = session_now.pacing ? session_pace_phase ( session_now.frames - 1 ) : -1;
+
+		if ( phase >= 0 ) {
+			pace_phase& into = session_now.phases [ phase ];
 			double gap = ended - session_now.last_end;
 
-			session_now.draw_total += drawn;
-			session_now.draw_most = base::most ( session_now.draw_most, drawn );
-			session_now.gap_total += gap;
-			session_now.gap_most = base::most ( session_now.gap_most, gap );
-			session_now.timed++;
+			into.draw_total += drawn;
+			into.draw_most = base::most ( into.draw_most, drawn );
+			into.gap_total += gap;
+			into.gap_most = base::most ( into.gap_most, gap );
+			into.missed += gap > 1.5 / 240.0 ? 1 : 0;
+			into.frames++;
 		}
 
 		session_now.last_end = ended;
@@ -200,11 +281,8 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 	bool quick = true;
 
-	if ( session_now.pacing ) {
-		session_pace_report ( );
-
-		return 0;
-	}
+	if ( session_now.pacing )
+		return session_pace_report ( ) ? 0 : 6;
 
 	if ( frame_limit > 0 ) {
 		base::writer line;

@@ -4,6 +4,21 @@
 #include "host/window/window.h"
 
 namespace studio {
+	constexpr int32_t pace_phases = 6;
+
+	constexpr int32_t pace_length = 60;
+
+	constexpr int32_t pace_warmup = 120;
+
+	struct pace_phase {
+		double draw_total = 0.0;
+		double draw_most = 0.0;
+		double gap_total = 0.0;
+		double gap_most = 0.0;
+		int32_t frames = 0;
+		int32_t missed = 0;
+	};
+
 	struct session_state {
 		draw::surface frame;
 		host::window_input input;
@@ -17,16 +32,16 @@ namespace studio {
 		bool pacing = false;
 		int32_t open_width = 1440;
 		int32_t open_height = 900;
-		double draw_total = 0.0;
 		double show_total = 0.0;
-		double draw_most = 0.0;
-		double gap_total = 0.0;
-		double gap_most = 0.0;
 		double last_end = 0.0;
-		int64_t timed = 0;
+		pace_phase phases [ pace_phases ];
 	};
 
-	void session_pace_report ( );
+	int32_t session_pace_phase ( int64_t frame );
+
+	void session_pace_drive ( );
+
+	bool session_pace_report ( );
 
 	extern session_state session_now;
 

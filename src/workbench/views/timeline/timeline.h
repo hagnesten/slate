@@ -11,6 +11,7 @@ namespace workbench {
 		float across = 0.0f;
 		float zoom = 1.0f;
 		double start = -1.0;
+		draw::rect shown;
 	};
 
 	extern timeline_state timeline_now;
