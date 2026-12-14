@@ -113,6 +113,7 @@ namespace win32 {
 	constexpr uint32_t message_left_down = 0x0201;
 	constexpr uint32_t message_left_up = 0x0202;
 	constexpr uint32_t message_wheel = 0x020A;
+	constexpr uint32_t message_wheel_across = 0x020E;
 	constexpr uint32_t message_leave = 0x02A3;
 	constexpr uint32_t message_scale = 0x02E0;
 	constexpr uint32_t message_wake = 0x0400;

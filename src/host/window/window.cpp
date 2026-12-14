@@ -187,6 +187,14 @@ intptr_t host::window_message ( void* window, uint32_t message, uintptr_t wide, 
 
 	if ( message == win32::message_wheel ) {
 		input.wheel += static_cast < float > ( static_cast < int16_t > ( ( wide >> 16 ) & 0xFFFF ) ) / 120.0f;
+		input.wheel_ctrl = ( wide & 0x0008 ) != 0;
+		input.wheel_shift = ( wide & 0x0004 ) != 0;
+
+		return 0;
+	}
+
+	if ( message == win32::message_wheel_across ) {
+		input.wheel_across += static_cast < float > ( static_cast < int16_t > ( ( wide >> 16 ) & 0xFFFF ) ) / 120.0f;
 
 		return 0;
 	}
@@ -307,6 +315,7 @@ bool host::window_read ( window_input& out, bool wait ) {
 	window_now.input.pressed = false;
 	window_now.input.released = false;
 	window_now.input.wheel = 0.0f;
+	window_now.input.wheel_across = 0.0f;
 	window_now.input.key_count = 0;
 
 	return !out.closed;
@@ -401,6 +410,7 @@ bool host::window_read ( window_input& out, bool wait ) {
 	input.pressed = false;
 	input.released = false;
 	input.wheel = 0.0f;
+	input.wheel_across = 0.0f;
 	input.key_count = 0;
 
 	return !out.closed;
@@ -563,11 +573,24 @@ bool host::window_read ( window_input& out, bool wait ) {
 			window_push_key ( key::NONE, letter, false, false, false );
 		}
 
+		if ( kind == x11_button_press && event [ 1 ] >= 4 && event [ 1 ] <= 7 ) {
+			uint32_t held = x11_read16 ( event + 28 );
+
+			input.wheel_ctrl = ( held & 4 ) != 0;
+			input.wheel_shift = ( held & 1 ) != 0;
+		}
+
 		if ( kind == x11_button_press && event [ 1 ] == 4 )
 			input.wheel += 1.0f;
 
 		if ( kind == x11_button_press && event [ 1 ] == 5 )
 			input.wheel -= 1.0f;
+
+		if ( kind == x11_button_press && event [ 1 ] == 6 )
+			input.wheel_across -= 1.0f;
+
+		if ( kind == x11_button_press && event [ 1 ] == 7 )
+			input.wheel_across += 1.0f;
 
 		if ( kind == x11_button_press && event [ 1 ] == 1 ) {
 			int32_t root_x = static_cast < int16_t > ( x11_read16 ( event + 20 ) );
@@ -615,6 +638,7 @@ bool host::window_read ( window_input& out, bool wait ) {
 	input.pressed = false;
 	input.released = false;
 	input.wheel = 0.0f;
+	input.wheel_across = 0.0f;
 	input.key_count = 0;
 
 	return !out.closed;

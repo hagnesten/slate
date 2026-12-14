@@ -171,6 +171,7 @@ void studio::stage_end ( ) {
 	stage_now.mouse.pressed = false;
 	stage_now.mouse.released = false;
 	stage_now.mouse.wheel = 0.0f;
+	stage_now.mouse.wheel_across = 0.0f;
 	stage_now.keys.clear ( );
 }
 
