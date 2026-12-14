@@ -36,7 +36,8 @@ namespace host {
 		T = 84,
 		Y = 89,
 		Z = 90,
-		F1 = 112
+		F1 = 112,
+		F4 = 115
 	};
 
 	struct window_key {
