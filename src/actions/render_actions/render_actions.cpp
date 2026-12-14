@@ -7,6 +7,8 @@
 #include "output/keep/keep.h"
 #include "output/handoff/handoff.h"
 #include "output/parts/parts.h"
+#include "host/clock/clock.h"
+#include "host/process/process.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "media/images/png/png.h"
@@ -452,6 +454,14 @@ bool actions::render_remove ( const base::json& args, base::json& result, base::
 	bool everything = !base::json_find ( args, "job" );
 	int32_t removed = 0;
 
+	for ( const output::job& each : output::queue_now.jobs ) {
+		if ( ( everything || each.id == id ) && each.state == output::job_state::RENDERING ) {
+			error.add ( "job " ).number ( static_cast < int64_t > ( each.id ) ).add ( " is rendering; cancel it first with render_cancel" );
+
+			return false;
+		}
+	}
+
 	for ( int32_t i = output::queue_now.jobs.count ( ) - 1; i >= 0; i-- ) {
 		if ( !everything && output::queue_now.jobs [ i ].id != id )
 			continue;
@@ -491,7 +501,10 @@ void actions::render_progress ( base::list < int32_t >& states ) {
 }
 
 bool actions::render_start ( const base::json& args, base::json& result, base::writer& error ) {
-	if ( output::handoff_ready ( ) && !base::json_flag ( args, "here", false ) ) {
+	bool here = base::json_flag ( args, "here", false );
+	bool processes = base::json_flag ( args, "processes", false ) && host::process_available ( ) && !output::handoff_now.active && !base::json_find ( args, "only" );
+
+	if ( !here && ( output::handoff_ready ( ) || processes ) ) {
 		int32_t handed = output::handoff_start ( error );
 
 		if ( handed < 0 )
@@ -505,6 +518,21 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 
 		base::json_put ( result, "started", static_cast < double > ( handed ) );
 		base::json_put ( result, "background", true );
+
+		if ( output::handoff_allowed )
+			return true;
+
+		while ( output::handoff_step ( ) )
+			host::sleep_for ( 0.05 );
+
+		render_remove_after ( base::json_text ( args, "remove_after", "" ) );
+
+		int32_t failed = 0;
+
+		for ( const output::job& each : output::queue_now.jobs )
+			failed += each.state == output::job_state::FAILED ? 1 : 0;
+
+		base::json_put ( result, "failed", static_cast < double > ( failed ) );
 
 		return true;
 	}
@@ -542,6 +570,128 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 	base::json_put ( result, "failed", static_cast < double > ( failed ) );
 
 	return true;
+}
+
+void actions::render_remove_after ( const char* paths ) {
+	base::writer one;
+
+	for ( int32_t i = 0; ; i++ ) {
+		if ( paths [ i ] && paths [ i ] != ';' ) {
+			one.letter ( paths [ i ] );
+
+			continue;
+		}
+
+		if ( one.size ( ) > 0 && base::find ( one.get ( ), "slate_finish_" ) >= 0 )
+			host::remove_file ( one.get ( ) );
+
+		one.clear ( );
+
+		if ( !paths [ i ] )
+			return;
+	}
+}
+
+int32_t actions::render_job_index ( const base::json& args, base::writer& error ) {
+	uint64_t id = static_cast < uint64_t > ( base::json_number ( args, "job", 0.0 ) );
+
+	for ( int32_t i = 0; i < output::queue_now.jobs.count ( ); i++ )
+		if ( output::queue_now.jobs [ i ].id == id )
+			return i;
+
+	error.add ( "no render job " ).number ( static_cast < int64_t > ( id ) ).add ( "; render_list shows the jobs" );
+
+	return -1;
+}
+
+bool actions::render_cancel ( const base::json& args, base::json& result, base::writer& error ) {
+	bool everything = !base::json_find ( args, "job" );
+	int32_t canceled = 0;
+
+	if ( !everything ) {
+		int32_t index = render_job_index ( args, error );
+
+		if ( index < 0 )
+			return false;
+
+		if ( !output::handoff_cancel ( index ) ) {
+			error.add ( "job " ).number ( static_cast < int64_t > ( output::queue_now.jobs [ index ].id ) ).add ( " is not waiting, rendering or paused" );
+
+			return false;
+		}
+
+		canceled = 1;
+	}
+
+	for ( int32_t i = 0; everything && i < output::queue_now.jobs.count ( ); i++ )
+		canceled += output::handoff_cancel ( i ) ? 1 : 0;
+
+	base::json_put ( result, "canceled", static_cast < double > ( canceled ) );
+
+	return true;
+}
+
+bool actions::render_pause ( const base::json& args, base::json& result, base::writer& error ) {
+	bool everything = !base::json_find ( args, "job" );
+	int32_t paused = 0;
+
+	if ( !everything ) {
+		int32_t index = render_job_index ( args, error );
+
+		if ( index < 0 )
+			return false;
+
+		if ( !output::handoff_pause ( index ) ) {
+			error.add ( "job " ).number ( static_cast < int64_t > ( output::queue_now.jobs [ index ].id ) ).add ( " is not waiting or rendering" );
+
+			return false;
+		}
+
+		paused = 1;
+	}
+
+	for ( int32_t i = 0; everything && i < output::queue_now.jobs.count ( ); i++ )
+		paused += output::handoff_pause ( i ) ? 1 : 0;
+
+	base::json_put ( result, "paused", static_cast < double > ( paused ) );
+
+	return true;
+}
+
+bool actions::render_resume ( const base::json& args, base::json& result, base::writer& error ) {
+	bool everything = !base::json_find ( args, "job" );
+	int32_t resumed = 0;
+
+	if ( !everything ) {
+		int32_t index = render_job_index ( args, error );
+
+		if ( index < 0 || !output::handoff_resume ( index, error ) )
+			return false;
+
+		resumed = 1;
+	}
+
+	for ( int32_t i = 0; everything && i < output::queue_now.jobs.count ( ); i++ )
+		if ( output::queue_now.jobs [ i ].state == output::job_state::PAUSED && output::handoff_resume ( i, error ) )
+			resumed++;
+
+	if ( resumed == 0 ) {
+		error.add ( "nothing is paused" );
+
+		return false;
+	}
+
+	base::json_put ( result, "resumed", static_cast < double > ( resumed ) );
+
+	if ( output::handoff_now.active )
+		return true;
+
+	base::json start;
+
+	start.kind = base::json_kind::OBJECT;
+	base::json_put ( start, "wait", base::json_flag ( args, "wait", true ) );
+
+	return render_start ( start, result, error );
 }
 
 bool actions::render_join ( const base::json& args, base::json& result, base::writer& error ) {
@@ -618,6 +768,21 @@ void actions::render_actions_add ( ) {
 	with_number ( start, "only", false, "Render only the job at this place in the queue, counting from 0" );
 	with_number ( start, "parts", false, "With only and part: split an H.264 movie job into this many slices of frames" );
 	with_number ( start, "part", false, "With only and parts: encode just this slice, counting from 0, into a part file beside the movie for render_join" );
+	with_flag ( start, "processes", false, "Without a window: true renders in background processes on every core, splitting H.264 movies into slices, and returns when done" );
+	with_text ( start, "remove_after", false, "With processes: the window's own hand-off files (slate_finish_ project and script, separated by ;) to delete when the render ends" );
+
+	action& cancel = registry_add ( "render_cancel", "Cancel render", "Composition", "Stops a waiting, rendering or paused job, ends its background processes and deletes its part files and the unfinished movie or frames. Every job when job is left out.", render_cancel, false );
+
+	with_number ( cancel, "job", false, "The job's id from render_list; every job when left out" );
+
+	action& pause = registry_add ( "render_pause", "Pause render", "Composition", "Pauses a waiting or rendering job. Finished slices of a split movie are kept, so render_resume only encodes the rest, as long as the project has not changed in between. Every job when job is left out.", render_pause, false );
+
+	with_number ( pause, "job", false, "The job's id from render_list; every job when left out" );
+
+	action& resume = registry_add ( "render_resume", "Resume render", "Composition", "Carries on with paused jobs, reusing the slices that were already finished.", render_resume, false );
+
+	with_number ( resume, "job", false, "The job's id from render_list; every paused job when left out" );
+	with_flag ( resume, "wait", false, "Without a window: true (the default) returns when rendering has finished" );
 
 	action& join = registry_add ( "render_join", "Join render parts", "Composition", "Joins the slices that render_start part= wrote for an H.264 movie job into the finished movie, mixing its sound once, and removes the part files. The window's background render uses this to encode one movie on every core.", render_join, false );
 

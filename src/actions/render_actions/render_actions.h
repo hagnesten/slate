@@ -25,6 +25,16 @@ namespace actions {
 
 	bool render_start ( const base::json& args, base::json& result, base::writer& error );
 
+	void render_remove_after ( const char* paths );
+
+	int32_t render_job_index ( const base::json& args, base::writer& error );
+
+	bool render_cancel ( const base::json& args, base::json& result, base::writer& error );
+
+	bool render_pause ( const base::json& args, base::json& result, base::writer& error );
+
+	bool render_resume ( const base::json& args, base::json& result, base::writer& error );
+
 	bool render_join ( const base::json& args, base::json& result, base::writer& error );
 
 	void render_actions_add ( );
