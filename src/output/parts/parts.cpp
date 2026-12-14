@@ -30,6 +30,26 @@ void output::parts_path ( const job& which, int32_t part, base::writer& out ) {
 	out.add ( which.path.get ( ) ).add ( ".part" ).number ( part );
 }
 
+bool output::parts_ready ( const job& which, int32_t part ) {
+	base::writer path;
+	base::list < uint8_t > head;
+	int32_t at = 0;
+	uint32_t magic = 0;
+
+	parts_path ( which, part, path );
+
+	return host::read_part ( path.get ( ), 0, 16, head ) && base::bytes_get32 ( head, at, magic ) && magic == parts_magic;
+}
+
+void output::parts_clear ( const job& which ) {
+	for ( int32_t k = 0; k < parts_most; k++ ) {
+		base::writer path;
+
+		parts_path ( which, k, path );
+		host::remove_file ( path.get ( ) );
+	}
+}
+
 bool output::parts_begin ( job& which, int32_t part, int32_t parts ) {
 	if ( which.state != job_state::WAITING || !parts_fit ( which ) || parts < 1 || part < 0 || part >= parts )
 		return false;

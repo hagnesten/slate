@@ -17,6 +17,10 @@ namespace output {
 
 	void parts_path ( const job& which, int32_t part, base::writer& out );
 
+	bool parts_ready ( const job& which, int32_t part );
+
+	void parts_clear ( const job& which );
+
 	bool parts_begin ( job& which, int32_t part, int32_t parts );
 
 	void parts_put ( job& which, const base::list < media::avc_access >& units );

@@ -12,7 +12,9 @@ namespace output {
 		WAITING,
 		RENDERING,
 		DONE,
-		FAILED
+		FAILED,
+		CANCELED,
+		PAUSED
 	};
 
 	struct job {
@@ -43,6 +45,8 @@ namespace output {
 		media::mxf_writer package;
 		base::text codec;
 		int32_t part = -1;
+		int32_t parts = 0;
+		uint64_t paused_stamp = 0;
 		int32_t first = 0;
 		int32_t span = 0;
 		base::list < uint8_t > units;
@@ -55,7 +59,9 @@ namespace output {
 
 	extern queue_state queue_now;
 
-	extern const char* const job_state_names [ 4 ];
+	constexpr int32_t job_state_count = 6;
+
+	extern const char* const job_state_names [ job_state_count ];
 
 	void frame_path ( const char* pattern, int32_t number, base::writer& out );
 
@@ -70,6 +76,12 @@ namespace output {
 	job* queue_find ( uint64_t id );
 
 	void queue_write_units ( job& which, const base::list < media::avc_access >& units );
+
+	bool queue_sequence ( const job& which );
+
+	void queue_remove_output ( const job& which );
+
+	void queue_halt ( job& which, job_state state, const char* note );
 
 	void queue_fail ( job& which, const char* note );
 

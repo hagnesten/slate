@@ -12,7 +12,7 @@ void output::queue_keep_write ( base::json& out ) {
 
 	for ( const job& each : queue_now.jobs ) {
 		base::json& made = base::json_add ( list );
-		bool finished = each.state == job_state::DONE || each.state == job_state::FAILED;
+		bool finished = each.state == job_state::DONE || each.state == job_state::FAILED || each.state == job_state::CANCELED;
 
 		base::json_put ( made, "comp", static_cast < double > ( each.source ) );
 		base::json_put ( made, "path", each.path.get ( ) );
@@ -63,6 +63,8 @@ void output::queue_keep_read ( const base::json& from ) {
 			made.done = made.total;
 		} else if ( base::equal ( state, "failed" ) ) {
 			made.state = job_state::FAILED;
+		} else if ( base::equal ( state, "canceled" ) ) {
+			made.state = job_state::CANCELED;
 		}
 	}
 }

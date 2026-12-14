@@ -15,7 +15,7 @@
 
 output::queue_state output::queue_now;
 
-const char* const output::job_state_names [ 4 ] = { "waiting", "rendering", "done", "failed" };
+const char* const output::job_state_names [ job_state_count ] = { "waiting", "rendering", "done", "failed", "canceled", "paused" };
 
 void output::frame_path ( const char* pattern, int32_t number, base::writer& out ) {
 	int32_t marks = 0;
@@ -149,19 +149,59 @@ void output::queue_write_units ( job& which, const base::list < media::avc_acces
 	}
 }
 
+bool output::queue_sequence ( const job& which ) {
+	return which.format.is ( "png" ) || which.format.is ( "jpg" ) || which.format.is ( "tif" ) || which.format.is ( "exr" );
+}
+
+void output::queue_remove_output ( const job& which ) {
+	if ( !queue_sequence ( which ) ) {
+		host::remove_file ( which.path.get ( ) );
+
+		return;
+	}
+
+	for ( int32_t i = 0; i < which.total; i++ ) {
+		base::writer path;
+
+		frame_path ( which.path.get ( ), i, path );
+		host::remove_file ( path.get ( ) );
+	}
+}
+
+void output::queue_halt ( job& which, job_state state, const char* note ) {
+	bool partial = which.state != job_state::DONE;
+
+	queue_fail ( which, note );
+	which.state = state;
+
+	if ( partial )
+		queue_remove_output ( which );
+
+	which.done = 0;
+	which.part = -1;
+	which.units.clear ( );
+}
+
 void output::queue_fail ( job& which, const char* note ) {
+	bool wrote = which.state == job_state::RENDERING && which.done > 0;
+
 	which.state = job_state::FAILED;
 	which.note = base::text ( note );
 	host::stream_close ( which.film.disk.out );
 	host::stream_close ( which.movie.disk.out );
 	host::stream_close ( which.reel.disk.out );
 	host::stream_close ( which.bundle.disk.out );
+	host::stream_close ( which.package.disk.out );
 	which.film = media::gif_writer { };
 	which.movie = media::avi_writer { };
 	media::mov_release ( which.reel );
 	which.reel = media::mov_writer { };
 	which.coder = media::avc_encoder { };
 	which.bundle = media::mkv_writer { };
+	which.package = media::mxf_writer { };
+
+	if ( wrote && which.part < 0 )
+		queue_remove_output ( which );
 }
 
 bool output::queue_frame ( job& which ) {
