@@ -118,6 +118,9 @@ uint32_t draw::spirv_binary ( spirv_builder& in, uint32_t opcode, uint32_t type,
 
 	spirv_put ( in.body, opcode, 4, type, made, a, b );
 
+	if ( opcode == 129 || opcode == 131 || opcode == 133 )
+		spirv_put ( in.notes, 71, 2, made, 42 );
+
 	return made;
 }
 
