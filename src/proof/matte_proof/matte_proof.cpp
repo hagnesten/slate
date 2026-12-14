@@ -5,6 +5,7 @@
 #include "host/environment/environment.h"
 #include "host/files/files.h"
 #include "host/window/window.h"
+#include "studio/finder_paths/finder_paths.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -181,6 +182,50 @@ bool proof::compositions_nest ( ) {
 	comp::project_reset ( );
 
 	return shown && refused == 3;
+}
+
+bool proof::finder_completes_paths ( ) {
+	base::writer root;
+	base::writer inner;
+	base::writer one;
+	base::writer two;
+	base::writer typed;
+	base::writer filled;
+	base::writer walked;
+	base::list < host::folder_entry > places;
+	studio::finder_path_query asked;
+
+	temp_path ( "slate_paths", root );
+	host::make_folder ( root.get ( ) );
+	inner.add ( root.get ( ) ).add ( "/slate_shots" );
+	host::make_folder ( inner.get ( ) );
+	one.add ( root.get ( ) ).add ( "/slate_a.png" );
+	two.add ( root.get ( ) ).add ( "/other.wav" );
+	host::write_file ( one.get ( ), "x", 1 );
+	host::write_file ( two.get ( ), "x", 1 );
+	typed.add ( "footage_import path=" ).add ( root.get ( ) ).add ( "/SL" );
+
+	bool read = studio::finder_path_read ( typed.get ( ), asked );
+
+	studio::finder_path_list ( asked, places, 10 );
+
+	bool listed = read && places.count ( ) == 2 && places [ 0 ].folder && base::equal ( places [ 0 ].name.get ( ), "slate_shots" ) && base::equal ( places [ 1 ].name.get ( ), "slate_a.png" );
+
+	if ( listed ) {
+		studio::finder_path_complete ( typed.get ( ), asked, places [ 1 ], filled );
+		studio::finder_path_complete ( typed.get ( ), asked, places [ 0 ], walked );
+	}
+
+	bool completed = listed && base::ends ( filled.get ( ), "/slate_a.png" ) && base::starts ( filled.get ( ), "footage_import path=" ) && base::ends ( walked.get ( ), "/slate_shots/" );
+	studio::finder_path_query other;
+	bool ignored = !studio::finder_path_read ( "layer_set name=Box", other ) && !studio::finder_path_read ( "footage_import path=a b", other );
+	studio::finder_path_query home;
+	bool homed = studio::finder_path_read ( "footage_import path=", home ) && home.folder.get ( ) [ 0 ] != 0 && base::ends ( home.folder.get ( ), "/" );
+
+	host::remove_file ( one.get ( ) );
+	host::remove_file ( two.get ( ) );
+
+	return listed && completed && ignored && homed;
 }
 
 bool proof::import_dialog_waits_for_the_window ( ) {

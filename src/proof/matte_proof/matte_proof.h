@@ -18,4 +18,6 @@ namespace proof {
 	bool footage_imports_and_draws ( );
 
 	bool import_dialog_waits_for_the_window ( );
+
+	bool finder_completes_paths ( );
 }

@@ -13,6 +13,10 @@ namespace proof {
 
 	bool exports_set_resolution_and_rate ( );
 
+	bool renders_run_in_another_process ( );
+
+	bool scenes_found_in_a_movie ( );
+
 	bool queue_writes_h264_movies ( );
 
 	bool queue_writes_jpeg_frames ( );

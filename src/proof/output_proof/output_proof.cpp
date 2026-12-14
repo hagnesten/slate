@@ -26,6 +26,10 @@
 #include "proof/sound_proof/sound_proof.h"
 #include "comp/compose/compose.h"
 #include "host/files/files.h"
+#include "host/process/process.h"
+#include "host/clock/clock.h"
+#include "output/handoff/handoff.h"
+#include "actions/registry/registry.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -133,6 +137,88 @@ bool proof::frame_names_follow_the_pattern ( ) {
 	output::frame_path ( "f##.png", 123, d );
 
 	return base::equal ( a.get ( ), "out/shot_0007.png" ) && base::equal ( b.get ( ), "shot_0012.png" ) && base::equal ( c.get ( ), "C:/a.b/shot_0003" ) && base::equal ( d.get ( ), "f123.png" );
+}
+
+bool proof::scenes_found_in_a_movie ( ) {
+	base::writer out;
+	base::writer movie;
+	base::writer script;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	temp_path ( "slate_proof_scenes.mp4", movie );
+	host::remove_file ( movie.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Cuts width=96 height=64 duration=3 rate=10\nlayer_add_solid name=A color=#e6c34a\nlayer_set layer=A in=0 out=1\nlayer_add_solid name=B color=#2050c0\nlayer_set layer=B in=1 out=2\nlayer_add_solid name=C color=#20a060\nlayer_set layer=C in=2 out=3\nlayer_add_shape name=Dot shape=ellipse width=12 color=#ffffff\nkey_add layer=Dot property=position time=0 value=10,32\nkey_add layer=Dot property=position time=3 value=86,32\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"\nrender_start here=true\nfootage_import path=\"" ).add ( movie.get ( ) ).add ( "\"" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 ) {
+		host::remove_file ( movie.get ( ) );
+
+		return false;
+	}
+
+	base::json_put ( args, "footage", "slate_proof_scenes.mp4" );
+
+	bool found = actions::registry_call ( "footage_scenes", args, result, error );
+	const base::json* cuts = base::json_find ( result, "cuts" );
+	bool right = found && cuts && cuts->items.count ( ) == 2 && base::absolute ( static_cast < float > ( cuts->items [ 0 ].number - 1.0 ) ) < 0.01f && base::absolute ( static_cast < float > ( cuts->items [ 1 ].number - 2.0 ) ) < 0.01f;
+
+	host::remove_file ( movie.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return right;
+}
+
+bool proof::renders_run_in_another_process ( ) {
+	base::writer out;
+	base::writer movie;
+	base::writer script;
+	base::json none;
+	base::json result;
+	base::writer error;
+
+	if ( !host::process_available ( ) )
+		return true;
+
+	temp_path ( "slate_proof_handoff.mp4", movie );
+	host::remove_file ( movie.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	script.add ( "comp_create name=Away width=96 height=64 duration=1 rate=10\nlayer_add_shape name=Disc shape=ellipse width=40 color=#e6c34a\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	output::handoff_allowed = true;
+	none.kind = base::json_kind::OBJECT;
+
+	bool handed = actions::registry_call ( "render_start", none, result, error ) && base::json_flag ( result, "background", false );
+	bool returned_at_once = handed && output::handoff_now.active && output::queue_now.jobs [ 0 ].state == output::job_state::RENDERING;
+	int32_t most = 0;
+	double began = host::seconds_now ( );
+
+	while ( output::handoff_now.active && host::seconds_now ( ) - began < 60.0 ) {
+		output::handoff_step ( );
+		most = base::most ( most, output::queue_now.jobs [ 0 ].done );
+		host::sleep_for ( 0.02 );
+	}
+
+	output::handoff_allowed = false;
+
+	if ( output::handoff_now.active )
+		output::handoff_stop ( );
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && most == 10;
+	bool written = host::file_exists ( movie.get ( ) );
+
+	host::remove_file ( movie.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return returned_at_once && finished && written;
 }
 
 bool proof::exports_set_resolution_and_rate ( ) {
@@ -617,7 +703,7 @@ bool proof::queue_renders_while_the_interface_runs ( ) {
 
 	bool started = output::queue_now.jobs [ 0 ].state == output::job_state::RENDERING && output::queue_now.jobs [ 0 ].done < 10;
 
-	for ( int32_t i = 0; i < 8; i++ )
+	for ( int32_t i = 0; i < 12; i++ )
 		pointer_frame ( page, 700.0f, 300.0f, false, false, false, 3.1 + i * 0.05 );
 
 	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && host::file_exists ( movie.get ( ) );
