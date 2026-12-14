@@ -82,6 +82,9 @@
     <Filter Include="src\actions\mask_actions">
       <UniqueIdentifier>{517C8F6E-3214-49CF-B789-AAC034CB2D51}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\mask_point_actions">
+      <UniqueIdentifier>{C5A3577A-F425-4442-8145-A1E4A881D90D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\multicam_actions">
       <UniqueIdentifier>{A79972B5-EB08-4C3E-83BD-167564355104}</UniqueIdentifier>
     </Filter>
@@ -258,6 +261,9 @@
     </Filter>
     <Filter Include="src\comp\mask">
       <UniqueIdentifier>{1EFAC1E1-C61D-4767-B0E9-6AC5442AE4AC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\mask_edit">
+      <UniqueIdentifier>{F37FE05A-E26A-4CC6-8B4B-B5A6367DE58E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\mix">
       <UniqueIdentifier>{36988592-E90B-4735-89C0-DECF80373255}</UniqueIdentifier>
@@ -1573,6 +1579,9 @@
     <Filter Include="src\workbench\views\viewer_handles">
       <UniqueIdentifier>{E2E98CB3-DC58-4F29-9F1D-08BFBFB02096}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\viewer_masks">
+      <UniqueIdentifier>{9649BACC-AF4B-4CB4-8576-1584C378597A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\viewer_options">
       <UniqueIdentifier>{3F1F468A-A7D3-4678-A23C-60137773CE3A}</UniqueIdentifier>
     </Filter>
@@ -1655,6 +1664,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp">
       <Filter>src\actions\mask_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\mask_point_actions\mask_point_actions.cpp">
+      <Filter>src\actions\mask_point_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp">
       <Filter>src\actions\multicam_actions</Filter>
@@ -1814,6 +1826,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\mask\mask.cpp">
       <Filter>src\comp\mask</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\mask_edit\mask_edit.cpp">
+      <Filter>src\comp\mask_edit</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\mix\mix.cpp">
       <Filter>src\comp\mix</Filter>
@@ -2940,6 +2955,9 @@
     <ClCompile Include="src\workbench\views\viewer_handles\viewer_handles.cpp">
       <Filter>src\workbench\views\viewer_handles</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_masks\viewer_masks.cpp">
+      <Filter>src\workbench\views\viewer_masks</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp">
       <Filter>src\workbench\views\viewer_options</Filter>
     </ClCompile>
@@ -3020,6 +3038,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\mask_actions\mask_actions.h">
       <Filter>src\actions\mask_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\mask_point_actions\mask_point_actions.h">
+      <Filter>src\actions\mask_point_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\multicam_actions\multicam_actions.h">
       <Filter>src\actions\multicam_actions</Filter>
@@ -3185,6 +3206,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\mask\mask.h">
       <Filter>src\comp\mask</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\mask_edit\mask_edit.h">
+      <Filter>src\comp\mask_edit</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\mix\mix.h">
       <Filter>src\comp\mix</Filter>
@@ -4424,6 +4448,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_handles\viewer_handles.h">
       <Filter>src\workbench\views\viewer_handles</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_masks\viewer_masks.h">
+      <Filter>src\workbench\views\viewer_masks</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h">
       <Filter>src\workbench\views\viewer_options</Filter>

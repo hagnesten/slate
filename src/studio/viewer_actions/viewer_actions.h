@@ -21,6 +21,12 @@ namespace studio {
 
 	bool viewer_view3d ( const base::json& args, base::json& result, base::writer& error );
 
+	bool viewer_tool ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_tool_select ( const base::json& args, base::json& result, base::writer& error );
+
+	bool viewer_tool_pen ( const base::json& args, base::json& result, base::writer& error );
+
 	bool viewer_layout ( const base::json& args, base::json& result, base::writer& error );
 
 	bool viewer_front ( const base::json& args, base::json& result, base::writer& error );

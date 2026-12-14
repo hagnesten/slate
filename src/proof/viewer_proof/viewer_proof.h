@@ -18,4 +18,8 @@ namespace proof {
 	bool viewer_corner ( const comp::composition& open, const char* name, comp::handle_kind kind, float& x, float& y );
 
 	bool viewer_handles_drag_layers ( );
+
+	bool viewer_point_is ( const comp::composition& open, const char* layer, int32_t mask, int32_t index, float x, float y );
+
+	bool viewer_masks_edit_by_hand ( );
 }

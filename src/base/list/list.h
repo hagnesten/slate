@@ -136,6 +136,22 @@ namespace base {
 				items [ --used ].~type ( );
 		}
 
+		void insert ( int32_t index, const type& value ) {
+			if ( index < 0 || index > used )
+				return;
+
+			type held = value;
+
+			reserve ( used + 1 );
+			new ( items + used ) type ( );
+			used++;
+
+			for ( int32_t i = used - 1; i > index; i-- )
+				items [ i ] = static_cast < type&& > ( items [ i - 1 ] );
+
+			items [ index ] = static_cast < type&& > ( held );
+		}
+
 		void remove_at ( int32_t index ) {
 			if ( index < 0 || index >= used )
 				return;

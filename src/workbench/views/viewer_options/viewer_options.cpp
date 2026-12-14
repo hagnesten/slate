@@ -156,6 +156,11 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 	const double layout_counts [ 3 ] = { 1.0, 2.0, 4.0 };
 	int32_t layout = now.layout == 4 ? 2 : now.layout == 2 ? 1 : 0;
 
+	bool penning = now.tool == 1;
+
+	if ( viewer_option_button ( left, studio::stage_id ( "pen", id ), "Pen", penning ) )
+		viewer_option_call ( "viewer_tool", "tool", penning ? "select" : "pen" );
+
 	if ( viewer_option_button ( left, studio::stage_id ( "look", id ), comp::look_titles [ look ], look > 0 ) )
 		viewer_option_call ( "viewer_view3d", "view", comp::look_names [ ( look + 1 ) % comp::look_count ] );
 

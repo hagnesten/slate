@@ -51,6 +51,7 @@
     <ClCompile Include="src\actions\listen_actions\listen_actions.cpp" />
     <ClCompile Include="src\actions\look_actions\look_actions.cpp" />
     <ClCompile Include="src\actions\mask_actions\mask_actions.cpp" />
+    <ClCompile Include="src\actions\mask_point_actions\mask_point_actions.cpp" />
     <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp" />
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp" />
     <ClCompile Include="src\actions\plane_actions\plane_actions.cpp" />
@@ -104,6 +105,7 @@
     <ClCompile Include="src\comp\letters\letters.cpp" />
     <ClCompile Include="src\comp\look\look.cpp" />
     <ClCompile Include="src\comp\mask\mask.cpp" />
+    <ClCompile Include="src\comp\mask_edit\mask_edit.cpp" />
     <ClCompile Include="src\comp\mix\mix.cpp" />
     <ClCompile Include="src\comp\nodes\nodes.cpp" />
     <ClCompile Include="src\comp\operators\operators.cpp" />
@@ -479,6 +481,7 @@
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
     <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp" />
     <ClCompile Include="src\workbench\views\viewer_handles\viewer_handles.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_masks\viewer_masks.cpp" />
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp" />
     <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp" />
     <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp" />
@@ -508,6 +511,7 @@
     <ClInclude Include="src\actions\listen_actions\listen_actions.h" />
     <ClInclude Include="src\actions\look_actions\look_actions.h" />
     <ClInclude Include="src\actions\mask_actions\mask_actions.h" />
+    <ClInclude Include="src\actions\mask_point_actions\mask_point_actions.h" />
     <ClInclude Include="src\actions\multicam_actions\multicam_actions.h" />
     <ClInclude Include="src\actions\paint_actions\paint_actions.h" />
     <ClInclude Include="src\actions\plane_actions\plane_actions.h" />
@@ -563,6 +567,7 @@
     <ClInclude Include="src\comp\letters\letters.h" />
     <ClInclude Include="src\comp\look\look.h" />
     <ClInclude Include="src\comp\mask\mask.h" />
+    <ClInclude Include="src\comp\mask_edit\mask_edit.h" />
     <ClInclude Include="src\comp\mix\mix.h" />
     <ClInclude Include="src\comp\nodes\nodes.h" />
     <ClInclude Include="src\comp\operators\operators.h" />
@@ -976,6 +981,7 @@
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />
     <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h" />
     <ClInclude Include="src\workbench\views\viewer_handles\viewer_handles.h" />
+    <ClInclude Include="src\workbench\views\viewer_masks\viewer_masks.h" />
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h" />
     <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h" />
     <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h" />

@@ -60,6 +60,13 @@ namespace workbench {
 		float grab_y = 0.0f;
 		bool grab_marked = false;
 		comp::grip grab_start;
+		int32_t tool = 0;
+		int32_t mask_held = -1;
+		int32_t point_held = -1;
+		int32_t part_held = 0;
+		int32_t mask_active = -1;
+		int32_t point_active = -1;
+		bool point_marked = false;
 	};
 
 	constexpr int32_t viewer_zoom_count = 14;

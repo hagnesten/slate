@@ -1,6 +1,7 @@
 #include "studio/viewer_actions/viewer_actions.h"
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/viewer_display/viewer_display.h"
+#include "workbench/views/viewer_masks/viewer_masks.h"
 #include "workbench/preview/preview.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -93,6 +94,38 @@ bool studio::viewer_view3d ( const base::json& args, base::json& result, base::w
 	now.pane = pane;
 	now.views [ pane ] = kind;
 	viewer_report ( result );
+
+	return true;
+}
+
+bool studio::viewer_tool ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* tool = base::json_text ( args, "tool", "" );
+
+	if ( base::equal ( tool, "select" ) ) {
+		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::SELECT );
+	} else if ( base::equal ( tool, "pen" ) ) {
+		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PEN );
+	} else {
+		error.add ( "tool must be select or pen" );
+
+		return false;
+	}
+
+	base::json_put ( result, "tool", tool );
+
+	return true;
+}
+
+bool studio::viewer_tool_select ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::SELECT );
+	base::json_put ( result, "tool", "select" );
+
+	return true;
+}
+
+bool studio::viewer_tool_pen ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PEN );
+	base::json_put ( result, "tool", "pen" );
 
 	return true;
 }
@@ -352,6 +385,9 @@ void studio::viewer_actions_add ( ) {
 	actions::with_number ( view, "orbit_down", false, "For a custom view: degrees it looks down from above (negative) or up from below, -89 to 89" );
 	actions::with_number ( view, "distance", false, "For a custom view: how far away it is, as a multiple of the standard camera distance, 0.2 to 20" );
 	actions::with_number ( actions::registry_add ( "viewer_layout", "Viewer layout", "View", "Splits the viewer into 1, 2 or 4 views, each with its own 3D view; click a view to make it the active one.", viewer_layout, false ), "views", true, "1, 2 or 4" );
+	actions::with_text ( actions::registry_add ( "viewer_tool", "Viewer tool", "View", "Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it).", viewer_tool, false ), "tool", true, "select or pen" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_select", "Selection tool", "View", "Switches the viewer to the selection tool.", viewer_tool_select, false ), "V" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_pen", "Pen tool", "View", "Switches the viewer to the pen tool for drawing masks.", viewer_tool_pen, false ), "G" );
 	actions::with_keys ( actions::registry_add ( "viewer_front", "Front view", "View", "Shows the 3D scene straight from the front in the active pane.", viewer_front, false ), "F10" );
 	actions::with_keys ( actions::registry_add ( "viewer_custom", "Custom view 1", "View", "Shows custom view 1 in the active pane; drag to orbit it and use the wheel to move closer.", viewer_custom, false ), "F11" );
 	actions::with_keys ( actions::registry_add ( "viewer_camera", "Active camera view", "View", "Shows the scene through the active camera in the active pane.", viewer_camera, false ), "F12" );

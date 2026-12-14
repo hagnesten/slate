@@ -13,6 +13,7 @@
 #include "studio/frame/frame.h"
 #include "comp/layer/layer.h"
 #include "comp/property/property.h"
+#include "comp/mask_edit/mask_edit.h"
 #include "actions/registry/registry.h"
 #include "base/strings/strings.h"
 
@@ -418,4 +419,124 @@ bool proof::viewer_handles_drag_layers ( ) {
 	comp::project_reset ( );
 
 	return moved && stretched && turned && rotated_scale && even && anchored && undone && keyed && parented && refused && found && dragged && shifted && hand_scaled && cleared && picked;
+}
+
+bool proof::viewer_point_is ( const comp::composition& open, const char* layer, int32_t mask, int32_t index, float x, float y ) {
+	for ( const comp::layer& each : open.layers ) {
+		if ( !base::equal ( each.name.get ( ), layer ) || mask >= each.masks.count ( ) )
+			continue;
+
+		comp::bezier path;
+
+		comp::mask_points ( each.masks [ mask ], open.time, path );
+
+		return index < comp::bezier_count ( path ) && base::absolute ( path.values [ index * 6 ] - x ) < 0.01f && base::absolute ( path.values [ index * 6 + 1 ] - y ) < 0.01f;
+	}
+
+	return false;
+}
+
+bool proof::viewer_masks_edit_by_hand ( ) {
+	base::writer out;
+	studio::frame_state kept_frame = studio::frame_now;
+	workbench::viewer_state kept = workbench::viewer_now;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::viewer_now = workbench::viewer_state ( );
+
+	comp::composition* open = actions::script_run ( "comp_create name=Cut width=400 height=300\nlayer_add_solid name=Plate color=#ffffff width=200 height=100\nproperty_set property=position value=200,150\nmask_add layer=Plate shape=rectangle x=100 y=50 width=100 height=60", out ) == 0 ? comp::project_find ( "Cut" ) : nullptr;
+
+	if ( !open )
+		return false;
+
+	open->background [ 3 ] = 0.0f;
+
+	comp::layer* plate = comp::composition_find ( *open, "Plate" );
+	bool converted = actions::script_run ( "mask_point_move layer=Plate index=2 x=170 y=10", out ) == 0 && plate->masks [ 0 ].form.is ( "path" ) && viewer_point_is ( *open, "Plate", 0, 0, 50.0f, 20.0f ) && viewer_point_is ( *open, "Plate", 0, 1, 170.0f, 10.0f ) && viewer_point_is ( *open, "Plate", 0, 2, 150.0f, 80.0f );
+	bool split = actions::script_run ( "mask_point_add layer=Plate segment=1 t=0.5", out ) == 0 && viewer_point_is ( *open, "Plate", 0, 1, 110.0f, 15.0f ) && viewer_point_is ( *open, "Plate", 0, 2, 170.0f, 10.0f );
+	bool handled = actions::script_run ( "mask_point_move layer=Plate index=2 part=out x=130 y=15", out ) == 0;
+	comp::bezier path;
+
+	plate = comp::composition_find ( *open, "Plate" );
+	comp::mask_points ( plate->masks [ 0 ], open->time, path );
+	handled = handled && path.values [ 6 + 4 ] == 20.0f && path.values [ 6 + 5 ] == 0.0f && path.values [ 6 + 2 ] == -20.0f && path.values [ 6 + 3 ] == 0.0f;
+
+	bool near = actions::script_run ( "mask_point_add layer=Plate x=160 y=50", out ) == 0;
+
+	plate = comp::composition_find ( *open, "Plate" );
+	comp::mask_points ( plate->masks [ 0 ], open->time, path );
+	near = near && comp::bezier_count ( path ) == 6;
+
+	bool removed = actions::script_run ( "mask_point_remove layer=Plate index=6\nmask_point_remove layer=Plate index=2\nmask_point_remove layer=Plate index=1", out ) == 0;
+
+	plate = comp::composition_find ( *open, "Plate" );
+	comp::mask_points ( plate->masks [ 0 ], open->time, path );
+	removed = removed && comp::bezier_count ( path ) == 3 && actions::script_run ( "mask_point_remove layer=Plate index=1", out ) == 1;
+
+	bool penned = actions::script_run ( "mask_pen layer=Plate x=10 y=10\nmask_pen layer=Plate x=60 y=10\nmask_pen layer=Plate x=60 y=60 out_x=80 out_y=60\nmask_pen layer=Plate x=11 y=11", out ) == 0;
+
+	plate = comp::composition_find ( *open, "Plate" );
+	penned = penned && plate->masks.count ( ) == 2 && plate->masks [ 1 ].path.closed;
+
+	if ( penned ) {
+		comp::mask_points ( plate->masks [ 1 ], open->time, path );
+		penned = comp::bezier_count ( path ) == 3 && path.closed && path.values [ 12 + 4 ] == 20.0f && path.values [ 12 + 2 ] == -20.0f;
+	}
+
+	draw::canvas frame;
+
+	comp::compose_frame ( *open, 0.0, frame );
+
+	bool cut = frame.width == 400 && frame.rgba [ ( ( 100 + 15 ) * 400 + 100 + 35 ) * 4 + 3 ] > 0.5f && frame.rgba [ ( ( 100 + 50 ) * 400 + 100 + 15 ) * 4 + 3 ] < 0.01f;
+	bool keyed = actions::script_run ( "mask_path_key layer=Plate mask=1 time=0 points=\"50,20 170,10 150,80\"\ncomp_time time=1\nmask_point_move layer=Plate mask=1 index=1 x=40 y=30", out ) == 0;
+
+	plate = comp::composition_find ( *open, "Plate" );
+	keyed = keyed && plate->masks [ 0 ].shapes.count ( ) == 2 && viewer_point_is ( *open, "Plate", 0, 0, 40.0f, 30.0f );
+	actions::script_run ( "comp_time time=0", out );
+	keyed = keyed && viewer_point_is ( *open, "Plate", 0, 0, 50.0f, 20.0f );
+
+	bool refused = actions::script_run ( "mask_point_move layer=Plate mask=1 index=99 x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=1 index=1 part=side x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 segment=9", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 x=390 y=290", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=7 index=1 x=0 y=0", out ) == 1 && actions::script_run ( "viewer_tool tool=brush", out ) == 1;
+
+	draw::surface page;
+
+	actions::script_run ( "layer_select layer=Plate\nviewer_tool tool=pen", out );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+	viewer_frame ( page, 10.0f, 10.0f, false, false, false, false, 0.0 );
+
+	const float points [ 6 ] = { 182.0f, 30.0f, 196.0f, 30.0f, 196.0f, 90.0f };
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+		float sx = workbench::viewer_screen_x ( points [ i * 2 ] + 100.0f );
+		float sy = workbench::viewer_screen_y ( points [ i * 2 + 1 ] + 100.0f );
+
+		viewer_frame ( page, sx, sy, true, true, false, false, 0.1 + i * 0.1 );
+		viewer_frame ( page, sx, sy, false, false, true, false, 0.15 + i * 0.1 );
+	}
+
+	viewer_frame ( page, workbench::viewer_screen_x ( 282.0f ), workbench::viewer_screen_y ( 130.0f ), true, true, false, false, 0.5 );
+	viewer_frame ( page, workbench::viewer_screen_x ( 282.0f ), workbench::viewer_screen_y ( 130.0f ), false, false, true, false, 0.55 );
+	plate = comp::composition_find ( *open, "Plate" );
+
+	bool hand_pen = plate->masks.count ( ) == 3 && plate->masks [ 2 ].path.closed && viewer_point_is ( *open, "Plate", 2, 1, 196.0f, 30.0f ) && comp::history_now.holding == 0;
+	int32_t before_drag = comp::history_now.past.count ( );
+	float scale = workbench::viewer_now.scale;
+
+	actions::script_run ( "viewer_tool tool=select", out );
+
+	float vx = workbench::viewer_screen_x ( 296.0f );
+	float vy = workbench::viewer_screen_y ( 130.0f );
+
+	viewer_drag ( page, vx, vy, vx + 30.0f, vy + 15.0f, false, 0.7 );
+
+	bool hand_drag = viewer_point_is ( *open, "Plate", 2, 1, 196.0f + 30.0f / scale, 30.0f + 15.0f / scale ) && comp::history_now.past.count ( ) == before_drag + 1 && comp::history_now.holding == 0;
+	bool undone = comp::history_undo ( ) && viewer_point_is ( *open, "Plate", 2, 1, 196.0f, 30.0f );
+
+	studio::frame_now = kept_frame;
+	workbench::viewer_now = kept;
+	studio::stage_forget ( );
+	comp::project_reset ( );
+
+	return converted && split && handled && near && removed && penned && cut && keyed && refused && hand_pen && hand_drag && undone;
 }

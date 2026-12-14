@@ -64,6 +64,7 @@ SOURCES = \
 	src/actions/listen_actions/listen_actions.cpp \
 	src/actions/look_actions/look_actions.cpp \
 	src/actions/mask_actions/mask_actions.cpp \
+	src/actions/mask_point_actions/mask_point_actions.cpp \
 	src/actions/multicam_actions/multicam_actions.cpp \
 	src/actions/paint_actions/paint_actions.cpp \
 	src/actions/plane_actions/plane_actions.cpp \
@@ -117,6 +118,7 @@ SOURCES = \
 	src/comp/letters/letters.cpp \
 	src/comp/look/look.cpp \
 	src/comp/mask/mask.cpp \
+	src/comp/mask_edit/mask_edit.cpp \
 	src/comp/mix/mix.cpp \
 	src/comp/nodes/nodes.cpp \
 	src/comp/operators/operators.cpp \
@@ -492,6 +494,7 @@ SOURCES = \
 	src/workbench/views/viewer/viewer.cpp \
 	src/workbench/views/viewer_display/viewer_display.cpp \
 	src/workbench/views/viewer_handles/viewer_handles.cpp \
+	src/workbench/views/viewer_masks/viewer_masks.cpp \
 	src/workbench/views/viewer_options/viewer_options.cpp \
 	src/workbench/views/viewer_overlay/viewer_overlay.cpp \
 	src/workbench/views/viewer_panes/viewer_panes.cpp
@@ -521,6 +524,7 @@ HEADERS = \
 	src/actions/listen_actions/listen_actions.h \
 	src/actions/look_actions/look_actions.h \
 	src/actions/mask_actions/mask_actions.h \
+	src/actions/mask_point_actions/mask_point_actions.h \
 	src/actions/multicam_actions/multicam_actions.h \
 	src/actions/paint_actions/paint_actions.h \
 	src/actions/plane_actions/plane_actions.h \
@@ -576,6 +580,7 @@ HEADERS = \
 	src/comp/letters/letters.h \
 	src/comp/look/look.h \
 	src/comp/mask/mask.h \
+	src/comp/mask_edit/mask_edit.h \
 	src/comp/mix/mix.h \
 	src/comp/nodes/nodes.h \
 	src/comp/operators/operators.h \
@@ -989,6 +994,7 @@ HEADERS = \
 	src/workbench/views/viewer/viewer.h \
 	src/workbench/views/viewer_display/viewer_display.h \
 	src/workbench/views/viewer_handles/viewer_handles.h \
+	src/workbench/views/viewer_masks/viewer_masks.h \
 	src/workbench/views/viewer_options/viewer_options.h \
 	src/workbench/views/viewer_overlay/viewer_overlay.h \
 	src/workbench/views/viewer_panes/viewer_panes.h
