@@ -69,6 +69,59 @@ void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32
 	target.clip = kept;
 }
 
+void workbench::timeline_beats ( const comp::composition& open, draw::rect lined, draw::rect ruler, float pixels_per_second ) {
+	draw::surface& target = *studio::stage_now.target;
+	double beat = 60.0 / open.grid.tempo;
+	float spacing = static_cast < float > ( beat ) * pixels_per_second;
+	int32_t bar = base::most ( open.grid.bar, 1 );
+
+	if ( spacing * static_cast < float > ( bar ) < studio::px ( 6.0f ) )
+		return;
+
+	int32_t first = base::most ( static_cast < int32_t > ( ( ( target.clip.x - lined.x ) / pixels_per_second - static_cast < float > ( open.grid.first ) ) / static_cast < float > ( beat ) ) - 1, 0 );
+
+	for ( int32_t i = first; open.grid.first + i * beat <= open.duration; i++ ) {
+		float x = base::round ( lined.x + static_cast < float > ( open.grid.first + i * beat ) * pixels_per_second );
+		bool down = ( ( ( i - open.grid.downbeat ) % bar ) + bar ) % bar == 0;
+
+		if ( x > target.clip.x + target.clip.w )
+			break;
+
+		if ( !down && spacing < studio::px ( 6.0f ) )
+			continue;
+
+		float tall = down ? ruler.h * 0.6f : studio::px ( 7.0f );
+
+		draw::fill ( target, draw::rect { x, ruler.y + ruler.h - tall, 1.0f, tall }, studio::ink ( down ? studio::tone::ACCENT : studio::tone::INK_SOFT, down ? 0.85f : 0.6f ) );
+	}
+}
+
+void workbench::timeline_bar_lines ( const comp::composition& open, draw::rect lined, draw::rect lanes, float pixels_per_second ) {
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	double bar_length = 60.0 / open.grid.tempo * static_cast < double > ( base::most ( open.grid.bar, 1 ) );
+	double start = open.grid.first + 60.0 / open.grid.tempo * static_cast < double > ( open.grid.downbeat );
+
+	if ( static_cast < float > ( bar_length ) * pixels_per_second < studio::px ( 6.0f ) )
+		return;
+
+	target.clip = draw::overlap ( kept, lanes );
+
+	for ( double at = start; at <= open.duration; at += bar_length ) {
+		float x = base::round ( lined.x + static_cast < float > ( at ) * pixels_per_second );
+
+		if ( x < target.clip.x )
+			continue;
+
+		if ( x > target.clip.x + target.clip.w )
+			break;
+
+		draw::fill ( target, draw::rect { x, lanes.y, 1.0f, lanes.h }, studio::ink ( studio::tone::ACCENT, 0.22f ) );
+	}
+
+	target.clip = kept;
+}
+
 void workbench::timeline_cached ( const comp::composition& open, draw::rect ruler, float pixels_per_second ) {
 	draw::surface& target = *studio::stage_now.target;
 	uint64_t key = preview_key ( );
@@ -302,6 +355,9 @@ void workbench::timeline_view ( draw::rect area ) {
 		draw::fill ( target, draw::rect { x, ruler.y + studio::px ( 4.0f ), 1.0f, ruler.h - studio::px ( 4.0f ) }, studio::ink ( studio::tone::ACCENT ) );
 	}
 
+	if ( open && open->grid.tempo > 0.0 )
+		timeline_beats ( *open, lined, ruler, pixels_per_second );
+
 	target.clip = kept;
 
 	if ( open && studio::stage_drag ( studio::stage_id ( "timeline_scrub" ), ruler ) )
@@ -339,6 +395,9 @@ void workbench::timeline_view ( draw::rect area ) {
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );
 	studio::divider_across ( ruler.x, ruler.y + ruler.h - 1.0f, ruler.w );
 	studio::divider_down ( names.x + names.w - 1.0f, clock.y, clock.h + names.h );
+
+	if ( listing && open->grid.tempo > 0.0 )
+		timeline_bar_lines ( *open, lined, draw::rect { body.x, body.y, lanes_seen.w, lanes_seen.h }, pixels_per_second );
 
 	float head = lined.x + ( open ? static_cast < float > ( open->time ) * pixels_per_second : 0.0f );
 

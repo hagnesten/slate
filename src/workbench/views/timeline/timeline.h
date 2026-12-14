@@ -19,6 +19,10 @@ namespace workbench {
 
 	void timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate );
 
+	void timeline_beats ( const comp::composition& open, draw::rect lined, draw::rect ruler, float pixels_per_second );
+
+	void timeline_bar_lines ( const comp::composition& open, draw::rect lined, draw::rect lanes, float pixels_per_second );
+
 	void timeline_cached ( const comp::composition& open, draw::rect ruler, float pixels_per_second );
 
 	void timeline_playhead ( draw::rect ruler, draw::rect lanes, float x );
