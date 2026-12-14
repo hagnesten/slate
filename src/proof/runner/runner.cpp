@@ -4,6 +4,7 @@
 #include "proof/studio_proof/studio_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
 #include "proof/comp_proof/comp_proof.h"
+#include "proof/beat_proof/beat_proof.h"
 #include "proof/draw_proof/draw_proof.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "proof/fx_proof/fx_proof.h"
@@ -291,7 +292,9 @@ const proof::entry proof::entries [ ] = {
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture },
-	{ "cuts_land_on_their_frames", cuts_land_on_their_frames }
+	{ "cuts_land_on_their_frames", cuts_land_on_their_frames },
+	{ "beat_grid_reads_known_tempos", beat_grid_reads_known_tempos },
+	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );
