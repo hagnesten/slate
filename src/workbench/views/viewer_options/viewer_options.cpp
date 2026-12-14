@@ -28,6 +28,15 @@ void workbench::viewer_option_call ( const char* action, const char* key, const 
 	actions::registry_call ( action, args, result, error );
 }
 
+void workbench::viewer_option_number ( const char* action, const char* key, double value ) {
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	base::json_put ( args, key, value );
+	actions::registry_call ( action, args, result, error );
+}
+
 void workbench::viewer_option_flag ( const char* key, bool value ) {
 	base::json args;
 	base::json result;
@@ -37,25 +46,52 @@ void workbench::viewer_option_flag ( const char* key, bool value ) {
 	actions::registry_call ( "viewer_set", args, result, error );
 }
 
-bool workbench::viewer_option_button ( draw::rect& strip, uint64_t id, const char* text, bool lit ) {
-	float wide = studio::button_width ( text, draw::icon::NONE );
+draw::rect workbench::viewer_option_cell ( viewer_strip& strip, float wide, float gap ) {
 	float tall = studio::px ( 24.0f );
 
-	if ( wide > strip.w )
+	if ( strip.x + wide > strip.right && strip.x > strip.left ) {
+		strip.x = strip.left;
+		strip.y += strip.row;
+		strip.rows++;
+	}
+
+	draw::rect cell { strip.x, strip.y + base::floor ( ( strip.row - tall ) * 0.5f ), wide, tall };
+
+	strip.x += wide + gap;
+
+	return cell;
+}
+
+bool workbench::viewer_option_button ( viewer_strip& strip, uint64_t id, const char* text, bool lit ) {
+	draw::rect cell = viewer_option_cell ( strip, studio::button_width ( text, draw::icon::NONE ), studio::px ( 4.0f ) );
+
+	if ( !strip.drawing )
 		return false;
-
-	draw::rect cell { strip.x, strip.y + base::floor ( ( strip.h - tall ) * 0.5f ), wide, tall };
-
-	strip.x += wide + studio::px ( 4.0f );
-	strip.w -= wide + studio::px ( 4.0f );
 
 	return studio::button ( id, cell, text, lit ? studio::button_kind::PRIMARY : studio::button_kind::QUIET );
 }
 
+int32_t workbench::viewer_options_rows ( float width ) {
+	draw::rect area { 0.0f, 0.0f, width, studio::px ( viewer_options_height ) };
+
+	return viewer_options_lay ( area, false );
+}
+
 void workbench::viewer_options ( draw::rect strip, const comp::composition& open ) {
+	viewer_options_lay ( strip, true );
+}
+
+int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 	viewer_state& now = viewer_now;
 	uint64_t id = studio::stage_id ( "viewer_options" );
-	draw::rect left { strip.x + studio::px ( 8.0f ), strip.y, strip.w - studio::px ( 16.0f ), strip.h };
+	viewer_strip left;
+
+	left.left = area.x + studio::px ( 8.0f );
+	left.right = area.x + area.w - studio::px ( 8.0f );
+	left.x = left.left;
+	left.y = area.y;
+	left.row = studio::px ( viewer_options_height );
+	left.drawing = drawing;
 	const char* resolutions [ studio::viewer_resolution_count ] = { "Auto", "Full", "Half", "Third", "Quarter" };
 	const char* channels [ static_cast < int32_t > ( viewer_channel::COUNT ) ] = { "RGB", "Red", "Green", "Blue", "Alpha", "Straight" };
 	base::writer zoom;
@@ -90,10 +126,9 @@ void workbench::viewer_options ( draw::rect strip, const comp::composition& open
 
 	exposure.add ( "Exposure " ).add ( now.exposure >= 0.0f ? "+" : "" ).fixed ( now.exposure, 1 );
 
-	float wide = studio::button_width ( exposure.get ( ), draw::icon::NONE );
+	draw::rect cell = viewer_option_cell ( left, studio::button_width ( exposure.get ( ), draw::icon::NONE ), studio::px ( 8.0f ) );
 
-	if ( wide <= left.w ) {
-		draw::rect cell { left.x, left.y + base::floor ( ( left.h - studio::px ( 24.0f ) ) * 0.5f ), wide, studio::px ( 24.0f ) };
+	if ( drawing ) {
 		uint64_t scrub = studio::stage_id ( "exposure", id );
 		bool held = studio::stage_now.held == scrub;
 
@@ -114,9 +149,20 @@ void workbench::viewer_options ( draw::rect strip, const comp::composition& open
 
 		draw::fill_round ( *studio::stage_now.target, cell, studio::px ( studio::radius_control ), studio::ink ( lit ? studio::tone::ACCENT : studio::tone::RAISED, lit ? 1.0f : 0.6f + 0.4f * studio::stage_glow ( scrub, cell ) ) );
 		studio::label ( cell, exposure.get ( ), draw::type_role::BODY, studio::ink ( lit ? studio::tone::ACCENT_INK : studio::tone::INK ), studio::align::CENTER );
-		left.x += wide + studio::px ( 8.0f );
-		left.w -= wide + studio::px ( 8.0f );
 	}
+
+	int32_t look = static_cast < int32_t > ( now.views [ now.pane ] );
+	const char* layouts [ 3 ] = { "1 view", "2 views", "4 views" };
+	const double layout_counts [ 3 ] = { 1.0, 2.0, 4.0 };
+	int32_t layout = now.layout == 4 ? 2 : now.layout == 2 ? 1 : 0;
+
+	if ( viewer_option_button ( left, studio::stage_id ( "look", id ), comp::look_titles [ look ], look > 0 ) )
+		viewer_option_call ( "viewer_view3d", "view", comp::look_names [ ( look + 1 ) % comp::look_count ] );
+
+	if ( viewer_option_button ( left, studio::stage_id ( "layout", id ), layouts [ layout ], layout > 0 ) )
+		viewer_option_number ( "viewer_layout", "views", layout_counts [ ( layout + 1 ) % 3 ] );
+
+	left.x += studio::px ( 4.0f );
 
 	const char* toggles [ viewer_toggle_count ] = { "Rulers", "Guides", "Grid", "Thirds", "Safe", "Edges" };
 	const char* keys [ viewer_toggle_count ] = { "rulers", "guides", "grid", "thirds", "safe", "boundary" };
@@ -131,4 +177,6 @@ void workbench::viewer_options ( draw::rect strip, const comp::composition& open
 
 	if ( now.snapshot.width > 0 && viewer_option_button ( left, studio::stage_id ( "show", id ), "Show snapshot", now.snapshot_shown ) )
 		viewer_option_call ( "viewer_snapshot_show", nullptr, nullptr );
+
+	return left.rows;
 }

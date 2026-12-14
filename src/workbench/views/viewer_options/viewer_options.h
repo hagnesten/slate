@@ -8,11 +8,29 @@ namespace workbench {
 
 	constexpr int32_t viewer_toggle_count = 6;
 
+	struct viewer_strip {
+		float left = 0.0f;
+		float right = 0.0f;
+		float x = 0.0f;
+		float y = 0.0f;
+		float row = 0.0f;
+		int32_t rows = 1;
+		bool drawing = false;
+	};
+
 	void viewer_option_call ( const char* action, const char* key, const char* value );
+
+	void viewer_option_number ( const char* action, const char* key, double value );
 
 	void viewer_option_flag ( const char* key, bool value );
 
-	bool viewer_option_button ( draw::rect& strip, uint64_t id, const char* text, bool lit );
+	draw::rect viewer_option_cell ( viewer_strip& strip, float wide, float gap );
+
+	bool viewer_option_button ( viewer_strip& strip, uint64_t id, const char* text, bool lit );
+
+	int32_t viewer_options_rows ( float width );
 
 	void viewer_options ( draw::rect strip, const comp::composition& open );
+
+	int32_t viewer_options_lay ( draw::rect area, bool drawing );
 }

@@ -14,6 +14,7 @@
 #include "workbench/views/viewer_display/viewer_display.h"
 #include "workbench/views/viewer_overlay/viewer_overlay.h"
 #include "workbench/views/viewer_options/viewer_options.h"
+#include "workbench/views/viewer_panes/viewer_panes.h"
 #include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -214,13 +215,20 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
 
 	if ( open ) {
-		draw::rect strip = studio::cut_top ( body, studio::px ( viewer_options_height ) );
+		draw::rect strip = studio::cut_top ( body, studio::px ( viewer_options_height ) * static_cast < float > ( viewer_options_rows ( body.w ) ) );
 
 		viewer_options ( strip, *open );
 		studio::divider_across ( strip.x, strip.y + strip.h - 1.0f, strip.w );
 	}
 
 	draw::rect stage = open && viewer_now.angles && open->angles.count ( ) >= 2 ? viewer_angles ( body, *open ) : body;
+
+	if ( open ) {
+		stage = viewer_panes ( stage, *open );
+		comp::look_now.view = viewer_now.views [ viewer_now.pane ];
+	}
+
+	bool orbiting = open && comp::look_now.view >= comp::look_kind::CUSTOM_1 && viewer_now.zoom <= 0.0f;
 	draw::rect across { };
 	draw::rect down { };
 
@@ -235,7 +243,10 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
 	draw::rect kept_clip = target.clip;
 
-	if ( open && studio::stage_over ( stage ) && studio::stage_now.mouse.wheel != 0.0f && !studio::stage_now.mouse.wheel_shift ) {
+	if ( orbiting )
+		viewer_orbit ( stage );
+
+	if ( open && !orbiting && studio::stage_over ( stage ) && studio::stage_now.mouse.wheel != 0.0f && !studio::stage_now.mouse.wheel_shift ) {
 		viewer_zoom_at ( stage, *open, viewer_zoom_next ( base::most ( viewer_now.scale, 0.001f ), studio::stage_now.mouse.wheel > 0.0f ? 1 : -1 ), studio::stage_now.mouse.x, studio::stage_now.mouse.y, margin );
 		canvas = viewer_place ( stage, *open, margin );
 	}
@@ -331,8 +342,14 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	target.clip = kept_clip;
 
-	if ( open )
+	if ( open ) {
 		viewer_overlays ( stage, across, down, *open );
+
+		if ( viewer_now.layout > 1 || comp::look_now.view != comp::look_kind::ACTIVE )
+			viewer_pane_title ( stage, comp::look_now.view, viewer_now.layout > 1 );
+
+		comp::look_now.view = comp::look_kind::ACTIVE;
+	}
 
 	studio::divider_across ( bar.x, bar.y, bar.w );
 	viewer_transport ( bar );
