@@ -1,0 +1,102 @@
+#pragma once
+
+#include "script/ast/ast.h"
+#include "script/code/code.h"
+
+namespace script {
+	struct local_slot {
+		base::text name;
+		int32_t depth = 0;
+		bool captured = false;
+	};
+
+	struct loop_mark {
+		base::list < int32_t > breaks;
+		base::list < int32_t > continues;
+		int32_t slot_base = 0;
+		bool choice = false;
+	};
+
+	struct function_state {
+		int32_t proto = 0;
+		int32_t parent = -1;
+		base::list < local_slot > locals;
+		base::list < base::text > up_names;
+		base::list < loop_mark > loops;
+		int32_t depth = 0;
+		bool top = false;
+	};
+
+	struct compiler {
+		program* out = nullptr;
+		tree* source = nullptr;
+		base::list < function_state > states;
+		base::writer* error = nullptr;
+		bool failed = false;
+		base::list < base::text > included;
+		base::text folder;
+		int32_t include_depth = 0;
+	};
+
+	constexpr int32_t include_limit = 16;
+
+	constexpr int32_t local_limit = 250;
+
+	function_state& compiler_state ( compiler& c );
+
+	proto& compiler_proto ( compiler& c );
+
+	const node& compiler_node ( compiler& c, int32_t at );
+
+	bool compiler_fail ( compiler& c, int32_t at, const char* message );
+
+	int32_t compiler_emit ( compiler& c, code_op what, int32_t at );
+
+	int32_t compiler_jump ( compiler& c, code_op what, int32_t at );
+
+	void compiler_patch ( compiler& c, int32_t operand );
+
+	void compiler_patch_to ( compiler& c, int32_t operand, int32_t target );
+
+	int32_t compiler_here ( compiler& c );
+
+	int32_t compiler_text ( compiler& c, const char* text );
+
+	int32_t local_declare ( compiler& c, const char* name, int32_t at );
+
+	int32_t local_find ( const function_state& state, const char* name );
+
+	int32_t up_find ( compiler& c, int32_t state, const char* name );
+
+	void scope_begin ( compiler& c );
+
+	void scope_end ( compiler& c );
+
+	void compile_name_get ( compiler& c, int32_t at, const char* name );
+
+	void compile_name_set ( compiler& c, int32_t at, const char* name );
+
+	void compile_args ( compiler& c, int32_t call, int32_t first, int32_t& count, bool& named );
+
+	void compile_assign ( compiler& c, int32_t at );
+
+	void compile_expression ( compiler& c, int32_t at );
+
+	void compile_function ( compiler& c, int32_t at );
+
+	void compile_block ( compiler& c, int32_t at );
+
+	void compile_loop_exit ( compiler& c, int32_t at, bool leave );
+
+	void compile_for ( compiler& c, int32_t at );
+
+	void compile_for_in ( compiler& c, int32_t at );
+
+	void compile_switch ( compiler& c, int32_t at );
+
+	void compile_include ( compiler& c, int32_t at );
+
+	void compile_statement ( compiler& c, int32_t at );
+
+	bool compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error );
+}

@@ -1,0 +1,261 @@
+#include "script/value/value.h"
+#include "base/memory/memory.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+script::value script::make_none ( ) {
+	return value ( );
+}
+
+script::value script::make_bool ( bool flag ) {
+	value made;
+
+	made.type = kind::BOOL;
+	made.flag = flag;
+
+	return made;
+}
+
+script::value script::make_int ( int64_t whole ) {
+	value made;
+
+	made.type = kind::INT;
+	made.whole = whole;
+
+	return made;
+}
+
+script::value script::make_real ( double real ) {
+	value made;
+
+	made.type = kind::REAL;
+	made.real = real;
+
+	return made;
+}
+
+script::object* script::heap_new ( heap& from, kind type ) {
+	object* made = static_cast < object* > ( base::allocate ( sizeof ( object ) ) );
+
+	new ( made ) object ( );
+	made->type = type;
+	from.all.push ( made );
+	from.bytes += static_cast < int64_t > ( sizeof ( object ) );
+
+	return made;
+}
+
+void script::heap_clear ( heap& from ) {
+	for ( object* each : from.all ) {
+		each->~object ( );
+		base::release ( each );
+	}
+
+	from.all.clear ( );
+	from.bytes = 0;
+}
+
+script::value script::make_text ( heap& from, const char* text ) {
+	return make_text ( from, text, static_cast < int32_t > ( base::length ( text ) ) );
+}
+
+script::value script::make_text ( heap& from, const char* text, int32_t size ) {
+	value made;
+
+	made.type = kind::TEXT;
+	made.ref = heap_new ( from, kind::TEXT );
+	made.ref->text = base::text ( text, size );
+	from.bytes += size;
+
+	return made;
+}
+
+script::value script::make_list ( heap& from ) {
+	value made;
+
+	made.type = kind::LIST;
+	made.ref = heap_new ( from, kind::LIST );
+
+	return made;
+}
+
+script::value script::make_map ( heap& from ) {
+	value made;
+
+	made.type = kind::MAP;
+	made.ref = heap_new ( from, kind::MAP );
+
+	return made;
+}
+
+bool script::truthy ( const value& one ) {
+	switch ( one.type ) {
+		case kind::NONE:
+			return false;
+		case kind::BOOL:
+			return one.flag;
+		case kind::INT:
+			return one.whole != 0;
+		case kind::REAL:
+			return one.real != 0.0 && one.real == one.real;
+		case kind::TEXT:
+			return one.ref->text.size > 0;
+		case kind::LIST:
+			return one.ref->items.count ( ) > 0;
+		case kind::MAP:
+			return one.ref->keys.count ( ) > 0;
+		default:
+			return true;
+	}
+}
+
+bool script::numeric ( const value& one ) {
+	return one.type == kind::INT || one.type == kind::REAL || one.type == kind::BOOL;
+}
+
+double script::as_real ( const value& one ) {
+	if ( one.type == kind::INT )
+		return static_cast < double > ( one.whole );
+
+	if ( one.type == kind::BOOL )
+		return one.flag ? 1.0 : 0.0;
+
+	return one.real;
+}
+
+bool script::same ( const value& a, const value& b ) {
+	if ( numeric ( a ) && numeric ( b ) ) {
+		if ( a.type == kind::INT && b.type == kind::INT )
+			return a.whole == b.whole;
+
+		return as_real ( a ) == as_real ( b );
+	}
+
+	if ( a.type != b.type )
+		return false;
+
+	if ( a.type == kind::NONE )
+		return true;
+
+	if ( a.type == kind::TEXT )
+		return a.ref->text.size == b.ref->text.size && base::same ( a.ref->text.get ( ), b.ref->text.get ( ), a.ref->text.size );
+
+	if ( a.type == kind::LIST ) {
+		if ( a.ref->items.count ( ) != b.ref->items.count ( ) )
+			return false;
+
+		for ( int32_t i = 0; i < a.ref->items.count ( ); i++ )
+			if ( !same ( a.ref->items [ i ], b.ref->items [ i ] ) )
+				return false;
+
+		return true;
+	}
+
+	if ( a.type == kind::MAP ) {
+		if ( a.ref->keys.count ( ) != b.ref->keys.count ( ) )
+			return false;
+
+		for ( int32_t i = 0; i < a.ref->keys.count ( ); i++ ) {
+			int32_t at = map_find ( *b.ref, a.ref->keys [ i ] );
+
+			if ( at < 0 || !same ( a.ref->items [ i ], b.ref->items [ at ] ) )
+				return false;
+		}
+
+		return true;
+	}
+
+	return a.ref == b.ref;
+}
+
+const char* script::type_name ( const value& one ) {
+	const char* names [ 10 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell" };
+
+	return names [ static_cast < int32_t > ( one.type ) ];
+}
+
+void script::write_value ( const value& one, base::writer& out, bool quoted ) {
+	switch ( one.type ) {
+		case kind::NONE:
+			out.add ( "null" );
+			break;
+		case kind::BOOL:
+			out.add ( one.flag ? "true" : "false" );
+			break;
+		case kind::INT:
+			out.number ( one.whole );
+			break;
+		case kind::REAL:
+			base::write_shortest ( out, one.real );
+			break;
+		case kind::TEXT:
+			if ( quoted )
+				base::write_quoted ( out, one.ref->text.get ( ) );
+			else
+				out.add ( one.ref->text.get ( ) );
+
+			break;
+		case kind::LIST:
+			out.add ( "[" );
+
+			for ( int32_t i = 0; i < one.ref->items.count ( ); i++ ) {
+				if ( i > 0 )
+					out.add ( ", " );
+
+				write_value ( one.ref->items [ i ], out, true );
+			}
+
+			out.add ( "]" );
+			break;
+		case kind::MAP:
+			out.add ( "{" );
+
+			for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
+				if ( i > 0 )
+					out.add ( ", " );
+
+				write_value ( one.ref->keys [ i ], out, true );
+				out.add ( ": " );
+				write_value ( one.ref->items [ i ], out, true );
+			}
+
+			out.add ( "}" );
+			break;
+		default:
+			out.add ( "<function>" );
+			break;
+	}
+}
+
+int32_t script::map_find ( const object& map, const value& key ) {
+	for ( int32_t i = 0; i < map.keys.count ( ); i++ )
+		if ( same ( map.keys [ i ], key ) )
+			return i;
+
+	return -1;
+}
+
+script::value script::map_get ( const object& map, const char* key ) {
+	for ( int32_t i = 0; i < map.keys.count ( ); i++ )
+		if ( map.keys [ i ].type == kind::TEXT && base::equal ( map.keys [ i ].ref->text.get ( ), key ) )
+			return map.items [ i ];
+
+	return value ( );
+}
+
+void script::map_put ( object& map, const value& key, const value& item ) {
+	int32_t at = map_find ( map, key );
+
+	if ( at >= 0 ) {
+		map.items [ at ] = item;
+
+		return;
+	}
+
+	map.keys.push ( key );
+	map.items.push ( item );
+}
+
+void script::map_put ( heap& from, object& map, const char* key, const value& item ) {
+	map_put ( map, make_text ( from, key ), item );
+}

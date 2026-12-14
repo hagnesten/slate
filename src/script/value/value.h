@@ -1,0 +1,90 @@
+#pragma once
+
+#include "base/list/list.h"
+#include "base/text/text.h"
+#include "base/writer/writer.h"
+
+namespace script {
+	enum class kind : uint8_t {
+		NONE,
+		BOOL,
+		INT,
+		REAL,
+		TEXT,
+		LIST,
+		MAP,
+		FUNCTION,
+		NATIVE,
+		CELL
+	};
+
+	struct object;
+
+	struct value {
+		kind type = kind::NONE;
+		bool flag = false;
+		int64_t whole = 0;
+		double real = 0.0;
+		object* ref = nullptr;
+	};
+
+	struct object {
+		kind type = kind::NONE;
+		base::text text;
+		base::list < value > items;
+		base::list < value > keys;
+		int32_t proto = -1;
+		base::list < object* > ups;
+		int32_t native = -1;
+		value held;
+		int32_t slot = -1;
+		bool open = false;
+	};
+
+	struct heap {
+		base::list < object* > all;
+		int64_t bytes = 0;
+	};
+
+	constexpr int64_t heap_limit = 1024ll * 1024ll * 1024ll;
+
+	value make_none ( );
+
+	value make_bool ( bool flag );
+
+	value make_int ( int64_t whole );
+
+	value make_real ( double real );
+
+	object* heap_new ( heap& from, kind type );
+
+	void heap_clear ( heap& from );
+
+	value make_text ( heap& from, const char* text );
+
+	value make_text ( heap& from, const char* text, int32_t size );
+
+	value make_list ( heap& from );
+
+	value make_map ( heap& from );
+
+	bool truthy ( const value& one );
+
+	bool numeric ( const value& one );
+
+	double as_real ( const value& one );
+
+	bool same ( const value& a, const value& b );
+
+	const char* type_name ( const value& one );
+
+	void write_value ( const value& one, base::writer& out, bool quoted );
+
+	int32_t map_find ( const object& map, const value& key );
+
+	value map_get ( const object& map, const char* key );
+
+	void map_put ( object& map, const value& key, const value& item );
+
+	void map_put ( heap& from, object& map, const char* key, const value& item );
+}

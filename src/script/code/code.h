@@ -1,0 +1,68 @@
+#pragma once
+
+#include "script/value/value.h"
+
+namespace script {
+	enum class code_op : int32_t {
+		CONSTANT,
+		NONE_VALUE,
+		TRUE_VALUE,
+		FALSE_VALUE,
+		POP,
+		DUP,
+		GET_LOCAL,
+		SET_LOCAL,
+		GET_UP,
+		SET_UP,
+		GET_GLOBAL,
+		SET_GLOBAL,
+		UNARY,
+		BINARY,
+		JUMP,
+		JUMP_FALSE,
+		JUMP_FALSE_KEEP,
+		JUMP_TRUE_KEEP,
+		CALL,
+		METHOD,
+		RETURN,
+		CLOSURE,
+		CLOSE,
+		LIST,
+		MAP,
+		INDEX,
+		SET_INDEX,
+		MEMBER,
+		SET_MEMBER,
+		NEXT,
+		SWAP
+	};
+
+	struct proto {
+		base::text name;
+		int32_t params = 0;
+		int32_t locals = 0;
+		int32_t file = 0;
+		base::list < base::text > param_names;
+		base::list < int32_t > code;
+		base::list < int32_t > lines;
+		base::list < int32_t > columns;
+		base::list < int32_t > file_marks;
+		base::list < value > constants;
+		base::list < int32_t > up_local;
+		base::list < int32_t > up_index;
+	};
+
+	struct program {
+		base::list < proto > protos;
+		base::list < base::text > files;
+		heap constants;
+	};
+
+	int32_t code_emit ( proto& into, code_op what, int32_t line, int32_t column );
+
+	void code_arg ( proto& into, int32_t argument );
+
+	int32_t code_constant ( proto& into, const value& item );
+
+	const char* code_name ( code_op what );
+}
