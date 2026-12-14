@@ -1,5 +1,6 @@
 #include "media/video/vp9_loop/vp9_loop.h"
 #include "media/video/vp9_lookup/vp9_lookup.h"
+#include "host/threads/threads.h"
 
 void media::vp9_filter_line ( uint16_t* s, int32_t step, int32_t size, int32_t level, const vp9_limits& limits, int32_t depth ) {
 	int32_t shift = depth - 8;
@@ -313,16 +314,42 @@ void media::vp9_filter_plane ( vp9_decoder& with, const vp9_limits& limits, int3
 	}
 }
 
+void media::vp9_loop_rows ( void* context, int32_t first, int32_t last ) {
+	vp9_loop_job& job = *static_cast < vp9_loop_job* > ( context );
+
+	for ( int32_t row = first; row < last; row++ ) {
+		for ( int32_t col = 0; col < job.columns; col++ ) {
+			int32_t needed = col + 2 < job.columns ? col + 2 : job.columns;
+
+			for ( int32_t round = 0; row > 0 && __atomic_load_n ( &job.done [ row - 1 ], __ATOMIC_ACQUIRE ) < needed; round++ )
+				host::share_pause ( round );
+
+			for ( int32_t plane = 0; plane < 3; plane++ )
+				vp9_filter_plane ( *job.with, *job.limits, plane, row * 8, col * 8 );
+
+			__atomic_store_n ( &job.done [ row ], col + 1, __ATOMIC_RELEASE );
+		}
+	}
+}
+
 void media::vp9_loop_filter ( vp9_decoder& with ) {
 	if ( !with.filter_level )
 		return;
 
 	vp9_limits limits;
+	vp9_loop_job job;
+	int32_t rows = ( with.mi_rows + 7 ) / 8;
+	base::list < int32_t > done;
 
 	vp9_limits_setup ( with, limits );
+	done.resize ( rows );
 
-	for ( int32_t mi_row = 0; mi_row < with.mi_rows; mi_row += 8 )
-		for ( int32_t mi_col = 0; mi_col < with.mi_cols; mi_col += 8 )
-			for ( int32_t plane = 0; plane < 3; plane++ )
-				vp9_filter_plane ( with, limits, plane, mi_row, mi_col );
+	for ( int32_t& each : done )
+		each = 0;
+
+	job.with = &with;
+	job.limits = &limits;
+	job.done = done.data ( );
+	job.columns = ( with.mi_cols + 7 ) / 8;
+	host::share_each ( vp9_loop_rows, &job, rows );
 }

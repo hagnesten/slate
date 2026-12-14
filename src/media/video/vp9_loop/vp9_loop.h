@@ -10,6 +10,15 @@ namespace media {
 		int32_t variance [ 64 ] = { };
 	};
 
+	struct vp9_loop_job {
+		vp9_decoder* with = nullptr;
+		const vp9_limits* limits = nullptr;
+		int32_t* done = nullptr;
+		int32_t columns = 0;
+	};
+
+	void vp9_loop_rows ( void* context, int32_t first, int32_t last );
+
 	void vp9_filter_line ( uint16_t* s, int32_t step, int32_t size, int32_t level, const vp9_limits& limits, int32_t depth );
 
 	void vp9_filter_edge ( uint16_t* s, int32_t step, int32_t pitch, int32_t size, int32_t level, const vp9_limits& limits, int32_t depth );
