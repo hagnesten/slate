@@ -376,13 +376,19 @@ bool proof::character_panel_sets_type ( ) {
 	comp::layer* quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 	bool began = quote && quote->align.is ( "left" ) && !quote->bold;
 
-	pointer_click ( page, 1267.0f, 410.0f, 1.5 );
+	uint64_t id = quote ? studio::stage_id ( static_cast < int64_t > ( quote->id ), studio::stage_id ( "character" ) ) : 0;
+	draw::rect spot;
+
+	if ( studio::stage_find ( studio::stage_id ( "center", id ), spot ) )
+		pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 1.5 );
+
 	watch_frames ( page, 1.6, 2.0 );
 	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 
 	bool centered = quote && quote->align.is ( "center" );
 
-	pointer_click ( page, 1160.0f, 442.0f, 2.5 );
+	if ( studio::stage_find ( studio::stage_id ( "bold", id ), spot ) )
+		pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 2.5 );
 	watch_frames ( page, 2.6, 3.0 );
 	quote = card ? comp::composition_find ( *card, "Quote" ) : nullptr;
 

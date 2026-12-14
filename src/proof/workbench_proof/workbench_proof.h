@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/surface/surface.h"
+#include "comp/composition/composition.h"
 
 namespace proof {
 	bool timecode_counts_frames ( );
@@ -62,4 +63,8 @@ namespace proof {
 	bool panel_drop ( draw::surface& page, uint64_t from, float to_x, float to_y, double time );
 
 	bool effect_presets_work_by_hand ( );
+
+	void outline_reach ( const comp::composition& in, const char* name, float* box );
+
+	bool paragraphs_justify_indent_and_space ( );
 }

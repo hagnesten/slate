@@ -107,11 +107,27 @@ int32_t comp::letters_units ( const char* words, int32_t unit ) {
 	return count;
 }
 
-void comp::letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out ) {
+const char* const comp::letters_align_names [ letters_align_count ] = { "left", "center", "right", "justify_left", "justify_center", "justify_right", "justify_all" };
+
+int32_t comp::letters_align_find ( const char* name ) {
+	for ( int32_t i = 0; name && i < letters_align_count; i++ )
+		if ( base::equal ( name, letters_align_names [ i ] ) )
+			return i;
+
+	return -1;
+}
+
+float comp::letters_line_room ( const letters_style& style, bool first ) {
+	return base::most ( style.box_width - style.indent_left - style.indent_right - ( first ? style.indent_first : 0.0f ), 1.0f );
+}
+
+void comp::letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out, base::list < bool >& ends ) {
 	int32_t total = base::length ( words );
 	int32_t line = 0;
+	bool first = true;
 
 	out.clear ( );
+	ends.clear ( );
 
 	for ( int32_t at = 0; at < total; ) {
 		int32_t end = at;
@@ -126,9 +142,11 @@ void comp::letters_wrap ( const media::font_face& face, const char* words, const
 
 			trial.add ( out.get ( ) + line, candidate ).add ( " " ).add ( words + at, end - at );
 
-			if ( letters_line_width ( face, trial.get ( ), trial.size ( ), style ) > style.box_width ) {
+			if ( letters_line_width ( face, trial.get ( ), trial.size ( ), style ) > letters_line_room ( style, first ) ) {
 				out.add ( "\n" );
+				ends.push ( false );
 				line = out.size ( );
+				first = false;
 			} else {
 				out.add ( " " );
 			}
@@ -138,7 +156,9 @@ void comp::letters_wrap ( const media::font_face& face, const char* words, const
 
 		if ( end < total && words [ end ] == '\n' ) {
 			out.add ( "\n" );
+			ends.push ( true );
 			line = out.size ( );
+			first = true;
 		}
 
 		at = end + 1;
@@ -146,6 +166,8 @@ void comp::letters_wrap ( const media::font_face& face, const char* words, const
 		while ( at < total && words [ at ] == ' ' )
 			at++;
 	}
+
+	ends.push ( true );
 }
 
 void comp::letters_outline ( const char* given, const letters_style& style, draw::outline& out, base::list < int32_t >* ends, base::list < float >* weights ) {
@@ -164,8 +186,10 @@ void comp::letters_outline ( const char* given, const letters_style& style, draw
 	if ( !face || style.size <= 0.0f )
 		return;
 
+	base::list < bool > paragraph_ends;
+
 	if ( boxed ) {
-		letters_wrap ( *face, given, style, wrapped );
+		letters_wrap ( *face, given, style, wrapped, paragraph_ends );
 		words = wrapped.get ( );
 	}
 
@@ -182,17 +206,32 @@ void comp::letters_outline ( const char* given, const letters_style& style, draw
 		while ( end < total && words [ end ] != '\n' )
 			end++;
 
+		bool para_first = line == 0 || !boxed || ( line - 1 < paragraph_ends.count ( ) && paragraph_ends [ line - 1 ] );
+		bool para_last = !boxed || line >= paragraph_ends.count ( ) || paragraph_ends [ line ];
+
+		if ( para_first && line > 0 )
+			pen_y += style.space_before;
+
 		if ( boxed && style.box_height > 0.0f && pen_y > style.box_height )
 			break;
 
 		float wide = letters_line_width ( *face, words + begin, end - begin, style );
-		float room = boxed ? style.box_width : 0.0f;
-		float pen_x = style.align == 1 ? ( room - wide ) * 0.5f : style.align == 2 ? room - wide : 0.0f;
+		float room = boxed ? letters_line_room ( style, para_first ) : 0.0f;
+		float lead_x = style.indent_left + ( para_first ? style.indent_first : 0.0f );
+		int32_t side = style.align <= 2 ? style.align : style.align == 6 ? 0 : style.align - 3;
+		bool spread = boxed && style.align >= 3 && ( !para_last || style.align == 6 );
+		int32_t gaps = 0;
+
+		for ( int32_t k = begin; spread && k < end; k++ )
+			gaps += words [ k ] == ' ' ? 1 : 0;
+
+		float stretch = spread && gaps > 0 && room > wide ? ( room - wide ) / static_cast < float > ( gaps ) : 0.0f;
+		float pen_x = lead_x + ( spread ? 0.0f : side == 1 ? ( room - wide ) * 0.5f : side == 2 ? room - wide : 0.0f );
 		int32_t at = begin;
 		int32_t previous = 0;
 
 		if ( style.underline && wide > 0.0f )
-			draw::outline_rect ( out, pen_x, pen_y + style.size * 0.1f, wide, base::most ( style.size * 0.05f, 1.0f ), 0.0f );
+			draw::outline_rect ( out, pen_x, pen_y + style.size * 0.1f, stretch > 0.0f ? room : wide, base::most ( style.size * 0.05f, 1.0f ), 0.0f );
 
 		while ( at < end ) {
 			uint32_t code = 0;
@@ -249,10 +288,10 @@ void comp::letters_outline ( const char* given, const letters_style& style, draw
 			}
 
 			letter++;
-			pen_x += advance + style.tracking * style.size / 1000.0f;
+			pen_x += advance + style.tracking * style.size / 1000.0f + ( code == ' ' ? stretch : 0.0f );
 		}
 
-		pen_y += style.size * style.leading / 100.0f;
+		pen_y += style.size * style.leading / 100.0f + ( para_last ? style.space_after : 0.0f );
 		begin = end + 1;
 		line++;
 		inside = false;

@@ -255,6 +255,18 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 			base::json_put ( out, "box_height", static_cast < double > ( from.box_height ) );
 		}
 
+		bool spaced = false;
+
+		for ( float each : from.paragraph )
+			spaced = spaced || each != 0.0f;
+
+		for ( int32_t i = 0; spaced && i < 5; i++ ) {
+			base::json& part = base::json_add ( base::json_set ( out, "paragraph" ) );
+
+			part.kind = base::json_kind::NUMBER;
+			part.number = static_cast < double > ( from.paragraph [ i ] );
+		}
+
 		if ( !from.font.empty ( ) ) {
 			base::json_put ( out, "font", from.font.get ( ) );
 			base::json_put ( out, "font_style", from.font_style.get ( ) );
@@ -332,6 +344,11 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.words_expression = base::text ( base::json_text ( from, "words_expression", "" ) );
 	out.box_width = static_cast < float > ( base::json_number ( from, "box_width", 0.0 ) );
 	out.box_height = static_cast < float > ( base::json_number ( from, "box_height", 0.0 ) );
+
+	const base::json* paragraph = base::json_find ( from, "paragraph" );
+
+	for ( int32_t i = 0; paragraph && paragraph->kind == base::json_kind::ARRAY && i < 5 && i < paragraph->items.count ( ); i++ )
+		out.paragraph [ i ] = static_cast < float > ( paragraph->items [ i ].number );
 	out.font = base::text ( base::json_text ( from, "font", "" ) );
 	out.font_style = base::text ( base::json_text ( from, "font_style", "" ) );
 	out.matte = static_cast < uint64_t > ( base::json_number ( from, "matte", 0.0 ) );

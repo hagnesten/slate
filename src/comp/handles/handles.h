@@ -38,6 +38,7 @@ namespace comp {
 		int32_t align = 0;
 		bool bold = false;
 		base::text font;
+		float shape [ 7 ] = { };
 		float box [ 4 ] = { };
 		bool valid = false;
 	};

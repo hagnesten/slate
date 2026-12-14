@@ -13,5 +13,7 @@ namespace actions {
 
 	bool text_box ( const base::json& args, base::json& result, base::writer& error );
 
+	bool text_paragraph ( const base::json& args, base::json& result, base::writer& error );
+
 	void text_actions_add ( );
 }

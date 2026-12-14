@@ -48,7 +48,11 @@ bool comp::handle_text_box ( const composition& in, const layer& which, double t
 	text_style ( in, which, time, style );
 	text_words ( in, which, time, words );
 
+	const float layout [ 7 ] = { style.box_width, style.box_height, style.indent_left, style.indent_right, style.indent_first, style.space_before, style.space_after };
 	bool same = kept.valid && kept.layer == which.id && kept.words.is ( words.get ( ) ? words.get ( ) : "" ) && kept.size == style.size && kept.tracking == style.tracking && kept.leading == style.leading && kept.align == style.align && kept.bold == style.bold && kept.font.is ( style.font ? style.font : "" );
+
+	for ( int32_t i = 0; i < 7; i++ )
+		same = same && kept.shape [ i ] == layout [ i ];
 
 	if ( !same ) {
 		draw::outline shape;
@@ -62,6 +66,17 @@ bool comp::handle_text_box ( const composition& in, const layer& which, double t
 		plain.underline = style.underline;
 		plain.font = style.font;
 		plain.font_style = style.font_style;
+		plain.box_width = style.box_width;
+		plain.box_height = style.box_height;
+		plain.indent_left = style.indent_left;
+		plain.indent_right = style.indent_right;
+		plain.indent_first = style.indent_first;
+		plain.space_before = style.space_before;
+		plain.space_after = style.space_after;
+
+		for ( int32_t i = 0; i < 7; i++ )
+			kept.shape [ i ] = layout [ i ];
+
 		letters_outline ( words.get ( ) ? words.get ( ) : "", plain, shape );
 		kept.layer = which.id;
 		kept.words = base::text ( words.get ( ) ? words.get ( ) : "" );

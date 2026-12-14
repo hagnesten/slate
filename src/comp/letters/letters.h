@@ -25,7 +25,20 @@ namespace comp {
 		int32_t unit = 0;
 		float box_width = 0.0f;
 		float box_height = 0.0f;
+		float indent_left = 0.0f;
+		float indent_right = 0.0f;
+		float indent_first = 0.0f;
+		float space_before = 0.0f;
+		float space_after = 0.0f;
 	};
+
+	constexpr int32_t letters_align_count = 7;
+
+	extern const char* const letters_align_names [ letters_align_count ];
+
+	int32_t letters_align_find ( const char* name );
+
+	float letters_line_room ( const letters_style& style, bool first );
 
 	int32_t letters_count ( const char* words );
 
@@ -39,7 +52,7 @@ namespace comp {
 
 	int32_t letters_units ( const char* words, int32_t unit );
 
-	void letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out );
+	void letters_wrap ( const media::font_face& face, const char* words, const letters_style& style, base::writer& out, base::list < bool >& ends );
 
 	void letters_outline ( const char* words, const letters_style& style, draw::outline& out, base::list < int32_t >* ends = nullptr, base::list < float >* weights = nullptr );
 

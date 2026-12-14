@@ -298,7 +298,12 @@ void comp::text_style ( const composition& in, const layer& which, double time, 
 	style.size = size [ 0 ];
 	style.tracking = tracking [ 0 ];
 	style.leading = leading [ 0 ];
-	style.align = which.align.is ( "left" ) ? 0 : which.align.is ( "right" ) ? 2 : 1;
+	style.align = letters_align_find ( which.align.get ( ) ) >= 0 ? letters_align_find ( which.align.get ( ) ) : 1;
+	style.indent_left = which.paragraph [ 0 ];
+	style.indent_right = which.paragraph [ 1 ];
+	style.indent_first = which.paragraph [ 2 ];
+	style.space_before = which.paragraph [ 3 ];
+	style.space_after = which.paragraph [ 4 ];
 	style.bold = which.bold;
 	style.underline = which.underline;
 	style.font = which.font.get ( );

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 620 actions.
+There are 621 actions.
 
 ## Contents
 
@@ -13,7 +13,7 @@ There are 620 actions.
 - [Layer](#layer) (84)
 - [Animation](#animation) (45)
 - [Effect](#effect) (328)
-- [Text](#text) (4)
+- [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (40)
 - [Window](#window) (6)
@@ -1364,7 +1364,7 @@ Takes no arguments.
 | `name` | text | no | Layer name; the words when left out |
 | `size` | number | no | Font size in pixels |
 | `color` | text | no | Fill color, for example #ffffff |
-| `align` | text | no | left, center or right |
+| `align` | text | no | left, center or right; justify_left, justify_center, justify_right or justify_all for paragraph text |
 | `bold` | true or false | no | Use the bold face |
 
 ### `blend_list`
@@ -1487,7 +1487,7 @@ Takes no arguments.
 | `matte` | text | no | Layer whose shape cuts this one out; it is hidden for you. Empty text removes the matte |
 | `matte_mode` | text | no | alpha, alpha_inverted, luma or luma_inverted |
 | `text` | text | no | New words for a text layer |
-| `align` | text | no | left, center or right, for a text layer |
+| `align` | text | no | left, center or right, or justify_left, justify_center, justify_right or justify_all, for a text layer |
 | `bold` | true or false | no | Bold, for a text layer |
 | `underline` | true or false | no | Underline, for a text layer |
 | `shape` | text | no | rectangle, ellipse, star or polygon, for a shape layer |
@@ -8102,6 +8102,24 @@ Takes no arguments.
 | `channel` | text | no | all, master, red, green or blue; all when left out |
 
 ## Text
+
+### `text_paragraph`
+
+**Paragraph settings**. Sets a text layer's paragraph alignment, indents and spacing. Justified alignments stretch every line of paragraph text to the box width except the last, which goes left, center or right (justify_all stretches it too). Indents push lines in from the box edges, with indent_first adding to the first line of each paragraph; spacing adds room before and after each paragraph.
+
+- MCP tool: `slate_text_paragraph`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Text layer; the selected layer when left out |
+| `align` | text | no | left, center, right, justify_left, justify_center, justify_right or justify_all |
+| `indent_left` | number | no | Indent from the left edge, in pixels |
+| `indent_right` | number | no | Indent from the right edge, in pixels |
+| `indent_first` | number | no | Extra indent for the first line of each paragraph, in pixels; negative hangs it out |
+| `space_before` | number | no | Room before each paragraph after the first, in pixels |
+| `space_after` | number | no | Room after each paragraph, in pixels |
 
 ### `text_box`
 

@@ -2,6 +2,7 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "comp/project/project.h"
+#include "comp/letters/letters.h"
 #include "draw/blend/blend.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -147,8 +148,8 @@ bool actions::layer_add_text ( const base::json& args, base::json& result, base:
 		return false;
 	}
 
-	if ( !base::equal ( align, "left" ) && !base::equal ( align, "center" ) && !base::equal ( align, "right" ) ) {
-		error.add ( "align must be left, center or right" );
+	if ( comp::letters_align_find ( align ) < 0 ) {
+		error.add ( "align must be left, center, right, justify_left, justify_center, justify_right or justify_all" );
 
 		return false;
 	}
@@ -438,8 +439,8 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 		return false;
 	}
 
-	if ( align [ 0 ] && !base::equal ( align, "left" ) && !base::equal ( align, "center" ) && !base::equal ( align, "right" ) ) {
-		error.add ( "align must be left, center or right" );
+	if ( align [ 0 ] && comp::letters_align_find ( align ) < 0 ) {
+		error.add ( "align must be left, center, right, justify_left, justify_center, justify_right or justify_all" );
 
 		return false;
 	}
@@ -561,7 +562,7 @@ void actions::layer_actions_add ( ) {
 	with_text ( text, "name", false, "Layer name; the words when left out" );
 	with_number ( text, "size", false, "Font size in pixels" );
 	with_text ( text, "color", false, "Fill color, for example #ffffff" );
-	with_text ( text, "align", false, "left, center or right" );
+	with_text ( text, "align", false, "left, center or right; justify_left, justify_center, justify_right or justify_all for paragraph text" );
 	with_flag ( text, "bold", false, "Use the bold face" );
 	with_keys ( text, "Ctrl+Shift+T" );
 	registry_add ( "blend_list", "List blend modes", "Layer", "Lists the names of all 38 blend modes.", blend_list, false );
@@ -625,7 +626,7 @@ void actions::layer_actions_add ( ) {
 	with_text ( set, "matte", false, "Layer whose shape cuts this one out; it is hidden for you. Empty text removes the matte" );
 	with_text ( set, "matte_mode", false, "alpha, alpha_inverted, luma or luma_inverted" );
 	with_text ( set, "text", false, "New words for a text layer" );
-	with_text ( set, "align", false, "left, center or right, for a text layer" );
+	with_text ( set, "align", false, "left, center or right, or justify_left, justify_center, justify_right or justify_all, for a text layer" );
 	with_flag ( set, "bold", false, "Bold, for a text layer" );
 	with_flag ( set, "underline", false, "Underline, for a text layer" );
 	with_text ( set, "shape", false, "rectangle, ellipse, star or polygon, for a shape layer" );

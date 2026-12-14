@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 11 | 8 | 6 |
+| Panels and interface | 12 | 7 | 6 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -31,7 +31,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Audio panel (levels meter) | Mixer | Done |
 | Effects & Presets panel (search, categories, presets, drag onto layer) | Effects and presets panel: a search field over effects, groups and presets, effects by group, the project's presets on top; click adds to the selected layer, dragging drops onto a layer in the viewer or a timeline row; Save effects as preset; presets keep settings, keyframes (relative to the playhead) and expressions, live in the project and move between projects as .slp files (`preset_save`, `preset_apply`, `preset_list`, `preset_remove`, `preset_export`, `preset_import`). [Picture](media/effects_presets.png), [light](media/effects_presets_light.png) | Done |
 | Character panel | Text rows in the inspector | Partial |
-| Paragraph panel | Text box settings | Partial: no justification, indents, spacing panel |
+| Paragraph panel | Paragraph section of the Character panel: left, center and right, the four justify modes (last line left, center or right, or justify all), left, right and first-line indents, space before and after paragraphs, and the paragraph box; `text_paragraph`, `text_box`, `layer_set align=`. [Picture](media/paragraph_panel.png), [light](media/paragraph_panel_light.png) | Done |
 | Align panel | Align panel with left, center, right, top, middle and bottom against the composition and even spacing across or down; `layer_align` lines up what the layer actually draws (text letters, rotated and scaled shapes, parented layers) and `layer_distribute` spaces layers. [Picture](media/align_panel.png), [light](media/align_panel_light.png) | Done |
 | Tracker panel | Tracker panel: pick the track point on the viewer (patch and search boxes drawn over the picture), patch size and search reach, Track backward and Track forward from the playhead (`track_point direction=`), a list of tracks, a target layer with Attach and Stabilize, plus plane, warp and camera tools; `tracker_set` sets the same from scripts. [Picture](media/tracker_panel.png), [light](media/tracker_panel_light.png) | Done |
 | Paint and Brushes panels | `paint_stroke` | Missing as panels |

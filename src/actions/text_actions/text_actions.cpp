@@ -1,6 +1,7 @@
 #include "actions/text_actions/text_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "comp/letters/letters.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -210,7 +211,67 @@ bool actions::text_box ( const base::json& args, base::json& result, base::write
 	return true;
 }
 
+bool actions::text_paragraph ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	const char* const names [ 5 ] = { "indent_left", "indent_right", "indent_first", "space_before", "space_after" };
+	const char* align = base::json_text ( args, "align", "" );
+	float values [ 5 ] = { };
+
+	if ( !on )
+		return false;
+
+	if ( on->kind != comp::layer_kind::TEXT ) {
+		error.add ( "text_paragraph works on text layers" );
+
+		return false;
+	}
+
+	if ( align [ 0 ] && comp::letters_align_find ( align ) < 0 ) {
+		error.add ( "align must be left, center, right, justify_left, justify_center, justify_right or justify_all" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < 5; i++ ) {
+		values [ i ] = static_cast < float > ( base::json_number ( args, names [ i ], static_cast < double > ( on->paragraph [ i ] ) ) );
+
+		if ( values [ i ] < -5000.0f || values [ i ] > 5000.0f ) {
+			error.add ( names [ i ] ).add ( " must be from -5000 to 5000 pixels" );
+
+			return false;
+		}
+	}
+
+	if ( align [ 0 ] )
+		on->align = base::text ( align );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		on->paragraph [ i ] = values [ i ];
+
+	base::json_put ( result, "layer", on->name.get ( ) );
+	base::json_put ( result, "align", on->align.empty ( ) ? "center" : on->align.get ( ) );
+
+	for ( int32_t i = 0; i < 5; i++ )
+		base::json_put ( result, names [ i ], static_cast < double > ( on->paragraph [ i ] ) );
+
+	base::json_put ( result, "boxed", on->box_width > 0.0f );
+
+	return true;
+}
+
 void actions::text_actions_add ( ) {
+	action& paragraph = registry_add ( "text_paragraph", "Paragraph settings", "Text", "Sets a text layer's paragraph alignment, indents and spacing. Justified alignments stretch every line of paragraph text to the box width except the last, which goes left, center or right (justify_all stretches it too). Indents push lines in from the box edges, with indent_first adding to the first line of each paragraph; spacing adds room before and after each paragraph.", text_paragraph, true );
+
+	with_text ( paragraph, "comp", false, "Composition name; the open one when left out" );
+	with_text ( paragraph, "layer", false, "Text layer; the selected layer when left out" );
+	with_text ( paragraph, "align", false, "left, center, right, justify_left, justify_center, justify_right or justify_all" );
+	with_number ( paragraph, "indent_left", false, "Indent from the left edge, in pixels" );
+	with_number ( paragraph, "indent_right", false, "Indent from the right edge, in pixels" );
+	with_number ( paragraph, "indent_first", false, "Extra indent for the first line of each paragraph, in pixels; negative hangs it out" );
+	with_number ( paragraph, "space_before", false, "Room before each paragraph after the first, in pixels" );
+	with_number ( paragraph, "space_after", false, "Room after each paragraph, in pixels" );
+
 	action& range = registry_add ( "text_range", "Text selector", "Animation", "Sets a text layer's range selector, by letters, words or lines, and what it does to the selected part: opacity, color, offset, scale and rotation. Every value keyframes.", text_range, true );
 
 	with_text ( range, "comp", false, "Composition name; the open one when left out" );

@@ -1274,6 +1274,120 @@ bool proof::effect_presets_work_by_hand ( ) {
 	return searched && clicked && saved && dropped && viewed && round && refused;
 }
 
+void proof::outline_reach ( const comp::composition& in, const char* name, float* box ) {
+	draw::outline shape;
+	const comp::layer* found = nullptr;
+
+	box [ 0 ] = 1.0e30f;
+	box [ 1 ] = 1.0e30f;
+	box [ 2 ] = -1.0e30f;
+	box [ 3 ] = -1.0e30f;
+
+	for ( const comp::layer& each : in.layers )
+		if ( each.name.is ( name ) )
+			found = &each;
+
+	if ( !found || !comp::layer_outline ( in, *found, in.time, shape ) )
+		return;
+
+	for ( int32_t i = 0; i < shape.xs.count ( ); i++ ) {
+		box [ 0 ] = base::least ( box [ 0 ], shape.xs [ i ] );
+		box [ 1 ] = base::least ( box [ 1 ], shape.ys [ i ] );
+		box [ 2 ] = base::most ( box [ 2 ], shape.xs [ i ] );
+		box [ 3 ] = base::most ( box [ 3 ], shape.ys [ i ] );
+	}
+}
+
+bool proof::paragraphs_justify_indent_and_space ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	float plain [ 4 ] = { };
+	float even [ 4 ] = { };
+	float pushed [ 4 ] = { };
+	float tall [ 4 ] = { };
+	float roomy [ 4 ] = { };
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Copy width=800 height=600 rate=10 duration=1\nlayer_add_text name=Body text=\"The quick brown fox jumps over the lazy dog and keeps running far away\" size=30 align=left\ntext_box layer=Body width=300 height=0", out ) == 0;
+	comp::composition* copy = comp::project_find ( "Copy" );
+
+	if ( !built || !copy )
+		return false;
+
+	outline_reach ( *copy, "Body", plain );
+
+	bool justified = actions::script_run ( "text_paragraph layer=Body align=justify_left", out ) == 0;
+
+	outline_reach ( *copy, "Body", even );
+	justified = justified && plain [ 2 ] < 290.0f && even [ 2 ] > 296.0f && even [ 2 ] < 301.0f;
+
+	bool indented = actions::script_run ( "text_paragraph layer=Body indent_left=40 indent_first=20", out ) == 0;
+
+	outline_reach ( *copy, "Body", pushed );
+	indented = indented && pushed [ 0 ] > even [ 0 ] + 38.0f && pushed [ 2 ] < 301.0f;
+
+	bool spaced = actions::script_run ( "text_paragraph layer=Body indent_left=0 indent_first=0 align=left\nlayer_set layer=Body text=\"One\\nTwo\"", out ) == 0;
+
+	outline_reach ( *copy, "Body", tall );
+	spaced = spaced && actions::script_run ( "text_paragraph layer=Body space_before=25", out ) == 0;
+	outline_reach ( *copy, "Body", roomy );
+	spaced = spaced && base::absolute ( ( roomy [ 3 ] - roomy [ 1 ] ) - ( tall [ 3 ] - tall [ 1 ] ) - 25.0f ) < 0.5f;
+
+	bool refused = actions::script_run ( "text_paragraph layer=Body align=sideways", out ) != 0 && actions::script_run ( "text_paragraph layer=Body indent_left=99999", out ) != 0;
+
+	actions::script_run ( "layer_select layer=Body\npanel_place slot=right panel=character\nview_workspace name=edit", out );
+
+	comp::layer* body = comp::composition_find ( *copy, "Body" );
+	uint64_t id = body ? studio::stage_id ( static_cast < int64_t > ( body->id ), studio::stage_id ( "character" ) ) : 0;
+	bool clicked = body && panel_click ( page, studio::stage_id ( "justify_all", id ), time += 1.0 );
+
+	body = comp::composition_find ( *copy, "Body" );
+	clicked = clicked && body && body->align.is ( "justify_all" );
+	clicked = clicked && panel_click ( page, studio::stage_id ( "plus", studio::stage_id ( "indent_left", id ) ), time += 1.0 );
+	body = comp::composition_find ( *copy, "Body" );
+	clicked = clicked && body && body->paragraph [ 0 ] == 10.0f;
+
+	bool undone = clicked && actions::script_run ( "edit_undo", out ) == 0;
+
+	body = comp::composition_find ( *copy, "Body" );
+	undone = undone && body && body->paragraph [ 0 ] == 0.0f && body->align.is ( "justify_all" );
+
+	base::writer saved_path;
+	base::writer script;
+
+	temp_path ( "slate_proof_paragraph.slate", saved_path );
+	script.add ( "text_paragraph layer=Body space_after=12 indent_right=7\nproject_save path=\"" ).add ( saved_path.get ( ) ).add ( "\"\nproject_open path=\"" ).add ( saved_path.get ( ) ).add ( "\"" );
+
+	bool kept_after = actions::script_run ( script.get ( ), out ) == 0;
+
+	copy = comp::project_find ( "Copy" );
+	body = copy ? comp::composition_find ( *copy, "Body" ) : nullptr;
+	kept_after = kept_after && body && body->paragraph [ 1 ] == 7.0f && body->paragraph [ 3 ] == 25.0f && body->paragraph [ 4 ] == 12.0f && body->align.is ( "justify_all" );
+	host::remove_file ( saved_path.get ( ) );
+
+	if ( !justified || !indented || !spaced || !refused || !clicked || !undone || !kept_after ) {
+		base::writer said;
+
+		said.add ( "paragraphs: justified " ).add ( justified ? "ok" : "no" ).add ( " (" ).fixed ( plain [ 2 ], 1 ).letter ( ' ' ).fixed ( even [ 2 ], 1 ).add ( "), indented " ).add ( indented ? "ok" : "no" ).add ( ", spaced " ).add ( spaced ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( ", clicked " ).add ( clicked ? "ok" : "no" ).add ( ", undone " ).add ( undone ? "ok" : "no" ).add ( ", saved " ).add ( kept_after ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return justified && indented && spaced && refused && clicked && undone && kept_after;
+}
+
 bool proof::tracker_panel_tracks_by_hand ( ) {
 	studio::frame_state kept = studio::frame_now;
 	studio::motion_state motion = studio::motion_shared;

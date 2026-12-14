@@ -76,6 +76,7 @@ namespace comp {
 		base::text range_unit;
 		float box_width = 0.0f;
 		float box_height = 0.0f;
+		float paragraph [ 5 ] = { };
 		bool bold = false;
 		bool underline = false;
 		bezier path;
