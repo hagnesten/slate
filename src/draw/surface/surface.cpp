@@ -112,6 +112,50 @@ void draw::blend ( surface& target, int32_t x, int32_t y, color value, float cov
 	pixel = 0xFF000000u | ( r << 16 ) | ( g << 8 ) | b;
 }
 
+void draw::fill_span ( surface& target, int32_t y, int32_t from, int32_t to, color value ) {
+	float fy = static_cast < float > ( y );
+
+	if ( y < 0 || y >= target.height || fy < target.clip.y || fy >= target.clip.y + target.clip.h )
+		return;
+
+	from = base::most ( from, base::most ( 0, static_cast < int32_t > ( base::ceil ( target.clip.x ) ) ) );
+	to = base::least ( to, base::least ( target.width, static_cast < int32_t > ( base::ceil ( target.clip.x + target.clip.w ) ) ) );
+
+	float alpha = base::clamp ( value.a, 0.0f, 1.0f );
+
+	if ( from >= to || alpha <= 0.0f )
+		return;
+
+	uint32_t* row = target.pixels.data ( ) + static_cast < int64_t > ( y ) * target.width;
+
+	if ( alpha >= 0.999f ) {
+		uint32_t packed = pack ( value );
+
+		for ( int32_t x = from; x < to; x++ )
+			row [ x ] = packed;
+
+		return;
+	}
+
+	uint32_t over_r = static_cast < uint32_t > ( base::clamp ( value.r, 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t over_g = static_cast < uint32_t > ( base::clamp ( value.g, 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t over_b = static_cast < uint32_t > ( base::clamp ( value.b, 0.0f, 1.0f ) * 255.0f + 0.5f );
+	uint32_t weight = static_cast < uint32_t > ( alpha * 256.0f + 0.5f );
+	uint32_t keep = 256 - weight;
+	uint32_t add_r = over_r * weight + 128;
+	uint32_t add_g = over_g * weight + 128;
+	uint32_t add_b = over_b * weight + 128;
+
+	for ( int32_t x = from; x < to; x++ ) {
+		uint32_t pixel = row [ x ];
+		uint32_t r = ( ( ( pixel >> 16 ) & 255 ) * keep + add_r ) >> 8;
+		uint32_t g = ( ( ( pixel >> 8 ) & 255 ) * keep + add_g ) >> 8;
+		uint32_t b = ( ( pixel & 255 ) * keep + add_b ) >> 8;
+
+		row [ x ] = 0xFF000000u | ( r << 16 ) | ( g << 8 ) | b;
+	}
+}
+
 void draw::fill ( surface& target, rect area, color value ) {
 	rect seen = overlap ( area, target.clip );
 
@@ -122,9 +166,23 @@ void draw::fill ( surface& target, rect area, color value ) {
 	int32_t y0 = static_cast < int32_t > ( base::floor ( seen.y ) );
 	int32_t x1 = static_cast < int32_t > ( base::ceil ( seen.x + seen.w ) );
 	int32_t y1 = static_cast < int32_t > ( base::ceil ( seen.y + seen.h ) );
+	int32_t solid_x0 = static_cast < int32_t > ( base::ceil ( seen.x ) );
+	int32_t solid_x1 = static_cast < int32_t > ( base::floor ( seen.x + seen.w ) );
 
 	for ( int32_t y = y0; y < y1; y++ ) {
 		float cover_y = base::least ( static_cast < float > ( y + 1 ), seen.y + seen.h ) - base::most ( static_cast < float > ( y ), seen.y );
+
+		if ( cover_y == 1.0f && solid_x1 > solid_x0 ) {
+			for ( int32_t x = x0; x < solid_x0; x++ )
+				blend ( target, x, y, value, base::least ( static_cast < float > ( x + 1 ), seen.x + seen.w ) - base::most ( static_cast < float > ( x ), seen.x ) );
+
+			fill_span ( target, y, solid_x0, solid_x1, value );
+
+			for ( int32_t x = solid_x1; x < x1; x++ )
+				blend ( target, x, y, value, base::least ( static_cast < float > ( x + 1 ), seen.x + seen.w ) - base::most ( static_cast < float > ( x ), seen.x ) );
+
+			continue;
+		}
 
 		for ( int32_t x = x0; x < x1; x++ ) {
 			float cover_x = base::least ( static_cast < float > ( x + 1 ), seen.x + seen.w ) - base::most ( static_cast < float > ( x ), seen.x );
@@ -160,9 +218,34 @@ void draw::fill_round ( surface& target, rect area, float radius, color value ) 
 	int32_t x1 = static_cast < int32_t > ( base::ceil ( seen.x + seen.w ) );
 	int32_t y1 = static_cast < int32_t > ( base::ceil ( seen.y + seen.h ) );
 
-	for ( int32_t y = y0; y < y1; y++ )
-		for ( int32_t x = x0; x < x1; x++ )
-			blend ( target, x, y, value, round_cover ( area, radius, static_cast < float > ( x ) + 0.5f, static_cast < float > ( y ) + 0.5f ) );
+	for ( int32_t y = y0; y < y1; y++ ) {
+		float py = static_cast < float > ( y ) + 0.5f;
+		int32_t left = x0;
+		int32_t right = x1 - 1;
+
+		for ( ; left < x1; left++ ) {
+			float cover = round_cover ( area, radius, static_cast < float > ( left ) + 0.5f, py );
+
+			if ( cover == 1.0f )
+				break;
+
+			blend ( target, left, y, value, cover );
+		}
+
+		if ( left >= x1 )
+			continue;
+
+		for ( ; right > left; right-- ) {
+			float cover = round_cover ( area, radius, static_cast < float > ( right ) + 0.5f, py );
+
+			if ( cover == 1.0f )
+				break;
+
+			blend ( target, right, y, value, cover );
+		}
+
+		fill_span ( target, y, left, right + 1, value );
+	}
 }
 
 void draw::outline_round ( surface& target, rect area, float radius, float width, color value ) {
@@ -174,15 +257,35 @@ void draw::outline_round ( surface& target, rect area, float radius, float width
 	int32_t x1 = static_cast < int32_t > ( base::ceil ( seen.x + seen.w ) );
 	int32_t y1 = static_cast < int32_t > ( base::ceil ( seen.y + seen.h ) );
 
-	for ( int32_t y = y0; y < y1; y++ )
-		for ( int32_t x = x0; x < x1; x++ ) {
-			float px = static_cast < float > ( x ) + 0.5f;
-			float py = static_cast < float > ( y ) + 0.5f;
+	for ( int32_t y = y0; y < y1; y++ ) {
+		float py = static_cast < float > ( y ) + 0.5f;
+		int32_t left = x0;
+		int32_t right = x1 - 1;
+
+		for ( ; left < x1; left++ ) {
+			float px = static_cast < float > ( left ) + 0.5f;
+			float hollow = round_cover ( inner, inner_radius, px, py );
+
+			if ( hollow == 1.0f )
+				break;
+
 			float outer = round_cover ( area, radius, px, py );
 
-			if ( outer <= 0.0f )
-				continue;
-
-			blend ( target, x, y, value, base::clamp ( outer - round_cover ( inner, inner_radius, px, py ), 0.0f, 1.0f ) );
+			if ( outer > 0.0f )
+				blend ( target, left, y, value, base::clamp ( outer - hollow, 0.0f, 1.0f ) );
 		}
+
+		for ( ; right > left; right-- ) {
+			float px = static_cast < float > ( right ) + 0.5f;
+			float hollow = round_cover ( inner, inner_radius, px, py );
+
+			if ( hollow == 1.0f )
+				break;
+
+			float outer = round_cover ( area, radius, px, py );
+
+			if ( outer > 0.0f )
+				blend ( target, right, y, value, base::clamp ( outer - hollow, 0.0f, 1.0f ) );
+		}
+	}
 }

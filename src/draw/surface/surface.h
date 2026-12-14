@@ -42,6 +42,8 @@ namespace draw {
 
 	void blend ( surface& target, int32_t x, int32_t y, color value, float cover );
 
+	void fill_span ( surface& target, int32_t y, int32_t from, int32_t to, color value );
+
 	void fill ( surface& target, rect area, color value );
 
 	void fill_round ( surface& target, rect area, float radius, color value );
