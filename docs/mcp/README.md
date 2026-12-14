@@ -222,6 +222,11 @@ The other layer switches are also `slate_layer_set` flags: `shy=true` hides the 
 | `slate_mask_path_key` | Keys a path mask's `points` at `time` so the path morphs between keyframes. |
 | `slate_mask_feather_points` | Gives each path point its own feather width (`feathers`, one per point). |
 | `slate_mask_list` | Lists a layer's masks. |
+| `slate_mask_point_move` | Moves point `index` (from 1) of a mask, or its `part` = `in` or `out` curve handle, to `x`, `y` in the layer's own pixels; `linked` (true by default) keeps the opposite handle in line. A rectangle or ellipse mask becomes a path the first time a point moves; a path with keyed shapes gets a shape key at the playhead. Reports every point with its handles and whether the path is closed. |
+| `slate_mask_point_add` | Adds a point without changing the outline's shape: on `segment` (from 1) at `t` between 0 and 1, or where the outline passes nearest `x`, `y` within `reach` (8 layer pixels by default). |
+| `slate_mask_point_remove` | Removes point `index`; a closed mask keeps at least three points, an open one two. |
+| `slate_mask_pen` | The pen tool: the first call starts an open path mask at `x`, `y`, each call adds a point, `out_x`, `out_y` drag a curve handle out of the new point, and a call within `reach` of the first point closes the path. |
+| `slate_viewer_tool` | Sets what a press in the viewer does: `select` (V) or `pen` (G); also `slate_viewer_tool_select` and `slate_viewer_tool_pen`. |
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
 | `slate_draw_shape` | Draws a `shape` (rectangle, ellipse, line or arrow) at `x`, `y` with `width` and `height` as its own layer, outlined in `color` with `stroke_width` (6), or `filled=true`. |
