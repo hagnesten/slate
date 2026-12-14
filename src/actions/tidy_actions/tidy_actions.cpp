@@ -4,6 +4,8 @@
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
 #include "anim/expressions/run/run.h"
+#include "comp/snap/snap.h"
+#include "comp/handles/handles.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -43,13 +45,11 @@ bool actions::layer_align ( const base::json& args, base::json& result, base::wr
 	comp::layer* found = in ? args_layer ( *in, args, error ) : nullptr;
 	const char* edge = base::json_text ( args, "edge", "center" );
 	float place [ 4 ] = { };
-	float scale [ 4 ] = { 100.0f, 100.0f, 0.0f, 0.0f };
 
 	if ( !found )
 		return false;
 
 	comp::property* position = comp::layer_property ( *found, "position" );
-	const comp::property* size = comp::layer_property ( *found, "scale" );
 
 	if ( !position ) {
 		error.add ( "that layer has no position to align" );
@@ -59,31 +59,41 @@ bool actions::layer_align ( const base::json& args, base::json& result, base::wr
 
 	comp::property_at ( *position, in->time, place );
 
-	if ( size )
-		comp::property_at ( *size, in->time, scale );
-
-	float half_wide = found->width * base::absolute ( scale [ 0 ] ) / 200.0f;
-	float half_tall = found->height * base::absolute ( scale [ 1 ] ) / 200.0f;
+	float box [ 4 ] = { };
 	float wide = static_cast < float > ( in->width );
 	float tall = static_cast < float > ( in->height );
+	float shift_x = 0.0f;
+	float shift_y = 0.0f;
+
+	comp::layer_bounds ( *in, *found, in->time, box );
 
 	if ( base::equal ( edge, "left" ) )
-		place [ 0 ] = half_wide;
+		shift_x = -box [ 0 ];
 	else if ( base::equal ( edge, "right" ) )
-		place [ 0 ] = wide - half_wide;
+		shift_x = wide - box [ 2 ];
 	else if ( base::equal ( edge, "top" ) )
-		place [ 1 ] = half_tall;
+		shift_y = -box [ 1 ];
 	else if ( base::equal ( edge, "bottom" ) )
-		place [ 1 ] = tall - half_tall;
+		shift_y = tall - box [ 3 ];
 	else if ( base::equal ( edge, "middle" ) )
-		place [ 1 ] = tall * 0.5f;
+		shift_y = tall * 0.5f - ( box [ 1 ] + box [ 3 ] ) * 0.5f;
 	else if ( base::equal ( edge, "center" ) )
-		place [ 0 ] = wide * 0.5f;
+		shift_x = wide * 0.5f - ( box [ 0 ] + box [ 2 ] ) * 0.5f;
 	else {
 		error.add ( "edge must be left, right, top, bottom, center (across) or middle (up and down)" );
 
 		return false;
 	}
+
+	float from_x = 0.0f;
+	float from_y = 0.0f;
+	float to_x = 0.0f;
+	float to_y = 0.0f;
+
+	comp::handle_to_parent ( *in, *found, in->time, box [ 0 ], box [ 1 ], from_x, from_y );
+	comp::handle_to_parent ( *in, *found, in->time, box [ 0 ] + shift_x, box [ 1 ] + shift_y, to_x, to_y );
+	place [ 0 ] = base::round ( ( place [ 0 ] + to_x - from_x ) * 1000.0f ) / 1000.0f;
+	place [ 1 ] = base::round ( ( place [ 1 ] + to_y - from_y ) * 1000.0f ) / 1000.0f;
 
 	if ( position->keys.empty ( ) )
 		comp::property_set ( *position, place );

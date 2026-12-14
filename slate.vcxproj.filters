@@ -1681,6 +1681,9 @@
     <Filter Include="src\workbench\views">
       <UniqueIdentifier>{D65F5598-F259-448A-A48A-7C0390830061}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\align_view">
+      <UniqueIdentifier>{0862623E-C538-4E90-A724-911E3919024B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\bin">
       <UniqueIdentifier>{9D0D6D8A-9C34-4DC3-88B1-DBDD5946B407}</UniqueIdentifier>
     </Filter>
@@ -3224,6 +3227,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\timecode\timecode.cpp">
       <Filter>src\workbench\timecode</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\align_view\align_view.cpp">
+      <Filter>src\workbench\views\align_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\bin\bin.cpp">
       <Filter>src\workbench\views\bin</Filter>
@@ -4889,6 +4895,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\timecode\timecode.h">
       <Filter>src\workbench\timecode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\align_view\align_view.h">
+      <Filter>src\workbench\views\align_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\bin\bin.h">
       <Filter>src\workbench\views\bin</Filter>

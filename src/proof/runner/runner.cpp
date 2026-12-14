@@ -338,7 +338,8 @@ const proof::entry proof::entries [ ] = {
 	{ "plugins_build_load_and_render", plugins_build_load_and_render },
 	{ "script_plugins_run_and_reload", script_plugins_run_and_reload },
 	{ "info_panel_reads_the_picture", info_panel_reads_the_picture },
-	{ "text_handles_fit_the_words", text_handles_fit_the_words }
+	{ "text_handles_fit_the_words", text_handles_fit_the_words },
+	{ "align_uses_what_is_drawn", align_uses_what_is_drawn }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

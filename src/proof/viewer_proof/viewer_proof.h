@@ -21,6 +21,8 @@ namespace proof {
 
 	bool text_handles_fit_the_words ( );
 
+	bool align_uses_what_is_drawn ( );
+
 	bool viewer_point_is ( const comp::composition& open, const char* layer, int32_t mask, int32_t index, float x, float y );
 
 	bool viewer_masks_edit_by_hand ( );

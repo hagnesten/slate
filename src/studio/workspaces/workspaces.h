@@ -32,7 +32,8 @@ namespace studio {
 		SCRIPTS,
 		PLUGINS,
 		PLUGIN_PANELS,
-		INFO
+		INFO,
+		ALIGN
 	};
 
 	struct workspace_plan {
@@ -53,7 +54,7 @@ namespace studio {
 
 	constexpr int32_t workspace_count = static_cast < int32_t > ( workspace::COUNT );
 
-	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::INFO ) + 1;
+	constexpr int32_t view_count = static_cast < int32_t > ( view_kind::ALIGN ) + 1;
 
 	constexpr int32_t dock_slot_count = static_cast < int32_t > ( dock_slot::COUNT );
 

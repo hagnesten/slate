@@ -511,6 +511,7 @@
     <ClCompile Include="src\workbench\playback\playback.cpp" />
     <ClCompile Include="src\workbench\preview\preview.cpp" />
     <ClCompile Include="src\workbench\timecode\timecode.cpp" />
+    <ClCompile Include="src\workbench\views\align_view\align_view.cpp" />
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
     <ClCompile Include="src\workbench\views\character\character.cpp" />
     <ClCompile Include="src\workbench\views\curves\curves.cpp" />
@@ -1068,6 +1069,7 @@
     <ClInclude Include="src\workbench\playback\playback.h" />
     <ClInclude Include="src\workbench\preview\preview.h" />
     <ClInclude Include="src\workbench\timecode\timecode.h" />
+    <ClInclude Include="src\workbench\views\align_view\align_view.h" />
     <ClInclude Include="src\workbench\views\bin\bin.h" />
     <ClInclude Include="src\workbench\views\character\character.h" />
     <ClInclude Include="src\workbench\views\curves\curves.h" />

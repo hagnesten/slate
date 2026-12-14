@@ -524,6 +524,7 @@ SOURCES = \
 	src/workbench/playback/playback.cpp \
 	src/workbench/preview/preview.cpp \
 	src/workbench/timecode/timecode.cpp \
+	src/workbench/views/align_view/align_view.cpp \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/character/character.cpp \
 	src/workbench/views/curves/curves.cpp \
@@ -1081,6 +1082,7 @@ HEADERS = \
 	src/workbench/playback/playback.h \
 	src/workbench/preview/preview.h \
 	src/workbench/timecode/timecode.h \
+	src/workbench/views/align_view/align_view.h \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/character/character.h \
 	src/workbench/views/curves/curves.h \

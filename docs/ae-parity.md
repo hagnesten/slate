@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 7 | 10 | 8 |
+| Panels and interface | 8 | 10 | 7 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -32,7 +32,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Effects & Presets panel (search, categories, presets, drag onto layer) | Effects shelf | Partial: no presets, no drag onto a layer in the viewer |
 | Character panel | Text rows in the inspector | Partial |
 | Paragraph panel | Text box settings | Partial: no justification, indents, spacing panel |
-| Align panel | `layer_align`, `layer_distribute` | Missing as a panel |
+| Align panel | Align panel with left, center, right, top, middle and bottom against the composition and even spacing across or down; `layer_align` lines up what the layer actually draws (text letters, rotated and scaled shapes, parented layers) and `layer_distribute` spaces layers. [Picture](media/align_panel.png), [light](media/align_panel_light.png) | Done |
 | Tracker panel | Track workspace actions | Partial: no tracker panel with track buttons |
 | Paint and Brushes panels | `paint_stroke` | Missing as panels |
 | Content-Aware Fill panel | `fill_remove` | Missing as a panel |

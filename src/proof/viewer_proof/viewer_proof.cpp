@@ -8,6 +8,7 @@
 #include "base/writer/writer.h"
 #include "base/math/math.h"
 #include "comp/look/look.h"
+#include "comp/snap/snap.h"
 #include "studio/command/command.h"
 #include "studio/stage/stage.h"
 #include "studio/frame/frame.h"
@@ -296,6 +297,45 @@ bool proof::text_handles_fit_the_words ( ) {
 	comp::project_reset ( );
 
 	return fits && picked && missed;
+}
+
+bool proof::align_uses_what_is_drawn ( ) {
+	base::writer out;
+	float box [ 4 ] = { };
+
+	comp::project_reset ( );
+
+	bool made = actions::script_run ( "comp_create name=Line width=400 height=200 duration=1 rate=24\nlayer_add_text name=Word text=HELLO size=60 color=#ffffff\nproperty_set property=position value=300,100\nlayer_add_shape name=Tilt shape=rectangle width=100 height=40 color=#ff0000\nproperty_set property=position value=100,60\nproperty_set property=rotation value=45\nlayer_add_null name=Holder\nproperty_set property=position value=50,30\nlayer_add_solid name=Kid width=40 height=20\nlayer_set layer=Kid parent=Holder", out ) == 0;
+	comp::composition* line = comp::project_find ( "Line" );
+
+	if ( !made || !line )
+		return false;
+
+	bool word = actions::script_run ( "layer_align layer=Word edge=left\nlayer_align layer=Word edge=bottom", out ) == 0;
+
+	comp::layer_bounds ( *line, *comp::composition_find ( *line, "Word" ), line->time, box );
+	word = word && base::absolute ( box [ 0 ] ) < 0.05f && base::absolute ( box [ 3 ] - 200.0f ) < 0.05f;
+
+	bool tilt = actions::script_run ( "layer_align layer=Tilt edge=right\nlayer_align layer=Tilt edge=top", out ) == 0;
+
+	comp::layer_bounds ( *line, *comp::composition_find ( *line, "Tilt" ), line->time, box );
+	tilt = tilt && base::absolute ( box [ 2 ] - 400.0f ) < 0.05f && base::absolute ( box [ 1 ] ) < 0.05f;
+
+	bool kid = actions::script_run ( "layer_align layer=Kid edge=center\nlayer_align layer=Kid edge=middle", out ) == 0;
+
+	comp::layer_bounds ( *line, *comp::composition_find ( *line, "Kid" ), line->time, box );
+	kid = kid && base::absolute ( ( box [ 0 ] + box [ 2 ] ) * 0.5f - 200.0f ) < 0.05f && base::absolute ( ( box [ 1 ] + box [ 3 ] ) * 0.5f - 100.0f ) < 0.05f;
+
+	if ( !word || !tilt || !kid ) {
+		base::writer said;
+
+		said.add ( "align: word " ).add ( word ? "ok" : "no" ).add ( ", tilt " ).add ( tilt ? "ok" : "no" ).add ( ", parented " ).add ( kid ? "ok" : "no" ).add ( "\n" ).add ( out.get ( ) );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+
+	return word && tilt && kid;
 }
 
 bool proof::viewer_handles_drag_layers ( ) {
