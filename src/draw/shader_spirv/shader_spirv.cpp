@@ -322,6 +322,44 @@ uint32_t draw::spirv_select ( spirv_builder& in, uint32_t compare ) {
 	return made;
 }
 
+uint32_t draw::spirv_floats ( spirv_builder& in, float value ) {
+	uint32_t bits = 0;
+
+	base::copy ( &bits, &value, sizeof ( bits ) );
+
+	return spirv_unary ( in, 124, in.t_float4, spirv_uint4 ( in, bits, bits, bits, bits ) );
+}
+
+uint32_t draw::spirv_choose ( spirv_builder& in, uint32_t when, uint32_t yes, uint32_t no ) {
+	uint32_t made = spirv_id ( in );
+
+	spirv_put ( in.body, 169, 5, in.t_float4, made, when, yes, no );
+
+	return made;
+}
+
+uint32_t draw::spirv_sine ( spirv_builder& in, uint32_t angle ) {
+	uint32_t turn = spirv_floats ( in, 6.28318530718f );
+	uint32_t turns = spirv_ext ( in, in.t_float4, 8, spirv_binary ( in, 129, in.t_float4, spirv_binary ( in, 133, in.t_float4, angle, spirv_floats ( in, 0.159154943092f ) ), spirv_floats ( in, 0.5f ) ) );
+	uint32_t near = spirv_binary ( in, 131, in.t_float4, angle, spirv_binary ( in, 133, in.t_float4, turns, turn ) );
+	uint32_t half = spirv_floats ( in, 1.57079632679f );
+	uint32_t whole = spirv_floats ( in, 3.14159265359f );
+	uint32_t above = spirv_binary ( in, 186, in.t_bool4, near, half );
+	uint32_t below = spirv_binary ( in, 184, in.t_bool4, near, spirv_unary ( in, 127, in.t_float4, half ) );
+	uint32_t folded = spirv_choose ( in, above, spirv_binary ( in, 131, in.t_float4, whole, near ), near );
+
+	folded = spirv_choose ( in, below, spirv_binary ( in, 131, in.t_float4, spirv_unary ( in, 127, in.t_float4, whole ), near ), folded );
+
+	uint32_t square = spirv_binary ( in, 133, in.t_float4, folded, folded );
+	uint32_t sum = spirv_floats ( in, 2.7525562e-6f );
+	const float terms [ 4 ] = { -1.98408735e-4f, 8.33333107e-3f, -1.66666667e-1f, 1.0f };
+
+	for ( int32_t i = 0; i < 4; i++ )
+		sum = spirv_binary ( in, 129, in.t_float4, spirv_binary ( in, 133, in.t_float4, sum, square ), spirv_floats ( in, terms [ i ] ) );
+
+	return spirv_binary ( in, 133, in.t_float4, sum, folded );
+}
+
 uint32_t draw::spirv_scalar ( spirv_builder& in, uint32_t raw ) {
 	uint32_t made = spirv_id ( in );
 
@@ -549,10 +587,10 @@ bool draw::spirv_instruction ( spirv_builder& in, const uint32_t* tokens, int32_
 		uint32_t a = spirv_read ( in, tokens, end, at, 1 );
 
 		if ( sine.kind )
-			spirv_write ( in, sine, spirv_as_raw ( in, spirv_ext ( in, in.t_float4, 13, a ), 1, saturate ) );
+			spirv_write ( in, sine, spirv_as_raw ( in, spirv_sine ( in, a ), 1, saturate ) );
 
 		if ( cosine.kind )
-			spirv_write ( in, cosine, spirv_as_raw ( in, spirv_ext ( in, in.t_float4, 14, a ), 1, saturate ) );
+			spirv_write ( in, cosine, spirv_as_raw ( in, spirv_sine ( in, spirv_binary ( in, 129, in.t_float4, a, spirv_floats ( in, 1.57079632679f ) ) ), 1, saturate ) );
 
 		return !in.failed;
 	}
@@ -816,10 +854,12 @@ bool draw::shader_to_spirv ( const uint8_t* dxbc, int32_t size, base::list < uin
 	spirv_put ( in.body, 54, 4, in.t_void, in.entry, 0, in.t_function );
 	spirv_label ( in, spirv_id ( in ) );
 
+	uint32_t cleared = spirv_uint4 ( in, 0, 0, 0, 0 );
+
 	for ( int32_t i = 0; i < in.temp_count; i++ ) {
 		uint32_t made = spirv_id ( in );
 
-		spirv_put ( in.body, 59, 3, in.p_temp, made, 7 );
+		spirv_put ( in.body, 59, 4, in.p_temp, made, 7, cleared );
 		in.temps.push ( made );
 	}
 

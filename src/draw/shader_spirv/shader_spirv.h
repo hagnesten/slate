@@ -91,6 +91,12 @@ namespace draw {
 
 	uint32_t spirv_select ( spirv_builder& in, uint32_t compare );
 
+	uint32_t spirv_floats ( spirv_builder& in, float value );
+
+	uint32_t spirv_choose ( spirv_builder& in, uint32_t when, uint32_t yes, uint32_t no );
+
+	uint32_t spirv_sine ( spirv_builder& in, uint32_t angle );
+
 	uint32_t spirv_scalar ( spirv_builder& in, uint32_t raw );
 
 	uint32_t spirv_element ( spirv_builder& in, uint32_t buffer, uint32_t index );
