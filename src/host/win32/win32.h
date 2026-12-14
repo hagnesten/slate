@@ -116,6 +116,9 @@ extern "C" {
 	__declspec ( dllimport ) int32_t VirtualFree ( void* at, size_t size, uint32_t kind );
 	__declspec ( dllimport ) int32_t FlushInstructionCache ( void* process, const void* at, size_t size );
 	__declspec ( dllimport ) void* GetCurrentProcess ( );
+	__declspec ( dllimport ) uint32_t GetCurrentThreadId ( );
+	__declspec ( dllimport ) void RtlCaptureContext ( void* context );
+	__declspec ( dllimport ) void* AddVectoredExceptionHandler ( uint32_t first, long ( *handler ) ( void* pointers ) );
 }
 
 #endif

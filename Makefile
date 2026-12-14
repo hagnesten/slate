@@ -394,6 +394,10 @@ SOURCES = \
 	src/output/parts/parts.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
+	src/plugins/plugin_actions/plugin_actions.cpp \
+	src/plugins/plugin_effect/plugin_effect.cpp \
+	src/plugins/plugin_guard/plugin_guard.cpp \
+	src/plugins/plugin_host/plugin_host.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
 	src/proof/alsa_proof/alsa_proof.cpp \
@@ -428,6 +432,7 @@ SOURCES = \
 	src/proof/opus_proof/opus_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
+	src/proof/plugin_proof/plugin_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/psd_proof/psd_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
@@ -918,6 +923,10 @@ HEADERS = \
 	src/output/parts/parts.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
+	src/plugins/plugin_actions/plugin_actions.h \
+	src/plugins/plugin_effect/plugin_effect.h \
+	src/plugins/plugin_guard/plugin_guard.h \
+	src/plugins/plugin_host/plugin_host.h \
 	src/proof/aac_encode_proof/aac_encode_proof.h \
 	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \
@@ -960,6 +969,7 @@ HEADERS = \
 	src/proof/opus_samples/opus_samples.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
+	src/proof/plugin_proof/plugin_proof.h \
 	src/proof/preview_proof/preview_proof.h \
 	src/proof/psd_proof/psd_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \

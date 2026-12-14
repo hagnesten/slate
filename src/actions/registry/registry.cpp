@@ -46,6 +46,7 @@
 #include "actions/handle_actions/handle_actions.h"
 #include "actions/mask_point_actions/mask_point_actions.h"
 #include "actions/path_actions/path_actions.h"
+#include "plugins/plugin_actions/plugin_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -146,6 +147,7 @@ void actions::registry_fill ( ) {
 	handle_actions_add ( );
 	mask_point_actions_add ( );
 	path_actions_add ( );
+	plugins::plugin_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 603 actions.
+There are 607 actions.
 
 ## Contents
 
@@ -14,6 +14,7 @@ There are 603 actions.
 - [Animation](#animation) (44)
 - [Effect](#effect) (321)
 - [Text](#text) (4)
+- [Plugin](#plugin) (4)
 - [View](#view) (39)
 - [Window](#window) (6)
 - [Script](#script) (4)
@@ -8038,6 +8039,51 @@ Takes no arguments.
 | `layer` | text | no | Text layer; the selected layer when left out |
 | `family` | text | no | Font family from font_list, such as Georgia |
 | `style` | text | no | Style such as Bold or Italic; the layer's bold switch picks Bold or Regular when left out |
+
+## Plugin
+
+### `plugin_list`
+
+**List plugins**. Lists the plugins Slate has loaded with what each adds, whether it is on, how often it ran and its last problem, and the plugin files that could not be loaded and why.
+
+- MCP tool: `slate_plugin_list`
+- Undo: not recorded
+
+Takes no arguments.
+
+### `plugin_load`
+
+**Load a plugin**. Loads a .slx plugin file and adds its effects and actions. Plugins in the plugins folder next to Slate load by themselves at start.
+
+- MCP tool: `slate_plugin_load`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | yes | The .slx file |
+
+### `plugin_enable`
+
+**Turn a plugin on or off**. Turns a plugin's effects and actions on or off. A plugin that crashed is turned off; turning it on again clears the problem.
+
+- MCP tool: `slate_plugin_enable`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `plugin` | text | yes | The plugin's name, as plugin_list reports it |
+| `on` | true or false | no | true turns it on, false off; switches when left out |
+
+### `plugin_log`
+
+**Plugin messages**. Returns what plugins wrote to Slate's log and how many plugin crashes were caught.
+
+- MCP tool: `slate_plugin_log`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `clear` | true or false | no | true empties the log afterwards |
 
 ## View
 

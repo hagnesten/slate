@@ -2,6 +2,7 @@
 #include "actions/api_docs/api_docs.h"
 #include "script/runner/runner.h"
 #include "script/jit/jit_run/jit_run.h"
+#include "plugins/plugin_host/plugin_host.h"
 #include "studio/theme/theme.h"
 #include "studio/scale/scale.h"
 #include "studio/frame/frame.h"
@@ -75,6 +76,9 @@ int32_t studio::run ( const host::arguments& given ) {
 		templates::custom_open ( argument_after ( given, "--templates" ) );
 	else if ( !showing )
 		templates::custom_open ( nullptr );
+
+	if ( !argument_has ( given, "--no-plugins" ) )
+		plugins::plugin_scan_defaults ( );
 
 	if ( argument_has ( given, "--mcp" ) && !argument_has ( given, "--window" ) )
 		return mcp::server_run ( );

@@ -7,6 +7,7 @@
 #include "host/threads/threads.h"
 #include "host/vdec/vdec.h"
 #include "fx/shading/shading.h"
+#include "plugins/plugin_host/plugin_host.h"
 #include "host/environment/environment.h"
 #include "base/strings/strings.h"
 #include "base/json/json.h"
@@ -100,6 +101,11 @@ bool output::handoff_launch ( handoff_task& task ) {
 	}
 
 	script.add ( handoff_now.project.get ( ) ).add ( "." ).number ( number ).add ( ".txt" );
+
+	for ( const plugins::plugin_record& each : plugins::plugins_now.loaded )
+		if ( each.enabled )
+			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
+
 	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
 	handoff_settings ( command );
 
@@ -404,6 +410,11 @@ bool output::handoff_detach ( base::writer& error ) {
 
 	project.add ( folder ).add ( "/slate_finish_" ).number ( static_cast < int64_t > ( host::seconds_now ( ) * 1000.0 ) ).add ( ".slate" );
 	script.add ( project.get ( ) ).add ( ".txt" );
+
+	for ( const plugins::plugin_record& each : plugins::plugins_now.loaded )
+		if ( each.enabled )
+			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
+
 	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\n" );
 	handoff_settings ( command );
 	command.add ( "render_start processes=true remove_after=\"" ).add ( project.get ( ) ).add ( ";" ).add ( script.get ( ) ).add ( "\"\n" );

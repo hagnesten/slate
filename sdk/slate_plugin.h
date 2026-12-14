@@ -1,0 +1,113 @@
+#ifndef SLATE_PLUGIN_H
+#define SLATE_PLUGIN_H
+
+#define SLATE_PLUGIN_VERSION 1
+
+#if defined ( _WIN32 )
+#define SLATE_EXPORT __declspec ( dllexport )
+#else
+#define SLATE_EXPORT __attribute__ ( ( visibility ( "default" ) ) )
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined ( _WIN32 ) && !defined ( SLATE_HOST )
+__declspec ( selectany ) int _fltused = 1;
+#endif
+
+enum slate_param_kind {
+	SLATE_NUMBER = 1,
+	SLATE_COLOR = 2,
+	SLATE_POINT = 3,
+	SLATE_CHECKBOX = 4,
+	SLATE_ANGLE = 5
+};
+
+typedef struct slate_image {
+	float* pixels;
+	int width;
+	int height;
+} slate_image;
+
+typedef struct slate_param {
+	const char* name;
+	const char* about;
+	int kind;
+	float start [ 4 ];
+	float least;
+	float most;
+} slate_param;
+
+typedef struct slate_frame {
+	const slate_image* source;
+	slate_image* target;
+	const float ( *values ) [ 4 ];
+	int value_count;
+	double time;
+	double rate;
+	double length;
+	int frame;
+	float scale;
+	unsigned int seed;
+	void* host_data;
+} slate_frame;
+
+typedef void ( *slate_work ) ( void* user, int first, int last );
+
+typedef struct slate_host {
+	int version;
+	void ( *parallel ) ( slate_work work, void* user, int total );
+	void ( *log ) ( const char* text );
+	float ( *loudness ) ( const slate_frame* frame, double from, double to );
+	int ( *call ) ( const char* action, const char* arguments_json, char* result, int room );
+	void* ( *memory ) ( unsigned long long bytes );
+	void ( *release ) ( void* block );
+} slate_host;
+
+typedef struct slate_effect {
+	const char* name;
+	const char* title;
+	const char* group;
+	const char* about;
+	const slate_param* params;
+	int param_count;
+	int ( *render ) ( const slate_host* host, const slate_frame* frame );
+} slate_effect;
+
+typedef struct slate_argument {
+	const char* name;
+	const char* about;
+	int required;
+} slate_argument;
+
+typedef struct slate_action {
+	const char* name;
+	const char* title;
+	const char* about;
+	const slate_argument* arguments;
+	int argument_count;
+	int changes;
+	int ( *run ) ( const slate_host* host, const char* arguments_json, char* result, int room );
+} slate_action;
+
+typedef struct slate_plugin {
+	int version;
+	const char* name;
+	const char* about;
+	const slate_effect* effects;
+	int effect_count;
+	const slate_action* actions;
+	int action_count;
+} slate_plugin;
+
+typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );
+
+SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host );
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

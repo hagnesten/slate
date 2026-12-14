@@ -1,6 +1,7 @@
 #include "actions/project_actions/project_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "plugins/plugin_host/plugin_host.h"
 #include "comp/project/project.h"
 
 bool actions::project_new ( const base::json& args, base::json& result, base::writer& error ) {
@@ -32,6 +33,8 @@ bool actions::project_save ( const base::json& args, base::json& result, base::w
 
 bool actions::project_open ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* path = base::json_text ( args, "path", "" );
+
+	plugins::plugin_scan_beside ( path );
 
 	if ( !comp::project_load ( path ) ) {
 		error.add ( "could not open " ).add ( path ).add ( " as a Slate project" );

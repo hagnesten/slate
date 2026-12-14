@@ -34,6 +34,7 @@
 #include "proof/examples_proof/examples_proof.h"
 #include "proof/scripts_proof/scripts_proof.h"
 #include "proof/jit_proof/jit_proof.h"
+#include "proof/plugin_proof/plugin_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -333,7 +334,8 @@ const proof::entry proof::entries [ ] = {
 	{ "layer_switches_change_the_picture", layer_switches_change_the_picture },
 	{ "failed_lines_stop_safely", failed_lines_stop_safely },
 	{ "beat_grid_reads_known_tempos", beat_grid_reads_known_tempos },
-	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep }
+	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep },
+	{ "plugins_build_load_and_render", plugins_build_load_and_render }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

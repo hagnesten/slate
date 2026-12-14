@@ -30,6 +30,7 @@ namespace actions {
 		run_type run = nullptr;
 		bool changes = false;
 		bool open = false;
+		bool from_plugin = false;
 		arg args [ arg_room ];
 		int32_t arg_count = 0;
 	};

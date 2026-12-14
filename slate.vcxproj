@@ -381,6 +381,10 @@
     <ClCompile Include="src\output\parts\parts.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
+    <ClCompile Include="src\plugins\plugin_actions\plugin_actions.cpp" />
+    <ClCompile Include="src\plugins\plugin_effect\plugin_effect.cpp" />
+    <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
+    <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp" />
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp" />
     <ClCompile Include="src\proof\alsa_proof\alsa_proof.cpp" />
@@ -415,6 +419,7 @@
     <ClCompile Include="src\proof\opus_proof\opus_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
+    <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp" />
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\psd_proof\psd_proof.cpp" />
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp" />
@@ -905,6 +910,10 @@
     <ClInclude Include="src\output\parts\parts.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
+    <ClInclude Include="src\plugins\plugin_actions\plugin_actions.h" />
+    <ClInclude Include="src\plugins\plugin_effect\plugin_effect.h" />
+    <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
+    <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h" />
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h" />
     <ClInclude Include="src\proof\aac_proof\aac_proof.h" />
@@ -947,6 +956,7 @@
     <ClInclude Include="src\proof\opus_samples\opus_samples.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
+    <ClInclude Include="src\proof\plugin_proof\plugin_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\psd_proof\psd_proof.h" />
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h" />

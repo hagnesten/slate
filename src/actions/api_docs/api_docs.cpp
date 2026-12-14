@@ -62,8 +62,15 @@ void actions::api_docs_actions ( base::writer& out ) {
 
 	registry_fill ( );
 
+	int32_t own = 0;
+
 	for ( const action& each : registry_now ) {
 		bool known = false;
+
+		if ( each.from_plugin )
+			continue;
+
+		own++;
 
 		for ( const char* menu : menus )
 			known = known || base::equal ( menu, each.menu ? each.menu : "Other" );
@@ -74,13 +81,13 @@ void actions::api_docs_actions ( base::writer& out ) {
 
 	out.add ( "# Slate actions\n\n" );
 	out.add ( "Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.\n\n" );
-	out.add ( "There are " ).number ( registry_now.count ( ) ).add ( " actions.\n\n## Contents\n\n" );
+	out.add ( "There are " ).number ( own ).add ( " actions.\n\n## Contents\n\n" );
 
 	for ( const char* menu : menus ) {
 		int32_t count = 0;
 
 		for ( const action& each : registry_now )
-			count += base::equal ( each.menu ? each.menu : "Other", menu ) ? 1 : 0;
+			count += !each.from_plugin && base::equal ( each.menu ? each.menu : "Other", menu ) ? 1 : 0;
 
 		base::writer anchor;
 
@@ -99,7 +106,7 @@ void actions::api_docs_actions ( base::writer& out ) {
 		out.add ( "## " ).add ( menu ).add ( "\n\n" );
 
 		for ( const action& each : registry_now )
-			if ( base::equal ( each.menu ? each.menu : "Other", menu ) )
+			if ( !each.from_plugin && base::equal ( each.menu ? each.menu : "Other", menu ) )
 				api_docs_action ( out, each );
 	}
 }
@@ -111,7 +118,7 @@ void actions::api_docs_shortcuts ( base::writer& out ) {
 	out.add ( "| Keys | Does | Action |\n| --- | --- | --- |\n" );
 
 	for ( const action& each : registry_now ) {
-		if ( !each.keys )
+		if ( !each.keys || each.from_plugin )
 			continue;
 
 		out.add ( "| " ).add ( each.keys ).add ( " | " );

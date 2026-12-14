@@ -1219,6 +1219,21 @@
     <Filter Include="src\output\queue">
       <UniqueIdentifier>{C773C15F-AA90-4D1B-B031-3F75BC1EF4F9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins">
+      <UniqueIdentifier>{1C3E87A6-ACCB-4E59-81C1-8BA838425523}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_actions">
+      <UniqueIdentifier>{270D9921-B05E-41AA-BCE6-72B8C4B8FD83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_effect">
+      <UniqueIdentifier>{31C71B3A-2FAA-4C6E-8F54-844C3A3CCE80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_guard">
+      <UniqueIdentifier>{A9CCDB54-84D5-46D8-9631-53DFF0E75821}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_host">
+      <UniqueIdentifier>{260E73C2-8BCA-40E9-B3B3-06049263A37E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
@@ -1347,6 +1362,9 @@
     </Filter>
     <Filter Include="src\proof\panel_proof">
       <UniqueIdentifier>{557BDE26-64EA-4D32-AF6F-F9B9F9470672}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\plugin_proof">
+      <UniqueIdentifier>{8282C98B-E9DF-4302-9A8D-2BDC5AA7CC35}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\preview_proof">
       <UniqueIdentifier>{9ED7690B-4FC0-4DB0-8D05-C51BFD04213A}</UniqueIdentifier>
@@ -2778,6 +2796,18 @@
     <ClCompile Include="src\output\queue\queue.cpp">
       <Filter>src\output\queue</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\plugin_actions\plugin_actions.cpp">
+      <Filter>src\plugins\plugin_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_effect\plugin_effect.cpp">
+      <Filter>src\plugins\plugin_effect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp">
+      <Filter>src\plugins\plugin_guard</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp">
+      <Filter>src\plugins\plugin_host</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp">
       <Filter>src\proof\aac_encode_proof</Filter>
     </ClCompile>
@@ -2879,6 +2909,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp">
       <Filter>src\proof\panel_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp">
+      <Filter>src\proof\plugin_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp">
       <Filter>src\proof\preview_proof</Filter>
@@ -4344,6 +4377,18 @@
     <ClInclude Include="src\output\queue\queue.h">
       <Filter>src\output\queue</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\plugin_actions\plugin_actions.h">
+      <Filter>src\plugins\plugin_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_effect\plugin_effect.h">
+      <Filter>src\plugins\plugin_effect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h">
+      <Filter>src\plugins\plugin_guard</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_host\plugin_host.h">
+      <Filter>src\plugins\plugin_host</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h">
       <Filter>src\proof\aac_encode_proof</Filter>
     </ClInclude>
@@ -4469,6 +4514,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\panel_proof\panel_proof.h">
       <Filter>src\proof\panel_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\plugin_proof\plugin_proof.h">
+      <Filter>src\proof\plugin_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\preview_proof\preview_proof.h">
       <Filter>src\proof\preview_proof</Filter>

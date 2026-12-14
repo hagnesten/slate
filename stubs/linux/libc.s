@@ -8,4 +8,13 @@ dlsym:
 	.globl dlerror
 	.type dlerror, %function
 dlerror:
+	.globl sigaction
+	.type sigaction, %function
+sigaction:
+	.globl siglongjmp
+	.type siglongjmp, %function
+siglongjmp:
+	.globl __sigsetjmp
+	.type __sigsetjmp, %function
+__sigsetjmp:
 	.byte 0

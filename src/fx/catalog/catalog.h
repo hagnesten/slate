@@ -56,6 +56,8 @@ namespace fx {
 		round_type rounds = nullptr;
 		param params [ param_room ];
 		int32_t param_count = 0;
+		int32_t plugin = -1;
+		int32_t plugin_part = -1;
 	};
 
 	extern base::list < kind > catalog_now;

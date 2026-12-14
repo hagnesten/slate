@@ -1,0 +1,101 @@
+# SDK reference
+
+The whole interface is [sdk/slate_plugin.h](../../sdk/slate_plugin.h). It uses only C's built-in types and includes nothing, so a plugin needs no runtime library. `SLATE_PLUGIN_VERSION` is 1.
+
+## Entry point
+
+```c
+SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host );
+```
+
+Slate calls it once, right after loading the file. Return a pointer to a `slate_plugin` that stays valid while Slate runs (a global is the usual choice), or 0 to refuse to load, for example when `host->version` is older than the plugin needs. Slate never unloads a plugin, so pointers into it stay good.
+
+## slate_plugin
+
+| Field | Meaning |
+| --- | --- |
+| `version` | `SLATE_PLUGIN_VERSION` at the time the plugin was built; Slate refuses other versions |
+| `name` | Unique name shown in `plugin_list`; a second plugin with the same name is refused |
+| `about` | One sentence on what it does |
+| `effects`, `effect_count` | The effects it adds, at most 64 |
+| `actions`, `action_count` | The actions it adds, at most 64 |
+
+## slate_effect
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Lowercase name with underscores, unique among all effects; the action is `fx_` followed by it |
+| `title` | Name shown in the Effects panel and inspector |
+| `group` | Group in the Effects panel, such as Blur, Stylize, Transition or Generate; Plugins when left empty |
+| `about` | One sentence shown in the panel and the API |
+| `params`, `param_count` | Its settings, at most eight |
+| `render` | `int render ( const slate_host* host, const slate_frame* frame )`; returns 1 when it drew the frame, 0 to leave the picture as it was |
+
+## slate_param
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Setting name used in scripts and MCP, such as `radius` |
+| `about` | One sentence shown with it |
+| `kind` | `SLATE_NUMBER`, `SLATE_ANGLE`, `SLATE_CHECKBOX` (0 or 1), `SLATE_COLOR` (red, green, blue, alpha from 0 to 1) or `SLATE_POINT` (x and y in pixels) |
+| `start` | The default; a color uses all four, a point the first two |
+| `least`, `most` | The range a number is kept in; leave both 0 for no limit |
+
+Colors arrive in the frame in Slate's working color space, ready to multiply with the pixels. Points arrive scaled to the frame, so they stay on the same spot in draft previews.
+
+## slate_frame
+
+| Field | Meaning |
+| --- | --- |
+| `source` | The picture before the effect; read it, never write it |
+| `target` | Where the result goes; the same size as `source`, and it starts as a copy of it |
+| `values` | `values [ i ] [ 0..3 ]` is setting `i` at this frame: numbers in `[ 0 ]`, points in `[ 0 ]` and `[ 1 ]`, colors in all four |
+| `value_count` | How many settings there are |
+| `time` | Seconds from the start of the composition |
+| `rate`, `frame` | Frames per second and the frame number |
+| `length` | The composition's length in seconds |
+| `scale` | 1 at full size, 0.5 at half-resolution drafts and so on; multiply sizes in pixels by it |
+| `seed` | A number that differs per layer and effect, for repeatable noise |
+| `host_data` | Slate's own; pass the frame back to `host->loudness` |
+
+Pictures (`slate_image`) are `width` by `height` pixels, four floats each (red, green, blue, alpha), rows from the top, linear light with premultiplied alpha. Values above 1 are allowed and kept.
+
+## slate_host
+
+| Field | Meaning |
+| --- | --- |
+| `version` | The interface version Slate speaks |
+| `parallel ( work, user, total )` | Calls `work ( user, first, last )` on Slate's thread pool for slices of `0..total`, and returns when all are done; use it for rows or columns |
+| `log ( text )` | Adds a line to Slate's plugin log, read with `plugin_log` |
+| `loudness ( frame, from, to )` | How loud the composition's sound is between two times in seconds, as the root mean square of the samples (0 is silence, about 0.7 a full-scale sine) |
+| `call ( action, arguments, result, room )` | Runs any Slate action by name with JSON arguments, writes its JSON result (or the error) into `result`, and returns 1 on success |
+| `memory ( bytes )`, `release ( block )` | Memory from Slate's heap |
+
+## slate_action
+
+| Field | Meaning |
+| --- | --- |
+| `name` | The action's name; over MCP it is `slate_` followed by it |
+| `title`, `about` | Shown in the finder, menus and the API |
+| `arguments`, `argument_count` | Each `slate_argument` has a `name`, `about` and whether it is `required`; at most 12 |
+| `changes` | 1 when the action changes the project, which makes it one undo step |
+| `run` | `int run ( const slate_host* host, const char* arguments, char* result, int room )`: `arguments` is a JSON object; write a JSON object into `result` (at most `room` bytes with the ending zero) and return 1, or write a message and return 0 |
+
+## Rules
+
+- Never write to `source`, and never keep pointers to the frame after `render` returns.
+- `render` may run on any thread and at the same time for different layers, so keep no state between calls outside the frame.
+- Do not call `host->call` from inside `render`.
+- Plugins are trusted code: a crash is caught and the plugin is turned off, but a plugin that writes over Slate's memory can still corrupt it. Only load plugins you trust.
+
+## Building
+
+Build a shared library that exports `slate_plugin_main`, give it the ending `.slx`, and leave out the runtime library:
+
+| System | Command |
+| --- | --- |
+| Windows | `clang --target=x86_64-pc-windows-msvc -O2 -shared -nostdlib -ffreestanding -fno-builtin -mno-stack-arg-probe -fvisibility=hidden -fuse-ld=lld -Wl,/NOENTRY -Wl,/NOIMPLIB -o glow.slx glow.c` |
+| Linux | `clang -O2 -shared -fPIC -nostdlib -ffreestanding -fno-builtin -fvisibility=hidden -fuse-ld=lld -Wl,-z,defs -o glow.slx glow.c` |
+| macOS | `clang -O2 -dynamiclib -nostdlib -ffreestanding -fno-builtin -fvisibility=hidden -undefined dynamic_lookup -o glow.slx glow.c` |
+
+On Windows the header defines `_fltused` for plugins built without the runtime library. With a runtime library, the usual compiler settings work too, as long as the library ends in `.slx` and exports `slate_plugin_main`.

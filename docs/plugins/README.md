@@ -1,0 +1,46 @@
+# Plugins
+
+Slate loads native plugins written in C or C++ against one header, [sdk/slate_plugin.h](../../sdk/slate_plugin.h). The interface is Slate's own: plain C, versioned, with no runtime library on either side, so a plugin is a few kilobytes and builds with any C compiler.
+
+| Page | What is in it |
+| --- | --- |
+| [SDK reference](sdk.md) | Every type and function in the header, what Slate guarantees and what a plugin must do |
+| [Tutorial](tutorial.md) | A plugin from an empty file to an effect in the Effects panel, step by step |
+| [Samples](samples.md) | The sample plugins in [sdk/samples](../../sdk/samples) and how to build them |
+
+## What a plugin is
+
+A plugin is a shared library with the ending `.slx`: a DLL on Windows, a `.so` on Linux and a `.dylib` on macOS. It exports one function, `slate_plugin_main`, which returns a table of what it adds. Version 1 of the interface adds:
+
+- **Effects** with up to eight settings (numbers, angles, checkboxes, colors and points). Settings are ordinary Slate properties, so they keyframe, take expressions and appear in the inspector, and each effect gets an `fx_` action like the built-in ones, so scripts and MCP add it the same way.
+- **Transitions and generators**, which are effects too: a transition hides the layer as a `completion` setting goes from 0 to 100, and a generator ignores the picture it is given.
+- **Actions**, which Slate lists with its own and offers over MCP as `slate_<name>`. An action gets its arguments as JSON and can run any of Slate's actions through the host.
+
+Effects get the frame as linear-light, premultiplied 32-bit float RGBA, the time, frame rate and frame number, the draft scale and the settings. They can split their work across Slate's thread pool with `host->parallel`, ask how loud the composition's sound is around the frame with `host->loudness`, and take memory from Slate with `host->memory`.
+
+## Where Slate looks
+
+| Place | When |
+| --- | --- |
+| `plugins` next to the Slate program | Every start; `--no-plugins` skips it |
+| `plugins` next to a project file | When the project opens |
+| Any `.slx` file | `plugin_load path=...`, from a script or over MCP |
+
+Background and split renders run in other Slate processes; each one loads the same plugins first, so plugin effects render there too.
+
+## Crashes
+
+Every call into a plugin, on the calling thread and on every worker thread of `host->parallel`, runs inside a guard. If the plugin crashes, Slate catches it, turns the plugin off, keeps the picture as it was before the effect, records the problem and carries on; the project is never lost. `plugin_list` shows the problem and `plugin_enable plugin=Name on=true` turns the plugin back on. The self-test `plugins_build_load_and_render` crashes a plugin on purpose on a worker thread, on the calling thread and in an action, and checks that Slate catches all three.
+
+## Actions
+
+| Action | Does |
+| --- | --- |
+| `plugin_list` | Lists the loaded plugins with what each adds, whether it is on, how often it ran and its last problem, and the files that failed to load and why |
+| `plugin_load path=` | Loads one `.slx` file |
+| `plugin_enable plugin= on=` | Turns a plugin on or off |
+| `plugin_log` | What plugins wrote with `host->log`, and how many crashes were caught |
+
+## Not yet
+
+The interface will grow in later versions with importers and exporters, layer types, panels, menu items and tools, script plugins (a folder with a manifest and `.ssc`, `.py` or `.js` files that reload while Slate runs), a plugin manager panel and GPU paths for effects.
