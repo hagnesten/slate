@@ -90,9 +90,46 @@ bool script::lexer_text ( lexer& from, token& out, base::writer& error ) {
 				made.letter ( '\r' );
 			else if ( next == '0' )
 				made.letter ( 0 );
-			else if ( next == '\\' || next == '"' || next == '\'' )
+			else if ( next == '\\' || next == '"' || next == '\'' || next == '`' || next == '$' )
 				made.letter ( next );
-			else {
+			else if ( next == 'x' || next == 'u' ) {
+				int32_t digits = next == 'x' ? 2 : 4;
+				bool braced = next == 'u' && lexer_peek ( from, 1 ) == '{';
+				uint32_t code = 0;
+				int32_t read = 0;
+
+				if ( braced ) {
+					lexer_step ( from );
+					digits = 6;
+				}
+
+				while ( read < digits ) {
+					char hex = lexer_peek ( from, 1 );
+					int32_t digit = hex >= '0' && hex <= '9' ? hex - '0' : hex >= 'a' && hex <= 'f' ? hex - 'a' + 10 : hex >= 'A' && hex <= 'F' ? hex - 'A' + 10 : -1;
+
+					if ( digit < 0 )
+						break;
+
+					code = code * 16 + static_cast < uint32_t > ( digit );
+					read++;
+					lexer_step ( from );
+				}
+
+				if ( braced && lexer_peek ( from, 1 ) == '}' )
+					lexer_step ( from );
+				else if ( braced || read < digits )
+					read = 0;
+
+				if ( read == 0 || code > 0x10ffff ) {
+					error.number ( from.line ).add ( ":" ).number ( from.column ).add ( ": invalid \\" ).letter ( next ).add ( " escape" );
+
+					return false;
+				}
+
+				char bytes [ 4 ];
+
+				made.add ( bytes, base::put_code ( code, bytes ) );
+			} else {
 				error.number ( from.line ).add ( ":" ).number ( from.column ).add ( ": unknown escape \\" ).letter ( next );
 
 				return false;

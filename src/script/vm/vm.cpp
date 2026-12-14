@@ -1,6 +1,7 @@
 #include "script/vm/vm.h"
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
+#include "script/js_builtins/js_builtins.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -35,8 +36,14 @@ void script::vm_locate ( machine& m, base::writer& out ) {
 		int32_t at = now.at < code.lines.count ( ) ? now.at : code.lines.count ( ) - 1;
 		const char* file = at >= 0 ? m.code->files [ code.file_marks [ at ] ].get ( ) : "";
 
+		int32_t hidden_last = m.frames.count ( ) - 12;
+
 		if ( i == m.frames.count ( ) - 1 )
 			out.add ( file ).add ( ":" ).number ( at >= 0 ? code.lines [ at ] : 0 ).add ( ":" ).number ( at >= 0 ? code.columns [ at ] : 0 ).add ( ": " );
+		else if ( i >= 2 && i <= hidden_last && i == hidden_last )
+			out.add ( "\n  ... " ).number ( hidden_last - 1 ).add ( " more calls" );
+		else if ( i >= 2 && i <= hidden_last )
+			continue;
 		else
 			out.add ( "\n  called from " ).add ( code.name.get ( ) ).add ( " at " ).add ( file ).add ( ":" ).number ( at >= 0 ? code.lines [ at ] : 0 );
 	}
@@ -82,6 +89,30 @@ bool script::vm_fatal ( machine& m, const char* message ) {
 }
 
 bool script::vm_throw ( machine& m, const value& error ) {
+	if ( m.dialect == style::JAVASCRIPT && error.type != kind::ERROR ) {
+		base::writer text;
+		base::writer where;
+
+		js_string ( m, error, text );
+		vm_locate ( m, where );
+
+		int32_t cut = base::find ( where.size ( ) ? where.get ( ) : "", "\n" );
+
+		if ( cut < 0 )
+			cut = where.size ( );
+
+		m.error.clear ( );
+		m.error.add ( where.size ( ) ? where.get ( ) : "", cut ).add ( "Uncaught " ).add ( text.size ( ) ? text.get ( ) : "" );
+
+		if ( cut < where.size ( ) )
+			m.error.add ( where.get ( ) + cut );
+
+		m.thrown = error;
+		m.failed = true;
+
+		return false;
+	}
+
 	if ( error.type == kind::ERROR )
 		return vm_raise ( m, error.ref->held.ref->text.get ( ), error.ref->text.get ( ) );
 
@@ -158,6 +189,8 @@ script::value script::vm_native ( machine& m, const value& name ) {
 
 	if ( m.dialect == style::PYTHON ) {
 		found = py_global ( m, name.ref->text.get ( ) );
+	} else if ( m.dialect == style::JAVASCRIPT ) {
+		found = js_global ( m, name.ref->text.get ( ) );
 	} else {
 		int32_t made = builtin_find ( name.ref->text.get ( ) );
 
@@ -209,7 +242,14 @@ void script::vm_close ( machine& m, int32_t from ) {
 	}
 }
 
+bool script::vm_truthy ( const machine& m, const value& one ) {
+	return m.dialect == style::JAVASCRIPT ? js_truthy ( one ) : truthy ( one );
+}
+
 bool script::vm_unary ( machine& m, op how, const value& one, value& out ) {
+	if ( m.dialect == style::JAVASCRIPT )
+		return js_unary ( m, how, one, out );
+
 	if ( how == op::NOT ) {
 		out = make_bool ( !truthy ( one ) );
 
@@ -405,8 +445,11 @@ bool script::vm_contains ( machine& m, const value& where, const value& item, bo
 }
 
 bool script::vm_binary ( machine& m, op how, const value& a, const value& b, value& out ) {
-	const char* names [ 26 ] = { "", "+", "-", "*", "/", "%", "**", "-", "!", "~", "&", "|", "^", "<<", ">>", "==", "!=", "<", "<=", ">", ">=", "//", "in", "not in", "is", "is not" };
+	const char* names [ 33 ] = { "", "+", "-", "*", "/", "%", "**", "-", "!", "~", "&", "|", "^", "<<", ">>", "==", "!=", "<", "<=", ">", ">=", "//", "in", "not in", "is", "is not", "===", "!==", "instanceof", "in", "typeof", "void", ">>>" };
 	bool python = m.dialect == style::PYTHON;
+
+	if ( m.dialect == style::JAVASCRIPT )
+		return js_binary ( m, how, a, b, out );
 
 	if ( how == op::EQUAL || how == op::NOT_EQUAL ) {
 		out = make_bool ( same ( a, b ) == ( how == op::EQUAL ) );
@@ -624,6 +667,9 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 bool script::vm_index ( machine& m, const value& from, const value& key, value& out ) {
 	bool python = m.dialect == style::PYTHON;
 
+	if ( m.dialect == style::JAVASCRIPT )
+		return js_get ( m, from, key, out );
+
 	if ( from.type == kind::MAP ) {
 		int32_t at = map_find ( *from.ref, key );
 
@@ -685,6 +731,9 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 bool script::vm_set_index ( machine& m, value& into, const value& key, const value& item ) {
 	bool python = m.dialect == style::PYTHON;
 
+	if ( m.dialect == style::JAVASCRIPT )
+		return js_set ( m, into, key, item );
+
 	if ( into.type == kind::MAP ) {
 		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) ) {
 			base::writer text;
@@ -737,6 +786,9 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 bool script::vm_member ( machine& m, const value& owner, const value& name, value& out ) {
 	const char* member = name.ref->text.get ( );
 
+	if ( m.dialect == style::JAVASCRIPT )
+		return js_get ( m, owner, name, out );
+
 	if ( owner.type == kind::NATIVE && owner.ref->native == -3 ) {
 		if ( py_module_member ( m, owner.ref->text.get ( ), member, out ) )
 			return true;
@@ -788,6 +840,32 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 
 bool script::vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t& count, bool named ) {
 	bool python = m.dialect == style::PYTHON;
+
+	if ( m.dialect == style::JAVASCRIPT ) {
+		base::list < value > placed;
+		int32_t fixed = callee.rest ? callee.params - 1 : callee.params;
+
+		for ( int32_t i = 0; i < fixed; i++ )
+			placed.push ( i < count ? m.stack [ base + i ] : vm_missing ( ) );
+
+		if ( callee.rest ) {
+			value extra = make_list ( *m.memory );
+
+			for ( int32_t i = fixed; i < count; i++ )
+				extra.ref->items.push ( m.stack [ base + i ] );
+
+			placed.push ( extra );
+		}
+
+		m.stack.resize ( base );
+
+		for ( const value& each : placed )
+			m.stack.push ( each );
+
+		count = callee.params;
+
+		return true;
+	}
 	int32_t positional = named ? count - 1 : count;
 	base::list < value > placed;
 
@@ -863,7 +941,7 @@ bool script::vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t
 	return true;
 }
 
-bool script::vm_call ( machine& m, int32_t count, bool named ) {
+bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 	int32_t base = m.stack.count ( ) - count;
 	value callee = m.stack [ base - 1 ];
 
@@ -873,7 +951,14 @@ bool script::vm_call ( machine& m, int32_t count, bool named ) {
 
 		m.named_native = named;
 
-		if ( callee.ref->native >= py_base )
+		if ( receiver && callee.ref->native < js_base ) {
+			m.stack.remove_at ( base );
+			count--;
+		}
+
+		if ( callee.ref->native >= js_base )
+			done = js_call ( m, callee.ref->native - js_base, callee.ref->text.get ( ), m.stack.data ( ) + base + ( receiver ? 1 : 0 ), count - ( receiver ? 1 : 0 ), result );
+		else if ( callee.ref->native >= py_base )
 			done = py_call ( m, callee.ref->native - py_base, callee.ref->text.get ( ), m.stack.data ( ) + base, count, result );
 		else if ( callee.ref->native >= 0 )
 			done = builtin_call ( m, callee.ref->native, m.stack.data ( ) + base, count, result );
@@ -894,15 +979,34 @@ bool script::vm_call ( machine& m, int32_t count, bool named ) {
 	if ( callee.type != kind::FUNCTION ) {
 		base::writer text;
 
+		if ( m.dialect == style::JAVASCRIPT ) {
+			js_string ( m, callee, text );
+			text.add ( " is not a function" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
 		text.add ( "'" ).add ( type_name_in ( callee, m.dialect ) ).add ( "' object is not callable" );
 
 		return vm_type_error ( m, text.get ( ), "that value cannot be called" );
 	}
 
-	if ( m.frames.count ( ) >= call_limit )
+	if ( m.frames.count ( ) >= call_limit ) {
+		if ( m.dialect == style::JAVASCRIPT )
+			return vm_raise ( m, "RangeError", "Maximum call stack size exceeded" );
+
 		return vm_raise ( m, "RecursionError", m.dialect == style::PYTHON ? "maximum recursion depth exceeded" : "too many nested calls; a function may be calling itself forever" );
+	}
 
 	const proto& code = m.code->protos [ callee.ref->proto ];
+
+	if ( code.takes_this && !receiver ) {
+		m.stack.insert ( base, make_undefined ( ) );
+		count++;
+	} else if ( !code.takes_this && receiver ) {
+		m.stack.remove_at ( base );
+		count--;
+	}
 
 	if ( !vm_arrange ( m, code, base, count, named ) )
 		return false;
@@ -919,6 +1023,38 @@ bool script::vm_call ( machine& m, int32_t count, bool named ) {
 	made.closure = callee.ref;
 	made.pc = 0;
 	made.base = base;
+	made.made = nullptr;
+
+	return true;
+}
+
+bool script::vm_new ( machine& m, int32_t count ) {
+	int32_t base = m.stack.count ( ) - count;
+	value callee = m.stack [ base - 1 ];
+
+	if ( callee.type == kind::NATIVE && callee.ref->native >= js_base )
+		return vm_call ( m, count, false, false );
+
+	if ( callee.type != kind::FUNCTION ) {
+		base::writer text;
+
+		js_string ( m, callee, text );
+		text.add ( " is not a constructor" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	value made = make_map ( *m.memory );
+	int32_t depth = m.frames.count ( );
+
+	made.ref->held = js_prototype ( m, callee );
+	m.stack.insert ( base, made );
+
+	if ( !vm_call ( m, count + 1, false, true ) )
+		return false;
+
+	if ( m.frames.count ( ) > depth )
+		m.frames.back ( ).made = made.ref;
 
 	return true;
 }
@@ -981,7 +1117,7 @@ bool script::vm_step ( machine& m ) {
 			value copy = m.stack [ now.base + stream [ now.pc++ ] ];
 
 			if ( vm_is_missing ( copy ) )
-				copy = make_none ( );
+				copy = m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( );
 
 			m.stack.push ( copy );
 			break;
@@ -994,7 +1130,7 @@ bool script::vm_step ( machine& m ) {
 			value copy = up->open ? m.stack [ up->slot ] : up->held;
 
 			if ( vm_is_missing ( copy ) )
-				copy = make_none ( );
+				copy = m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( );
 
 			m.stack.push ( copy );
 			break;
@@ -1029,6 +1165,12 @@ bool script::vm_step ( machine& m ) {
 					text.add ( "name '" ).add ( name.ref->text.get ( ) ).add ( "' is not defined" );
 
 					return vm_raise ( m, "NameError", text.get ( ) );
+				}
+
+				if ( m.dialect == style::JAVASCRIPT ) {
+					text.add ( name.ref->text.get ( ) ).add ( " is not defined" );
+
+					return vm_raise ( m, "ReferenceError", text.get ( ) );
 				}
 
 				text.add ( name.ref->text.get ( ) ).add ( " is not defined" );
@@ -1067,7 +1209,7 @@ bool script::vm_step ( machine& m ) {
 		case code_op::JUMP_FALSE: {
 			int32_t target = stream [ now.pc++ ];
 
-			if ( !truthy ( vm_pop ( m ) ) )
+			if ( !vm_truthy ( m, vm_pop ( m ) ) )
 				now.pc = target;
 
 			break;
@@ -1076,7 +1218,7 @@ bool script::vm_step ( machine& m ) {
 		case code_op::JUMP_TRUE_KEEP: {
 			int32_t target = stream [ now.pc++ ];
 
-			if ( truthy ( vm_top ( m, 0 ) ) == ( what == code_op::JUMP_TRUE_KEEP ) )
+			if ( vm_truthy ( m, vm_top ( m, 0 ) ) == ( what == code_op::JUMP_TRUE_KEEP ) )
 				now.pc = target;
 			else
 				m.stack.pop ( );
@@ -1095,6 +1237,9 @@ bool script::vm_step ( machine& m ) {
 			bool named = stream [ now.pc++ ] != 0;
 			int32_t self = m.stack.count ( ) - count - 1;
 			value owner = m.stack [ self ];
+
+			if ( m.dialect == style::JAVASCRIPT )
+				return js_method ( m, self, name, count );
 
 			if ( owner.type == kind::NATIVE && owner.ref->native == -3 ) {
 				value member;
@@ -1152,6 +1297,11 @@ bool script::vm_step ( machine& m ) {
 			value result = vm_pop ( m );
 			int32_t base = now.base;
 			int32_t depth = m.frames.count ( );
+
+			if ( now.made && !js_is_object ( result ) ) {
+				result.type = kind::MAP;
+				result.ref = now.made;
+			}
 
 			while ( !m.handlers.empty ( ) && m.handlers.back ( ).frames >= depth )
 				m.handlers.pop ( );
@@ -1243,6 +1393,14 @@ bool script::vm_step ( machine& m ) {
 			value item = vm_pop ( m );
 			value into = vm_pop ( m );
 
+			if ( m.dialect == style::JAVASCRIPT ) {
+				if ( !js_set ( m, into, name, item ) )
+					return false;
+
+				m.stack.push ( item );
+				break;
+			}
+
 			if ( into.type != kind::MAP || m.dialect == style::PYTHON ) {
 				base::writer text;
 
@@ -1269,7 +1427,7 @@ bool script::vm_step ( machine& m ) {
 				count = from.ref->keys.count ( );
 			else if ( from.type == kind::TEXT )
 				count = from.ref->text.size;
-			else if ( from.type == kind::INT && m.dialect != style::PYTHON )
+			else if ( from.type == kind::INT && m.dialect == style::SSC )
 				count = from.whole;
 			else {
 				base::writer text;
@@ -1346,7 +1504,7 @@ bool script::vm_step ( machine& m ) {
 			int32_t slot = stream [ now.pc++ ];
 			int32_t skip = stream [ now.pc++ ];
 
-			if ( !vm_is_missing ( m.stack [ now.base + slot ] ) )
+			if ( !vm_is_missing ( m.stack [ now.base + slot ] ) && !( m.dialect == style::JAVASCRIPT && m.stack [ now.base + slot ].type == kind::UNDEFINED ) )
 				now.pc = skip;
 
 			break;
@@ -1423,6 +1581,156 @@ bool script::vm_step ( machine& m ) {
 
 			break;
 		}
+		case code_op::NEW:
+			return vm_new ( m, stream [ now.pc++ ] );
+		case code_op::JUMP_NULLISH: {
+			int32_t target = stream [ now.pc++ ];
+
+			if ( nullish ( vm_top ( m, 0 ) ) ) {
+				vm_top ( m, 0 ) = make_undefined ( );
+				now.pc = target;
+			}
+
+			break;
+		}
+		case code_op::JUMP_PRESENT_KEEP: {
+			int32_t target = stream [ now.pc++ ];
+
+			if ( !nullish ( vm_top ( m, 0 ) ) )
+				now.pc = target;
+			else
+				m.stack.pop ( );
+
+			break;
+		}
+		case code_op::PUSH_INTO: {
+			value item = vm_pop ( m );
+
+			vm_top ( m, 0 ).ref->items.push ( item );
+			break;
+		}
+		case code_op::EXTEND: {
+			value from = vm_pop ( m );
+			value into = vm_top ( m, 0 );
+
+			if ( from.type == kind::LIST ) {
+				for ( const value& each : from.ref->items )
+					into.ref->items.push ( each );
+			} else if ( from.type == kind::TEXT ) {
+				for ( int32_t i = 0; i < from.ref->text.size; i++ )
+					into.ref->items.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
+			} else {
+				base::writer text;
+
+				js_string ( m, from, text );
+				text.add ( " is not iterable" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			break;
+		}
+		case code_op::MERGE: {
+			value from = vm_pop ( m );
+			value into = vm_top ( m, 0 );
+
+			if ( from.type == kind::MAP ) {
+				for ( int32_t i = 0; i < from.ref->keys.count ( ); i++ ) {
+					value item;
+
+					if ( !js_get ( m, from, from.ref->keys [ i ], item ) )
+						return false;
+
+					map_put ( *into.ref, from.ref->keys [ i ], item );
+				}
+			} else if ( from.type == kind::LIST ) {
+				for ( int32_t i = 0; i < from.ref->items.count ( ); i++ )
+					map_put ( *into.ref, js_text ( m, make_int ( i ) ), from.ref->items [ i ] );
+			}
+
+			break;
+		}
+		case code_op::APPLY: {
+			bool receiver = stream [ now.pc++ ] != 0;
+			value given = vm_pop ( m );
+			int32_t count = receiver ? 1 : 0;
+
+			if ( given.type == kind::LIST ) {
+				for ( const value& each : given.ref->items )
+					m.stack.push ( each );
+
+				count += given.ref->items.count ( );
+			}
+
+			return vm_call ( m, count, false, receiver );
+		}
+		case code_op::DELETE_MEMBER: {
+			const value& name = code.constants [ stream [ now.pc++ ] ];
+			value owner = vm_top ( m, 0 );
+
+			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
+				int32_t at = map_find ( *owner.ref, name );
+
+				if ( at >= 0 ) {
+					owner.ref->keys.remove_at ( at );
+					owner.ref->items.remove_at ( at );
+				}
+			}
+
+			vm_top ( m, 0 ) = make_bool ( true );
+			break;
+		}
+		case code_op::DELETE_INDEX: {
+			value key = vm_pop ( m );
+			value owner = vm_top ( m, 0 );
+
+			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
+				int32_t at = map_find ( *owner.ref, js_key ( m, key ) );
+
+				if ( at >= 0 ) {
+					owner.ref->keys.remove_at ( at );
+					owner.ref->items.remove_at ( at );
+				}
+			} else if ( owner.type == kind::LIST ) {
+				int64_t place = static_cast < int64_t > ( js_number ( key ) );
+
+				if ( place >= 0 && place < owner.ref->items.count ( ) )
+					owner.ref->items [ static_cast < int32_t > ( place ) ] = make_undefined ( );
+			}
+
+			vm_top ( m, 0 ) = make_bool ( true );
+			break;
+		}
+		case code_op::DEFINE: {
+			int32_t setter = stream [ now.pc++ ];
+			value function = vm_pop ( m );
+			value key = vm_pop ( m );
+			value owner = vm_top ( m, 0 );
+			value name = js_key ( m, key );
+			int32_t at = map_find ( *owner.ref, name );
+
+			if ( at < 0 || owner.ref->items [ at ].type != kind::ACCESSOR ) {
+				value made;
+
+				made.type = kind::ACCESSOR;
+				made.ref = heap_new ( *m.memory, kind::ACCESSOR );
+				made.ref->items.push ( make_undefined ( ) );
+				made.ref->items.push ( make_undefined ( ) );
+				map_put ( *owner.ref, name, made );
+				at = map_find ( *owner.ref, name );
+			}
+
+			owner.ref->items [ at ].ref->items [ setter ? 1 : 0 ] = function;
+			break;
+		}
+		case code_op::GET_GLOBAL_SOFT: {
+			const value& name = code.constants [ stream [ now.pc++ ] ];
+			int32_t at = map_find ( *m.globals, name );
+			value found = at >= 0 ? m.globals->items [ at ] : vm_native ( m, name );
+
+			m.stack.push ( found.type == kind::NONE && at < 0 ? make_undefined ( ) : found );
+			break;
+		}
 		default:
 			return vm_fatal ( m, "the script's code is damaged" );
 	}
@@ -1457,6 +1765,10 @@ bool script::vm_start ( machine& m, program& code, heap& memory, object* globals
 	m.globals = globals;
 	m.dialect = code.dialect;
 	m.natives = heap_new ( memory, kind::MAP );
+
+	if ( m.dialect == style::JAVASCRIPT )
+		js_globals ( m );
+
 	main.type = kind::FUNCTION;
 	main.ref = heap_new ( memory, kind::FUNCTION );
 	main.ref->proto = 0;

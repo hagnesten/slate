@@ -167,8 +167,18 @@ void base::write_shortest ( writer& out, double value ) {
 		return;
 	}
 
+	uint64_t digits = 0;
+	int32_t count = 0;
 	int32_t exponent = 0;
+
+	shortest_digits ( value, digits, count, exponent );
+	write_digits ( out, digits, count, exponent, exponent < -4 || exponent >= 16 );
+}
+
+void base::shortest_digits ( double value, uint64_t& digits, int32_t& count, int32_t& exponent ) {
 	double scaled = value;
+
+	exponent = 0;
 
 	while ( scaled >= 10.0 ) {
 		scaled /= 10.0;
@@ -180,8 +190,8 @@ void base::write_shortest ( writer& out, double value ) {
 		exponent--;
 	}
 
-	uint64_t digits = 0;
-	int32_t count = 1;
+	digits = 0;
+	count = 1;
 
 	for ( ; count <= 17; count++ ) {
 		double shift = 1.0;
@@ -215,8 +225,74 @@ void base::write_shortest ( writer& out, double value ) {
 
 	if ( count > 17 )
 		count = 17;
+}
 
-	write_digits ( out, digits, count, exponent, exponent < -4 || exponent >= 16 );
+void base::write_number_script ( writer& out, double value ) {
+	if ( value != value ) {
+		out.add ( "NaN" );
+
+		return;
+	}
+
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	if ( value > 1.7976931348623157e308 ) {
+		out.add ( "Infinity" );
+
+		return;
+	}
+
+	if ( value == 0.0 ) {
+		out.letter ( '0' );
+
+		return;
+	}
+
+	uint64_t digits = 0;
+	int32_t count = 0;
+	int32_t exponent = 0;
+	char text [ 24 ];
+
+	shortest_digits ( value, digits, count, exponent );
+
+	for ( int32_t i = count - 1; i >= 0; i-- ) {
+		text [ i ] = static_cast < char > ( '0' + digits % 10 );
+		digits /= 10;
+	}
+
+	while ( count > 1 && text [ count - 1 ] == '0' )
+		count--;
+
+	if ( exponent >= 21 || exponent < -6 ) {
+		out.letter ( text [ 0 ] );
+
+		if ( count > 1 )
+			out.letter ( '.' ).add ( text + 1, count - 1 );
+
+		out.letter ( 'e' ).letter ( exponent < 0 ? '-' : '+' ).number ( exponent < 0 ? -exponent : exponent );
+
+		return;
+	}
+
+	if ( exponent < 0 ) {
+		out.add ( "0." );
+
+		for ( int32_t i = 0; i < -exponent - 1; i++ )
+			out.letter ( '0' );
+
+		out.add ( text, count );
+
+		return;
+	}
+
+	for ( int32_t i = 0; i <= exponent; i++ )
+		out.letter ( i < count ? text [ i ] : '0' );
+
+	if ( count > exponent + 1 )
+		out.letter ( '.' ).add ( text + exponent + 1, count - exponent - 1 );
 }
 
 void base::write_quoted ( writer& out, const char* text ) {
@@ -339,7 +415,7 @@ void base::write_exact ( writer& out, double value, int32_t& point ) {
 	point = count - fraction;
 }
 
-double base::round_decimal ( double value, int64_t places ) {
+double base::round_decimal ( double value, int64_t places, bool even ) {
 	if ( value != value || value > 1.7976931348623157e308 || value < -1.7976931348623157e308 )
 		return value;
 
@@ -370,7 +446,7 @@ double base::round_decimal ( double value, int64_t places ) {
 	for ( int64_t i = keep + 1; i < count; i++ )
 		rest = rest || text [ i ] != '0';
 
-	bool up = next > '5' || ( next == '5' && rest ) || ( next == '5' && !rest && keep > 0 && ( ( kept.back ( ) - '0' ) % 2 == 1 ) );
+	bool up = next > '5' || ( next == '5' && rest ) || ( next == '5' && !rest && !even ) || ( next == '5' && !rest && keep > 0 && ( ( kept.back ( ) - '0' ) % 2 == 1 ) );
 
 	if ( up ) {
 		int64_t i = keep - 1;

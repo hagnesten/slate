@@ -6,16 +6,16 @@ Slate runs programs written in its own languages, all built into the program wit
 | --- | --- | --- |
 | [Slate Script](slate-script.md) | `.ssc` | Runs |
 | [Python 3](python.md) (Slate's own) | `.py` | Runs; classes, generators and big integers still to come |
-| JavaScript (ES2020, AE's object model) | `.js`, `.jsx` | Not started |
+| [JavaScript](javascript.md) (ES2020, AE's object model) | `.js`, `.jsx` | Runs; regular expressions, generators and async still to come |
 
-The same edit written in Slate Script and in Python builds a byte-identical project and a pixel-identical render; the self-test `languages_build_the_same_project` checks it.
+The same edit written in Slate Script, Python and JavaScript builds a byte-identical project and a pixel-identical render; the self-test `languages_build_the_same_project` checks it.
 
 ## Running a script
 
 | From | How |
 | --- | --- |
 | Command line | `Slate --script edit.ssc` prints what the script prints; add `--capture out.png` to save a picture afterwards, `--steps N` to change the step limit |
-| MCP | tool `slate_run_script` with `language` = `ssc` and `script` text, or a `path` whose ending picks the language |
+| MCP | tool `slate_run_script` with `language` = `ssc`, `python` or `javascript` and `script` text, or a `path` whose ending picks the language |
 | Another script | `run_script(path: "other.ssc")` |
 
 ## What every run guarantees

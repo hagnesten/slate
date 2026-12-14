@@ -25,7 +25,7 @@ print("made", len(lines), "titles")
 | --- | --- | --- |
 | `int` | `42`, `-7`, `0xff`, `1_000_000` | 64-bit; overflow is an error, never a wrap |
 | `float` | `2.5`, `1e-3`, `2.0` | 64-bit double; printed in the shortest form that reads back exactly |
-| `text` | `"double"` or `'single'` | escapes `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'` |
+| `text` | `"double"` or `'single'` | escapes `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\x41`, `é`, `\u{1f600}` |
 | `bool` | `true`, `false` | |
 | `null` | `null` | |
 | `list` | `[1, "two", [3]]` | |

@@ -10,6 +10,7 @@ namespace script {
 		int32_t pc = 0;
 		int32_t base = 0;
 		int32_t at = 0;
+		object* made = nullptr;
 	};
 
 	struct handler {
@@ -35,6 +36,7 @@ namespace script {
 		bool failed = false;
 		bool fatal = false;
 		bool named_native = false;
+		uint64_t seed = 0x2545f4914f6cdd1dull;
 		value thrown;
 		value last;
 	};
@@ -97,7 +99,11 @@ namespace script {
 
 	bool vm_arrange ( machine& m, const proto& callee, int32_t base, int32_t& count, bool named );
 
-	bool vm_call ( machine& m, int32_t count, bool named );
+	bool vm_call ( machine& m, int32_t count, bool named, bool receiver = false );
+
+	bool vm_truthy ( const machine& m, const value& one );
+
+	bool vm_new ( machine& m, int32_t count );
 
 	bool vm_step ( machine& m );
 

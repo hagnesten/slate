@@ -30,6 +30,7 @@
 #include "proof/docs_proof/docs_proof.h"
 #include "proof/script_proof/script_proof.h"
 #include "proof/python_proof/python_proof.h"
+#include "proof/js_proof/js_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -223,6 +224,9 @@ const proof::entry proof::entries [ ] = {
 	{ "slate_script_edits_the_project", slate_script_edits_the_project },
 	{ "python_runs_programs", python_runs_programs },
 	{ "python_reports_errors", python_reports_errors },
+	{ "javascript_runs_programs", javascript_runs_programs },
+	{ "javascript_reports_errors", javascript_reports_errors },
+	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },
 	{ "languages_build_the_same_project", languages_build_the_same_project },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },

@@ -1,0 +1,13 @@
+#pragma once
+
+namespace proof {
+	bool js_gives ( const char* source, const char* expected );
+
+	bool js_fails_with ( const char* source, const char* part );
+
+	bool javascript_runs_programs ( );
+
+	bool javascript_reports_errors ( );
+
+	bool javascript_drives_the_ae_model ( );
+}

@@ -43,13 +43,26 @@ namespace script {
 		TUPLE,
 		MODULE,
 		APPEND,
-		UNPACK
+		UNPACK,
+		NEW,
+		JUMP_NULLISH,
+		JUMP_PRESENT_KEEP,
+		PUSH_INTO,
+		EXTEND,
+		MERGE,
+		APPLY,
+		DELETE_MEMBER,
+		DELETE_INDEX,
+		DEFINE,
+		GET_GLOBAL_SOFT
 	};
 
 	struct proto {
 		base::text name;
 		int32_t params = 0;
 		int32_t required = 0;
+		bool takes_this = false;
+		bool rest = false;
 		int32_t locals = 0;
 		int32_t file = 0;
 		base::list < base::text > param_names;

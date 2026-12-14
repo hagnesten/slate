@@ -1,0 +1,113 @@
+#include "proof/js_proof/js_proof.h"
+#include "script/runner/runner.h"
+#include "comp/project/project.h"
+#include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+
+bool proof::js_gives ( const char* source, const char* expected ) {
+	script::run_report report;
+	bool ran = script::run_source ( script::language::JAVASCRIPT, source, "case.js", 0, report );
+	bool same = ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", expected );
+
+	if ( !same ) {
+		base::writer said;
+
+		said.add ( "javascript case failed:\n" ).add ( source ).add ( "\nexpected:\n" ).add ( expected ).add ( "got:\n" ).add ( report.output.size ( ) ? report.output.get ( ) : "" ).add ( report.error.size ( ) ? report.error.get ( ) : "" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return same;
+}
+
+bool proof::js_fails_with ( const char* source, const char* part ) {
+	script::run_report report;
+	bool ran = script::run_source ( script::language::JAVASCRIPT, source, "case.js", 100000, report );
+	bool found = !ran && base::find ( report.error.size ( ) ? report.error.get ( ) : "", part ) >= 0;
+
+	if ( !found ) {
+		base::writer said;
+
+		said.add ( "javascript error case failed:\n" ).add ( source ).add ( "\nexpected an error with: " ).add ( part ).add ( "\ngot: " ).add ( report.error.size ( ) ? report.error.get ( ) : "(no error)" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return found;
+}
+
+bool proof::javascript_runs_programs ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = js_gives ( "console.log(7 / 2, 7 % 3, -7 % 3, 2 ** 10, 0.1 + 0.2, 1 / 3, 1e21, 1 / 0, -1 / 0, 0 / 0, 5 / 2 | 0, -7 >>> 28, 1 << 31)", "3.5 1 -1 1024 0.30000000000000004 0.3333333333333333 1e+21 Infinity -Infinity NaN 2 15 -2147483648\n" ) && ok;
+	ok = js_gives ( "console.log(1 == '1', 1 === '1', null == undefined, null === undefined, NaN == NaN, '2' + 3, '6' * '7', true + 1, [] + [], typeof null, typeof undefined, typeof (() => 1))", "true false true false false 23 42 2  object undefined function\n" ) && ok;
+	ok = js_gives ( "const s = 'Hello, World';\nconsole.log(s.toUpperCase(), s.indexOf('World'), s.slice(7), s.slice(-5, -1), s[0], s.length, s.split(', '), s.replace('l', 'L'), s.includes('lo'), s.startsWith('He'), s.padStart(14, '*'), s.repeat(2).length)", "HELLO, WORLD 7 World Worl H 12 [ 'Hello', 'World' ] HeLlo, World true true **Hello, World 24\n" ) && ok;
+	ok = js_gives ( "const a = [3, 1, 2];\na.push(0);\na.sort();\nconsole.log(a, a.pop(), a.indexOf(2), a.includes(1), a.join('-'), a.reverse(), a.slice(1), a.concat([9], 8), a.length)", "[ 2, 1, 0 ] 3 2 true 0-1-2 [ 2, 1, 0 ] [ 1, 0 ] [ 2, 1, 0, 9, 8 ] 3\n" ) && ok;
+	ok = js_gives ( "const n = [1, 2, 3, 4, 5];\nconsole.log(n.map((x) => x * 2), n.filter((x) => x % 2), n.reduce((s, x) => s + x, 0), n.find((x) => x > 3), n.findIndex((x) => x > 3), n.some((x) => x > 4), n.every((x) => x > 0), [[1, 2], [3]].flat(), [10, 9, 1].sort((p, q) => p - q))", "[ 2, 4, 6, 8, 10 ] [ 1, 3, 5 ] 15 4 3 true true [ 1, 2, 3 ] [ 1, 9, 10 ]\n" ) && ok;
+	ok = js_gives ( "const o = { b: 2, a: 1 };\no.c = 3;\ndelete o.b;\nconsole.log(o, Object.keys(o), Object.values(o), Object.entries(o), 'a' in o, o.z, { ...o, d: 4 }, JSON.stringify(o))", "{ a: 1, c: 3 } [ 'a', 'c' ] [ 1, 3 ] [ [ 'a', 1 ], [ 'c', 3 ] ] true undefined { a: 1, c: 3, d: 4 } {\"a\":1,\"c\":3}\n" ) && ok;
+	ok = js_gives ( "function f(a, b = 2, ...rest) {\n  return [a, b, rest];\n}\nconsole.log(f(1), f(1, 3, 4, 5), f(...[7, 8]), ((x) => x + 1)(1))", "[ 1, 2, [] ] [ 1, 3, [ 4, 5 ] ] [ 7, 8, [] ] 2\n" ) && ok;
+	ok = js_gives ( "function make() {\n  let n = 0;\n  return () => ++n;\n}\nconst up = make();\nup();\nconsole.log(up(), make()())", "2 1\n" ) && ok;
+	ok = js_gives ( "const [p, [q, r]] = [1, [2, 3]];\nconst { x, y: { z } } = { x: 4, y: { z: 5 } };\nlet m = 1, k = 2;\n[m, k] = [k, m];\nconsole.log(p, q, r, x, z, m, k)", "1 2 3 4 5 2 1\n" ) && ok;
+	ok = js_gives ( "let t = 0;\nfor (let i = 0; i < 10; i++) {\n  if (i === 3) continue;\n  if (i === 8) break;\n  t += i;\n}\nlet w = 0;\ndo { w++; } while (w < 3);\nwhile (t > 20) t -= 7;\nconsole.log(t, w)", "18 3\n" ) && ok;
+	ok = js_gives ( "for (const v of ['a', 'b']) console.log(v);\nfor (const key in { p: 1, q: 2 }) console.log(key);\nfor (const [i, v] of [[0, 'x']]) console.log(i, v);", "a\nb\np\nq\n0 x\n" ) && ok;
+	ok = js_gives ( "const log = [];\nfor (const v of [1, 0, 'x']) {\n  try {\n    if (v === 0) throw new RangeError('zero');\n    if (typeof v === 'string') null.f;\n    log.push(10 / v);\n  } catch (e) {\n    log.push(e.name + ': ' + e.message);\n  } finally {\n    log.push('end');\n  }\n}\nconsole.log(log)", "[\n  10,\n  'end',\n  'RangeError: zero',\n  'end',\n  \"TypeError: Cannot read properties of null (reading 'f')\",\n  'end'\n]\n" ) && ok;
+	ok = js_gives ( "class Animal {\n  constructor(name) { this.name = name; }\n  speak() { return `${this.name} makes a sound`; }\n  get loud() { return this.name.toUpperCase(); }\n  static create(name) { return new this(name); }\n}\nclass Dog extends Animal {\n  speak() { return super.speak() + ' (woof)'; }\n}\nconst d = new Dog('Rex');\nconsole.log(d.speak(), d.loud, d instanceof Animal, d instanceof Dog, Animal.create('Cat').speak())", "Rex makes a sound (woof) REX true true Cat makes a sound\n" ) && ok;
+	ok = js_gives ( "class Counter {\n  count = 10;\n  add(n) { this.count += n; return this; }\n}\nconst c = new Counter();\nconsole.log(c.add(1).add(2).count, c)", "13 Counter { count: 13 }\n" ) && ok;
+	ok = js_gives ( "const box = { _v: 1, get v() { return this._v * 2; }, set v(n) { this._v = n; } };\nbox.v = 5;\nconsole.log(box.v, box._v)", "10 5\n" ) && ok;
+	ok = js_gives ( "let n = null;\nconst o = { a: { b: 0 } };\nconsole.log(n ?\? 'fallback', n?.x, o?.a?.b, o.a.b || 'empty', o.a.b ?\? 'kept', n?.f(), o.missing?.[1])\nlet q;\nq ?\?= 7;\nq ||= 8;\nconsole.log(q)", "fallback undefined 0 empty 0 undefined undefined\n7\n" ) && ok;
+	ok = js_gives ( "const name = 'Ann';\nconsole.log(`${name} is ${30 + 1}`, `multi\nline`, `a\\tb`, `nested ${`in ${1 + 1}`}`)", "Ann is 31 multi\nline a\tb nested in 2\n" ) && ok;
+	ok = js_gives ( "console.log(Math.max(3, 7, 2), Math.min(), Math.floor(-2.5), Math.round(2.5), Math.round(-2.5), Math.abs(-3), Math.sqrt(16), Math.PI.toFixed(4), (1234.5678).toFixed(2), (255).toString(16), parseInt('42px'), parseFloat('1.5e2'), Number('  12 '), Number(''), String(null))", "7 Infinity -3 3 -2 3 4 3.1416 1234.57 ff 42 150 12 0 null\n" ) && ok;
+	ok = js_gives ( "console.log(JSON.parse('{\"a\": [1, 2, {\"b\": null}]}').a[2], JSON.stringify([1, 'two', { three: true }]), JSON.stringify({ a: 1, b: [1, 2] }, null, 2))", "{ b: null } [1,\"two\",{\"three\":true}] {\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ]\n}\n" ) && ok;
+	ok = js_gives ( "function grade(n) {\n  switch (true) {\n    case n >= 90: return 'A';\n    case n >= 80: return 'B';\n    default: return 'C';\n  }\n}\nconsole.log(grade(95), grade(85), grade(10), 1 < 2 ? 'yes' : 'no')", "A B C yes\n" ) && ok;
+	ok = js_gives ( "let i = 5;\nconsole.log(i++, i, ++i, i--, --i, -i, +'3', !0, ~5, void 0)", "5 6 7 7 5 -5 3 true -6 undefined\n" ) && ok;
+	ok = js_gives ( "$.writeln('from extendscript');\nconsole.log([1, [2, [3, [4]]]], { deep: { deeper: { deepest: { gone: 1 } } } }, [undefined, null], ['a'].length)", "from extendscript\n[ 1, [ 2, [ 3, [Array] ] ] ] { deep: { deeper: { deepest: [Object] } } } [ undefined, null ] 1\n" ) && ok;
+
+	return ok;
+}
+
+bool proof::javascript_reports_errors ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = js_fails_with ( "null.x", "case.js:1:6: TypeError: Cannot read properties of null (reading 'x')" ) && ok;
+	ok = js_fails_with ( "undefinedName + 1", "case.js:1:1: ReferenceError: undefinedName is not defined" ) && ok;
+	ok = js_fails_with ( "let a = 5;\na()", "case.js:2:2: TypeError: 5 is not a function" ) && ok;
+	ok = js_fails_with ( "const c = 1;\nc = 2", "case.js:2:3: TypeError: Assignment to constant variable." ) && ok;
+	ok = js_fails_with ( "throw new TypeError('bad')", "TypeError: bad" ) && ok;
+	ok = js_fails_with ( "throw 'plain'", "Uncaught plain" ) && ok;
+	ok = js_fails_with ( "function f() { return f(); }\nf()", "RangeError: Maximum call stack size exceeded" ) && ok;
+	ok = js_fails_with ( "while (true) {}", "steps and was stopped" ) && ok;
+	ok = js_fails_with ( "let x = (1 +", "case.js:1:13: SyntaxError: Unexpected token" ) && ok;
+	ok = js_fails_with ( "[1, 2", "SyntaxError: expected ']'" ) && ok;
+	ok = js_fails_with ( "const k;", "SyntaxError: Missing initializer in const declaration" ) && ok;
+	ok = js_fails_with ( "new 5", "TypeError: 5 is not a constructor" ) && ok;
+	ok = js_fails_with ( "undefined.length", "TypeError: Cannot read properties of undefined (reading 'length')" ) && ok;
+	ok = js_fails_with ( "({}).a.b", "TypeError: Cannot read properties of undefined (reading 'b')" ) && ok;
+	ok = js_fails_with ( "JSON.parse('{bad')", "SyntaxError" ) && ok;
+	ok = js_fails_with ( "x = /ab/", "regular expressions are not supported yet" ) && ok;
+	ok = js_fails_with ( "function outer() { inner(); }\nfunction inner() { throw new RangeError('deep'); }\nouter()", "case.js:2:20: RangeError: deep\n  called from outer at case.js:1\n  called from (script) at case.js:3" ) && ok;
+	ok = js_fails_with ( "slate.layer_remove({ layer: 'nothing here' })", "layer_remove:" ) && ok;
+	ok = js_fails_with ( "app.project.items.addComp('A', 100, 100, 1, 1, 10).layers.addSolid([0, 0, 0], 'S').property('Bogus')", "(ae):" ) && ok;
+	ok = js_fails_with ( "const big = [];\nfor (let i = 0; i < 1000; i++) big.push(i);\nconsole.log(big);\nnull.x", "case.js:4:6:" ) && ok;
+	ok = js_gives ( "const nums = [];\nfor (let i = 0; i < 26; i++) nums.push(i * 7);\nconsole.log(nums);\nconsole.log(['apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape']);", "[\n    0,   7,  14,  21,  28,  35,  42,\n   49,  56,  63,  70,  77,  84,  91,\n   98, 105, 112, 119, 126, 133, 140,\n  147, 154, 161, 168, 175\n]\n[ 'apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape' ]\n" ) && ok;
+
+	return ok;
+}
+
+bool proof::javascript_drives_the_ae_model ( ) {
+	comp::project_reset ( );
+
+	const char* source = "app.beginUndoGroup('Build');\nconst comp = app.project.items.addComp('Model', 640, 360, 1, 4, 25);\nconst solid = comp.layers.addSolid([1, 0.5, 0], 'Back', 640, 360);\nconst text = comp.layers.addText('Hello');\ntext.property('Position').setValue([320, 100]);\ntext.transform.opacity.setValueAtTime(0, 0);\ntext.transform.opacity.setValueAtTime(1, 100);\nsolid.name = 'Backdrop';\napp.endUndoGroup();\nconsole.log(comp.name, comp.width, comp.height, comp.duration, comp.frameRate, comp.numLayers, app.project.numItems);\nconsole.log(comp.layer(1).name, comp.layer(2).name, comp.layer('Backdrop').index, text.position.value, text.opacity.valueAtTime(0.5), text.opacity.numKeys);\nconsole.log(app.project.activeItem.name, app.project.item(1).name, comp.layer('missing'));";
+	const char* expected = "Model 640 360 4 25 2 1\nHello Backdrop 2 [ 320, 100, 0 ] 50 2\nModel Model null\n";
+	bool ran = js_gives ( source, expected );
+	bool one_step = comp::history_now.past.count ( ) == 1;
+
+	if ( !one_step )
+		host::print ( "the javascript run did not make exactly one undo step\n" );
+
+	comp::project_reset ( );
+
+	return ran && one_step;
+}

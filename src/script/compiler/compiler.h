@@ -8,6 +8,7 @@ namespace script {
 		base::text name;
 		int32_t depth = 0;
 		bool captured = false;
+		bool fixed = false;
 	};
 
 	struct loop_mark {
@@ -39,6 +40,7 @@ namespace script {
 		base::list < base::text > included;
 		base::text folder;
 		int32_t include_depth = 0;
+		base::list < base::text > fixed_globals;
 	};
 
 	constexpr int32_t include_limit = 16;
@@ -77,6 +79,8 @@ namespace script {
 
 	void compile_name_get ( compiler& c, int32_t at, const char* name );
 
+	bool name_fixed ( compiler& c, const char* name );
+
 	void compile_name_set ( compiler& c, int32_t at, const char* name );
 
 	void compile_args ( compiler& c, int32_t call, int32_t first, int32_t& count, bool& named );
@@ -84,6 +88,12 @@ namespace script {
 	void compile_assign ( compiler& c, int32_t at );
 
 	void compile_expression ( compiler& c, int32_t at );
+
+	bool compile_spreads ( compiler& c, int32_t at );
+
+	void compile_spread_list ( compiler& c, int32_t at, int32_t first );
+
+	void compile_object ( compiler& c, int32_t at );
 
 	void compile_function ( compiler& c, int32_t at );
 
@@ -119,5 +129,9 @@ namespace script {
 
 	void compile_statement ( compiler& c, int32_t at );
 
-	bool compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error );
+	void compile_nothing ( compiler& c, int32_t at );
+
+	void compile_tree ( compiler& c, tree& source );
+
+	bool compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error, tree* prelude = nullptr );
 }

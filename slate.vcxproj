@@ -401,6 +401,7 @@
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp" />
     <ClCompile Include="src\proof\hevc_proof\hevc_proof.cpp" />
     <ClCompile Include="src\proof\join_proof\join_proof.cpp" />
+    <ClCompile Include="src\proof\js_proof\js_proof.cpp" />
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
@@ -437,6 +438,10 @@
     <ClCompile Include="src\script\builtins\builtins.cpp" />
     <ClCompile Include="src\script\code\code.cpp" />
     <ClCompile Include="src\script\compiler\compiler.cpp" />
+    <ClCompile Include="src\script\js_builtins\js_builtins.cpp" />
+    <ClCompile Include="src\script\js_lexer\js_lexer.cpp" />
+    <ClCompile Include="src\script\js_parser\js_parser.cpp" />
+    <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
     <ClCompile Include="src\script\py_lexer\py_lexer.cpp" />
     <ClCompile Include="src\script\py_parser\py_parser.cpp" />
@@ -913,6 +918,7 @@
     <ClInclude Include="src\proof\hevc_proof\hevc_proof.h" />
     <ClInclude Include="src\proof\hevc_samples\hevc_samples.h" />
     <ClInclude Include="src\proof\join_proof\join_proof.h" />
+    <ClInclude Include="src\proof\js_proof\js_proof.h" />
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
     <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
@@ -957,6 +963,10 @@
     <ClInclude Include="src\script\builtins\builtins.h" />
     <ClInclude Include="src\script\code\code.h" />
     <ClInclude Include="src\script\compiler\compiler.h" />
+    <ClInclude Include="src\script\js_builtins\js_builtins.h" />
+    <ClInclude Include="src\script\js_lexer\js_lexer.h" />
+    <ClInclude Include="src\script\js_parser\js_parser.h" />
+    <ClInclude Include="src\script\js_prelude\js_prelude.h" />
     <ClInclude Include="src\script\py_builtins\py_builtins.h" />
     <ClInclude Include="src\script\py_lexer\py_lexer.h" />
     <ClInclude Include="src\script\py_parser\py_parser.h" />

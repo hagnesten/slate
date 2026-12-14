@@ -7,6 +7,18 @@ script::value script::make_none ( ) {
 	return value ( );
 }
 
+script::value script::make_undefined ( ) {
+	value made;
+
+	made.type = kind::UNDEFINED;
+
+	return made;
+}
+
+bool script::nullish ( const value& one ) {
+	return one.type == kind::NONE || one.type == kind::UNDEFINED;
+}
+
 script::value script::make_bool ( bool flag ) {
 	value made;
 
@@ -91,6 +103,7 @@ script::value script::make_map ( heap& from ) {
 bool script::truthy ( const value& one ) {
 	switch ( one.type ) {
 		case kind::NONE:
+		case kind::UNDEFINED:
 			return false;
 		case kind::BOOL:
 			return one.flag;
@@ -173,11 +186,15 @@ const char* script::type_name ( const value& one ) {
 }
 
 const char* script::type_name_in ( const value& one, style how ) {
-	const char* names [ 11 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error" };
-	const char* python [ 11 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception" };
+	const char* names [ 13 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor" };
+	const char* python [ 13 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property" };
+	const char* script_names [ 13 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object" };
 
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );
+
+	if ( how == style::JAVASCRIPT )
+		return script_names [ static_cast < int32_t > ( one.type ) ];
 
 	return how == style::PYTHON ? python [ static_cast < int32_t > ( one.type ) ] : names [ static_cast < int32_t > ( one.type ) ];
 }
@@ -201,6 +218,9 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 	switch ( one.type ) {
 		case kind::NONE:
 			out.add ( how == style::PYTHON ? "None" : "null" );
+			break;
+		case kind::UNDEFINED:
+			out.add ( "undefined" );
 			break;
 		case kind::BOOL:
 			out.add ( how == style::PYTHON ? ( one.flag ? "True" : "False" ) : ( one.flag ? "true" : "false" ) );
@@ -267,6 +287,14 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 int32_t script::map_find ( const object& map, const value& key ) {
 	for ( int32_t i = 0; i < map.keys.count ( ); i++ )
 		if ( same ( map.keys [ i ], key ) )
+			return i;
+
+	return -1;
+}
+
+int32_t script::map_find_text ( const object& map, const char* key ) {
+	for ( int32_t i = 0; i < map.keys.count ( ); i++ )
+		if ( map.keys [ i ].type == kind::TEXT && base::equal ( map.keys [ i ].ref->text.get ( ) ? map.keys [ i ].ref->text.get ( ) : "", key ) )
 			return i;
 
 	return -1;

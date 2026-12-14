@@ -169,9 +169,31 @@ void script::compile_name_get ( compiler& c, int32_t at, const char* name ) {
 	code_arg ( compiler_proto ( c ), compiler_text ( c, name ) );
 }
 
+bool script::name_fixed ( compiler& c, const char* name ) {
+	for ( int32_t i = c.states.count ( ) - 1; i >= 0; i = c.states [ i ].parent ) {
+		const function_state& state = c.states [ i ];
+		int32_t slot = local_find ( state, name );
+
+		if ( slot >= 0 && !( state.top && state.locals [ slot ].depth == 0 ) )
+			return state.locals [ slot ].fixed;
+	}
+
+	for ( const base::text& each : c.fixed_globals )
+		if ( each.is ( name ) )
+			return true;
+
+	return false;
+}
+
 void script::compile_name_set ( compiler& c, int32_t at, const char* name ) {
 	function_state& state = compiler_state ( c );
 	int32_t slot = local_find ( state, name );
+
+	if ( name_fixed ( c, name ) ) {
+		compiler_fail ( c, at, "TypeError: Assignment to constant variable." );
+
+		return;
+	}
 
 	if ( slot >= 0 && !( state.top && state.locals [ slot ].depth == 0 ) ) {
 		compiler_emit ( c, code_op::SET_LOCAL, at );
@@ -245,7 +267,7 @@ void script::compile_assign ( compiler& c, int32_t at ) {
 	const node& goal = compiler_node ( c, target );
 	op how = made.how;
 
-	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE ) {
+	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE || goal.kind == node_kind::MAP ) {
 		compile_expression ( c, made.kids [ 1 ] );
 		compiler_emit ( c, code_op::DUP, at );
 		code_arg ( compiler_proto ( c ), 1 );
@@ -345,6 +367,11 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			break;
 		case node_kind::LIST:
 		case node_kind::TUPLE:
+			if ( compile_spreads ( c, at ) ) {
+				compile_spread_list ( c, at, 0 );
+				break;
+			}
+
 			for ( int32_t kid : made.kids )
 				compile_expression ( c, kid );
 
@@ -355,13 +382,60 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			compile_comprehension ( c, at );
 			break;
 		case node_kind::MAP:
+			if ( c.out->dialect == style::JAVASCRIPT ) {
+				compile_object ( c, at );
+				break;
+			}
+
 			for ( int32_t kid : made.kids )
 				compile_expression ( c, kid );
 
 			compiler_emit ( c, code_op::MAP, at );
 			code_arg ( compiler_proto ( c ), made.kids.count ( ) / 2 );
 			break;
+		case node_kind::NEW: {
+			compile_expression ( c, made.kids [ 0 ] );
+
+			for ( int32_t i = 1; i < made.kids.count ( ); i++ )
+				compile_expression ( c, made.kids [ i ] );
+
+			compiler_emit ( c, code_op::NEW, at );
+			code_arg ( compiler_proto ( c ), made.kids.count ( ) - 1 );
+			break;
+		}
+		case node_kind::DELETE: {
+			const node& goal = compiler_node ( c, made.kids [ 0 ] );
+
+			if ( goal.kind == node_kind::MEMBER ) {
+				compile_expression ( c, goal.kids [ 0 ] );
+				compiler_emit ( c, code_op::DELETE_MEMBER, at );
+				code_arg ( compiler_proto ( c ), compiler_text ( c, goal.text.get ( ) ) );
+			} else if ( goal.kind == node_kind::INDEX ) {
+				compile_expression ( c, goal.kids [ 0 ] );
+				compile_expression ( c, goal.kids [ 1 ] );
+				compiler_emit ( c, code_op::DELETE_INDEX, at );
+			} else {
+				compiler_emit ( c, code_op::TRUE_VALUE, at );
+			}
+
+			break;
+		}
 		case node_kind::UNARY:
+			if ( made.how == op::TYPE_OF && compiler_node ( c, made.kids [ 0 ] ).kind == node_kind::NAME ) {
+				const char* name = compiler_node ( c, made.kids [ 0 ] ).text.get ( );
+				function_state& state = compiler_state ( c );
+				int32_t slot = local_find ( state, name );
+				bool local = slot >= 0 && !( state.top && state.locals [ slot ].depth == 0 );
+
+				if ( !local && up_find ( c, c.states.count ( ) - 1, name ) < 0 ) {
+					compiler_emit ( c, code_op::GET_GLOBAL_SOFT, at );
+					code_arg ( compiler_proto ( c ), compiler_text ( c, name ) );
+					compiler_emit ( c, code_op::UNARY, at );
+					code_arg ( compiler_proto ( c ), static_cast < int32_t > ( made.how ) );
+					break;
+				}
+			}
+
 			compile_expression ( c, made.kids [ 0 ] );
 			compiler_emit ( c, code_op::UNARY, at );
 			code_arg ( compiler_proto ( c ), static_cast < int32_t > ( made.how ) );
@@ -376,7 +450,7 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 		case node_kind::OR: {
 			compile_expression ( c, made.kids [ 0 ] );
 
-			int32_t skip = compiler_jump ( c, made.kind == node_kind::AND ? code_op::JUMP_FALSE_KEEP : code_op::JUMP_TRUE_KEEP, at );
+			int32_t skip = compiler_jump ( c, made.whole == 1 ? code_op::JUMP_PRESENT_KEEP : made.kind == node_kind::AND ? code_op::JUMP_FALSE_KEEP : code_op::JUMP_TRUE_KEEP, at );
 
 			compile_expression ( c, made.kids [ 1 ] );
 			compiler_patch ( c, skip );
@@ -399,34 +473,81 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 		case node_kind::ASSIGN:
 			compile_assign ( c, at );
 			break;
-		case node_kind::INDEX:
+		case node_kind::INDEX: {
 			compile_expression ( c, made.kids [ 0 ] );
+
+			int32_t skip = made.whole == 1 ? compiler_jump ( c, code_op::JUMP_NULLISH, at ) : -1;
+
 			compile_expression ( c, made.kids [ 1 ] );
 			compiler_emit ( c, code_op::INDEX, at );
+
+			if ( skip >= 0 )
+				compiler_patch ( c, skip );
+
 			break;
-		case node_kind::MEMBER:
+		}
+		case node_kind::MEMBER: {
 			compile_expression ( c, made.kids [ 0 ] );
+
+			int32_t skip = made.whole == 1 ? compiler_jump ( c, code_op::JUMP_NULLISH, at ) : -1;
+
 			compiler_emit ( c, code_op::MEMBER, at );
 			code_arg ( compiler_proto ( c ), compiler_text ( c, made.text.get ( ) ) );
+
+			if ( skip >= 0 )
+				compiler_patch ( c, skip );
+
 			break;
+		}
 		case node_kind::CALL: {
 			int32_t callee = made.kids [ 0 ];
+			const node& target = compiler_node ( c, callee );
 			int32_t count = 0;
 			bool named = false;
+			bool spread = compile_spreads ( c, at );
 
-			if ( compiler_node ( c, callee ).kind == node_kind::MEMBER ) {
-				compile_expression ( c, compiler_node ( c, callee ).kids [ 0 ] );
-				compile_args ( c, at, 1, count, named );
-				compiler_emit ( c, code_op::METHOD, at );
-				code_arg ( compiler_proto ( c ), compiler_text ( c, compiler_node ( c, callee ).text.get ( ) ) );
-				code_arg ( compiler_proto ( c ), count );
-				code_arg ( compiler_proto ( c ), named ? 1 : 0 );
+			if ( target.kind == node_kind::MEMBER ) {
+				compile_expression ( c, target.kids [ 0 ] );
+
+				int32_t skip = target.whole == 1 || made.whole == 1 ? compiler_jump ( c, code_op::JUMP_NULLISH, at ) : -1;
+
+				if ( spread ) {
+					compiler_emit ( c, code_op::DUP, at );
+					code_arg ( compiler_proto ( c ), 1 );
+					compiler_emit ( c, code_op::MEMBER, callee );
+					code_arg ( compiler_proto ( c ), compiler_text ( c, target.text.get ( ) ) );
+					compiler_emit ( c, code_op::SWAP, at );
+					compile_spread_list ( c, at, 1 );
+					compiler_emit ( c, code_op::APPLY, at );
+					code_arg ( compiler_proto ( c ), 1 );
+				} else {
+					compile_args ( c, at, 1, count, named );
+					compiler_emit ( c, code_op::METHOD, at );
+					code_arg ( compiler_proto ( c ), compiler_text ( c, target.text.get ( ) ) );
+					code_arg ( compiler_proto ( c ), count );
+					code_arg ( compiler_proto ( c ), named ? 1 : 0 );
+				}
+
+				if ( skip >= 0 )
+					compiler_patch ( c, skip );
 			} else {
 				compile_expression ( c, callee );
-				compile_args ( c, at, 1, count, named );
-				compiler_emit ( c, code_op::CALL, at );
-				code_arg ( compiler_proto ( c ), count );
-				code_arg ( compiler_proto ( c ), named ? 1 : 0 );
+
+				int32_t skip = made.whole == 1 ? compiler_jump ( c, code_op::JUMP_NULLISH, at ) : -1;
+
+				if ( spread ) {
+					compile_spread_list ( c, at, 1 );
+					compiler_emit ( c, code_op::APPLY, at );
+					code_arg ( compiler_proto ( c ), 0 );
+				} else {
+					compile_args ( c, at, 1, count, named );
+					compiler_emit ( c, code_op::CALL, at );
+					code_arg ( compiler_proto ( c ), count );
+					code_arg ( compiler_proto ( c ), named ? 1 : 0 );
+				}
+
+				if ( skip >= 0 )
+					compiler_patch ( c, skip );
 			}
 
 			break;
@@ -437,6 +558,70 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 		default:
 			compiler_fail ( c, at, "this cannot be used as a value" );
 			break;
+	}
+}
+
+bool script::compile_spreads ( compiler& c, int32_t at ) {
+	const node& made = compiler_node ( c, at );
+
+	for ( int32_t kid : made.kids )
+		if ( kid >= 0 && compiler_node ( c, kid ).kind == node_kind::SPREAD )
+			return true;
+
+	return false;
+}
+
+void script::compile_spread_list ( compiler& c, int32_t at, int32_t first ) {
+	const node& made = compiler_node ( c, at );
+
+	compiler_emit ( c, code_op::LIST, at );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	for ( int32_t i = first; i < made.kids.count ( ); i++ ) {
+		int32_t kid = made.kids [ i ];
+		const node& one = compiler_node ( c, kid );
+
+		if ( one.kind == node_kind::SPREAD ) {
+			compile_expression ( c, one.kids [ 0 ] );
+			compiler_emit ( c, code_op::EXTEND, kid );
+		} else {
+			compile_expression ( c, kid );
+			compiler_emit ( c, code_op::PUSH_INTO, kid );
+		}
+	}
+}
+
+void script::compile_object ( compiler& c, int32_t at ) {
+	const node& made = compiler_node ( c, at );
+
+	compiler_emit ( c, code_op::MAP, at );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i += 2 ) {
+		int32_t key = made.kids [ i ];
+		int32_t item = made.kids [ i + 1 ];
+		const node& head = compiler_node ( c, key );
+
+		if ( head.kind == node_kind::SPREAD ) {
+			compile_expression ( c, head.kids [ 0 ] );
+			compiler_emit ( c, code_op::MERGE, key );
+			continue;
+		}
+
+		if ( head.kind == node_kind::TEXT && ( head.whole == 1 || head.whole == 2 ) ) {
+			compile_expression ( c, key );
+			compile_expression ( c, item );
+			compiler_emit ( c, code_op::DEFINE, key );
+			code_arg ( compiler_proto ( c ), head.whole == 2 ? 1 : 0 );
+			continue;
+		}
+
+		compiler_emit ( c, code_op::DUP, key );
+		code_arg ( compiler_proto ( c ), 1 );
+		compile_expression ( c, key );
+		compile_expression ( c, item );
+		compiler_emit ( c, code_op::SET_INDEX, key );
+		compiler_emit ( c, code_op::POP, key );
 	}
 }
 
@@ -451,10 +636,21 @@ void script::compile_function ( compiler& c, int32_t at ) {
 	child.file = file;
 
 	function_state& state = c.states.emplace ( );
+	bool takes_this = ( made.whole & 1 ) != 0;
+	int32_t shift = takes_this ? 1 : 0;
 
 	state.proto = index;
 	state.parent = c.states.count ( ) - 2;
 	state.depth = 1;
+
+	if ( takes_this ) {
+		c.out->protos [ index ].param_names.push ( base::text ( "this" ) );
+		c.out->protos [ index ].params++;
+		c.out->protos [ index ].takes_this = true;
+		local_declare ( c, "this", at );
+	}
+
+	c.out->protos [ index ].rest = ( made.whole & 2 ) != 0;
 
 	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
 		const char* name = compiler_node ( c, made.kids [ i ] ).text.get ( );
@@ -477,20 +673,20 @@ void script::compile_function ( compiler& c, int32_t at ) {
 			continue;
 
 		compiler_emit ( c, code_op::DEFAULT, made.kids [ i ] );
-		code_arg ( compiler_proto ( c ), i );
+		code_arg ( compiler_proto ( c ), i + shift );
 		code_arg ( compiler_proto ( c ), -1 );
 
 		int32_t skip = compiler_here ( c ) - 1;
 
 		compile_expression ( c, param.kids [ 0 ] );
 		compiler_emit ( c, code_op::SET_LOCAL, made.kids [ i ] );
-		code_arg ( compiler_proto ( c ), i );
+		code_arg ( compiler_proto ( c ), i + shift );
 		compiler_emit ( c, code_op::POP, made.kids [ i ] );
 		compiler_patch ( c, skip );
 	}
 
 	compile_block ( c, made.kids.back ( ) );
-	compiler_emit ( c, code_op::NONE_VALUE, at );
+	compile_nothing ( c, at );
 	compiler_emit ( c, code_op::RETURN, at );
 	c.states.pop ( );
 	compiler_emit ( c, code_op::CLOSURE, at );
@@ -554,7 +750,12 @@ void script::compile_for ( compiler& c, int32_t at ) {
 	scope_begin ( c );
 
 	if ( init >= 0 ) {
-		if ( compiler_node ( c, init ).kind == node_kind::LET ) {
+		if ( compiler_node ( c, init ).kind == node_kind::BLOCK ) {
+			base::list < int32_t > parts = compiler_node ( c, init ).kids;
+
+			for ( int32_t part : parts )
+				compile_statement ( c, part );
+		} else if ( compiler_node ( c, init ).kind == node_kind::LET ) {
 			compile_statement ( c, init );
 		} else {
 			compile_expression ( c, init );
@@ -636,6 +837,9 @@ void script::compile_for_in ( compiler& c, int32_t at ) {
 	scope_begin ( c );
 
 	if ( made.kids.count ( ) > 2 ) {
+		if ( made.whole == 5 )
+			compile_declare_targets ( c, made.kids [ 2 ] );
+
 		compile_store ( c, made.kids [ 2 ] );
 	} else {
 		int32_t name = local_declare ( c, made.text.get ( ), at );
@@ -845,9 +1049,29 @@ void script::compile_store ( compiler& c, int32_t target ) {
 		return;
 	}
 
+	if ( goal.kind == node_kind::MAP ) {
+		int32_t held = compile_temp ( c, target, name.get ( ) );
+
+		compiler_emit ( c, code_op::SET_LOCAL, target );
+		code_arg ( compiler_proto ( c ), held );
+		compiler_emit ( c, code_op::POP, target );
+
+		for ( int32_t i = 0; i + 1 < goal.kids.count ( ); i += 2 ) {
+			compiler_emit ( c, code_op::GET_LOCAL, target );
+			code_arg ( compiler_proto ( c ), held );
+			compile_expression ( c, goal.kids [ i ] );
+			compiler_emit ( c, code_op::INDEX, target );
+			compile_store ( c, goal.kids [ i + 1 ] );
+		}
+
+		return;
+	}
+
 	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE ) {
-		compiler_emit ( c, code_op::UNPACK, target );
-		code_arg ( compiler_proto ( c ), goal.kids.count ( ) );
+		if ( c.out->dialect != style::JAVASCRIPT ) {
+			compiler_emit ( c, code_op::UNPACK, target );
+			code_arg ( compiler_proto ( c ), goal.kids.count ( ) );
+		}
 
 		int32_t held = compile_temp ( c, target, name.get ( ) );
 
@@ -882,6 +1106,10 @@ void script::compile_declare_targets ( compiler& c, int32_t target ) {
 	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE )
 		for ( int32_t kid : goal.kids )
 			compile_declare_targets ( c, kid );
+
+	if ( goal.kind == node_kind::MAP )
+		for ( int32_t i = 1; i < goal.kids.count ( ); i += 2 )
+			compile_declare_targets ( c, goal.kids [ i ] );
 }
 
 void script::compile_try ( compiler& c, int32_t at ) {
@@ -1138,14 +1366,18 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			if ( made.kids.count ( ) > 0 )
 				compile_expression ( c, made.kids [ 0 ] );
 			else
-				compiler_emit ( c, code_op::NONE_VALUE, at );
+				compile_nothing ( c, at );
 
 			if ( global ) {
 				compiler_emit ( c, code_op::SET_GLOBAL, at );
 				code_arg ( compiler_proto ( c ), compiler_text ( c, made.text.get ( ) ) );
+
+				if ( made.whole == 1 )
+					c.fixed_globals.push ( made.text );
 			} else {
 				int32_t slot = local_declare ( c, made.text.get ( ), at );
 
+				compiler_state ( c ).locals [ slot ].fixed = made.whole == 1;
 				compiler_emit ( c, code_op::SET_LOCAL, at );
 				code_arg ( compiler_proto ( c ), slot );
 			}
@@ -1238,7 +1470,7 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			if ( made.kids.count ( ) > 0 )
 				compile_expression ( c, made.kids [ 0 ] );
 			else
-				compiler_emit ( c, code_op::NONE_VALUE, at );
+				compile_nothing ( c, at );
 
 			compiler_emit ( c, code_op::RETURN, at );
 			break;
@@ -1260,7 +1492,30 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 	}
 }
 
-bool script::compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error ) {
+void script::compile_nothing ( compiler& c, int32_t at ) {
+	if ( c.out->dialect != style::JAVASCRIPT ) {
+		compiler_emit ( c, code_op::NONE_VALUE, at );
+
+		return;
+	}
+
+	compiler_emit ( c, code_op::CONSTANT, at );
+	code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_undefined ( ) ) );
+}
+
+void script::compile_tree ( compiler& c, tree& source ) {
+	const node& root = source.nodes [ source.root ];
+
+	for ( int32_t kid : root.kids )
+		if ( !c.failed && kid >= 0 && source.nodes [ kid ].kind == node_kind::FUNCTION )
+			compile_statement ( c, kid );
+
+	for ( int32_t kid : root.kids )
+		if ( !c.failed && kid >= 0 && source.nodes [ kid ].kind != node_kind::FUNCTION )
+			compile_statement ( c, kid );
+}
+
+bool script::compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error, tree* prelude ) {
 	compiler c;
 
 	c.out = &out;
@@ -1278,16 +1533,16 @@ bool script::compile_program ( tree& source, program& out, const char* file, con
 	state.proto = 0;
 	state.top = true;
 
-	const node& root = source.nodes [ source.root ];
+	if ( prelude ) {
+		out.files.push ( prelude->file.empty ( ) ? base::text ( "(prelude)" ) : prelude->file );
+		out.protos [ 0 ].file = out.files.count ( ) - 1;
+		c.source = prelude;
+		compile_tree ( c, *prelude );
+		c.source = &source;
+		out.protos [ 0 ].file = 0;
+	}
 
-	for ( int32_t kid : root.kids )
-		if ( !c.failed && kid >= 0 && source.nodes [ kid ].kind == node_kind::FUNCTION )
-			compile_statement ( c, kid );
-
-	for ( int32_t kid : root.kids )
-		if ( !c.failed && kid >= 0 && source.nodes [ kid ].kind != node_kind::FUNCTION )
-			compile_statement ( c, kid );
-
+	compile_tree ( c, source );
 	code_emit ( out.protos [ 0 ], code_op::NONE_VALUE, 0, 0 );
 	code_emit ( out.protos [ 0 ], code_op::RETURN, 0, 0 );
 

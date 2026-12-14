@@ -44,7 +44,11 @@ namespace script {
 		RAISE,
 		COMPREHENSION,
 		TUPLE,
-		IMPORT
+		IMPORT,
+		NEW,
+		SPREAD,
+		DELETE,
+		THIS
 	};
 
 	enum class op : int32_t {
@@ -73,7 +77,14 @@ namespace script {
 		IN,
 		NOT_IN,
 		IS,
-		IS_NOT
+		IS_NOT,
+		STRICT_EQUAL,
+		STRICT_NOT_EQUAL,
+		INSTANCE_OF,
+		HAS,
+		TYPE_OF,
+		VOID,
+		UNSIGNED_SHIFT
 	};
 
 	struct node {

@@ -31,11 +31,15 @@ namespace base {
 
 	void write_shortest ( writer& out, double value );
 
+	void shortest_digits ( double value, uint64_t& digits, int32_t& count, int32_t& exponent );
+
+	void write_number_script ( writer& out, double value );
+
 	void write_quoted ( writer& out, const char* text );
 
 	void write_quoted_single ( writer& out, const char* text );
 
 	void write_exact ( writer& out, double value, int32_t& point );
 
-	double round_decimal ( double value, int64_t places );
+	double round_decimal ( double value, int64_t places, bool even = true );
 }

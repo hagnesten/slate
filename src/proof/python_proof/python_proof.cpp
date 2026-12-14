@@ -106,19 +106,21 @@ bool proof::python_reports_errors ( ) {
 bool proof::languages_build_the_same_project ( ) {
 	const char* ssc = "comp_create(name: \"Same\", width: 320, height: 180, duration: 2, rate: 10)\nlayer_add_solid(name: \"Back\", color: \"#203040\")\nlet colors = [\"#e6c34a\", \"#c04848\", \"#38a070\"]\nfor (i in len(colors)) {\n\tlet made = layer_add_shape(name: \"Dot \" + i, shape: \"ellipse\", width: 40 + i * 10, color: colors[i])\n\tkey_add(layer: made.name, property: \"position\", time: 0, value: [40 + i * 100, 50])\n\tkey_add(layer: made.name, property: \"position\", time: 2, value: [40 + i * 100, 130])\n}\nlayer_add_text(name: \"Title\", text: \"Same in every language\", size: 18, color: \"#ffffff\")\nproperty_set(layer: \"Title\", property: \"position\", value: [160, 90])";
 	const char* python = "import slate\nslate.comp_create(name='Same', width=320, height=180, duration=2, rate=10)\nslate.layer_add_solid(name='Back', color='#203040')\ncolors = ['#e6c34a', '#c04848', '#38a070']\nfor i, color in enumerate(colors):\n    made = slate.layer_add_shape(name=f'Dot {i}', shape='ellipse', width=40 + i * 10, color=color)\n    slate.key_add(layer=made['name'], property='position', time=0, value=[40 + i * 100, 50])\n    slate.key_add(layer=made['name'], property='position', time=2, value=[40 + i * 100, 130])\nslate.layer_add_text(name='Title', text='Same in every language', size=18, color='#ffffff')\nslate.property_set(layer='Title', property='position', value=[160, 90])";
-	const char* sources [ 2 ] = { ssc, python };
-	const script::language languages [ 2 ] = { script::language::SSC, script::language::PYTHON };
-	base::writer saved [ 2 ];
-	draw::canvas frames [ 2 ];
+	const char* javascript = "const comp = app.project.items.addComp('Same', 320, 180, 1, 2, 10);\ncomp.layers.addSolid([32 / 255, 48 / 255, 64 / 255], 'Back');\nconst colors = ['#e6c34a', '#c04848', '#38a070'];\ncolors.forEach((color, i) => {\n  const made = slate.layer_add_shape({ name: `Dot ${i}`, shape: 'ellipse', width: 40 + i * 10, color });\n  const dot = comp.layer(made.name);\n  dot.position.setValueAtTime(0, [40 + i * 100, 50]);\n  dot.position.setValueAtTime(2, [40 + i * 100, 130]);\n});\nslate.layer_add_text({ name: 'Title', text: 'Same in every language', size: 18, color: '#ffffff' });\ncomp.layer('Title').property('Position').setValue([160, 90]);";
+	const char* sources [ 3 ] = { ssc, python, javascript };
+	const script::language languages [ 3 ] = { script::language::SSC, script::language::PYTHON, script::language::JAVASCRIPT };
+	const char* files [ 3 ] = { "same.ssc", "same.py", "same.js" };
+	base::writer saved [ 3 ];
+	draw::canvas frames [ 3 ];
 	bool ran = true;
 
-	for ( int32_t i = 0; i < 2; i++ ) {
+	for ( int32_t i = 0; i < 3; i++ ) {
 		script::run_report report;
 		base::json whole;
 
 		comp::project_reset ( );
 
-		if ( !script::run_source ( languages [ i ], sources [ i ], i == 0 ? "same.ssc" : "same.py", 0, report ) ) {
+		if ( !script::run_source ( languages [ i ], sources [ i ], files [ i ], 0, report ) ) {
 			host::print ( report.error.size ( ) ? report.error.get ( ) : "run failed" );
 			host::print ( "\n" );
 			ran = false;
@@ -144,15 +146,22 @@ bool proof::languages_build_the_same_project ( ) {
 			comp::compose_frame ( *made, 1.0, frames [ i ] );
 	}
 
-	bool same_project = ran && base::equal ( saved [ 0 ].get ( ), saved [ 1 ].get ( ) );
-	bool same_frame = ran && frames [ 0 ].width == 320 && frames [ 1 ].width == 320 && frames [ 0 ].rgba.count ( ) == frames [ 1 ].rgba.count ( ) && base::same ( frames [ 0 ].rgba.data ( ), frames [ 1 ].rgba.data ( ), frames [ 0 ].rgba.count ( ) * static_cast < int32_t > ( sizeof ( float ) ) );
+	bool same_project = ran;
+	bool same_frame = ran && frames [ 0 ].width == 320;
 
-	if ( ran && !same_project ) {
-		host::print ( "projects differ:\n" );
-		host::print ( saved [ 0 ].get ( ) );
-		host::print ( "\n" );
-		host::print ( saved [ 1 ].get ( ) );
-		host::print ( "\n" );
+	for ( int32_t i = 1; i < 3 && ran; i++ ) {
+		bool project_matches = base::equal ( saved [ 0 ].get ( ), saved [ i ].get ( ) );
+
+		same_project = same_project && project_matches;
+		same_frame = same_frame && frames [ i ].width == 320 && frames [ 0 ].rgba.count ( ) == frames [ i ].rgba.count ( ) && base::same ( frames [ 0 ].rgba.data ( ), frames [ i ].rgba.data ( ), frames [ 0 ].rgba.count ( ) * static_cast < int32_t > ( sizeof ( float ) ) );
+
+		if ( !project_matches ) {
+			host::print ( "projects differ:\n" );
+			host::print ( saved [ 0 ].get ( ) );
+			host::print ( "\n" );
+			host::print ( saved [ i ].get ( ) );
+			host::print ( "\n" );
+		}
 	}
 
 	comp::project_reset ( );

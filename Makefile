@@ -414,6 +414,7 @@ SOURCES = \
 	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/hevc_proof/hevc_proof.cpp \
 	src/proof/join_proof/join_proof.cpp \
+	src/proof/js_proof/js_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
@@ -450,6 +451,10 @@ SOURCES = \
 	src/script/builtins/builtins.cpp \
 	src/script/code/code.cpp \
 	src/script/compiler/compiler.cpp \
+	src/script/js_builtins/js_builtins.cpp \
+	src/script/js_lexer/js_lexer.cpp \
+	src/script/js_parser/js_parser.cpp \
+	src/script/js_prelude/js_prelude.cpp \
 	src/script/py_builtins/py_builtins.cpp \
 	src/script/py_lexer/py_lexer.cpp \
 	src/script/py_parser/py_parser.cpp \
@@ -926,6 +931,7 @@ HEADERS = \
 	src/proof/hevc_proof/hevc_proof.h \
 	src/proof/hevc_samples/hevc_samples.h \
 	src/proof/join_proof/join_proof.h \
+	src/proof/js_proof/js_proof.h \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
@@ -970,6 +976,10 @@ HEADERS = \
 	src/script/builtins/builtins.h \
 	src/script/code/code.h \
 	src/script/compiler/compiler.h \
+	src/script/js_builtins/js_builtins.h \
+	src/script/js_lexer/js_lexer.h \
+	src/script/js_parser/js_parser.h \
+	src/script/js_prelude/js_prelude.h \
 	src/script/py_builtins/py_builtins.h \
 	src/script/py_lexer/py_lexer.h \
 	src/script/py_parser/py_parser.h \

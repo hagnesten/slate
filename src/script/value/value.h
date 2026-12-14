@@ -16,7 +16,9 @@ namespace script {
 		FUNCTION,
 		NATIVE,
 		CELL,
-		ERROR
+		ERROR,
+		UNDEFINED,
+		ACCESSOR
 	};
 
 	enum class style : int32_t {
@@ -58,6 +60,10 @@ namespace script {
 
 	value make_none ( );
 
+	value make_undefined ( );
+
+	bool nullish ( const value& one );
+
 	value make_bool ( bool flag );
 
 	value make_int ( int64_t whole );
@@ -95,6 +101,8 @@ namespace script {
 	void write_value_in ( const value& one, base::writer& out, bool quoted, style how );
 
 	int32_t map_find ( const object& map, const value& key );
+
+	int32_t map_find_text ( const object& map, const char* key );
 
 	value map_get ( const object& map, const char* key );
 

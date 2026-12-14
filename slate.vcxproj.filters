@@ -1300,6 +1300,9 @@
     <Filter Include="src\proof\join_proof">
       <UniqueIdentifier>{49E1E6CD-E14E-4FF7-9B84-57941C8DB681}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\js_proof">
+      <UniqueIdentifier>{EBE08254-20C8-4B76-91F8-4217BE0376FE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\look_proof">
       <UniqueIdentifier>{22715E96-01EA-41D0-A618-2F1E29CC18F5}</UniqueIdentifier>
     </Filter>
@@ -1434,6 +1437,18 @@
     </Filter>
     <Filter Include="src\script\compiler">
       <UniqueIdentifier>{E2FABA6C-48BE-4CB1-A8B0-F86DCD18D0B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_builtins">
+      <UniqueIdentifier>{1E9A56CC-FD1F-4DDA-B239-78F716C20E30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_lexer">
+      <UniqueIdentifier>{43561E31-1338-476A-98F0-77A518AB3D74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_parser">
+      <UniqueIdentifier>{4ABFC21E-4E01-4568-9266-1E85F41D9A25}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_prelude">
+      <UniqueIdentifier>{F572A0CF-9FED-44DB-B9BD-F18FA81F3671}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_builtins">
       <UniqueIdentifier>{884F8D51-AE28-4C9E-B10A-5E87C5F66CE3}</UniqueIdentifier>
@@ -2778,6 +2793,9 @@
     <ClCompile Include="src\proof\join_proof\join_proof.cpp">
       <Filter>src\proof\join_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\js_proof\js_proof.cpp">
+      <Filter>src\proof\js_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\look_proof\look_proof.cpp">
       <Filter>src\proof\look_proof</Filter>
     </ClCompile>
@@ -2885,6 +2903,18 @@
     </ClCompile>
     <ClCompile Include="src\script\compiler\compiler.cpp">
       <Filter>src\script\compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_builtins\js_builtins.cpp">
+      <Filter>src\script\js_builtins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_lexer\js_lexer.cpp">
+      <Filter>src\script\js_lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_parser\js_parser.cpp">
+      <Filter>src\script\js_parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_prelude\js_prelude.cpp">
+      <Filter>src\script\js_prelude</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp">
       <Filter>src\script\py_builtins</Filter>
@@ -4308,6 +4338,9 @@
     <ClInclude Include="src\proof\join_proof\join_proof.h">
       <Filter>src\proof\join_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\js_proof\js_proof.h">
+      <Filter>src\proof\js_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\look_proof\look_proof.h">
       <Filter>src\proof\look_proof</Filter>
     </ClInclude>
@@ -4439,6 +4472,18 @@
     </ClInclude>
     <ClInclude Include="src\script\compiler\compiler.h">
       <Filter>src\script\compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_builtins\js_builtins.h">
+      <Filter>src\script\js_builtins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_lexer\js_lexer.h">
+      <Filter>src\script\js_lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_parser\js_parser.h">
+      <Filter>src\script\js_parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_prelude\js_prelude.h">
+      <Filter>src\script\js_prelude</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_builtins\py_builtins.h">
       <Filter>src\script\py_builtins</Filter>

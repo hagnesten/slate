@@ -2,6 +2,9 @@
 #include "script/ssc_parser/ssc_parser.h"
 #include "script/py_parser/py_parser.h"
 #include "script/py_builtins/py_builtins.h"
+#include "script/js_parser/js_parser.h"
+#include "script/js_builtins/js_builtins.h"
+#include "script/js_prelude/js_prelude.h"
 #include "script/compiler/compiler.h"
 #include "script/vm/vm.h"
 #include "comp/project/project.h"
@@ -73,22 +76,39 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	report.parsed = false;
 	folder_of ( file, folder );
 
-	if ( which == language::JAVASCRIPT ) {
-		report.error.add ( file ).add ( ": JavaScript scripts do not run yet; use Slate Script (.ssc) or Python (.py)" );
-
-		return false;
-	}
-
 	parsed.file = base::text ( file );
-	code.dialect = which == language::PYTHON ? style::PYTHON : style::SSC;
+	code.dialect = which == language::PYTHON ? style::PYTHON : which == language::JAVASCRIPT ? style::JAVASCRIPT : style::SSC;
 
-	if ( !( which == language::PYTHON ? py_parse ( source, parsed, problem ) : ssc_parse ( source, parsed, problem ) ) ) {
+	bool read = false;
+
+	if ( which == language::PYTHON )
+		read = py_parse ( source, parsed, problem );
+	else if ( which == language::JAVASCRIPT )
+		read = js_parse ( source, parsed, problem );
+	else
+		read = ssc_parse ( source, parsed, problem );
+
+	if ( !read ) {
 		report.error.add ( file ).add ( ":" ).add ( problem.get ( ) );
 
 		return false;
 	}
 
-	if ( !compile_program ( parsed, code, file, folder.size ( ) ? folder.get ( ) : "", report.error ) )
+	tree prelude;
+
+	if ( which == language::JAVASCRIPT ) {
+		base::writer broken;
+
+		prelude.file = base::text ( "(ae)" );
+
+		if ( !js_parse ( js_prelude_source, prelude, broken ) ) {
+			report.error.add ( "(ae):" ).add ( broken.get ( ) );
+
+			return false;
+		}
+	}
+
+	if ( !compile_program ( parsed, code, file, folder.size ( ) ? folder.get ( ) : "", report.error, which == language::JAVASCRIPT ? &prelude : nullptr ) )
 		return false;
 
 	report.parsed = true;
@@ -110,8 +130,12 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	report.steps = m.steps;
 
 	if ( ran ) {
-		if ( m.last.type != kind::NONE )
+		if ( code.dialect == style::JAVASCRIPT ) {
+			if ( m.last.type != kind::NONE && m.last.type != kind::UNDEFINED )
+				js_inspect ( m, m.last, report.last, 0 );
+		} else if ( m.last.type != kind::NONE ) {
 			write_value_in ( m.last, report.last, true, code.dialect );
+		}
 	} else {
 		report.error.add ( m.error.size ( ) ? m.error.get ( ) : "the script failed" );
 	}
