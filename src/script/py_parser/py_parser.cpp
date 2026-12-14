@@ -320,6 +320,14 @@ int32_t script::py_atom ( parser& from ) {
 	if ( now.kind == token_kind::TEXT || now.kind == token_kind::FORMAT )
 		return py_strings ( from );
 
+	if ( now.kind == token_kind::INT && !now.text.empty ( ) ) {
+		int32_t digits = py_text ( from, node_kind::TEXT, now.text.get ( ) );
+
+		from.at++;
+
+		return py_call ( from, "int", digits, -1 );
+	}
+
 	if ( now.kind == token_kind::INT || now.kind == token_kind::REAL ) {
 		int32_t made = parser_node ( from, now.kind == token_kind::INT ? node_kind::INT : node_kind::REAL );
 

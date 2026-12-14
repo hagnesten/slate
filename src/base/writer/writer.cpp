@@ -1,5 +1,6 @@
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
+#include "base/bigint/bigint.h"
 #include "base/memory/memory.h"
 
 base::writer& base::writer::add ( const char* value ) {
@@ -193,16 +194,15 @@ void base::shortest_digits ( double value, uint64_t& digits, int32_t& count, int
 	digits = 0;
 	count = 1;
 
+	uint64_t first = big_real_digits ( value, 17, exponent );
+
+	if ( first >= 100000000000000000ull )
+		exponent++;
+	else if ( first < 10000000000000000ull )
+		exponent--;
+
 	for ( ; count <= 17; count++ ) {
-		double shift = 1.0;
-		int32_t places = count - 1 - exponent;
-
-		for ( int32_t i = 0; i < ( places < 0 ? -places : places ); i++ )
-			shift *= 10.0;
-
-		double exact = places >= 0 ? value * shift : value / shift;
-
-		digits = static_cast < uint64_t > ( exact + 0.5 );
+		digits = big_real_digits ( value, count, exponent );
 
 		uint64_t top = 1;
 

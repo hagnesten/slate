@@ -5,6 +5,7 @@
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
+#include "script/py_bigint/py_bigint.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -260,6 +261,9 @@ bool script::vm_unary ( machine& m, op how, const value& one, value& out ) {
 		return true;
 	}
 
+	if ( one.type == kind::BIG )
+		return py_big_unary ( m, how, one, out );
+
 	if ( how == op::BIT_NOT ) {
 		if ( one.type != kind::INT && one.type != kind::BOOL ) {
 			base::writer text;
@@ -290,8 +294,12 @@ bool script::vm_unary ( machine& m, op how, const value& one, value& out ) {
 
 	int64_t whole = one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : one.whole;
 
-	if ( how == op::NEGATE && whole == ( -9223372036854775807ll - 1 ) )
+	if ( how == op::NEGATE && whole == ( -9223372036854775807ll - 1 ) ) {
+		if ( m.dialect == style::PYTHON )
+			return py_big_unary ( m, how, one, out );
+
 		return vm_raise ( m, "OverflowError", "the negated int does not fit in 64 bits" );
+	}
 
 	out = make_int ( how == op::NEGATE ? -whole : whole );
 
@@ -301,6 +309,33 @@ bool script::vm_unary ( machine& m, op how, const value& one, value& out ) {
 bool script::vm_int_math ( machine& m, op how, int64_t a, int64_t b, value& out ) {
 	int64_t made = 0;
 	bool python = m.dialect == style::PYTHON;
+
+	if ( python ) {
+		bool spills = false;
+
+		if ( how == op::ADD )
+			spills = __builtin_add_overflow ( a, b, &made );
+		else if ( how == op::SUBTRACT )
+			spills = __builtin_sub_overflow ( a, b, &made );
+		else if ( how == op::MULTIPLY )
+			spills = __builtin_mul_overflow ( a, b, &made );
+		else if ( how == op::FLOOR_DIVIDE )
+			spills = a == ( -9223372036854775807ll - 1 ) && b == -1;
+		else if ( how == op::SHIFT_LEFT )
+			spills = b > 0 && a != 0 && ( b >= 63 || ( static_cast < int64_t > ( static_cast < uint64_t > ( a ) << b ) >> b ) != a );
+		else if ( how == op::POWER && b > 1 && a != 0 && a != 1 && a != -1 ) {
+			int64_t trial = 1;
+
+			for ( int64_t i = 0; i < b && !spills; i++ )
+				spills = __builtin_mul_overflow ( trial, a, &trial );
+		}
+
+		if ( spills ) {
+			bool handled = false;
+
+			return py_big_math ( m, how, make_int ( a ), make_int ( b ), out, handled );
+		}
+	}
 
 	switch ( how ) {
 		case op::ADD:
@@ -364,7 +399,7 @@ bool script::vm_int_math ( machine& m, op how, int64_t a, int64_t b, value& out 
 				if ( a == 0 )
 					return vm_raise ( m, "ZeroDivisionError", "0.0 cannot be raised to a negative power" );
 
-				out = make_real ( base::power_wide ( static_cast < double > ( a ), static_cast < double > ( b ) ) );
+				out = make_real ( base::power_exact ( static_cast < double > ( a ), static_cast < double > ( b ) ) );
 
 				return true;
 			}
@@ -459,6 +494,31 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 		bool handled = false;
 
 		if ( !py_binary_dunder ( m, how, a, b, out, handled ) )
+			return false;
+
+		if ( handled )
+			return true;
+	}
+
+	bool wide_int = ( a.type == kind::INT && b.type == kind::REAL && ( a.whole > 9007199254740992ll || a.whole < -9007199254740992ll ) ) || ( b.type == kind::INT && a.type == kind::REAL && ( b.whole > 9007199254740992ll || b.whole < -9007199254740992ll ) );
+	bool ordering = how == op::EQUAL || how == op::NOT_EQUAL || how == op::LESS || how == op::LESS_EQUAL || how == op::GREATER || how == op::GREATER_EQUAL;
+
+	if ( python && wide_int && ordering ) {
+		const value& whole = a.type == kind::INT ? a : b;
+		int32_t order = py_big_real_order ( whole, a.type == kind::REAL ? a.real : b.real );
+
+		if ( order != 2 && a.type != kind::INT )
+			order = -order;
+
+		out = make_bool ( order == 2 ? how == op::NOT_EQUAL : how == op::EQUAL ? order == 0 : how == op::NOT_EQUAL ? order != 0 : how == op::LESS ? order < 0 : how == op::LESS_EQUAL ? order <= 0 : how == op::GREATER ? order > 0 : order >= 0 );
+
+		return true;
+	}
+
+	if ( python && ( a.type == kind::BIG || b.type == kind::BIG ) ) {
+		bool handled = false;
+
+		if ( !py_big_binary ( m, how, a, b, out, handled ) )
 			return false;
 
 		if ( handled )
@@ -679,7 +739,7 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 			if ( left == 0.0 && right < 0.0 )
 				return vm_raise ( m, "ZeroDivisionError", "0.0 cannot be raised to a negative power" );
 
-			out = make_real ( base::power_wide ( left, right ) );
+			out = make_real ( base::power_exact ( left, right ) );
 			break;
 		default:
 			return vm_fail ( m, "unknown operator" );
@@ -794,7 +854,7 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 	}
 
 	if ( into.type == kind::MAP ) {
-		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) ) {
+		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) ) {
 			base::writer text;
 
 			text.add ( "unhashable type: '" ).add ( type_name_in ( key, m.dialect ) ).add ( "'" );

@@ -46,6 +46,43 @@ script::value script::make_real ( double real ) {
 	return made;
 }
 
+script::value script::make_big ( heap& from, bool negative, const limbs& digits ) {
+	limbs trimmed = digits;
+	int64_t small = 0;
+
+	big_trim ( trimmed );
+
+	if ( big_fits_whole ( negative, trimmed, small ) )
+		return make_int ( small );
+
+	value made;
+
+	made.type = kind::BIG;
+	made.flag = negative;
+	made.ref = heap_new ( from, kind::BIG );
+	made.ref->digits = trimmed;
+	from.bytes += static_cast < int64_t > ( trimmed.count ( ) ) * 4;
+
+	return made;
+}
+
+bool script::whole_parts ( const value& one, bool& negative, limbs& out ) {
+	if ( one.type == kind::BIG ) {
+		negative = one.flag;
+		out = one.ref->digits;
+
+		return true;
+	}
+
+	if ( one.type == kind::INT || one.type == kind::BOOL ) {
+		big_from_whole ( one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : one.whole, negative, out );
+
+		return true;
+	}
+
+	return false;
+}
+
 script::object* script::heap_new ( heap& from, kind type ) {
 	object* made = static_cast < object* > ( base::allocate ( sizeof ( object ) ) );
 
@@ -156,11 +193,32 @@ bool script::same ( const value& a, const value& b ) {
 		if ( a.type == kind::INT && b.type == kind::INT )
 			return a.whole == b.whole;
 
+		if ( a.type == kind::INT && b.type == kind::REAL && ( a.whole > 9007199254740992ll || a.whole < -9007199254740992ll ) )
+			return b.real >= -9223372036854775808.0 && b.real < 9223372036854775808.0 && static_cast < double > ( static_cast < int64_t > ( b.real ) ) == b.real && static_cast < int64_t > ( b.real ) == a.whole;
+
+		if ( b.type == kind::INT && a.type == kind::REAL && ( b.whole > 9007199254740992ll || b.whole < -9007199254740992ll ) )
+			return a.real >= -9223372036854775808.0 && a.real < 9223372036854775808.0 && static_cast < double > ( static_cast < int64_t > ( a.real ) ) == a.real && static_cast < int64_t > ( a.real ) == b.whole;
+
 		return as_real ( a ) == as_real ( b );
+	}
+
+	if ( ( a.type == kind::BIG && b.type == kind::REAL ) || ( a.type == kind::REAL && b.type == kind::BIG ) ) {
+		const value& whole = a.type == kind::BIG ? a : b;
+		double real = a.type == kind::BIG ? b.real : a.real;
+		bool negative = false;
+		limbs truncated;
+
+		if ( !base::big_from_real ( real, negative, truncated ) || base::big_to_real ( negative, truncated ) != real )
+			return false;
+
+		return negative == whole.flag && base::big_compare ( truncated, whole.ref->digits ) == 0;
 	}
 
 	if ( a.type != b.type )
 		return false;
+
+	if ( a.type == kind::BIG )
+		return a.flag == b.flag && big_compare ( a.ref->digits, b.ref->digits ) == 0;
 
 	if ( a.type == kind::NONE )
 		return true;
@@ -201,9 +259,9 @@ const char* script::type_name ( const value& one ) {
 }
 
 const char* script::type_name_in ( const value& one, style how ) {
-	const char* names [ 16 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor", "class", "object", "generator" };
-	const char* python [ 16 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property", "type", "object", "generator" };
-	const char* script_names [ 16 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object", "function", "object", "object" };
+	const char* names [ 17 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor", "class", "object", "generator", "int" };
+	const char* python [ 17 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property", "type", "object", "generator", "int" };
+	const char* script_names [ 17 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object", "function", "object", "object", "bigint" };
 
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );
@@ -254,6 +312,9 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			break;
 		case kind::REAL:
 			base::write_shortest ( out, one.real );
+			break;
+		case kind::BIG:
+			big_write ( one.flag, one.ref->digits, out );
 			break;
 		case kind::TEXT:
 			if ( quoted && how == style::PYTHON )

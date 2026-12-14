@@ -196,6 +196,34 @@ double base::power_wide ( double value, double exponent_of ) {
 	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
 }
 
+double base::power_exact ( double value, double exponent_of ) {
+	bool whole = exponent_of > -1.0e9 && exponent_of < 1.0e9 && static_cast < double > ( static_cast < int64_t > ( exponent_of ) ) == exponent_of;
+
+	if ( whole ) {
+		int64_t left = static_cast < int64_t > ( exponent_of );
+		bool flip = left < 0;
+		double made = 1.0;
+		double square = value;
+
+		if ( flip )
+			left = -left;
+
+		for ( ; left > 0; left >>= 1 ) {
+			if ( left & 1 )
+				made *= square;
+
+			square *= square;
+		}
+
+		return flip ? 1.0 / made : made;
+	}
+
+	if ( value <= 0.0 )
+		return value == 0.0 && exponent_of > 0.0 ? 0.0 : 0.0 / ( value - value );
+
+	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
+}
+
 double base::sine_wide ( double radians ) {
 	double turns = radians * 0.15915494309189535;
 	double whole = static_cast < double > ( static_cast < int64_t > ( turns < 0.0 ? turns - 0.5 : turns + 0.5 ) );

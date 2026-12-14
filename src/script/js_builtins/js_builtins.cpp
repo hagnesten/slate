@@ -798,7 +798,7 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 			out = y == 0.0 || x != x || y != y ? make_real ( zero / zero ) : js_number_value ( real_mod ( x, y ) );
 			return true;
 		case op::POWER:
-			out = js_number_value ( base::power_wide ( x, y ) );
+			out = js_number_value ( base::power_exact ( x, y ) );
 			return true;
 		default: {
 			base::writer text;
@@ -1820,7 +1820,7 @@ bool script::js_math ( machine& m, js which, value* args, int32_t count, value& 
 			out = js_number_value ( x < 0.0 ? zero / zero : base::root_wide ( x ) );
 			return true;
 		case js::MATH_POW:
-			out = js_number_value ( base::power_wide ( x, y ) );
+			out = js_number_value ( base::power_exact ( x, y ) );
 			return true;
 		case js::MATH_MIN:
 		case js::MATH_MAX: {

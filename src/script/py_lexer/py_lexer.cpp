@@ -1,4 +1,5 @@
 #include "script/py_lexer/py_lexer.h"
+#include "base/bigint/bigint.h"
 #include "base/strings/strings.h"
 
 const char* const script::py_marks [ py_mark_count ] = { "**=", "//=", ">>=", "<<=", "...", "**", "//", "<<", ">>", "<=", ">=", "==", "!=", "->", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", ":=", "+", "-", "*", "/", "%", "@", "&", "|", "^", "~", "<", ">", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";", "=", "!" };
@@ -140,6 +141,8 @@ bool script::py_read_number ( py_lexer& from, token& out, base::writer& error ) 
 		int32_t radix = second == 'x' || second == 'X' ? 16 : second == 'o' || second == 'O' ? 8 : 2;
 		uint64_t made = 0;
 		int32_t count = 0;
+		bool spilled = false;
+		base::writer raw;
 
 		lexer_step ( from.at );
 		lexer_step ( from.at );
@@ -156,11 +159,10 @@ bool script::py_read_number ( py_lexer& from, token& out, base::writer& error ) 
 			if ( digit == -2 )
 				continue;
 
-			if ( made > ( 0x7fffffffffffffffull - static_cast < uint64_t > ( digit ) ) / static_cast < uint64_t > ( radix ) ) {
-				error.number ( out.line ).add ( ":" ).number ( out.column ).add ( ": OverflowError: int too large for 64 bits" );
+			raw.letter ( one );
 
-				return false;
-			}
+			if ( made > ( 0x7fffffffffffffffull - static_cast < uint64_t > ( digit ) ) / static_cast < uint64_t > ( radix ) )
+				spilled = true;
 
 			made = made * static_cast < uint64_t > ( radix ) + static_cast < uint64_t > ( digit );
 			count++;
@@ -174,6 +176,17 @@ bool script::py_read_number ( py_lexer& from, token& out, base::writer& error ) 
 
 		out.kind = token_kind::INT;
 		out.whole = static_cast < int64_t > ( made );
+
+		if ( spilled ) {
+			bool negative = false;
+			base::limbs digits;
+			base::writer decimal;
+
+			base::big_parse ( raw.get ( ), radix, negative, digits );
+			base::big_write ( false, digits, decimal );
+			out.whole = 0;
+			out.text = base::text ( decimal.get ( ) );
+		}
 
 		return true;
 	}
@@ -218,10 +231,9 @@ bool script::py_read_number ( py_lexer& from, token& out, base::writer& error ) 
 
 	out.kind = token_kind::INT;
 
-	if ( !base::parse_whole ( digits.get ( ), out.whole ) ) {
-		error.number ( out.line ).add ( ":" ).number ( out.column ).add ( ": OverflowError: int too large for 64 bits" );
-
-		return false;
+	if ( !base::parse_whole_checked ( digits.get ( ), out.whole ) ) {
+		out.whole = 0;
+		out.text = base::text ( digits.get ( ) );
 	}
 
 	return true;

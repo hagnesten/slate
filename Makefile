@@ -96,6 +96,7 @@ SOURCES = \
 	src/anim/expressions/parser/parser.cpp \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
+	src/base/bigint/bigint.cpp \
 	src/base/bits/bits.cpp \
 	src/base/bytes/bytes.cpp \
 	src/base/digest/digest.cpp \
@@ -478,6 +479,7 @@ SOURCES = \
 	src/script/js_lexer/js_lexer.cpp \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
+	src/script/py_bigint/py_bigint.cpp \
 	src/script/py_builtins/py_builtins.cpp \
 	src/script/py_class/py_class.cpp \
 	src/script/py_generator/py_generator.cpp \
@@ -625,6 +627,7 @@ HEADERS = \
 	src/anim/expressions/parser/parser.h \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
+	src/base/bigint/bigint.h \
 	src/base/bits/bits.h \
 	src/base/bytes/bytes.h \
 	src/base/digest/digest.h \
@@ -1048,6 +1051,7 @@ HEADERS = \
 	src/script/js_lexer/js_lexer.h \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
+	src/script/py_bigint/py_bigint.h \
 	src/script/py_builtins/py_builtins.h \
 	src/script/py_class/py_class.h \
 	src/script/py_generator/py_generator.h \

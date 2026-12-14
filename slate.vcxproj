@@ -83,6 +83,7 @@
     <ClCompile Include="src\anim\expressions\parser\parser.cpp" />
     <ClCompile Include="src\anim\expressions\run\run.cpp" />
     <ClCompile Include="src\base\base64\base64.cpp" />
+    <ClCompile Include="src\base\bigint\bigint.cpp" />
     <ClCompile Include="src\base\bits\bits.cpp" />
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\digest\digest.cpp" />
@@ -465,6 +466,7 @@
     <ClCompile Include="src\script\js_lexer\js_lexer.cpp" />
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
+    <ClCompile Include="src\script\py_bigint\py_bigint.cpp" />
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
     <ClCompile Include="src\script\py_class\py_class.cpp" />
     <ClCompile Include="src\script\py_generator\py_generator.cpp" />
@@ -612,6 +614,7 @@
     <ClInclude Include="src\anim\expressions\parser\parser.h" />
     <ClInclude Include="src\anim\expressions\run\run.h" />
     <ClInclude Include="src\base\base64\base64.h" />
+    <ClInclude Include="src\base\bigint\bigint.h" />
     <ClInclude Include="src\base\bits\bits.h" />
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\digest\digest.h" />
@@ -1035,6 +1038,7 @@
     <ClInclude Include="src\script\js_lexer\js_lexer.h" />
     <ClInclude Include="src\script\js_parser\js_parser.h" />
     <ClInclude Include="src\script\js_prelude\js_prelude.h" />
+    <ClInclude Include="src\script\py_bigint\py_bigint.h" />
     <ClInclude Include="src\script\py_builtins\py_builtins.h" />
     <ClInclude Include="src\script\py_class\py_class.h" />
     <ClInclude Include="src\script\py_generator\py_generator.h" />

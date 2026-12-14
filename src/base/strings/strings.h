@@ -29,6 +29,8 @@ namespace base {
 
 	bool parse_whole ( const char* text, int64_t& out );
 
+	bool parse_whole_checked ( const char* text, int64_t& out );
+
 	const char* skip_blank ( const char* text );
 
 	int32_t next_code ( const char* text, uint32_t& code );

@@ -21,5 +21,9 @@ namespace proof {
 
 	bool python_runs_sets ( );
 
+	bool python_grows_big_integers ( );
+
+	bool floats_read_and_print_exactly ( );
+
 	bool languages_build_the_same_project ( );
 }

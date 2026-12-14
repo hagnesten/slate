@@ -1,4 +1,6 @@
 #include "base/strings/strings.h"
+#include "base/bigint/bigint.h"
+#include "base/writer/writer.h"
 
 int32_t base::length ( const char* text ) {
 	int32_t n = 0;
@@ -140,6 +142,42 @@ bool base::parse_whole ( const char* text, int64_t& out ) {
 	return true;
 }
 
+bool base::parse_whole_checked ( const char* text, int64_t& out ) {
+	text = skip_blank ( text );
+
+	if ( !text )
+		return false;
+
+	bool minus = *text == '-';
+
+	if ( *text == '-' || *text == '+' )
+		text++;
+
+	if ( *text < '0' || *text > '9' )
+		return false;
+
+	uint64_t value = 0;
+	uint64_t limit = minus ? 0x8000000000000000ull : 0x7fffffffffffffffull;
+
+	while ( *text >= '0' && *text <= '9' ) {
+		uint64_t digit = static_cast < uint64_t > ( *text++ - '0' );
+
+		if ( value > ( limit - digit ) / 10 )
+			return false;
+
+		value = value * 10 + digit;
+	}
+
+	text = skip_blank ( text );
+
+	if ( text && *text )
+		return false;
+
+	out = minus ? static_cast < int64_t > ( 0ull - value ) : static_cast < int64_t > ( value );
+
+	return true;
+}
+
 bool base::parse_number ( const char* text, double& out ) {
 	text = skip_blank ( text );
 
@@ -152,21 +190,20 @@ bool base::parse_number ( const char* text, double& out ) {
 		text++;
 
 	bool any = false;
-	double value = 0.0;
+	writer digits;
+	int64_t exponent = 0;
 
 	while ( *text >= '0' && *text <= '9' ) {
-		value = value * 10.0 + ( *text++ - '0' );
+		digits.letter ( *text++ );
 		any = true;
 	}
 
 	if ( *text == '.' ) {
-		double place = 0.1;
-
 		text++;
 
 		while ( *text >= '0' && *text <= '9' ) {
-			value += ( *text++ - '0' ) * place;
-			place *= 0.1;
+			digits.letter ( *text++ );
+			exponent--;
 			any = true;
 		}
 	}
@@ -174,18 +211,14 @@ bool base::parse_number ( const char* text, double& out ) {
 	if ( any && ( *text == 'e' || *text == 'E' ) ) {
 		int64_t power = 0;
 
-		if ( parse_whole ( text + 1, power ) ) {
-			double scale = 1.0;
-
-			for ( int64_t i = 0; i < ( power < 0 ? -power : power ) && i < 400; i++ )
-				scale *= 10.0;
-
-			value = power < 0 ? value / scale : value * scale;
-		}
+		if ( parse_whole ( text + 1, power ) )
+			exponent += power < -100000 ? -100000 : power > 100000 ? 100000 : power;
 	}
 
 	if ( !any )
 		return false;
+
+	double value = big_decimal_real ( digits.get ( ), static_cast < int32_t > ( digits.size ( ) ), exponent );
 
 	out = minus ? -value : value;
 

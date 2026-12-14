@@ -48,6 +48,8 @@ namespace base {
 
 	double power_wide ( double value, double exponent );
 
+	double power_exact ( double value, double exponent );
+
 	double sine_wide ( double radians );
 
 	double cosine_wide ( double radians );

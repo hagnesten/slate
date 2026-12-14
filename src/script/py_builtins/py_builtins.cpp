@@ -2,6 +2,7 @@
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
+#include "script/py_bigint/py_bigint.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
@@ -261,6 +262,9 @@ void script::py_json ( const value& one, base::writer& out ) {
 			}
 
 			out.add ( "}" );
+			break;
+		case kind::BIG:
+			big_write ( one.flag, one.ref->digits, out );
 			break;
 		default:
 			out.add ( "null" );
@@ -1467,7 +1471,7 @@ bool script::py_math ( machine& m, py which, py_args& given, value& out ) {
 			out = make_real ( base::exponent_wide ( x ) );
 			return true;
 		case py::MATH_POW:
-			out = make_real ( base::power_wide ( x, y ) );
+			out = make_real ( base::power_exact ( x, y ) );
 			return true;
 		case py::MATH_FABS:
 			out = make_real ( x < 0.0 ? -x : x );
@@ -1549,7 +1553,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return true;
 			}
 
-			py found = one.type == kind::INT ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
+			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
 
 			out = py_native ( *m.memory, found, found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ] );
 
@@ -1783,16 +1787,45 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 				trimmed.add ( text + first, last - first );
 
-				if ( !trimmed.size ( ) || !base::parse_whole ( trimmed.get ( ), whole ) ) {
+				int64_t radix = given.count > 1 && given.items [ 1 ].type == kind::INT ? given.items [ 1 ].whole : 10;
+				const char* digits = trimmed.size ( ) ? trimmed.get ( ) : "";
+				bool negative = false;
+				limbs parts;
+				base::writer bare;
+
+				if ( radix != 0 && ( radix < 2 || radix > 36 ) )
+					return vm_raise ( m, "ValueError", "int() base must be >= 2 and <= 36, or 0" );
+
+				if ( digits [ 0 ] == '-' || digits [ 0 ] == '+' ) {
+					bare.letter ( digits [ 0 ] );
+					digits++;
+				}
+
+				char mark = digits [ 0 ] == '0' ? digits [ 1 ] : 0;
+				int64_t marked = mark == 'x' || mark == 'X' ? 16 : mark == 'o' || mark == 'O' ? 8 : mark == 'b' || mark == 'B' ? 2 : 0;
+
+				if ( marked != 0 && ( radix == 0 || radix == marked ) ) {
+					radix = marked;
+					digits += 2;
+				}
+
+				if ( radix == 0 )
+					radix = 10;
+
+				bare.add ( digits );
+
+				bool small = radix == 10 && trimmed.size ( ) && base::parse_whole_checked ( trimmed.get ( ), whole );
+
+				if ( !small && ( !bare.size ( ) || !big_parse ( bare.get ( ), static_cast < int32_t > ( radix ), negative, parts ) ) ) {
 					base::writer message;
 
-					message.add ( "invalid literal for int() with base 10: " );
+					message.add ( "invalid literal for int() with base " ).number ( given.count > 1 && given.items [ 1 ].type == kind::INT ? given.items [ 1 ].whole : 10 ).add ( ": " );
 					py_repr ( one, message );
 
 					return vm_raise ( m, "ValueError", message.get ( ) );
 				}
 
-				out = make_int ( whole );
+				out = small ? make_int ( whole ) : make_big ( *m.memory, negative, parts );
 
 				return true;
 			}
@@ -1801,10 +1834,26 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				if ( one.real != one.real )
 					return vm_raise ( m, "ValueError", "cannot convert float NaN to integer" );
 
-				if ( !( one.real > -9.2e18 && one.real < 9.2e18 ) )
+				if ( one.real - one.real != 0.0 )
 					return vm_raise ( m, "OverflowError", "cannot convert float infinity to integer" );
 
-				out = make_int ( static_cast < int64_t > ( one.real ) );
+				if ( one.real > -9.2e18 && one.real < 9.2e18 ) {
+					out = make_int ( static_cast < int64_t > ( one.real ) );
+
+					return true;
+				}
+
+				bool negative = false;
+				limbs parts;
+
+				big_from_real ( one.real, negative, parts );
+				out = make_big ( *m.memory, negative, parts );
+
+				return true;
+			}
+
+			if ( one.type == kind::BIG ) {
+				out = one;
 
 				return true;
 			}
@@ -1856,6 +1905,17 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 					return vm_raise ( m, "ValueError", message.get ( ) );
 				}
+
+				out = make_real ( real );
+
+				return true;
+			}
+
+			if ( one.type == kind::BIG ) {
+				double real = 0.0;
+
+				if ( !py_big_real ( m, one, real ) )
+					return false;
 
 				out = make_real ( real );
 
@@ -1920,7 +1980,13 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( !py_need ( m, "abs", given, 1, 1 ) )
 				return false;
 
-			if ( given.items [ 0 ].type == kind::INT )
+			if ( given.items [ 0 ].type == kind::BIG || ( given.items [ 0 ].type == kind::INT && given.items [ 0 ].whole == ( -9223372036854775807ll - 1 ) ) ) {
+				bool negative = false;
+				limbs parts;
+
+				whole_parts ( given.items [ 0 ], negative, parts );
+				out = make_big ( *m.memory, false, parts );
+			} else if ( given.items [ 0 ].type == kind::INT )
 				out = make_int ( given.items [ 0 ].whole < 0 ? -given.items [ 0 ].whole : given.items [ 0 ].whole );
 			else if ( numeric ( given.items [ 0 ] ) )
 				out = make_real ( as_real ( given.items [ 0 ] ) < 0.0 ? -as_real ( given.items [ 0 ] ) : as_real ( given.items [ 0 ] ) );
@@ -2223,7 +2289,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				if ( wanted == py::EXCEPTION )
 					found = found || ( one.type == kind::ERROR && error_matches ( one.ref->held.ref->text.get ( ), each.ref->text.get ( ) ) );
 				else if ( wanted == py::INT )
-					found = found || one.type == kind::INT || one.type == kind::BOOL;
+					found = found || one.type == kind::INT || one.type == kind::BOOL || one.type == kind::BIG;
 				else if ( wanted == py::FLOAT )
 					found = found || one.type == kind::REAL;
 				else if ( wanted == py::STR )

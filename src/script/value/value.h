@@ -3,8 +3,11 @@
 #include "base/list/list.h"
 #include "base/text/text.h"
 #include "base/writer/writer.h"
+#include "base/bigint/bigint.h"
 
 namespace script {
+	using limbs = base::limbs;
+
 	enum class kind : uint8_t {
 		NONE,
 		BOOL,
@@ -21,7 +24,8 @@ namespace script {
 		ACCESSOR,
 		CLASS,
 		INSTANCE,
-		GENERATOR
+		GENERATOR,
+		BIG
 	};
 
 	enum class style : int32_t {
@@ -54,6 +58,7 @@ namespace script {
 		bool frozen = false;
 		bool bound = false;
 		int32_t role = 0;
+		limbs digits;
 	};
 
 	struct heap {
@@ -82,6 +87,10 @@ namespace script {
 	value make_int ( int64_t whole );
 
 	value make_real ( double real );
+
+	value make_big ( heap& from, bool negative, const limbs& digits );
+
+	bool whole_parts ( const value& one, bool& negative, limbs& out );
 
 	object* heap_new ( heap& from, kind type );
 

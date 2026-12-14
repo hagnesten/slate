@@ -175,6 +175,38 @@ bool proof::python_runs_sets ( ) {
 	return ok;
 }
 
+bool proof::python_grows_big_integers ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "f = 1\nfor i in range(1, 31):\n    f *= i\nprint(f)\nprint(2 ** 100, -2 ** 64, 2 ** 64 - 1)\nprint(9223372036854775807 + 1, -9223372036854775808 - 1)", "265252859812191058636308480000000\n1267650600228229401496703205376 -18446744073709551616 18446744073709551615\n9223372036854775808 -9223372036854775809\n" ) && ok;
+	ok = py_gives ( "a = 123456789012345678901234567890\nb = 987654321098765432109876543210\nprint(a * b)\nprint(b // a, b % a, -b // a, -b % a, b // -a, b % -a)\nprint(a + b, a - b, a / b, float(a))", "121932631137021795226185032733622923332237463801111263526900\n8 9000000000900000000090 -9 123456780012345678001234567800 -9 -123456780012345678001234567800\n1111111110111111111011111111100 -864197532086419753208641975320 0.1249999988609375 1.2345678901234568e+29\n" ) && ok;
+	ok = py_gives ( "print(1 << 100, (1 << 100) >> 99, -(1 << 100) >> 98, ~(1 << 70))\nprint((1 << 70) & ((1 << 70) - 1), (1 << 70) | 1, -(1 << 70) & 0xff, (1 << 70) ^ -1)\nprint(0xffffffffffffffffffff, int('123456789012345678901234567890'), int('ff' * 10, 16), int('-0b101', 0), int('1_000'))", "1267650600228229401496703205376 2 -4 -1180591620717411303425\n0 1180591620717411303425 0 -1180591620717411303425\n1208925819614629174706175 123456789012345678901234567890 1208925819614629174706175 -5 1000\n" ) && ok;
+	ok = py_gives ( "a = 10 ** 30\nprint(abs(-a), repr(-a), type(a).__name__, isinstance(a, int), {a: 'big'}[10 ** 30], a in [a], sorted([a, -a, 3]))\nprint(sum([2 ** 63, 2 ** 63]), max(a, 7), f'{a}', a // 10 ** 29, (-3) ** 41, 2 ** 64 - 2 ** 64, type(2 ** 64 - 2 ** 64).__name__)\nprint(a < a + 1, a == 10 ** 30, a > 5, 5 < a, a * 1.5, int(3.5e30), int(-1e20), bool(a), a + 0.5 > a, a == 1e30, 2 ** 53 + 1 == 2.0 ** 53)", "1000000000000000000000000000000 -1000000000000000000000000000000 int True big True [-1000000000000000000000000000000, 3, 1000000000000000000000000000000]\n18446744073709551616 1000000000000000000000000000000 1000000000000000000000000000000 10 -36472996377170786403 0 int\nTrue True True True 1.5000000000000002e+30 3500000000000000210333675290624 -100000000000000000000 True True False False\n" ) && ok;
+	ok = py_fails_with ( "(10 ** 30) // 0", "ZeroDivisionError: integer division or modulo by zero" ) && ok;
+	ok = py_fails_with ( "float(10 ** 400)", "OverflowError: int too large to convert to float" ) && ok;
+	ok = py_fails_with ( "int('12abc')", "ValueError: invalid literal for int() with base 10: '12abc'" ) && ok;
+	ok = py_fails_with ( "x = 7 ** (10 ** 12)", "MemoryError" ) && ok;
+
+	return ok;
+}
+
+bool proof::floats_read_and_print_exactly ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "print(1e23, 5e-324, 4.9406564584124654e-324, 1.7976931348623157e308, 2.2250738585072014e-308)\nprint(0.1 + 0.2, 1 / 3, 2 / 3, 1e16, 1e15, 123456.789, 1e-05, 9007199254740993.0, 1.2345678901234568e+29)\nprint(float('0.1') == 0.1, float('1e400'), 2.0 ** 80 == 2 ** 80, (-2.0) ** 3, 2.0 ** -2, int(2.0 ** 80))", "1e+23 5e-324 5e-324 1.7976931348623157e+308 2.2250738585072014e-308\n0.30000000000000004 0.3333333333333333 0.6666666666666666 1e+16 1000000000000000.0 123456.789 1e-05 9007199254740992.0 1.2345678901234568e+29\nTrue inf True -8.0 0.25 1208925819614629174706176\n" ) && ok;
+
+	script::run_report report;
+	bool js_ran = script::run_source ( script::language::JAVASCRIPT, "console.log(0.1 + 0.2, 1e21, 5e-324, Math.pow(-2, 3), 2 ** 10);", "case.js", 0, report );
+
+	ok = js_ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", "0.30000000000000004 1e+21 5e-324 -8 1024\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 
