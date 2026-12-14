@@ -12,6 +12,7 @@
 #include "media/video/av1/av1_lookup/av1_lookup.h"
 #include "base/digest/digest.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 int32_t media::av1_align ( int32_t value, int32_t to ) {
 	return ( value + to - 1 ) / to * to;
@@ -168,10 +169,6 @@ bool media::av1_setup_frame ( av1_decoder& decoder ) {
 		int32_t sx = plane ? sequence.sub_x : 0;
 		int32_t sy = plane ? sequence.sub_y : 0;
 
-		decoder.above_level [ plane ].resize ( cols_aligned );
-		decoder.above_dc [ plane ].resize ( cols_aligned );
-		decoder.left_level [ plane ].resize ( rows_aligned );
-		decoder.left_dc [ plane ].resize ( rows_aligned );
 		decoder.lf_stride [ plane ] = cols_aligned >> sx;
 		decoder.lf_tx_sizes [ plane ].resize ( ( cols_aligned >> sx ) * ( rows_aligned >> sy ) );
 
@@ -179,8 +176,6 @@ bool media::av1_setup_frame ( av1_decoder& decoder ) {
 			decoder.lf_tx_sizes [ plane ] [ i ] = 0;
 	}
 
-	decoder.above_seg_pred.resize ( cols_aligned );
-	decoder.left_seg_pred.resize ( rows_aligned );
 	av1_restore_setup ( decoder );
 
 	if ( header.use_ref_mvs )
@@ -190,35 +185,34 @@ bool media::av1_setup_frame ( av1_decoder& decoder ) {
 		decoder.motion_offset.clear ( );
 	}
 
-	decoder.cdfs = decoder.frame_cdfs;
 	decoder.saved_cdfs = decoder.frame_cdfs;
 	decoder.tile_num = 0;
 
 	return true;
 }
 
-void media::av1_clear_above ( av1_decoder& decoder ) {
+void media::av1_clear_above ( av1_decoder& decoder, av1_lane& lane ) {
 	for ( int32_t plane = 0; plane < 3; plane++ ) {
-		for ( int32_t i = 0; i < decoder.above_level [ plane ].count ( ); i++ ) {
-			decoder.above_level [ plane ] [ i ] = 0;
-			decoder.above_dc [ plane ] [ i ] = 0;
+		for ( int32_t i = 0; i < lane.above_level [ plane ].count ( ); i++ ) {
+			lane.above_level [ plane ] [ i ] = 0;
+			lane.above_dc [ plane ] [ i ] = 0;
 		}
 	}
 
-	for ( int32_t i = 0; i < decoder.above_seg_pred.count ( ); i++ )
-		decoder.above_seg_pred [ i ] = 0;
+	for ( int32_t i = 0; i < lane.above_seg_pred.count ( ); i++ )
+		lane.above_seg_pred [ i ] = 0;
 }
 
-void media::av1_clear_left ( av1_decoder& decoder ) {
+void media::av1_clear_left ( av1_decoder& decoder, av1_lane& lane ) {
 	for ( int32_t plane = 0; plane < 3; plane++ ) {
-		for ( int32_t i = 0; i < decoder.left_level [ plane ].count ( ); i++ ) {
-			decoder.left_level [ plane ] [ i ] = 0;
-			decoder.left_dc [ plane ] [ i ] = 0;
+		for ( int32_t i = 0; i < lane.left_level [ plane ].count ( ); i++ ) {
+			lane.left_level [ plane ] [ i ] = 0;
+			lane.left_dc [ plane ] [ i ] = 0;
 		}
 	}
 
-	for ( int32_t i = 0; i < decoder.left_seg_pred.count ( ); i++ )
-		decoder.left_seg_pred [ i ] = 0;
+	for ( int32_t i = 0; i < lane.left_seg_pred.count ( ); i++ )
+		lane.left_seg_pred [ i ] = 0;
 }
 
 void media::av1_clear_cdef ( av1_decoder& decoder, int32_t row, int32_t col ) {
@@ -232,48 +226,68 @@ void media::av1_clear_cdef ( av1_decoder& decoder, int32_t row, int32_t col ) {
 			decoder.cdef_idx [ y * decoder.cdef_cols + x ] = -1;
 }
 
-bool media::av1_decode_tile ( av1_decoder& decoder, const uint8_t* data, int64_t size, int32_t tile ) {
+bool media::av1_decode_tile ( av1_decoder& decoder, av1_lane& lane ) {
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
-	int32_t tile_row = tile / header.tile_cols;
-	int32_t tile_col = tile % header.tile_cols;
+	int32_t tile_row = lane.tile / header.tile_cols;
+	int32_t tile_col = lane.tile % header.tile_cols;
 
-	decoder.tile_row_start = header.row_starts [ tile_row ];
-	decoder.tile_row_end = header.row_starts [ tile_row + 1 ];
-	decoder.tile_col_start = header.col_starts [ tile_col ];
-	decoder.tile_col_end = header.col_starts [ tile_col + 1 ];
-	decoder.current_q = header.base_q;
+	lane.corrupt = false;
+	lane.tile_row_start = header.row_starts [ tile_row ];
+	lane.tile_row_end = header.row_starts [ tile_row + 1 ];
+	lane.tile_col_start = header.col_starts [ tile_col ];
+	lane.tile_col_end = header.col_starts [ tile_col + 1 ];
+	lane.current_q = header.base_q;
 
 	for ( int32_t i = 0; i < 4; i++ )
-		decoder.delta_lf [ i ] = 0;
+		lane.delta_lf [ i ] = 0;
 
-	decoder.cdfs = decoder.frame_cdfs;
-	av1_symbol_start ( decoder.symbols, data, size, !header.disable_cdf_update );
-	av1_clear_above ( decoder );
-	av1_restore_reset ( decoder );
+	lane.cdfs = decoder.frame_cdfs;
+	av1_symbol_start ( lane.symbols, lane.data, lane.size, !header.disable_cdf_update );
+	av1_clear_above ( decoder, lane );
+	av1_restore_reset ( decoder, lane );
 
 	int32_t sb_size = sequence.use_128 ? av1_block_128x128 : av1_block_64x64;
 	int32_t sb4 = av1_block_wide [ sb_size ] >> 2;
 
-	for ( int32_t row = decoder.tile_row_start; row < decoder.tile_row_end; row += sb4 ) {
-		av1_clear_left ( decoder );
+	for ( int32_t row = lane.tile_row_start; row < lane.tile_row_end; row += sb4 ) {
+		av1_clear_left ( decoder, lane );
 
-		for ( int32_t col = decoder.tile_col_start; col < decoder.tile_col_end; col += sb4 ) {
-			decoder.read_deltas = header.delta_q_present;
+		for ( int32_t col = lane.tile_col_start; col < lane.tile_col_end; col += sb4 ) {
+			lane.read_deltas = header.delta_q_present;
 			av1_clear_cdef ( decoder, row, col );
-			av1_clear_decoded ( decoder, row, col, sb4 );
-			av1_read_lr ( decoder, row, col, sb_size );
-			av1_decode_partition ( decoder, row, col, sb_size );
+			av1_clear_decoded ( decoder, lane, row, col, sb4 );
+			av1_read_lr ( decoder, lane, row, col, sb_size );
+			av1_decode_partition ( decoder, lane, row, col, sb_size );
 
-			if ( decoder.corrupt )
+			if ( lane.corrupt )
 				return false;
 		}
 	}
 
-	if ( tile == header.context_tile )
-		decoder.saved_cdfs = decoder.cdfs;
-
 	return true;
+}
+
+void media::av1_tile_lanes ( void* context, int32_t first, int32_t last ) {
+	av1_decoder& decoder = *static_cast < av1_tile_job* > ( context )->decoder;
+
+	for ( int32_t i = first; i < last; i++ )
+		av1_decode_tile ( decoder, decoder.lanes [ i ] );
+}
+
+void media::av1_lane_size ( av1_decoder& decoder, av1_lane& lane ) {
+	int32_t cols_aligned = av1_align ( decoder.header.mi_cols, 32 ) + 32;
+	int32_t rows_aligned = av1_align ( decoder.header.mi_rows, 32 ) + 32;
+
+	for ( int32_t plane = 0; plane < 3; plane++ ) {
+		lane.above_level [ plane ].resize ( cols_aligned );
+		lane.above_dc [ plane ].resize ( cols_aligned );
+		lane.left_level [ plane ].resize ( rows_aligned );
+		lane.left_dc [ plane ].resize ( rows_aligned );
+	}
+
+	lane.above_seg_pred.resize ( cols_aligned );
+	lane.left_seg_pred.resize ( rows_aligned );
 }
 
 bool media::av1_tile_group ( av1_decoder& decoder, const uint8_t* data, int64_t size ) {
@@ -298,6 +312,9 @@ bool media::av1_tile_group ( av1_decoder& decoder, const uint8_t* data, int64_t 
 	if ( from.failed || end >= count || start > end )
 		return false;
 
+	if ( decoder.lanes.count ( ) < end - start + 1 )
+		decoder.lanes.resize ( end - start + 1 );
+
 	for ( int32_t tile = start; tile <= end; tile++ ) {
 		int64_t tile_size = size - offset;
 
@@ -317,10 +334,31 @@ bool media::av1_tile_group ( av1_decoder& decoder, const uint8_t* data, int64_t 
 		if ( tile_size <= 0 || offset + tile_size > size )
 			return false;
 
-		if ( !av1_decode_tile ( decoder, data + offset, tile_size, tile ) )
-			return false;
+		av1_lane& lane = decoder.lanes [ tile - start ];
 
+		av1_lane_size ( decoder, lane );
+		lane.data = data + offset;
+		lane.size = tile_size;
+		lane.tile = tile;
 		offset += tile_size;
+	}
+
+	av1_tile_job job;
+
+	job.decoder = &decoder;
+	host::share_each ( av1_tile_lanes, &job, end - start + 1 );
+
+	for ( int32_t tile = start; tile <= end; tile++ ) {
+		const av1_lane& lane = decoder.lanes [ tile - start ];
+
+		if ( lane.corrupt ) {
+			decoder.corrupt = true;
+
+			return false;
+		}
+
+		if ( tile == header.context_tile )
+			decoder.saved_cdfs = lane.cdfs;
 	}
 
 	if ( end == count - 1 ) {
@@ -625,6 +663,17 @@ void media::av1_frame_md5 ( const av1_frame& frame, uint8_t* digest ) {
 }
 
 void media::av1_to_rgba ( const av1_frame& frame, uint8_t* rgba ) {
+	av1_rgba_job job;
+
+	job.frame = &frame;
+	job.rgba = rgba;
+	host::share_rows ( av1_rgba_rows, &job, frame.height );
+}
+
+void media::av1_rgba_rows ( void* context, int32_t first, int32_t last ) {
+	const av1_rgba_job& job = *static_cast < const av1_rgba_job* > ( context );
+	const av1_frame& frame = *job.frame;
+	uint8_t* rgba = job.rgba;
 	int32_t width = frame.upscaled_width;
 	int32_t height = frame.height;
 	int32_t shift = frame.depth - 8;
@@ -641,7 +690,7 @@ void media::av1_to_rgba ( const av1_frame& frame, uint8_t* rgba ) {
 	int32_t chroma_w = ( width + sx ) >> sx;
 	int32_t chroma_h = ( height + sy ) >> sy;
 
-	for ( int32_t y = 0; y < height; y++ ) {
+	for ( int32_t y = first; y < last; y++ ) {
 		for ( int32_t x = 0; x < width; x++ ) {
 			int32_t chroma [ 2 ] = { };
 

@@ -47,15 +47,15 @@ namespace media {
 
 	int32_t av1_adjusted_tx ( int32_t size );
 
-	int32_t av1_compute_tx_type ( av1_decoder& decoder, int32_t plane, int32_t size, int32_t block_x, int32_t block_y );
+	int32_t av1_compute_tx_type ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t size, int32_t block_x, int32_t block_y );
 
-	void av1_read_tx_type ( av1_decoder& decoder, int32_t size, int32_t block_x, int32_t block_y );
+	void av1_read_tx_type ( av1_decoder& decoder, av1_lane& lane, int32_t size, int32_t block_x, int32_t block_y );
 
 	int32_t av1_lower_context ( const uint8_t* levels, int32_t index, int32_t bhl, int32_t size, int32_t type_class );
 
 	int32_t av1_range_context ( const uint8_t* levels, int32_t index, int32_t bhl, int32_t type_class );
 
-	int32_t av1_golomb ( av1_decoder& decoder );
+	int32_t av1_golomb ( av1_decoder& decoder, av1_lane& lane );
 
-	int32_t av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int32_t y4, int32_t size, int32_t block_x, int32_t block_y );
+	int32_t av1_coeffs ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t x4, int32_t y4, int32_t size, int32_t block_x, int32_t block_y );
 }

@@ -63,8 +63,8 @@ int32_t media::av1_qm_offset ( int32_t size ) {
 	return offset;
 }
 
-int32_t media::av1_compute_tx_type ( av1_decoder& decoder, int32_t plane, int32_t size, int32_t block_x, int32_t block_y ) {
-	const av1_block& b = decoder.block;
+int32_t media::av1_compute_tx_type ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t size, int32_t block_x, int32_t block_y ) {
+	const av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 
 	if ( b.lossless || av1_tx_size_sqr_up [ size ] > 3 )
@@ -95,8 +95,8 @@ int32_t media::av1_compute_tx_type ( av1_decoder& decoder, int32_t plane, int32_
 	return type;
 }
 
-void media::av1_read_tx_type ( av1_decoder& decoder, int32_t size, int32_t block_x, int32_t block_y ) {
-	const av1_block& b = decoder.block;
+void media::av1_read_tx_type ( av1_decoder& decoder, av1_lane& lane, int32_t size, int32_t block_x, int32_t block_y ) {
+	const av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t type = 0;
 	int32_t set = av1_tx_set ( size, b.is_inter, header.reduced_tx );
@@ -108,11 +108,11 @@ void media::av1_read_tx_type ( av1_decoder& decoder, int32_t size, int32_t block
 		int32_t count = av1_tx_set_count [ set ];
 
 		if ( b.is_inter ) {
-			type = av1_tx_inverse [ set ] [ av1_read ( decoder, decoder.cdfs.inter_tx [ eset ] [ square ], count ) ];
+			type = av1_tx_inverse [ set ] [ av1_read ( decoder, lane, lane.cdfs.inter_tx [ eset ] [ square ], count ) ];
 		} else {
 			int32_t mode = b.filter_intra ? av1_filter_intra_dir [ b.filter_intra_mode ] : b.y_mode;
 
-			type = av1_tx_inverse [ set ] [ av1_read ( decoder, decoder.cdfs.intra_tx [ eset ] [ square ] [ mode ], count ) ];
+			type = av1_tx_inverse [ set ] [ av1_read ( decoder, lane, lane.cdfs.intra_tx [ eset ] [ square ] [ mode ], count ) ];
 		}
 	}
 
@@ -192,15 +192,15 @@ int32_t media::av1_range_context ( const uint8_t* levels, int32_t index, int32_t
 	return mag + 14;
 }
 
-int32_t media::av1_golomb ( av1_decoder& decoder ) {
+int32_t media::av1_golomb ( av1_decoder& decoder, av1_lane& lane ) {
 	int32_t length = 0;
 	int32_t bit = 0;
 
 	while ( !bit ) {
-		bit = av1_literal ( decoder.symbols, 1 );
+		bit = av1_literal ( lane.symbols, 1 );
 
 		if ( ++length > 20 ) {
-			decoder.corrupt = true;
+			lane.corrupt = true;
 
 			return 0;
 		}
@@ -209,16 +209,16 @@ int32_t media::av1_golomb ( av1_decoder& decoder ) {
 	int32_t x = 1;
 
 	for ( int32_t i = 0; i < length - 1; i++ )
-		x = ( x << 1 ) + av1_literal ( decoder.symbols, 1 );
+		x = ( x << 1 ) + av1_literal ( lane.symbols, 1 );
 
 	return x - 1;
 }
 
-int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int32_t y4, int32_t size, int32_t block_x, int32_t block_y ) {
+int32_t media::av1_coeffs ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t x4, int32_t y4, int32_t size, int32_t block_x, int32_t block_y ) {
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
-	av1_block& b = decoder.block;
-	av1_cdfs& cdfs = decoder.cdfs;
+	av1_block& b = lane.block;
+	av1_cdfs& cdfs = lane.cdfs;
 	int32_t sx = plane ? sequence.sub_x : 0;
 	int32_t sy = plane ? sequence.sub_y : 0;
 	int32_t w4 = av1_tx_wide [ size ] >> 2;
@@ -227,8 +227,8 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 	int32_t width = base::least ( 32, static_cast < int32_t > ( av1_tx_wide [ size ] ) );
 	int32_t height = base::least ( 32, static_cast < int32_t > ( av1_tx_high [ size ] ) );
 	int32_t bhl = height == 32 ? 5 : height == 16 ? 4 : height == 8 ? 3 : 2;
-	uint8_t* above = decoder.above_level [ plane ].data ( ) + x4;
-	uint8_t* left = decoder.left_level [ plane ].data ( ) + y4;
+	uint8_t* above = lane.above_level [ plane ].data ( ) + x4;
+	uint8_t* left = lane.left_level [ plane ].data ( ) + y4;
 	int32_t frame_w4 = ( ( header.mi_cols * 4 ) >> sx ) >> 2;
 	int32_t frame_h4 = ( ( header.mi_rows * 4 ) >> sy ) >> 2;
 	int32_t dc_sign = 0;
@@ -281,7 +281,7 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 
 	int32_t txs = ( av1_tx_size_sqr [ size ] + av1_tx_size_sqr_up [ size ] + 1 ) >> 1;
 	int32_t plane_type = plane ? 1 : 0;
-	bool all_zero = av1_read ( decoder, cdfs.txb_skip [ txs ] [ skip_context ], 2 ) != 0;
+	bool all_zero = av1_read ( decoder, lane, cdfs.txb_skip [ txs ] [ skip_context ], 2 ) != 0;
 	int32_t level_context = 0;
 
 	if ( all_zero ) {
@@ -293,9 +293,9 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 		}
 	} else {
 		if ( plane == 0 )
-			av1_read_tx_type ( decoder, size, block_x, block_y );
+			av1_read_tx_type ( decoder, lane, size, block_x, block_y );
 
-		int32_t type = av1_compute_tx_type ( decoder, plane, size, block_x, block_y );
+		int32_t type = av1_compute_tx_type ( decoder, lane, plane, size, block_x, block_y );
 		int32_t type_class = av1_tx_class [ type ];
 		const int16_t* scan = av1_scan ( size, type );
 		int32_t area = width * height;
@@ -305,25 +305,25 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 
 		switch ( eob_size ) {
 			case 0:
-				eob_pt = av1_read ( decoder, cdfs.eob16 [ plane_type ] [ eob_context ], 5 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob16 [ plane_type ] [ eob_context ], 5 ) + 1;
 				break;
 			case 1:
-				eob_pt = av1_read ( decoder, cdfs.eob32 [ plane_type ] [ eob_context ], 6 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob32 [ plane_type ] [ eob_context ], 6 ) + 1;
 				break;
 			case 2:
-				eob_pt = av1_read ( decoder, cdfs.eob64 [ plane_type ] [ eob_context ], 7 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob64 [ plane_type ] [ eob_context ], 7 ) + 1;
 				break;
 			case 3:
-				eob_pt = av1_read ( decoder, cdfs.eob128 [ plane_type ] [ eob_context ], 8 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob128 [ plane_type ] [ eob_context ], 8 ) + 1;
 				break;
 			case 4:
-				eob_pt = av1_read ( decoder, cdfs.eob256 [ plane_type ] [ eob_context ], 9 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob256 [ plane_type ] [ eob_context ], 9 ) + 1;
 				break;
 			case 5:
-				eob_pt = av1_read ( decoder, cdfs.eob512 [ plane_type ] [ eob_context ], 10 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob512 [ plane_type ] [ eob_context ], 10 ) + 1;
 				break;
 			default:
-				eob_pt = av1_read ( decoder, cdfs.eob1024 [ plane_type ] [ eob_context ], 11 ) + 1;
+				eob_pt = av1_read ( decoder, lane, cdfs.eob1024 [ plane_type ] [ eob_context ], 11 ) + 1;
 				break;
 		}
 
@@ -331,11 +331,11 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 		int32_t offset_bits = av1_eob_bits [ eob_pt ];
 
 		if ( offset_bits > 0 ) {
-			if ( av1_read ( decoder, cdfs.eob_extra [ txs ] [ plane_type ] [ eob_pt - 3 ], 2 ) )
+			if ( av1_read ( decoder, lane, cdfs.eob_extra [ txs ] [ plane_type ] [ eob_pt - 3 ], 2 ) )
 				extra += 1 << ( offset_bits - 1 );
 
 			for ( int32_t i = 1; i < offset_bits; i++ )
-				if ( av1_literal ( decoder.symbols, 1 ) )
+				if ( av1_literal ( lane.symbols, 1 ) )
 					extra += 1 << ( offset_bits - 1 - i );
 		}
 
@@ -350,7 +350,7 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 			int32_t c = eob - 1;
 			int32_t pos = scan [ c ];
 			int32_t context = c == 0 ? 0 : c <= ( ( width << bhl ) >> 3 ) ? 1 : c <= ( ( width << bhl ) >> 2 ) ? 2 : 3;
-			int32_t level = av1_read ( decoder, cdfs.base_eob [ txs ] [ plane_type ] [ context ], 3 ) + 1;
+			int32_t level = av1_read ( decoder, lane, cdfs.base_eob [ txs ] [ plane_type ] [ context ], 3 ) + 1;
 
 			if ( level > 2 ) {
 				int32_t col = pos >> bhl;
@@ -365,7 +365,7 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 				uint16_t* cdf = cdfs.lps [ base::least ( txs, 3 ) ] [ plane_type ] [ range ];
 
 				for ( int32_t idx = 0; idx < 12; idx += 3 ) {
-					int32_t k = av1_read ( decoder, cdf, 4 );
+					int32_t k = av1_read ( decoder, lane, cdf, 4 );
 
 					level += k;
 
@@ -380,13 +380,13 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 		for ( int32_t c = eob - 2; c >= 0; c-- ) {
 			int32_t pos = scan [ c ];
 			int32_t context = av1_lower_context ( levels, pos, bhl, size, type_class );
-			int32_t level = av1_read ( decoder, cdfs.base [ txs ] [ plane_type ] [ context ], 4 );
+			int32_t level = av1_read ( decoder, lane, cdfs.base [ txs ] [ plane_type ] [ context ], 4 );
 
 			if ( level > 2 ) {
 				uint16_t* cdf = cdfs.lps [ base::least ( txs, 3 ) ] [ plane_type ] [ av1_range_context ( levels, pos, bhl, type_class ) ];
 
 				for ( int32_t idx = 0; idx < 12; idx += 3 ) {
-					int32_t k = av1_read ( decoder, cdf, 4 );
+					int32_t k = av1_read ( decoder, lane, cdf, 4 );
 
 					level += k;
 
@@ -398,7 +398,7 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 			levels [ pos + ( ( pos >> bhl ) << 2 ) ] = static_cast < uint8_t > ( level );
 		}
 
-		int32_t q = av1_qindex ( decoder, false, b.segment, decoder.current_q );
+		int32_t q = av1_qindex ( decoder, false, b.segment, lane.current_q );
 		int32_t depth = sequence.depth;
 		int32_t dc_delta = header.delta_q [ plane ] [ 0 ];
 		int32_t ac_delta = plane ? header.delta_q [ plane ] [ 1 ] : 0;
@@ -431,7 +431,7 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 		int32_t dc_value = 0;
 
 		for ( int32_t i = 0; i < width * height; i++ )
-			decoder.coefficients [ i ] = 0;
+			lane.coefficients [ i ] = 0;
 
 		for ( int32_t c = 0; c < eob; c++ ) {
 			int32_t pos = scan [ c ];
@@ -440,10 +440,10 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 			if ( !level )
 				continue;
 
-			int32_t sign = c == 0 ? av1_read ( decoder, cdfs.dc_sign [ plane_type ] [ dc_context ], 2 ) : av1_literal ( decoder.symbols, 1 );
+			int32_t sign = c == 0 ? av1_read ( decoder, lane, cdfs.dc_sign [ plane_type ] [ dc_context ], 2 ) : av1_literal ( lane.symbols, 1 );
 
 			if ( level >= 15 )
-				level += av1_golomb ( decoder );
+				level += av1_golomb ( decoder, lane );
 
 			if ( c == 0 )
 				dc_value = sign ? -level : level;
@@ -461,10 +461,10 @@ int32_t media::av1_coeffs ( av1_decoder& decoder, int32_t plane, int32_t x4, int
 			if ( sign )
 				value = -value;
 
-			decoder.coefficients [ pos ] = base::clamp ( value, low, high );
+			lane.coefficients [ pos ] = base::clamp ( value, low, high );
 		}
 
-		decoder.tx_type = type;
+		lane.tx_type = type;
 		level_context = base::least ( cumulative, 7 );
 		level_context += ( ( dc_value < 0 ? 1 : 0 ) + ( dc_value > 0 ? 2 : 0 ) ) << 3;
 

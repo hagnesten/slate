@@ -11,7 +11,7 @@ namespace media {
 
 	bool av1_smooth_at ( av1_decoder& decoder, int32_t row, int32_t col, int32_t plane );
 
-	int32_t av1_filter_type ( av1_decoder& decoder, int32_t plane );
+	int32_t av1_filter_type ( av1_decoder& decoder, av1_lane& lane, int32_t plane );
 
 	int32_t av1_edge_strength ( int32_t w, int32_t h, int32_t type, int32_t delta );
 
@@ -31,9 +31,9 @@ namespace media {
 
 	void av1_predict_filter ( uint16_t* out, int32_t stride, int32_t w, int32_t h, const uint16_t* above, const uint16_t* left, int32_t mode, int32_t depth );
 
-	void av1_predict_intra ( av1_decoder& decoder, int32_t plane, int32_t x, int32_t y, bool have_left, bool have_above, bool have_above_right, bool have_below_left, int32_t mode, int32_t log2w, int32_t log2h );
+	void av1_predict_intra ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t x, int32_t y, bool have_left, bool have_above, bool have_above_right, bool have_below_left, int32_t mode, int32_t log2w, int32_t log2h );
 
-	void av1_predict_palette ( av1_decoder& decoder, int32_t plane, int32_t start_x, int32_t start_y, int32_t x, int32_t y, int32_t size );
+	void av1_predict_palette ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t start_x, int32_t start_y, int32_t x, int32_t y, int32_t size );
 
-	void av1_predict_cfl ( av1_decoder& decoder, int32_t plane, int32_t start_x, int32_t start_y, int32_t size );
+	void av1_predict_cfl ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t start_x, int32_t start_y, int32_t size );
 }

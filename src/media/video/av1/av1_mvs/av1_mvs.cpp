@@ -22,9 +22,9 @@ void media::av1_lower_precision ( int32_t* mv, bool high_precision, bool integer
 	}
 }
 
-void media::av1_global_vector ( const av1_decoder& decoder, int32_t ref, int32_t* mv ) {
+void media::av1_global_vector ( const av1_decoder& decoder, const av1_lane& lane, int32_t ref, int32_t* mv ) {
 	const av1_header& header = decoder.header;
-	const av1_block& b = decoder.block;
+	const av1_block& b = lane.block;
 
 	mv [ 0 ] = 0;
 	mv [ 1 ] = 0;
@@ -63,8 +63,8 @@ void media::av1_global_vector ( const av1_decoder& decoder, int32_t ref, int32_t
 		av1_lower_precision ( mv, true, true );
 }
 
-bool media::av1_top_right ( const av1_decoder& decoder ) {
-	const av1_block& b = decoder.block;
+bool media::av1_top_right ( const av1_decoder& decoder, const av1_lane& lane ) {
+	const av1_block& b = lane.block;
 	int32_t superblock = decoder.sequence.use_128 ? 32 : 16;
 	int32_t mask_row = b.row & ( superblock - 1 );
 	int32_t mask_col = b.col & ( superblock - 1 );
@@ -107,8 +107,8 @@ bool media::av1_global_block ( const av1_decoder& decoder, const av1_mi& candida
 	return ( mode == av1_global_mv || mode == av1_global_global ) && decoder.header.gm_type [ ref ] > av1_translation && sized;
 }
 
-void media::av1_add_candidate ( av1_decoder& decoder, const av1_mi& candidate, int32_t weight, int32_t& matches, int32_t& new_mvs ) {
-	av1_block& b = decoder.block;
+void media::av1_add_candidate ( av1_decoder& decoder, av1_lane& lane, const av1_mi& candidate, int32_t weight, int32_t& matches, int32_t& new_mvs ) {
+	av1_block& b = lane.block;
 
 	if ( !candidate.is_inter )
 		return;
@@ -195,8 +195,8 @@ void media::av1_add_candidate ( av1_decoder& decoder, const av1_mi& candidate, i
 	matches++;
 }
 
-void media::av1_scan_row ( av1_decoder& decoder, int32_t offset, int32_t max_offset, int32_t& processed, int32_t& matches, int32_t& new_mvs ) {
-	av1_block& b = decoder.block;
+void media::av1_scan_row ( av1_decoder& decoder, av1_lane& lane, int32_t offset, int32_t max_offset, int32_t& processed, int32_t& matches, int32_t& new_mvs ) {
+	av1_block& b = lane.block;
 	int32_t end = base::least ( base::least ( b.w4, decoder.header.mi_cols - b.col ), 16 );
 	int32_t col_offset = 0;
 	int32_t magnitude = offset < 0 ? -offset : offset;
@@ -229,13 +229,13 @@ void media::av1_scan_row ( av1_decoder& decoder, int32_t offset, int32_t max_off
 			processed = increment - offset - 1;
 		}
 
-		av1_add_candidate ( decoder, candidate, length * weight, matches, new_mvs );
+		av1_add_candidate ( decoder, lane, candidate, length * weight, matches, new_mvs );
 		i += length;
 	}
 }
 
-void media::av1_scan_col ( av1_decoder& decoder, int32_t offset, int32_t max_offset, int32_t& processed, int32_t& matches, int32_t& new_mvs ) {
-	av1_block& b = decoder.block;
+void media::av1_scan_col ( av1_decoder& decoder, av1_lane& lane, int32_t offset, int32_t max_offset, int32_t& processed, int32_t& matches, int32_t& new_mvs ) {
+	av1_block& b = lane.block;
 	int32_t end = base::least ( base::least ( b.h4, decoder.header.mi_rows - b.row ), 16 );
 	int32_t row_offset = 0;
 	int32_t magnitude = offset < 0 ? -offset : offset;
@@ -268,20 +268,20 @@ void media::av1_scan_col ( av1_decoder& decoder, int32_t offset, int32_t max_off
 			processed = increment - offset - 1;
 		}
 
-		av1_add_candidate ( decoder, candidate, length * weight, matches, new_mvs );
+		av1_add_candidate ( decoder, lane, candidate, length * weight, matches, new_mvs );
 		i += length;
 	}
 }
 
-void media::av1_scan_point ( av1_decoder& decoder, int32_t row_offset, int32_t col_offset, int32_t& matches, int32_t& new_mvs ) {
-	av1_block& b = decoder.block;
+void media::av1_scan_point ( av1_decoder& decoder, av1_lane& lane, int32_t row_offset, int32_t col_offset, int32_t& matches, int32_t& new_mvs ) {
+	av1_block& b = lane.block;
 	int32_t row = b.row + row_offset;
 	int32_t col = b.col + col_offset;
 
-	if ( !av1_inside ( decoder, row, col ) )
+	if ( !av1_inside ( decoder, lane, row, col ) )
 		return;
 
-	av1_add_candidate ( decoder, av1_mi_at ( decoder, row, col ), 4, matches, new_mvs );
+	av1_add_candidate ( decoder, lane, av1_mi_at ( decoder, row, col ), 4, matches, new_mvs );
 }
 
 void media::av1_project ( int32_t* out, const int16_t* mv, int32_t numerator, int32_t denominator ) {
@@ -296,13 +296,13 @@ void media::av1_project ( int32_t* out, const int16_t* mv, int32_t numerator, in
 	}
 }
 
-bool media::av1_add_temporal ( av1_decoder& decoder, int32_t row, int32_t col, int32_t& mode_context ) {
-	av1_block& b = decoder.block;
+bool media::av1_add_temporal ( av1_decoder& decoder, av1_lane& lane, int32_t row, int32_t col, int32_t& mode_context ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t pos_row = ( b.row & 1 ) ? row : row + 1;
 	int32_t pos_col = ( b.col & 1 ) ? col : col + 1;
 
-	if ( !av1_inside ( decoder, b.row + pos_row, b.col + pos_col ) )
+	if ( !av1_inside ( decoder, lane, b.row + pos_row, b.col + pos_col ) )
 		return false;
 
 	int32_t index = ( ( b.row + pos_row ) >> 1 ) * ( header.mi_cols >> 1 ) + ( ( b.col + pos_col ) >> 1 );
@@ -388,8 +388,8 @@ bool media::av1_add_temporal ( av1_decoder& decoder, int32_t row, int32_t col, i
 	return true;
 }
 
-void media::av1_extra_search ( av1_decoder& decoder ) {
-	av1_block& b = decoder.block;
+void media::av1_extra_search ( av1_decoder& decoder, av1_lane& lane ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t width = base::least ( base::least ( 16, b.w4 ), header.mi_cols - b.col );
 	int32_t height = base::least ( base::least ( 16, b.h4 ), header.mi_rows - b.row );
@@ -521,8 +521,8 @@ void media::av1_extra_search ( av1_decoder& decoder ) {
 	}
 }
 
-void media::av1_clamp_stack ( av1_decoder& decoder ) {
-	av1_block& b = decoder.block;
+void media::av1_clamp_stack ( av1_decoder& decoder, av1_lane& lane ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t bw = av1_block_wide [ b.size ];
 	int32_t bh = av1_block_high [ b.size ];
@@ -540,8 +540,8 @@ void media::av1_clamp_stack ( av1_decoder& decoder ) {
 	}
 }
 
-void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
-	av1_block& b = decoder.block;
+void media::av1_find_mv_stack ( av1_decoder& decoder, av1_lane& lane, bool compound ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t mode_context = 0;
 
@@ -555,16 +555,16 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 	b.global_mvs [ 1 ] [ 0 ] = b.global_mvs [ 1 ] [ 1 ] = 0;
 
 	if ( b.ref [ 0 ] > 0 ) {
-		av1_global_vector ( decoder, b.ref [ 0 ], b.global_mvs [ 0 ] );
+		av1_global_vector ( decoder, lane, b.ref [ 0 ], b.global_mvs [ 0 ] );
 
 		if ( compound )
-			av1_global_vector ( decoder, b.ref [ 1 ], b.global_mvs [ 1 ] );
+			av1_global_vector ( decoder, lane, b.ref [ 1 ], b.global_mvs [ 1 ] );
 	}
 
 	b.first_horizontal = b.w4 > b.h4 && !( b.row & ( b.w4 - 1 ) );
 	b.last_vertical = b.w4 < b.h4 && !( ( b.col + b.w4 ) & ( b.h4 - 1 ) );
 
-	bool top_right = av1_top_right ( decoder );
+	bool top_right = av1_top_right ( decoder, lane );
 	int32_t row_adjust = b.h4 < 2 && ( b.row & 1 ) ? 1 : 0;
 	int32_t col_adjust = b.w4 < 2 && ( b.col & 1 ) ? 1 : 0;
 	int32_t max_row = 0;
@@ -578,7 +578,7 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 		if ( b.h4 < 2 )
 			max_row = -( 2 << 1 ) + row_adjust;
 
-		max_row = base::clamp ( max_row, decoder.tile_row_start - b.row, decoder.tile_row_end - b.row - 1 );
+		max_row = base::clamp ( max_row, lane.tile_row_start - b.row, lane.tile_row_end - b.row - 1 );
 	}
 
 	if ( b.avail_l ) {
@@ -587,7 +587,7 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 		if ( b.w4 < 2 )
 			max_col = -( 2 << 1 ) + col_adjust;
 
-		max_col = base::clamp ( max_col, decoder.tile_col_start - b.col, decoder.tile_col_end - b.col - 1 );
+		max_col = base::clamp ( max_col, lane.tile_col_start - b.col, lane.tile_col_end - b.col - 1 );
 	}
 
 	int32_t row_matches = 0;
@@ -595,13 +595,13 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 	int32_t new_mvs = 0;
 
 	if ( ( max_row < 0 ? -max_row : max_row ) >= 1 )
-		av1_scan_row ( decoder, -1, max_row, processed_rows, row_matches, new_mvs );
+		av1_scan_row ( decoder, lane, -1, max_row, processed_rows, row_matches, new_mvs );
 
 	if ( ( max_col < 0 ? -max_col : max_col ) >= 1 )
-		av1_scan_col ( decoder, -1, max_col, processed_cols, col_matches, new_mvs );
+		av1_scan_col ( decoder, lane, -1, max_col, processed_cols, col_matches, new_mvs );
 
 	if ( top_right )
-		av1_scan_point ( decoder, -1, b.w4, row_matches, new_mvs );
+		av1_scan_point ( decoder, lane, -1, b.w4, row_matches, new_mvs );
 
 	int32_t nearest_match = ( row_matches > 0 ? 1 : 0 ) + ( col_matches > 0 ? 1 : 0 );
 	int32_t nearest_count = b.num_mv_found;
@@ -621,7 +621,7 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 
 		for ( int32_t row = 0; row < row_end; row += step_h ) {
 			for ( int32_t col = 0; col < col_end; col += step_w ) {
-				bool found = av1_add_temporal ( decoder, row, col, mode_context );
+				bool found = av1_add_temporal ( decoder, lane, row, col, mode_context );
 
 				if ( row == 0 && col == 0 )
 					available = found;
@@ -642,13 +642,13 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 			if ( sb_row < 0 || sb_row >= 16 || sb_col < 0 || sb_col >= 16 )
 				continue;
 
-			av1_add_temporal ( decoder, row, col, mode_context );
+			av1_add_temporal ( decoder, lane, row, col, mode_context );
 		}
 	}
 
 	int32_t ignore = 0;
 
-	av1_scan_point ( decoder, -1, -1, row_matches, ignore );
+	av1_scan_point ( decoder, lane, -1, -1, row_matches, ignore );
 
 	for ( int32_t idx = 2; idx <= 3; idx++ ) {
 		int32_t row_offset = -( idx << 1 ) + 1 + row_adjust;
@@ -659,10 +659,10 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 		int32_t abs_max_col = max_col < 0 ? -max_col : max_col;
 
 		if ( abs_row <= abs_max_row && abs_row > processed_rows )
-			av1_scan_row ( decoder, row_offset, max_row, processed_rows, row_matches, ignore );
+			av1_scan_row ( decoder, lane, row_offset, max_row, processed_rows, row_matches, ignore );
 
 		if ( abs_col <= abs_max_col && abs_col > processed_cols )
-			av1_scan_col ( decoder, col_offset, max_col, processed_cols, col_matches, ignore );
+			av1_scan_col ( decoder, lane, col_offset, max_col, processed_cols, col_matches, ignore );
 	}
 
 	int32_t total_match = ( row_matches > 0 ? 1 : 0 ) + ( col_matches > 0 ? 1 : 0 );
@@ -719,8 +719,8 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 		length = last;
 	}
 
-	av1_extra_search ( decoder );
-	av1_clamp_stack ( decoder );
+	av1_extra_search ( decoder, lane );
+	av1_clamp_stack ( decoder, lane );
 
 	b.new_mv_ctx = mode_context & 7;
 	b.zero_mv_ctx = ( mode_context >> 3 ) & 1;
@@ -741,31 +741,31 @@ void media::av1_find_mv_stack ( av1_decoder& decoder, bool compound ) {
 	}
 }
 
-int32_t media::av1_read_mv_component ( av1_decoder& decoder, int32_t context, int32_t component, bool subpel, bool high ) {
-	av1_cdfs& cdfs = decoder.cdfs;
-	int32_t sign = av1_read ( decoder, cdfs.mv_sign [ context ] [ component ], 2 );
-	int32_t mv_class = av1_read ( decoder, cdfs.mv_class [ context ] [ component ], 11 );
+int32_t media::av1_read_mv_component ( av1_decoder& decoder, av1_lane& lane, int32_t context, int32_t component, bool subpel, bool high ) {
+	av1_cdfs& cdfs = lane.cdfs;
+	int32_t sign = av1_read ( decoder, lane, cdfs.mv_sign [ context ] [ component ], 2 );
+	int32_t mv_class = av1_read ( decoder, lane, cdfs.mv_class [ context ] [ component ], 11 );
 	int32_t magnitude = 0;
 	int32_t d = 0;
 	int32_t fraction = 3;
 	int32_t precision = 1;
 
 	if ( mv_class == 0 ) {
-		d = av1_read ( decoder, cdfs.mv_class0 [ context ] [ component ], 2 );
+		d = av1_read ( decoder, lane, cdfs.mv_class0 [ context ] [ component ], 2 );
 
 		if ( subpel ) {
-			fraction = av1_read ( decoder, cdfs.mv_class0_fp [ context ] [ component ] [ d ], 4 );
-			precision = high ? av1_read ( decoder, cdfs.mv_class0_hp [ context ] [ component ], 2 ) : 1;
+			fraction = av1_read ( decoder, lane, cdfs.mv_class0_fp [ context ] [ component ] [ d ], 4 );
+			precision = high ? av1_read ( decoder, lane, cdfs.mv_class0_hp [ context ] [ component ], 2 ) : 1;
 		}
 	} else {
 		for ( int32_t i = 0; i < mv_class; i++ )
-			d |= av1_read ( decoder, cdfs.mv_bits [ context ] [ component ] [ i ], 2 ) << i;
+			d |= av1_read ( decoder, lane, cdfs.mv_bits [ context ] [ component ] [ i ], 2 ) << i;
 
 		magnitude = 2 << ( mv_class + 2 );
 
 		if ( subpel ) {
-			fraction = av1_read ( decoder, cdfs.mv_fp [ context ] [ component ], 4 );
-			precision = high ? av1_read ( decoder, cdfs.mv_hp [ context ] [ component ], 2 ) : 1;
+			fraction = av1_read ( decoder, lane, cdfs.mv_fp [ context ] [ component ], 4 );
+			precision = high ? av1_read ( decoder, lane, cdfs.mv_hp [ context ] [ component ], 2 ) : 1;
 		}
 	}
 
@@ -774,27 +774,27 @@ int32_t media::av1_read_mv_component ( av1_decoder& decoder, int32_t context, in
 	return sign ? -magnitude : magnitude;
 }
 
-void media::av1_read_mv ( av1_decoder& decoder, int32_t list, const int32_t* reference ) {
-	av1_block& b = decoder.block;
+void media::av1_read_mv ( av1_decoder& decoder, av1_lane& lane, int32_t list, const int32_t* reference ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	int32_t context = b.intrabc ? 1 : 0;
 	bool subpel = !header.integer_mv && !b.intrabc;
 	bool high = subpel && header.high_precision_mv;
-	int32_t joint = av1_read ( decoder, decoder.cdfs.mv_joints [ context ], 4 );
+	int32_t joint = av1_read ( decoder, lane, lane.cdfs.mv_joints [ context ], 4 );
 	int32_t diff [ 2 ] = { };
 
 	if ( joint == 2 || joint == 3 )
-		diff [ 0 ] = av1_read_mv_component ( decoder, context, 0, subpel, high );
+		diff [ 0 ] = av1_read_mv_component ( decoder, lane, context, 0, subpel, high );
 
 	if ( joint == 1 || joint == 3 )
-		diff [ 1 ] = av1_read_mv_component ( decoder, context, 1, subpel, high );
+		diff [ 1 ] = av1_read_mv_component ( decoder, lane, context, 1, subpel, high );
 
 	b.mv [ list ] [ 0 ] = reference [ 0 ] + diff [ 0 ];
 	b.mv [ list ] [ 1 ] = reference [ 1 ] + diff [ 1 ];
 }
 
-void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
-	av1_block& b = decoder.block;
+void media::av1_assign_mv ( av1_decoder& decoder, av1_lane& lane, bool compound ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 
 	if ( b.intrabc ) {
@@ -819,7 +819,7 @@ void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
 		if ( reference [ 0 ] == 0 && reference [ 1 ] == 0 ) {
 			int32_t superblock = decoder.sequence.use_128 ? 32 : 16;
 
-			if ( b.row - superblock < decoder.tile_row_start ) {
+			if ( b.row - superblock < lane.tile_row_start ) {
 				reference [ 0 ] = 0;
 				reference [ 1 ] = ( -4 * superblock - 256 ) * 8;
 			} else {
@@ -830,7 +830,7 @@ void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
 
 		reference [ 0 ] = ( reference [ 0 ] >> 3 ) * 8;
 		reference [ 1 ] = ( reference [ 1 ] >> 3 ) * 8;
-		av1_read_mv ( decoder, 0, reference );
+		av1_read_mv ( decoder, lane, 0, reference );
 		b.mv [ 0 ] [ 0 ] = ( b.mv [ 0 ] [ 0 ] >> 3 ) * 8;
 		b.mv [ 0 ] [ 1 ] = ( b.mv [ 0 ] [ 1 ] >> 3 ) * 8;
 		b.ref [ 0 ] = 0;
@@ -903,7 +903,7 @@ void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
 
 	switch ( b.y_mode ) {
 		case av1_new_mv:
-			av1_read_mv ( decoder, 0, reference [ 0 ] );
+			av1_read_mv ( decoder, lane, 0, reference [ 0 ] );
 			break;
 		case av1_nearest_mv:
 			b.mv [ 0 ] [ 0 ] = nearest [ 0 ] [ 0 ];
@@ -918,8 +918,8 @@ void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
 			b.mv [ 0 ] [ 1 ] = b.global_mvs [ 0 ] [ 1 ];
 			break;
 		case av1_new_new:
-			av1_read_mv ( decoder, 0, reference [ 0 ] );
-			av1_read_mv ( decoder, 1, reference [ 1 ] );
+			av1_read_mv ( decoder, lane, 0, reference [ 0 ] );
+			av1_read_mv ( decoder, lane, 1, reference [ 1 ] );
 			break;
 		case av1_nearest_nearest:
 			for ( int32_t k = 0; k < 2; k++ ) {
@@ -934,22 +934,22 @@ void media::av1_assign_mv ( av1_decoder& decoder, bool compound ) {
 			}
 			break;
 		case av1_new_nearest:
-			av1_read_mv ( decoder, 0, reference [ 0 ] );
+			av1_read_mv ( decoder, lane, 0, reference [ 0 ] );
 			b.mv [ 1 ] [ 0 ] = nearest [ 1 ] [ 0 ];
 			b.mv [ 1 ] [ 1 ] = nearest [ 1 ] [ 1 ];
 			break;
 		case av1_nearest_new:
 			b.mv [ 0 ] [ 0 ] = nearest [ 0 ] [ 0 ];
 			b.mv [ 0 ] [ 1 ] = nearest [ 0 ] [ 1 ];
-			av1_read_mv ( decoder, 1, reference [ 1 ] );
+			av1_read_mv ( decoder, lane, 1, reference [ 1 ] );
 			break;
 		case av1_near_new:
 			b.mv [ 0 ] [ 0 ] = near [ 0 ] [ 0 ];
 			b.mv [ 0 ] [ 1 ] = near [ 0 ] [ 1 ];
-			av1_read_mv ( decoder, 1, reference [ 1 ] );
+			av1_read_mv ( decoder, lane, 1, reference [ 1 ] );
 			break;
 		case av1_new_near:
-			av1_read_mv ( decoder, 0, reference [ 0 ] );
+			av1_read_mv ( decoder, lane, 0, reference [ 0 ] );
 			b.mv [ 1 ] [ 0 ] = near [ 1 ] [ 0 ];
 			b.mv [ 1 ] [ 1 ] = near [ 1 ] [ 1 ];
 			break;
@@ -976,8 +976,8 @@ bool media::av1_scaled ( const av1_decoder& decoder, int32_t ref ) {
 	return x_scale != ( 1 << 14 ) || y_scale != ( 1 << 14 );
 }
 
-bool media::av1_overlappable ( av1_decoder& decoder ) {
-	av1_block& b = decoder.block;
+bool media::av1_overlappable ( av1_decoder& decoder, av1_lane& lane ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 
 	if ( b.avail_u ) {
@@ -1023,8 +1023,8 @@ bool media::av1_overlappable ( av1_decoder& decoder ) {
 	return false;
 }
 
-void media::av1_add_sample ( av1_decoder& decoder, int32_t row_offset, int32_t col_offset ) {
-	av1_block& b = decoder.block;
+void media::av1_add_sample ( av1_decoder& decoder, av1_lane& lane, int32_t row_offset, int32_t col_offset ) {
+	av1_block& b = lane.block;
 
 	if ( b.num_samples_scanned >= 8 )
 		return;
@@ -1051,8 +1051,8 @@ void media::av1_add_sample ( av1_decoder& decoder, int32_t row_offset, int32_t c
 	b.num_samples_scanned++;
 }
 
-void media::av1_find_warp_samples ( av1_decoder& decoder ) {
-	av1_block& b = decoder.block;
+void media::av1_find_warp_samples ( av1_decoder& decoder, av1_lane& lane ) {
+	av1_block& b = lane.block;
 	const av1_header& header = decoder.header;
 	bool do_top_left = true;
 	bool do_top_right = true;
@@ -1073,12 +1073,12 @@ void media::av1_find_warp_samples ( av1_decoder& decoder ) {
 			if ( col_offset + width > b.w4 )
 				do_top_right = false;
 
-			av1_add_sample ( decoder, -1, 0 );
+			av1_add_sample ( decoder, lane, -1, 0 );
 		} else {
 			for ( int32_t i = 0; i < base::least ( b.w4, header.mi_cols - b.col ); ) {
 				const av1_mi& candidate = av1_mi_at ( decoder, b.row - 1, b.col + i );
 
-				av1_add_sample ( decoder, -1, i );
+				av1_add_sample ( decoder, lane, -1, i );
 				i += av1_block_wide [ candidate.size ] >> 2;
 			}
 		}
@@ -1094,22 +1094,22 @@ void media::av1_find_warp_samples ( av1_decoder& decoder ) {
 			if ( row_offset < 0 )
 				do_top_left = false;
 
-			av1_add_sample ( decoder, 0, -1 );
+			av1_add_sample ( decoder, lane, 0, -1 );
 		} else {
 			for ( int32_t i = 0; i < base::least ( b.h4, header.mi_rows - b.row ); ) {
 				const av1_mi& candidate = av1_mi_at ( decoder, b.row + i, b.col - 1 );
 
-				av1_add_sample ( decoder, i, -1 );
+				av1_add_sample ( decoder, lane, i, -1 );
 				i += av1_block_high [ candidate.size ] >> 2;
 			}
 		}
 	}
 
 	if ( do_top_left && b.avail_u && b.avail_l )
-		av1_add_sample ( decoder, -1, -1 );
+		av1_add_sample ( decoder, lane, -1, -1 );
 
-	if ( do_top_right && av1_top_right ( decoder ) && av1_inside ( decoder, b.row - 1, b.col + b.w4 ) )
-		av1_add_sample ( decoder, -1, b.w4 );
+	if ( do_top_right && av1_top_right ( decoder, lane ) && av1_inside ( decoder, lane, b.row - 1, b.col + b.w4 ) )
+		av1_add_sample ( decoder, lane, -1, b.w4 );
 
 	b.num_samples = b.num_samples_scanned;
 }

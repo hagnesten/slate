@@ -13,13 +13,21 @@ namespace media {
 
 	bool av1_setup_frame ( av1_decoder& decoder );
 
-	void av1_clear_above ( av1_decoder& decoder );
+	void av1_clear_above ( av1_decoder& decoder, av1_lane& lane );
 
-	void av1_clear_left ( av1_decoder& decoder );
+	void av1_clear_left ( av1_decoder& decoder, av1_lane& lane );
 
 	void av1_clear_cdef ( av1_decoder& decoder, int32_t row, int32_t col );
 
-	bool av1_decode_tile ( av1_decoder& decoder, const uint8_t* data, int64_t size, int32_t tile );
+	bool av1_decode_tile ( av1_decoder& decoder, av1_lane& lane );
+
+	struct av1_tile_job {
+		av1_decoder* decoder = nullptr;
+	};
+
+	void av1_tile_lanes ( void* context, int32_t first, int32_t last );
+
+	void av1_lane_size ( av1_decoder& decoder, av1_lane& lane );
 
 	bool av1_tile_group ( av1_decoder& decoder, const uint8_t* data, int64_t size );
 
@@ -41,5 +49,12 @@ namespace media {
 
 	void av1_frame_md5 ( const av1_frame& frame, uint8_t* digest );
 
+	struct av1_rgba_job {
+		const av1_frame* frame = nullptr;
+		uint8_t* rgba = nullptr;
+	};
+
 	void av1_to_rgba ( const av1_frame& frame, uint8_t* rgba );
+
+	void av1_rgba_rows ( void* context, int32_t first, int32_t last );
 }

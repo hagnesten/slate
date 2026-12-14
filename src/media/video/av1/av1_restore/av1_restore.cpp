@@ -4,6 +4,7 @@
 #include "media/video/av1/av1_tables/av1_tables.h"
 #include "media/video/av1/av1_decode/av1_decode.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 int32_t media::av1_unit_count ( int32_t unit, int32_t size ) {
 	return base::most ( ( size + ( unit >> 1 ) ) / unit, 1 );
@@ -210,48 +211,61 @@ void media::av1_restore_frame ( av1_decoder& decoder, const av1_frame& before, a
 
 		int32_t sx = plane ? sequence.sub_x : 0;
 		int32_t sy = plane ? sequence.sub_y : 0;
-		int32_t unit = header.restore_size [ plane ];
-		int32_t rows = decoder.restore_rows [ plane ];
-		int32_t cols = decoder.restore_cols [ plane ];
-		av1_stripe stripe;
+		av1_restore_job job;
 
-		stripe.cdef = frame.planes [ plane ].data ( );
-		stripe.before = before.planes [ plane ].data ( );
-		stripe.stride = frame.stride [ plane ];
-		stripe.end_x = ( ( header.upscaled_width + sx ) >> sx ) - 1;
-		stripe.last_y = ( ( header.height + sy ) >> sy ) - 1;
-
-		int32_t stripe_h = 64 >> sy;
-		int32_t offset = 8 >> sy;
-		uint16_t* out = result.planes [ plane ].data ( );
-
-		for ( int32_t start = -offset; start <= stripe.last_y; start += stripe_h ) {
-			stripe.start_y = start;
-			stripe.end_y = start + stripe_h - 1;
-
-			int32_t y0 = base::most ( 0, start );
-			int32_t y1 = base::least ( stripe.last_y, stripe.end_y );
-			int32_t unit_row = base::least ( rows - 1, ( y0 + offset ) / unit );
-
-			for ( int32_t unit_col = 0; unit_col < cols; unit_col++ ) {
-				int32_t x0 = unit_col * unit;
-				int32_t x1 = unit_col == cols - 1 ? stripe.end_x : base::least ( stripe.end_x, ( unit_col + 1 ) * unit - 1 );
-
-				if ( x0 > stripe.end_x )
-					break;
-
-				int32_t index = unit_row * cols + unit_col;
-				int32_t type = decoder.restore_types [ plane ] [ index ];
-
-				if ( type == 1 )
-					av1_wiener_region ( decoder, stripe, plane, index, x0, y0, x1 - x0 + 1, y1 - y0 + 1, out );
-				else if ( type == 2 )
-					av1_sgr_region ( decoder, stripe, plane, index, x0, y0, x1 - x0 + 1, y1 - y0 + 1, out );
-			}
-		}
+		job.decoder = &decoder;
+		job.plane = plane;
+		job.unit = header.restore_size [ plane ];
+		job.rows = decoder.restore_rows [ plane ];
+		job.cols = decoder.restore_cols [ plane ];
+		job.stripe.cdef = frame.planes [ plane ].data ( );
+		job.stripe.before = before.planes [ plane ].data ( );
+		job.stripe.stride = frame.stride [ plane ];
+		job.stripe.end_x = ( ( header.upscaled_width + sx ) >> sx ) - 1;
+		job.stripe.last_y = ( ( header.height + sy ) >> sy ) - 1;
+		job.stripe_h = 64 >> sy;
+		job.offset = 8 >> sy;
+		job.out = result.planes [ plane ].data ( );
+		host::share_rows ( av1_restore_stripes, &job, ( job.stripe.last_y + job.offset ) / job.stripe_h + 1, 1 );
 	}
 
 	av1_copy_frame ( frame, result );
+}
+
+void media::av1_restore_stripes ( void* context, int32_t first, int32_t last ) {
+	const av1_restore_job& job = *static_cast < const av1_restore_job* > ( context );
+	const av1_decoder& decoder = *job.decoder;
+	av1_stripe stripe = job.stripe;
+
+	for ( int32_t n = first; n < last; n++ ) {
+		int32_t start = n * job.stripe_h - job.offset;
+
+		if ( start > stripe.last_y )
+			break;
+
+		stripe.start_y = start;
+		stripe.end_y = start + job.stripe_h - 1;
+
+		int32_t y0 = base::most ( 0, start );
+		int32_t y1 = base::least ( stripe.last_y, stripe.end_y );
+		int32_t unit_row = base::least ( job.rows - 1, ( y0 + job.offset ) / job.unit );
+
+		for ( int32_t unit_col = 0; unit_col < job.cols; unit_col++ ) {
+			int32_t x0 = unit_col * job.unit;
+			int32_t x1 = unit_col == job.cols - 1 ? stripe.end_x : base::least ( stripe.end_x, ( unit_col + 1 ) * job.unit - 1 );
+
+			if ( x0 > stripe.end_x )
+				break;
+
+			int32_t index = unit_row * job.cols + unit_col;
+			int32_t type = decoder.restore_types [ job.plane ] [ index ];
+
+			if ( type == 1 )
+				av1_wiener_region ( decoder, stripe, job.plane, index, x0, y0, x1 - x0 + 1, y1 - y0 + 1, job.out );
+			else if ( type == 2 )
+				av1_sgr_region ( decoder, stripe, job.plane, index, x0, y0, x1 - x0 + 1, y1 - y0 + 1, job.out );
+		}
+	}
 }
 
 void media::av1_restore_setup ( av1_decoder& decoder ) {
@@ -287,18 +301,18 @@ void media::av1_restore_setup ( av1_decoder& decoder ) {
 	}
 }
 
-void media::av1_restore_reset ( av1_decoder& decoder ) {
+void media::av1_restore_reset ( av1_decoder& decoder, av1_lane& lane ) {
 	for ( int32_t plane = 0; plane < 3; plane++ ) {
 		for ( int32_t pass = 0; pass < 2; pass++ ) {
 			for ( int32_t j = 0; j < 3; j++ )
-				decoder.ref_wiener [ plane ] [ pass ] [ j ] = av1_wiener_mid [ j ];
+				lane.ref_wiener [ plane ] [ pass ] [ j ] = av1_wiener_mid [ j ];
 
-			decoder.ref_sgr [ plane ] [ pass ] = av1_sgr_mid [ pass ];
+			lane.ref_sgr [ plane ] [ pass ] = av1_sgr_mid [ pass ];
 		}
 	}
 }
 
-int32_t media::av1_subexp_bool ( av1_decoder& decoder, int32_t count, int32_t k ) {
+int32_t media::av1_subexp_bool ( av1_decoder& decoder, av1_lane& lane, int32_t count, int32_t k ) {
 	int32_t i = 0;
 	int32_t mk = 0;
 
@@ -307,43 +321,43 @@ int32_t media::av1_subexp_bool ( av1_decoder& decoder, int32_t count, int32_t k 
 		int32_t a = 1 << b2;
 
 		if ( count <= mk + 3 * a )
-			return av1_read_ns ( decoder, count - mk ) + mk;
+			return av1_read_ns ( decoder, lane, count - mk ) + mk;
 
-		if ( !av1_literal ( decoder.symbols, 1 ) )
-			return av1_literal ( decoder.symbols, b2 ) + mk;
+		if ( !av1_literal ( lane.symbols, 1 ) )
+			return av1_literal ( lane.symbols, b2 ) + mk;
 
 		i++;
 		mk += a;
 
 		if ( i > 24 ) {
-			decoder.corrupt = true;
+			lane.corrupt = true;
 
 			return mk;
 		}
 	}
 }
 
-int32_t media::av1_subexp_ref ( av1_decoder& decoder, int32_t low, int32_t high, int32_t k, int32_t reference ) {
+int32_t media::av1_subexp_ref ( av1_decoder& decoder, av1_lane& lane, int32_t low, int32_t high, int32_t k, int32_t reference ) {
 	int32_t mx = high - low;
 	int32_t r = reference - low;
-	int32_t v = av1_subexp_bool ( decoder, mx, k );
+	int32_t v = av1_subexp_bool ( decoder, lane, mx, k );
 	int32_t x = ( r << 1 ) <= mx ? av1_inverse_recenter ( r, v ) : mx - 1 - av1_inverse_recenter ( mx - 1 - r, v );
 
 	return x + low;
 }
 
-void media::av1_read_lr_unit ( av1_decoder& decoder, int32_t plane, int32_t row, int32_t col ) {
+void media::av1_read_lr_unit ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t row, int32_t col ) {
 	const av1_header& header = decoder.header;
 	int32_t index = row * decoder.restore_cols [ plane ] + col;
 	int32_t frame_type = header.restore_type [ plane ];
 	int32_t type = 0;
 
 	if ( frame_type == 1 )
-		type = av1_read ( decoder, decoder.cdfs.wiener, 2 ) ? 1 : 0;
+		type = av1_read ( decoder, lane, lane.cdfs.wiener, 2 ) ? 1 : 0;
 	else if ( frame_type == 2 )
-		type = av1_read ( decoder, decoder.cdfs.sgrproj, 2 ) ? 2 : 0;
+		type = av1_read ( decoder, lane, lane.cdfs.sgrproj, 2 ) ? 2 : 0;
 	else
-		type = av1_read ( decoder, decoder.cdfs.restore_type, 3 );
+		type = av1_read ( decoder, lane, lane.cdfs.restore_type, 3 );
 
 	decoder.restore_types [ plane ] [ index ] = static_cast < uint8_t > ( type );
 
@@ -357,14 +371,14 @@ void media::av1_read_lr_unit ( av1_decoder& decoder, int32_t plane, int32_t row,
 			}
 
 			for ( int32_t j = first; j < 3; j++ ) {
-				int32_t v = av1_subexp_ref ( decoder, av1_wiener_min [ j ], av1_wiener_max [ j ] + 1, av1_wiener_k [ j ], decoder.ref_wiener [ plane ] [ pass ] [ j ] );
+				int32_t v = av1_subexp_ref ( decoder, lane, av1_wiener_min [ j ], av1_wiener_max [ j ] + 1, av1_wiener_k [ j ], lane.ref_wiener [ plane ] [ pass ] [ j ] );
 
 				decoder.restore_wiener [ plane ] [ index * 6 + pass * 3 + j ] = static_cast < int8_t > ( v );
-				decoder.ref_wiener [ plane ] [ pass ] [ j ] = v;
+				lane.ref_wiener [ plane ] [ pass ] [ j ] = v;
 			}
 		}
 	} else if ( type == 2 ) {
-		int32_t set = av1_literal ( decoder.symbols, 4 );
+		int32_t set = av1_literal ( lane.symbols, 4 );
 
 		decoder.restore_sets [ plane ] [ index ] = static_cast < uint8_t > ( set );
 
@@ -373,17 +387,17 @@ void media::av1_read_lr_unit ( av1_decoder& decoder, int32_t plane, int32_t row,
 			int32_t v = 0;
 
 			if ( radius )
-				v = av1_subexp_ref ( decoder, av1_sgr_min [ i ], av1_sgr_max [ i ] + 1, 4, decoder.ref_sgr [ plane ] [ i ] );
+				v = av1_subexp_ref ( decoder, lane, av1_sgr_min [ i ], av1_sgr_max [ i ] + 1, 4, lane.ref_sgr [ plane ] [ i ] );
 			else if ( i == 1 )
-				v = base::clamp ( ( 1 << 7 ) - decoder.ref_sgr [ plane ] [ 0 ], static_cast < int32_t > ( av1_sgr_min [ i ] ), static_cast < int32_t > ( av1_sgr_max [ i ] ) );
+				v = base::clamp ( ( 1 << 7 ) - lane.ref_sgr [ plane ] [ 0 ], static_cast < int32_t > ( av1_sgr_min [ i ] ), static_cast < int32_t > ( av1_sgr_max [ i ] ) );
 
 			decoder.restore_sgr [ plane ] [ index * 2 + i ] = static_cast < int8_t > ( v );
-			decoder.ref_sgr [ plane ] [ i ] = v;
+			lane.ref_sgr [ plane ] [ i ] = v;
 		}
 	}
 }
 
-void media::av1_read_lr ( av1_decoder& decoder, int32_t row, int32_t col, int32_t size ) {
+void media::av1_read_lr ( av1_decoder& decoder, av1_lane& lane, int32_t row, int32_t col, int32_t size ) {
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
 
@@ -412,6 +426,6 @@ void media::av1_read_lr ( av1_decoder& decoder, int32_t row, int32_t col, int32_
 
 		for ( int32_t r = row_start; r < row_end; r++ )
 			for ( int32_t c = col_start; c < col_end; c++ )
-				av1_read_lr_unit ( decoder, plane, r, c );
+				av1_read_lr_unit ( decoder, lane, plane, r, c );
 	}
 }

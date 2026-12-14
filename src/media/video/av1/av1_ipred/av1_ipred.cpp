@@ -20,8 +20,8 @@ bool media::av1_smooth_at ( av1_decoder& decoder, int32_t row, int32_t col, int3
 	return av1_smooth_mode ( mi.uv_mode );
 }
 
-int32_t media::av1_filter_type ( av1_decoder& decoder, int32_t plane ) {
-	const av1_block& b = decoder.block;
+int32_t media::av1_filter_type ( av1_decoder& decoder, av1_lane& lane, int32_t plane ) {
+	const av1_block& b = lane.block;
 	const av1_sequence& sequence = decoder.sequence;
 	bool above = false;
 	bool left = false;
@@ -340,8 +340,8 @@ void media::av1_predict_filter ( uint16_t* out, int32_t stride, int32_t w, int32
 			out [ r * stride + c ] = static_cast < uint16_t > ( buffer [ r + 1 ] [ c + 1 ] );
 }
 
-void media::av1_predict_intra ( av1_decoder& decoder, int32_t plane, int32_t x, int32_t y, bool have_left, bool have_above, bool have_above_right, bool have_below_left, int32_t mode, int32_t log2w, int32_t log2h ) {
-	const av1_block& b = decoder.block;
+void media::av1_predict_intra ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t x, int32_t y, bool have_left, bool have_above, bool have_above_right, bool have_below_left, int32_t mode, int32_t log2w, int32_t log2h ) {
+	const av1_block& b = lane.block;
 	const av1_sequence& sequence = decoder.sequence;
 	const av1_header& header = decoder.header;
 	av1_frame& frame = decoder.pool [ decoder.current ];
@@ -418,7 +418,7 @@ void media::av1_predict_intra ( av1_decoder& decoder, int32_t plane, int32_t x, 
 				left [ -1 ] = static_cast < uint16_t > ( corner );
 			}
 
-			int32_t type = av1_filter_type ( decoder, plane );
+			int32_t type = av1_filter_type ( decoder, lane, plane );
 
 			if ( have_above ) {
 				int32_t strength = av1_edge_strength ( w, h, type, angle - 90 );
@@ -465,14 +465,14 @@ void media::av1_predict_intra ( av1_decoder& decoder, int32_t plane, int32_t x, 
 	av1_predict_paeth ( out, stride, w, h, above, left );
 }
 
-void media::av1_predict_palette ( av1_decoder& decoder, int32_t plane, int32_t start_x, int32_t start_y, int32_t x, int32_t y, int32_t size ) {
-	const av1_block& b = decoder.block;
+void media::av1_predict_palette ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t start_x, int32_t start_y, int32_t x, int32_t y, int32_t size ) {
+	const av1_block& b = lane.block;
 	av1_frame& frame = decoder.pool [ decoder.current ];
 	int32_t stride = frame.stride [ plane ];
 	uint16_t* out = frame.planes [ plane ].data ( ) + start_y * stride + start_x;
 	int32_t w = av1_tx_wide [ size ];
 	int32_t h = av1_tx_high [ size ];
-	const uint8_t* map = decoder.color_map [ plane ? 1 : 0 ];
+	const uint8_t* map = lane.color_map [ plane ? 1 : 0 ];
 	int32_t sx = plane ? decoder.sequence.sub_x : 0;
 	int32_t map_stride = av1_block_wide [ b.size ] >> sx;
 
@@ -484,8 +484,8 @@ void media::av1_predict_palette ( av1_decoder& decoder, int32_t plane, int32_t s
 			out [ i * stride + j ] = b.palette_colors [ plane ] [ map [ ( y * 4 + i ) * map_stride + x * 4 + j ] ];
 }
 
-void media::av1_predict_cfl ( av1_decoder& decoder, int32_t plane, int32_t start_x, int32_t start_y, int32_t size ) {
-	const av1_block& b = decoder.block;
+void media::av1_predict_cfl ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t start_x, int32_t start_y, int32_t size ) {
+	const av1_block& b = lane.block;
 	const av1_sequence& sequence = decoder.sequence;
 	av1_frame& frame = decoder.pool [ decoder.current ];
 	int32_t w = av1_tx_wide [ size ];
@@ -502,10 +502,10 @@ void media::av1_predict_cfl ( av1_decoder& decoder, int32_t plane, int32_t start
 	int32_t sum = 0;
 
 	for ( int32_t i = 0; i < h; i++ ) {
-		int32_t luma_y = base::least ( ( start_y + i ) << sy, decoder.max_luma_h - ( 1 << sy ) );
+		int32_t luma_y = base::least ( ( start_y + i ) << sy, lane.max_luma_h - ( 1 << sy ) );
 
 		for ( int32_t j = 0; j < w; j++ ) {
-			int32_t luma_x = base::least ( ( start_x + j ) << sx, decoder.max_luma_w - ( 1 << sx ) );
+			int32_t luma_x = base::least ( ( start_x + j ) << sx, lane.max_luma_w - ( 1 << sx ) );
 			int32_t total = 0;
 
 			for ( int32_t dy = 0; dy <= sy; dy++ )

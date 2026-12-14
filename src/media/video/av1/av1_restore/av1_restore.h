@@ -37,17 +37,31 @@ namespace media {
 
 	void av1_sgr_region ( const av1_decoder& decoder, const av1_stripe& stripe, int32_t plane, int32_t index, int32_t x0, int32_t y0, int32_t w, int32_t h, uint16_t* out );
 
+	struct av1_restore_job {
+		const av1_decoder* decoder = nullptr;
+		av1_stripe stripe;
+		uint16_t* out = nullptr;
+		int32_t plane = 0;
+		int32_t unit = 0;
+		int32_t rows = 0;
+		int32_t cols = 0;
+		int32_t stripe_h = 0;
+		int32_t offset = 0;
+	};
+
+	void av1_restore_stripes ( void* context, int32_t first, int32_t last );
+
 	void av1_restore_frame ( av1_decoder& decoder, const av1_frame& before, av1_frame& frame );
 
 	void av1_restore_setup ( av1_decoder& decoder );
 
-	void av1_restore_reset ( av1_decoder& decoder );
+	void av1_restore_reset ( av1_decoder& decoder, av1_lane& lane );
 
-	int32_t av1_subexp_bool ( av1_decoder& decoder, int32_t count, int32_t k );
+	int32_t av1_subexp_bool ( av1_decoder& decoder, av1_lane& lane, int32_t count, int32_t k );
 
-	int32_t av1_subexp_ref ( av1_decoder& decoder, int32_t low, int32_t high, int32_t k, int32_t reference );
+	int32_t av1_subexp_ref ( av1_decoder& decoder, av1_lane& lane, int32_t low, int32_t high, int32_t k, int32_t reference );
 
-	void av1_read_lr_unit ( av1_decoder& decoder, int32_t plane, int32_t row, int32_t col );
+	void av1_read_lr_unit ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t row, int32_t col );
 
-	void av1_read_lr ( av1_decoder& decoder, int32_t row, int32_t col, int32_t size );
+	void av1_read_lr ( av1_decoder& decoder, av1_lane& lane, int32_t row, int32_t col, int32_t size );
 }
