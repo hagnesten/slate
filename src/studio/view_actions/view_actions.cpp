@@ -454,7 +454,87 @@ bool studio::node_view_show ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool studio::reveal_with ( const char* what, base::json& result, base::writer& error ) {
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	if ( !open ) {
+		error.add ( "no composition is open" );
+
+		return false;
+	}
+
+	if ( !workbench::timeline_reveal ( *open, what, error ) )
+		return false;
+
+	workbench::timeline_lines_build ( *open, workbench::timeline_now.lines );
+	base::json_put ( result, "show", what );
+	base::json_put ( result, "rows", static_cast < double > ( workbench::timeline_now.lines.count ( ) ) );
+
+	return true;
+}
+
+bool studio::view_reveal ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( base::json_text ( args, "show", "all" ), result, error );
+}
+
+bool studio::reveal_position ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "position", result, error );
+}
+
+bool studio::reveal_scale ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "scale", result, error );
+}
+
+bool studio::reveal_rotation ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "rotation", result, error );
+}
+
+bool studio::reveal_opacity ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "opacity", result, error );
+}
+
+bool studio::reveal_anchor ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "anchor", result, error );
+}
+
+bool studio::reveal_keyed ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "keyed", result, error );
+}
+
+bool studio::reveal_effects ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "effects", result, error );
+}
+
+bool studio::reveal_masks ( const base::json& args, base::json& result, base::writer& error ) {
+	return reveal_with ( "masks", result, error );
+}
+
+bool studio::view_columns ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* show = base::json_text ( args, "show", "" );
+
+	if ( show [ 0 ] && !base::equal ( show, "switches" ) && !base::equal ( show, "modes" ) ) {
+		error.add ( "show must be switches or modes" );
+
+		return false;
+	}
+
+	workbench::timeline_now.modes = show [ 0 ] ? base::equal ( show, "modes" ) : !workbench::timeline_now.modes;
+	base::json_put ( result, "show", workbench::timeline_now.modes ? "modes" : "switches" );
+
+	return true;
+}
+
 void studio::view_actions_add ( ) {
+	actions::with_text ( actions::registry_add ( "timeline_reveal", "Reveal properties", "View", "Opens the selected layer, or every layer when none is selected, in the timeline to show one property, the animated ones, the effects, the masks, everything or nothing.", view_reveal, false ), "show", false, "position, scale, rotation, opacity, anchor, keyed, effects, masks, all or none; all when left out" );
+	actions::with_keys ( actions::registry_add ( "reveal_position", "Show position", "View", "Shows only Position for the selected layers in the timeline.", reveal_position, false ), "P" );
+	actions::with_keys ( actions::registry_add ( "reveal_scale", "Show scale", "View", "Shows only Scale for the selected layers in the timeline.", reveal_scale, false ), "S" );
+	actions::with_keys ( actions::registry_add ( "reveal_rotation", "Show rotation", "View", "Shows only Rotation for the selected layers in the timeline.", reveal_rotation, false ), "R" );
+	actions::with_keys ( actions::registry_add ( "reveal_opacity", "Show opacity", "View", "Shows only Opacity for the selected layers in the timeline.", reveal_opacity, false ), "T" );
+	actions::with_keys ( actions::registry_add ( "reveal_anchor", "Show anchor point", "View", "Shows only the anchor point for the selected layers in the timeline.", reveal_anchor, false ), "A" );
+	actions::with_keys ( actions::registry_add ( "reveal_keyed", "Show animated properties", "View", "Shows every property with keyframes for the selected layers in the timeline, effect and mask settings included.", reveal_keyed, false ), "U" );
+	actions::with_keys ( actions::registry_add ( "reveal_effects", "Show effects", "View", "Shows the effects and their settings for the selected layers in the timeline.", reveal_effects, false ), "E" );
+	actions::with_keys ( actions::registry_add ( "reveal_masks", "Show masks", "View", "Shows the masks for the selected layers in the timeline.", reveal_masks, false ), "M" );
+	actions::with_keys ( actions::with_text ( actions::registry_add ( "view_columns", "Switches or modes", "View", "Shows the layer switches or the blend mode, preserve transparency and track matte columns in the timeline.", view_columns, false ), "show", false, "switches or modes; swaps when left out" ), "F4" );
 	actions::with_text ( actions::registry_add ( "view_bin_search", "Search the bin", "View", "Shows only the compositions and footage in the bin whose names contain the text, ignoring case, and lists them. Empty text shows everything.", view_bin_search, false ), "text", false, "Part of a name; leave out to show everything" );
 	actions::with_keys ( actions::with_text ( actions::registry_add ( "view_theme", "Switch theme", "View", "Switches between the dark and light theme, or sets the one named.", view_theme, false ), "theme", false, "dark or light; switches when left out" ), "Ctrl+T" );
 	actions::with_text ( actions::registry_add ( "view_motion", "Interface motion", "View", "Sets how much the interface animates: full, reduced or off. Steps to the next level when none is named.", view_motion, false ), "level", false, "full, reduced or off" );

@@ -3,6 +3,28 @@
 #include "base/json/json.h"
 
 namespace studio {
+	bool reveal_with ( const char* what, base::json& result, base::writer& error );
+
+	bool view_reveal ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_position ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_scale ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_rotation ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_opacity ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_anchor ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_keyed ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_effects ( const base::json& args, base::json& result, base::writer& error );
+
+	bool reveal_masks ( const base::json& args, base::json& result, base::writer& error );
+
+	bool view_columns ( const base::json& args, base::json& result, base::writer& error );
+
 	bool view_bin_search ( const base::json& args, base::json& result, base::writer& error );
 
 	bool view_theme ( const base::json& args, base::json& result, base::writer& error );
