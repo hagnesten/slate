@@ -74,7 +74,7 @@ int32_t media::av1_filter_index ( int32_t filter, int32_t size ) {
 	return filter;
 }
 
-void media::av1_block_inter ( av1_decoder& decoder, const av1_frame& reference, int32_t plane, const av1_motion_start& start, int32_t w, int32_t h, const int32_t* filters, const av1_rounding& rounding, int32_t* out, int32_t stride ) {
+void media::av1_block_inter ( av1_decoder& decoder, av1_lane& lane, const av1_frame& reference, int32_t plane, const av1_motion_start& start, int32_t w, int32_t h, const int32_t* filters, const av1_rounding& rounding, int32_t* out, int32_t stride ) {
 	int32_t sx = plane ? decoder.sequence.sub_x : 0;
 	int32_t sy = plane ? decoder.sequence.sub_y : 0;
 	int32_t last_x = ( ( reference.upscaled_width + sx ) >> sx ) - 1;
@@ -84,10 +84,19 @@ void media::av1_block_inter ( av1_decoder& decoder, const av1_frame& reference, 
 	int32_t inter_h = ( ( ( h - 1 ) * start.step_y + 1023 ) >> 10 ) + 8;
 	int32_t filter_x = av1_filter_index ( filters [ 1 ], w );
 	int32_t filter_y = av1_filter_index ( filters [ 0 ], h );
-	int32_t* middle = decoder.intermediate;
+	int32_t* middle = lane.intermediate;
 
 	if ( inter_h > 272 )
 		inter_h = 272;
+
+	int32_t x0 = start.x >> 10;
+	int32_t y0 = start.y >> 10;
+
+	if ( start.step_x == 1024 && start.step_y == 1024 && x0 >= 3 && y0 >= 3 && x0 + w + 4 <= last_x && y0 + h + 4 <= last_y ) {
+		av1_block_inter_inside ( pixels + ( y0 - 3 ) * ref_stride + x0 - 3, ref_stride, av1_subpel_filters [ filter_x ] [ ( start.x >> 6 ) & 15 ], av1_subpel_filters [ filter_y ] [ ( ( start.y & 1023 ) >> 6 ) & 15 ], w, h, rounding, middle, out, stride );
+
+		return;
+	}
 
 	for ( int32_t r = 0; r < inter_h; r++ ) {
 		const uint16_t* row = pixels + base::clamp ( ( start.y >> 10 ) + r - 3, 0, last_y ) * ref_stride;
@@ -116,6 +125,76 @@ void media::av1_block_inter ( av1_decoder& decoder, const av1_frame& reference, 
 				sum += kernel [ t ] * middle [ ( base_row + t ) * w + c ];
 
 			out [ r * stride + c ] = ( sum + ( 1 << ( rounding.second - 1 ) ) ) >> rounding.second;
+		}
+	}
+}
+
+void media::av1_block_inter_inside ( const uint16_t* pixels, int32_t ref_stride, const int16_t* kx, const int16_t* ky, int32_t w, int32_t h, const av1_rounding& rounding, int32_t* middle, int32_t* out, int32_t stride ) {
+	int32_t first = rounding.first;
+	int32_t second = rounding.second;
+	int32_t round_first = 1 << ( first - 1 );
+	int32_t round_second = 1 << ( second - 1 );
+	int32_t k0 = kx [ 0 ];
+	int32_t k1 = kx [ 1 ];
+	int32_t k2 = kx [ 2 ];
+	int32_t k3 = kx [ 3 ];
+	int32_t k4 = kx [ 4 ];
+	int32_t k5 = kx [ 5 ];
+	int32_t k6 = kx [ 6 ];
+	int32_t k7 = kx [ 7 ];
+	bool whole_x = k3 == 128;
+	bool whole_y = ky [ 3 ] == 128;
+	int32_t row_begin = whole_y ? 3 : 0;
+	int32_t row_end = whole_y ? h + 3 : h + 7;
+
+	for ( int32_t r = row_begin; r < row_end; r++ ) {
+		const uint16_t* row = pixels + r * ref_stride;
+		int32_t* line = middle + r * w;
+
+		if ( whole_x ) {
+			for ( int32_t c = 0; c < w; c++ )
+				line [ c ] = ( 128 * row [ c + 3 ] + round_first ) >> first;
+
+			continue;
+		}
+
+		for ( int32_t c = 0; c < w; c++ ) {
+			const uint16_t* p = row + c;
+			int32_t sum = k0 * p [ 0 ] + k1 * p [ 1 ] + k2 * p [ 2 ] + k3 * p [ 3 ] + k4 * p [ 4 ] + k5 * p [ 5 ] + k6 * p [ 6 ] + k7 * p [ 7 ];
+
+			line [ c ] = ( sum + round_first ) >> first;
+		}
+	}
+
+	if ( whole_y ) {
+		for ( int32_t r = 0; r < h; r++ ) {
+			const int32_t* m = middle + ( r + 3 ) * w;
+			int32_t* target = out + r * stride;
+
+			for ( int32_t c = 0; c < w; c++ )
+				target [ c ] = ( 128 * m [ c ] + round_second ) >> second;
+		}
+
+		return;
+	}
+
+	int32_t v0 = ky [ 0 ];
+	int32_t v1 = ky [ 1 ];
+	int32_t v2 = ky [ 2 ];
+	int32_t v3 = ky [ 3 ];
+	int32_t v4 = ky [ 4 ];
+	int32_t v5 = ky [ 5 ];
+	int32_t v6 = ky [ 6 ];
+	int32_t v7 = ky [ 7 ];
+
+	for ( int32_t r = 0; r < h; r++ ) {
+		const int32_t* m = middle + r * w;
+		int32_t* target = out + r * stride;
+
+		for ( int32_t c = 0; c < w; c++ ) {
+			int32_t sum = v0 * m [ c ] + v1 * m [ c + w ] + v2 * m [ c + 2 * w ] + v3 * m [ c + 3 * w ] + v4 * m [ c + 4 * w ] + v5 * m [ c + 5 * w ] + v6 * m [ c + 6 * w ] + v7 * m [ c + 7 * w ];
+
+			target [ c ] = ( sum + round_second ) >> second;
 		}
 	}
 }
@@ -233,8 +312,8 @@ void media::av1_block_warp ( av1_decoder& decoder, const av1_frame& reference, i
 	}
 }
 
-void media::av1_warp_estimate ( av1_decoder& decoder ) {
-	av1_block& b = decoder.block;
+void media::av1_warp_estimate ( av1_decoder& decoder, av1_lane& lane ) {
+	av1_block& b = lane.block;
 	int32_t bw = av1_block_wide [ b.size ];
 	int32_t bh = av1_block_high [ b.size ];
 	int32_t threshold = base::clamp ( base::most ( bw, bh ), 16, 112 );
@@ -388,9 +467,9 @@ int32_t media::av1_wedge_mask ( int32_t size, int32_t sign, int32_t index, int32
 	return ( sign ^ flip ) ? 64 - value : value;
 }
 
-void media::av1_distance_weights ( const av1_decoder& decoder, int32_t& forward, int32_t& backward ) {
+void media::av1_distance_weights ( const av1_decoder& decoder, const av1_lane& lane, int32_t& forward, int32_t& backward ) {
 	const av1_header& header = decoder.header;
-	const av1_block& b = decoder.block;
+	const av1_block& b = lane.block;
 	int32_t current = header.order_hint;
 	int32_t d0 = base::clamp ( base::magnitude ( av1_relative_distance ( decoder, header.order_hints [ b.ref [ 1 ] ], current ) ), 0, 31 );
 	int32_t d1 = base::clamp ( base::magnitude ( av1_relative_distance ( decoder, current, header.order_hints [ b.ref [ 0 ] ] ) ), 0, 31 );
@@ -417,8 +496,8 @@ void media::av1_distance_weights ( const av1_decoder& decoder, int32_t& forward,
 	backward = av1_dist_lookup [ i ] [ 1 - order ];
 }
 
-void media::av1_build_mask ( av1_decoder& decoder, int32_t plane, int32_t w, int32_t h ) {
-	const av1_block& b = decoder.block;
+void media::av1_build_mask ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t w, int32_t h ) {
+	const av1_block& b = lane.block;
 	av1_rounding rounding = av1_round_bits ( decoder.sequence.depth, true );
 	int32_t bits = decoder.sequence.depth - 8 + rounding.post;
 
@@ -427,21 +506,21 @@ void media::av1_build_mask ( av1_decoder& decoder, int32_t plane, int32_t w, int
 
 	for ( int32_t i = 0; i < h; i++ ) {
 		for ( int32_t j = 0; j < w; j++ ) {
-			int32_t diff = base::magnitude ( decoder.predictions [ 0 ] [ i * w + j ] - decoder.predictions [ 1 ] [ i * w + j ] );
+			int32_t diff = base::magnitude ( lane.predictions [ 0 ] [ i * w + j ] - lane.predictions [ 1 ] [ i * w + j ] );
 
 			diff = bits > 0 ? ( diff + ( 1 << ( bits - 1 ) ) ) >> bits : diff;
 
 			int32_t m = base::clamp ( 38 + diff / 16, 0, 64 );
 
-			decoder.mask [ i * w + j ] = static_cast < uint8_t > ( b.mask_type ? 64 - m : m );
+			lane.mask [ i * w + j ] = static_cast < uint8_t > ( b.mask_type ? 64 - m : m );
 		}
 	}
 }
 
-void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, int32_t y, int32_t w, int32_t h, int32_t cand_row, int32_t cand_col ) {
+void media::av1_predict_inter ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t x, int32_t y, int32_t w, int32_t h, int32_t cand_row, int32_t cand_col ) {
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
-	av1_block& b = decoder.block;
+	av1_block& b = lane.block;
 	const av1_mi& cand = av1_mi_at ( decoder, cand_row, cand_col );
 	bool compound = cand.ref [ 1 ] > 0;
 	bool interintra = b.ref [ 1 ] == 0;
@@ -456,7 +535,7 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 		const av1_frame* reference = av1_reference ( decoder, ref, intrabc );
 
 		if ( !reference ) {
-			decoder.corrupt = true;
+			lane.corrupt = true;
 
 			return;
 		}
@@ -474,7 +553,7 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 				use_warp = 1;
 		}
 
-		int32_t* out = decoder.predictions [ list ];
+		int32_t* out = lane.predictions [ list ];
 
 		if ( use_warp ) {
 			const int32_t* params = use_warp == 1 ? header.gm_params [ ref ] : b.warp;
@@ -488,15 +567,15 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 		} else {
 			av1_motion_start start = av1_scale_motion ( decoder, *reference, plane, x, y, cand.mv [ list ] );
 
-			av1_block_inter ( decoder, *reference, plane, start, w, h, filters, rounding, out, w );
+			av1_block_inter ( decoder, lane, *reference, plane, start, w, h, filters, rounding, out, w );
 		}
 	}
 
 	av1_frame& frame = decoder.pool [ decoder.current ];
 	int32_t stride = frame.stride [ plane ];
 	uint16_t* target = frame.planes [ plane ].data ( ) + y * stride + x;
-	const int32_t* p0 = decoder.predictions [ 0 ];
-	const int32_t* p1 = decoder.predictions [ 1 ];
+	const int32_t* p0 = lane.predictions [ 0 ];
+	const int32_t* p1 = lane.predictions [ 1 ];
 	int32_t post = rounding.post;
 
 	if ( !compound && !interintra ) {
@@ -536,7 +615,7 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 		int32_t luma_w = av1_block_wide [ b.size ];
 
 		if ( b.compound_type == av1_compound_diffwtd )
-			av1_build_mask ( decoder, plane, w, h );
+			av1_build_mask ( decoder, lane, plane, w, h );
 
 		for ( int32_t i = 0; i < h; i++ ) {
 			for ( int32_t j = 0; j < w; j++ ) {
@@ -550,7 +629,7 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 					else
 						m = ( av1_wedge_mask ( b.size, b.wedge_sign, b.wedge_index, 2 * i, 2 * j ) + av1_wedge_mask ( b.size, b.wedge_sign, b.wedge_index, 2 * i, 2 * j + 1 ) + av1_wedge_mask ( b.size, b.wedge_sign, b.wedge_index, 2 * i + 1, 2 * j ) + av1_wedge_mask ( b.size, b.wedge_sign, b.wedge_index, 2 * i + 1, 2 * j + 1 ) + 2 ) >> 2;
 				} else {
-					const uint8_t* mask = decoder.mask;
+					const uint8_t* mask = lane.mask;
 
 					if ( !sx && !sy )
 						m = mask [ i * luma_w + j ];
@@ -569,7 +648,7 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 		int32_t forward = 8;
 		int32_t backward = 8;
 
-		av1_distance_weights ( decoder, forward, backward );
+		av1_distance_weights ( decoder, lane, forward, backward );
 
 		for ( int32_t i = 0; i < h; i++ ) {
 			for ( int32_t j = 0; j < w; j++ ) {
@@ -585,16 +664,16 @@ void media::av1_predict_inter ( av1_decoder& decoder, int32_t plane, int32_t x, 
 	}
 
 	if ( b.motion_mode == av1_obmc )
-		av1_overlapped ( decoder, plane );
+		av1_overlapped ( decoder, lane, plane );
 }
 
-void media::av1_predict_overlap ( av1_decoder& decoder, int32_t plane, int32_t cand_row, int32_t cand_col, int32_t x4, int32_t y4, int32_t w, int32_t h, const uint8_t* mask, bool above ) {
+void media::av1_predict_overlap ( av1_decoder& decoder, av1_lane& lane, int32_t plane, int32_t cand_row, int32_t cand_col, int32_t x4, int32_t y4, int32_t w, int32_t h, const uint8_t* mask, bool above ) {
 	const av1_sequence& sequence = decoder.sequence;
 	const av1_mi& cand = av1_mi_at ( decoder, cand_row, cand_col );
 	const av1_frame* reference = av1_reference ( decoder, cand.ref [ 0 ], false );
 
 	if ( !reference ) {
-		decoder.corrupt = true;
+		lane.corrupt = true;
 
 		return;
 	}
@@ -608,7 +687,7 @@ void media::av1_predict_overlap ( av1_decoder& decoder, int32_t plane, int32_t c
 	int32_t filters [ 2 ] = { cand.interp [ 0 ], cand.interp [ 1 ] };
 	int32_t high = ( 1 << sequence.depth ) - 1;
 
-	av1_block_inter ( decoder, *reference, plane, start, w, h, filters, rounding, decoder.overlap, w );
+	av1_block_inter ( decoder, lane, *reference, plane, start, w, h, filters, rounding, lane.overlap, w );
 
 	av1_frame& frame = decoder.pool [ decoder.current ];
 	int32_t stride = frame.stride [ plane ];
@@ -616,7 +695,7 @@ void media::av1_predict_overlap ( av1_decoder& decoder, int32_t plane, int32_t c
 
 	for ( int32_t i = 0; i < h; i++ ) {
 		for ( int32_t j = 0; j < w; j++ ) {
-			int32_t value = base::clamp ( static_cast < int32_t > ( av1_round_shift ( decoder.overlap [ i * w + j ], rounding.post ) ), 0, high );
+			int32_t value = base::clamp ( static_cast < int32_t > ( av1_round_shift ( lane.overlap [ i * w + j ], rounding.post ) ), 0, high );
 			int32_t m = above ? mask [ i ] : mask [ j ];
 
 			target [ i * stride + j ] = static_cast < uint16_t > ( ( m * target [ i * stride + j ] + ( 64 - m ) * value + 32 ) >> 6 );
@@ -624,10 +703,10 @@ void media::av1_predict_overlap ( av1_decoder& decoder, int32_t plane, int32_t c
 	}
 }
 
-void media::av1_overlapped ( av1_decoder& decoder, int32_t plane ) {
+void media::av1_overlapped ( av1_decoder& decoder, av1_lane& lane, int32_t plane ) {
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
-	const av1_block& b = decoder.block;
+	const av1_block& b = lane.block;
 	int32_t sx = plane ? sequence.sub_x : 0;
 	int32_t sy = plane ? sequence.sub_y : 0;
 	int32_t plane_size = av1_subsampled [ b.size ] [ sx ] [ sy ];
@@ -653,9 +732,9 @@ void media::av1_overlapped ( av1_decoder& decoder, int32_t plane ) {
 				int32_t pred_h = base::least ( av1_block_high [ b.size ] >> 1, 32 ) >> sy;
 				int32_t which = pred_h == 2 ? 0 : pred_h == 4 ? 1 : pred_h == 8 ? 2 : pred_h == 16 ? 3 : 4;
 
-				av1_predict_overlap ( decoder, plane, cand_row, cand_col, x4, b.row, pred_w, pred_h, masks [ which ], true );
+				av1_predict_overlap ( decoder, lane, plane, cand_row, cand_col, x4, b.row, pred_w, pred_h, masks [ which ], true );
 
-				if ( decoder.corrupt )
+				if ( lane.corrupt )
 					return;
 			}
 
@@ -682,9 +761,9 @@ void media::av1_overlapped ( av1_decoder& decoder, int32_t plane ) {
 				int32_t pred_h = base::least ( h4, step ) * ( 4 >> sy );
 				int32_t which = pred_w == 2 ? 0 : pred_w == 4 ? 1 : pred_w == 8 ? 2 : pred_w == 16 ? 3 : 4;
 
-				av1_predict_overlap ( decoder, plane, cand_row, cand_col, b.col, y4, pred_w, pred_h, masks [ which ], false );
+				av1_predict_overlap ( decoder, lane, plane, cand_row, cand_col, b.col, y4, pred_w, pred_h, masks [ which ], false );
 
-				if ( decoder.corrupt )
+				if ( lane.corrupt )
 					return;
 			}
 
@@ -693,16 +772,16 @@ void media::av1_overlapped ( av1_decoder& decoder, int32_t plane ) {
 	}
 }
 
-void media::av1_inter_prediction ( av1_decoder& decoder ) {
+void media::av1_inter_prediction ( av1_decoder& decoder, av1_lane& lane ) {
 	const av1_sequence& sequence = decoder.sequence;
-	av1_block& b = decoder.block;
+	av1_block& b = lane.block;
 	int32_t sb_mask = sequence.use_128 ? 31 : 15;
 	int32_t sub_row = b.row & sb_mask;
 	int32_t sub_col = b.col & sb_mask;
 	int32_t planes = b.has_chroma ? 3 : 1;
 
 	if ( b.motion_mode == av1_local_warp )
-		av1_warp_estimate ( decoder );
+		av1_warp_estimate ( decoder, lane );
 
 	for ( int32_t plane = 0; plane < planes; plane++ ) {
 		int32_t sx = plane ? sequence.sub_x : 0;
@@ -717,10 +796,10 @@ void media::av1_inter_prediction ( av1_decoder& decoder ) {
 
 		if ( b.ref [ 1 ] == 0 ) {
 			constexpr int32_t modes [ 4 ] = { av1_dc_pred, av1_v_pred, av1_h_pred, av1_smooth_pred };
-			bool above_right = av1_decoded_at ( decoder, plane, ( sub_row >> sy ) - 1, ( sub_col >> sx ) + num_w ) != 0;
-			bool below_left = av1_decoded_at ( decoder, plane, ( sub_row >> sy ) + num_h, ( sub_col >> sx ) - 1 ) != 0;
+			bool above_right = av1_decoded_at ( decoder, lane, plane, ( sub_row >> sy ) - 1, ( sub_col >> sx ) + num_w ) != 0;
+			bool below_left = av1_decoded_at ( decoder, lane, plane, ( sub_row >> sy ) + num_h, ( sub_col >> sx ) - 1 ) != 0;
 
-			av1_predict_intra ( decoder, plane, base_x, base_y, plane == 0 ? b.avail_l : b.avail_l_chroma, plane == 0 ? b.avail_u : b.avail_u_chroma, above_right, below_left, modes [ b.interintra_mode & 3 ], 2 + av1_wide_log2 [ plane_size ], 2 + av1_high_log2 [ plane_size ] );
+			av1_predict_intra ( decoder, lane, plane, base_x, base_y, plane == 0 ? b.avail_l : b.avail_l_chroma, plane == 0 ? b.avail_u : b.avail_u_chroma, above_right, below_left, modes [ b.interintra_mode & 3 ], 2 + av1_wide_log2 [ plane_size ], 2 + av1_high_log2 [ plane_size ] );
 		}
 
 		int32_t pred_w = av1_block_wide [ b.size ] >> sx;
@@ -746,9 +825,9 @@ void media::av1_inter_prediction ( av1_decoder& decoder ) {
 			int32_t c = 0;
 
 			for ( int32_t x = 0; x < num_w * 4; x += pred_w ) {
-				av1_predict_inter ( decoder, plane, base_x + x, base_y + y, pred_w, pred_h, cand_row + r, cand_col + c );
+				av1_predict_inter ( decoder, lane, plane, base_x + x, base_y + y, pred_w, pred_h, cand_row + r, cand_col + c );
 
-				if ( decoder.corrupt )
+				if ( lane.corrupt )
 					return;
 
 				c++;

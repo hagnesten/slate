@@ -506,7 +506,28 @@ void media::av1_inverse_transform ( const int32_t* in, int32_t* out, int32_t siz
 	if ( flip_lr )
 		rows_out = flipped;
 
+	bool dc_only = row_kind == 0 && column_kind == 0;
+
+	for ( int32_t i = 1; dc_only && i < coded_w * coded_h; i++ )
+		dc_only = in [ i ] == 0;
+
 	for ( int32_t r = 0; r < h; r++ ) {
+		bool empty = r >= coded_h;
+
+		if ( !empty ) {
+			empty = true;
+
+			for ( int32_t c = 0; empty && c < coded_w; c++ )
+				empty = in [ c * coded_h + r ] == 0;
+		}
+
+		if ( empty ) {
+			for ( int32_t c = 0; c < w; c++ )
+				rows_out [ r * w + c ] = 0;
+
+			continue;
+		}
+
 		for ( int32_t c = 0; c < w; c++ ) {
 			int64_t value = r < coded_h && c < coded_w ? in [ c * coded_h + r ] : 0;
 
@@ -535,5 +556,13 @@ void media::av1_inverse_transform ( const int32_t* in, int32_t* out, int32_t siz
 
 		for ( int32_t r = 0; r < h; r++ )
 			out [ r * w + c ] = flip_ud ? line [ h - 1 - r ] : line [ r ];
+
+		if ( dc_only ) {
+			for ( int32_t r = 0; r < h; r++ )
+				for ( int32_t k = 1; k < w; k++ )
+					out [ r * w + k ] = out [ r * w ];
+
+			return;
+		}
 	}
 }
