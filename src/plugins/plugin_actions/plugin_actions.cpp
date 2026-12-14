@@ -2,6 +2,7 @@
 #include "plugins/plugin_guard/plugin_guard.h"
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
+#include "plugins/plugin_panels/plugin_panels.h"
 #include "actions/registry/registry.h"
 #include "host/heap/heap.h"
 #include "base/strings/strings.h"
@@ -105,6 +106,20 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 	base::json_put ( out, "calls", static_cast < double > ( from.calls ) );
 	base::json_put ( out, "problem", from.problem.get ( ) ? from.problem.get ( ) : "" );
 	base::json_put ( out, "kind", from.script ? "script" : "native" );
+
+	base::json& panels = base::json_set ( out, "panels" );
+	int32_t self = plugin_find ( from.name.get ( ) );
+
+	panels.kind = base::json_kind::ARRAY;
+
+	for ( const panel_entry& each : panels_now.entries ) {
+		if ( each.missing || each.plugin != self || self < 0 )
+			continue;
+
+		base::json_add ( panels ) = base::json ( );
+		panels.items.back ( ).kind = base::json_kind::STRING;
+		panels.items.back ( ).string = base::text ( each.name );
+	}
 
 	base::json& names = base::json_set ( out, "adds" );
 
@@ -221,7 +236,61 @@ bool plugins::plugin_log ( const base::json& args, base::json& result, base::wri
 	return true;
 }
 
+bool plugins::plugin_panel_press ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* name = base::json_text ( args, "panel", "" );
+	const char* item = base::json_text ( args, "item", "" );
+	int32_t at = panel_find ( name );
+
+	if ( at < 0 ) {
+		error.add ( "no plugin panel named " ).add ( name );
+
+		return false;
+	}
+
+	if ( !item [ 0 ] ) {
+		error.add ( "give the label of the button or checkbox to press" );
+
+		return false;
+	}
+
+	slate_ui ui;
+	base::writer answer;
+
+	ui.area = draw::rect { 0.0f, 0.0f, 320.0f, 4096.0f };
+	ui.drawing = false;
+	ui.pressed = item;
+
+	if ( !panel_run ( at, ui, answer ) ) {
+		error.add ( answer.size ( ) ? answer.get ( ) : "the panel failed" );
+
+		return false;
+	}
+
+	if ( !ui.hit ) {
+		error.add ( "the panel " ).add ( name ).add ( " has no item labeled " ).add ( item );
+
+		return false;
+	}
+
+	base::json_put ( result, "panel", panels_now.entries [ at ].name );
+	base::json_put ( result, "item", item );
+	base::json_put ( result, "pressed", true );
+
+	if ( answer.size ( ) > 0 ) {
+		base::json made;
+
+		if ( base::json_parse ( answer.get ( ), answer.size ( ), made ) )
+			base::json_set ( result, "result" ) = made;
+	}
+
+	return true;
+}
+
 void plugins::plugin_actions_add ( ) {
+	actions::action& press = actions::registry_add ( "plugin_panel_press", "Press a plugin panel item", "Plugin", "Presses a button or flips a checkbox in a panel a plugin added, the same as clicking it in the Plugin panels view. Script panels run the action the button names and return its result.", plugin_panel_press, true );
+
+	actions::with_text ( press, "panel", true, "The panel's name or title, as plugin_list reports it" );
+	actions::with_text ( press, "item", true, "The label of the button or checkbox" );
 	actions::registry_add ( "plugin_list", "List plugins", "Plugin", "Lists the plugins Slate has loaded with what each adds, whether it is on, how often it ran and its last problem, and the plugin files that could not be loaded and why.", plugin_list, false );
 	actions::with_text ( actions::registry_add ( "plugin_load", "Load a plugin", "Plugin", "Loads a .slx plugin file, or a script plugin folder with a plugin.json, and adds what it brings. Plugins in the plugins folder next to Slate load by themselves at start.", plugin_load_action, false ), "path", true, "The .slx file or the script plugin's folder" );
 	actions::registry_add ( "plugin_reload", "Reload script plugins", "Plugin", "Reads the plugin.json of every script plugin again when it changed, adding, updating or dropping its actions. Slate also does this by itself once a second while it runs; scripts themselves are read fresh on every run.", plugin_reload, false );

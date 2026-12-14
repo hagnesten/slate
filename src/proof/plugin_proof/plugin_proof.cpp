@@ -131,10 +131,10 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 6 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 6 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "crash" };
+	const char* sources [ 7 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 7 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "crash" };
 
-	for ( int32_t i = 0; i < 6; i++ ) {
+	for ( int32_t i = 0; i < 7; i++ ) {
 		base::writer target;
 		base::writer problem;
 
@@ -220,6 +220,19 @@ bool proof::plugins_build_load_and_render ( ) {
 	ok = ok && dimmed;
 	ok = actions::script_run ( "comp_open comp=Plugged\nsample_star_field count=3 seed=4", out ) == 0 && ok;
 	ok = ok && comp::project_find ( "Plugged" ) && comp::project_find ( "Plugged" )->layers.count ( ) == 5;
+
+	base::writer missing_out;
+	bool pressed = actions::script_run ( "plugin_panel_press panel=quick_layers item=Title\nplugin_panel_press panel=\"Quick layers\" item=Box", out ) == 0;
+	comp::composition* plugged = comp::project_find ( "Plugged" );
+	bool panel_built = pressed && plugged && plugged->layers.count ( ) == 7 && plugged->layers [ 0 ].name.is ( "Quick box" ) && plugged->layers [ 1 ].name.is ( "Quick title" );
+	bool panel_refused = actions::script_run ( "plugin_panel_press panel=quick_layers item=Nothing", missing_out ) != 0;
+	bool crash_panel = actions::script_run ( "plugin_panel_press panel=test_crash_panel item=\"Crash now\"", missing_out ) != 0 && !plugins::plugins_now.loaded [ plugins::plugin_find ( "Test Crash" ) ].enabled;
+
+	if ( !panel_built || !panel_refused || !crash_panel )
+		host::print ( "the plugin panels did not press, refuse or catch their crash\n" );
+
+	ok = ok && panel_built && panel_refused && crash_panel;
+	ok = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true\nlayer_remove layer=\"Quick box\"\nlayer_remove layer=\"Quick title\"", out ) == 0 && ok;
 	ok = actions::script_run ( "fx_test_crash layer=Back where=0", out ) == 0 && ok;
 	ok = plugin_frame ( "Plugged", 0.0, frame ) && ok;
 
@@ -346,6 +359,9 @@ bool proof::script_plugins_run_and_reload ( ) {
 
 	bool third = plugin_layer_keys ( "Scripted", "Ada bar", "position" ) == 4 && plugin_layer_keys ( "Scripted", "Ada title", "position" ) == 4 && comp::history_now.past.count ( ) == steps + 1;
 
+	ok = actions::script_run ( "plugin_panel_press panel=\"Lower thirds\" item=Guest", out ) == 0 && ok;
+	third = third && plugin_layer_keys ( "Scripted", "Robin Hale bar", "position" ) == 4 && plugin_layer_keys ( "Scripted", "Sam Ortiz bar", "position" ) < 0;
+
 	temp_path ( "slate_proof_live_plugin", live );
 	host::make_folder ( live.get ( ) );
 
@@ -358,7 +374,7 @@ bool proof::script_plugins_run_and_reload ( ) {
 	manifest.add ( live.get ( ) ).add ( "/plugin.json" );
 	source.add ( live.get ( ) ).add ( "/hello.ssc" );
 	const char* first_manifest = "{\"name\": \"Live\", \"actions\": [{\"name\": \"live_hello\", \"script\": \"hello.ssc\"}]}";
-	const char* second_manifest = "{\"name\": \"Live\", \"actions\": [{\"name\": \"live_bye\", \"script\": \"hello.ssc\"}]}";
+	const char* second_manifest = "{\"name\": \"Live\", \"actions\": [{\"name\": \"live_bye\", \"script\": \"hello.ssc\"}], \"panels\": [{\"name\": \"live_panel\", \"items\": [{\"button\": \"Bye\", \"action\": \"live_bye\"}]}]}";
 
 	ok = host::write_file ( manifest.get ( ), first_manifest, base::length ( first_manifest ) ) && ok;
 	ok = host::write_file ( source.get ( ), "print(\"one\")", 12 ) && ok;
@@ -375,7 +391,7 @@ bool proof::script_plugins_run_and_reload ( ) {
 	ok = host::write_file ( manifest.get ( ), second_manifest, base::length ( second_manifest ) ) && ok;
 
 	bool reloaded = plugins::script_reload ( ) >= 1;
-	bool added = actions::registry_call ( "live_bye", args, result, error );
+	bool added = actions::registry_call ( "live_bye", args, result, error ) && actions::script_run ( "plugin_panel_press panel=live_panel item=Bye", out ) == 0;
 	base::writer gone_error;
 	bool gone = !actions::registry_call ( "live_hello", args, result, gone_error ) && base::find ( gone_error.get ( ), "no longer" ) >= 0;
 

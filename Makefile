@@ -399,6 +399,7 @@ SOURCES = \
 	src/plugins/plugin_guard/plugin_guard.cpp \
 	src/plugins/plugin_host/plugin_host.cpp \
 	src/plugins/plugin_import/plugin_import.cpp \
+	src/plugins/plugin_panels/plugin_panels.cpp \
 	src/plugins/plugin_scripts/plugin_scripts.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
@@ -524,6 +525,7 @@ SOURCES = \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/node_view/node_view.cpp \
+	src/workbench/views/plugin_panel_view/plugin_panel_view.cpp \
 	src/workbench/views/plugin_view/plugin_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
@@ -931,6 +933,7 @@ HEADERS = \
 	src/plugins/plugin_guard/plugin_guard.h \
 	src/plugins/plugin_host/plugin_host.h \
 	src/plugins/plugin_import/plugin_import.h \
+	src/plugins/plugin_panels/plugin_panels.h \
 	src/plugins/plugin_scripts/plugin_scripts.h \
 	src/proof/aac_encode_proof/aac_encode_proof.h \
 	src/proof/aac_he_samples/aac_he_samples.h \
@@ -1071,6 +1074,7 @@ HEADERS = \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/node_view/node_view.h \
+	src/workbench/views/plugin_panel_view/plugin_panel_view.h \
 	src/workbench/views/plugin_view/plugin_view.h \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \

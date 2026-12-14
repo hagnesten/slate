@@ -20,6 +20,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `effects`, `effect_count` | The effects it adds, at most 64 |
 | `actions`, `action_count` | The actions it adds, at most 64 |
 | `importers`, `importer_count` | The picture formats it reads, at most 16 |
+| `panels`, `panel_count` | The panels it adds, at most 16 |
 
 ## slate_effect
 
@@ -95,6 +96,47 @@ An importer reads still pictures in a format Slate does not know. Slate tries it
 | `decode ( host, data, size, target )` | Fills `target` (already sized and cleared) with red, green, blue and alpha from 0 to 1 as stored in the file, without premultiplying, and returns 1 |
 
 Slate premultiplies the result and converts it from sRGB, or from the color space the user set for the footage, into the working space. Once `probe` has said yes, a failure in `measure` or `decode` stops the import with no other importer tried.
+
+## slate_panel
+
+A panel shows up as a tab in the Plugin panels view (`panel_place slot=right panel=plugin_panels`). It is drawn immediate-mode: Slate calls `draw` every time the view repaints, and the plugin lays out its items from top to bottom by calling the functions in `slate_ui_calls`. There is nothing to create or free, and a panel keeps its own state (a checkbox's value, a slider's position) in its own variables.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique name, used by `plugin_panel_press` and `plugin_list` |
+| `title` | The tab's label; the name when left empty |
+| `about` | One line shown under the tabs |
+| `draw` | `void draw ( const slate_host* host, const slate_ui_calls* calls, slate_ui* ui )` |
+
+| Call | Draws |
+| --- | --- |
+| `heading ( ui, text )` | A small caption that starts a new section across the whole width |
+| `text ( ui, text )` | A line of text |
+| `button ( ui, label )` | A button; returns 1 in the call where it was clicked |
+| `toggle ( ui, label, on )` | A checkbox; returns the new value, so write `on = calls->toggle ( ui, "Label", on );` |
+| `slider ( ui, label, value, least, most )` | A slider with its value printed beside the label; returns the new value |
+| `columns ( ui, count )` | Puts the following items side by side in up to six equal columns, until the next `columns` or `heading` |
+
+Labels identify items, so keep them unique within a panel. `draw` runs on the main thread, so it may call `host->call` to change the project, usually in answer to a button. `plugin_panel_press panel= item=` runs `draw` once without painting and reports the item with that label as clicked, which is how scripts, tests and MCP agents press panel buttons. A crash in `draw` is caught like any other, and the plugin is turned off.
+
+```c
+int centered = 1;
+
+void quick_draw ( const slate_host* host, const slate_ui_calls* calls, slate_ui* ui ) {
+	char answer [ 512 ];
+
+	calls->heading ( ui, "Add" );
+
+	if ( calls->button ( ui, "Box" ) )
+		host->call ( "layer_add_shape", "{\"shape\": \"rectangle\", \"width\": 480, \"height\": 270}", answer, 512 );
+
+	centered = calls->toggle ( ui, "Center new layers", centered );
+}
+
+const slate_panel quick_panels [ 1 ] = {
+	{ "quick_layers", "Quick layers", "Adds a box with one click.", quick_draw }
+};
+```
 
 ## Rules
 

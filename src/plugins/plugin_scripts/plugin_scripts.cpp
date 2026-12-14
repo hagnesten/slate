@@ -1,4 +1,5 @@
 #include "plugins/plugin_scripts/plugin_scripts.h"
+#include "plugins/plugin_panels/plugin_panels.h"
 #include "actions/registry/registry.h"
 #include "script/runner/runner.h"
 #include "comp/project/project.h"
@@ -119,6 +120,17 @@ bool plugins::script_action_apply ( int32_t plugin, const base::json& entry, bas
 	return true;
 }
 
+void plugins::script_panels_apply ( int32_t plugin, const base::json& manifest ) {
+	const base::json* entries = base::json_find ( manifest, "panels" );
+
+	panel_forget_script ( plugin );
+
+	for ( int32_t i = 0; entries && entries->kind == base::json_kind::ARRAY && i < entries->items.count ( ) && i < 16; i++ )
+		panel_add_script ( plugin, entries->items [ i ] );
+
+	plugins_now.loaded [ plugin ].panels = panel_count ( plugin );
+}
+
 bool plugins::script_plugin_load ( const char* folder, base::writer& problem ) {
 	base::json manifest;
 
@@ -161,6 +173,8 @@ bool plugins::script_plugin_load ( const char* folder, base::writer& problem ) {
 			problem.add ( wrong.get ( ) );
 		}
 	}
+
+	script_panels_apply ( index, manifest );
 
 	return true;
 }
@@ -280,6 +294,7 @@ int32_t plugins::script_reload ( ) {
 		}
 
 		plugins_now.loaded [ p ].actions = count;
+		script_panels_apply ( p, manifest );
 	}
 
 	scripts_now.reloads += changed;

@@ -34,6 +34,26 @@ A script plugin is a folder with a `plugin.json` and one or more scripts in Slat
 | `actions[].script` | The script file in the folder; its ending picks the language (`.ssc`, `.py`, `.js` or `.jsx`) |
 | `actions[].changes` | Whether the action changes the project; true when left out, which makes each run one undo step named after the action |
 | `actions[].arguments` | Each with a `name`, an `about` and whether it is `required` |
+| `panels` | The panels it adds, at most 16, shown as tabs in the Plugin panels view |
+| `panels[].name`, `panels[].title`, `panels[].about` | The panel's unique name, its tab label and a line of help under the tabs |
+| `panels[].items` | What the panel shows, from the top: `{ "heading": "..." }`, `{ "text": "..." }`, `{ "columns": 2 }` to put the following items side by side, and `{ "button": "Label", "action": "name", "arguments": { ... } }`, which runs any action, built-in or from a plugin, when pressed |
+
+```json
+"panels": [
+	{
+		"name": "lower_thirds",
+		"title": "Lower thirds",
+		"items": [
+			{ "heading": "Speakers" },
+			{ "columns": 2 },
+			{ "button": "Host", "action": "lower_third", "arguments": { "name": "Sam Ortiz", "title": "Host" } },
+			{ "button": "Guest", "action": "lower_third", "arguments": { "name": "Robin Hale", "title": "Guest" } }
+		]
+	}
+]
+```
+
+Panels reload with `plugin.json`, so a new button shows up within a second of saving. `plugin_panel_press panel=lower_thirds item=Guest` presses a button from a script or over MCP and returns the action's result.
 
 ## The script
 
@@ -67,4 +87,4 @@ The samples are in [sdk/samples/scripts](../../sdk/samples/scripts), one folder 
 | [soft_wipe](../../sdk/samples/scripts/soft_wipe) | JavaScript | `soft_wipe_in`: a feathered, angled wipe in that starts at the playhead, a custom transition | The layer is hidden at the start and fully shown after the wipe, with two keys on the wipe's progress |
 | [beat_bounce](../../sdk/samples/scripts/beat_bounce) | Slate Script | `beat_bounce`: finds the beats and keys the layer's scale to jump on each | A 120 BPM click track gives a key at every beat and one between |
 | [csv_titles](../../sdk/samples/scripts/csv_titles) | Python | `import_csv_titles`: an importer that turns CSV rows into timed text layers | Two rows, one with a quoted comma, become two text layers at their times |
-| [lower_third](../../sdk/samples/scripts/lower_third) | Slate Script | `lower_third`: an MCP action that builds an animated lower third | Three layers with four position keys each, as one undo step |
+| [lower_third](../../sdk/samples/scripts/lower_third) | Slate Script | `lower_third`: an MCP action that builds an animated lower third, and a Lower thirds panel with a button per speaker | Three layers with four position keys each, as one undo step; pressing the panel's Guest button builds that speaker's lower third |

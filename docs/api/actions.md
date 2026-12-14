@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 609 actions.
+There are 610 actions.
 
 ## Contents
 
@@ -14,7 +14,7 @@ There are 609 actions.
 - [Animation](#animation) (44)
 - [Effect](#effect) (321)
 - [Text](#text) (4)
-- [Plugin](#plugin) (5)
+- [Plugin](#plugin) (6)
 - [View](#view) (39)
 - [Window](#window) (6)
 - [Script](#script) (4)
@@ -8052,6 +8052,18 @@ Takes no arguments.
 | `style` | text | no | Style such as Bold or Italic; the layer's bold switch picks Bold or Regular when left out |
 
 ## Plugin
+
+### `plugin_panel_press`
+
+**Press a plugin panel item**. Presses a button or flips a checkbox in a panel a plugin added, the same as clicking it in the Plugin panels view. Script panels run the action the button names and return its result.
+
+- MCP tool: `slate_plugin_panel_press`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `panel` | text | yes | The panel's name or title, as plugin_list reports it |
+| `item` | text | yes | The label of the button or checkbox |
 
 ### `plugin_list`
 

@@ -28,6 +28,8 @@ namespace plugins {
 
 	bool script_action_apply ( int32_t plugin, const base::json& entry, base::writer& problem );
 
+	void script_panels_apply ( int32_t plugin, const base::json& manifest );
+
 	bool script_plugin_load ( const char* folder, base::writer& problem );
 
 	bool script_action_run ( const base::json& args, base::json& result, base::writer& error );

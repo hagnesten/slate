@@ -101,6 +101,24 @@ typedef struct slate_importer {
 	int ( *decode ) ( const slate_host* host, const unsigned char* data, long long size, slate_image* target );
 } slate_importer;
 
+typedef struct slate_ui slate_ui;
+
+typedef struct slate_ui_calls {
+	void ( *heading ) ( slate_ui* ui, const char* text );
+	void ( *text ) ( slate_ui* ui, const char* text );
+	int ( *button ) ( slate_ui* ui, const char* label );
+	int ( *toggle ) ( slate_ui* ui, const char* label, int on );
+	float ( *slider ) ( slate_ui* ui, const char* label, float value, float least, float most );
+	void ( *columns ) ( slate_ui* ui, int count );
+} slate_ui_calls;
+
+typedef struct slate_panel {
+	const char* name;
+	const char* title;
+	const char* about;
+	void ( *draw ) ( const slate_host* host, const slate_ui_calls* calls, slate_ui* ui );
+} slate_panel;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -111,6 +129,8 @@ typedef struct slate_plugin {
 	int action_count;
 	const slate_importer* importers;
 	int importer_count;
+	const slate_panel* panels;
+	int panel_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

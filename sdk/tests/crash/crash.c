@@ -29,6 +29,19 @@ int crash_run ( const slate_host* host, const char* arguments, char* result, int
 	return 1;
 }
 
+void crash_draw ( const slate_host* host, const slate_ui_calls* calls, slate_ui* ui ) {
+	( void ) host;
+
+	calls->heading ( ui, "Crash" );
+
+	if ( calls->button ( ui, "Crash now" ) )
+		*crash_nowhere = 3;
+}
+
+const slate_panel crash_panels [ 1 ] = {
+	{ "test_crash_panel", "Crash panel", "Crashes on purpose when its button is pressed.", crash_draw }
+};
+
 const slate_param crash_params [ 1 ] = {
 	{ "where", "0 crashes in a worker thread, 1 on the calling thread", SLATE_NUMBER, { 0.0f }, 0.0f, 1.0f }
 };
@@ -41,7 +54,7 @@ const slate_action crash_actions [ 1 ] = {
 	{ "test_crash_action", "Crash on purpose", "Crashes on purpose, to test that Slate catches crashing plugins.", 0, 0, 0, crash_run }
 };
 
-const slate_plugin crash_plugin = { SLATE_PLUGIN_VERSION, "Test Crash", "Crashes on purpose for Slate's tests.", crash_effects, 1, crash_actions, 1 };
+const slate_plugin crash_plugin = { SLATE_PLUGIN_VERSION, "Test Crash", "Crashes on purpose for Slate's tests.", crash_effects, 1, crash_actions, 1, 0, 0, crash_panels, 1 };
 
 SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host ) {
 	return host->version >= SLATE_PLUGIN_VERSION ? &crash_plugin : 0;

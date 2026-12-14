@@ -3,6 +3,7 @@
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "plugins/plugin_actions/plugin_actions.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
+#include "plugins/plugin_panels/plugin_panels.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -281,6 +282,28 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->panel_count < 0 || table->panel_count > 16 || ( table->panel_count > 0 && !table->panels ) ) {
+		problem.add ( "the plugin's list of panels is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->panel_count; i++ ) {
+		const slate_panel& one = table->panels [ i ];
+
+		if ( !one.name || !one.name [ 0 ] || !one.draw ) {
+			problem.add ( "panel " ).number ( i + 1 ).add ( " is missing its name or draw function" );
+
+			return false;
+		}
+
+		if ( panel_find ( one.name ) >= 0 ) {
+			problem.add ( "a panel named " ).add ( one.name ).add ( " already exists" );
+
+			return false;
+		}
+	}
+
 	for ( int32_t i = 0; i < table->action_count; i++ ) {
 		const slate_action& one = table->actions [ i ];
 
@@ -308,12 +331,16 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 	made.effects = table->effect_count;
 	made.actions = table->action_count;
 	made.importers = table->importer_count;
+	made.panels = table->panel_count;
 
 	for ( int32_t i = 0; i < table->effect_count; i++ )
 		plugin_effect_add ( index, i );
 
 	for ( int32_t i = 0; i < table->action_count; i++ )
 		plugin_action_add ( index, i );
+
+	for ( int32_t i = 0; i < table->panel_count; i++ )
+		panel_add_native ( index, i );
 
 	return true;
 }

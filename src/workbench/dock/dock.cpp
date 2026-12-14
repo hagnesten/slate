@@ -13,6 +13,7 @@
 #include "workbench/views/node_view/node_view.h"
 #include "workbench/views/scripts/scripts.h"
 #include "workbench/views/plugin_view/plugin_view.h"
+#include "workbench/views/plugin_panel_view/plugin_panel_view.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -64,6 +65,8 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		scripts_view ( area );
 	else if ( kind == studio::view_kind::PLUGINS )
 		plugin_view ( area );
+	else if ( kind == studio::view_kind::PLUGIN_PANELS )
+		plugin_panel_view ( area );
 	else
 		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 

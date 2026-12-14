@@ -17,6 +17,7 @@ A plugin is a shared library with the ending `.slx`: a DLL on Windows, a `.so` o
 - **Transitions and generators**, which are effects too: a transition hides the layer as a `completion` setting goes from 0 to 100, and a generator ignores the picture it is given.
 - **Actions**, which Slate lists with its own and offers over MCP as `slate_<name>`. An action gets its arguments as JSON and can run any of Slate's actions through the host.
 - **Importers** for still-picture formats Slate does not read itself, used for single pictures and numbered sequences.
+- **Panels** with headings, text, buttons, checkboxes and sliders, shown as tabs in the Plugin panels view and pressed from scripts with `plugin_panel_press`.
 
 Effects get the frame as linear-light, premultiplied 32-bit float RGBA, the time, frame rate and frame number, the draft scale and the settings. They can split their work across Slate's thread pool with `host->parallel`, ask how loud the composition's sound is around the frame with `host->loudness`, and take memory from Slate with `host->memory`.
 
@@ -36,6 +37,12 @@ Background and split renders run in other Slate processes; each one loads the sa
 
 The Plugins panel lists every loaded plugin with what it adds and an On button, and the files that could not be loaded with the reason. A plugin turned off after a crash shows the crash in red; pressing its button turns it back on. Choosing a plugin shows its file, how many times Slate called it and the effects, actions and importers it adds with their action names. Load plugin opens a file dialog. Put the panel in a workspace by dragging a panel's title onto a slot, or with `panel_place slot=right panel=plugins`. A [light version](../media/plugins_panel_light.png) of the picture is also in the docs.
 
+## The Plugin panels view
+
+![The Plugin panels view showing the Quick layers sample panel](../media/plugin_panels.png)
+
+Panels that plugins add appear as tabs in the Plugin panels view, one tab each, with the panel's own line of help under the tabs. Place it with `panel_place slot=right panel=plugin_panels`. A [light version](../media/plugin_panels_light.png) of the picture is also in the docs.
+
 ## Crashes
 
 Every call into a plugin, on the calling thread and on every worker thread of `host->parallel`, runs inside a guard. If the plugin crashes, Slate catches it, turns the plugin off, keeps the picture as it was before the effect, records the problem and carries on; the project is never lost. `plugin_list` shows the problem and `plugin_enable plugin=Name on=true` turns the plugin back on. The self-test `plugins_build_load_and_render` crashes a plugin on purpose on a worker thread, on the calling thread and in an action, and checks that Slate catches all three.
@@ -48,7 +55,8 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 | `plugin_load path=` | Loads one `.slx` file |
 | `plugin_enable plugin= on=` | Turns a plugin on or off |
 | `plugin_log` | What plugins wrote with `host->log`, and how many crashes were caught |
+| `plugin_panel_press panel= item=` | Presses a button or flips a checkbox in a plugin's panel |
 
 ## Not yet
 
-The interface will grow in later versions with movie importers and exporters, layer types, panels, menu items and tools, and GPU paths for effects.
+The interface will grow in later versions with movie importers and exporters, layer types, menu items and tools, and GPU paths for effects.

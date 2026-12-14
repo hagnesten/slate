@@ -1,6 +1,6 @@
 {
 	"name": "Lower Third",
-	"about": "Script plugin sample: an MCP action that builds an animated lower third, available to agents as slate_lower_third.",
+	"about": "Script plugin sample: an MCP action that builds an animated lower third, available to agents as slate_lower_third, and a panel with buttons that run it.",
 	"actions": [
 		{
 			"name": "lower_third",
@@ -11,6 +11,21 @@
 				{ "name": "name", "about": "The person's name", "required": true },
 				{ "name": "title", "about": "The line under the name" },
 				{ "name": "color", "about": "The bar's color" }
+			]
+		}
+	],
+	"panels": [
+		{
+			"name": "lower_thirds",
+			"title": "Lower thirds",
+			"about": "One click adds an animated lower third at the playhead.",
+			"items": [
+				{ "heading": "Speakers" },
+				{ "columns": 2 },
+				{ "button": "Host", "action": "lower_third", "arguments": { "name": "Sam Ortiz", "title": "Host" } },
+				{ "button": "Guest", "action": "lower_third", "arguments": { "name": "Robin Hale", "title": "Guest", "color": "#4aa3e6" } },
+				{ "columns": 1 },
+				{ "text": "Edit plugin.json to change the names; Slate reloads it while it runs." }
 			]
 		}
 	]

@@ -386,6 +386,7 @@
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
+    <ClCompile Include="src\plugins\plugin_panels\plugin_panels.cpp" />
     <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp" />
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp" />
     <ClCompile Include="src\proof\aac_proof\aac_proof.cpp" />
@@ -511,6 +512,7 @@
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
     <ClCompile Include="src\workbench\views\mixer\mixer.cpp" />
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp" />
+    <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_view\plugin_view.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
@@ -918,6 +920,7 @@
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />
+    <ClInclude Include="src\plugins\plugin_panels\plugin_panels.h" />
     <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h" />
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h" />
     <ClInclude Include="src\proof\aac_he_samples\aac_he_samples.h" />
@@ -1058,6 +1061,7 @@
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />
     <ClInclude Include="src\workbench\views\mixer\mixer.h" />
     <ClInclude Include="src\workbench\views\node_view\node_view.h" />
+    <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h" />
     <ClInclude Include="src\workbench\views\plugin_view\plugin_view.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />

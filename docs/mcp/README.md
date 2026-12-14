@@ -120,6 +120,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_plugin_load` | Loads a `.slx` plugin from `path` and returns what it adds. Its effects then work with `slate_effect_add` and their own `slate_fx_` tools, and its actions appear as `slate_` tools. See [docs/plugins](../plugins/README.md). |
 | `slate_plugin_enable` | Turns the `plugin` named on or off with `on`; a plugin that crashed is off until turned on again. |
 | `slate_plugin_log` | Returns the plugin `log` and how many plugin `crashes` were caught; `clear=true` empties the log. |
+| `slate_plugin_panel_press` | Presses the button or flips the checkbox labeled `item` in the plugin panel `panel`; for a script panel it returns the result of the action the button runs. |
 | `slate_scripts_set` | Shows a script in the Scripts panel's editor: `text` in a `language` (ssc, python or javascript), or a file at `path` whose ending picks the language. Leaves the project alone. |
 | `slate_scripts_run` | Runs the Scripts panel's script, the same as its Run button, as one undo step; optional `language` switches tabs first. Returns `output`, `failed`, `steps` and the `error_line` it marked. |
 | `slate_scripts_open` | Opens a script file in the Scripts panel from `path`, or from a file dialog when left out. |
