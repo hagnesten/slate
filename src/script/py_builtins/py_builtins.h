@@ -1,0 +1,158 @@
+#pragma once
+
+#include "script/vm/vm.h"
+
+namespace script {
+	constexpr int32_t py_base = 1000;
+
+	enum class py : int32_t {
+		PRINT,
+		LEN,
+		RANGE,
+		STR,
+		INT,
+		FLOAT,
+		BOOL,
+		LIST,
+		DICT,
+		TUPLE,
+		ABS,
+		MIN,
+		MAX,
+		SUM,
+		SORTED,
+		REVERSED,
+		ENUMERATE,
+		ZIP,
+		ANY,
+		ALL,
+		ROUND,
+		REPR,
+		MAP,
+		FILTER,
+		CHR,
+		ORD,
+		ISINSTANCE,
+		POW,
+		DIVMOD,
+		EXCEPTION,
+		LIST_APPEND,
+		LIST_EXTEND,
+		LIST_INSERT,
+		LIST_POP,
+		LIST_REMOVE,
+		LIST_INDEX,
+		LIST_COUNT,
+		LIST_SORT,
+		LIST_REVERSE,
+		LIST_CLEAR,
+		LIST_COPY,
+		STR_UPPER,
+		STR_LOWER,
+		STR_STRIP,
+		STR_LSTRIP,
+		STR_RSTRIP,
+		STR_SPLIT,
+		STR_JOIN,
+		STR_REPLACE,
+		STR_STARTSWITH,
+		STR_ENDSWITH,
+		STR_FIND,
+		STR_COUNT,
+		STR_FORMAT,
+		STR_TITLE,
+		STR_CAPITALIZE,
+		STR_ISDIGIT,
+		STR_ISALPHA,
+		STR_ZFILL,
+		DICT_KEYS,
+		DICT_VALUES,
+		DICT_ITEMS,
+		DICT_GET,
+		DICT_UPDATE,
+		DICT_POP,
+		DICT_SETDEFAULT,
+		DICT_CLEAR,
+		DICT_COPY,
+		MATH_SQRT,
+		MATH_FLOOR,
+		MATH_CEIL,
+		MATH_SIN,
+		MATH_COS,
+		MATH_TAN,
+		MATH_ATAN2,
+		MATH_LOG,
+		MATH_EXP,
+		MATH_POW,
+		MATH_FABS,
+		MATH_RADIANS,
+		MATH_DEGREES,
+		MATH_HYPOT,
+		MATH_ISCLOSE,
+		JSON_DUMPS,
+		JSON_LOADS,
+		SLATE_PROJECT,
+		FORMAT_VALUE,
+		SLICE,
+		DELETE,
+		COUNT
+	};
+
+	constexpr int32_t py_global_count = 29;
+
+	struct py_args {
+		value* items = nullptr;
+		int32_t count = 0;
+		value* named = nullptr;
+	};
+
+	extern const char* const py_names [ static_cast < int32_t > ( py::COUNT ) ];
+
+	value py_native ( heap& memory, py which, const char* text );
+
+	value py_global ( machine& m, const char* name );
+
+	py py_method_find ( const value& self, const char* name, bool& found );
+
+	bool py_module_member ( machine& m, const char* module, const char* member, value& out );
+
+	void py_str ( const value& one, base::writer& out );
+
+	void py_repr ( const value& one, base::writer& out );
+
+	void py_json ( const value& one, base::writer& out );
+
+	bool py_iterate ( machine& m, const value& from, base::list < value >& out );
+
+	bool py_call_value ( machine& m, const value& callee, const value* args, int32_t count, value& out );
+
+	bool py_format_spec ( machine& m, const value& one, const char* spec, base::writer& out );
+
+	double py_round_even ( double value, int64_t places );
+
+	uint64_t py_multiply_mod ( uint64_t a, uint64_t b, uint64_t modulus );
+
+	value py_keyword ( const py_args& given, const char* name );
+
+	bool py_need ( machine& m, const char* name, const py_args& given, int32_t least, int32_t most );
+
+	value py_new_text ( machine& m, base::writer& text );
+
+	bool py_less ( machine& m, const value& a, const value& b, bool& out );
+
+	bool py_sort ( machine& m, base::list < value >& items, base::list < value >& keys, bool reverse );
+
+	bool py_text_method ( machine& m, py which, py_args& given, value& out );
+
+	bool py_list_method ( machine& m, py which, py_args& given, value& out );
+
+	bool py_dict_method ( machine& m, py which, py_args& given, value& out );
+
+	bool py_math ( machine& m, py which, py_args& given, value& out );
+
+	bool py_format_method ( machine& m, py_args& given, value& out );
+
+	bool py_slice_value ( machine& m, py_args& given, value& out );
+
+	bool py_call ( machine& m, int32_t code, const char* text, value* args, int32_t count, value& out );
+}

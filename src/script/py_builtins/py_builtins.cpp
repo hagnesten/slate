@@ -1,0 +1,2192 @@
+#include "script/py_builtins/py_builtins.h"
+#include "script/builtins/builtins.h"
+#include "actions/registry/registry.h"
+#include "comp/project/project.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__" };
+
+script::value script::py_native ( heap& memory, py which, const char* text ) {
+	value made;
+
+	made.type = kind::NATIVE;
+	made.ref = heap_new ( memory, kind::NATIVE );
+	made.ref->native = py_base + static_cast < int32_t > ( which );
+	made.ref->text = base::text ( text );
+
+	return made;
+}
+
+script::value script::py_global ( machine& m, const char* name ) {
+	for ( int32_t i = 0; i < py_global_count; i++ )
+		if ( base::equal ( py_names [ i ], name ) )
+			return py_native ( *m.memory, static_cast < py > ( i ), name );
+
+	if ( base::equal ( name, "format" ) )
+		return py_native ( *m.memory, py::FORMAT_VALUE, name );
+
+	if ( base::equal ( name, "__slice__" ) )
+		return py_native ( *m.memory, py::SLICE, name );
+
+	if ( base::equal ( name, "__delete__" ) )
+		return py_native ( *m.memory, py::DELETE, name );
+
+	if ( base::equal ( name, "__name__" ) )
+		return make_text ( *m.memory, "__main__" );
+
+	for ( int32_t i = 0; i < error_type_count; i++ )
+		if ( base::equal ( error_types [ i ], name ) && !base::equal ( name, "Error" ) && !base::equal ( name, "SlateError" ) )
+			return py_native ( *m.memory, py::EXCEPTION, name );
+
+	if ( base::equal ( name, "MemoryError" ) )
+		return py_native ( *m.memory, py::EXCEPTION, name );
+
+	return make_none ( );
+}
+
+script::py script::py_method_find ( const value& self, const char* name, bool& found ) {
+	int32_t first = -1;
+	int32_t last = -1;
+
+	found = false;
+
+	if ( self.type == kind::LIST && self.ref->frozen ) {
+		if ( base::equal ( name, "index" ) || base::equal ( name, "count" ) ) {
+			found = true;
+
+			return base::equal ( name, "index" ) ? py::LIST_INDEX : py::LIST_COUNT;
+		}
+
+		return py::COUNT;
+	}
+
+	if ( self.type == kind::LIST ) {
+		first = static_cast < int32_t > ( py::LIST_APPEND );
+		last = static_cast < int32_t > ( py::LIST_COPY );
+	} else if ( self.type == kind::TEXT ) {
+		first = static_cast < int32_t > ( py::STR_UPPER );
+		last = static_cast < int32_t > ( py::STR_ZFILL );
+	} else if ( self.type == kind::MAP ) {
+		first = static_cast < int32_t > ( py::DICT_KEYS );
+		last = static_cast < int32_t > ( py::DICT_COPY );
+	}
+
+	for ( int32_t i = first; i >= 0 && i <= last; i++ ) {
+		if ( base::equal ( py_names [ i ], name ) ) {
+			found = true;
+
+			return static_cast < py > ( i );
+		}
+	}
+
+	return py::COUNT;
+}
+
+bool script::py_module_member ( machine& m, const char* module, const char* member, value& out ) {
+	if ( base::equal ( module, "slate" ) ) {
+		if ( base::equal ( member, "project" ) ) {
+			out = py_native ( *m.memory, py::SLATE_PROJECT, member );
+
+			return true;
+		}
+
+		out = action_value ( *m.memory, member );
+
+		return out.type != kind::NONE;
+	}
+
+	if ( base::equal ( module, "math" ) ) {
+		const char* constants [ 5 ] = { "pi", "e", "tau", "inf", "nan" };
+		const double values [ 5 ] = { 3.141592653589793, 2.718281828459045, 6.283185307179586, 1.0e308 * 10.0, 0.0 };
+
+		for ( int32_t i = 0; i < 5; i++ ) {
+			if ( base::equal ( member, constants [ i ] ) ) {
+				double zero = 0.0;
+
+				out = make_real ( i == 4 ? zero / zero : values [ i ] );
+
+				return true;
+			}
+		}
+
+		for ( int32_t i = static_cast < int32_t > ( py::MATH_SQRT ); i <= static_cast < int32_t > ( py::MATH_ISCLOSE ); i++ ) {
+			if ( base::equal ( py_names [ i ], member ) ) {
+				out = py_native ( *m.memory, static_cast < py > ( i ), member );
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	if ( base::equal ( module, "json" ) ) {
+		if ( base::equal ( member, "dumps" ) || base::equal ( member, "loads" ) ) {
+			out = py_native ( *m.memory, base::equal ( member, "dumps" ) ? py::JSON_DUMPS : py::JSON_LOADS, member );
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+void script::py_str ( const value& one, base::writer& out ) {
+	write_value_in ( one, out, false, style::PYTHON );
+}
+
+void script::py_repr ( const value& one, base::writer& out ) {
+	write_value_in ( one, out, true, style::PYTHON );
+}
+
+void script::py_json ( const value& one, base::writer& out ) {
+	switch ( one.type ) {
+		case kind::NONE:
+			out.add ( "null" );
+			break;
+		case kind::BOOL:
+			out.add ( one.flag ? "true" : "false" );
+			break;
+		case kind::INT:
+			out.number ( one.whole );
+			break;
+		case kind::REAL:
+			if ( one.real != one.real )
+				out.add ( "NaN" );
+			else if ( one.real > 1.7976931348623157e308 )
+				out.add ( "Infinity" );
+			else if ( one.real < -1.7976931348623157e308 )
+				out.add ( "-Infinity" );
+			else
+				base::write_shortest ( out, one.real );
+
+			break;
+		case kind::TEXT: {
+			const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+
+			out.letter ( '"' );
+
+			for ( int32_t i = 0; text [ i ]; ) {
+				uint32_t code = 0;
+				int32_t size = base::next_code ( text + i, code );
+				char one_letter = text [ i ];
+
+				if ( size <= 0 )
+					size = 1;
+
+				if ( one_letter == '"' || one_letter == '\\' )
+					out.letter ( '\\' ).letter ( one_letter );
+				else if ( one_letter == '\n' )
+					out.add ( "\\n" );
+				else if ( one_letter == '\t' )
+					out.add ( "\\t" );
+				else if ( one_letter == '\r' )
+					out.add ( "\\r" );
+				else if ( code < 0x20 || code >= 0x7f ) {
+					if ( code > 0xffff ) {
+						uint32_t rest = code - 0x10000;
+
+						out.add ( "\\u" ).hex ( 0xd800 + ( rest >> 10 ), 4 ).add ( "\\u" ).hex ( 0xdc00 + ( rest & 0x3ff ), 4 );
+					} else {
+						out.add ( "\\u" ).hex ( code, 4 );
+					}
+				} else {
+					out.letter ( one_letter );
+				}
+
+				i += size;
+			}
+
+			out.letter ( '"' );
+			break;
+		}
+		case kind::LIST:
+			out.add ( "[" );
+
+			for ( int32_t i = 0; i < one.ref->items.count ( ); i++ ) {
+				if ( i > 0 )
+					out.add ( ", " );
+
+				py_json ( one.ref->items [ i ], out );
+			}
+
+			out.add ( "]" );
+			break;
+		case kind::MAP:
+			out.add ( "{" );
+
+			for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
+				if ( i > 0 )
+					out.add ( ", " );
+
+				if ( one.ref->keys [ i ].type == kind::TEXT ) {
+					py_json ( one.ref->keys [ i ], out );
+				} else {
+					base::writer key;
+
+					py_json ( one.ref->keys [ i ], key );
+					out.letter ( '"' ).add ( key.get ( ) ).letter ( '"' );
+				}
+
+				out.add ( ": " );
+				py_json ( one.ref->items [ i ], out );
+			}
+
+			out.add ( "}" );
+			break;
+		default:
+			out.add ( "null" );
+			break;
+	}
+}
+
+bool script::py_iterate ( machine& m, const value& from, base::list < value >& out ) {
+	out.clear ( );
+
+	if ( from.type == kind::LIST ) {
+		for ( const value& each : from.ref->items )
+			out.push ( each );
+
+		return true;
+	}
+
+	if ( from.type == kind::MAP ) {
+		for ( const value& each : from.ref->keys )
+			out.push ( each );
+
+		return true;
+	}
+
+	if ( from.type == kind::TEXT ) {
+		for ( int32_t i = 0; i < from.ref->text.size; i++ )
+			out.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
+
+		return true;
+	}
+
+	base::writer text;
+
+	text.add ( "'" ).add ( type_name_in ( from, style::PYTHON ) ).add ( "' object is not iterable" );
+
+	return vm_raise ( m, "TypeError", text.get ( ) );
+}
+
+bool script::py_call_value ( machine& m, const value& callee, const value* args, int32_t count, value& out ) {
+	int32_t depth = m.frames.count ( );
+
+	m.stack.push ( callee );
+
+	for ( int32_t i = 0; i < count; i++ )
+		m.stack.push ( args [ i ] );
+
+	if ( !vm_call ( m, count, false ) )
+		return false;
+
+	if ( m.frames.count ( ) > depth && !vm_run ( m ) )
+		return false;
+
+	out = vm_pop ( m );
+
+	return true;
+}
+
+bool script::py_less ( machine& m, const value& a, const value& b, bool& out ) {
+	value result;
+
+	if ( !vm_binary ( m, op::LESS, a, b, result ) )
+		return false;
+
+	out = result.flag;
+
+	return true;
+}
+
+bool script::py_sort ( machine& m, base::list < value >& items, base::list < value >& keys, bool reverse ) {
+	int32_t count = items.count ( );
+	base::list < value > held_items;
+	base::list < value > held_keys;
+
+	held_items.resize ( count );
+	held_keys.resize ( count );
+
+	for ( int32_t width = 1; width < count; width *= 2 ) {
+		for ( int32_t low = 0; low < count; low += width * 2 ) {
+			int32_t middle = base::least ( low + width, count );
+			int32_t high = base::least ( low + width * 2, count );
+			int32_t left = low;
+			int32_t right = middle;
+			int32_t place = low;
+
+			while ( left < middle || right < high ) {
+				bool take_right = false;
+
+				if ( left >= middle ) {
+					take_right = true;
+				} else if ( right < high ) {
+					bool less = false;
+
+					if ( !py_less ( m, reverse ? keys [ left ] : keys [ right ], reverse ? keys [ right ] : keys [ left ], less ) )
+						return false;
+
+					take_right = less;
+				}
+
+				if ( take_right ) {
+					held_items [ place ] = items [ right ];
+					held_keys [ place++ ] = keys [ right++ ];
+				} else {
+					held_items [ place ] = items [ left ];
+					held_keys [ place++ ] = keys [ left++ ];
+				}
+			}
+		}
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			items [ i ] = held_items [ i ];
+			keys [ i ] = held_keys [ i ];
+		}
+	}
+
+	return true;
+}
+
+uint64_t script::py_multiply_mod ( uint64_t a, uint64_t b, uint64_t modulus ) {
+	uint64_t result = 0;
+
+	a %= modulus;
+
+	while ( b > 0 ) {
+		if ( b & 1 )
+			result = result >= modulus - a ? result - ( modulus - a ) : result + a;
+
+		a = a >= modulus - a ? a - ( modulus - a ) : a + a;
+		b >>= 1;
+	}
+
+	return result;
+}
+
+double script::py_round_even ( double value, int64_t places ) {
+	return base::round_decimal ( value, places );
+}
+
+script::value script::py_keyword ( const py_args& given, const char* name ) {
+	if ( !given.named )
+		return vm_missing ( );
+
+	for ( int32_t i = 0; i < given.named->ref->keys.count ( ); i++ )
+		if ( given.named->ref->keys [ i ].ref->text.is ( name ) )
+			return given.named->ref->items [ i ];
+
+	return vm_missing ( );
+}
+
+bool script::py_need ( machine& m, const char* name, const py_args& given, int32_t least, int32_t most ) {
+	if ( given.count >= least && given.count <= most )
+		return true;
+
+	base::writer text;
+
+	if ( least == most )
+		text.add ( name ).add ( "() takes exactly " ).number ( least ).add ( least == 1 ? " argument (" : " arguments (" ).number ( given.count ).add ( " given)" );
+	else if ( given.count < least )
+		text.add ( name ).add ( " expected at least " ).number ( least ).add ( least == 1 ? " argument, got " : " arguments, got " ).number ( given.count );
+	else
+		text.add ( name ).add ( " expected at most " ).number ( most ).add ( most == 1 ? " argument, got " : " arguments, got " ).number ( given.count );
+
+	return vm_raise ( m, "TypeError", text.get ( ) );
+}
+
+script::value script::py_new_text ( machine& m, base::writer& text ) {
+	return make_text ( *m.memory, text.size ( ) ? text.get ( ) : "", text.size ( ) );
+}
+
+bool script::py_format_spec ( machine& m, const value& one, const char* spec, base::writer& out ) {
+	char fill = ' ';
+	char align = 0;
+	char sign = '-';
+	bool zero = false;
+	bool grouping = false;
+	int64_t width = 0;
+	int64_t precision = -1;
+	char type = 0;
+	int32_t at = 0;
+
+	if ( spec [ 0 ] && ( spec [ 1 ] == '<' || spec [ 1 ] == '>' || spec [ 1 ] == '^' || spec [ 1 ] == '=' ) ) {
+		fill = spec [ 0 ];
+		align = spec [ 1 ];
+		at = 2;
+	} else if ( spec [ 0 ] == '<' || spec [ 0 ] == '>' || spec [ 0 ] == '^' || spec [ 0 ] == '=' ) {
+		align = spec [ 0 ];
+		at = 1;
+	}
+
+	if ( spec [ at ] == '+' || spec [ at ] == '-' || spec [ at ] == ' ' )
+		sign = spec [ at++ ];
+
+	if ( spec [ at ] == '0' ) {
+		zero = true;
+		at++;
+	}
+
+	while ( spec [ at ] >= '0' && spec [ at ] <= '9' )
+		width = width * 10 + ( spec [ at++ ] - '0' );
+
+	if ( spec [ at ] == ',' || spec [ at ] == '_' ) {
+		grouping = true;
+		at++;
+	}
+
+	if ( spec [ at ] == '.' ) {
+		precision = 0;
+		at++;
+
+		while ( spec [ at ] >= '0' && spec [ at ] <= '9' )
+			precision = precision * 10 + ( spec [ at++ ] - '0' );
+	}
+
+	if ( spec [ at ] )
+		type = spec [ at++ ];
+
+	if ( spec [ at ] ) {
+		base::writer text;
+
+		text.add ( "Invalid format specifier '" ).add ( spec ).add ( "'" );
+
+		return vm_raise ( m, "ValueError", text.get ( ) );
+	}
+
+	base::writer body;
+	bool negative = false;
+	bool number = one.type == kind::INT || one.type == kind::REAL || one.type == kind::BOOL;
+
+	if ( one.type == kind::TEXT || ( !number && type == 0 ) ) {
+		if ( type != 0 && type != 's' )
+			return vm_raise ( m, "ValueError", "Unknown format code for object of type 'str'" );
+
+		py_str ( one, body );
+
+		if ( precision >= 0 && body.size ( ) > precision ) {
+			base::writer cut;
+
+			cut.add ( body.get ( ), static_cast < int32_t > ( precision ) );
+			body.clear ( );
+			body.add ( cut.size ( ) ? cut.get ( ) : "" );
+		}
+
+		if ( !align )
+			align = '<';
+	} else if ( number ) {
+		double real = as_real ( one );
+		bool whole = one.type != kind::REAL;
+
+		if ( type == 0 )
+			type = whole ? 'd' : ( precision >= 0 ? 'g' : 0 );
+
+		if ( ( type == 'd' || type == 'x' || type == 'X' || type == 'b' || type == 'o' || type == 'c' ) && !whole ) {
+			base::writer text;
+
+			text.add ( "Unknown format code '" ).letter ( type ).add ( "' for object of type 'float'" );
+
+			return vm_raise ( m, "ValueError", text.get ( ) );
+		}
+
+		negative = real < 0.0 || ( whole && one.type == kind::INT && one.whole < 0 );
+
+		if ( negative )
+			real = -real;
+
+		if ( type == 'd' ) {
+			uint64_t value = one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : static_cast < uint64_t > ( one.whole < 0 ? -( one.whole + 1 ) : one.whole ) + ( one.whole < 0 ? 1u : 0u );
+			base::writer digits;
+
+			digits.number ( static_cast < int64_t > ( value ) );
+
+			for ( int32_t i = 0; i < digits.size ( ); i++ ) {
+				if ( grouping && i > 0 && ( digits.size ( ) - i ) % 3 == 0 )
+					body.letter ( ',' );
+
+				body.letter ( digits.get ( ) [ i ] );
+			}
+		} else if ( type == 'x' || type == 'X' || type == 'b' || type == 'o' ) {
+			uint64_t value = static_cast < uint64_t > ( one.whole < 0 ? -one.whole : one.whole );
+			int32_t radix = type == 'b' ? 2 : type == 'o' ? 8 : 16;
+			char digits [ 70 ];
+			int32_t count = 0;
+
+			do {
+				uint64_t digit = value % static_cast < uint64_t > ( radix );
+
+				digits [ count++ ] = static_cast < char > ( digit < 10 ? '0' + digit : ( type == 'X' ? 'A' : 'a' ) + digit - 10 );
+				value /= static_cast < uint64_t > ( radix );
+			} while ( value > 0 );
+
+			while ( count > 0 )
+				body.letter ( digits [ --count ] );
+		} else if ( type == 'f' || type == 'F' || type == '%' ) {
+			double shown = type == '%' ? real * 100.0 : real;
+			base::writer digits;
+
+			digits.fixed ( py_round_even ( shown, precision < 0 ? 6 : precision ), static_cast < int32_t > ( precision < 0 ? 6 : precision ) );
+
+			const char* text = digits.get ( );
+			int32_t point = base::find ( text, "." );
+			int32_t whole_size = point < 0 ? digits.size ( ) : point;
+
+			for ( int32_t i = 0; i < digits.size ( ); i++ ) {
+				if ( grouping && i > 0 && i < whole_size && ( whole_size - i ) % 3 == 0 )
+					body.letter ( ',' );
+
+				body.letter ( text [ i ] );
+			}
+
+			if ( type == '%' )
+				body.letter ( '%' );
+		} else if ( type == 'e' || type == 'E' ) {
+			int64_t places = precision < 0 ? 6 : precision;
+			int32_t exponent = 0;
+			double scaled = real;
+
+			while ( scaled >= 10.0 ) {
+				scaled /= 10.0;
+				exponent++;
+			}
+
+			while ( scaled > 0.0 && scaled < 1.0 ) {
+				scaled *= 10.0;
+				exponent--;
+			}
+
+			scaled = py_round_even ( scaled, places );
+
+			if ( scaled >= 10.0 ) {
+				scaled /= 10.0;
+				exponent++;
+			}
+
+			body.fixed ( scaled, static_cast < int32_t > ( places ) ).letter ( type ).letter ( exponent < 0 ? '-' : '+' );
+
+			if ( exponent > -10 && exponent < 10 )
+				body.letter ( '0' );
+
+			body.number ( exponent < 0 ? -exponent : exponent );
+		} else if ( type == 'g' || type == 'G' || type == 0 ) {
+			if ( precision < 0 ) {
+				base::write_shortest ( body, real );
+
+				if ( type != 0 && base::ends ( body.get ( ), ".0" ) ) {
+					base::writer cut;
+
+					cut.add ( body.get ( ), body.size ( ) - 2 );
+					body.clear ( );
+					body.add ( cut.get ( ) );
+				}
+			} else {
+				int64_t digits = precision == 0 ? 1 : precision;
+				int32_t exponent = 0;
+				double scaled = real;
+
+				while ( scaled >= 10.0 ) {
+					scaled /= 10.0;
+					exponent++;
+				}
+
+				while ( scaled > 0.0 && scaled < 1.0 ) {
+					scaled *= 10.0;
+					exponent--;
+				}
+
+				if ( exponent < -4 || exponent >= digits ) {
+					base::writer pattern;
+
+					pattern.add ( "." ).number ( digits - 1 ).add ( "e" );
+
+					if ( !py_format_spec ( m, make_real ( real ), pattern.get ( ), body ) )
+						return false;
+				} else {
+					base::writer fixed;
+
+					fixed.fixed ( py_round_even ( real, digits - 1 - exponent ), static_cast < int32_t > ( digits - 1 - exponent < 0 ? 0 : digits - 1 - exponent ) );
+
+					const char* text = fixed.get ( );
+					int32_t size = fixed.size ( );
+
+					if ( base::find ( text, "." ) >= 0 ) {
+						while ( size > 0 && text [ size - 1 ] == '0' )
+							size--;
+
+						if ( size > 0 && text [ size - 1 ] == '.' )
+							size--;
+					}
+
+					body.add ( text, size );
+				}
+			}
+		} else {
+			base::writer text;
+
+			text.add ( "Unknown format code '" ).letter ( type ).add ( "' for object of type '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "'" );
+
+			return vm_raise ( m, "ValueError", text.get ( ) );
+		}
+
+		if ( !align )
+			align = zero ? '=' : '>';
+
+		if ( zero )
+			fill = '0';
+	} else {
+		py_str ( one, body );
+	}
+
+	base::writer head;
+
+	if ( number ) {
+		if ( negative )
+			head.letter ( '-' );
+		else if ( sign == '+' )
+			head.letter ( '+' );
+		else if ( sign == ' ' )
+			head.letter ( ' ' );
+	}
+
+	int64_t size = head.size ( ) + body.size ( );
+	int64_t pad = width > size ? width - size : 0;
+	int64_t left = align == '<' ? 0 : align == '^' ? pad / 2 : pad;
+	int64_t right = pad - left;
+
+	if ( align == '=' ) {
+		out.add ( head.size ( ) ? head.get ( ) : "" );
+
+		for ( int64_t i = 0; i < pad; i++ )
+			out.letter ( fill );
+
+		out.add ( body.size ( ) ? body.get ( ) : "" );
+
+		return true;
+	}
+
+	for ( int64_t i = 0; i < left; i++ )
+		out.letter ( fill );
+
+	out.add ( head.size ( ) ? head.get ( ) : "" ).add ( body.size ( ) ? body.get ( ) : "" );
+
+	for ( int64_t i = 0; i < right; i++ )
+		out.letter ( fill );
+
+	return true;
+}
+
+bool script::py_format_method ( machine& m, py_args& given, value& out ) {
+	const char* pattern = given.items [ 0 ].ref->text.get ( ) ? given.items [ 0 ].ref->text.get ( ) : "";
+	base::writer text;
+	int32_t next = 1;
+
+	for ( int32_t i = 0; pattern [ i ]; i++ ) {
+		if ( ( pattern [ i ] == '{' && pattern [ i + 1 ] == '{' ) || ( pattern [ i ] == '}' && pattern [ i + 1 ] == '}' ) ) {
+			text.letter ( pattern [ i ] );
+			i++;
+			continue;
+		}
+
+		if ( pattern [ i ] != '{' ) {
+			text.letter ( pattern [ i ] );
+			continue;
+		}
+
+		int32_t end = i + 1;
+
+		while ( pattern [ end ] && pattern [ end ] != '}' )
+			end++;
+
+		if ( !pattern [ end ] )
+			return vm_raise ( m, "ValueError", "Single '{' encountered in format string" );
+
+		base::writer field;
+		base::writer spec;
+		bool in_spec = false;
+		bool repr = false;
+
+		for ( int32_t k = i + 1; k < end; k++ ) {
+			if ( !in_spec && pattern [ k ] == ':' )
+				in_spec = true;
+			else if ( !in_spec && pattern [ k ] == '!' && pattern [ k + 1 ] == 'r' )
+				repr = true, k++;
+			else if ( in_spec )
+				spec.letter ( pattern [ k ] );
+			else
+				field.letter ( pattern [ k ] );
+		}
+
+		value item;
+		int64_t index = 0;
+
+		if ( !field.size ( ) ) {
+			if ( next >= given.count )
+				return vm_raise ( m, "IndexError", "Replacement index out of range for positional args tuple" );
+
+			item = given.items [ next++ ];
+		} else if ( base::parse_whole ( field.get ( ), index ) ) {
+			if ( index + 1 >= given.count )
+				return vm_raise ( m, "IndexError", "Replacement index out of range for positional args tuple" );
+
+			item = given.items [ index + 1 ];
+		} else {
+			item = py_keyword ( given, field.get ( ) );
+
+			if ( vm_is_missing ( item ) ) {
+				base::writer message;
+
+				message.add ( "'" ).add ( field.get ( ) ).add ( "'" );
+
+				return vm_raise ( m, "KeyError", message.get ( ) );
+			}
+		}
+
+		if ( repr ) {
+			base::writer shown;
+
+			py_repr ( item, shown );
+			item = py_new_text ( m, shown );
+		}
+
+		if ( !py_format_spec ( m, item, spec.size ( ) ? spec.get ( ) : "", text ) )
+			return false;
+
+		i = end;
+	}
+
+	out = py_new_text ( m, text );
+
+	return true;
+}
+
+bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
+	const value& from = given.items [ 0 ];
+
+	if ( from.type != kind::LIST && from.type != kind::TEXT ) {
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( from, style::PYTHON ) ).add ( "' object is not subscriptable" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	for ( int32_t i = 1; i < 4; i++ ) {
+		if ( given.items [ i ].type != kind::NONE && given.items [ i ].type != kind::INT )
+			return vm_raise ( m, "TypeError", "slice indices must be integers or None or have an __index__ method" );
+	}
+
+	int64_t size = from.type == kind::LIST ? from.ref->items.count ( ) : from.ref->text.size;
+	int64_t step = given.items [ 3 ].type == kind::INT ? given.items [ 3 ].whole : 1;
+
+	if ( step == 0 )
+		return vm_raise ( m, "ValueError", "slice step cannot be zero" );
+
+	int64_t start = 0;
+	int64_t stop = 0;
+
+	if ( given.items [ 1 ].type == kind::INT ) {
+		start = given.items [ 1 ].whole < 0 ? given.items [ 1 ].whole + size : given.items [ 1 ].whole;
+		start = step > 0 ? base::clamp ( start, 0ll, size ) : base::clamp ( start, -1ll, size - 1 );
+	} else {
+		start = step > 0 ? 0 : size - 1;
+	}
+
+	if ( given.items [ 2 ].type == kind::INT ) {
+		stop = given.items [ 2 ].whole < 0 ? given.items [ 2 ].whole + size : given.items [ 2 ].whole;
+		stop = step > 0 ? base::clamp ( stop, 0ll, size ) : base::clamp ( stop, -1ll, size - 1 );
+	} else {
+		stop = step > 0 ? size : -1;
+	}
+
+	if ( from.type == kind::TEXT ) {
+		base::writer text;
+
+		for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
+			text.letter ( from.ref->text.get ( ) [ i ] );
+
+		out = py_new_text ( m, text );
+
+		return true;
+	}
+
+	out = make_list ( *m.memory );
+	out.ref->frozen = from.ref->frozen;
+
+	for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
+		out.ref->items.push ( from.ref->items [ static_cast < int32_t > ( i ) ] );
+
+	return true;
+}
+
+bool script::py_text_method ( machine& m, py which, py_args& given, value& out ) {
+	const value& self = given.items [ 0 ];
+	const char* text = self.ref->text.get ( ) ? self.ref->text.get ( ) : "";
+	int32_t size = self.ref->text.size;
+	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+	base::writer made;
+
+	switch ( which ) {
+		case py::STR_UPPER:
+		case py::STR_LOWER:
+		case py::STR_TITLE:
+		case py::STR_CAPITALIZE: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			bool start = true;
+
+			for ( int32_t i = 0; i < size; i++ ) {
+				char one = text [ i ];
+				bool letter = ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' );
+
+				if ( which == py::STR_UPPER )
+					one = base::upper ( one );
+				else if ( which == py::STR_LOWER )
+					one = base::lower ( one );
+				else if ( which == py::STR_TITLE )
+					one = start ? base::upper ( one ) : base::lower ( one );
+				else
+					one = i == 0 ? base::upper ( one ) : base::lower ( one );
+
+				made.letter ( one );
+				start = !letter;
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_STRIP:
+		case py::STR_LSTRIP:
+		case py::STR_RSTRIP: {
+			if ( !py_need ( m, name, given, 1, 2 ) )
+				return false;
+
+			const char* chars = given.count == 2 && given.items [ 1 ].type == kind::TEXT ? given.items [ 1 ].ref->text.get ( ) : " \t\n\r\f\v";
+			int32_t first = 0;
+			int32_t last = size;
+
+			if ( which != py::STR_RSTRIP )
+				while ( first < last && base::find ( chars ? chars : "", base::text ( text + first, 1 ).get ( ) ) >= 0 )
+					first++;
+
+			if ( which != py::STR_LSTRIP )
+				while ( last > first && base::find ( chars ? chars : "", base::text ( text + last - 1, 1 ).get ( ) ) >= 0 )
+					last--;
+
+			out = make_text ( *m.memory, text + first, last - first );
+
+			return true;
+		}
+		case py::STR_SPLIT: {
+			if ( !py_need ( m, name, given, 1, 3 ) )
+				return false;
+
+			value sep = given.count >= 2 ? given.items [ 1 ] : py_keyword ( given, "sep" );
+			value limit = given.count >= 3 ? given.items [ 2 ] : py_keyword ( given, "maxsplit" );
+			int64_t most = limit.type == kind::INT ? limit.whole : -1;
+
+			out = make_list ( *m.memory );
+
+			if ( sep.type != kind::TEXT ) {
+				int32_t i = 0;
+
+				while ( i < size ) {
+					while ( i < size && ( text [ i ] == ' ' || text [ i ] == '\t' || text [ i ] == '\n' || text [ i ] == '\r' ) )
+						i++;
+
+					if ( i >= size )
+						break;
+
+					int32_t start = i;
+
+					if ( most >= 0 && out.ref->items.count ( ) >= most ) {
+						int32_t end = size;
+
+						while ( end > start && ( text [ end - 1 ] == ' ' || text [ end - 1 ] == '\t' || text [ end - 1 ] == '\n' ) )
+							end--;
+
+						out.ref->items.push ( make_text ( *m.memory, text + start, end - start ) );
+
+						break;
+					}
+
+					while ( i < size && !( text [ i ] == ' ' || text [ i ] == '\t' || text [ i ] == '\n' || text [ i ] == '\r' ) )
+						i++;
+
+					out.ref->items.push ( make_text ( *m.memory, text + start, i - start ) );
+				}
+
+				return true;
+			}
+
+			if ( sep.ref->text.size == 0 )
+				return vm_raise ( m, "ValueError", "empty separator" );
+
+			int32_t start = 0;
+
+			for ( int32_t i = 0; i <= size; i++ ) {
+				bool cut = i < size && base::starts ( text + i, sep.ref->text.get ( ) ) && ( most < 0 || out.ref->items.count ( ) < most );
+
+				if ( i == size || cut ) {
+					out.ref->items.push ( make_text ( *m.memory, text + start, i - start ) );
+
+					if ( cut ) {
+						i += sep.ref->text.size - 1;
+						start = i + 1;
+					}
+				}
+			}
+
+			return true;
+		}
+		case py::STR_JOIN: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			base::list < value > items;
+
+			if ( !py_iterate ( m, given.items [ 1 ], items ) )
+				return false;
+
+			for ( int32_t i = 0; i < items.count ( ); i++ ) {
+				if ( items [ i ].type != kind::TEXT ) {
+					base::writer message;
+
+					message.add ( "sequence item " ).number ( i ).add ( ": expected str instance, " ).add ( type_name_in ( items [ i ], style::PYTHON ) ).add ( " found" );
+
+					return vm_raise ( m, "TypeError", message.get ( ) );
+				}
+
+				if ( i > 0 )
+					made.add ( text, size );
+
+				made.add ( items [ i ].ref->text.get ( ) ? items [ i ].ref->text.get ( ) : "", items [ i ].ref->text.size );
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_REPLACE: {
+			if ( !py_need ( m, name, given, 3, 4 ) || given.items [ 1 ].type != kind::TEXT || given.items [ 2 ].type != kind::TEXT )
+				return m.failed ? false : vm_raise ( m, "TypeError", "replace() arguments must be str" );
+
+			const char* find = given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "";
+			int32_t find_size = given.items [ 1 ].ref->text.size;
+			int64_t most = given.count == 4 && given.items [ 3 ].type == kind::INT ? given.items [ 3 ].whole : -1;
+			int64_t done = 0;
+
+			for ( int32_t i = 0; i <= size; i++ ) {
+				if ( ( most < 0 || done < most ) && ( find_size == 0 || ( i < size && base::starts ( text + i, find ) ) ) ) {
+					made.add ( given.items [ 2 ].ref->text.get ( ) ? given.items [ 2 ].ref->text.get ( ) : "", given.items [ 2 ].ref->text.size );
+					done++;
+
+					if ( find_size > 0 ) {
+						i += find_size - 1;
+						continue;
+					}
+				}
+
+				if ( i < size )
+					made.letter ( text [ i ] );
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_STARTSWITH:
+		case py::STR_ENDSWITH: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			base::list < value > options;
+
+			if ( given.items [ 1 ].type == kind::LIST )
+				options = given.items [ 1 ].ref->items;
+			else
+				options.push ( given.items [ 1 ] );
+
+			bool found = false;
+
+			for ( const value& each : options ) {
+				if ( each.type != kind::TEXT ) {
+					base::writer message;
+
+					message.add ( name ).add ( " first arg must be str or a tuple of str, not " ).add ( type_name_in ( each, style::PYTHON ) );
+
+					return vm_raise ( m, "TypeError", message.get ( ) );
+				}
+
+				const char* part = each.ref->text.get ( ) ? each.ref->text.get ( ) : "";
+
+				found = found || ( which == py::STR_STARTSWITH ? base::starts ( text, part ) : base::ends ( text, part ) );
+			}
+
+			out = make_bool ( found );
+
+			return true;
+		}
+		case py::STR_FIND:
+		case py::STR_COUNT: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT ) {
+				base::writer message;
+
+				message.add ( "must be str, not " ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			const char* part = given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "";
+			int32_t part_size = given.items [ 1 ].ref->text.size;
+
+			if ( which == py::STR_FIND ) {
+				out = make_int ( base::find ( text, part ) );
+
+				return true;
+			}
+
+			int64_t count = 0;
+
+			for ( int32_t i = 0; i <= size - part_size; i++ ) {
+				if ( part_size == 0 || base::starts ( text + i, part ) ) {
+					count++;
+					i += part_size > 0 ? part_size - 1 : 0;
+				}
+			}
+
+			out = make_int ( part_size == 0 ? size + 1 : count );
+
+			return true;
+		}
+		case py::STR_FORMAT:
+			return py_format_method ( m, given, out );
+		case py::STR_ISDIGIT:
+		case py::STR_ISALPHA: {
+			bool all = size > 0;
+
+			for ( int32_t i = 0; i < size; i++ ) {
+				char one = text [ i ];
+
+				all = all && ( which == py::STR_ISDIGIT ? one >= '0' && one <= '9' : ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' ) );
+			}
+
+			out = make_bool ( all );
+
+			return true;
+		}
+		case py::STR_ZFILL: {
+			if ( !py_need ( m, name, given, 2, 2 ) || given.items [ 1 ].type != kind::INT )
+				return m.failed ? false : vm_raise ( m, "TypeError", "zfill() needs an int width" );
+
+			int64_t pad = given.items [ 1 ].whole - size;
+			int32_t start = size > 0 && ( text [ 0 ] == '-' || text [ 0 ] == '+' ) ? 1 : 0;
+
+			made.add ( text, start );
+
+			for ( int64_t i = 0; i < pad; i++ )
+				made.letter ( '0' );
+
+			made.add ( text + start, size - start );
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		default:
+			return vm_fail ( m, "unknown str method" );
+	}
+}
+
+bool script::py_list_method ( machine& m, py which, py_args& given, value& out ) {
+	value& self = given.items [ 0 ];
+	base::list < value >& items = self.ref->items;
+	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+
+	switch ( which ) {
+		case py::LIST_APPEND:
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			items.push ( given.items [ 1 ] );
+
+			return true;
+		case py::LIST_EXTEND: {
+			base::list < value > more;
+
+			if ( !py_need ( m, name, given, 2, 2 ) || !py_iterate ( m, given.items [ 1 ], more ) )
+				return false;
+
+			for ( const value& each : more )
+				items.push ( each );
+
+			return true;
+		}
+		case py::LIST_INSERT: {
+			if ( !py_need ( m, name, given, 3, 3 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::INT )
+				return vm_raise ( m, "TypeError", "'list' indices must be integers" );
+
+			int64_t at = given.items [ 1 ].whole < 0 ? given.items [ 1 ].whole + items.count ( ) : given.items [ 1 ].whole;
+
+			items.insert ( static_cast < int32_t > ( base::clamp ( at, 0ll, static_cast < int64_t > ( items.count ( ) ) ) ), given.items [ 2 ] );
+
+			return true;
+		}
+		case py::LIST_POP: {
+			if ( !py_need ( m, name, given, 1, 2 ) )
+				return false;
+
+			if ( items.empty ( ) )
+				return vm_raise ( m, "IndexError", "pop from empty list" );
+
+			int64_t at = given.count == 2 && given.items [ 1 ].type == kind::INT ? given.items [ 1 ].whole : -1;
+
+			if ( at < 0 )
+				at += items.count ( );
+
+			if ( at < 0 || at >= items.count ( ) )
+				return vm_raise ( m, "IndexError", "pop index out of range" );
+
+			out = items [ static_cast < int32_t > ( at ) ];
+			items.remove_at ( static_cast < int32_t > ( at ) );
+
+			return true;
+		}
+		case py::LIST_REMOVE:
+		case py::LIST_INDEX:
+		case py::LIST_COUNT: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			int64_t count = 0;
+			int32_t found = -1;
+
+			for ( int32_t i = 0; i < items.count ( ); i++ ) {
+				if ( same ( items [ i ], given.items [ 1 ] ) ) {
+					count++;
+
+					if ( found < 0 )
+						found = i;
+				}
+			}
+
+			if ( which == py::LIST_COUNT ) {
+				out = make_int ( count );
+
+				return true;
+			}
+
+			if ( found < 0 ) {
+				base::writer message;
+
+				if ( which == py::LIST_REMOVE ) {
+					message.add ( "list.remove(x): x not in list" );
+				} else {
+					py_repr ( given.items [ 1 ], message );
+					message.add ( " is not in " ).add ( self.ref->frozen ? "tuple" : "list" );
+				}
+
+				return vm_raise ( m, "ValueError", message.get ( ) );
+			}
+
+			if ( which == py::LIST_INDEX )
+				out = make_int ( found );
+			else
+				items.remove_at ( found );
+
+			return true;
+		}
+		case py::LIST_SORT: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			value key = py_keyword ( given, "key" );
+			value reverse = py_keyword ( given, "reverse" );
+			base::list < value > keys;
+
+			for ( const value& each : items ) {
+				value made = each;
+
+				if ( !vm_is_missing ( key ) && key.type != kind::NONE && !py_call_value ( m, key, &each, 1, made ) )
+					return false;
+
+				keys.push ( made );
+			}
+
+			return py_sort ( m, self.ref->items, keys, !vm_is_missing ( reverse ) && truthy ( reverse ) );
+		}
+		case py::LIST_REVERSE:
+			for ( int32_t i = 0, k = items.count ( ) - 1; i < k; i++, k-- ) {
+				value held = items [ i ];
+
+				items [ i ] = items [ k ];
+				items [ k ] = held;
+			}
+
+			return true;
+		case py::LIST_CLEAR:
+			items.clear ( );
+
+			return true;
+		case py::LIST_COPY:
+			out = make_list ( *m.memory );
+			out.ref->items = items;
+
+			return true;
+		default:
+			return vm_fail ( m, "unknown list method" );
+	}
+}
+
+bool script::py_dict_method ( machine& m, py which, py_args& given, value& out ) {
+	value& self = given.items [ 0 ];
+	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+
+	switch ( which ) {
+		case py::DICT_KEYS:
+		case py::DICT_VALUES:
+		case py::DICT_ITEMS:
+			out = make_list ( *m.memory );
+
+			for ( int32_t i = 0; i < self.ref->keys.count ( ); i++ ) {
+				if ( which == py::DICT_ITEMS ) {
+					value pair = make_list ( *m.memory );
+
+					pair.ref->frozen = true;
+					pair.ref->items.push ( self.ref->keys [ i ] );
+					pair.ref->items.push ( self.ref->items [ i ] );
+					out.ref->items.push ( pair );
+				} else {
+					out.ref->items.push ( which == py::DICT_KEYS ? self.ref->keys [ i ] : self.ref->items [ i ] );
+				}
+			}
+
+			return true;
+		case py::DICT_GET: {
+			if ( !py_need ( m, name, given, 2, 3 ) )
+				return false;
+
+			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+
+			out = at >= 0 ? self.ref->items [ at ] : given.count == 3 ? given.items [ 2 ] : make_none ( );
+
+			return true;
+		}
+		case py::DICT_UPDATE:
+			if ( given.count == 2 ) {
+				if ( given.items [ 1 ].type != kind::MAP )
+					return vm_raise ( m, "TypeError", "update() needs a dict" );
+
+				for ( int32_t i = 0; i < given.items [ 1 ].ref->keys.count ( ); i++ )
+					map_put ( *self.ref, given.items [ 1 ].ref->keys [ i ], given.items [ 1 ].ref->items [ i ] );
+			}
+
+			if ( given.named )
+				for ( int32_t i = 0; i < given.named->ref->keys.count ( ); i++ )
+					map_put ( *self.ref, given.named->ref->keys [ i ], given.named->ref->items [ i ] );
+
+			return true;
+		case py::DICT_POP: {
+			if ( !py_need ( m, name, given, 2, 3 ) )
+				return false;
+
+			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+
+			if ( at < 0 ) {
+				if ( given.count == 3 ) {
+					out = given.items [ 2 ];
+
+					return true;
+				}
+
+				base::writer message;
+
+				py_repr ( given.items [ 1 ], message );
+
+				return vm_raise ( m, "KeyError", message.get ( ) );
+			}
+
+			out = self.ref->items [ at ];
+			self.ref->keys.remove_at ( at );
+			self.ref->items.remove_at ( at );
+
+			return true;
+		}
+		case py::DICT_SETDEFAULT: {
+			if ( !py_need ( m, name, given, 2, 3 ) )
+				return false;
+
+			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+
+			if ( at < 0 ) {
+				out = given.count == 3 ? given.items [ 2 ] : make_none ( );
+				map_put ( *self.ref, given.items [ 1 ], out );
+			} else {
+				out = self.ref->items [ at ];
+			}
+
+			return true;
+		}
+		case py::DICT_CLEAR:
+			self.ref->keys.clear ( );
+			self.ref->items.clear ( );
+
+			return true;
+		case py::DICT_COPY:
+			out = make_map ( *m.memory );
+			out.ref->keys = self.ref->keys;
+			out.ref->items = self.ref->items;
+
+			return true;
+		default:
+			return vm_fail ( m, "unknown dict method" );
+	}
+}
+
+bool script::py_math ( machine& m, py which, py_args& given, value& out ) {
+	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+	int32_t wanted = which == py::MATH_ATAN2 || which == py::MATH_POW || which == py::MATH_HYPOT || which == py::MATH_ISCLOSE ? 2 : 1;
+
+	if ( !py_need ( m, name, given, wanted, which == py::MATH_LOG ? 2 : wanted ) )
+		return false;
+
+	for ( int32_t i = 0; i < given.count; i++ ) {
+		if ( !numeric ( given.items [ i ] ) ) {
+			base::writer message;
+
+			message.add ( "must be real number, not " ).add ( type_name_in ( given.items [ i ], style::PYTHON ) );
+
+			return vm_raise ( m, "TypeError", message.get ( ) );
+		}
+	}
+
+	double x = as_real ( given.items [ 0 ] );
+	double y = given.count > 1 ? as_real ( given.items [ 1 ] ) : 0.0;
+	const double half_turn = 3.141592653589793;
+
+	switch ( which ) {
+		case py::MATH_SQRT:
+			if ( x < 0.0 )
+				return vm_raise ( m, "ValueError", "math domain error" );
+
+			out = make_real ( base::root_wide ( x ) );
+			return true;
+		case py::MATH_FLOOR:
+		case py::MATH_CEIL: {
+			double made = which == py::MATH_FLOOR ? base::floor_wide ( x ) : -base::floor_wide ( -x );
+
+			if ( !( made > -9.2e18 && made < 9.2e18 ) )
+				return vm_raise ( m, "OverflowError", "cannot convert float infinity to integer" );
+
+			out = make_int ( static_cast < int64_t > ( made ) );
+			return true;
+		}
+		case py::MATH_SIN:
+			out = make_real ( base::sine_wide ( x ) );
+			return true;
+		case py::MATH_COS:
+			out = make_real ( base::cosine_wide ( x ) );
+			return true;
+		case py::MATH_TAN:
+			out = make_real ( base::sine_wide ( x ) / base::cosine_wide ( x ) );
+			return true;
+		case py::MATH_ATAN2:
+			out = make_real ( real_atan2 ( x, y ) );
+			return true;
+		case py::MATH_LOG:
+			if ( x <= 0.0 || ( given.count == 2 && ( y <= 0.0 || y == 1.0 ) ) )
+				return vm_raise ( m, "ValueError", "math domain error" );
+
+			out = make_real ( given.count == 2 ? base::logarithm_wide ( x ) / base::logarithm_wide ( y ) : base::logarithm_wide ( x ) );
+			return true;
+		case py::MATH_EXP:
+			out = make_real ( base::exponent_wide ( x ) );
+			return true;
+		case py::MATH_POW:
+			out = make_real ( base::power_wide ( x, y ) );
+			return true;
+		case py::MATH_FABS:
+			out = make_real ( x < 0.0 ? -x : x );
+			return true;
+		case py::MATH_RADIANS:
+			out = make_real ( x * half_turn / 180.0 );
+			return true;
+		case py::MATH_DEGREES:
+			out = make_real ( x * 180.0 / half_turn );
+			return true;
+		case py::MATH_HYPOT:
+			out = make_real ( base::root_wide ( x * x + y * y ) );
+			return true;
+		case py::MATH_ISCLOSE: {
+			double gap = x > y ? x - y : y - x;
+			double big = ( x < 0.0 ? -x : x ) > ( y < 0.0 ? -y : y ) ? ( x < 0.0 ? -x : x ) : ( y < 0.0 ? -y : y );
+
+			out = make_bool ( gap <= 1.0e-9 * big || gap == 0.0 );
+			return true;
+		}
+		default:
+			return vm_fail ( m, "unknown math function" );
+	}
+}
+
+bool script::py_call ( machine& m, int32_t code, const char* text, value* args, int32_t count, value& out ) {
+	py which = static_cast < py > ( code );
+	py_args given;
+	const char* name = py_names [ code ];
+
+	given.items = args;
+	given.count = count;
+
+	if ( m.named_native && count > 0 && args [ count - 1 ].type == kind::MAP ) {
+		given.named = &args [ count - 1 ];
+		given.count--;
+	}
+
+	out = make_none ( );
+
+	if ( which >= py::LIST_APPEND && which <= py::LIST_COPY )
+		return py_list_method ( m, which, given, out );
+
+	if ( which >= py::STR_UPPER && which <= py::STR_ZFILL )
+		return py_text_method ( m, which, given, out );
+
+	if ( which >= py::DICT_KEYS && which <= py::DICT_COPY )
+		return py_dict_method ( m, which, given, out );
+
+	if ( which >= py::MATH_SQRT && which <= py::MATH_ISCLOSE )
+		return py_math ( m, which, given, out );
+
+	switch ( which ) {
+		case py::PRINT: {
+			value sep = py_keyword ( given, "sep" );
+			value end = py_keyword ( given, "end" );
+			base::writer line;
+
+			for ( int32_t i = 0; i < given.count; i++ ) {
+				if ( i > 0 )
+					line.add ( !vm_is_missing ( sep ) && sep.type == kind::TEXT ? ( sep.ref->text.get ( ) ? sep.ref->text.get ( ) : "" ) : " " );
+
+				py_str ( given.items [ i ], line );
+			}
+
+			line.add ( !vm_is_missing ( end ) && end.type == kind::TEXT ? ( end.ref->text.get ( ) ? end.ref->text.get ( ) : "" ) : "\n" );
+
+			if ( m.output )
+				m.output->add ( line.size ( ) ? line.get ( ) : "" );
+
+			return true;
+		}
+		case py::LEN: {
+			if ( !py_need ( m, "len", given, 1, 1 ) )
+				return false;
+
+			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::TEXT )
+				out = make_int ( one.ref->text.size );
+			else if ( one.type == kind::LIST )
+				out = make_int ( one.ref->items.count ( ) );
+			else if ( one.type == kind::MAP )
+				out = make_int ( one.ref->keys.count ( ) );
+			else {
+				base::writer message;
+
+				message.add ( "object of type '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "' has no len()" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			return true;
+		}
+		case py::RANGE: {
+			if ( !py_need ( m, "range", given, 1, 3 ) )
+				return false;
+
+			for ( int32_t i = 0; i < given.count; i++ ) {
+				if ( given.items [ i ].type != kind::INT && given.items [ i ].type != kind::BOOL ) {
+					base::writer message;
+
+					message.add ( "'" ).add ( type_name_in ( given.items [ i ], style::PYTHON ) ).add ( "' object cannot be interpreted as an integer" );
+
+					return vm_raise ( m, "TypeError", message.get ( ) );
+				}
+			}
+
+			int64_t start = given.count >= 2 ? given.items [ 0 ].whole : 0;
+			int64_t stop = given.count >= 2 ? given.items [ 1 ].whole : given.items [ 0 ].whole;
+			int64_t step = given.count == 3 ? given.items [ 2 ].whole : 1;
+
+			if ( step == 0 )
+				return vm_raise ( m, "ValueError", "range() arg 3 must not be zero" );
+
+			int64_t size = step > 0 ? ( stop > start ? ( stop - start + step - 1 ) / step : 0 ) : ( start > stop ? ( start - stop - step - 1 ) / -step : 0 );
+
+			if ( size > 50000000 )
+				return vm_raise ( m, "MemoryError", "range is too large to list" );
+
+			out = make_list ( *m.memory );
+
+			for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
+				out.ref->items.push ( make_int ( i ) );
+
+			return true;
+		}
+		case py::STR:
+		case py::REPR: {
+			base::writer made;
+
+			if ( given.count == 0 ) {
+				out = make_text ( *m.memory, "" );
+
+				return true;
+			}
+
+			if ( which == py::STR )
+				py_str ( given.items [ 0 ], made );
+			else
+				py_repr ( given.items [ 0 ], made );
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::INT: {
+			if ( given.count == 0 ) {
+				out = make_int ( 0 );
+
+				return true;
+			}
+
+			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::TEXT ) {
+				int64_t whole = 0;
+				base::writer trimmed;
+				const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+				int32_t first = 0;
+				int32_t last = one.ref->text.size;
+
+				while ( first < last && ( text [ first ] == ' ' || text [ first ] == '\n' || text [ first ] == '\t' ) )
+					first++;
+
+				while ( last > first && ( text [ last - 1 ] == ' ' || text [ last - 1 ] == '\n' || text [ last - 1 ] == '\t' ) )
+					last--;
+
+				trimmed.add ( text + first, last - first );
+
+				if ( !trimmed.size ( ) || !base::parse_whole ( trimmed.get ( ), whole ) ) {
+					base::writer message;
+
+					message.add ( "invalid literal for int() with base 10: " );
+					py_repr ( one, message );
+
+					return vm_raise ( m, "ValueError", message.get ( ) );
+				}
+
+				out = make_int ( whole );
+
+				return true;
+			}
+
+			if ( one.type == kind::REAL ) {
+				if ( one.real != one.real )
+					return vm_raise ( m, "ValueError", "cannot convert float NaN to integer" );
+
+				if ( !( one.real > -9.2e18 && one.real < 9.2e18 ) )
+					return vm_raise ( m, "OverflowError", "cannot convert float infinity to integer" );
+
+				out = make_int ( static_cast < int64_t > ( one.real ) );
+
+				return true;
+			}
+
+			if ( one.type == kind::INT || one.type == kind::BOOL ) {
+				out = make_int ( one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : one.whole );
+
+				return true;
+			}
+
+			base::writer message;
+
+			message.add ( "int() argument must be a string, a bytes-like object or a real number, not '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "'" );
+
+			return vm_raise ( m, "TypeError", message.get ( ) );
+		}
+		case py::FLOAT: {
+			if ( given.count == 0 ) {
+				out = make_real ( 0.0 );
+
+				return true;
+			}
+
+			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::TEXT ) {
+				double real = 0.0;
+				const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+
+				if ( base::equal_loose ( text, "inf" ) || base::equal_loose ( text, "infinity" ) ) {
+					out = make_real ( 1.0e308 * 10.0 );
+
+					return true;
+				}
+
+				if ( base::equal_loose ( text, "nan" ) ) {
+					double zero = 0.0;
+
+					out = make_real ( zero / zero );
+
+					return true;
+				}
+
+				if ( !base::parse_number ( text, real ) ) {
+					base::writer message;
+
+					message.add ( "could not convert string to float: " );
+					py_repr ( one, message );
+
+					return vm_raise ( m, "ValueError", message.get ( ) );
+				}
+
+				out = make_real ( real );
+
+				return true;
+			}
+
+			if ( !numeric ( one ) ) {
+				base::writer message;
+
+				message.add ( "float() argument must be a string or a real number, not '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "'" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			out = make_real ( as_real ( one ) );
+
+			return true;
+		}
+		case py::BOOL:
+			out = make_bool ( given.count > 0 && truthy ( given.items [ 0 ] ) );
+
+			return true;
+		case py::LIST:
+		case py::TUPLE: {
+			out = make_list ( *m.memory );
+			out.ref->frozen = which == py::TUPLE;
+
+			if ( given.count > 0 && !py_iterate ( m, given.items [ 0 ], out.ref->items ) )
+				return false;
+
+			return true;
+		}
+		case py::DICT: {
+			out = make_map ( *m.memory );
+
+			if ( given.count > 0 ) {
+				if ( given.items [ 0 ].type == kind::MAP ) {
+					out.ref->keys = given.items [ 0 ].ref->keys;
+					out.ref->items = given.items [ 0 ].ref->items;
+				} else {
+					base::list < value > pairs;
+
+					if ( !py_iterate ( m, given.items [ 0 ], pairs ) )
+						return false;
+
+					for ( const value& pair : pairs ) {
+						if ( pair.type != kind::LIST || pair.ref->items.count ( ) != 2 )
+							return vm_raise ( m, "ValueError", "dictionary update sequence element has the wrong length; 2 is required" );
+
+						map_put ( *out.ref, pair.ref->items [ 0 ], pair.ref->items [ 1 ] );
+					}
+				}
+			}
+
+			if ( given.named )
+				for ( int32_t i = 0; i < given.named->ref->keys.count ( ); i++ )
+					map_put ( *out.ref, given.named->ref->keys [ i ], given.named->ref->items [ i ] );
+
+			return true;
+		}
+		case py::ABS:
+			if ( !py_need ( m, "abs", given, 1, 1 ) )
+				return false;
+
+			if ( given.items [ 0 ].type == kind::INT )
+				out = make_int ( given.items [ 0 ].whole < 0 ? -given.items [ 0 ].whole : given.items [ 0 ].whole );
+			else if ( numeric ( given.items [ 0 ] ) )
+				out = make_real ( as_real ( given.items [ 0 ] ) < 0.0 ? -as_real ( given.items [ 0 ] ) : as_real ( given.items [ 0 ] ) );
+			else {
+				base::writer message;
+
+				message.add ( "bad operand type for abs(): '" ).add ( type_name_in ( given.items [ 0 ], style::PYTHON ) ).add ( "'" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			return true;
+		case py::MIN:
+		case py::MAX:
+		case py::SORTED: {
+			base::list < value > items;
+
+			if ( which == py::SORTED || given.count == 1 ) {
+				if ( !py_need ( m, name, given, 1, 1 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+					return false;
+			} else {
+				for ( int32_t i = 0; i < given.count; i++ )
+					items.push ( given.items [ i ] );
+			}
+
+			value key = py_keyword ( given, "key" );
+			base::list < value > keys;
+
+			for ( const value& each : items ) {
+				value made = each;
+
+				if ( !vm_is_missing ( key ) && key.type != kind::NONE && !py_call_value ( m, key, &each, 1, made ) )
+					return false;
+
+				keys.push ( made );
+			}
+
+			if ( which == py::SORTED ) {
+				value reverse = py_keyword ( given, "reverse" );
+
+				if ( !py_sort ( m, items, keys, !vm_is_missing ( reverse ) && truthy ( reverse ) ) )
+					return false;
+
+				out = make_list ( *m.memory );
+				out.ref->items = items;
+
+				return true;
+			}
+
+			if ( items.empty ( ) ) {
+				value fallback = py_keyword ( given, "default" );
+
+				if ( !vm_is_missing ( fallback ) ) {
+					out = fallback;
+
+					return true;
+				}
+
+				base::writer message;
+
+				message.add ( name ).add ( "() arg is an empty sequence" );
+
+				return vm_raise ( m, "ValueError", message.get ( ) );
+			}
+
+			int32_t best = 0;
+
+			for ( int32_t i = 1; i < items.count ( ); i++ ) {
+				bool less = false;
+
+				if ( !py_less ( m, which == py::MIN ? keys [ i ] : keys [ best ], which == py::MIN ? keys [ best ] : keys [ i ], less ) )
+					return false;
+
+				if ( less )
+					best = i;
+			}
+
+			out = items [ best ];
+
+			return true;
+		}
+		case py::SUM: {
+			base::list < value > items;
+
+			if ( !py_need ( m, "sum", given, 1, 2 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+				return false;
+
+			value total = given.count == 2 ? given.items [ 1 ] : make_int ( 0 );
+
+			for ( const value& each : items ) {
+				value made;
+
+				if ( !vm_binary ( m, op::ADD, total, each, made ) )
+					return false;
+
+				total = made;
+			}
+
+			out = total;
+
+			return true;
+		}
+		case py::REVERSED: {
+			base::list < value > items;
+
+			if ( !py_need ( m, "reversed", given, 1, 1 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+				return false;
+
+			out = make_list ( *m.memory );
+
+			for ( int32_t i = items.count ( ) - 1; i >= 0; i-- )
+				out.ref->items.push ( items [ i ] );
+
+			return true;
+		}
+		case py::ENUMERATE: {
+			base::list < value > items;
+
+			if ( !py_need ( m, "enumerate", given, 1, 2 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+				return false;
+
+			value start = given.count == 2 ? given.items [ 1 ] : py_keyword ( given, "start" );
+			int64_t first = start.type == kind::INT ? start.whole : 0;
+
+			out = make_list ( *m.memory );
+
+			for ( int32_t i = 0; i < items.count ( ); i++ ) {
+				value pair = make_list ( *m.memory );
+
+				pair.ref->frozen = true;
+				pair.ref->items.push ( make_int ( first + i ) );
+				pair.ref->items.push ( items [ i ] );
+				out.ref->items.push ( pair );
+			}
+
+			return true;
+		}
+		case py::ZIP: {
+			base::list < base::list < value > > columns;
+			int32_t shortest = given.count > 0 ? 2147483647 : 0;
+
+			for ( int32_t i = 0; i < given.count; i++ ) {
+				base::list < value >& column = columns.emplace ( );
+
+				if ( !py_iterate ( m, given.items [ i ], column ) )
+					return false;
+
+				shortest = base::least ( shortest, column.count ( ) );
+			}
+
+			out = make_list ( *m.memory );
+
+			for ( int32_t k = 0; k < shortest; k++ ) {
+				value row = make_list ( *m.memory );
+
+				row.ref->frozen = true;
+
+				for ( const base::list < value >& column : columns )
+					row.ref->items.push ( column [ k ] );
+
+				out.ref->items.push ( row );
+			}
+
+			return true;
+		}
+		case py::ANY:
+		case py::ALL: {
+			base::list < value > items;
+
+			if ( !py_need ( m, name, given, 1, 1 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+				return false;
+
+			bool result = which == py::ALL;
+
+			for ( const value& each : items )
+				result = which == py::ALL ? result && truthy ( each ) : result || truthy ( each );
+
+			out = make_bool ( result );
+
+			return true;
+		}
+		case py::ROUND: {
+			if ( !py_need ( m, "round", given, 1, 2 ) )
+				return false;
+
+			const value& one = given.items [ 0 ];
+
+			if ( !numeric ( one ) ) {
+				base::writer message;
+
+				message.add ( "type " ).add ( type_name_in ( one, style::PYTHON ) ).add ( " doesn't define __round__ method" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			bool places = given.count == 2 && given.items [ 1 ].type == kind::INT;
+
+			if ( one.type != kind::REAL && !places ) {
+				out = make_int ( one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : one.whole );
+
+				return true;
+			}
+
+			double made = py_round_even ( as_real ( one ), places ? given.items [ 1 ].whole : 0 );
+
+			if ( places ) {
+				out = one.type == kind::REAL ? make_real ( made ) : make_int ( static_cast < int64_t > ( made ) );
+
+				return true;
+			}
+
+			if ( !( made > -9.2e18 && made < 9.2e18 ) )
+				return vm_raise ( m, "OverflowError", "cannot convert float infinity to integer" );
+
+			out = make_int ( static_cast < int64_t > ( made ) );
+
+			return true;
+		}
+		case py::MAP:
+		case py::FILTER: {
+			base::list < value > items;
+
+			if ( !py_need ( m, name, given, 2, 2 ) || !py_iterate ( m, given.items [ 1 ], items ) )
+				return false;
+
+			out = make_list ( *m.memory );
+
+			for ( const value& each : items ) {
+				value made = each;
+
+				if ( given.items [ 0 ].type != kind::NONE && !py_call_value ( m, given.items [ 0 ], &each, 1, made ) )
+					return false;
+
+				if ( which == py::MAP )
+					out.ref->items.push ( made );
+				else if ( truthy ( made ) )
+					out.ref->items.push ( each );
+			}
+
+			return true;
+		}
+		case py::CHR: {
+			if ( !py_need ( m, "chr", given, 1, 1 ) || given.items [ 0 ].type != kind::INT )
+				return m.failed ? false : vm_raise ( m, "TypeError", "an integer is required" );
+
+			if ( given.items [ 0 ].whole < 0 || given.items [ 0 ].whole > 0x10ffff )
+				return vm_raise ( m, "ValueError", "chr() arg not in range(0x110000)" );
+
+			char bytes [ 4 ];
+			int32_t size = base::put_code ( static_cast < uint32_t > ( given.items [ 0 ].whole ), bytes );
+
+			out = make_text ( *m.memory, bytes, size );
+
+			return true;
+		}
+		case py::ORD: {
+			if ( !py_need ( m, "ord", given, 1, 1 ) || given.items [ 0 ].type != kind::TEXT )
+				return m.failed ? false : vm_raise ( m, "TypeError", "ord() expected string of length 1" );
+
+			uint32_t code = 0;
+			int32_t size = base::next_code ( given.items [ 0 ].ref->text.get ( ) ? given.items [ 0 ].ref->text.get ( ) : "", code );
+
+			if ( size <= 0 || size != given.items [ 0 ].ref->text.size ) {
+				base::writer message;
+
+				message.add ( "ord() expected a character, but string of length " ).number ( given.items [ 0 ].ref->text.size ).add ( " found" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			out = make_int ( code );
+
+			return true;
+		}
+		case py::ISINSTANCE: {
+			if ( !py_need ( m, "isinstance", given, 2, 2 ) )
+				return false;
+
+			base::list < value > kinds;
+
+			if ( given.items [ 1 ].type == kind::LIST )
+				kinds = given.items [ 1 ].ref->items;
+			else
+				kinds.push ( given.items [ 1 ] );
+
+			bool found = false;
+			const value& one = given.items [ 0 ];
+
+			for ( const value& each : kinds ) {
+				if ( each.type != kind::NATIVE || each.ref->native < py_base )
+					return vm_raise ( m, "TypeError", "isinstance() arg 2 must be a type, a tuple of types, or a union" );
+
+				py wanted = static_cast < py > ( each.ref->native - py_base );
+
+				if ( wanted == py::EXCEPTION )
+					found = found || ( one.type == kind::ERROR && error_matches ( one.ref->held.ref->text.get ( ), each.ref->text.get ( ) ) );
+				else if ( wanted == py::INT )
+					found = found || one.type == kind::INT || one.type == kind::BOOL;
+				else if ( wanted == py::FLOAT )
+					found = found || one.type == kind::REAL;
+				else if ( wanted == py::STR )
+					found = found || one.type == kind::TEXT;
+				else if ( wanted == py::BOOL )
+					found = found || one.type == kind::BOOL;
+				else if ( wanted == py::LIST )
+					found = found || ( one.type == kind::LIST && !one.ref->frozen );
+				else if ( wanted == py::TUPLE )
+					found = found || ( one.type == kind::LIST && one.ref->frozen );
+				else if ( wanted == py::DICT )
+					found = found || one.type == kind::MAP;
+			}
+
+			out = make_bool ( found );
+
+			return true;
+		}
+		case py::POW:
+			if ( !py_need ( m, "pow", given, 2, 3 ) )
+				return false;
+
+			if ( given.count == 3 ) {
+				if ( given.items [ 0 ].type != kind::INT || given.items [ 1 ].type != kind::INT || given.items [ 2 ].type != kind::INT || given.items [ 2 ].whole == 0 || given.items [ 1 ].whole < 0 )
+					return vm_raise ( m, "ValueError", "pow() 3rd argument needs ints, a positive exponent and a non-zero modulus" );
+
+				int64_t base_value = given.items [ 0 ].whole;
+				int64_t power = given.items [ 1 ].whole;
+				int64_t signed_modulus = given.items [ 2 ].whole;
+				uint64_t modulus = static_cast < uint64_t > ( signed_modulus < 0 ? -signed_modulus : signed_modulus );
+				uint64_t result = 1 % modulus;
+				uint64_t factor = static_cast < uint64_t > ( ( ( base_value % static_cast < int64_t > ( modulus ) ) + static_cast < int64_t > ( modulus ) ) % static_cast < int64_t > ( modulus ) );
+
+				while ( power > 0 ) {
+					if ( power & 1 )
+						result = py_multiply_mod ( result, factor, modulus );
+
+					factor = py_multiply_mod ( factor, factor, modulus );
+					power >>= 1;
+				}
+
+				int64_t made = static_cast < int64_t > ( result );
+
+				if ( signed_modulus < 0 && made != 0 )
+					made += signed_modulus;
+
+				out = make_int ( made );
+
+				return true;
+			}
+
+			return vm_binary ( m, op::POWER, given.items [ 0 ], given.items [ 1 ], out );
+		case py::DIVMOD: {
+			if ( !py_need ( m, "divmod", given, 2, 2 ) )
+				return false;
+
+			value quotient;
+			value rest;
+
+			if ( !vm_binary ( m, op::FLOOR_DIVIDE, given.items [ 0 ], given.items [ 1 ], quotient ) || !vm_binary ( m, op::REMAINDER, given.items [ 0 ], given.items [ 1 ], rest ) )
+				return false;
+
+			out = make_list ( *m.memory );
+			out.ref->frozen = true;
+			out.ref->items.push ( quotient );
+			out.ref->items.push ( rest );
+
+			return true;
+		}
+		case py::EXCEPTION: {
+			base::writer message;
+
+			for ( int32_t i = 0; i < given.count; i++ ) {
+				if ( i > 0 )
+					message.add ( ", " );
+
+				py_str ( given.items [ i ], message );
+			}
+
+			out = make_error ( *m.memory, text, message.size ( ) ? message.get ( ) : "" );
+
+			return true;
+		}
+		case py::JSON_DUMPS: {
+			if ( !py_need ( m, "dumps", given, 1, 1 ) )
+				return false;
+
+			base::writer made;
+
+			py_json ( given.items [ 0 ], made );
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::JSON_LOADS: {
+			base::json made;
+
+			if ( !py_need ( m, "loads", given, 1, 1 ) )
+				return false;
+
+			if ( given.items [ 0 ].type != kind::TEXT || !base::json_parse ( given.items [ 0 ].ref->text.get ( ) ? given.items [ 0 ].ref->text.get ( ) : "", given.items [ 0 ].ref->text.size, made ) )
+				return vm_raise ( m, "ValueError", "Expecting value: the text is not valid JSON" );
+
+			out = value_from_json ( *m.memory, made );
+
+			return true;
+		}
+		case py::SLATE_PROJECT: {
+			base::json whole;
+
+			comp::project_write ( whole );
+			out = value_from_json ( *m.memory, whole );
+
+			return true;
+		}
+		case py::FORMAT_VALUE: {
+			if ( !py_need ( m, "format", given, 1, 2 ) )
+				return false;
+
+			base::writer made;
+
+			if ( !py_format_spec ( m, given.items [ 0 ], given.count == 2 && given.items [ 1 ].type == kind::TEXT && given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "", made ) )
+				return false;
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::SLICE:
+			return py_slice_value ( m, given, out );
+		case py::DELETE: {
+			value& owner = given.items [ 0 ];
+
+			if ( owner.type == kind::MAP ) {
+				int32_t at = map_find ( *owner.ref, given.items [ 1 ] );
+
+				if ( at < 0 ) {
+					base::writer message;
+
+					py_repr ( given.items [ 1 ], message );
+
+					return vm_raise ( m, "KeyError", message.get ( ) );
+				}
+
+				owner.ref->keys.remove_at ( at );
+				owner.ref->items.remove_at ( at );
+
+				return true;
+			}
+
+			if ( owner.type == kind::LIST && !owner.ref->frozen && given.items [ 1 ].type == kind::INT ) {
+				int64_t at = given.items [ 1 ].whole < 0 ? given.items [ 1 ].whole + owner.ref->items.count ( ) : given.items [ 1 ].whole;
+
+				if ( at < 0 || at >= owner.ref->items.count ( ) )
+					return vm_raise ( m, "IndexError", "list assignment index out of range" );
+
+				owner.ref->items.remove_at ( static_cast < int32_t > ( at ) );
+
+				return true;
+			}
+
+			base::writer message;
+
+			message.add ( "'" ).add ( type_name_in ( owner, style::PYTHON ) ).add ( "' object doesn't support item deletion" );
+
+			return vm_raise ( m, "TypeError", message.get ( ) );
+		}
+		default:
+			return vm_fail ( m, "unknown built-in" );
+	}
+}

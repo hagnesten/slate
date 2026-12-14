@@ -1,5 +1,7 @@
 #include "script/runner/runner.h"
 #include "script/ssc_parser/ssc_parser.h"
+#include "script/py_parser/py_parser.h"
+#include "script/py_builtins/py_builtins.h"
 #include "script/compiler/compiler.h"
 #include "script/vm/vm.h"
 #include "comp/project/project.h"
@@ -71,15 +73,16 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	report.parsed = false;
 	folder_of ( file, folder );
 
-	if ( which != language::SSC ) {
-		report.error.add ( file ).add ( ": " ).add ( which == language::PYTHON ? "Python" : "JavaScript" ).add ( " scripts do not run yet; use Slate Script (.ssc)" );
+	if ( which == language::JAVASCRIPT ) {
+		report.error.add ( file ).add ( ": JavaScript scripts do not run yet; use Slate Script (.ssc) or Python (.py)" );
 
 		return false;
 	}
 
 	parsed.file = base::text ( file );
+	code.dialect = which == language::PYTHON ? style::PYTHON : style::SSC;
 
-	if ( !ssc_parse ( source, parsed, problem ) ) {
+	if ( !( which == language::PYTHON ? py_parse ( source, parsed, problem ) : ssc_parse ( source, parsed, problem ) ) ) {
 		report.error.add ( file ).add ( ":" ).add ( problem.get ( ) );
 
 		return false;
@@ -108,7 +111,7 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	if ( ran ) {
 		if ( m.last.type != kind::NONE )
-			write_value ( m.last, report.last, true );
+			write_value_in ( m.last, report.last, true, code.dialect );
 	} else {
 		report.error.add ( m.error.size ( ) ? m.error.get ( ) : "the script failed" );
 	}
