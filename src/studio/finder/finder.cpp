@@ -1,4 +1,5 @@
 #include "studio/finder/finder.h"
+#include "studio/finder_paths/finder_paths.h"
 #include "studio/command/command.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/pane/pane.h"
@@ -104,6 +105,9 @@ void studio::finder_draw ( draw::rect window ) {
 	const actions::action* typed = finder_typed ( );
 	const actions::action* shown [ finder_rows ] = { };
 	const char* query = field_get ( finder_now.text );
+	finder_path_query asked;
+	base::list < host::folder_entry > places;
+	bool browsing = typed && finder_path_read ( query, asked );
 	int32_t total = 0;
 	int32_t count = 0;
 	float tall = px ( 28.0f );
@@ -119,6 +123,11 @@ void studio::finder_draw ( draw::rect window ) {
 	for ( const actions::action& each : actions::registry_now )
 		if ( !typed && finder_fits ( each, query ) )
 			total++;
+
+	if ( browsing ) {
+		finder_path_list ( asked, places, finder_rows );
+		total = places.count ( );
+	}
 
 	finder_now.chosen = base::clamp ( finder_now.chosen, 0, base::most ( total - 1, 0 ) );
 
@@ -142,7 +151,7 @@ void studio::finder_draw ( draw::rect window ) {
 		seen++;
 	}
 
-	int32_t rows = typed ? typed->arg_count + 1 : base::most ( count, 1 );
+	int32_t rows = browsing ? base::most ( places.count ( ), 1 ) + 1 : typed ? typed->arg_count + 1 : base::most ( count, 1 );
 	float wide = base::least ( px ( 560.0f ), window.w - px ( 32.0f ) );
 	draw::rect panel = snap ( draw::rect { window.x + ( window.w - wide ) * 0.5f, window.y + px ( 72.0f ) - lift, wide, px ( 36.0f ) + pad * 3.0f + tall * static_cast < float > ( rows ) } );
 	draw::rect inner = draw::inset ( panel, pad );
@@ -162,7 +171,46 @@ void studio::finder_draw ( draw::rect window ) {
 
 	cut_top ( inner, pad );
 
-	if ( typed ) {
+	if ( browsing ) {
+		draw::rect head = cut_top ( inner, tall );
+		int32_t filled = -1;
+
+		label ( draw::rect { head.x + px ( 8.0f ), head.y, head.w - px ( 16.0f ), head.h }, asked.folder.get ( ), draw::type_role::STRONG, ink ( tone::INK ) );
+		label ( draw::rect { head.x + px ( 8.0f ), head.y, head.w - px ( 16.0f ), head.h }, "Tab fills in, Enter runs", draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
+
+		if ( places.empty ( ) )
+			label ( draw::rect { inner.x + px ( 8.0f ), inner.y, inner.w - px ( 16.0f ), tall }, "No matching files", draw::type_role::BODY, ink ( tone::INK_FAINT ) );
+
+		for ( int32_t i = 0; i < places.count ( ); i++ ) {
+			draw::rect row = cut_top ( inner, tall );
+			uint64_t id = stage_id ( i, stage_id ( "finder_place" ) );
+			bool active = i == finder_now.chosen;
+
+			draw::fill_round ( target, row, px ( radius_control ), ink ( active ? tone::RAISED : tone::HOVER, active ? 1.0f : stage_glow ( id, row ) ) );
+			draw::icon_draw ( target, places [ i ].folder ? draw::icon::BIN : draw::icon::VIEWER, row.x + px ( 8.0f ), row.y + ( row.h - px ( 16.0f ) ) * 0.5f, px ( 16.0f ), ink ( places [ i ].folder ? tone::ACCENT : tone::INK_SOFT ) );
+			label ( draw::rect { row.x + px ( 32.0f ), row.y, row.w - px ( 40.0f ), row.h }, places [ i ].name.get ( ), draw::type_role::BODY, ink ( tone::INK ) );
+
+			if ( stage_pressed ( id, row ) )
+				filled = i;
+		}
+
+		if ( stage_key ( host::key::TAB ) && !places.empty ( ) )
+			filled = finder_now.chosen;
+
+		finder_path_query fresh;
+		base::writer current;
+
+		current.add ( field_get ( finder_now.text ) );
+
+		if ( filled >= 0 && finder_path_read ( current.get ( ), fresh ) && base::equal ( fresh.folder.get ( ), asked.folder.get ( ) ) ) {
+			base::writer written;
+
+			finder_path_complete ( current.get ( ), fresh, places [ filled ], written );
+			field_set ( finder_now.text, written.get ( ) );
+			finder_now.chosen = 0;
+			finder_now.first = 0;
+		}
+	} else if ( typed ) {
 		draw::rect head = cut_top ( inner, tall );
 
 		label ( draw::rect { head.x + px ( 8.0f ), head.y, head.w - px ( 16.0f ), head.h }, typed->title, draw::type_role::STRONG, ink ( tone::INK ) );

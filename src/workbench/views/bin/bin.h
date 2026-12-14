@@ -16,6 +16,8 @@ namespace workbench {
 
 	int32_t bin_matches ( );
 
+	void bin_import ( );
+
 	void bin_row ( const comp::composition& each, draw::rect row );
 
 	void bin_media_row ( const comp::footage& each, draw::rect row );

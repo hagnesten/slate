@@ -64,6 +64,7 @@
     <ClCompile Include="src\actions\scene_actions\scene_actions.cpp" />
     <ClCompile Include="src\actions\script\script.cpp" />
     <ClCompile Include="src\actions\shape_actions\shape_actions.cpp" />
+    <ClCompile Include="src\actions\shot_actions\shot_actions.cpp" />
     <ClCompile Include="src\actions\sketch_actions\sketch_actions.cpp" />
     <ClCompile Include="src\actions\solve_actions\solve_actions.cpp" />
     <ClCompile Include="src\actions\template_actions\template_actions.cpp" />
@@ -207,6 +208,7 @@
     <ClCompile Include="src\host\gpu\gpu.cpp" />
     <ClCompile Include="src\host\heap\heap.cpp" />
     <ClCompile Include="src\host\metal\metal.cpp" />
+    <ClCompile Include="src\host\process\process.cpp" />
     <ClCompile Include="src\host\pulse\pulse.cpp" />
     <ClCompile Include="src\host\screen\screen.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
@@ -342,6 +344,7 @@
     <ClCompile Include="src\media\video\mov\mov.cpp" />
     <ClCompile Include="src\media\video\mxf\mxf.cpp" />
     <ClCompile Include="src\media\video\prores\prores.cpp" />
+    <ClCompile Include="src\media\video\scene_cuts\scene_cuts.cpp" />
     <ClCompile Include="src\media\video\vc3\vc3.cpp" />
     <ClCompile Include="src\media\video\vc3_tables\vc3_tables.cpp" />
     <ClCompile Include="src\media\video\vp8\vp8.cpp" />
@@ -358,6 +361,7 @@
     <ClCompile Include="src\media\video\vp9_probs\vp9_probs.cpp" />
     <ClCompile Include="src\media\video\vp9_tokens\vp9_tokens.cpp" />
     <ClCompile Include="src\media\video\vp9_transform\vp9_transform.cpp" />
+    <ClCompile Include="src\output\handoff\handoff.cpp" />
     <ClCompile Include="src\output\keep\keep.cpp" />
     <ClCompile Include="src\output\preset\preset.cpp" />
     <ClCompile Include="src\output\queue\queue.cpp" />
@@ -414,6 +418,7 @@
     <ClCompile Include="src\studio\capture\capture.cpp" />
     <ClCompile Include="src\studio\command\command.cpp" />
     <ClCompile Include="src\studio\finder\finder.cpp" />
+    <ClCompile Include="src\studio\finder_paths\finder_paths.cpp" />
     <ClCompile Include="src\studio\frame\frame.cpp" />
     <ClCompile Include="src\studio\layout\layout.cpp" />
     <ClCompile Include="src\studio\menus\menus.cpp" />
@@ -495,6 +500,7 @@
     <ClInclude Include="src\actions\scene_actions\scene_actions.h" />
     <ClInclude Include="src\actions\script\script.h" />
     <ClInclude Include="src\actions\shape_actions\shape_actions.h" />
+    <ClInclude Include="src\actions\shot_actions\shot_actions.h" />
     <ClInclude Include="src\actions\sketch_actions\sketch_actions.h" />
     <ClInclude Include="src\actions\solve_actions\solve_actions.h" />
     <ClInclude Include="src\actions\template_actions\template_actions.h" />
@@ -641,6 +647,7 @@
     <ClInclude Include="src\host\gpu\gpu.h" />
     <ClInclude Include="src\host\heap\heap.h" />
     <ClInclude Include="src\host\metal\metal.h" />
+    <ClInclude Include="src\host\process\process.h" />
     <ClInclude Include="src\host\pulse\pulse.h" />
     <ClInclude Include="src\host\screen\screen.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
@@ -796,6 +803,7 @@
     <ClInclude Include="src\media\video\mxf\mxf.h" />
     <ClInclude Include="src\media\video\mxf_tables\mxf_tables.h" />
     <ClInclude Include="src\media\video\prores\prores.h" />
+    <ClInclude Include="src\media\video\scene_cuts\scene_cuts.h" />
     <ClInclude Include="src\media\video\vc3\vc3.h" />
     <ClInclude Include="src\media\video\vc3_tables\vc3_tables.h" />
     <ClInclude Include="src\media\video\vp8\vp8.h" />
@@ -815,6 +823,7 @@
     <ClInclude Include="src\media\video\vp9_tables\vp9_tables.h" />
     <ClInclude Include="src\media\video\vp9_tokens\vp9_tokens.h" />
     <ClInclude Include="src\media\video\vp9_transform\vp9_transform.h" />
+    <ClInclude Include="src\output\handoff\handoff.h" />
     <ClInclude Include="src\output\keep\keep.h" />
     <ClInclude Include="src\output\preset\preset.h" />
     <ClInclude Include="src\output\queue\queue.h" />
@@ -884,6 +893,7 @@
     <ClInclude Include="src\studio\capture\capture.h" />
     <ClInclude Include="src\studio\command\command.h" />
     <ClInclude Include="src\studio\finder\finder.h" />
+    <ClInclude Include="src\studio\finder_paths\finder_paths.h" />
     <ClInclude Include="src\studio\frame\frame.h" />
     <ClInclude Include="src\studio\layout\layout.h" />
     <ClInclude Include="src\studio\menus\menus.h" />

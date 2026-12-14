@@ -7,6 +7,10 @@
 
 #include "host/win32/win32.h"
 
+bool host::pick_available ( ) {
+	return true;
+}
+
 bool host::pick_files ( void* owner, base::list < base::text >& out ) {
 	const int32_t room = 32768;
 	void* library = LoadLibraryW ( L"comdlg32.dll" );
@@ -75,6 +79,10 @@ bool host::pick_files ( void* owner, base::list < base::text >& out ) {
 }
 
 #else
+
+bool host::pick_available ( ) {
+	return false;
+}
 
 bool host::pick_files ( void* owner, base::list < base::text >& out ) {
 	out.clear ( );

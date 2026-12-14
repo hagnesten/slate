@@ -121,6 +121,9 @@
     <Filter Include="src\actions\shape_actions">
       <UniqueIdentifier>{145FBFFD-5B8B-4256-8F4A-3B6A6CB95920}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\shot_actions">
+      <UniqueIdentifier>{60E26503-9F3E-49FF-9E6A-9694C8602812}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\sketch_actions">
       <UniqueIdentifier>{7FEE8D6F-D3D6-4942-9DB2-330454744864}</UniqueIdentifier>
     </Filter>
@@ -579,6 +582,9 @@
     </Filter>
     <Filter Include="src\host\metal">
       <UniqueIdentifier>{C27965A3-E2BB-40F6-9BF7-B894427DBC59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\process">
+      <UniqueIdentifier>{350B270D-A7BF-4FE9-9507-4E2583F170CA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\pulse">
       <UniqueIdentifier>{C9678DB6-7D9D-46CE-B35A-EDFA2045230C}</UniqueIdentifier>
@@ -1090,6 +1096,9 @@
     <Filter Include="src\media\video\prores">
       <UniqueIdentifier>{24C85769-B6D6-4037-A388-B5449E1D3C7A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\scene_cuts">
+      <UniqueIdentifier>{F9C5FA80-5F4C-4928-99D0-F2DCD2E607CA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\vc3">
       <UniqueIdentifier>{022982DD-3F40-4ABA-A6CA-FAF407AA0AE0}</UniqueIdentifier>
     </Filter>
@@ -1149,6 +1158,9 @@
     </Filter>
     <Filter Include="src\output">
       <UniqueIdentifier>{72CB35BE-81A5-4B25-966E-891C9795FC44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\output\handoff">
+      <UniqueIdentifier>{702CB1C1-8BA1-4A17-AA40-2908F5CB9F1F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\output\keep">
       <UniqueIdentifier>{FE765ACA-F463-4F50-8F8B-D8B8CEC6A7E0}</UniqueIdentifier>
@@ -1362,6 +1374,9 @@
     </Filter>
     <Filter Include="src\studio\finder">
       <UniqueIdentifier>{68514424-D192-40F2-B1AE-D25C88765CD9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\finder_paths">
+      <UniqueIdentifier>{23C22DB8-3F3A-419E-853B-7E3A85F9E306}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\frame">
       <UniqueIdentifier>{CC7A91AC-42B6-4643-A7EE-9CAC9CAEBE4F}</UniqueIdentifier>
@@ -1613,6 +1628,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\shape_actions\shape_actions.cpp">
       <Filter>src\actions\shape_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\shot_actions\shot_actions.cpp">
+      <Filter>src\actions\shot_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\sketch_actions\sketch_actions.cpp">
       <Filter>src\actions\sketch_actions</Filter>
@@ -2043,6 +2061,9 @@
     <ClCompile Include="src\host\metal\metal.cpp">
       <Filter>src\host\metal</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\process\process.cpp">
+      <Filter>src\host\process</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\pulse\pulse.cpp">
       <Filter>src\host\pulse</Filter>
     </ClCompile>
@@ -2448,6 +2469,9 @@
     <ClCompile Include="src\media\video\prores\prores.cpp">
       <Filter>src\media\video\prores</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\scene_cuts\scene_cuts.cpp">
+      <Filter>src\media\video\scene_cuts</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\vc3\vc3.cpp">
       <Filter>src\media\video\vc3</Filter>
     </ClCompile>
@@ -2495,6 +2519,9 @@
     </ClCompile>
     <ClCompile Include="src\media\video\vp9_transform\vp9_transform.cpp">
       <Filter>src\media\video\vp9_transform</Filter>
+    </ClCompile>
+    <ClCompile Include="src\output\handoff\handoff.cpp">
+      <Filter>src\output\handoff</Filter>
     </ClCompile>
     <ClCompile Include="src\output\keep\keep.cpp">
       <Filter>src\output\keep</Filter>
@@ -2663,6 +2690,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\finder\finder.cpp">
       <Filter>src\studio\finder</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\finder_paths\finder_paths.cpp">
+      <Filter>src\studio\finder_paths</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\frame\frame.cpp">
       <Filter>src\studio\frame</Filter>
@@ -2900,6 +2930,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\shape_actions\shape_actions.h">
       <Filter>src\actions\shape_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\shot_actions\shot_actions.h">
+      <Filter>src\actions\shot_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\sketch_actions\sketch_actions.h">
       <Filter>src\actions\sketch_actions</Filter>
@@ -3338,6 +3371,9 @@
     </ClInclude>
     <ClInclude Include="src\host\metal\metal.h">
       <Filter>src\host\metal</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\process\process.h">
+      <Filter>src\host\process</Filter>
     </ClInclude>
     <ClInclude Include="src\host\pulse\pulse.h">
       <Filter>src\host\pulse</Filter>
@@ -3804,6 +3840,9 @@
     <ClInclude Include="src\media\video\prores\prores.h">
       <Filter>src\media\video\prores</Filter>
     </ClInclude>
+    <ClInclude Include="src\media\video\scene_cuts\scene_cuts.h">
+      <Filter>src\media\video\scene_cuts</Filter>
+    </ClInclude>
     <ClInclude Include="src\media\video\vc3\vc3.h">
       <Filter>src\media\video\vc3</Filter>
     </ClInclude>
@@ -3860,6 +3899,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\vp9_transform\vp9_transform.h">
       <Filter>src\media\video\vp9_transform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\output\handoff\handoff.h">
+      <Filter>src\output\handoff</Filter>
     </ClInclude>
     <ClInclude Include="src\output\keep\keep.h">
       <Filter>src\output\keep</Filter>
@@ -4067,6 +4109,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\finder\finder.h">
       <Filter>src\studio\finder</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\finder_paths\finder_paths.h">
+      <Filter>src\studio\finder_paths</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\frame\frame.h">
       <Filter>src\studio\frame</Filter>

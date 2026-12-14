@@ -20,6 +20,12 @@ bool actions::footage_browse ( const base::json& args, base::json& result, base:
 		return false;
 	}
 
+	if ( !host::pick_available ( ) ) {
+		error.add ( "this system has no file dialog; type footage_import path= in the finder and pick files from the list it shows" );
+
+		return false;
+	}
+
 	if ( !host::pick_files ( host::window_now.handle, chosen ) ) {
 		error.add ( "no files were chosen" );
 
@@ -334,7 +340,7 @@ bool actions::footage_reload ( const base::json& args, base::json& result, base:
 void actions::footage_actions_add ( ) {
 	registry_add ( "footage_reload", "Reload changed models", "File", "Reads again every model whose file changed on disk, such as a scene re-exported from Kiln. The open window does this on its own every half second.", footage_reload, true );
 
-	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie or lookup table into the project. PNG, JPEG, TIFF, OpenEXR, PSD, lossless WebP, SVG, GIF, WAV, FLAC, Motion-JPEG AVI or QuickTime, MP4 rendered by Slate and .cube work so far.", footage_import, true );
+	action& bring = registry_add ( "footage_import", "Import", "File", "Brings a picture, a numbered picture sequence, sound, movie, model or lookup table into the project: MP4, MOV, MKV, WebM, AVI and MXF movies in H.264, HEVC, VP9, AV1, VP8, ProRes, DNxHR or Motion-JPEG; WAV, FLAC, MP3, AAC and Opus sound; PNG, JPEG, TIFF, OpenEXR, PSD, WebP, SVG and GIF pictures; .cube tables.", footage_import, true );
 
 	with_text ( bring, "path", true, "File to import; shot_####.png brings the numbered pictures in as one movie" );
 	with_keys ( registry_add ( "footage_browse", "Import files", "File", "Opens the system file dialog and imports every file chosen in it, several at once if you like. Needs the Slate window; scripts and tools use footage_import with a path.", footage_browse, true ), "Ctrl+I" );

@@ -12,6 +12,8 @@
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
 #include "base/strings/strings.h"
+#include "host/file_pick/file_pick.h"
+#include "studio/finder_paths/finder_paths.h"
 
 workbench::bin_state workbench::bin_now;
 
@@ -19,6 +21,24 @@ bool workbench::bin_shows ( const char* name ) {
 	const char* wanted = studio::field_get ( bin_now.search );
 
 	return !wanted [ 0 ] || base::find_loose ( name, wanted ) >= 0;
+}
+
+void workbench::bin_import ( ) {
+	if ( !host::pick_available ( ) ) {
+		base::writer typed;
+
+		typed.add ( "footage_import path=" );
+		studio::finder_path_home ( typed );
+		studio::finder_type ( typed.get ( ) );
+
+		return;
+	}
+
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	actions::registry_call ( "footage_browse", args, result, error );
 }
 
 int32_t workbench::bin_matches ( ) {
@@ -120,13 +140,8 @@ void workbench::bin_view ( draw::rect area ) {
 	studio::cut_right ( row, studio::px ( 8.0f ) );
 	studio::field ( studio::stage_id ( "search", id ), row, bin_now.search, "Search", draw::icon::SEARCH );
 
-	if ( studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT ) ) {
-		base::json args;
-		base::json result;
-		base::writer error;
-
-		actions::registry_call ( "footage_browse", args, result, error );
-	}
+	if ( studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT ) )
+		bin_import ( );
 	studio::divider_across ( tools.x, tools.y + tools.h - 1.0f, tools.w );
 
 	if ( count == 0 )

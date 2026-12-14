@@ -33,5 +33,7 @@ namespace host {
 
 	using open_file_call = int32_t ( * ) ( open_file_name* request );
 
+	bool pick_available ( );
+
 	bool pick_files ( void* owner, base::list < base::text >& out );
 }

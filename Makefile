@@ -77,6 +77,7 @@ SOURCES = \
 	src/actions/scene_actions/scene_actions.cpp \
 	src/actions/script/script.cpp \
 	src/actions/shape_actions/shape_actions.cpp \
+	src/actions/shot_actions/shot_actions.cpp \
 	src/actions/sketch_actions/sketch_actions.cpp \
 	src/actions/solve_actions/solve_actions.cpp \
 	src/actions/template_actions/template_actions.cpp \
@@ -220,6 +221,7 @@ SOURCES = \
 	src/host/gpu/gpu.cpp \
 	src/host/heap/heap.cpp \
 	src/host/metal/metal.cpp \
+	src/host/process/process.cpp \
 	src/host/pulse/pulse.cpp \
 	src/host/screen/screen.cpp \
 	src/host/speaker/speaker.cpp \
@@ -355,6 +357,7 @@ SOURCES = \
 	src/media/video/mov/mov.cpp \
 	src/media/video/mxf/mxf.cpp \
 	src/media/video/prores/prores.cpp \
+	src/media/video/scene_cuts/scene_cuts.cpp \
 	src/media/video/vc3/vc3.cpp \
 	src/media/video/vc3_tables/vc3_tables.cpp \
 	src/media/video/vp8/vp8.cpp \
@@ -371,6 +374,7 @@ SOURCES = \
 	src/media/video/vp9_probs/vp9_probs.cpp \
 	src/media/video/vp9_tokens/vp9_tokens.cpp \
 	src/media/video/vp9_transform/vp9_transform.cpp \
+	src/output/handoff/handoff.cpp \
 	src/output/keep/keep.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
@@ -427,6 +431,7 @@ SOURCES = \
 	src/studio/capture/capture.cpp \
 	src/studio/command/command.cpp \
 	src/studio/finder/finder.cpp \
+	src/studio/finder_paths/finder_paths.cpp \
 	src/studio/frame/frame.cpp \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
@@ -508,6 +513,7 @@ HEADERS = \
 	src/actions/scene_actions/scene_actions.h \
 	src/actions/script/script.h \
 	src/actions/shape_actions/shape_actions.h \
+	src/actions/shot_actions/shot_actions.h \
 	src/actions/sketch_actions/sketch_actions.h \
 	src/actions/solve_actions/solve_actions.h \
 	src/actions/template_actions/template_actions.h \
@@ -654,6 +660,7 @@ HEADERS = \
 	src/host/gpu/gpu.h \
 	src/host/heap/heap.h \
 	src/host/metal/metal.h \
+	src/host/process/process.h \
 	src/host/pulse/pulse.h \
 	src/host/screen/screen.h \
 	src/host/speaker/speaker.h \
@@ -809,6 +816,7 @@ HEADERS = \
 	src/media/video/mxf/mxf.h \
 	src/media/video/mxf_tables/mxf_tables.h \
 	src/media/video/prores/prores.h \
+	src/media/video/scene_cuts/scene_cuts.h \
 	src/media/video/vc3/vc3.h \
 	src/media/video/vc3_tables/vc3_tables.h \
 	src/media/video/vp8/vp8.h \
@@ -828,6 +836,7 @@ HEADERS = \
 	src/media/video/vp9_tables/vp9_tables.h \
 	src/media/video/vp9_tokens/vp9_tokens.h \
 	src/media/video/vp9_transform/vp9_transform.h \
+	src/output/handoff/handoff.h \
 	src/output/keep/keep.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
@@ -897,6 +906,7 @@ HEADERS = \
 	src/studio/capture/capture.h \
 	src/studio/command/command.h \
 	src/studio/finder/finder.h \
+	src/studio/finder_paths/finder_paths.h \
 	src/studio/frame/frame.h \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
