@@ -96,11 +96,37 @@ bool actions::script_line ( const char* line, int32_t size, base::writer& out ) 
 	return true;
 }
 
+bool actions::script_sets_context ( const char* line, int32_t size ) {
+	const char* const setters [ 6 ] = { "comp_create", "comp_open", "comp_duplicate", "project_open", "project_new", "multicam_create" };
+	int32_t at = 0;
+
+	while ( at < size && ( line [ at ] == ' ' || line [ at ] == '\t' ) )
+		at++;
+
+	for ( const char* each : setters ) {
+		int32_t length = base::length ( each );
+
+		if ( size - at >= length && base::same ( line + at, each, length ) && ( size - at == length || line [ at + length ] == ' ' ) )
+			return true;
+	}
+
+	return false;
+}
+
 int32_t actions::script_run ( const char* text, base::writer& out ) {
+	int32_t stopped = 0;
+
+	return script_run_with ( text, out, false, stopped );
+}
+
+int32_t actions::script_run_with ( const char* text, base::writer& out, bool stop_any, int32_t& stopped ) {
 	int32_t failed = 0;
 	int32_t begin = 0;
 	int32_t size = base::length ( text );
+	int32_t number = 0;
 	bool quoted = false;
+
+	stopped = 0;
 
 	for ( int32_t at = 0; at <= size; at++ ) {
 		char c = at < size ? text [ at ] : '\n';
@@ -120,8 +146,18 @@ int32_t actions::script_run ( const char* text, base::writer& out ) {
 		while ( to > from && ( text [ to - 1 ] == ' ' || text [ to - 1 ] == '\t' || text [ to - 1 ] == '\r' ) )
 			to--;
 
-		if ( to > from && text [ from ] != '#' && !script_line ( text + from, to - from, out ) )
+		number++;
+
+		if ( to > from && text [ from ] != '#' && !script_line ( text + from, to - from, out ) ) {
 			failed++;
+
+			if ( stop_any || script_sets_context ( text + from, to - from ) ) {
+				stopped = number;
+				out.add ( "stopped at line " ).number ( number ).add ( stop_any ? ": the lines after it were not run\n" : ": it sets which composition or project the next lines work on, so they were not run\n" );
+
+				return failed;
+			}
+		}
 
 		begin = at + 1;
 	}
