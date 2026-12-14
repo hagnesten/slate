@@ -10,6 +10,7 @@
 #include "actions/comp_actions/comp_actions.h"
 #include "workbench/playback/playback.h"
 #include "workbench/views/inspector/inspector.h"
+#include "workbench/views/bin/bin.h"
 #include "workbench/views/scopes/scopes.h"
 #include "workbench/views/graph/graph.h"
 #include "workbench/views/viewer/viewer.h"
@@ -24,6 +25,36 @@
 #include "studio/workspaces/workspaces.h"
 #include "host/speaker/speaker.h"
 #include "base/strings/strings.h"
+
+bool studio::view_bin_search ( const base::json& args, base::json& result, base::writer& error ) {
+	studio::field_set ( workbench::bin_now.search, base::json_text ( args, "text", "" ) );
+
+	base::json& names = base::json_set ( result, "shown" );
+
+	names.kind = base::json_kind::ARRAY;
+
+	for ( const comp::composition& each : comp::project_now.comps ) {
+		if ( !workbench::bin_shows ( each.name.get ( ) ) )
+			continue;
+
+		base::json& one = base::json_add ( names );
+
+		one.kind = base::json_kind::STRING;
+		one.string = each.name;
+	}
+
+	for ( const comp::footage& each : comp::project_now.media ) {
+		if ( !workbench::bin_shows ( each.name.get ( ) ) )
+			continue;
+
+		base::json& one = base::json_add ( names );
+
+		one.kind = base::json_kind::STRING;
+		one.string = each.name;
+	}
+
+	return true;
+}
 
 bool studio::view_theme ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* wanted = base::json_text ( args, "theme", "" );
@@ -402,6 +433,7 @@ bool studio::node_view_show ( const base::json& args, base::json& result, base::
 }
 
 void studio::view_actions_add ( ) {
+	actions::with_text ( actions::registry_add ( "view_bin_search", "Search the bin", "View", "Shows only the compositions and footage in the bin whose names contain the text, ignoring case, and lists them. Empty text shows everything.", view_bin_search, false ), "text", false, "Part of a name; leave out to show everything" );
 	actions::with_keys ( actions::with_text ( actions::registry_add ( "view_theme", "Switch theme", "View", "Switches between the dark and light theme, or sets the one named.", view_theme, false ), "theme", false, "dark or light; switches when left out" ), "Ctrl+T" );
 	actions::with_text ( actions::registry_add ( "view_motion", "Interface motion", "View", "Sets how much the interface animates: full, reduced or off. Steps to the next level when none is named.", view_motion, false ), "level", false, "full, reduced or off" );
 	actions::with_keys ( actions::registry_add ( "view_finder", "Find anything", "View", "Opens the finder, which lists every action and runs typed commands.", view_finder, false ), "Ctrl+F" );

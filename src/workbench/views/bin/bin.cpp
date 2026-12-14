@@ -11,6 +11,27 @@
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
+#include "base/strings/strings.h"
+
+workbench::bin_state workbench::bin_now;
+
+bool workbench::bin_shows ( const char* name ) {
+	const char* wanted = studio::field_get ( bin_now.search );
+
+	return !wanted [ 0 ] || base::find_loose ( name, wanted ) >= 0;
+}
+
+int32_t workbench::bin_matches ( ) {
+	int32_t found = 0;
+
+	for ( const comp::composition& each : comp::project_now.comps )
+		found += bin_shows ( each.name.get ( ) ) ? 1 : 0;
+
+	for ( const comp::footage& each : comp::project_now.media )
+		found += bin_shows ( each.name.get ( ) ) ? 1 : 0;
+
+	return found;
+}
 
 void workbench::bin_row ( const comp::composition& each, draw::rect row ) {
 	draw::surface& target = *studio::stage_now.target;
@@ -78,10 +99,13 @@ void workbench::bin_media_row ( const comp::footage& each, draw::rect row ) {
 }
 
 void workbench::bin_view ( draw::rect area ) {
-	draw::surface& target = *studio::stage_now.target;
 	int32_t comps = comp::project_now.comps.count ( );
 	int32_t count = comps + comp::project_now.media.count ( );
+	int32_t shown = bin_matches ( );
 	base::writer note;
+
+	if ( shown < count )
+		note.number ( shown ).add ( " of " );
 
 	note.number ( count ).add ( count == 1 ? " item" : " items" );
 
@@ -94,10 +118,8 @@ void workbench::bin_view ( draw::rect area ) {
 	float tall = studio::px ( 28.0f );
 
 	studio::cut_right ( row, studio::px ( 8.0f ) );
-	draw::fill_round ( target, row, studio::px ( studio::radius_control ), studio::ink ( studio::tone::SUNKEN ) );
-	draw::outline_round ( target, row, studio::px ( studio::radius_control ), 1.0f, studio::ink ( studio::tone::LINE ) );
-	draw::icon_draw ( target, draw::icon::SEARCH, row.x + studio::px ( 8.0f ), row.y + ( row.h - studio::px ( 16.0f ) ) * 0.5f, studio::px ( 16.0f ), studio::ink ( studio::tone::INK_FAINT ) );
-	studio::label ( draw::rect { row.x + studio::px ( 32.0f ), row.y, row.w - studio::px ( 40.0f ), row.h }, "Search", draw::type_role::BODY, studio::ink ( studio::tone::INK_FAINT ) );
+	studio::field ( studio::stage_id ( "search", id ), row, bin_now.search, "Search", draw::icon::SEARCH );
+
 	if ( studio::button ( studio::stage_id ( "import", id ), add, "Import", studio::button_kind::PLAIN, draw::icon::IMPORT ) ) {
 		base::json args;
 		base::json result;
@@ -109,9 +131,20 @@ void workbench::bin_view ( draw::rect area ) {
 
 	if ( count == 0 )
 		studio::pane_hint ( body, "No media yet", "Import files or make a composition" );
+	else if ( shown == 0 )
+		studio::pane_hint ( body, "Nothing matches", "Try fewer letters" );
 
-	for ( int32_t i = 0; i < count && static_cast < float > ( i + 1 ) * tall <= body.h; i++ ) {
-		draw::rect line { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall };
+	int32_t placed = 0;
+
+	for ( int32_t i = 0; i < count && static_cast < float > ( placed + 1 ) * tall <= body.h; i++ ) {
+		const char* name = i < comps ? comp::project_now.comps [ i ].name.get ( ) : comp::project_now.media [ i - comps ].name.get ( );
+
+		if ( !bin_shows ( name ) )
+			continue;
+
+		draw::rect line { body.x, body.y + tall * static_cast < float > ( placed ), body.w, tall };
+
+		placed++;
 
 		if ( i < comps )
 			bin_row ( comp::project_now.comps [ i ], line );

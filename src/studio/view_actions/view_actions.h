@@ -3,6 +3,8 @@
 #include "base/json/json.h"
 
 namespace studio {
+	bool view_bin_search ( const base::json& args, base::json& result, base::writer& error );
+
 	bool view_theme ( const base::json& args, base::json& result, base::writer& error );
 
 	bool view_motion ( const base::json& args, base::json& result, base::writer& error );
