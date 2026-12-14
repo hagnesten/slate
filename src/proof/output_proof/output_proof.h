@@ -26,6 +26,8 @@ namespace proof {
 
 	bool renders_finish_without_a_window ( );
 
+	bool background_renders_carry_settings ( );
+
 	bool scenes_found_in_a_movie ( );
 
 	bool queue_writes_h264_movies ( );

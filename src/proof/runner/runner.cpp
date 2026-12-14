@@ -214,6 +214,7 @@ const proof::entry proof::entries [ ] = {
 	{ "renders_split_across_processes", renders_split_across_processes },
 	{ "renders_pause_resume_and_cancel", renders_pause_resume_and_cancel },
 	{ "renders_finish_without_a_window", renders_finish_without_a_window },
+	{ "background_renders_carry_settings", background_renders_carry_settings },
 	{ "scenes_found_in_a_movie", scenes_found_in_a_movie },
 	{ "auto_orient_follows_the_path", auto_orient_follows_the_path },
 	{ "expression_controls_feed_expressions", expression_controls_feed_expressions },

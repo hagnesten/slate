@@ -30,6 +30,8 @@
 #include "host/clock/clock.h"
 #include "output/handoff/handoff.h"
 #include "output/parts/parts.h"
+#include "fx/shading/shading.h"
+#include "host/vdec/vdec.h"
 #include "media/video/avi/avi.h"
 #include "host/threads/threads.h"
 #include "actions/registry/registry.h"
@@ -456,6 +458,86 @@ bool proof::renders_pause_resume_and_cancel ( ) {
 	comp::project_reset ( );
 
 	return started && waited && paused && held && resumed && finished && whole && again && busy && refused && canceled && tidy;
+}
+
+bool proof::background_renders_carry_settings ( ) {
+	base::writer out;
+	base::writer whole;
+	base::writer split;
+	base::writer script;
+	base::writer error;
+	media::film one;
+	media::film two;
+	base::list < uint8_t > text;
+
+	if ( !host::process_available ( ) )
+		return true;
+
+	bool gpu = fx::shading_ready ( );
+	bool hardware = host::vdec_now.enabled;
+
+	temp_path ( "slate_proof_carry_whole.mp4", whole );
+	temp_path ( "slate_proof_carry_split.mp4", split );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	script.add ( "comp_create name=Carry width=96 height=64 duration=2 rate=30\nlayer_add_solid name=Ground color=#203040 width=96 height=64\nlayer_add_shape name=Disc shape=ellipse width=30 color=#e6c34a\nkey_add layer=Disc property=position time=0 value=10,32\nkey_add layer=Disc property=position time=2 value=86,32\neffect_add layer=Disc effect=gaussian_blur radius=5\neffect_add layer=Disc effect=glow\n" );
+	script.add ( gpu ? "render_device device=gpu\n" : "" ).add ( "render_add quality=100 path=\"" ).add ( whole.get ( ) ).add ( "\"\nrender_start here=true" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	host::vdec_now.enabled = false;
+	output::queue_reset ( );
+	script.clear ( );
+	script.add ( "render_add quality=100 path=\"" ).add ( split.get ( ) ).add ( "\"" );
+	actions::script_run ( script.get ( ), out );
+	output::handoff_allowed = true;
+
+	bool handed = output::handoff_start ( error ) == 1 && !output::handoff_now.tasks.empty ( );
+	bool carried = handed && host::read_file ( output::handoff_now.tasks [ 0 ].script.get ( ), text );
+
+	text.push ( 0 );
+	carried = carried && base::find ( reinterpret_cast < const char* > ( text.data ( ) ), "video_hardware on=false" ) >= 0 && ( !gpu || base::find ( reinterpret_cast < const char* > ( text.data ( ) ), "render_device device=gpu" ) >= 0 );
+
+	double began = host::seconds_now ( );
+
+	while ( output::handoff_now.active && host::seconds_now ( ) - began < 120.0 ) {
+		output::handoff_step ( );
+		host::sleep_for ( 0.02 );
+	}
+
+	output::handoff_allowed = false;
+	host::vdec_now.enabled = hardware;
+	fx::shading_now.device = fx::render_device::PROCESSOR;
+
+	bool read = host::read_file ( whole.get ( ), one.file ) && media::mov_read ( one ) && host::read_file ( split.get ( ), two.file ) && media::mov_read ( two ) && one.frames.count ( ) == 60 && two.frames.count ( ) == 60;
+	double worst = 0.0;
+
+	for ( int32_t f = 0; read && f < 60; f++ ) {
+		media::picture a;
+		media::picture b;
+		double total = 0.0;
+
+		if ( !media::film_picture ( one, f, a ) || !media::film_picture ( two, f, b ) || a.rgba.count ( ) != b.rgba.count ( ) ) {
+			read = false;
+
+			break;
+		}
+
+		for ( int32_t i = 0; i < a.rgba.count ( ); i++ )
+			total += base::magnitude ( static_cast < int32_t > ( a.rgba [ i ] ) - static_cast < int32_t > ( b.rgba [ i ] ) );
+
+		if ( f < 28 )
+			worst = base::most ( worst, total / static_cast < double > ( a.rgba.count ( ) ) );
+	}
+
+	host::remove_file ( whole.get ( ) );
+	host::remove_file ( split.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return carried && read && worst == 0.0;
 }
 
 bool proof::renders_finish_without_a_window ( ) {
