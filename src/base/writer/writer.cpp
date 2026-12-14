@@ -1,5 +1,6 @@
 #include "base/writer/writer.h"
 #include "base/strings/strings.h"
+#include "base/memory/memory.h"
 
 base::writer& base::writer::add ( const char* value ) {
 	return add ( value, length ( value ) );
@@ -237,6 +238,173 @@ void base::write_quoted ( writer& out, const char* text ) {
 	}
 
 	out.letter ( '"' );
+}
+
+void base::write_quoted_single ( writer& out, const char* text ) {
+	bool single = false;
+	bool twice = false;
+
+	for ( const char* at = text; at && *at; at++ ) {
+		single = single || *at == '\'';
+		twice = twice || *at == '"';
+	}
+
+	char quote = single && !twice ? '"' : '\'';
+
+	out.letter ( quote );
+
+	for ( const char* at = text; at && *at; at++ ) {
+		char one = *at;
+
+		if ( one == quote || one == '\\' )
+			out.letter ( '\\' ).letter ( one );
+		else if ( one == '\n' )
+			out.add ( "\\n" );
+		else if ( one == '\t' )
+			out.add ( "\\t" );
+		else if ( one == '\r' )
+			out.add ( "\\r" );
+		else
+			out.letter ( one );
+	}
+
+	out.letter ( quote );
+}
+
+void base::write_exact ( writer& out, double value, int32_t& point ) {
+	uint64_t bits = 0;
+
+	copy ( &bits, &value, sizeof ( bits ) );
+
+	int32_t raw_exponent = static_cast < int32_t > ( ( bits >> 52 ) & 0x7ff );
+	uint64_t mantissa = bits & 0xfffffffffffffull;
+	int32_t exponent = 0;
+
+	if ( raw_exponent == 0 ) {
+		exponent = -1074;
+	} else {
+		mantissa |= 1ull << 52;
+		exponent = raw_exponent - 1075;
+	}
+
+	list < uint32_t > limbs;
+
+	limbs.push ( static_cast < uint32_t > ( mantissa % 1000000000ull ) );
+	limbs.push ( static_cast < uint32_t > ( ( mantissa / 1000000000ull ) % 1000000000ull ) );
+	limbs.push ( static_cast < uint32_t > ( mantissa / 1000000000000000000ull ) );
+
+	int32_t steps = exponent >= 0 ? exponent : -exponent;
+	uint32_t factor = exponent >= 0 ? 2 : 5;
+
+	for ( int32_t s = 0; s < steps; s++ ) {
+		uint64_t carry = 0;
+
+		for ( int32_t i = 0; i < limbs.count ( ); i++ ) {
+			uint64_t made = static_cast < uint64_t > ( limbs [ i ] ) * factor + carry;
+
+			limbs [ i ] = static_cast < uint32_t > ( made % 1000000000ull );
+			carry = made / 1000000000ull;
+		}
+
+		if ( carry )
+			limbs.push ( static_cast < uint32_t > ( carry ) );
+	}
+
+	while ( limbs.count ( ) > 1 && limbs.back ( ) == 0 )
+		limbs.pop ( );
+
+	writer digits;
+
+	digits.number ( limbs.back ( ) );
+
+	for ( int32_t i = limbs.count ( ) - 2; i >= 0; i-- )
+		digits.padded ( limbs [ i ], 9 );
+
+	int32_t count = digits.size ( );
+	int32_t fraction = exponent >= 0 ? 0 : -exponent;
+
+	if ( count <= fraction ) {
+		out.letter ( '0' );
+
+		for ( int32_t i = 0; i < fraction - count; i++ )
+			out.letter ( '0' );
+
+		out.add ( digits.get ( ), count );
+		point = 1;
+
+		return;
+	}
+
+	out.add ( digits.get ( ), count );
+	point = count - fraction;
+}
+
+double base::round_decimal ( double value, int64_t places ) {
+	if ( value != value || value > 1.7976931348623157e308 || value < -1.7976931348623157e308 )
+		return value;
+
+	bool negative = value < 0.0;
+	writer digits;
+	int32_t point = 0;
+
+	write_exact ( digits, negative ? -value : value, point );
+
+	const char* text = digits.get ( );
+	int32_t count = digits.size ( );
+	int64_t keep = point + places;
+
+	if ( keep < 0 )
+		return negative ? -0.0 : 0.0;
+
+	if ( keep >= count )
+		return value;
+
+	list < char > kept;
+
+	for ( int64_t i = 0; i < keep; i++ )
+		kept.push ( text [ i ] );
+
+	char next = text [ keep ];
+	bool rest = false;
+
+	for ( int64_t i = keep + 1; i < count; i++ )
+		rest = rest || text [ i ] != '0';
+
+	bool up = next > '5' || ( next == '5' && rest ) || ( next == '5' && !rest && keep > 0 && ( ( kept.back ( ) - '0' ) % 2 == 1 ) );
+
+	if ( up ) {
+		int64_t i = keep - 1;
+
+		while ( i >= 0 && kept [ static_cast < int32_t > ( i ) ] == '9' ) {
+			kept [ static_cast < int32_t > ( i ) ] = '0';
+			i--;
+		}
+
+		if ( i >= 0 ) {
+			kept [ static_cast < int32_t > ( i ) ]++;
+		} else {
+			kept.insert ( 0, '1' );
+			point++;
+		}
+	}
+
+	writer made;
+
+	if ( negative )
+		made.letter ( '-' );
+
+	if ( kept.empty ( ) )
+		made.letter ( '0' );
+	else
+		made.add ( kept.data ( ), kept.count ( ) );
+
+	made.letter ( 'e' ).number ( static_cast < int64_t > ( point ) - static_cast < int64_t > ( kept.count ( ) ) );
+
+	double back = 0.0;
+
+	parse_number ( made.get ( ), back );
+
+	return back;
 }
 
 void base::writer::clear ( ) {

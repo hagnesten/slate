@@ -32,4 +32,10 @@ namespace base {
 	void write_shortest ( writer& out, double value );
 
 	void write_quoted ( writer& out, const char* text );
+
+	void write_quoted_single ( writer& out, const char* text );
+
+	void write_exact ( writer& out, double value, int32_t& point );
+
+	double round_decimal ( double value, int64_t places );
 }
