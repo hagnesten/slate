@@ -150,6 +150,8 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_comp_duplicate` | Copies a composition and opens the copy. |
 | `slate_key_shift` | Moves all keyframes of a property `by` seconds. |
 | `slate_layer_rename` | Gives a layer a new `name`. |
+| `slate_layer_handle` | Drags one of a layer's handles on the picture from `from_x`, `from_y` (the layer's position when left out) to `to_x`, `to_y`, all in composition pixels, exactly as a drag in the viewer: `handle` is `move`, `anchor` (moves the anchor point while the layer stays put), `rotate` (around the anchor) or one of `top_left`, `top`, `top_right`, `right`, `bottom_right`, `bottom`, `bottom_left`, `left` to scale around the anchor. `even` is the Shift key: one axis for moves, even corners, 45 degree steps. Works through parents, keys keyed properties at the current time and is one undo step. Refuses 3D layers, cameras, lights, sound and locked layers. Reports position, anchor, scale and rotation. |
+| `slate_layer_handle_at` | Reports the top layer under composition point `x`, `y` and which handle of the selected layer a press there would grab (`move`, `rotate`, a box handle or `none`); `reach` sets how close counts. |
 | `slate_layer_align` | Moves a layer against an `edge` of the frame: `left`, `right`, `top`, `bottom`, `center` or `middle`. Layers without a size of their own, such as text, align by their position point. |
 | `slate_layer_distribute` | Spaces the visible, unlocked layers evenly `across` or `down` between the two outermost ones. |
 | `slate_layer_solo_only` | Shows one layer alone; called again it brings the others back. |

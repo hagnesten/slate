@@ -11,7 +11,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
 | Panels and interface | 5 | 10 | 9 |
 | Timeline | 17 | 6 | 2 |
-| Viewer | 11 | 4 | 5 |
+| Viewer | 11 | 5 | 4 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 3 | 7 |
@@ -89,7 +89,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Guides, rulers, grid, proportional grid, safe margins | Rulers (Ctrl+R) with guides dragged out of them, grid with its own step, thirds, action-safe and title-safe margins (`viewer_set`, `viewer_guide`) | Done |
 | 3D view: active camera, front/left/top/back/right/bottom, custom views, 1/2/4-view layouts | 3D view button and `viewer_view3d` (active camera, the six straight-on views, three custom views orbited by dragging and moved closer with the wheel), `viewer_layout` for 1, 2 or 4 panes each with its own view; F10 front, F11 custom view 1, F12 active camera. Only the viewer changes; renders use the active camera | Done |
 | Multiple viewers, locked viewer | 2 and 4 pane layouts of one composition | Partial: no second viewer of another composition, no lock |
-| On-picture transform handles (move, scale, rotate, anchor) | none | Missing |
+| On-picture transform handles (move, scale, rotate, anchor) | The selected layer's box with eight scale handles and its anchor point; drag inside to move (Shift keeps one axis), a handle to scale around the anchor (Shift keeps the shape at corners), just outside a corner to rotate (Shift in 45 degree steps), Alt-drag to move the anchor with the layer staying put; click a layer to select it. Each drag is one undo step and keys keyed properties (`layer_handle`, `layer_handle_at`) | Partial: 3D layers move through their properties |
 | Mask, pen, shape drawing and editing on the picture | Actions with points | Missing in the viewer |
 | Motion paths and keyframes on the picture | none | Missing |
 | Snapping | none | Missing |
