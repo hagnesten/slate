@@ -168,6 +168,7 @@ const proof::entry proof::entries [ ] = {
 	{ "adjustment_layers_change_what_is_below", adjustment_layers_change_what_is_below },
 	{ "effect_menu_adds_from_a_submenu", effect_menu_adds_from_a_submenu },
 	{ "utility_effects_do_their_jobs", utility_effects_do_their_jobs },
+	{ "reveal_effects_do_their_jobs", reveal_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },

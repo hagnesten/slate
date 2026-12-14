@@ -203,6 +203,7 @@ SOURCES = \
 	src/fx/patterns/patterns.cpp \
 	src/fx/perspective/perspective.cpp \
 	src/fx/point_curves/point_curves.cpp \
+	src/fx/reveals/reveals.cpp \
 	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
@@ -739,6 +740,7 @@ HEADERS = \
 	src/fx/patterns/patterns.h \
 	src/fx/perspective/perspective.h \
 	src/fx/point_curves/point_curves.h \
+	src/fx/reveals/reveals.h \
 	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \

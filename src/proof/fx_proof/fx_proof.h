@@ -82,4 +82,8 @@ namespace proof {
 	void fx_two_colors ( draw::canvas& out, const float* left, const float* right );
 
 	bool utility_effects_do_their_jobs ( );
+
+	bool fx_wipe_ends ( const char* name, const draw::canvas& plain );
+
+	bool reveal_effects_do_their_jobs ( );
 }

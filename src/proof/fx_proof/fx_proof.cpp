@@ -1569,6 +1569,109 @@ bool proof::utility_effects_do_their_jobs ( ) {
 	return ok;
 }
 
+bool proof::fx_wipe_ends ( const char* name, const draw::canvas& plain ) {
+	draw::canvas work = plain;
+	float whole = fx_alpha_total ( plain );
+
+	fx_run ( name, work, "progress", 0.0f, 0.0 );
+
+	bool start = base::absolute ( fx_alpha_total ( work ) - whole ) < 0.01f;
+
+	work = plain;
+	fx_run ( name, work, "progress", 100.0f, 0.0 );
+
+	bool finish = fx_alpha_total ( work ) < 0.01f;
+
+	work = plain;
+	fx_run ( name, work, nullptr, 0.0f, 0.0 );
+
+	bool middle = fx_alpha_total ( work ) > 0.05f * whole && fx_alpha_total ( work ) < 0.95f * whole;
+
+	if ( !start || !finish || !middle ) {
+		base::writer said;
+
+		said.add ( "wipe " ).add ( name ).add ( ": start " ).number ( start ? 1 : 0 ).add ( " finish " ).number ( finish ? 1 : 0 ).add ( " middle " ).number ( middle ? 1 : 0 ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return start && finish && middle;
+}
+
+bool proof::reveal_effects_do_their_jobs ( ) {
+	const float white [ 4 ] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	draw::canvas plain;
+	draw::canvas full;
+	draw::canvas work;
+
+	fx_picture ( plain );
+	fx_two_colors ( full, white, white );
+
+	for ( int32_t y = 0; y < 48; y++ )
+		for ( int32_t x = 0; x < 64; x++ )
+			for ( int32_t c = 0; c < 3; c++ )
+				full.rgba [ ( y * 64 + x ) * 4 + c ] = draw::to_linear ( static_cast < float > ( x ) / 63.0f * 0.5f + static_cast < float > ( y ) / 47.0f * 0.5f );
+
+	bool wipes = fx_wipe_ends ( "light_wipe", full ) && fx_wipe_ends ( "radial_scale_wipe", full ) && fx_wipe_ends ( "burn_film", full );
+
+	work = full;
+	fx_run ( "glass_wipe", work, "progress", 0.0f, 0.0 );
+
+	bool glass = base::absolute ( fx_alpha_total ( work ) - fx_alpha_total ( full ) ) < 0.01f;
+
+	work = full;
+	fx_run ( "glass_wipe", work, "progress", 100.0f, 0.0 );
+	glass = glass && fx_alpha_total ( work ) < 0.01f;
+	work = full;
+	fx_run ( "split", work, nullptr, 0.0f, 0.0 );
+
+	bool split = work.rgba [ ( 24 * 64 + 32 ) * 4 + 3 ] < 0.01f && work.rgba [ ( 24 * 64 + 5 ) * 4 + 3 ] > 0.99f && work.rgba [ ( 5 * 64 + 32 ) * 4 + 3 ] > 0.99f;
+
+	work = full;
+	fx_run ( "block_load", work, "progress", 100.0f, 0.0 );
+
+	bool sharp = true;
+
+	for ( int32_t i = 0; i < full.rgba.count ( ); i++ )
+		sharp = sharp && base::absolute ( work.rgba [ i ] - full.rgba [ i ] ) < 0.0001f;
+
+	work = full;
+	fx_run ( "block_load", work, "progress", 0.0f, 0.0 );
+
+	bool blocky = base::absolute ( work.rgba [ ( 3 * 64 + 3 ) * 4 ] - work.rgba [ ( 40 * 64 + 60 ) * 4 ] ) < 0.0001f;
+
+	work = full;
+	fx_run ( "scale_wipe", work, "progress", 0.0f, 0.0 );
+
+	bool stretched = base::absolute ( work.rgba [ ( 10 * 64 + 60 ) * 4 ] - full.rgba [ ( 10 * 64 + 60 ) * 4 ] ) < 0.0001f;
+
+	work = full;
+	fx_run ( "scale_wipe", work, nullptr, 0.0f, 0.0 );
+	stretched = stretched && base::absolute ( work.rgba [ ( 10 * 64 + 60 ) * 4 ] - work.rgba [ ( 10 * 64 + 40 ) * 4 ] ) < 0.0001f && work.rgba [ ( 10 * 64 + 60 ) * 4 ] < full.rgba [ ( 10 * 64 + 60 ) * 4 ];
+	work = full;
+	fx_run ( "smear", work, "amount", 0.0f, 0.0 );
+
+	bool smeared = base::absolute ( work.rgba [ ( 24 * 64 + 38 ) * 4 ] - full.rgba [ ( 24 * 64 + 38 ) * 4 ] ) < 0.0001f;
+
+	work = full;
+	fx_run ( "smear", work, nullptr, 0.0f, 0.0 );
+	smeared = smeared && work.rgba [ ( 24 * 64 + 38 ) * 4 ] < full.rgba [ ( 24 * 64 + 38 ) * 4 ] - 0.01f;
+	work = full;
+	fx_run ( "flow", work, "first_amount", 0.0f, 0.0 );
+
+	bool flowed = work.rgba [ ( 24 * 64 + 50 ) * 4 ] != full.rgba [ ( 24 * 64 + 50 ) * 4 ];
+
+	bool ok = wipes && glass && split && sharp && blocky && stretched && smeared && flowed;
+
+	if ( !ok ) {
+		base::writer said;
+
+		said.add ( "reveal effects: wipes " ).number ( wipes ? 1 : 0 ).add ( " glass " ).number ( glass ? 1 : 0 ).add ( " split " ).number ( split ? 1 : 0 ).add ( " sharp " ).number ( sharp ? 1 : 0 ).add ( " blocky " ).number ( blocky ? 1 : 0 ).add ( " stretch " ).number ( stretched ? 1 : 0 ).add ( " smear " ).number ( smeared ? 1 : 0 ).add ( " flow " ).number ( flowed ? 1 : 0 ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return ok;
+}
+
 bool proof::effect_menu_adds_from_a_submenu ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;

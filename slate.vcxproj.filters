@@ -523,6 +523,9 @@
     <Filter Include="src\fx\point_curves">
       <UniqueIdentifier>{33AB8790-49AE-4157-85DC-D83CDE618FCD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\reveals">
+      <UniqueIdentifier>{93535640-9CCE-47C5-BEC4-6681AE33F013}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\scene_shaders">
       <UniqueIdentifier>{1401B945-394C-4132-82FB-CD4CBCCA4B80}</UniqueIdentifier>
     </Filter>
@@ -2316,6 +2319,9 @@
     <ClCompile Include="src\fx\point_curves\point_curves.cpp">
       <Filter>src\fx\point_curves</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\reveals\reveals.cpp">
+      <Filter>src\fx\reveals</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp">
       <Filter>src\fx\scene_shaders</Filter>
     </ClCompile>
@@ -3917,6 +3923,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\point_curves\point_curves.h">
       <Filter>src\fx\point_curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\reveals\reveals.h">
+      <Filter>src\fx\reveals</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h">
       <Filter>src\fx\scene_shaders</Filter>

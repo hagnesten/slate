@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 643 actions.
+There are 652 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 643 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (45)
-- [Effect](#effect) (338)
+- [Effect](#effect) (347)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -8146,6 +8146,142 @@ Takes no arguments.
 | `width` | number | no | Width of each tooth in pixels |
 | `height` | number | no | Height of each tooth in pixels |
 | `center` | number | no | Where the gap opens, in percent of the height |
+
+### `fx_split`
+
+**Split**. Splits the picture open along a line between two points.
+
+- MCP tool: `slate_fx_split`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `start` | text | no | One end of the split, in percent |
+| `end` | text | no | The other end of the split, in percent |
+| `opening` | number | no | Widest opening in pixels |
+
+### `fx_light_wipe`
+
+**Light wipe**. Opens a growing circle with a glowing rim until the layer is gone.
+
+- MCP tool: `slate_fx_light_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How far the circle has grown, in percent |
+| `center` | text | no | Center of the circle, in percent |
+| `glow` | number | no | Width of the glowing rim in pixels |
+| `color` | text | no | Color of the rim |
+
+### `fx_radial_scale_wipe`
+
+**Radial scale wipe**. Opens a hole that pushes the picture outward until it is gone.
+
+- MCP tool: `slate_fx_radial_scale_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How far the hole has opened, in percent |
+| `center` | text | no | Center of the hole, in percent |
+
+### `fx_scale_wipe`
+
+**Scale wipe**. Stretches the picture from a moving line until one row fills the layer.
+
+- MCP tool: `slate_fx_scale_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How far the line has moved, in percent |
+| `angle` | number | no | Direction of the stretch, in degrees |
+
+### `fx_block_load`
+
+**Block load**. Builds the picture up from large blocks to full detail.
+
+- MCP tool: `slate_fx_block_load`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How far the picture has resolved, in percent |
+| `start_size` | number | no | Block size at the start, in pixels |
+
+### `fx_glass_wipe`
+
+**Glass wipe**. Wipes the layer away by its brightness, bending the picture like glass along the edge.
+
+- MCP tool: `slate_fx_glass_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How much is wiped away, in percent |
+| `softness` | number | no | Width of the bending edge, in percent of brightness |
+| `bend` | number | no | How far the edge bends the picture, in pixels |
+
+### `fx_burn_film`
+
+**Burn film**. Burns holes through the layer with charred edges until it is gone.
+
+- MCP tool: `slate_fx_burn_film`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How much has burned away, in percent |
+| `scale` | number | no | Size of the burn pattern in pixels |
+| `seed` | number | no | Picks a different pattern |
+
+### `fx_smear`
+
+**Smear**. Drags the picture from one point to another inside a soft round area.
+
+- MCP tool: `slate_fx_smear`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `from` | text | no | Where the smear starts, in percent |
+| `to` | text | no | Where the smear ends, in percent |
+| `radius` | number | no | Size of the smeared area in pixels |
+| `amount` | number | no | Strength in percent |
+
+### `fx_flow`
+
+**Flow**. Pulls the picture toward one point and pushes it from another, like liquid.
+
+- MCP tool: `slate_fx_flow`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `first` | text | no | First point, in percent |
+| `first_amount` | number | no | Pull toward the first point; negative pushes |
+| `second` | text | no | Second point, in percent |
+| `second_amount` | number | no | Pull toward the second point; negative pushes |
+| `radius` | number | no | Reach of each point in pixels |
 
 ### `preset_save`
 

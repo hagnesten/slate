@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 180 | 25 | 63 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 189 | 25 | 54 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
@@ -348,7 +348,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Bend It | none | Missing |
 | CC Bender | none | Missing |
 | CC Blobbylize | none | Missing |
-| CC Flo Motion | none | Missing |
+| CC Flo Motion | `flow` (Flow): two points that pull or push the picture with their own strength and a shared reach | Done |
 | CC Griddler | `tiles_shuffle` | Partial |
 | CC Lens | `lens_distortion` | Done |
 | CC Page Turn | `page_turn` | Done |
@@ -356,7 +356,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Ripple Pulse | `ripple` | Partial |
 | CC Slant | `shear` | Done |
 | CC Smear | none | Missing |
-| CC Split, CC Split 2 | none | Missing |
+| CC Split, CC Split 2 | `split` (Split): splits the picture open between two points with a tapered opening | Done |
 | CC Tiler | `tile` | Done |
 | Corner Pin | `corner_pin` | Done |
 | Detail-preserving Upscale | none | Missing |
@@ -371,7 +371,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Reshape | none | Missing |
 | Ripple | `ripple` | Done |
 | Rolling Shutter Repair | none | Missing |
-| Smear | none | Missing |
+| Smear | `smear` (Smear): drags the picture from one point to another inside a soft round area | Done |
 | Spherize | `bulge` | Done |
 | Transform | `transform` | Done |
 | Turbulent Displace | `turbulent_displace` | Done |
@@ -513,8 +513,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Brush Strokes | `brush_strokes` | Done |
 | Cartoon | `cartoon` | Done |
-| CC Block Load | none | Missing |
-| CC Burn Film | none | Missing |
+| CC Block Load | `block_load` (Block load): resolves from large blocks to full detail | Done |
+| CC Burn Film | `burn_film` (Burn film): burns noise-shaped holes with charred edges, with scale and seed | Done |
 | CC Glass | `glass` | Done |
 | CC HexTile | `hexagons` | Partial: generator, not a tile of the layer |
 | CC Kaleida | `kaleidoscope` | Done |
@@ -563,14 +563,14 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Block Dissolve | `dissolve` | Done |
 | Card Wipe | `card_wipe` | Done |
-| CC Glass Wipe | none | Missing |
+| CC Glass Wipe | `glass_wipe` (Glass wipe): wipes by brightness and bends the picture along the edge like glass | Done |
 | CC Grid Wipe | `checker_wipe` | Partial |
 | CC Image Wipe | `gradient_wipe` | Done |
 | CC Jaws | `jaws_wipe` (Jaws wipe): opens a toothed gap with tooth width and height and where it opens | Done |
-| CC Light Wipe | none | Missing |
+| CC Light Wipe | `light_wipe` (Light wipe): a growing circle with a glowing rim in any color | Done |
 | CC Line Sweep | `line_sweep` (Line sweep): a stepped, slanted wipe at any angle | Done |
-| CC Radial ScaleWipe | none | Missing |
-| CC Scale Wipe | none | Missing |
+| CC Radial ScaleWipe | `radial_scale_wipe` (Radial scale wipe): opens a hole that pushes the picture outward | Done |
+| CC Scale Wipe | `scale_wipe` (Scale wipe): stretches the picture from a moving line at any angle | Done |
 | CC Twister | none | Missing |
 | CC WarpoMatic | none | Missing |
 | Gradient Wipe | `gradient_wipe` | Done |
