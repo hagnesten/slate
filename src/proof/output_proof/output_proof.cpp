@@ -167,12 +167,35 @@ bool proof::scenes_found_in_a_movie ( ) {
 	bool found = actions::registry_call ( "footage_scenes", args, result, error );
 	const base::json* cuts = base::json_find ( result, "cuts" );
 	bool right = found && cuts && cuts->items.count ( ) == 2 && base::absolute ( static_cast < float > ( cuts->items [ 0 ].number - 1.0 ) ) < 0.01f && base::absolute ( static_cast < float > ( cuts->items [ 1 ].number - 2.0 ) ) < 0.01f;
+	base::json span_args;
+	base::json span;
+
+	base::json_put ( span_args, "footage", "slate_proof_scenes.mp4" );
+	base::json_put ( span_args, "time", 0.5 );
+
+	bool spanned = actions::registry_call ( "footage_span", span_args, span, error ) && base::absolute ( static_cast < float > ( base::json_number ( span, "shot_end", 0.0 ) - 1.0 ) ) < 0.01f && base::absolute ( static_cast < float > ( base::json_number ( span, "clean_after", 0.0 ) - 0.5 ) ) < 0.01f;
+	bool layered = actions::script_run ( "comp_create name=Use width=96 height=64 duration=6 rate=10\nlayer_add_footage footage=slate_proof_scenes.mp4 name=Clip", out ) == 0;
+	base::json layer_args;
+	base::json plain;
+	base::json stretched;
+	base::json trimmed;
+
+	base::json_put ( layer_args, "layer", "Clip" );
+
+	bool listed = layered && actions::registry_call ( "layer_cuts", layer_args, plain, error );
+	const base::json* plain_cuts = base::json_find ( plain, "cuts" );
+	bool plain_right = listed && plain_cuts && plain_cuts->items.count ( ) == 2 && base::absolute ( static_cast < float > ( plain_cuts->items [ 0 ].number - 1.0 ) ) < 0.06f && base::absolute ( static_cast < float > ( plain_cuts->items [ 1 ].number - 2.0 ) ) < 0.06f && !base::json_flag ( plain, "clean", true );
+	bool slowed = actions::script_run ( "layer_stretch layer=Clip stretch=200\nlayer_set layer=Clip in=0 out=6", out ) == 0 && actions::registry_call ( "layer_cuts", layer_args, stretched, error );
+	const base::json* slow_cuts = base::json_find ( stretched, "cuts" );
+	bool slow_right = slowed && slow_cuts && slow_cuts->items.count ( ) == 2 && base::absolute ( static_cast < float > ( slow_cuts->items [ 0 ].number - 2.0 ) ) < 0.11f && base::absolute ( static_cast < float > ( slow_cuts->items [ 1 ].number - 4.0 ) ) < 0.11f;
+	bool clean = actions::script_run ( "layer_set layer=Clip in=2.2 out=3.8", out ) == 0 && actions::registry_call ( "layer_cuts", layer_args, trimmed, error ) && base::json_flag ( trimmed, "clean", false );
+	bool refused = actions::script_run ( "footage_span footage=slate_proof_scenes.mp4 time=99", out ) != 0 && actions::script_run ( "layer_add_solid name=Flat\nlayer_cuts layer=Flat", out ) != 0;
 
 	host::remove_file ( movie.get ( ) );
 	output::queue_reset ( );
 	comp::project_reset ( );
 
-	return right;
+	return right && spanned && plain_right && slow_right && clean && refused;
 }
 
 bool proof::renders_run_in_another_process ( ) {
