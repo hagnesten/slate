@@ -18,6 +18,7 @@
 #include "draw/icons/icons.h"
 #include "base/math/math.h"
 #include "studio/widgets/scroller/scroller.h"
+#include "comp/source_cuts/source_cuts.h"
 
 workbench::timeline_state workbench::timeline_now;
 
@@ -246,6 +247,13 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	target.clip = draw::overlap ( draw::overlap ( kept, lane ), draw::rect { names.x + names.w, lane.y, base::most ( lane.x + lane.w - names.x - names.w, 0.0f ), lane.h } );
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
+
+	base::list < double > hidden;
+
+	comp::source_cuts_in_layer ( in, each, hidden );
+
+	for ( double at : hidden )
+		draw::fill ( target, draw::rect { base::round ( lane.x + static_cast < float > ( at ) * pixels_per_second ) - 1.0f, bar.y - studio::px ( 2.0f ), 2.0f, bar.h + studio::px ( 4.0f ) }, studio::ink ( studio::tone::INK, born ) );
 
 	if ( timeline_tools_drag ( in, each, bar, lane, pixels_per_second ) ) {
 		target.clip = kept;
