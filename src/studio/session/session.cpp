@@ -189,6 +189,13 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	bool shown = frame_limit == 0 || host::window_matches ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );
 
 	host::speaker_close ( );
+
+	if ( output::handoff_now.active ) {
+		base::writer error;
+
+		output::handoff_detach ( error );
+	}
+
 	host::window_close ( );
 
 	bool quick = true;
