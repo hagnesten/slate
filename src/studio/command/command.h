@@ -30,5 +30,7 @@ namespace studio {
 
 	shortcut shortcut_parse ( const char* keys );
 
+	extern bool shortcuts_paused;
+
 	void shortcuts_run ( );
 }

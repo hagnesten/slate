@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 13 | 7 | 5 |
+| Panels and interface | 14 | 7 | 4 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -45,7 +45,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Scripts panel (script editor, run, open, save) | Scripts panel with an editor for Slate Script, Python and JavaScript, output with clickable errors, `scripts_set`, `scripts_run`, `scripts_open`, `scripts_save`. [Picture](media/scripts_panel.png), [light](media/scripts_panel_light.png) | Done |
 | Workspaces, save and reset | Workspaces, `panel_layout`, `panel_reset` | Done |
 | Dockable, tearable panel groups with tabs | Fixed docks per workspace | Missing: free docking, tab groups, drag to dock |
-| Keyboard shortcut editor | Shortcut list in the finder | Missing: editor |
+| Keyboard shortcut editor | Shortcuts panel: search every action, Changed only, pick an action and press its new keys (Esc keeps the old ones), Clear, Reset to Slate's default, and Move it here when the keys belong to another action; changes are saved to shortcuts.json in the user's Slate folder and load at start; `shortcut_set`, `shortcut_reset`, `shortcut_list`. [Picture](media/shortcuts_panel.png), [light](media/shortcuts_panel_light.png) | Done |
 | Tools panel (selection, hand, zoom, rotate, camera, pan behind, shapes, pen, type, brush, clone, eraser, roto, puppet) | Timeline tools plus actions | Missing as a toolbar with on-picture tools |
 
 ## Timeline

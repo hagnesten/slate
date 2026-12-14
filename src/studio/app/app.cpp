@@ -4,6 +4,7 @@
 #include "script/jit/jit_run/jit_run.h"
 #include "plugins/plugin_host/plugin_host.h"
 #include "studio/theme/theme.h"
+#include "studio/keymap/keymap.h"
 #include "studio/scale/scale.h"
 #include "studio/frame/frame.h"
 #include "studio/capture/capture.h"
@@ -76,6 +77,9 @@ int32_t studio::run ( const host::arguments& given ) {
 		templates::custom_open ( argument_after ( given, "--templates" ) );
 	else if ( !showing )
 		templates::custom_open ( nullptr );
+
+	if ( !showing )
+		keymap_open ( argument_after ( given, "--templates" ) );
 
 	if ( !argument_has ( given, "--no-plugins" ) )
 		plugins::plugin_scan_defaults ( );

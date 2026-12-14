@@ -484,6 +484,7 @@
     <ClCompile Include="src\studio\finder_paths\finder_paths.cpp" />
     <ClCompile Include="src\studio\frame\frame.cpp" />
     <ClCompile Include="src\studio\info_actions\info_actions.cpp" />
+    <ClCompile Include="src\studio\keymap\keymap.cpp" />
     <ClCompile Include="src\studio\layout\layout.cpp" />
     <ClCompile Include="src\studio\menus\menus.cpp" />
     <ClCompile Include="src\studio\motion\motion.cpp" />
@@ -493,6 +494,7 @@
     <ClCompile Include="src\studio\scale\scale.cpp" />
     <ClCompile Include="src\studio\scripts_actions\scripts_actions.cpp" />
     <ClCompile Include="src\studio\session\session.cpp" />
+    <ClCompile Include="src\studio\shortcut_actions\shortcut_actions.cpp" />
     <ClCompile Include="src\studio\stage\stage.cpp" />
     <ClCompile Include="src\studio\theme\theme.cpp" />
     <ClCompile Include="src\studio\tracker_actions\tracker_actions.cpp" />
@@ -533,6 +535,7 @@
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
     <ClCompile Include="src\workbench\views\scripts\scripts.cpp" />
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp" />
+    <ClCompile Include="src\workbench\views\shortcut_view\shortcut_view.cpp" />
     <ClCompile Include="src\workbench\views\thumbs\thumbs.cpp" />
     <ClCompile Include="src\workbench\views\timeline\timeline.cpp" />
     <ClCompile Include="src\workbench\views\timeline_columns\timeline_columns.cpp" />
@@ -1049,6 +1052,7 @@
     <ClInclude Include="src\studio\finder_paths\finder_paths.h" />
     <ClInclude Include="src\studio\frame\frame.h" />
     <ClInclude Include="src\studio\info_actions\info_actions.h" />
+    <ClInclude Include="src\studio\keymap\keymap.h" />
     <ClInclude Include="src\studio\layout\layout.h" />
     <ClInclude Include="src\studio\menus\menus.h" />
     <ClInclude Include="src\studio\motion\motion.h" />
@@ -1058,6 +1062,7 @@
     <ClInclude Include="src\studio\scale\scale.h" />
     <ClInclude Include="src\studio\scripts_actions\scripts_actions.h" />
     <ClInclude Include="src\studio\session\session.h" />
+    <ClInclude Include="src\studio\shortcut_actions\shortcut_actions.h" />
     <ClInclude Include="src\studio\stage\stage.h" />
     <ClInclude Include="src\studio\theme\theme.h" />
     <ClInclude Include="src\studio\tracker_actions\tracker_actions.h" />
@@ -1098,6 +1103,7 @@
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />
     <ClInclude Include="src\workbench\views\scripts\scripts.h" />
     <ClInclude Include="src\workbench\views\shelf\shelf.h" />
+    <ClInclude Include="src\workbench\views\shortcut_view\shortcut_view.h" />
     <ClInclude Include="src\workbench\views\thumbs\thumbs.h" />
     <ClInclude Include="src\workbench\views\timeline\timeline.h" />
     <ClInclude Include="src\workbench\views\timeline_columns\timeline_columns.h" />

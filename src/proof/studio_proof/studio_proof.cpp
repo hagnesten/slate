@@ -10,6 +10,10 @@
 #include "studio/widgets/field/field.h"
 #include "proof/workbench_proof/workbench_proof.h"
 #include "workbench/views/info_view/info_view.h"
+#include "workbench/views/shortcut_view/shortcut_view.h"
+#include "studio/keymap/keymap.h"
+#include "studio/shortcut_actions/shortcut_actions.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "actions/registry/registry.h"
 #include "host/files/files.h"
 #include "comp/project/project.h"
@@ -347,6 +351,91 @@ bool proof::round_shapes_cover_whole_pixels ( ) {
 	uint32_t mirrored = page.pixels [ 55 * 64 + 55 ] & 0xFF;
 
 	return corner < 128 && edge == 255 && middle == 255 && outside == 0 && mirrored == corner;
+}
+
+bool proof::shortcuts_change_save_and_fire ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	base::writer folder;
+	base::writer file;
+	base::list < uint8_t > saved;
+	double time = 0.0;
+
+	temp_path ( "slate_proof_keymap", folder );
+	host::make_folder ( folder.get ( ) );
+	file.add ( folder.get ( ) ).add ( "/shortcuts.json" );
+	host::remove_file ( file.get ( ) );
+	studio::keymap_open ( folder.get ( ) );
+	comp::project_reset ( );
+
+	bool moved = actions::script_run ( "shortcut_set action=comp_create keys=ctrl+shift+k", out ) == 0 && base::equal ( studio::shortcut_action ( "comp_create" )->keys, "Ctrl+Shift+K" );
+	bool refused = actions::script_run ( "shortcut_set action=comp_create keys=Ctrl+D", out ) != 0 && actions::script_run ( "shortcut_set action=comp_create keys=Ctrl+Q+Z", out ) != 0 && actions::script_run ( "shortcut_set action=nothing keys=F2", out ) != 0;
+
+	moved = moved && actions::script_run ( "shortcut_set action=layer_split keys=Ctrl+D replace=true", out ) == 0 && base::equal ( studio::shortcut_action ( "layer_split" )->keys, "Ctrl+D" ) && !studio::shortcut_action ( "layer_duplicate" )->keys;
+
+	bool stored = host::read_file ( file.get ( ), saved ) && saved.count ( ) > 10;
+
+	actions::script_run ( "shortcut_reset", out );
+	studio::keymap_open ( folder.get ( ) );
+
+	const char* create_default = studio::keymap_default ( "comp_create" );
+	bool reloaded = stored && base::equal ( studio::shortcut_action ( "comp_create" )->keys ? studio::shortcut_action ( "comp_create" )->keys : "", create_default ? create_default : "" ) && base::equal ( studio::shortcut_action ( "layer_duplicate" )->keys, "Ctrl+D" );
+
+	actions::script_run ( "shortcut_set action=comp_create keys=Ctrl+Shift+K", out );
+	studio::keymap_open ( folder.get ( ) );
+	reloaded = reloaded && base::equal ( studio::shortcut_action ( "comp_create" )->keys, "Ctrl+Shift+K" );
+
+	bool listed = false;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	args.kind = base::json_kind::OBJECT;
+	base::json_put ( args, "changed", true );
+	listed = actions::registry_call ( "shortcut_list", args, result, error ) && base::json_find ( result, "shortcuts" ) && base::json_find ( result, "shortcuts" )->items.count ( ) == 1;
+
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::shortcut_view_now = workbench::shortcut_view_state { };
+	draw::surface_size ( page, 1920, 1080 );
+	actions::script_run ( "comp_create name=Keys width=64 height=36 duration=1\nlayer_add_solid name=Card\nlayer_select layer=Card\npanel_place slot=right panel=shortcuts\nview_workspace name=edit", out );
+	studio::field_set ( workbench::shortcut_view_now.search, "Duplicate layer" );
+
+	uint64_t id = studio::stage_id ( "shortcuts" );
+	bool rebound = panel_click ( page, studio::stage_id ( "layer_duplicate", studio::stage_id ( "row", id ) ), time += 1.0 ) && workbench::shortcut_view_now.chosen.is ( "layer_duplicate" );
+
+	rebound = rebound && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "do", id ) ), time += 1.0 ) && workbench::shortcut_view_now.capturing;
+	key_frame ( page, static_cast < host::key > ( 118 ), 0, true, false, time += 1.0 );
+	rebound = rebound && !workbench::shortcut_view_now.capturing && base::equal ( studio::shortcut_action ( "layer_duplicate" )->keys, "Ctrl+F7" );
+
+	comp::composition* keys_comp = comp::project_find ( "Keys" );
+	int32_t before = keys_comp ? keys_comp->layers.count ( ) : 0;
+
+	key_frame ( page, static_cast < host::key > ( 118 ), 0, true, false, time += 1.0 );
+	keys_comp = comp::project_find ( "Keys" );
+
+	bool fired = keys_comp && keys_comp->layers.count ( ) == before + 1;
+
+	if ( !moved || !refused || !stored || !reloaded || !listed || !rebound || !fired ) {
+		base::writer said;
+
+		said.add ( "shortcuts: moved " ).add ( moved ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( ", stored " ).add ( stored ? "ok" : "no" ).add ( ", reloaded " ).add ( reloaded ? "ok" : "no" ).add ( ", listed " ).add ( listed ? "ok" : "no" ).add ( ", rebound " ).add ( rebound ? "ok" : "no" ).add ( ", fired " ).add ( fired ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	actions::script_run ( "shortcut_reset", out );
+	host::remove_file ( file.get ( ) );
+	studio::keymap_now.open = false;
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::shortcut_view_now = workbench::shortcut_view_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return moved && refused && stored && reloaded && listed && rebound && fired;
 }
 
 bool proof::info_panel_reads_the_picture ( ) {

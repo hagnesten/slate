@@ -497,6 +497,7 @@ SOURCES = \
 	src/studio/finder_paths/finder_paths.cpp \
 	src/studio/frame/frame.cpp \
 	src/studio/info_actions/info_actions.cpp \
+	src/studio/keymap/keymap.cpp \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
@@ -506,6 +507,7 @@ SOURCES = \
 	src/studio/scale/scale.cpp \
 	src/studio/scripts_actions/scripts_actions.cpp \
 	src/studio/session/session.cpp \
+	src/studio/shortcut_actions/shortcut_actions.cpp \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
 	src/studio/tracker_actions/tracker_actions.cpp \
@@ -546,6 +548,7 @@ SOURCES = \
 	src/workbench/views/scopes/scopes.cpp \
 	src/workbench/views/scripts/scripts.cpp \
 	src/workbench/views/shelf/shelf.cpp \
+	src/workbench/views/shortcut_view/shortcut_view.cpp \
 	src/workbench/views/thumbs/thumbs.cpp \
 	src/workbench/views/timeline/timeline.cpp \
 	src/workbench/views/timeline_columns/timeline_columns.cpp \
@@ -1062,6 +1065,7 @@ HEADERS = \
 	src/studio/finder_paths/finder_paths.h \
 	src/studio/frame/frame.h \
 	src/studio/info_actions/info_actions.h \
+	src/studio/keymap/keymap.h \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
@@ -1071,6 +1075,7 @@ HEADERS = \
 	src/studio/scale/scale.h \
 	src/studio/scripts_actions/scripts_actions.h \
 	src/studio/session/session.h \
+	src/studio/shortcut_actions/shortcut_actions.h \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
 	src/studio/tracker_actions/tracker_actions.h \
@@ -1111,6 +1116,7 @@ HEADERS = \
 	src/workbench/views/scopes/scopes.h \
 	src/workbench/views/scripts/scripts.h \
 	src/workbench/views/shelf/shelf.h \
+	src/workbench/views/shortcut_view/shortcut_view.h \
 	src/workbench/views/thumbs/thumbs.h \
 	src/workbench/views/timeline/timeline.h \
 	src/workbench/views/timeline_columns/timeline_columns.h \

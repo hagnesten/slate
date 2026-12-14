@@ -7,6 +7,8 @@
 
 studio::command_state studio::command_now;
 
+bool studio::shortcuts_paused = false;
+
 void studio::command_say ( const char* text, bool failed ) {
 	command_now.message = base::text ( text );
 	command_now.failed = failed;
@@ -87,6 +89,18 @@ studio::shortcut studio::shortcut_parse ( const char* keys ) {
 		made.code = host::key::ENTER;
 	else if ( base::equal ( keys, "Space" ) )
 		made.code = host::key::SPACE;
+	else if ( base::equal ( keys, "Up" ) )
+		made.code = host::key::UP;
+	else if ( base::equal ( keys, "Down" ) )
+		made.code = host::key::DOWN;
+	else if ( base::equal ( keys, "PageUp" ) )
+		made.code = host::key::PAGE_UP;
+	else if ( base::equal ( keys, "PageDown" ) )
+		made.code = host::key::PAGE_DOWN;
+	else if ( base::equal ( keys, "Tab" ) )
+		made.code = host::key::TAB;
+	else if ( base::equal ( keys, "Backspace" ) )
+		made.code = host::key::BACKSPACE;
 	else if ( keys [ 0 ] == 'F' && keys [ 1 ] >= '1' && keys [ 1 ] <= '9' && keys [ 2 ] == 0 )
 		made.code = static_cast < host::key > ( 112 + keys [ 1 ] - '1' );
 	else if ( keys [ 0 ] == 'F' && keys [ 1 ] == '1' && keys [ 2 ] >= '0' && keys [ 2 ] <= '2' && keys [ 3 ] == 0 )
@@ -101,6 +115,12 @@ studio::shortcut studio::shortcut_parse ( const char* keys ) {
 
 void studio::shortcuts_run ( ) {
 	actions::registry_fill ( );
+
+	if ( shortcuts_paused ) {
+		shortcuts_paused = false;
+
+		return;
+	}
 
 	for ( const actions::action& each : actions::registry_now ) {
 		shortcut keys = shortcut_parse ( each.keys );

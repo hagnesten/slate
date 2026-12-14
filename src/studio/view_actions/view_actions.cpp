@@ -6,6 +6,7 @@
 #include "studio/info_actions/info_actions.h"
 #include "studio/tracker_actions/tracker_actions.h"
 #include "studio/brush_actions/brush_actions.h"
+#include "studio/shortcut_actions/shortcut_actions.h"
 #include "studio/frame/frame.h"
 #include "studio/finder/finder.h"
 #include "studio/watch/watch.h"
@@ -577,4 +578,5 @@ void studio::view_actions_add ( ) {
 	info_actions_add ( );
 	tracker_actions_add ( );
 	brush_actions_add ( );
+	shortcut_actions_add ( );
 }

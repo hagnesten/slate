@@ -1588,6 +1588,9 @@
     <Filter Include="src\studio\info_actions">
       <UniqueIdentifier>{E2F0013D-1B95-4FC3-A92F-A4E02A9E7058}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\keymap">
+      <UniqueIdentifier>{B2D76AC4-9C57-4BE0-8BB9-BA6A90E7C37C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\layout">
       <UniqueIdentifier>{25FF521F-43E7-4E77-8601-EBC7D946F42C}</UniqueIdentifier>
     </Filter>
@@ -1614,6 +1617,9 @@
     </Filter>
     <Filter Include="src\studio\session">
       <UniqueIdentifier>{5AD5A3BD-F53B-4011-9A31-49A6E8403CDD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\shortcut_actions">
+      <UniqueIdentifier>{B5A22C6B-14C7-4867-B59B-390D0B778BBC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\stage">
       <UniqueIdentifier>{9406BA7E-02FD-4DB0-9421-DF0799E84410}</UniqueIdentifier>
@@ -1746,6 +1752,9 @@
     </Filter>
     <Filter Include="src\workbench\views\shelf">
       <UniqueIdentifier>{A65877F9-C464-42B9-B5C4-3A5FF7368F8E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\shortcut_view">
+      <UniqueIdentifier>{19AE12E4-4180-4EDB-B720-68D67444B251}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\thumbs">
       <UniqueIdentifier>{38DA7A5A-4FA6-41E2-B31F-C4FAD454F566}</UniqueIdentifier>
@@ -3168,6 +3177,9 @@
     <ClCompile Include="src\studio\info_actions\info_actions.cpp">
       <Filter>src\studio\info_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\keymap\keymap.cpp">
+      <Filter>src\studio\keymap</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\layout\layout.cpp">
       <Filter>src\studio\layout</Filter>
     </ClCompile>
@@ -3194,6 +3206,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\session\session.cpp">
       <Filter>src\studio\session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\shortcut_actions\shortcut_actions.cpp">
+      <Filter>src\studio\shortcut_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\stage\stage.cpp">
       <Filter>src\studio\stage</Filter>
@@ -3314,6 +3329,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp">
       <Filter>src\workbench\views\shelf</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\shortcut_view\shortcut_view.cpp">
+      <Filter>src\workbench\views\shortcut_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\thumbs\thumbs.cpp">
       <Filter>src\workbench\views\thumbs</Filter>
@@ -4857,6 +4875,9 @@
     <ClInclude Include="src\studio\info_actions\info_actions.h">
       <Filter>src\studio\info_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\keymap\keymap.h">
+      <Filter>src\studio\keymap</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\layout\layout.h">
       <Filter>src\studio\layout</Filter>
     </ClInclude>
@@ -4883,6 +4904,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\session\session.h">
       <Filter>src\studio\session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\shortcut_actions\shortcut_actions.h">
+      <Filter>src\studio\shortcut_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\stage\stage.h">
       <Filter>src\studio\stage</Filter>
@@ -5003,6 +5027,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\shelf\shelf.h">
       <Filter>src\workbench\views\shelf</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\shortcut_view\shortcut_view.h">
+      <Filter>src\workbench\views\shortcut_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\thumbs\thumbs.h">
       <Filter>src\workbench\views\thumbs</Filter>

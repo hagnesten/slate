@@ -2,12 +2,12 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 622 actions.
+There are 625 actions.
 
 ## Contents
 
 - [File](#file) (22)
-- [Edit](#edit) (19)
+- [Edit](#edit) (22)
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
@@ -529,6 +529,41 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `tool` | text | yes | select, ripple, roll, slip or slide |
+
+### `shortcut_set`
+
+**Set a shortcut**. Gives an action a keyboard shortcut, or takes its shortcut away with keys left empty. A shortcut already used by another action is refused unless replace=true, which moves it. Changes are saved for the next start.
+
+- MCP tool: `slate_shortcut_set`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `action` | text | yes | The action's name, such as layer_duplicate |
+| `keys` | text | no | Ctrl+, Shift+ and a key: a letter, a digit, F1 to F12, Delete, Left, Right, Up, Down, Home, End, Enter, Space, PageUp, PageDown, Tab or Backspace; empty clears it |
+| `replace` | true or false | no | true takes the keys from the action that has them |
+
+### `shortcut_reset`
+
+**Reset shortcuts**. Puts one action's shortcut, or every shortcut, back to Slate's default.
+
+- MCP tool: `slate_shortcut_reset`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `action` | text | no | The action; every action when left out |
+
+### `shortcut_list`
+
+**List shortcuts**. Lists every action that has a shortcut, with Slate's default and whether it was changed.
+
+- MCP tool: `slate_shortcut_list`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `changed` | true or false | no | true lists only the changed ones |
 
 ## Help
 

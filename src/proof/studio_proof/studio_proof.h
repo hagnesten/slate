@@ -27,4 +27,6 @@ namespace proof {
 	bool shortcuts_reach_actions ( );
 
 	bool info_panel_reads_the_picture ( );
+
+	bool shortcuts_change_save_and_fire ( );
 }
