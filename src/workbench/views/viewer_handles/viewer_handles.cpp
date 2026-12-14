@@ -3,6 +3,7 @@
 #include "workbench/views/viewer_display/viewer_display.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
+#include "comp/snap/snap.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
 #include "studio/theme/theme.h"
@@ -117,6 +118,7 @@ bool workbench::viewer_handles ( draw::rect stage, comp::composition& open ) {
 			now.grab_y = comp_y;
 			now.grab_marked = false;
 			comp::grip_read ( open, *chosen, open.time, now.grab_start );
+			comp::layer_bounds ( open, *chosen, open.time, now.grab_box );
 		}
 	}
 
@@ -138,7 +140,33 @@ bool workbench::viewer_handles ( draw::rect stage, comp::composition& open ) {
 				now.grab_marked = true;
 			}
 
-			comp::handle_move ( open, *moving, open.time, now.grab_start, now.grabbed, now.grab_x, now.grab_y, comp_x, comp_y, mouse.shift, moved );
+			float to_x = comp_x;
+			float to_y = comp_y;
+
+			now.snap_x = -1.0f;
+			now.snap_y = -1.0f;
+
+			if ( now.grabbed == comp::handle_kind::MOVE && now.snap != mouse.ctrl ) {
+				base::list < float > xs;
+				base::list < float > ys;
+				float box [ 4 ] = { now.grab_box [ 0 ] + comp_x - now.grab_x, now.grab_box [ 1 ] + comp_y - now.grab_y, now.grab_box [ 2 ] + comp_x - now.grab_x, now.grab_box [ 3 ] + comp_y - now.grab_y };
+
+				comp::snap_targets ( open, moving->id, open.time, now.guides_x, now.guides_y, xs, ys );
+
+				comp::snap_result snapped = comp::snap_box ( box, xs, ys, studio::px ( viewer_snap_reach ) / scale );
+
+				if ( snapped.hit_x ) {
+					to_x += snapped.dx;
+					now.snap_x = snapped.line_x;
+				}
+
+				if ( snapped.hit_y ) {
+					to_y += snapped.dy;
+					now.snap_y = snapped.line_y;
+				}
+			}
+
+			comp::handle_move ( open, *moving, open.time, now.grab_start, now.grabbed, now.grab_x, now.grab_y, to_x, to_y, mouse.shift, moved );
 			comp::grip_write ( open, *moving, moved );
 			comp::project_now.changes++;
 			comp::project_stamp++;
@@ -150,6 +178,8 @@ bool workbench::viewer_handles ( draw::rect stage, comp::composition& open ) {
 
 			now.grab_marked = false;
 			now.grabbed = comp::handle_kind::NONE;
+			now.snap_x = -1.0f;
+			now.snap_y = -1.0f;
 		}
 	}
 

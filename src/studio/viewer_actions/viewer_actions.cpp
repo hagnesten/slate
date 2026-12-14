@@ -33,6 +33,7 @@ void studio::viewer_report ( base::json& result ) {
 	base::json_put ( result, "grid_step", static_cast < double > ( now.grid_step ) );
 	base::json_put ( result, "thirds", now.thirds );
 	base::json_put ( result, "safe", now.safe );
+	base::json_put ( result, "snap", now.snap );
 	base::json_put ( result, "guides_x", static_cast < double > ( now.guides_x.count ( ) ) );
 	base::json_put ( result, "guides_y", static_cast < double > ( now.guides_y.count ( ) ) );
 	base::json_put ( result, "snapshot", now.snapshot.width > 0 );
@@ -257,6 +258,7 @@ bool studio::viewer_set ( const base::json& args, base::json& result, base::writ
 	now.grid = base::json_flag ( args, "grid", now.grid );
 	now.thirds = base::json_flag ( args, "thirds", now.thirds );
 	now.safe = base::json_flag ( args, "safe", now.safe );
+	now.snap = base::json_flag ( args, "snap", now.snap );
 	viewer_report ( result );
 
 	return true;
@@ -368,6 +370,7 @@ void studio::viewer_actions_add ( ) {
 	actions::with_number ( set, "grid_step", false, "Grid spacing in composition pixels; 100 when left out" );
 	actions::with_flag ( set, "thirds", false, "Show lines that divide the frame in thirds" );
 	actions::with_flag ( set, "safe", false, "Show the action-safe and title-safe margins and the center" );
+	actions::with_flag ( set, "snap", false, "Snap layers you move to the frame's edges and center, guides and other layers; Ctrl while dragging flips it" );
 
 	actions::action& guide = actions::registry_add ( "viewer_guide", "Viewer guides", "View", "Adds a guide at a composition pixel, removes one or removes them all.", viewer_guide, false );
 

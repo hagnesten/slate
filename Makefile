@@ -68,6 +68,7 @@ SOURCES = \
 	src/actions/mask_point_actions/mask_point_actions.cpp \
 	src/actions/multicam_actions/multicam_actions.cpp \
 	src/actions/paint_actions/paint_actions.cpp \
+	src/actions/path_actions/path_actions.cpp \
 	src/actions/plane_actions/plane_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
@@ -130,6 +131,7 @@ SOURCES = \
 	src/comp/puppet/puppet.cpp \
 	src/comp/roto/roto.cpp \
 	src/comp/scene/scene.cpp \
+	src/comp/snap/snap.cpp \
 	src/comp/solve/solve.cpp \
 	src/comp/source_cuts/source_cuts.cpp \
 	src/comp/stroke/stroke.cpp \
@@ -499,7 +501,9 @@ SOURCES = \
 	src/workbench/views/viewer_masks/viewer_masks.cpp \
 	src/workbench/views/viewer_options/viewer_options.cpp \
 	src/workbench/views/viewer_overlay/viewer_overlay.cpp \
-	src/workbench/views/viewer_panes/viewer_panes.cpp
+	src/workbench/views/viewer_panes/viewer_panes.cpp \
+	src/workbench/views/viewer_paths/viewer_paths.cpp \
+	src/workbench/views/viewer_snap/viewer_snap.cpp
 
 HEADERS = \
 	src/actions/api_docs/api_docs.h \
@@ -530,6 +534,7 @@ HEADERS = \
 	src/actions/mask_point_actions/mask_point_actions.h \
 	src/actions/multicam_actions/multicam_actions.h \
 	src/actions/paint_actions/paint_actions.h \
+	src/actions/path_actions/path_actions.h \
 	src/actions/plane_actions/plane_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
@@ -594,6 +599,7 @@ HEADERS = \
 	src/comp/puppet/puppet.h \
 	src/comp/roto/roto.h \
 	src/comp/scene/scene.h \
+	src/comp/snap/snap.h \
 	src/comp/solve/solve.h \
 	src/comp/source_cuts/source_cuts.h \
 	src/comp/stroke/stroke.h \
@@ -1001,7 +1007,9 @@ HEADERS = \
 	src/workbench/views/viewer_masks/viewer_masks.h \
 	src/workbench/views/viewer_options/viewer_options.h \
 	src/workbench/views/viewer_overlay/viewer_overlay.h \
-	src/workbench/views/viewer_panes/viewer_panes.h
+	src/workbench/views/viewer_panes/viewer_panes.h \
+	src/workbench/views/viewer_paths/viewer_paths.h \
+	src/workbench/views/viewer_snap/viewer_snap.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 

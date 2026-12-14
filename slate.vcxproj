@@ -55,6 +55,7 @@
     <ClCompile Include="src\actions\mask_point_actions\mask_point_actions.cpp" />
     <ClCompile Include="src\actions\multicam_actions\multicam_actions.cpp" />
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp" />
+    <ClCompile Include="src\actions\path_actions\path_actions.cpp" />
     <ClCompile Include="src\actions\plane_actions\plane_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
@@ -117,6 +118,7 @@
     <ClCompile Include="src\comp\puppet\puppet.cpp" />
     <ClCompile Include="src\comp\roto\roto.cpp" />
     <ClCompile Include="src\comp\scene\scene.cpp" />
+    <ClCompile Include="src\comp\snap\snap.cpp" />
     <ClCompile Include="src\comp\solve\solve.cpp" />
     <ClCompile Include="src\comp\source_cuts\source_cuts.cpp" />
     <ClCompile Include="src\comp\stroke\stroke.cpp" />
@@ -487,6 +489,8 @@
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp" />
     <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp" />
     <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_paths\viewer_paths.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_snap\viewer_snap.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\actions\api_docs\api_docs.h" />
@@ -517,6 +521,7 @@
     <ClInclude Include="src\actions\mask_point_actions\mask_point_actions.h" />
     <ClInclude Include="src\actions\multicam_actions\multicam_actions.h" />
     <ClInclude Include="src\actions\paint_actions\paint_actions.h" />
+    <ClInclude Include="src\actions\path_actions\path_actions.h" />
     <ClInclude Include="src\actions\plane_actions\plane_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
@@ -581,6 +586,7 @@
     <ClInclude Include="src\comp\puppet\puppet.h" />
     <ClInclude Include="src\comp\roto\roto.h" />
     <ClInclude Include="src\comp\scene\scene.h" />
+    <ClInclude Include="src\comp\snap\snap.h" />
     <ClInclude Include="src\comp\solve\solve.h" />
     <ClInclude Include="src\comp\source_cuts\source_cuts.h" />
     <ClInclude Include="src\comp\stroke\stroke.h" />
@@ -989,6 +995,8 @@
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h" />
     <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h" />
     <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h" />
+    <ClInclude Include="src\workbench\views\viewer_paths\viewer_paths.h" />
+    <ClInclude Include="src\workbench\views\viewer_snap\viewer_snap.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

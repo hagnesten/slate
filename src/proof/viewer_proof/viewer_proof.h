@@ -22,4 +22,8 @@ namespace proof {
 	bool viewer_point_is ( const comp::composition& open, const char* layer, int32_t mask, int32_t index, float x, float y );
 
 	bool viewer_masks_edit_by_hand ( );
+
+	float viewer_gap ( const float* a, const float* b );
+
+	bool motion_paths_and_snapping ( );
 }

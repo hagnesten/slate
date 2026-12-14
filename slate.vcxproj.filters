@@ -94,6 +94,9 @@
     <Filter Include="src\actions\paint_actions">
       <UniqueIdentifier>{A09659BF-9F0E-46CC-8B9D-2F0923EF8D8F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\path_actions">
+      <UniqueIdentifier>{FF1626A9-F61B-4C16-9206-C15803A311F8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\plane_actions">
       <UniqueIdentifier>{316A60DF-BF8D-4B3A-91C1-1B5358A2DB39}</UniqueIdentifier>
     </Filter>
@@ -297,6 +300,9 @@
     </Filter>
     <Filter Include="src\comp\scene">
       <UniqueIdentifier>{1AAA7B50-7DED-4A7A-9128-95EE4C40BB4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\snap">
+      <UniqueIdentifier>{F452D82B-DEA4-4364-873C-15F5ECB445F2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\solve">
       <UniqueIdentifier>{64C1E819-74D8-4A2E-B67C-80367D3A55F4}</UniqueIdentifier>
@@ -1597,6 +1603,12 @@
     <Filter Include="src\workbench\views\viewer_panes">
       <UniqueIdentifier>{7D9F5C27-2B86-461C-92FB-91BF35CEAF14}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\viewer_paths">
+      <UniqueIdentifier>{8425FA0A-F783-486A-AE1A-565656C1CED2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer_snap">
+      <UniqueIdentifier>{6FB03905-2085-424D-9455-EE170D326BF5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\actions\api_docs\api_docs.cpp">
@@ -1682,6 +1694,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp">
       <Filter>src\actions\paint_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\path_actions\path_actions.cpp">
+      <Filter>src\actions\path_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\plane_actions\plane_actions.cpp">
       <Filter>src\actions\plane_actions</Filter>
@@ -1868,6 +1883,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\scene\scene.cpp">
       <Filter>src\comp\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\snap\snap.cpp">
+      <Filter>src\comp\snap</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\solve\solve.cpp">
       <Filter>src\comp\solve</Filter>
@@ -2979,6 +2997,12 @@
     <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp">
       <Filter>src\workbench\views\viewer_panes</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_paths\viewer_paths.cpp">
+      <Filter>src\workbench\views\viewer_paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_snap\viewer_snap.cpp">
+      <Filter>src\workbench\views\viewer_snap</Filter>
+    </ClCompile>
     <ClInclude Include="src\actions\api_docs\api_docs.h">
       <Filter>src\actions\api_docs</Filter>
     </ClInclude>
@@ -3062,6 +3086,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\paint_actions\paint_actions.h">
       <Filter>src\actions\paint_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\path_actions\path_actions.h">
+      <Filter>src\actions\path_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\plane_actions\plane_actions.h">
       <Filter>src\actions\plane_actions</Filter>
@@ -3254,6 +3281,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\scene\scene.h">
       <Filter>src\comp\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\snap\snap.h">
+      <Filter>src\comp\snap</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\solve\solve.h">
       <Filter>src\comp\solve</Filter>
@@ -4478,6 +4508,12 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h">
       <Filter>src\workbench\views\viewer_panes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_paths\viewer_paths.h">
+      <Filter>src\workbench\views\viewer_paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_snap\viewer_snap.h">
+      <Filter>src\workbench\views\viewer_snap</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

@@ -214,6 +214,7 @@ const proof::entry proof::entries [ ] = {
 	{ "viewer_3d_views_look_around", viewer_3d_views_look_around },
 	{ "viewer_handles_drag_layers", viewer_handles_drag_layers },
 	{ "viewer_masks_edit_by_hand", viewer_masks_edit_by_hand },
+	{ "motion_paths_and_snapping", motion_paths_and_snapping },
 	{ "api_docs_match_the_program", api_docs_match_the_program },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },

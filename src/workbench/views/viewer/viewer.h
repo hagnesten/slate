@@ -67,6 +67,16 @@ namespace workbench {
 		int32_t mask_active = -1;
 		int32_t point_active = -1;
 		bool point_marked = false;
+		int32_t path_held = -1;
+		int32_t path_part = 0;
+		int32_t path_active = -1;
+		bool path_marked = false;
+		bool snap = false;
+		float snap_x = -1.0f;
+		float snap_y = -1.0f;
+		float grab_box [ 4 ] = { };
+		float path_from [ 2 ] = { };
+		float path_start [ 2 ] = { };
 	};
 
 	constexpr int32_t viewer_zoom_count = 14;

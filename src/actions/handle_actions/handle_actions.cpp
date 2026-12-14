@@ -3,6 +3,7 @@
 #include "actions/args/args.h"
 #include "comp/handles/handles.h"
 #include "comp/project/project.h"
+#include "comp/snap/snap.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 
@@ -40,6 +41,31 @@ bool actions::layer_handle ( const base::json& args, base::json& result, base::w
 	float from_y = static_cast < float > ( base::json_number ( args, "from_y", start.position [ 1 ] ) );
 	float to_x = static_cast < float > ( base::json_number ( args, "to_x", from_x ) );
 	float to_y = static_cast < float > ( base::json_number ( args, "to_y", from_y ) );
+
+	if ( kind == comp::handle_kind::MOVE && base::json_flag ( args, "snap", false ) ) {
+		base::list < float > xs;
+		base::list < float > ys;
+		base::list < float > none;
+		float box [ 4 ];
+
+		comp::layer_bounds ( *in, *found, in->time, box );
+		box [ 0 ] += to_x - from_x;
+		box [ 2 ] += to_x - from_x;
+		box [ 1 ] += to_y - from_y;
+		box [ 3 ] += to_y - from_y;
+		comp::snap_targets ( *in, found->id, in->time, none, none, xs, ys );
+
+		comp::snap_result snapped = comp::snap_box ( box, xs, ys, static_cast < float > ( base::json_number ( args, "reach", 8.0 ) ) );
+
+		to_x += snapped.dx;
+		to_y += snapped.dy;
+
+		if ( snapped.hit_x )
+			base::json_put ( result, "snapped_x", static_cast < double > ( snapped.line_x ) );
+
+		if ( snapped.hit_y )
+			base::json_put ( result, "snapped_y", static_cast < double > ( snapped.line_y ) );
+	}
 
 	comp::handle_move ( *in, *found, in->time, start, kind, from_x, from_y, to_x, to_y, base::json_flag ( args, "even", false ), moved );
 	comp::grip_write ( *in, *found, moved );
@@ -87,6 +113,8 @@ void actions::handle_actions_add ( ) {
 	with_number ( handle, "to_x", true, "Where the drag ends, in composition pixels" );
 	with_number ( handle, "to_y", true, "Where the drag ends, down" );
 	with_flag ( handle, "even", false, "The same as holding Shift: moves along one axis, scales corners evenly, turns in 45 degree steps" );
+	with_flag ( handle, "snap", false, "For moves: snap the layer's edges and center to the frame's edges and center and to other layers" );
+	with_number ( handle, "reach", false, "How close counts for snapping, in composition pixels; 8 when left out" );
 
 	action& at = registry_add ( "layer_handle_at", "What is under a point", "Layer", "Reports the top layer under a composition point and which handle of the selected layer a press there would grab.", layer_handle_at, false );
 

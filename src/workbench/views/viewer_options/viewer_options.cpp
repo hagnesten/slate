@@ -169,13 +169,13 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 
 	left.x += studio::px ( 4.0f );
 
-	const char* toggles [ viewer_toggle_count ] = { "Rulers", "Guides", "Grid", "Thirds", "Safe", "Edges" };
-	const char* keys [ viewer_toggle_count ] = { "rulers", "guides", "grid", "thirds", "safe", "boundary" };
-	bool lit [ viewer_toggle_count ] = { now.rulers, now.guides_shown && ( !now.guides_x.empty ( ) || !now.guides_y.empty ( ) ), now.grid, now.thirds, now.safe, now.boundary };
+	const char* toggles [ viewer_toggle_count ] = { "Snap", "Rulers", "Guides", "Grid", "Thirds", "Safe", "Edges" };
+	const char* keys [ viewer_toggle_count ] = { "snap", "rulers", "guides", "grid", "thirds", "safe", "boundary" };
+	bool lit [ viewer_toggle_count ] = { now.snap, now.rulers, now.guides_shown && ( !now.guides_x.empty ( ) || !now.guides_y.empty ( ) ), now.grid, now.thirds, now.safe, now.boundary };
 
 	for ( int32_t i = 0; i < viewer_toggle_count; i++ )
 		if ( viewer_option_button ( left, studio::stage_id ( toggles [ i ], id ), toggles [ i ], lit [ i ] ) )
-			viewer_option_flag ( keys [ i ], i == 1 ? !now.guides_shown : !lit [ i ] );
+			viewer_option_flag ( keys [ i ], i == 2 ? !now.guides_shown : !lit [ i ] );
 
 	if ( viewer_option_button ( left, studio::stage_id ( "snap", id ), "Snapshot", false ) )
 		viewer_option_call ( "viewer_snapshot", nullptr, nullptr );

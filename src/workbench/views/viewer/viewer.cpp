@@ -17,6 +17,8 @@
 #include "workbench/views/viewer_panes/viewer_panes.h"
 #include "workbench/views/viewer_handles/viewer_handles.h"
 #include "workbench/views/viewer_masks/viewer_masks.h"
+#include "workbench/views/viewer_paths/viewer_paths.h"
+#include "workbench/views/viewer_snap/viewer_snap.h"
 #include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -245,7 +247,7 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
 	draw::rect kept_clip = target.clip;
 
-	if ( open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) )
+	if ( open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
 		viewer_handles ( stage, *open );
 
 	if ( orbiting )
@@ -347,6 +349,8 @@ void workbench::viewer_view ( draw::rect area ) {
 				if ( viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) )
 					viewer_handles_draw ( *open, *chosen );
 
+				viewer_paths_draw ( *open, *chosen );
+
 				viewer_masks_draw ( *open, *chosen );
 			}
 		} else {
@@ -358,6 +362,7 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	if ( open ) {
 		viewer_overlays ( stage, across, down, *open );
+		viewer_snap_draw ( stage );
 
 		if ( viewer_now.layout > 1 || comp::look_now.view != comp::look_kind::ACTIVE )
 			viewer_pane_title ( stage, comp::look_now.view, viewer_now.layout > 1 );

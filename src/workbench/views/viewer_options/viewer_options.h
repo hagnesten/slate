@@ -6,7 +6,7 @@
 namespace workbench {
 	constexpr float viewer_options_height = 30.0f;
 
-	constexpr int32_t viewer_toggle_count = 6;
+	constexpr int32_t viewer_toggle_count = 7;
 
 	struct viewer_strip {
 		float left = 0.0f;

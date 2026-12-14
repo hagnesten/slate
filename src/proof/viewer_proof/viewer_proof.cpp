@@ -540,3 +540,115 @@ bool proof::viewer_masks_edit_by_hand ( ) {
 
 	return converted && split && handled && near && removed && penned && cut && keyed && refused && hand_pen && hand_drag && undone;
 }
+
+float proof::viewer_gap ( const float* a, const float* b ) {
+	return base::root ( ( a [ 0 ] - b [ 0 ] ) * ( a [ 0 ] - b [ 0 ] ) + ( a [ 1 ] - b [ 1 ] ) * ( a [ 1 ] - b [ 1 ] ) );
+}
+
+bool proof::motion_paths_and_snapping ( ) {
+	base::writer out;
+	studio::frame_state kept_frame = studio::frame_now;
+	workbench::viewer_state kept = workbench::viewer_now;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::viewer_now = workbench::viewer_state ( );
+
+	comp::composition* open = actions::script_run ( "comp_create name=Path width=400 height=300 duration=4\nlayer_add_solid name=Box color=#c04848 width=100 height=50\nproperty_set property=position value=200,150\nlayer_add_solid name=Dot color=#e6c34a width=20 height=20\nkey_add layer=Dot property=position time=0 value=100,100\nkey_add layer=Dot property=position time=1 value=200,200\nkey_add layer=Dot property=position time=2 value=300,100", out ) == 0 ? comp::project_find ( "Path" ) : nullptr;
+	comp::layer* dot = open ? comp::composition_find ( *open, "Dot" ) : nullptr;
+	comp::property* place = dot ? comp::layer_property ( *dot, "position" ) : nullptr;
+
+	if ( !place )
+		return false;
+
+	float straight [ 4 ] = { };
+	float curved [ 4 ] = { };
+	float at_key [ 4 ] = { };
+	float before_far = comp::key_distance ( place->keys [ 0 ], place->keys [ 1 ], place->size );
+
+	comp::property_at ( *place, 0.5, straight );
+
+	bool smoothed = actions::script_run ( "key_path layer=Dot key=2 smooth=true", out ) == 0 && base::absolute ( place->keys [ 1 ].path_out [ 0 ] - 200.0f / 6.0f ) < 0.001f && base::absolute ( place->keys [ 1 ].path_in [ 0 ] + 200.0f / 6.0f ) < 0.001f;
+
+	comp::property_at ( *place, 0.5, curved );
+	comp::property_at ( *place, 1.0, at_key );
+
+	bool bent = base::absolute ( straight [ 0 ] - 150.0f ) < 0.001f && base::absolute ( straight [ 1 ] - 150.0f ) < 0.001f && viewer_gap ( curved, straight ) > 1.0f && at_key [ 0 ] == 200.0f && at_key [ 1 ] == 200.0f && comp::key_distance ( place->keys [ 0 ], place->keys [ 1 ], place->size ) > before_far;
+	float samples [ 5 ] [ 4 ] = { };
+
+	for ( int32_t i = 0; i < 5; i++ )
+		comp::property_at ( *place, static_cast < double > ( i ) * 0.25, samples [ i ] );
+
+	float first_step = viewer_gap ( samples [ 0 ], samples [ 1 ] );
+	bool steady = true;
+
+	for ( int32_t i = 1; i < 4; i++ )
+		steady = steady && base::absolute ( viewer_gap ( samples [ i ], samples [ i + 1 ] ) / first_step - 1.0f ) < 0.05f;
+
+	base::json saved;
+	comp::property back;
+
+	comp::property_write ( *place, saved );
+
+	bool kept_path = comp::property_read ( saved, back ) && back.keys.count ( ) == 3 && back.keys [ 1 ].path_out [ 0 ] == place->keys [ 1 ].path_out [ 0 ] && back.keys [ 1 ].path_in [ 0 ] == place->keys [ 1 ].path_in [ 0 ];
+	bool linked = actions::script_run ( "key_path layer=Dot key=2 out_x=50 out_y=-10 linked=true", out ) == 0 && place->keys [ 1 ].path_in [ 0 ] == -50.0f && place->keys [ 1 ].path_in [ 1 ] == 10.0f;
+	bool cornered = actions::script_run ( "key_path layer=Dot key=2 straight=true", out ) == 0 && place->keys [ 1 ].path_in [ 0 ] == 0.0f && place->keys [ 1 ].path_out [ 1 ] == 0.0f;
+	bool refused = actions::script_run ( "key_path layer=Dot property=opacity key=1 smooth=true", out ) == 1 && actions::script_run ( "key_path layer=Dot key=9 smooth=true", out ) == 1 && actions::script_run ( "key_path layer=Dot key=1", out ) == 1 && actions::script_run ( "key_path layer=Box smooth=true", out ) == 1;
+
+	base::json args;
+	base::json report;
+	base::writer error;
+
+	base::json_put ( args, "layer", "Box" );
+	base::json_put ( args, "from_x", 200.0 );
+	base::json_put ( args, "from_y", 150.0 );
+	base::json_put ( args, "to_x", 53.0 );
+	base::json_put ( args, "to_y", 152.0 );
+	base::json_put ( args, "snap", true );
+
+	comp::layer* box = comp::composition_find ( *open, "Box" );
+	comp::grip now;
+	bool snapped = actions::registry_call ( "layer_handle", args, report, error ) && ( base::json_number ( report, "snapped_x", -1.0 ) == 0.0 || base::json_number ( report, "snapped_x", -1.0 ) == 100.0 ) && base::json_number ( report, "snapped_y", -1.0 ) == 150.0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	snapped = snapped && base::absolute ( now.position [ 0 ] - 50.0f ) < 0.001f && base::absolute ( now.position [ 1 ] - 150.0f ) < 0.001f;
+
+	draw::surface page;
+
+	actions::script_run ( "comp_time time=0\nkey_path layer=Dot key=2 smooth=true\nlayer_select layer=Dot", out );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+	viewer_frame ( page, 10.0f, 10.0f, false, false, false, false, 0.0 );
+
+	float scale = workbench::viewer_now.scale;
+	float kx = workbench::viewer_screen_x ( 200.0f );
+	float ky = workbench::viewer_screen_y ( 200.0f );
+	int32_t steps = comp::history_now.past.count ( );
+
+	viewer_drag ( page, kx, ky, kx + 30.0f, ky - 12.0f, false, 0.1 );
+	dot = comp::composition_find ( *open, "Dot" );
+	place = comp::layer_property ( *dot, "position" );
+
+	bool dragged_key = base::absolute ( place->keys [ 1 ].value [ 0 ] - 200.0f - 30.0f / scale ) < 0.01f && base::absolute ( place->keys [ 1 ].value [ 1 ] - 200.0f + 12.0f / scale ) < 0.01f && comp::history_now.past.count ( ) == steps + 1 && comp::history_now.holding == 0 && place->keys [ 1 ].time == 1.0;
+
+	actions::script_run ( "layer_select layer=Box\nviewer_set snap=true", out );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	float bx = workbench::viewer_screen_x ( now.position [ 0 ] + 10.0f );
+	float by = workbench::viewer_screen_y ( now.position [ 1 ] + 10.0f );
+	float aim_x = 200.0f - now.position [ 0 ] + 2.0f;
+
+	viewer_drag ( page, bx, by, bx + aim_x * scale, by + 1.0f, false, 0.3 );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	bool hand_snap = base::absolute ( now.position [ 0 ] - 200.0f ) < 0.001f && base::absolute ( now.position [ 1 ] - 150.0f ) < 0.001f && workbench::viewer_now.snap_x < 0.0f;
+
+	studio::frame_now = kept_frame;
+	workbench::viewer_now = kept;
+	studio::stage_forget ( );
+	comp::project_reset ( );
+
+	return smoothed && bent && steady && kept_path && linked && cornered && refused && snapped && dragged_key && hand_snap;
+}
