@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 8 | 11 | 6 |
+| Panels and interface | 9 | 10 | 6 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -25,7 +25,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Project panel (folders, columns, search, thumbnails, interpret footage) | Bin with search, interpret | Partial: no folders, columns, thumbnails or sort |
 | Composition panel | Viewer | Partial: see Viewer |
 | Timeline panel | Timeline | Partial: see Timeline |
-| Effect Controls panel | Effect rows in the inspector | Partial: no panel of its own, no twirl-down groups per effect |
+| Effect Controls panel | Effect controls panel for the selected layer: a twirl-down group per effect with its settings, keyframe diamonds and expressions, an on/off eye, Up and Down to reorder, Reset to defaults (`effect_reset`) and Remove, each one undo step. [Picture](media/effect_controls.png), [light](media/effect_controls_light.png) | Done |
 | Info panel (color under cursor, position) | Info panel with the color under the pointer (swatch, hex, 8-bit and linear values), position, layer, and the composition's size, rate, time and selection; `info_read` reads and pins any point. [Picture](media/info_panel.png), [light](media/info_panel_light.png) | Done |
 | Preview panel (play options, range, frame rate, skip, resolution) | Transport, drafts, region | Partial |
 | Audio panel (levels meter) | Mixer | Done |

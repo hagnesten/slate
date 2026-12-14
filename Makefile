@@ -528,6 +528,7 @@ SOURCES = \
 	src/workbench/views/bin/bin.cpp \
 	src/workbench/views/character/character.cpp \
 	src/workbench/views/curves/curves.cpp \
+	src/workbench/views/effect_controls/effect_controls.cpp \
 	src/workbench/views/graph/graph.cpp \
 	src/workbench/views/info_view/info_view.cpp \
 	src/workbench/views/inspector/inspector.cpp \
@@ -1087,6 +1088,7 @@ HEADERS = \
 	src/workbench/views/bin/bin.h \
 	src/workbench/views/character/character.h \
 	src/workbench/views/curves/curves.h \
+	src/workbench/views/effect_controls/effect_controls.h \
 	src/workbench/views/graph/graph.h \
 	src/workbench/views/info_view/info_view.h \
 	src/workbench/views/inspector/inspector.h \

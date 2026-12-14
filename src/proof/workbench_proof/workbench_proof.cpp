@@ -6,6 +6,8 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/views/timeline_columns/timeline_columns.h"
 #include "workbench/views/marker_view/marker_view.h"
+#include "workbench/views/effect_controls/effect_controls.h"
+#include "comp/effect/effect.h"
 #include "comp/property/property.h"
 #include "host/files/files.h"
 #include "proof/grade_proof/grade_proof.h"
@@ -1092,4 +1094,58 @@ bool proof::marker_and_align_panels_work_by_hand ( ) {
 	studio::frame_now = kept;
 
 	return added && jumped && removed && aligned && undone;
+}
+
+bool proof::effect_controls_work_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::effect_controls_now = workbench::effect_controls_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Fx width=160 height=90 rate=10 duration=2\nlayer_add_solid name=Plate color=#808080\neffect_add effect=gaussian_blur radius=12\neffect_add effect=invert amount=40\nlayer_select layer=Plate\npanel_place slot=right panel=effect_controls\nview_workspace name=edit", out ) == 0;
+	comp::composition* fx_comp = comp::project_find ( "Fx" );
+
+	if ( !built || !fx_comp )
+		return false;
+
+	uint64_t first = studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "effect_controls_header" ) );
+	uint64_t second = studio::stage_id ( static_cast < int64_t > ( 1 ), studio::stage_id ( "effect_controls_header" ) );
+	comp::layer* plate = comp::composition_find ( *fx_comp, "Plate" );
+	bool moved = plate && panel_click ( page, studio::stage_id ( "Down", first ), time += 1.0 ) && plate->effects.count ( ) == 2 && plate->effects [ 0 ].kind.is ( "invert" ) && plate->effects [ 1 ].kind.is ( "gaussian_blur" );
+	bool folded = moved && panel_click ( page, first, time += 1.0 ) && workbench::effect_controls_is_folded ( workbench::effect_controls_key ( *plate, 0 ) );
+
+	folded = folded && panel_click ( page, first, time += 1.0 ) && !workbench::effect_controls_is_folded ( workbench::effect_controls_key ( *plate, 0 ) );
+
+	bool reset = folded && panel_click ( page, studio::stage_id ( "Reset", first ), time += 1.0 ) && base::absolute ( comp::effect_property ( plate->effects [ 0 ], "amount" )->value [ 0 ] - 100.0f ) < 0.001f;
+	bool hidden = reset && panel_click ( page, studio::stage_id ( "eye", second ), time += 1.0 ) && !plate->effects [ 1 ].on;
+	bool removed = hidden && panel_click ( page, studio::stage_id ( "Remove", first ), time += 1.0 ) && plate->effects.count ( ) == 1 && plate->effects [ 0 ].kind.is ( "gaussian_blur" );
+	bool undone = removed && actions::script_run ( "edit_undo", out ) == 0;
+
+	fx_comp = comp::project_find ( "Fx" );
+	plate = fx_comp ? comp::composition_find ( *fx_comp, "Plate" ) : nullptr;
+	undone = undone && plate && plate->effects.count ( ) == 2;
+	bool refused = actions::script_run ( "effect_reset layer=Plate effect=nothing", out ) != 0;
+
+	if ( !moved || !folded || !reset || !hidden || !removed || !undone || !refused ) {
+		base::writer said;
+
+		said.add ( "effect controls by hand: moved " ).add ( moved ? "ok" : "no" ).add ( ", folded " ).add ( folded ? "ok" : "no" ).add ( ", reset " ).add ( reset ? "ok" : "no" ).add ( ", hidden " ).add ( hidden ? "ok" : "no" ).add ( ", removed " ).add ( removed ? "ok" : "no" ).add ( ", undone " ).add ( undone ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::effect_controls_now = workbench::effect_controls_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return moved && folded && reset && hidden && removed && undone && refused;
 }

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 612 actions.
+There are 613 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 612 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (44)
-- [Effect](#effect) (321)
+- [Effect](#effect) (322)
 - [Text](#text) (4)
 - [Plugin](#plugin) (7)
 - [View](#view) (40)
@@ -3271,6 +3271,19 @@ Takes no arguments.
 **Remove effect**. Removes an effect from a layer.
 
 - MCP tool: `slate_effect_remove`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `effect` | text | no | Effect name or number; may be left out when the layer has one effect |
+
+### `effect_reset`
+
+**Reset effect**. Puts every setting of an effect back to its default. Settings with keyframes get a key with the default at the playhead; expressions stay.
+
+- MCP tool: `slate_effect_reset`
 - Undo: one step, named after the action
 
 | Argument | Type | Required | Meaning |

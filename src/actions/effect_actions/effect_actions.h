@@ -21,6 +21,8 @@ namespace actions {
 
 	bool effect_remove ( const base::json& args, base::json& result, base::writer& error );
 
+	bool effect_reset ( const base::json& args, base::json& result, base::writer& error );
+
 	bool effect_move ( const base::json& args, base::json& result, base::writer& error );
 
 	bool effect_list ( const base::json& args, base::json& result, base::writer& error );

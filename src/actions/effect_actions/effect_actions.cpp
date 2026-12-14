@@ -1,6 +1,9 @@
 #include "actions/effect_actions/effect_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "comp/effect/effect.h"
+#include "comp/property/property.h"
+#include "fx/catalog/catalog.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -196,6 +199,45 @@ bool actions::effect_remove ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+bool actions::effect_reset ( const base::json& args, base::json& result, base::writer& error ) {
+	comp::composition* in = args_comp ( args, error );
+	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
+	comp::effect* found = on ? args_effect ( *on, args, error ) : nullptr;
+
+	if ( !found )
+		return false;
+
+	const fx::kind* known = fx::catalog_find ( found->kind.get ( ) );
+
+	if ( !known ) {
+		error.add ( "the effect " ).add ( found->kind.get ( ) ).add ( " is not known, so it has no defaults" );
+
+		return false;
+	}
+
+	comp::effect fresh = comp::effect_make ( *known );
+	int32_t changed = 0;
+
+	for ( comp::property& each : found->properties ) {
+		const comp::property* start = comp::effect_property ( fresh, each.name.get ( ) );
+
+		if ( !start )
+			continue;
+
+		if ( each.keys.empty ( ) )
+			comp::property_set ( each, start->value );
+		else
+			comp::property_set_key ( each, in->time, start->value );
+
+		changed++;
+	}
+
+	base::json_put ( result, "effect", found->kind.get ( ) );
+	base::json_put ( result, "reset", static_cast < double > ( changed ) );
+
+	return true;
+}
+
 bool actions::effect_move ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = args_comp ( args, error );
 	comp::layer* on = in ? args_layer ( *in, args, error ) : nullptr;
@@ -297,6 +339,12 @@ void actions::effect_actions_add ( ) {
 	with_text ( remove, "comp", false, "Composition name; the open one when left out" );
 	with_text ( remove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( remove, "effect", false, "Effect name or number; may be left out when the layer has one effect" );
+
+	action& reset = registry_add ( "effect_reset", "Reset effect", "Effect", "Puts every setting of an effect back to its default. Settings with keyframes get a key with the default at the playhead; expressions stay.", effect_reset, true );
+
+	with_text ( reset, "comp", false, "Composition name; the open one when left out" );
+	with_text ( reset, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_text ( reset, "effect", false, "Effect name or number; may be left out when the layer has one effect" );
 
 	action& move = registry_add ( "effect_move", "Reorder effect", "Effect", "Moves an effect earlier or later in a layer's list; effects apply from first to last.", effect_move, true );
 

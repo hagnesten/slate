@@ -54,4 +54,6 @@ namespace proof {
 	bool panel_click ( draw::surface& page, uint64_t id, double time );
 
 	bool marker_and_align_panels_work_by_hand ( );
+
+	bool effect_controls_work_by_hand ( );
 }

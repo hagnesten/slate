@@ -515,6 +515,7 @@
     <ClCompile Include="src\workbench\views\bin\bin.cpp" />
     <ClCompile Include="src\workbench\views\character\character.cpp" />
     <ClCompile Include="src\workbench\views\curves\curves.cpp" />
+    <ClCompile Include="src\workbench\views\effect_controls\effect_controls.cpp" />
     <ClCompile Include="src\workbench\views\graph\graph.cpp" />
     <ClCompile Include="src\workbench\views\info_view\info_view.cpp" />
     <ClCompile Include="src\workbench\views\inspector\inspector.cpp" />
@@ -1074,6 +1075,7 @@
     <ClInclude Include="src\workbench\views\bin\bin.h" />
     <ClInclude Include="src\workbench\views\character\character.h" />
     <ClInclude Include="src\workbench\views\curves\curves.h" />
+    <ClInclude Include="src\workbench\views\effect_controls\effect_controls.h" />
     <ClInclude Include="src\workbench\views\graph\graph.h" />
     <ClInclude Include="src\workbench\views\info_view\info_view.h" />
     <ClInclude Include="src\workbench\views\inspector\inspector.h" />

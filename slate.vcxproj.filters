@@ -1693,6 +1693,9 @@
     <Filter Include="src\workbench\views\curves">
       <UniqueIdentifier>{3C6DE8B9-8C52-4D6C-8E08-DD5BBC9A73B3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\effect_controls">
+      <UniqueIdentifier>{7DAF4F9B-A1AE-4701-91DC-50ABFB6EA241}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\graph">
       <UniqueIdentifier>{352C12AF-F89B-4148-9AA6-011182881E17}</UniqueIdentifier>
     </Filter>
@@ -3242,6 +3245,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\curves\curves.cpp">
       <Filter>src\workbench\views\curves</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\effect_controls\effect_controls.cpp">
+      <Filter>src\workbench\views\effect_controls</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\graph\graph.cpp">
       <Filter>src\workbench\views\graph</Filter>
@@ -4913,6 +4919,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\curves\curves.h">
       <Filter>src\workbench\views\curves</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\effect_controls\effect_controls.h">
+      <Filter>src\workbench\views\effect_controls</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\graph\graph.h">
       <Filter>src\workbench\views\graph</Filter>

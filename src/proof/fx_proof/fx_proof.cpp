@@ -1499,13 +1499,13 @@ bool proof::effect_menu_adds_from_a_submenu ( ) {
 
 	bool opened = studio::menus_now.open >= 0 && base::equal ( studio::menus_now.names [ studio::menus_now.open ], "Effect" );
 
-	pointer_frame ( page, x, 224.0f, false, false, false, 0.3 );
-	pointer_frame ( page, x, 224.0f, false, false, false, 0.5 );
+	pointer_frame ( page, x, 252.0f, false, false, false, 0.3 );
+	pointer_frame ( page, x, 252.0f, false, false, false, 0.5 );
 
 	bool branched = studio::menus_now.group && base::equal ( studio::menus_now.group, "Blur" );
 
-	pointer_frame ( page, x + 220.0f, 230.0f, false, false, false, 0.6 );
-	pointer_click ( page, x + 220.0f, 230.0f, 0.7 );
+	pointer_frame ( page, x + 220.0f, 258.0f, false, false, false, 0.6 );
+	pointer_click ( page, x + 220.0f, 258.0f, 0.7 );
 
 	comp::composition* menu = comp::project_find ( "Menu" );
 	bool added = menu && menu->layers [ 0 ].effects.count ( ) == 1 && menu->layers [ 0 ].effects [ 0 ].kind.is ( "gaussian_blur" ) && studio::menus_now.open < 0;
