@@ -25,6 +25,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `tools`, `tool_count` | The viewer tools it adds, at most 16 |
 | `layer_types`, `layer_type_count` | The layer types it adds, at most 16 |
 | `exporters`, `exporter_count` | The file formats it renders to, at most 16 |
+| `movie_importers`, `movie_importer_count` | The movie formats it reads, at most 16 |
 
 ## slate_effect
 
@@ -100,6 +101,19 @@ An importer reads still pictures in a format Slate does not know. Slate tries it
 | `decode ( host, data, size, target )` | Fills `target` (already sized and cleared) with red, green, blue and alpha from 0 to 1 as stored in the file, without premultiplying, and returns 1 |
 
 Slate premultiplies the result and converts it from sRGB, or from the color space the user set for the footage, into the working space. Once `probe` has said yes, a failure in `measure` or `decode` stops the import with no other importer tried.
+
+## slate_movie_importer
+
+A movie importer reads moving pictures in a format Slate does not know. Slate tries its own formats first; the footage then behaves like any other movie, scrubbing, playing, proxying and rendering. Slate keeps the file's bytes and asks for frames as it needs them.
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `about`, `endings` | As for `slate_importer` |
+| `probe ( host, data, size )` | Returns 1 when the bytes are in its format; it must not crash on anything |
+| `measure ( host, data, size, width, height, rate, frames )` | Sets the picture size, frames per second and frame count, and returns 1 |
+| `decode ( host, data, size, index, target )` | Fills `target` (already sized and cleared) with frame `index` as red, green, blue and alpha from 0 to 1 as stored, without premultiplying, and returns 1 |
+
+`decode` may run on any thread and for several frames at once, so keep no state between calls. Frames are converted from the footage's color space like still pictures.
 
 ## slate_panel
 

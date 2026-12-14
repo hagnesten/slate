@@ -101,6 +101,15 @@ typedef struct slate_importer {
 	int ( *decode ) ( const slate_host* host, const unsigned char* data, long long size, slate_image* target );
 } slate_importer;
 
+typedef struct slate_movie_importer {
+	const char* name;
+	const char* about;
+	const char* endings;
+	int ( *probe ) ( const slate_host* host, const unsigned char* data, long long size );
+	int ( *measure ) ( const slate_host* host, const unsigned char* data, long long size, int* width, int* height, double* rate, int* frames );
+	int ( *decode ) ( const slate_host* host, const unsigned char* data, long long size, int index, slate_image* target );
+} slate_movie_importer;
+
 typedef struct slate_ui slate_ui;
 
 typedef struct slate_ui_calls {
@@ -200,6 +209,8 @@ typedef struct slate_plugin {
 	int layer_type_count;
 	const slate_exporter* exporters;
 	int exporter_count;
+	const slate_movie_importer* movie_importers;
+	int movie_importer_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

@@ -26,6 +26,7 @@ namespace plugins {
 		int32_t tools = 0;
 		int32_t layer_types = 0;
 		int32_t exporters = 0;
+		int32_t movie_importers = 0;
 		int64_t calls = 0;
 	};
 

@@ -25,6 +25,8 @@ namespace media {
 		bool hevc = false;
 		bool av1 = false;
 		int32_t bits = 24;
+		int32_t plugin = -1;
+		int32_t plugin_part = -1;
 		base::list < film_frame > frames;
 		base::list < film_frame > packets;
 		base::list < uint8_t > file;

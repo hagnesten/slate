@@ -402,6 +402,7 @@ SOURCES = \
 	src/plugins/plugin_import/plugin_import.cpp \
 	src/plugins/plugin_layers/plugin_layers.cpp \
 	src/plugins/plugin_menus/plugin_menus.cpp \
+	src/plugins/plugin_movies/plugin_movies.cpp \
 	src/plugins/plugin_panels/plugin_panels.cpp \
 	src/plugins/plugin_scripts/plugin_scripts.cpp \
 	src/plugins/plugin_tools/plugin_tools.cpp \
@@ -941,6 +942,7 @@ HEADERS = \
 	src/plugins/plugin_import/plugin_import.h \
 	src/plugins/plugin_layers/plugin_layers.h \
 	src/plugins/plugin_menus/plugin_menus.h \
+	src/plugins/plugin_movies/plugin_movies.h \
 	src/plugins/plugin_panels/plugin_panels.h \
 	src/plugins/plugin_scripts/plugin_scripts.h \
 	src/plugins/plugin_tools/plugin_tools.h \

@@ -132,8 +132,8 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 10 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/samples/sky_layer/sky_layer.c", "sdk/samples/y4m_export/y4m_export.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 10 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "sky_layer", "y4m_export", "crash" };
+	const char* sources [ 10 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/samples/sky_layer/sky_layer.c", "sdk/samples/y4m/y4m.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 10 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "sky_layer", "y4m", "crash" };
 
 	for ( int32_t i = 0; i < 10; i++ ) {
 		base::writer target;
@@ -320,7 +320,33 @@ bool proof::plugins_build_load_and_render ( ) {
 	bool y4m_right = exported && y4m_file.count ( ) == head_size + frame_bytes * 5 && base::same ( y4m_file.data ( ), y4m_head, head_size ) && base::same ( y4m_file.data ( ) + head_size, "FRAME\n", 6 );
 	bool y4m_bright = y4m_right && y4m_file [ head_size + 6 + 90 * 320 + 160 ] > 240 && y4m_file [ head_size + 6 + 10 * 320 + 10 ] < 16;
 	bool y4m_refused = actions::script_run ( "render_add path=wrong.mov format=y4m", missing_out ) != 0;
+	base::writer import_script;
+	bool imported = false;
 
+	import_script.add ( "footage_import path=\"" ).add ( y4m_path.get ( ) ).add ( "\"" );
+
+	if ( y4m_right && actions::script_run ( import_script.get ( ), out ) == 0 && !comp::project_now.media.empty ( ) ) {
+		const comp::footage& movie = comp::project_now.media.back ( );
+		draw::canvas rendered;
+
+		ok = plugin_frame ( "Plugged", 0.0, rendered ) && ok;
+
+		const draw::canvas& shown = comp::footage_frame ( movie, 0.0 );
+		bool sized = movie.film.plugin >= 0 && movie.film.width == 320 && movie.film.height == 180 && base::absolute ( movie.film.rate - 10.0 ) < 0.001 && movie.film.frames.count ( ) == 5;
+		bool same = shown.width == 320 && base::absolute ( plugin_pixel ( shown, 160, 90, 1 ) - base::least ( plugin_pixel ( rendered, 160, 90, 1 ), 1.0f ) ) < 0.05f && base::absolute ( plugin_pixel ( shown, 10, 10, 1 ) - plugin_pixel ( rendered, 10, 10, 1 ) ) < 0.02f && base::absolute ( plugin_pixel ( shown, 188, 90, 1 ) - base::least ( plugin_pixel ( rendered, 188, 90, 1 ), 1.0f ) ) < 0.05f;
+		const draw::canvas& last = comp::footage_frame ( movie, 0.45 );
+
+		imported = sized && same && last.width == 320;
+
+		if ( !imported ) {
+			base::writer said;
+
+			said.add ( "the y4m movie importer: sized " ).add ( sized ? "yes" : "no" ).add ( ", picture " ).fixed ( plugin_pixel ( shown, 188, 90, 1 ), 3 ).letter ( ' ' ).fixed ( plugin_pixel ( rendered, 188, 90, 1 ), 3 ).add ( "\n" );
+			host::print ( said.get ( ) );
+		}
+	}
+
+	ok = ok && imported;
 	host::remove_file ( y4m_path.get ( ) );
 
 	if ( !y4m_right || !y4m_bright || !y4m_refused ) {

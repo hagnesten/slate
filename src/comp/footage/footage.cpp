@@ -25,6 +25,7 @@
 #include "host/files/files.h"
 #include "host/threads/threads.h"
 #include "plugins/plugin_import/plugin_import.h"
+#include "plugins/plugin_movies/plugin_movies.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -403,6 +404,21 @@ bool comp::footage_load ( footage& into, const char* path ) {
 		return true;
 	}
 
+	if ( plugins::plugin_import_movie ( file, into.film ) ) {
+		bool rough = false;
+
+		if ( !footage_picture ( into, 0, image, rough ) ) {
+			into.film = media::film { };
+
+			return false;
+		}
+
+		footage_fill ( image, into.pixels, into.space );
+		into.missing = false;
+
+		return true;
+	}
+
 	if ( file.count ( ) > 4 && file [ 0 ] != 0x89 && !media::jpeg_is ( file.data ( ), file.count ( ) ) && media::cube_is ( file.data ( ), file.count ( ) ) ) {
 		if ( !media::cube_read ( file.data ( ), file.count ( ), into.look ) )
 			return false;
@@ -477,6 +493,12 @@ void comp::footage_half_rows ( void* context, int32_t first, int32_t last ) {
 }
 
 bool comp::footage_picture ( const footage& from, int32_t frame, media::picture& image, bool& rough ) {
+	if ( from.film.plugin >= 0 ) {
+		rough = false;
+
+		return plugins::plugin_movie_picture ( from.film, frame, image );
+	}
+
 	media::avc_quick_now.wanted = footage_scratch_now.quick;
 	media::avc_quick_now.rough = false;
 

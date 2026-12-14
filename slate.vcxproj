@@ -389,6 +389,7 @@
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
     <ClCompile Include="src\plugins\plugin_layers\plugin_layers.cpp" />
     <ClCompile Include="src\plugins\plugin_menus\plugin_menus.cpp" />
+    <ClCompile Include="src\plugins\plugin_movies\plugin_movies.cpp" />
     <ClCompile Include="src\plugins\plugin_panels\plugin_panels.cpp" />
     <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp" />
     <ClCompile Include="src\plugins\plugin_tools\plugin_tools.cpp" />
@@ -928,6 +929,7 @@
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />
     <ClInclude Include="src\plugins\plugin_layers\plugin_layers.h" />
     <ClInclude Include="src\plugins\plugin_menus\plugin_menus.h" />
+    <ClInclude Include="src\plugins\plugin_movies\plugin_movies.h" />
     <ClInclude Include="src\plugins\plugin_panels\plugin_panels.h" />
     <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h" />
     <ClInclude Include="src\plugins\plugin_tools\plugin_tools.h" />

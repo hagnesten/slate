@@ -308,6 +308,22 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->movie_importer_count < 0 || table->movie_importer_count > 16 || ( table->movie_importer_count > 0 && !table->movie_importers ) ) {
+		problem.add ( "the plugin's list of movie importers is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->movie_importer_count; i++ ) {
+		const slate_movie_importer& one = table->movie_importers [ i ];
+
+		if ( !one.name || !one.probe || !one.measure || !one.decode ) {
+			problem.add ( "movie importer " ).number ( i + 1 ).add ( " is missing its name or one of probe, measure and decode" );
+
+			return false;
+		}
+	}
+
 	if ( table->exporter_count < 0 || table->exporter_count > 16 || ( table->exporter_count > 0 && !table->exporters ) ) {
 		problem.add ( "the plugin's list of exporters is not valid" );
 
@@ -421,6 +437,7 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 	made.importers = table->importer_count;
 	made.panels = table->panel_count;
 	made.exporters = table->exporter_count;
+	made.movie_importers = table->movie_importer_count;
 
 	for ( int32_t i = 0; i < table->effect_count; i++ )
 		plugin_effect_add ( index, i );

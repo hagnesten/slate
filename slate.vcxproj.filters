@@ -1246,6 +1246,9 @@
     <Filter Include="src\plugins\plugin_menus">
       <UniqueIdentifier>{386DCB22-C025-4AEB-8FF9-EB583BB5530B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\plugin_movies">
+      <UniqueIdentifier>{BAFCBADE-0D4E-4D4D-AF5B-C7DB63FCB264}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\plugin_panels">
       <UniqueIdentifier>{ABE4F14B-55B9-43FD-8CAB-1272AEDA5BC4}</UniqueIdentifier>
     </Filter>
@@ -2849,6 +2852,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\plugin_menus\plugin_menus.cpp">
       <Filter>src\plugins\plugin_menus</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_movies\plugin_movies.cpp">
+      <Filter>src\plugins\plugin_movies</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\plugin_panels\plugin_panels.cpp">
       <Filter>src\plugins\plugin_panels</Filter>
@@ -4460,6 +4466,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\plugin_menus\plugin_menus.h">
       <Filter>src\plugins\plugin_menus</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_movies\plugin_movies.h">
+      <Filter>src\plugins\plugin_movies</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\plugin_panels\plugin_panels.h">
       <Filter>src\plugins\plugin_panels</Filter>
