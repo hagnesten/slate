@@ -132,10 +132,10 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 8 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 8 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "crash" };
+	const char* sources [ 9 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/samples/sky_layer/sky_layer.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 9 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "sky_layer", "crash" };
 
-	for ( int32_t i = 0; i < 8; i++ ) {
+	for ( int32_t i = 0; i < 9; i++ ) {
 		base::writer target;
 		base::writer problem;
 
@@ -280,6 +280,31 @@ bool proof::plugins_build_load_and_render ( ) {
 	}
 
 	ok = ok && spot_made && spot_undone && tool_crash;
+
+	int32_t before_sky = comp::project_find ( "Plugged" )->layers.count ( );
+	int32_t sky_steps = comp::history_now.past.count ( );
+	bool sky_added = actions::script_run ( "layer_add_night_sky name=Night", out ) == 0;
+	comp::composition* skied = comp::project_find ( "Plugged" );
+	bool sky_layer = sky_added && skied->layers.count ( ) == before_sky + 1 && skied->layers [ 0 ].name.is ( "Night" ) && skied->layers [ 0 ].effects.count ( ) == 1 && comp::history_now.past.count ( ) == sky_steps + 1;
+
+	ok = plugin_frame ( "Plugged", 0.0, frame ) && ok;
+
+	float sky_top = plugin_pixel ( frame, 10, 2, 2 );
+	float sky_low = plugin_pixel ( frame, 10, 150, 2 );
+	bool sky_drawn = sky_top < 0.05f && sky_low > sky_top + 0.1f && plugin_pixel ( frame, 160, 90, 0 ) < 0.1f;
+
+	comp::history_undo ( );
+
+	bool sky_undone = comp::project_find ( "Plugged" )->layers.count ( ) == before_sky;
+
+	if ( !sky_layer || !sky_drawn || !sky_undone ) {
+		base::writer said;
+
+		said.add ( "the night sky layer type: added " ).add ( sky_layer ? "yes" : "no" ).add ( ", drawn " ).fixed ( sky_top, 4 ).letter ( ' ' ).fixed ( sky_low, 4 ).add ( ", undone " ).add ( sky_undone ? "yes" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && sky_layer && sky_drawn && sky_undone;
 	ok = actions::script_run ( "viewer_tool tool=select\nplugin_enable plugin=\"Test Crash\" on=true", out ) == 0 && ok;
 	ok = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true\nlayer_remove layer=\"Quick box\"\nlayer_remove layer=\"Quick title\"", out ) == 0 && ok;
 	ok = actions::script_run ( "fx_test_crash layer=Back where=0", out ) == 0 && ok;
@@ -417,6 +442,17 @@ bool proof::script_plugins_run_and_reload ( ) {
 		host::print ( "the note stamp tool did not drop its note and line as one undo step\n" );
 
 	ok = ok && stamped;
+	steps = comp::history_now.past.count ( );
+	ok = actions::script_run ( "plugin_load path=sdk/samples/scripts/backdrops\nlayer_add_sunset_backdrop", out ) == 0 && ok;
+	scripted = comp::project_find ( "Scripted" );
+
+	bool backdrop = scripted && scripted->layers [ 0 ].name.is ( "Sunset backdrop" ) && scripted->layers [ 0 ].effects.count ( ) == 1 && comp::history_now.past.count ( ) == steps + 1;
+
+	if ( !backdrop )
+		host::print ( "the sunset backdrop layer type did not add its layer as one undo step\n" );
+
+	comp::history_undo ( );
+	ok = ok && backdrop;
 	steps = comp::history_now.past.count ( );
 	ok = actions::script_run ( "comp_time time=0\nlower_third name=Ada title=Engineer", out ) == 0 && ok;
 

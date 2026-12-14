@@ -2,6 +2,7 @@
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
 #include "plugins/plugin_tools/plugin_tools.h"
+#include "plugins/plugin_layers/plugin_layers.h"
 #include "actions/registry/registry.h"
 #include "script/runner/runner.h"
 #include "comp/project/project.h"
@@ -159,6 +160,25 @@ void plugins::script_panels_apply ( int32_t plugin, const base::json& manifest )
 		tool_add_script ( plugin, tools->items [ i ] );
 
 	plugins_now.loaded [ plugin ].tools = tool_count ( plugin );
+
+	const base::json* types = base::json_find ( manifest, "layer_types" );
+
+	layer_type_forget_script ( plugin );
+
+	for ( int32_t i = 0; types && types->kind == base::json_kind::ARRAY && i < types->items.count ( ) && i < 16; i++ ) {
+		const base::json& one = types->items [ i ];
+		const base::json* given = base::json_find ( one, "settings" );
+		base::json settings;
+		base::writer wrong;
+
+		if ( given )
+			settings = *given;
+
+		if ( !layer_type_add ( plugin, base::json_text ( one, "name", "" ), base::json_text ( one, "title", "" ), base::json_text ( one, "about", "" ), base::json_text ( one, "effect", "" ), settings, wrong ) )
+			plugins_now.loaded [ plugin ].problem = base::text ( wrong.get ( ) );
+	}
+
+	plugins_now.loaded [ plugin ].layer_types = layer_type_count ( plugin );
 }
 
 bool plugins::script_plugin_load ( const char* folder, base::writer& problem ) {

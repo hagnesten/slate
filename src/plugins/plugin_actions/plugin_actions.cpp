@@ -5,6 +5,7 @@
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
 #include "plugins/plugin_tools/plugin_tools.h"
+#include "plugins/plugin_layers/plugin_layers.h"
 #include "actions/args/args.h"
 #include "comp/project/project.h"
 #include "actions/registry/registry.h"
@@ -157,6 +158,19 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 		base::json_add ( tool_names ) = base::json ( );
 		tool_names.items.back ( ).kind = base::json_kind::STRING;
 		tool_names.items.back ( ).string = base::text ( each.name );
+	}
+
+	base::json& type_names = base::json_set ( out, "layer_types" );
+
+	type_names.kind = base::json_kind::ARRAY;
+
+	for ( const layer_type_entry& each : layer_types_now.entries ) {
+		if ( each.missing || each.plugin != self || self < 0 )
+			continue;
+
+		base::json_add ( type_names ) = base::json ( );
+		type_names.items.back ( ).kind = base::json_kind::STRING;
+		type_names.items.back ( ).string = base::text ( each.action );
 	}
 
 	base::json& names = base::json_set ( out, "adds" );

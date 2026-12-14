@@ -6,6 +6,7 @@
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
 #include "plugins/plugin_tools/plugin_tools.h"
+#include "plugins/plugin_layers/plugin_layers.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -306,6 +307,22 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->layer_type_count < 0 || table->layer_type_count > 16 || ( table->layer_type_count > 0 && !table->layer_types ) ) {
+		problem.add ( "the plugin's list of layer types is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->layer_type_count; i++ ) {
+		const slate_layer_type& one = table->layer_types [ i ];
+
+		if ( !one.name || !one.name [ 0 ] || !one.effect || !one.effect [ 0 ] ) {
+			problem.add ( "layer type " ).number ( i + 1 ).add ( " is missing its name or effect" );
+
+			return false;
+		}
+	}
+
 	if ( table->tool_count < 0 || table->tool_count > 16 || ( table->tool_count > 0 && !table->tools ) ) {
 		problem.add ( "the plugin's list of tools is not valid" );
 
@@ -392,6 +409,20 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		tool_add_native ( index, i );
 
 	plugins_now.loaded [ index ].tools = table->tool_count;
+
+	for ( int32_t i = 0; i < table->layer_type_count; i++ ) {
+		base::writer wrong;
+		const slate_layer_type& one = table->layer_types [ i ];
+		const char* text = one.settings && one.settings [ 0 ] ? one.settings : "{}";
+		base::json settings;
+
+		base::json_parse ( text, base::length ( text ), settings );
+
+		if ( layer_type_add ( index, one.name, one.title, one.about, one.effect, settings, wrong ) )
+			plugins_now.loaded [ index ].layer_types++;
+		else
+			plugins_now.loaded [ index ].problem = base::text ( wrong.get ( ) );
+	}
 
 	for ( int32_t i = 0; i < table->menu_item_count; i++ ) {
 		base::writer wrong;

@@ -73,6 +73,16 @@ void workbench::plugin_view_row ( draw::rect row, int32_t index, const plugins::
 			any = true;
 		}
 
+		if ( record.tools > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.tools ).add ( record.tools == 1 ? " tool" : " tools" );
+			any = true;
+		}
+
+		if ( record.layer_types > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.layer_types ).add ( record.layer_types == 1 ? " layer type" : " layer types" );
+			any = true;
+		}
+
 		if ( !any )
 			counts.add ( "Adds nothing" );
 	}

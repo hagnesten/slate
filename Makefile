@@ -399,6 +399,7 @@ SOURCES = \
 	src/plugins/plugin_guard/plugin_guard.cpp \
 	src/plugins/plugin_host/plugin_host.cpp \
 	src/plugins/plugin_import/plugin_import.cpp \
+	src/plugins/plugin_layers/plugin_layers.cpp \
 	src/plugins/plugin_menus/plugin_menus.cpp \
 	src/plugins/plugin_panels/plugin_panels.cpp \
 	src/plugins/plugin_scripts/plugin_scripts.cpp \
@@ -936,6 +937,7 @@ HEADERS = \
 	src/plugins/plugin_guard/plugin_guard.h \
 	src/plugins/plugin_host/plugin_host.h \
 	src/plugins/plugin_import/plugin_import.h \
+	src/plugins/plugin_layers/plugin_layers.h \
 	src/plugins/plugin_menus/plugin_menus.h \
 	src/plugins/plugin_panels/plugin_panels.h \
 	src/plugins/plugin_scripts/plugin_scripts.h \

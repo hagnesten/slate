@@ -1,0 +1,20 @@
+{
+	"name": "Backdrops",
+	"about": "Script plugin sample: layer types for ready-made backdrops built from Slate's own generators, with no code at all.",
+	"layer_types": [
+		{
+			"name": "sunset_backdrop",
+			"title": "Sunset backdrop",
+			"about": "Adds a full-frame warm three-color gradient.",
+			"effect": "gradient_three",
+			"settings": { "start": "#1b1440", "middle": "#c2456a", "end": "#f2b25c", "angle": 90, "midpoint": 55 }
+		},
+		{
+			"name": "studio_backdrop",
+			"title": "Studio backdrop",
+			"about": "Adds a full-frame soft gray gradient like a photo studio sweep.",
+			"effect": "gradient",
+			"settings": { "start": "#3a3f46", "end": "#101215", "angle": 90 }
+		}
+	]
+}

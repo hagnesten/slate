@@ -153,6 +153,14 @@ typedef struct slate_tool {
 	int ( *use ) ( const slate_host* host, const slate_tool_event* event );
 } slate_tool;
 
+typedef struct slate_layer_type {
+	const char* name;
+	const char* title;
+	const char* about;
+	const char* effect;
+	const char* settings;
+} slate_layer_type;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -169,6 +177,8 @@ typedef struct slate_plugin {
 	int menu_item_count;
 	const slate_tool* tools;
 	int tool_count;
+	const slate_layer_type* layer_types;
+	int layer_type_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

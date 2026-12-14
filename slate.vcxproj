@@ -386,6 +386,7 @@
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
+    <ClCompile Include="src\plugins\plugin_layers\plugin_layers.cpp" />
     <ClCompile Include="src\plugins\plugin_menus\plugin_menus.cpp" />
     <ClCompile Include="src\plugins\plugin_panels\plugin_panels.cpp" />
     <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp" />
@@ -923,6 +924,7 @@
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />
+    <ClInclude Include="src\plugins\plugin_layers\plugin_layers.h" />
     <ClInclude Include="src\plugins\plugin_menus\plugin_menus.h" />
     <ClInclude Include="src\plugins\plugin_panels\plugin_panels.h" />
     <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h" />

@@ -23,6 +23,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `panels`, `panel_count` | The panels it adds, at most 16 |
 | `menu_items`, `menu_item_count` | The menu items it adds, at most 32 |
 | `tools`, `tool_count` | The viewer tools it adds, at most 16 |
+| `layer_types`, `layer_type_count` | The layer types it adds, at most 16 |
 
 ## slate_effect
 
@@ -182,6 +183,26 @@ A tool appears as a button in the viewer's bar next to Pen. While it is chosen, 
 | `width`, `height` | The composition's size in pixels |
 
 `use` runs on the main thread and may call `host->call`. Everything a tool does between the press and the release is one undo step named after the tool. `plugin_tool_use tool= x= y= to_x= to_y=` presses at one point, drags to the other and lets go, the way scripts, tests and MCP agents use a tool.
+
+## slate_layer_type
+
+A layer type is a kind of layer drawn by a generator effect, from the plugin itself or from Slate. Slate adds `layer_add_<name>` with the effect's settings as arguments and puts New *title* under Layer > New plugin layer. The new layer fills the composition and carries the effect, so its look keyframes, takes expressions and renders everywhere like any other layer.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique name; the action is `layer_add_` followed by it |
+| `title` | Shown in the menu as New *title*, and the new layer's name when none is given |
+| `about` | One sentence on what it adds |
+| `effect` | The generator that draws it, such as `sample_sky` or Slate's `gradient` |
+| `settings` | A JSON object of the effect's settings for this type, or 0 for its defaults; arguments given to the action go on top |
+
+```c
+const slate_layer_type sky_types [ 1 ] = {
+	{ "night_sky", "Night sky", "Adds a dark sky.", "sample_sky", "{\"top\": \"#000005\", \"horizon\": 80}" }
+};
+```
+
+Adding the layer is one undo step.
 
 ## Rules
 
