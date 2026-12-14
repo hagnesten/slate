@@ -14,7 +14,19 @@ namespace studio {
 		base::list < char > incoming;
 		double launched = 0.0;
 		double first_shown = 0.0;
+		bool pacing = false;
+		int32_t open_width = 1440;
+		int32_t open_height = 900;
+		double draw_total = 0.0;
+		double show_total = 0.0;
+		double draw_most = 0.0;
+		double gap_total = 0.0;
+		double gap_most = 0.0;
+		double last_end = 0.0;
+		int64_t timed = 0;
 	};
+
+	void session_pace_report ( );
 
 	extern session_state session_now;
 

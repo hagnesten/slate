@@ -31,6 +31,40 @@ namespace win32 {
 		wchar_t short_name [ 14 ] = { };
 	};
 
+	struct security_attributes {
+		uint32_t size = sizeof ( security_attributes );
+		void* descriptor = nullptr;
+		int32_t inherit = 1;
+	};
+
+	struct startup_info {
+		uint32_t size = sizeof ( startup_info );
+		wchar_t* reserved = nullptr;
+		wchar_t* desktop = nullptr;
+		wchar_t* title = nullptr;
+		uint32_t x = 0;
+		uint32_t y = 0;
+		uint32_t width = 0;
+		uint32_t height = 0;
+		uint32_t columns = 0;
+		uint32_t rows = 0;
+		uint32_t fill = 0;
+		uint32_t flags = 0;
+		uint16_t show = 0;
+		uint16_t reserved_size = 0;
+		uint8_t* reserved_data = nullptr;
+		void* input = nullptr;
+		void* output = nullptr;
+		void* error = nullptr;
+	};
+
+	struct process_information {
+		void* process = nullptr;
+		void* thread = nullptr;
+		uint32_t process_id = 0;
+		uint32_t thread_id = 0;
+	};
+
 	inline handle bad_handle ( ) { return reinterpret_cast < handle > ( static_cast < intptr_t > ( -1 ) ); }
 }
 
@@ -68,6 +102,14 @@ extern "C" {
 	__declspec ( dllimport ) void* CreateSemaphoreW ( void* security, int32_t initial, int32_t most, const wchar_t* name );
 	__declspec ( dllimport ) int32_t ReleaseSemaphore ( void* semaphore, int32_t count, int32_t* before );
 	__declspec ( dllimport ) uint32_t WaitForSingleObject ( void* object, uint32_t milliseconds );
+	__declspec ( dllimport ) int32_t CreatePipe ( void** read, void** write, void* security, uint32_t size );
+	__declspec ( dllimport ) int32_t SetHandleInformation ( void* object, uint32_t mask, uint32_t flags );
+	__declspec ( dllimport ) int32_t CreateProcessW ( const wchar_t* application, wchar_t* command, void* process_security, void* thread_security, int32_t inherit, uint32_t flags, void* environment, const wchar_t* folder, void* startup, void* information );
+	__declspec ( dllimport ) int32_t GetExitCodeProcess ( void* process, uint32_t* code );
+	__declspec ( dllimport ) int32_t TerminateProcess ( void* process, uint32_t code );
+	__declspec ( dllimport ) uint32_t GetModuleFileNameW ( void* module, wchar_t* out, uint32_t room );
+	__declspec ( dllimport ) void* CreateWaitableTimerExW ( void* security, const wchar_t* name, uint32_t flags, uint32_t access );
+	__declspec ( dllimport ) int32_t SetWaitableTimer ( void* timer, const int64_t* due, int32_t period, void* routine, void* argument, int32_t resume );
 	__declspec ( dllimport ) uint32_t GetActiveProcessorCount ( uint16_t group );
 	__declspec ( dllimport ) int32_t SwitchToThread ( );
 }

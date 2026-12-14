@@ -143,6 +143,9 @@ int32_t studio::run ( const host::arguments& given ) {
 	theme_set ( !argument_has ( given, "--light" ) );
 
 	watch_now.on = argument_has ( given, "--watch" );
+	session_now.pacing = argument_has ( given, "--pace" );
+	session_now.open_width = static_cast < int32_t > ( argument_number ( given, "--width", 1440.0 ) );
+	session_now.open_height = static_cast < int32_t > ( argument_number ( given, "--height", 900.0 ) );
 
-	return session_run ( argument_has ( given, "--smoke-window" ) ? 30 : 0, argument_has ( given, "--mcp" ) );
+	return session_run ( session_now.pacing ? 250 : argument_has ( given, "--smoke-window" ) ? 30 : 0, argument_has ( given, "--mcp" ) );
 }

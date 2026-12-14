@@ -152,6 +152,8 @@ extern "C" {
 
 	__declspec ( dllimport ) void* LoadIconW ( void* instance, const wchar_t* name );
 
+	__declspec ( dllimport ) uint32_t MsgWaitForMultipleObjects ( uint32_t count, void* const* handles, int32_t all, uint32_t milliseconds, uint32_t wake );
+
 	__declspec ( dllimport ) void* LoadImageW ( void* instance, const wchar_t* name, uint32_t kind, int32_t width, int32_t height, uint32_t flags );
 	__declspec ( dllimport ) void* SetCapture ( void* window );
 	__declspec ( dllimport ) int32_t ReleaseCapture ( );

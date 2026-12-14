@@ -8,6 +8,13 @@ namespace host {
 		int64_t nanos = 0;
 	};
 
+	struct clock_state {
+		void* timer = nullptr;
+		bool tried = false;
+	};
+
+	extern clock_state clock_now;
+
 	double seconds_now ( );
 
 	void sleep_for ( double seconds );

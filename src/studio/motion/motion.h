@@ -15,11 +15,11 @@ namespace studio {
 		LINEAR
 	};
 
-	constexpr float motion_quick = 0.09f;
+	constexpr float motion_quick = 0.07f;
 
-	constexpr float motion_normal = 0.16f;
+	constexpr float motion_normal = 0.12f;
 
-	constexpr float motion_slow = 0.26f;
+	constexpr float motion_slow = 0.18f;
 
 	struct motion_value {
 		float from = 0.0f;

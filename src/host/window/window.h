@@ -72,6 +72,8 @@ namespace host {
 		window_zone holes [ window_hole_room ];
 		int32_t hole_count = 0;
 		void ( *redraw ) ( ) = nullptr;
+		int32_t ( *flush ) ( ) = nullptr;
+		bool flush_tried = false;
 		uint32_t pending_high = 0;
 		bool tracking = false;
 		bool drawing = false;
@@ -84,6 +86,10 @@ namespace host {
 	bool window_read ( window_input& out, bool wait );
 
 	void window_show ( const uint32_t* pixels, int32_t width, int32_t height );
+
+	void window_vblank ( );
+
+	void window_wait ( double seconds );
 
 	void window_drag ( window_zone zone );
 

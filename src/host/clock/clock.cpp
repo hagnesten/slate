@@ -2,6 +2,8 @@
 #include "host/syscalls/syscalls.h"
 #include "host/win32/win32.h"
 
+host::clock_state host::clock_now;
+
 #if defined ( _WIN32 )
 
 double host::seconds_now ( ) {
@@ -15,7 +17,26 @@ double host::seconds_now ( ) {
 }
 
 void host::sleep_for ( double seconds ) {
-	Sleep ( seconds > 0.0 ? static_cast < uint32_t > ( seconds * 1000.0 ) : 0 );
+	if ( !clock_now.tried ) {
+		clock_now.tried = true;
+		clock_now.timer = CreateWaitableTimerExW ( nullptr, nullptr, 2, 0x1F0003 );
+	}
+
+	if ( seconds <= 0.0 ) {
+		Sleep ( 0 );
+
+		return;
+	}
+
+	int64_t due = -static_cast < int64_t > ( seconds * 1.0e7 );
+
+	if ( clock_now.timer && SetWaitableTimer ( clock_now.timer, &due, 0, nullptr, nullptr, 0 ) ) {
+		WaitForSingleObject ( clock_now.timer, 0xFFFFFFFF );
+
+		return;
+	}
+
+	Sleep ( static_cast < uint32_t > ( seconds * 1000.0 + 0.5 ) );
 }
 
 #else

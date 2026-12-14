@@ -11,6 +11,7 @@
 #include "host/speaker/speaker.h"
 #include "base/math/math.h"
 #include "base/writer/writer.h"
+#include "output/handoff/handoff.h"
 
 studio::session_state studio::session_now;
 
@@ -61,7 +62,11 @@ void studio::session_draw ( ) {
 			host::window_hole ( session_zone ( area ) );
 
 	stage_end ( );
+
+	double showing = host::seconds_now ( );
+
 	host::window_show ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );
+	session_now.show_total += host::seconds_now ( ) - showing;
 	session_now.frames++;
 }
 
@@ -94,15 +99,28 @@ void studio::session_serve ( ) {
 	watch_now.replies.clear ( );
 }
 
+void studio::session_pace_report ( ) {
+	base::writer line;
+	double frames = static_cast < double > ( base::most < int64_t > ( session_now.timed, 1 ) );
+	double gap = session_now.gap_total / frames;
+
+	line.add ( "window " ).number ( session_now.frame.width ).add ( "x" ).number ( session_now.frame.height );
+	line.add ( ", present " ).fixed ( session_now.show_total / static_cast < double > ( base::most < int64_t > ( session_now.frames, 1 ) ) * 1000.0, 2 ).add ( " ms" );
+	line.add ( ", draw " ).fixed ( session_now.draw_total / frames * 1000.0, 2 ).add ( " ms average, " ).fixed ( session_now.draw_most * 1000.0, 2 ).add ( " ms worst" );
+	line.add ( ", frame gap " ).fixed ( gap * 1000.0, 2 ).add ( " ms average (" ).fixed ( 1.0 / base::most ( gap, 0.000001 ), 0 ).add ( " fps), " ).fixed ( session_now.gap_most * 1000.0, 2 ).add ( " ms worst\n" );
+	host::print ( line.get ( ) );
+}
+
 int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	if ( !draw::type_load ( ) )
 		return 2;
 
-	if ( !host::window_open ( "Slate", 1440, 900 ) )
+	if ( !host::window_open ( "Slate", session_now.open_width, session_now.open_height ) )
 		return 3;
 
 	session_now.open = true;
 	session_now.frame_limit = frame_limit;
+	output::handoff_allowed = frame_limit == 0;
 	host::speaker_now.allowed = frame_limit == 0;
 	host::window_now.redraw = session_draw;
 
@@ -111,7 +129,8 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	while ( session_now.open ) {
 		double began = host::seconds_now ( );
 		bool linked = comp::footage_linked ( );
-		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0 && !serving && !linked;
+		bool rendering = output::handoff_now.active;
+		bool idle = !motion_busy ( ) && session_now.frames > 0 && frame_limit == 0 && !serving && !linked && !rendering;
 
 		if ( linked && began - checked > 0.5 ) {
 			checked = began;
@@ -124,7 +143,11 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 		if ( serving )
 			session_serve ( );
 
+		double drawing = host::seconds_now ( );
+
 		session_draw ( );
+
+		double drawn = host::seconds_now ( ) - drawing;
 
 		if ( session_now.first_shown <= 0.0 )
 			session_now.first_shown = host::seconds_now ( ) - session_now.launched;
@@ -140,12 +163,24 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 
 		frame_now.asked = frame_ask::NONE;
 
-		double spent = host::seconds_now ( ) - began;
+		if ( motion_busy ( ) || session_now.pacing )
+			host::window_vblank ( );
+		else if ( serving || linked || rendering )
+			host::window_wait ( rendering && !serving ? 1.0 / 30.0 : 1.0 / 60.0 );
 
-		double pause = ( serving || linked ) && !motion_busy ( ) ? 1.0 / 30.0 : 1.0 / 120.0;
+		double ended = host::seconds_now ( );
 
-		if ( spent < pause )
-			host::sleep_for ( pause - spent );
+		if ( session_now.pacing && session_now.frames > 10 ) {
+			double gap = ended - session_now.last_end;
+
+			session_now.draw_total += drawn;
+			session_now.draw_most = base::most ( session_now.draw_most, drawn );
+			session_now.gap_total += gap;
+			session_now.gap_most = base::most ( session_now.gap_most, gap );
+			session_now.timed++;
+		}
+
+		session_now.last_end = ended;
 	}
 
 	bool shown = frame_limit == 0 || host::window_matches ( session_now.frame.pixels.data ( ), session_now.frame.width, session_now.frame.height );
@@ -154,6 +189,12 @@ int32_t studio::session_run ( int64_t frame_limit, bool serving ) {
 	host::window_close ( );
 
 	bool quick = true;
+
+	if ( session_now.pacing ) {
+		session_pace_report ( );
+
+		return 0;
+	}
 
 	if ( frame_limit > 0 ) {
 		base::writer line;

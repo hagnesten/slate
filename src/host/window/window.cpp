@@ -4,6 +4,8 @@
 #include "host/x11/x11.h"
 #include "host/cocoa/cocoa.h"
 #include "base/strings/strings.h"
+#include "base/math/math.h"
+#include "host/clock/clock.h"
 
 host::window_state host::window_now;
 
@@ -327,6 +329,29 @@ void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height )
 	ReleaseDC ( window_now.handle, context );
 }
 
+void host::window_vblank ( ) {
+	double began = seconds_now ( );
+
+	if ( !window_now.flush_tried ) {
+		void* library = LoadLibraryW ( L"dwmapi.dll" );
+
+		window_now.flush_tried = true;
+		window_now.flush = library ? reinterpret_cast < int32_t ( * ) ( ) > ( GetProcAddress ( library, "DwmFlush" ) ) : nullptr;
+	}
+
+	if ( window_now.flush )
+		window_now.flush ( );
+
+	double spent = seconds_now ( ) - began;
+
+	if ( spent < 0.001 )
+		sleep_for ( 1.0 / 240.0 - spent );
+}
+
+void host::window_wait ( double seconds ) {
+	MsgWaitForMultipleObjects ( 0, nullptr, 0, static_cast < uint32_t > ( seconds * 1000.0 + 0.5 ), 0x04FF );
+}
+
 void host::window_minimize ( ) {
 	if ( window_now.handle )
 		ShowWindow ( window_now.handle, win32::show_minimize );
@@ -384,6 +409,14 @@ bool host::window_read ( window_input& out, bool wait ) {
 void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height ) {
 	if ( window_now.handle && pixels && width > 0 && height > 0 )
 		cocoa_put ( pixels, width, height );
+}
+
+void host::window_vblank ( ) {
+	sleep_for ( 1.0 / 240.0 );
+}
+
+void host::window_wait ( double seconds ) {
+	sleep_for ( base::least ( seconds, 0.004 ) );
 }
 
 void host::window_minimize ( ) {
@@ -590,6 +623,14 @@ bool host::window_read ( window_input& out, bool wait ) {
 void host::window_show ( const uint32_t* pixels, int32_t width, int32_t height ) {
 	if ( window_now.handle && pixels && width > 0 && height > 0 )
 		x11_put ( pixels, width, height );
+}
+
+void host::window_vblank ( ) {
+	sleep_for ( 1.0 / 240.0 );
+}
+
+void host::window_wait ( double seconds ) {
+	sleep_for ( base::least ( seconds, 0.004 ) );
 }
 
 void host::window_minimize ( ) {
