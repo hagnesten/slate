@@ -205,6 +205,7 @@ const proof::entry proof::entries [ ] = {
 	{ "region_renders_only_inside", region_renders_only_inside },
 	{ "proxies_stand_in_for_footage", proxies_stand_in_for_footage },
 	{ "drafts_compose_smaller", drafts_compose_smaller },
+	{ "moving_previews_adapt_and_slice", moving_previews_adapt_and_slice },
 	{ "drafts_halve_footage", drafts_halve_footage },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },

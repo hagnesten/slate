@@ -13,6 +13,8 @@ namespace proof {
 
 	bool drafts_halve_footage ( );
 
+	bool moving_previews_adapt_and_slice ( );
+
 	bool speed_budget_composition ( );
 
 	bool speed_budget_scrub ( );

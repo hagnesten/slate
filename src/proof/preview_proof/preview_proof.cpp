@@ -15,6 +15,7 @@
 #include "host/vdec/vdec.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
+#include "fx/catalog/catalog.h"
 
 bool proof::preview_caches_frames ( ) {
 	base::writer out;
@@ -160,6 +161,70 @@ bool proof::drafts_compose_smaller ( ) {
 	comp::project_reset ( );
 
 	return faithful && reported && off_full && refused;
+}
+
+bool proof::moving_previews_adapt_and_slice ( ) {
+	base::writer out;
+	draw::canvas whole;
+	draw::canvas sliced;
+	workbench::preview_state kept = workbench::preview_now;
+	const fx::kind* wave = fx::catalog_find ( "wave" );
+
+	comp::project_reset ( );
+
+	if ( !wave || !wave->params [ 0 ].pixels || !wave->params [ 1 ].pixels || wave->params [ 2 ].pixels || wave->params [ 3 ].pixels )
+		return false;
+
+	comp::composition* open = actions::script_run ( "comp_create name=Moving width=640 height=360 duration=2 rate=30\nlayer_add_solid name=Back color=#203040\nlayer_add_solid name=Plate color=#e6c34a width=300 height=200\nproperty_set property=rotation value=20\neffect_add effect=wave layer=Plate height=24\nlayer_add_text text=Slices name=Title size=80 color=#ffffff\nlayer_add_shape name=Ring shape=ellipse width=160 color=#40a0ff\nproperty_set property=position value=480,250\nrender_device device=processor", out ) == 0 ? comp::project_find ( "Moving" ) : nullptr;
+
+	if ( !open || open->layers.count ( ) != 4 )
+		return false;
+
+	workbench::preview_now.view_w = 640;
+	workbench::preview_now.view_h = 360;
+	workbench::preview_now.region = false;
+	workbench::preview_now.proxies = false;
+	workbench::preview_now.drafts = true;
+	workbench::preview_now.moving = true;
+	workbench::preview_now.adaptive = 0.5f;
+	workbench::preview_now.slice = workbench::preview_slice ( );
+
+	bool allowed = workbench::preview_slicing ( *open ) && !comp::compose_draftable ( *open ) && comp::compose_draftable ( *open, true );
+	double shown = -1.0;
+	int32_t steps = 0;
+
+	while ( steps < 1000 ) {
+		steps++;
+
+		if ( workbench::preview_slice_run ( *open, 0.5, sliced, shown ) )
+			break;
+	}
+
+	comp::compose_now.draft = 0.5f;
+	comp::compose_frame ( *open, 0.5, whole );
+	comp::compose_now.draft = 1.0f;
+
+	bool same = allowed && shown == 0.5 && sliced.width == 320 && sliced.height == 180 && whole.width == sliced.width && whole.height == sliced.height;
+
+	for ( int32_t i = 0; same && i < whole.rgba.count ( ); i++ )
+		same = whole.rgba [ i ] == sliced.rgba [ i ];
+
+	workbench::preview_now.slice = workbench::preview_slice ( );
+	workbench::preview_now.adaptive = 1.0f;
+	workbench::preview_now.full_cost = 0.1;
+	workbench::preview_adapt ( 0.1 );
+
+	bool dropped = workbench::preview_now.adaptive == workbench::preview_adapt_least;
+
+	workbench::preview_adapt ( 0.0001 );
+
+	bool climbed = workbench::preview_now.adaptive == workbench::preview_adapt_least * 2.0f;
+
+	workbench::preview_now = kept;
+	comp::project_reset ( );
+	actions::script_run ( "render_device device=processor", out );
+
+	return same && steps >= 1 && dropped && climbed;
 }
 
 bool proof::speed_budget_composition ( ) {
