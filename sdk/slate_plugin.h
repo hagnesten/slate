@@ -92,6 +92,15 @@ typedef struct slate_action {
 	int ( *run ) ( const slate_host* host, const char* arguments_json, char* result, int room );
 } slate_action;
 
+typedef struct slate_importer {
+	const char* name;
+	const char* about;
+	const char* endings;
+	int ( *probe ) ( const slate_host* host, const unsigned char* data, long long size );
+	int ( *measure ) ( const slate_host* host, const unsigned char* data, long long size, int* width, int* height );
+	int ( *decode ) ( const slate_host* host, const unsigned char* data, long long size, slate_image* target );
+} slate_importer;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -100,6 +109,8 @@ typedef struct slate_plugin {
 	int effect_count;
 	const slate_action* actions;
 	int action_count;
+	const slate_importer* importers;
+	int importer_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

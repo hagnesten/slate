@@ -100,6 +100,7 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 	base::json_put ( out, "crashed", from.crashed );
 	base::json_put ( out, "effects", static_cast < double > ( from.effects ) );
 	base::json_put ( out, "actions", static_cast < double > ( from.actions ) );
+	base::json_put ( out, "importers", static_cast < double > ( from.importers ) );
 	base::json_put ( out, "calls", static_cast < double > ( from.calls ) );
 	base::json_put ( out, "problem", from.problem.get ( ) ? from.problem.get ( ) : "" );
 

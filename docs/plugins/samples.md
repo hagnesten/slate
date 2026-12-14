@@ -7,6 +7,7 @@ The samples live in [sdk/samples](../../sdk/samples), one C file each, built wit
 | [glow](../../sdk/samples/glow/glow.c) | Effect `fx_sample_glow` with threshold, radius, intensity and color | Taking memory from Slate, four passes on the thread pool (bright parts, blur across, blur down, add back), scaling a pixel size by the draft scale, a color setting |
 | [block_wipe](../../sdk/samples/block_wipe/block_wipe.c) | Transition `fx_sample_block_wipe` with completion, block size, softness and seed | A transition: the layer disappears block by block in a scattered order as completion goes from 0 to 100 |
 | [beat_pulse](../../sdk/samples/beat_pulse/beat_pulse.c) | Effect `fx_sample_beat_pulse` with strength, window and base | A beat-reactive effect: `host->loudness` measures the sound just before each frame and brightens the picture with it |
+| [ppm_import](../../sdk/samples/ppm_import/ppm_import.c) | Importer for `.ppm`, `.pgm` and `.pnm` | An importer: text and binary portable pixmaps, color and grey, 8 and 16 bits, read without any help from Slate |
 | [star_field](../../sdk/samples/star_field/star_field.c) | Action `sample_star_field` (`slate_sample_star_field` over MCP) with count and seed | An MCP action that builds layers by calling Slate's own actions through `host->call`, as one undo step |
 
 The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which crashes on purpose in a worker thread, on the calling thread and in an action, to check that Slate catches each crash, turns the plugin off and keeps rendering.
@@ -18,7 +19,8 @@ The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which cra
 | glow | A white dot keeps its white center, gets a soft halo 30 pixels out and none 80 pixels out |
 | block_wipe | A white layer is fully there at 0, about half there at 50 and gone at 100 |
 | beat_pulse | In silence the picture is the base brightness: half the grey at base 0.5 |
+| ppm_import | A binary color pixmap and a text grey one decode to the right sizes and linear values, and a pixmap with no pixels is refused |
 | star_field | The action adds three layers to the composition |
 | crash | Each of the three crashes is caught, the plugin is off afterwards, and the glow on the same composition still renders |
 
-An importer and a panel sample follow with the next version of the interface, which adds importers and panels.
+A panel sample follows when the interface adds panels.

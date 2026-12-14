@@ -261,6 +261,22 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->importer_count < 0 || table->importer_count > 16 || ( table->importer_count > 0 && !table->importers ) ) {
+		problem.add ( "the plugin's list of importers is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->importer_count; i++ ) {
+		const slate_importer& one = table->importers [ i ];
+
+		if ( !one.name || !one.probe || !one.measure || !one.decode ) {
+			problem.add ( "importer " ).number ( i + 1 ).add ( " is missing its name or one of probe, measure and decode" );
+
+			return false;
+		}
+	}
+
 	for ( int32_t i = 0; i < table->action_count; i++ ) {
 		const slate_action& one = table->actions [ i ];
 
@@ -287,6 +303,7 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 	made.table = table;
 	made.effects = table->effect_count;
 	made.actions = table->action_count;
+	made.importers = table->importer_count;
 
 	for ( int32_t i = 0; i < table->effect_count; i++ )
 		plugin_effect_add ( index, i );

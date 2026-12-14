@@ -398,6 +398,7 @@ SOURCES = \
 	src/plugins/plugin_effect/plugin_effect.cpp \
 	src/plugins/plugin_guard/plugin_guard.cpp \
 	src/plugins/plugin_host/plugin_host.cpp \
+	src/plugins/plugin_import/plugin_import.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
 	src/proof/alsa_proof/alsa_proof.cpp \
@@ -927,6 +928,7 @@ HEADERS = \
 	src/plugins/plugin_effect/plugin_effect.h \
 	src/plugins/plugin_guard/plugin_guard.h \
 	src/plugins/plugin_host/plugin_host.h \
+	src/plugins/plugin_import/plugin_import.h \
 	src/proof/aac_encode_proof/aac_encode_proof.h \
 	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \

@@ -15,6 +15,7 @@ A plugin is a shared library with the ending `.slx`: a DLL on Windows, a `.so` o
 - **Effects** with up to eight settings (numbers, angles, checkboxes, colors and points). Settings are ordinary Slate properties, so they keyframe, take expressions and appear in the inspector, and each effect gets an `fx_` action like the built-in ones, so scripts and MCP add it the same way.
 - **Transitions and generators**, which are effects too: a transition hides the layer as a `completion` setting goes from 0 to 100, and a generator ignores the picture it is given.
 - **Actions**, which Slate lists with its own and offers over MCP as `slate_<name>`. An action gets its arguments as JSON and can run any of Slate's actions through the host.
+- **Importers** for still-picture formats Slate does not read itself, used for single pictures and numbered sequences.
 
 Effects get the frame as linear-light, premultiplied 32-bit float RGBA, the time, frame rate and frame number, the draft scale and the settings. They can split their work across Slate's thread pool with `host->parallel`, ask how loud the composition's sound is around the frame with `host->loudness`, and take memory from Slate with `host->memory`.
 
@@ -43,4 +44,4 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 
 ## Not yet
 
-The interface will grow in later versions with importers and exporters, layer types, panels, menu items and tools, script plugins (a folder with a manifest and `.ssc`, `.py` or `.js` files that reload while Slate runs), a plugin manager panel and GPU paths for effects.
+The interface will grow in later versions with movie importers and exporters, layer types, panels, menu items and tools, script plugins (a folder with a manifest and `.ssc`, `.py` or `.js` files that reload while Slate runs), a plugin manager panel and GPU paths for effects.

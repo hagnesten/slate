@@ -3,6 +3,7 @@
 #include "actions/script/script.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
+#include "comp/footage/footage.h"
 #include "host/files/files.h"
 #include "host/process/process.h"
 #include "host/clock/clock.h"
@@ -125,10 +126,10 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 5 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 5 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "crash" };
+	const char* sources [ 6 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 6 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "crash" };
 
-	for ( int32_t i = 0; i < 5; i++ ) {
+	for ( int32_t i = 0; i < 6; i++ ) {
 		base::writer target;
 		base::writer problem;
 
@@ -234,6 +235,22 @@ bool proof::plugins_build_load_and_render ( ) {
 		host::print ( "a plugin crash was not caught\n" );
 
 	ok = ok && caught && still && caught_again && action_caught;
+
+	const uint8_t binary [ 17 ] = { 'P', '6', '\n', '2', ' ', '1', '\n', '2', '5', '5', '\n', 255, 255, 255, 128, 128, 128 };
+	const char* text = "P2\n# a comment\n1 1\n255\n0\n";
+	draw::canvas picture;
+	bool binary_read = comp::footage_still ( binary, 17, picture, -1 ) && picture.width == 2 && picture.height == 1 && base::absolute ( plugin_pixel ( picture, 0, 0, 1 ) - 1.0f ) < 0.001f && base::absolute ( plugin_pixel ( picture, 1, 0, 2 ) - 0.21586f ) < 0.002f && base::absolute ( plugin_pixel ( picture, 1, 0, 3 ) - 1.0f ) < 0.001f;
+	bool text_read = comp::footage_still ( reinterpret_cast < const uint8_t* > ( text ), base::length ( text ), picture, -1 ) && picture.width == 1 && plugin_pixel ( picture, 0, 0, 1 ) < 0.001f && base::absolute ( plugin_pixel ( picture, 0, 0, 3 ) - 1.0f ) < 0.001f;
+	bool refused = !comp::footage_still ( reinterpret_cast < const uint8_t* > ( "P6\n0 0\n255\n" ), 11, picture, -1 );
+
+	if ( !binary_read || !text_read || !refused ) {
+		base::writer said;
+
+		said.add ( "the ppm importer did not read its pictures: binary " ).add ( binary_read ? "yes" : "no" ).add ( ", text " ).add ( text_read ? "yes" : "no" ).add ( ", refused " ).add ( refused ? "yes" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && binary_read && text_read && refused;
 
 	base::writer junk_path;
 	base::writer problem;

@@ -19,6 +19,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `about` | One sentence on what it does |
 | `effects`, `effect_count` | The effects it adds, at most 64 |
 | `actions`, `action_count` | The actions it adds, at most 64 |
+| `importers`, `importer_count` | The picture formats it reads, at most 16 |
 
 ## slate_effect
 
@@ -80,6 +81,20 @@ Pictures (`slate_image`) are `width` by `height` pixels, four floats each (red, 
 | `arguments`, `argument_count` | Each `slate_argument` has a `name`, `about` and whether it is `required`; at most 12 |
 | `changes` | 1 when the action changes the project, which makes it one undo step |
 | `run` | `int run ( const slate_host* host, const char* arguments, char* result, int room )`: `arguments` is a JSON object; write a JSON object into `result` (at most `room` bytes with the ending zero) and return 1, or write a message and return 0 |
+
+## slate_importer
+
+An importer reads still pictures in a format Slate does not know. Slate tries its own decoders first and asks importers only for files none of them read; numbered sequences use the importer for each frame.
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `about` | Shown in `plugin_list` |
+| `endings` | The file endings it reads, separated by semicolons, such as `.ppm;.pgm` |
+| `probe ( host, data, size )` | Returns 1 when the bytes are in its format; it must not crash on anything, since every unknown file passes through it |
+| `measure ( host, data, size, width, height )` | Sets the picture's size in pixels and returns 1 |
+| `decode ( host, data, size, target )` | Fills `target` (already sized and cleared) with red, green, blue and alpha from 0 to 1 as stored in the file, without premultiplying, and returns 1 |
+
+Slate premultiplies the result and converts it from sRGB, or from the color space the user set for the footage, into the working space. Once `probe` has said yes, a failure in `measure` or `decode` stops the import with no other importer tried.
 
 ## Rules
 

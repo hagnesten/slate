@@ -15,7 +15,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 6 | 4 |
-| Plugins | 0 | 3 | 2 |
+| Plugins | 0 | 4 | 1 |
 | Project, import, render, preferences | 16 | 9 | 9 |
 
 ## Panels and interface
@@ -185,7 +185,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | --- | --- | --- |
 | Native plugin SDK (effects, AEGP, artisans, AEIO importers) | Slate's own versioned C interface in [sdk/slate_plugin.h](../sdk/slate_plugin.h): `.slx` plugins add effects, transitions, generators and MCP actions; loaded from the plugins folder, the project's folder or `plugin_load`; docs in [docs/plugins](plugins/README.md) | Partial: importers, layer types, panels, menus, tools and script plugins still to come |
 | Effect plugins with parameters, keyframes, GPU | Plugin effects get up to eight settings that keyframe and take expressions, float frames, time, draft scale and Slate's thread pool, and render in previews, the queue and background and split renders; four samples (glow, block wipe transition, beat pulse, star field action) built and checked by `plugins_build_load_and_render` | Partial: no GPU path for plugin effects yet |
-| Import/export plugins | none | Missing |
+| Import/export plugins | Plugin importers read still pictures (and numbered sequences of them) in formats Slate does not know; the PPM sample reads text and binary pixmaps | Partial: movie importers and exporters still to come |
 | Panel and menu plugins | none | Missing |
 | Plugin manager, crash isolation | Crashes in plugin effects and actions, on any thread, are caught; the plugin is turned off and reported and the render carries on; `plugin_list`, `plugin_enable`, `plugin_log` | Partial: no plugin manager panel yet |
 
