@@ -29,6 +29,7 @@
 #include "proof/viewer_proof/viewer_proof.h"
 #include "proof/docs_proof/docs_proof.h"
 #include "proof/script_proof/script_proof.h"
+#include "proof/python_proof/python_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -220,6 +221,9 @@ const proof::entry proof::entries [ ] = {
 	{ "slate_script_runs_programs", slate_script_runs_programs },
 	{ "slate_script_reports_errors", slate_script_reports_errors },
 	{ "slate_script_edits_the_project", slate_script_edits_the_project },
+	{ "python_runs_programs", python_runs_programs },
+	{ "python_reports_errors", python_reports_errors },
+	{ "languages_build_the_same_project", languages_build_the_same_project },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },

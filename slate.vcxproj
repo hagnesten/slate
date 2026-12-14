@@ -414,6 +414,7 @@
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\psd_proof\psd_proof.cpp" />
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp" />
+    <ClCompile Include="src\proof\python_proof\python_proof.cpp" />
     <ClCompile Include="src\proof\record_proof\record_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\scene_proof\scene_proof.cpp" />
@@ -436,6 +437,9 @@
     <ClCompile Include="src\script\builtins\builtins.cpp" />
     <ClCompile Include="src\script\code\code.cpp" />
     <ClCompile Include="src\script\compiler\compiler.cpp" />
+    <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
+    <ClCompile Include="src\script\py_lexer\py_lexer.cpp" />
+    <ClCompile Include="src\script\py_parser\py_parser.cpp" />
     <ClCompile Include="src\script\runner\runner.cpp" />
     <ClCompile Include="src\script\ssc_lexer\ssc_lexer.cpp" />
     <ClCompile Include="src\script\ssc_parser\ssc_parser.cpp" />
@@ -924,6 +928,7 @@
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\psd_proof\psd_proof.h" />
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h" />
+    <ClInclude Include="src\proof\python_proof\python_proof.h" />
     <ClInclude Include="src\proof\record_proof\record_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\scene_proof\scene_proof.h" />
@@ -952,6 +957,9 @@
     <ClInclude Include="src\script\builtins\builtins.h" />
     <ClInclude Include="src\script\code\code.h" />
     <ClInclude Include="src\script\compiler\compiler.h" />
+    <ClInclude Include="src\script\py_builtins\py_builtins.h" />
+    <ClInclude Include="src\script\py_lexer\py_lexer.h" />
+    <ClInclude Include="src\script\py_parser\py_parser.h" />
     <ClInclude Include="src\script\runner\runner.h" />
     <ClInclude Include="src\script\ssc_lexer\ssc_lexer.h" />
     <ClInclude Include="src\script\ssc_parser\ssc_parser.h" />

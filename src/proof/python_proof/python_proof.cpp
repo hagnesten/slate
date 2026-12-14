@@ -1,0 +1,161 @@
+#include "proof/python_proof/python_proof.h"
+#include "script/runner/runner.h"
+#include "comp/project/project.h"
+#include "comp/compose/compose.h"
+#include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
+#include "base/memory/memory.h"
+
+bool proof::py_gives ( const char* source, const char* expected ) {
+	script::run_report report;
+	bool ran = script::run_source ( script::language::PYTHON, source, "case.py", 0, report );
+	bool same = ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", expected );
+
+	if ( !same ) {
+		base::writer said;
+
+		said.add ( "python case failed:\n" ).add ( source ).add ( "\nexpected:\n" ).add ( expected ).add ( "got:\n" ).add ( report.output.size ( ) ? report.output.get ( ) : "" ).add ( report.error.size ( ) ? report.error.get ( ) : "" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return same;
+}
+
+bool proof::py_fails_with ( const char* source, const char* part ) {
+	script::run_report report;
+	bool ran = script::run_source ( script::language::PYTHON, source, "case.py", 100000, report );
+	bool found = !ran && base::find ( report.error.size ( ) ? report.error.get ( ) : "", part ) >= 0;
+
+	if ( !found ) {
+		base::writer said;
+
+		said.add ( "python error case failed:\n" ).add ( source ).add ( "\nexpected an error with: " ).add ( part ).add ( "\ngot: " ).add ( report.error.size ( ) ? report.error.get ( ) : "(no error)" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return found;
+}
+
+bool proof::python_runs_programs ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "print(7 / 2, 7 // 2, -7 // 2, -7 % 3, 7.5 // 2, -7.5 % 2, 2 ** 10, 2 ** -2, divmod(-7, 2))", "3.5 3 -4 2 3.0 0.5 1024 0.25 (-4, 1)\n" ) && ok;
+	ok = py_gives ( "print(True + 1, 1 == 1.0, [1, 2] < [1, 3], 'a' < 'b', 3 > 2 > 1, 1 < 2 > 3, not 0, None or 'x', 0 and 1)", "2 True True True True False True x 0\n" ) && ok;
+	ok = py_gives ( "s = 'Hello, World'\nprint(s.upper(), s.lower(), s.find('World'), s[7:], s[-5:-1], s[0], len(s), s.count('l'), s.replace('l', 'L', 2), s.startswith(('He', 'x')))", "HELLO, WORLD hello, world 7 World Worl H 12 3 HeLLo, World True\n" ) && ok;
+	ok = py_gives ( "print('a,b,,c'.split(','), '  pad '.strip(), ' x  y '.split(), '-'.join(['a', 'b']), 'ab'.zfill(5))", "['a', 'b', '', 'c'] pad ['x', 'y'] a-b 000ab\n" ) && ok;
+	ok = py_gives ( "l = [3, 1, 2]\nl.append(0)\nl.sort()\nprint(l, l.pop(), l.index(2), l.count(1))\nl.insert(0, 9)\nl.remove(1)\nprint(l, l[::-1], l[1:], sorted([3, 1, 2], reverse=True))", "[0, 1, 2] 3 2 1\n[9, 0, 2] [2, 0, 9] [0, 2] [3, 2, 1]\n" ) && ok;
+	ok = py_gives ( "d = {'b': 2, 'a': 1}\nd['c'] = 3\ndel d['b']\nprint(d, list(d), list(d.keys()), list(d.values()), d.get('z'), d.pop('a'), d, 'c' in d, len(d))", "{'c': 3} ['a', 'c'] ['a', 'c'] [1, 3] None 1 {'c': 3} True 1\n" ) && ok;
+	ok = py_gives ( "print([x * 2 for x in range(5) if x != 2], {x: x * x for x in range(3)}, [(i, j) for i in range(2) for j in range(2)], sum(x for x in range(5)))", "[0, 2, 6, 8] {0: 0, 1: 1, 2: 4} [(0, 0), (0, 1), (1, 0), (1, 1)] 10\n" ) && ok;
+	ok = py_gives ( "def f(a, b=2, c=3):\n    return a + b * c\nprint(f(1), f(1, 3), f(1, c=10), f(c=1, a=0, b=5))", "7 10 21 5\n" ) && ok;
+	ok = py_gives ( "def make():\n    n = 0\n    def up():\n        nonlocal n\n        n += 1\n        return n\n    return up\nu = make()\nu()\nprint(u(), make()())", "2 1\n" ) && ok;
+	ok = py_gives ( "print(list(map(lambda x: x + 1, [1, 2])), list(filter(None, [0, 1, '', 'a'])), (lambda: 5)(), max([3, 7, 2], key=lambda v: -v))", "[2, 3] [1, 'a'] 5 2\n" ) && ok;
+	ok = py_gives ( "a, (b, c) = 1, (2, 3)\nx = y = 4\nprint(a, b, c, x, y, (1,) + (2,), tuple([1, 2]))", "1 2 3 4 4 (1, 2) (1, 2)\n" ) && ok;
+	ok = py_gives ( "n = 0\nfor i in range(10):\n    if i == 3:\n        continue\n    if i == 8:\n        break\n    n += i\nwhile n > 20:\n    n -= 7\nprint(n, i)", "18 8\n" ) && ok;
+	ok = py_gives ( "log = []\nfor v in [1, 0, 'x']:\n    try:\n        r = 10 / v\n        log.append(r)\n    except ZeroDivisionError:\n        log.append('zero')\n    except TypeError as e:\n        log.append(str(e))\n    else:\n        log.append('ok')\n    finally:\n        log.append('end')\nprint(log)", "[10.0, 'ok', 'end', 'zero', 'end', \"unsupported operand type(s) for /: 'int' and 'str'\", 'end']\n" ) && ok;
+	ok = py_gives ( "try:\n    raise ValueError('bad value')\nexcept Exception as e:\n    print('got', e, repr(e), isinstance(e, ValueError), isinstance(e, KeyError), isinstance(e, LookupError))\ntry:\n    {}['k']\nexcept LookupError as e:\n    print(repr(e))", "got bad value ValueError('bad value') True False False\nKeyError('k')\n" ) && ok;
+	ok = py_gives ( "n = 3.14159\nprint(f\"{n:.2f} {n:8.3f}|{42:05d}|{'hi':>5}|{'hi':<5}|{7:b} {255:x} {0.5:.0%} {12345.678:,.1f} {n!r}\")", "3.14    3.142|00042|   hi|hi   |111 ff 50% 12,345.7 3.14159\n" ) && ok;
+	ok = py_gives ( "print('{0}-{1}-{0}'.format('a', 'b'), '{name} is {age}'.format(name='Ann', age=30), 'x={!r}'.format('y'))", "a-b-a Ann is 30 x='y'\n" ) && ok;
+	ok = py_gives ( "import math, json\nprint(math.floor(2.7), math.ceil(2.1), math.sqrt(2) ** 2 == 2, round(2.5), round(3.5), round(2.675, 2), json.loads('{\"a\": [1, 2]}')['a'], json.dumps([1, '\\u00e9']))", "2 3 False 2 4 2.67 [1, 2] [1, \"\\u00e9\"]\n" ) && ok;
+	ok = py_gives ( "print(abs(-3), min(4, 2, 8), max('abc'), sorted('cba'), list(reversed([1, 2])), any([0, 1]), all([]), chr(65), ord('a'), len({'a': 1}), int('42'), int(-3.9), float('1.5'), str(10) + '!', bool([]), list(zip([1, 2], 'ab')))", "3 2 c ['a', 'b', 'c'] [2, 1] True True A 97 1 42 -3 1.5 10! False [(1, 'a'), (2, 'b')]\n" ) && ok;
+	ok = py_gives ( "count = 0\ndef bump():\n    global count\n    count += 1\nbump(); bump()\nprint(count)", "2\n" ) && ok;
+	ok = py_gives ( "def twice(f):\n    def run(x):\n        return f(f(x))\n    return run\n@twice\ndef inc(x):\n    return x + 1\nprint(inc(1))", "3\n" ) && ok;
+	ok = py_gives ( "def grade(n):\n    if n >= 90:\n        return 'A'\n    elif n >= 80:\n        return 'B'\n    else:\n        return 'C'\nprint(grade(95), grade(85), grade(10), 'yes' if 1 < 2 < 3 else 'no', None is not None)", "A B C yes False\n" ) && ok;
+	ok = py_gives ( "print('a', 'b', sep='-', end='!\\n')\nif __name__ == '__main__':\n    print('main')", "a-b!\nmain\n" ) && ok;
+	ok = py_gives ( "try:\n    assert 1 == 2, 'math broke'\nexcept AssertionError as e:\n    print('assert', e)", "assert math broke\n" ) && ok;
+	ok = py_gives ( "def outer():\n    total = 0\n    for k, v in {'a': 1, 'b': 2}.items():\n        total += v\n    return total, k\nprint(outer())\ns = '''two\nlines'''\nprint(s, r'\\n', 'it\\'s' \"joined\")", "(3, 'b')\ntwo\nlines \\n it'sjoined\n" ) && ok;
+
+	return ok;
+}
+
+bool proof::python_reports_errors ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_fails_with ( "print(1 / 0)", "case.py:1:9: ZeroDivisionError: division by zero" ) && ok;
+	ok = py_fails_with ( "x = undefined_name", "NameError: name 'undefined_name' is not defined" ) && ok;
+	ok = py_fails_with ( "'a' + 1", "TypeError: can only concatenate str (not \"int\") to str" ) && ok;
+	ok = py_fails_with ( "1 + 'a'", "TypeError: unsupported operand type(s) for +: 'int' and 'str'" ) && ok;
+	ok = py_fails_with ( "[1][5]", "IndexError: list index out of range" ) && ok;
+	ok = py_fails_with ( "{'a': 1}['b']", "KeyError: 'b'" ) && ok;
+	ok = py_fails_with ( "int('abc')", "ValueError: invalid literal for int() with base 10: 'abc'" ) && ok;
+	ok = py_fails_with ( "def f(a):\n    pass\nf()", "TypeError: f() missing 1 required positional argument: 'a'" ) && ok;
+	ok = py_fails_with ( "def f(a):\n    pass\nf(1, 2)", "TypeError: f() takes 1 positional argument but 2 were given" ) && ok;
+	ok = py_fails_with ( "def f(a):\n    pass\nf(b=1)", "TypeError: f() got an unexpected keyword argument 'b'" ) && ok;
+	ok = py_fails_with ( "None.x", "AttributeError: 'NoneType' object has no attribute 'x'" ) && ok;
+	ok = py_fails_with ( "[].push(1)", "AttributeError: 'list' object has no attribute 'push'" ) && ok;
+	ok = py_fails_with ( "5()", "TypeError: 'int' object is not callable" ) && ok;
+	ok = py_fails_with ( "a, b = [1, 2, 3]", "ValueError: too many values to unpack (expected 2)" ) && ok;
+	ok = py_fails_with ( "def f():\n    return f()\nf()", "RecursionError: maximum recursion depth exceeded" ) && ok;
+	ok = py_fails_with ( "while True:\n    pass", "steps and was stopped" ) && ok;
+	ok = py_fails_with ( "def f(:\n    pass", "case.py:1:6: SyntaxError: '(' was never closed" ) && ok;
+	ok = py_fails_with ( "x = (1 +\nprint(2", "case.py:1:5: SyntaxError: '(' was never closed" ) && ok;
+	ok = py_fails_with ( "def f():\nreturn 1", "SyntaxError: expected an indented block" ) && ok;
+	ok = py_fails_with ( "x = 1 +", "SyntaxError: invalid syntax" ) && ok;
+	ok = py_fails_with ( "if True:\nprint(1)", "SyntaxError: expected an indented block" ) && ok;
+	ok = py_fails_with ( "import os", "ModuleNotFoundError: No module named 'os'" ) && ok;
+	ok = py_fails_with ( "1 < 'a'", "TypeError: '<' not supported between instances of 'int' and 'str'" ) && ok;
+	ok = py_fails_with ( "def outer():\n    inner()\ndef inner():\n    raise ValueError('deep')\nouter()", "case.py:4:5: ValueError: deep\n  called from outer at case.py:2\n  called from (script) at case.py:5" ) && ok;
+
+	return ok;
+}
+
+bool proof::languages_build_the_same_project ( ) {
+	const char* ssc = "comp_create(name: \"Same\", width: 320, height: 180, duration: 2, rate: 10)\nlayer_add_solid(name: \"Back\", color: \"#203040\")\nlet colors = [\"#e6c34a\", \"#c04848\", \"#38a070\"]\nfor (i in len(colors)) {\n\tlet made = layer_add_shape(name: \"Dot \" + i, shape: \"ellipse\", width: 40 + i * 10, color: colors[i])\n\tkey_add(layer: made.name, property: \"position\", time: 0, value: [40 + i * 100, 50])\n\tkey_add(layer: made.name, property: \"position\", time: 2, value: [40 + i * 100, 130])\n}\nlayer_add_text(name: \"Title\", text: \"Same in every language\", size: 18, color: \"#ffffff\")\nproperty_set(layer: \"Title\", property: \"position\", value: [160, 90])";
+	const char* python = "import slate\nslate.comp_create(name='Same', width=320, height=180, duration=2, rate=10)\nslate.layer_add_solid(name='Back', color='#203040')\ncolors = ['#e6c34a', '#c04848', '#38a070']\nfor i, color in enumerate(colors):\n    made = slate.layer_add_shape(name=f'Dot {i}', shape='ellipse', width=40 + i * 10, color=color)\n    slate.key_add(layer=made['name'], property='position', time=0, value=[40 + i * 100, 50])\n    slate.key_add(layer=made['name'], property='position', time=2, value=[40 + i * 100, 130])\nslate.layer_add_text(name='Title', text='Same in every language', size=18, color='#ffffff')\nslate.property_set(layer='Title', property='position', value=[160, 90])";
+	const char* sources [ 2 ] = { ssc, python };
+	const script::language languages [ 2 ] = { script::language::SSC, script::language::PYTHON };
+	base::writer saved [ 2 ];
+	draw::canvas frames [ 2 ];
+	bool ran = true;
+
+	for ( int32_t i = 0; i < 2; i++ ) {
+		script::run_report report;
+		base::json whole;
+
+		comp::project_reset ( );
+
+		if ( !script::run_source ( languages [ i ], sources [ i ], i == 0 ? "same.ssc" : "same.py", 0, report ) ) {
+			host::print ( report.error.size ( ) ? report.error.get ( ) : "run failed" );
+			host::print ( "\n" );
+			ran = false;
+			continue;
+		}
+
+		comp::project_write ( whole );
+
+		base::json* history = nullptr;
+
+		for ( int32_t k = 0; k < whole.keys.count ( ); k++ )
+			if ( whole.keys [ k ].is ( "history" ) || whole.keys [ k ].is ( "redo" ) )
+				history = &whole.items [ k ];
+
+		if ( history )
+			*history = base::json ( );
+
+		base::json_write ( whole, saved [ i ] );
+
+		comp::composition* made = comp::project_find ( "Same" );
+
+		if ( made )
+			comp::compose_frame ( *made, 1.0, frames [ i ] );
+	}
+
+	bool same_project = ran && base::equal ( saved [ 0 ].get ( ), saved [ 1 ].get ( ) );
+	bool same_frame = ran && frames [ 0 ].width == 320 && frames [ 1 ].width == 320 && frames [ 0 ].rgba.count ( ) == frames [ 1 ].rgba.count ( ) && base::same ( frames [ 0 ].rgba.data ( ), frames [ 1 ].rgba.data ( ), frames [ 0 ].rgba.count ( ) * static_cast < int32_t > ( sizeof ( float ) ) );
+
+	if ( ran && !same_project ) {
+		host::print ( "projects differ:\n" );
+		host::print ( saved [ 0 ].get ( ) );
+		host::print ( "\n" );
+		host::print ( saved [ 1 ].get ( ) );
+		host::print ( "\n" );
+	}
+
+	comp::project_reset ( );
+
+	return same_project && same_frame;
+}

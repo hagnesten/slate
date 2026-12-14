@@ -427,6 +427,7 @@ SOURCES = \
 	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/psd_proof/psd_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
+	src/proof/python_proof/python_proof.cpp \
 	src/proof/record_proof/record_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/scene_proof/scene_proof.cpp \
@@ -449,6 +450,9 @@ SOURCES = \
 	src/script/builtins/builtins.cpp \
 	src/script/code/code.cpp \
 	src/script/compiler/compiler.cpp \
+	src/script/py_builtins/py_builtins.cpp \
+	src/script/py_lexer/py_lexer.cpp \
+	src/script/py_parser/py_parser.cpp \
 	src/script/runner/runner.cpp \
 	src/script/ssc_lexer/ssc_lexer.cpp \
 	src/script/ssc_parser/ssc_parser.cpp \
@@ -937,6 +941,7 @@ HEADERS = \
 	src/proof/preview_proof/preview_proof.h \
 	src/proof/psd_proof/psd_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \
+	src/proof/python_proof/python_proof.h \
 	src/proof/record_proof/record_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/scene_proof/scene_proof.h \
@@ -965,6 +970,9 @@ HEADERS = \
 	src/script/builtins/builtins.h \
 	src/script/code/code.h \
 	src/script/compiler/compiler.h \
+	src/script/py_builtins/py_builtins.h \
+	src/script/py_lexer/py_lexer.h \
+	src/script/py_parser/py_parser.h \
 	src/script/runner/runner.h \
 	src/script/ssc_lexer/ssc_lexer.h \
 	src/script/ssc_parser/ssc_parser.h \

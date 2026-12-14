@@ -74,6 +74,9 @@ bool proof::slate_script_runs_programs ( ) {
 	ok = ssc_gives ( "print(\"tab\\tnew\\nline \\\"quote\\\" 'single'\", 'it\\'s')", "tab\tnew\nline \"quote\" 'single' it's\n" ) && ok;
 	ok = ssc_gives ( "fn f(n) { if (n == 0) { return 0 }\nreturn 1 + f(n - 1) }\nprint(f(300))", "300\n" ) && ok;
 	ok = ssc_gives ( "print(9223372036854775807, -9223372036854775807 - 1, 1_000_000)", "9223372036854775807 -9223372036854775808 1000000\n" ) && ok;
+	ok = ssc_gives ( "try { let x = [][1] } catch (e) { print(e.message, e.type) } finally { print(\"done\") }", "index 1 is outside the list of 0 IndexError\ndone\n" ) && ok;
+	ok = ssc_gives ( "fn f() { throw \"boom\" }\ntry { f() } catch (e) { print(\"caught\", e) }\nlet hits = []\nfor (i in 3) { try { if (i == 1) { throw i } hits.push(i) } catch { hits.push(\"x\") } }\nprint(hits)", "caught boom\n[0, \"x\", 2]\n" ) && ok;
+	ok = ssc_gives ( "let n = 0\nwhile (true) { try { n += 1\nif (n == 3) { break } } finally { } }\nprint(n)\nfn g() { try { return 5 } catch (e) { return 0 } }\nprint(g(), g())", "3\n5 5\n" ) && ok;
 
 	return ok;
 }
@@ -106,6 +109,8 @@ bool proof::slate_script_reports_errors ( ) {
 	ok = ssc_fails_with ( "layer_add_solid(colour: \"#fff\")", "unknown argument 'colour' for layer_add_solid" ) && ok;
 	ok = ssc_fails_with ( "print([].pop())", "pop needs a list with something in it" ) && ok;
 	ok = ssc_fails_with ( "let x = 5\nx.fly()", "int has no method fly" ) && ok;
+	ok = ssc_fails_with ( "throw \"stop here\"", "case.ssc:1:1: stop here" ) && ok;
+	ok = ssc_fails_with ( "try { throw 1 } catch (e) { throw }", "case.ssc:1:29: 1" ) && ok;
 
 	script::run_report report;
 	int32_t before = comp::project_now.comps.count ( );

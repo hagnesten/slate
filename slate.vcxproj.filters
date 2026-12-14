@@ -1345,6 +1345,9 @@
     <Filter Include="src\proof\pulse_proof">
       <UniqueIdentifier>{E0E78D63-0AC0-41A9-993C-65A56C08FAAD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\python_proof">
+      <UniqueIdentifier>{D1DFA74E-B089-42CB-AC4A-27542CB58B36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\record_proof">
       <UniqueIdentifier>{5EBB289D-2066-41F1-8379-39EA4C493E68}</UniqueIdentifier>
     </Filter>
@@ -1431,6 +1434,15 @@
     </Filter>
     <Filter Include="src\script\compiler">
       <UniqueIdentifier>{E2FABA6C-48BE-4CB1-A8B0-F86DCD18D0B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_builtins">
+      <UniqueIdentifier>{884F8D51-AE28-4C9E-B10A-5E87C5F66CE3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_lexer">
+      <UniqueIdentifier>{2A203103-17AD-43CD-87E5-6B43EDEFC7D1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_parser">
+      <UniqueIdentifier>{90553401-3194-4D2F-9AAF-B6C896298C38}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\runner">
       <UniqueIdentifier>{ED13999B-CA3A-424A-9687-5F32C713F3BB}</UniqueIdentifier>
@@ -2805,6 +2817,9 @@
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp">
       <Filter>src\proof\pulse_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\python_proof\python_proof.cpp">
+      <Filter>src\proof\python_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\record_proof\record_proof.cpp">
       <Filter>src\proof\record_proof</Filter>
     </ClCompile>
@@ -2870,6 +2885,15 @@
     </ClCompile>
     <ClCompile Include="src\script\compiler\compiler.cpp">
       <Filter>src\script\compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_builtins\py_builtins.cpp">
+      <Filter>src\script\py_builtins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_lexer\py_lexer.cpp">
+      <Filter>src\script\py_lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_parser\py_parser.cpp">
+      <Filter>src\script\py_parser</Filter>
     </ClCompile>
     <ClCompile Include="src\script\runner\runner.cpp">
       <Filter>src\script\runner</Filter>
@@ -4329,6 +4353,9 @@
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h">
       <Filter>src\proof\pulse_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\python_proof\python_proof.h">
+      <Filter>src\proof\python_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\record_proof\record_proof.h">
       <Filter>src\proof\record_proof</Filter>
     </ClInclude>
@@ -4412,6 +4439,15 @@
     </ClInclude>
     <ClInclude Include="src\script\compiler\compiler.h">
       <Filter>src\script\compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_builtins\py_builtins.h">
+      <Filter>src\script\py_builtins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_lexer\py_lexer.h">
+      <Filter>src\script\py_lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_parser\py_parser.h">
+      <Filter>src\script\py_parser</Filter>
     </ClInclude>
     <ClInclude Include="src\script\runner\runner.h">
       <Filter>src\script\runner</Filter>
