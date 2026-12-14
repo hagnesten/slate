@@ -21,7 +21,7 @@ void media::vp9_scan_for ( int32_t tx, int32_t type, const int16_t*& scan, const
 	}
 }
 
-int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t tx, int32_t type, bool inter, int32_t segment, int32_t context, int32_t* out ) {
+int32_t media::vp9_read_coefficients ( vp9_decoder& into, vp9_lane& lane, int32_t plane, int32_t tx, int32_t type, bool inter, int32_t segment, int32_t context, int32_t* out ) {
 	const int16_t* scan = nullptr;
 	const int16_t* neighbors = nullptr;
 	int32_t limit = 16 << ( tx << 1 );
@@ -31,8 +31,8 @@ int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t
 	int32_t shift = tx == 3 ? 1 : 0;
 	int32_t cat6_bits = into.depth == 12 ? 18 : into.depth == 10 ? 16 : 14;
 	const uint8_t* cat6 = vp9_cat6_probs + ( 18 - cat6_bits );
-	uint8_t* cache = into.token_cache;
-	vp8_bools& bools = into.bools;
+	uint8_t* cache = lane.token_cache;
+	vp8_bools& bools = lane.bools;
 	int32_t factor = dequant [ 0 ];
 	int32_t c = 0;
 
@@ -42,10 +42,10 @@ int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t
 		int32_t band = tx == 0 ? vp9_band_4x4 [ c ] : vp9_band_8x8_plus [ c ];
 		const uint8_t* probs = into.probs.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ];
 
-		into.counts.eob [ tx ] [ kind ] [ reference ] [ band ] [ context ]++;
+		lane.counts.eob [ tx ] [ kind ] [ reference ] [ band ] [ context ]++;
 
 		if ( !vp8_bool ( bools, probs [ 0 ] ) ) {
-			into.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 3 ]++;
+			lane.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 3 ]++;
 
 			break;
 		}
@@ -53,7 +53,7 @@ int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t
 		bool finished = false;
 
 		while ( !vp8_bool ( bools, probs [ 1 ] ) ) {
-			into.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 0 ]++;
+			lane.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 0 ]++;
 			factor = dequant [ 1 ];
 			cache [ scan [ c ] ] = 0;
 			c++;
@@ -75,13 +75,13 @@ int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t
 		int64_t value = 0;
 
 		if ( !vp8_bool ( bools, probs [ 2 ] ) ) {
-			into.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 1 ]++;
+			lane.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 1 ]++;
 			cache [ scan [ c ] ] = 1;
 			value = factor >> shift;
 		} else {
 			const uint8_t* pareto = vp9_pareto [ probs [ 2 ] - 1 ];
 
-			into.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 2 ]++;
+			lane.counts.coef [ tx ] [ kind ] [ reference ] [ band ] [ context ] [ 2 ]++;
 
 			if ( !vp8_bool ( bools, pareto [ 0 ] ) ) {
 				if ( !vp8_bool ( bools, pareto [ 1 ] ) ) {
@@ -129,9 +129,9 @@ int32_t media::vp9_read_coefficients ( vp9_decoder& into, int32_t plane, int32_t
 	return c;
 }
 
-int32_t media::vp9_read_tokens ( vp9_decoder& into, int32_t plane, int32_t x, int32_t y, int32_t tx, int32_t type, bool inter, int32_t segment, int32_t wide, int32_t high ) {
+int32_t media::vp9_read_tokens ( vp9_decoder& into, vp9_lane& lane, int32_t plane, int32_t x, int32_t y, int32_t tx, int32_t type, bool inter, int32_t segment, int32_t wide, int32_t high ) {
 	uint8_t* above = into.above_nonzero [ plane ].data ( ) + x;
-	uint8_t* left = into.left_nonzero [ plane ] + y;
+	uint8_t* left = lane.left_nonzero [ plane ] + y;
 	int32_t span = 1 << tx;
 	int32_t context = 0;
 	bool above_set = false;
@@ -144,7 +144,7 @@ int32_t media::vp9_read_tokens ( vp9_decoder& into, int32_t plane, int32_t x, in
 
 	context = ( above_set ? 1 : 0 ) + ( left_set ? 1 : 0 );
 
-	int32_t eob = vp9_read_coefficients ( into, plane, tx, type, inter, segment, context, into.coefficients );
+	int32_t eob = vp9_read_coefficients ( into, lane, plane, tx, type, inter, segment, context, lane.coefficients );
 
 	for ( int32_t i = 0; i < span; i++ ) {
 		above [ i ] = static_cast < uint8_t > ( eob > 0 && i < wide ? 1 : 0 );

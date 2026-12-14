@@ -11,5 +11,5 @@ namespace media {
 
 	vp9_mv vp9_split_mv ( const vp9_block& info, int32_t ref, int32_t block, int32_t ss_x, int32_t ss_y );
 
-	void vp9_predict_inter ( vp9_decoder& with, const vp9_block& info, int32_t mi_row, int32_t mi_col );
+	void vp9_predict_inter ( vp9_decoder& with, vp9_lane& lane, const vp9_block& info, int32_t mi_row, int32_t mi_col );
 }

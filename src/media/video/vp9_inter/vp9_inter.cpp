@@ -96,7 +96,7 @@ media::vp9_mv media::vp9_split_mv ( const vp9_block& info, int32_t ref, int32_t 
 	return result;
 }
 
-void media::vp9_predict_inter ( vp9_decoder& with, const vp9_block& info, int32_t mi_row, int32_t mi_col ) {
+void media::vp9_predict_inter ( vp9_decoder& with, vp9_lane& lane, const vp9_block& info, int32_t mi_row, int32_t mi_col ) {
 	vp9_frame& current = with.pool [ with.current ];
 	int32_t wide = vp9_wide_8x8 [ info.size ];
 	int32_t high = vp9_high_8x8 [ info.size ];
@@ -114,7 +114,7 @@ void media::vp9_predict_inter ( vp9_decoder& with, const vp9_block& info, int32_
 		const vp9_frame& reference = with.pool [ slot ];
 
 		if ( 2 * with.width < reference.width || 2 * with.height < reference.height || with.width > 16 * reference.width || with.height > 16 * reference.height ) {
-			with.corrupt = true;
+			lane.corrupt = true;
 
 			continue;
 		}

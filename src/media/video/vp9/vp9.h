@@ -155,6 +155,19 @@ namespace media {
 		int32_t row_end = 0;
 	};
 
+	struct vp9_lane {
+		vp8_bools bools;
+		vp9_tile tile;
+		vp9_counts counts;
+		uint8_t left_nonzero [ 3 ] [ 16 ] = { };
+		uint8_t left_partition [ 8 ] = { };
+		int32_t coefficients [ 32 * 32 ] = { };
+		uint8_t token_cache [ 32 * 32 ] = { };
+		const uint8_t* data = nullptr;
+		int64_t size = 0;
+		bool corrupt = false;
+	};
+
 	struct vp9_decoder {
 		int32_t profile = 0;
 		int32_t depth = 8;
@@ -223,16 +236,8 @@ namespace media {
 		base::list < uint8_t > segment_map;
 		base::list < uint8_t > last_segment_map;
 		base::list < uint8_t > above_nonzero [ 3 ];
-		uint8_t left_nonzero [ 3 ] [ 16 ] = { };
 		base::list < uint8_t > above_partition;
-		uint8_t left_partition [ 8 ] = { };
-		base::list < uint8_t > level_map;
-		vp8_bools bools;
-		vp9_tile tile;
-		int32_t sub_wide = 1;
-		int32_t sub_high = 1;
-		int32_t coefficients [ 32 * 32 ] = { };
-		uint8_t token_cache [ 32 * 32 ] = { };
+		base::list < vp9_lane > lanes;
 		bool corrupt = false;
 	};
 
@@ -250,9 +255,9 @@ namespace media {
 
 	int32_t vp9_free_slot ( const vp9_decoder& with );
 
-	void vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col, int32_t size );
+	void vp9_decode_block ( vp9_decoder& into, vp9_lane& lane, int32_t mi_row, int32_t mi_col, int32_t size );
 
-	void vp9_decode_partition ( vp9_decoder& into, int32_t mi_row, int32_t mi_col, int32_t size, int32_t log4 );
+	void vp9_decode_partition ( vp9_decoder& into, vp9_lane& lane, int32_t mi_row, int32_t mi_col, int32_t size, int32_t log4 );
 
 	bool vp9_decode_tiles ( vp9_decoder& into, const uint8_t* data, int64_t size );
 
@@ -264,5 +269,20 @@ namespace media {
 
 	bool vp9_packet_info ( const uint8_t* data, int64_t size, bool& key, bool& shown );
 
+	struct vp9_tile_job {
+		vp9_decoder* into = nullptr;
+	};
+
+	void vp9_tile_columns ( void* context, int32_t first, int32_t last );
+
+	void vp9_decode_tile ( vp9_decoder& into, vp9_lane& lane );
+
+	struct vp9_rgba_job {
+		const vp9_decoder* from = nullptr;
+		uint8_t* rgba = nullptr;
+	};
+
 	void vp9_to_rgba ( const vp9_decoder& from, uint8_t* rgba );
+
+	void vp9_rgba_rows ( void* context, int32_t first, int32_t last );
 }

@@ -9,6 +9,7 @@
 #include "media/video/vp9_inter/vp9_inter.h"
 #include "media/video/vp9_loop/vp9_loop.h"
 #include "base/memory/memory.h"
+#include "host/threads/threads.h"
 
 uint32_t media::vp9_read_bits ( vp9_bits& from, int32_t count ) {
 	uint32_t value = 0;
@@ -389,23 +390,24 @@ int32_t media::vp9_free_slot ( const vp9_decoder& with ) {
 	return -1;
 }
 
-void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col, int32_t size ) {
+void media::vp9_decode_block ( vp9_decoder& into, vp9_lane& lane, int32_t mi_row, int32_t mi_col, int32_t size ) {
 	int32_t wide = vp9_wide_8x8 [ size ];
 	int32_t high = vp9_high_8x8 [ size ];
 	int32_t x_mis = wide < into.mi_cols - mi_col ? wide : into.mi_cols - mi_col;
 	int32_t y_mis = high < into.mi_rows - mi_row ? high : into.mi_rows - mi_row;
-	int32_t index = into.blocks.count ( );
-	vp9_block& info = into.blocks.emplace ( );
+	int32_t index = mi_row * into.mi_cols + mi_col;
+	vp9_block& info = into.blocks [ index ];
 	vp9_frame& frame = into.pool [ into.current ];
 
+	info = vp9_block { };
 	info.size = static_cast < uint8_t > ( size );
 
 	for ( int32_t y = 0; y < y_mis; y++ )
 		for ( int32_t x = 0; x < x_mis; x++ )
 			into.grid [ ( mi_row + y ) * into.mi_cols + mi_col + x ] = index;
 
-	if ( !vp9_read_modes ( into, info, mi_row, mi_col, x_mis, y_mis ) )
-		into.corrupt = true;
+	if ( !vp9_read_modes ( into, lane, info, mi_row, mi_col, x_mis, y_mis ) )
+		lane.corrupt = true;
 
 	bool inter = info.ref [ 0 ] > 0;
 	int32_t to_right = ( into.mi_cols - wide - mi_col ) * 64;
@@ -418,7 +420,7 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 			int32_t across = ( wide * 2 ) >> ss_x;
 			int32_t down = ( high * 2 ) >> ss_y;
 			uint8_t* above = into.above_nonzero [ plane ].data ( ) + ( ( mi_col * 2 ) >> ss_x );
-			uint8_t* left = into.left_nonzero [ plane ] + ( ( ( mi_row * 2 ) & 15 ) >> ss_y );
+			uint8_t* left = lane.left_nonzero [ plane ] + ( ( ( mi_row * 2 ) & 15 ) >> ss_y );
 
 			for ( int32_t i = 0; i < ( across < 1 ? 1 : across ); i++ )
 				above [ i ] = 0;
@@ -429,7 +431,7 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 	}
 
 	if ( inter )
-		vp9_predict_inter ( into, info, mi_row, mi_col );
+		vp9_predict_inter ( into, lane, info, mi_row, mi_col );
 
 	int32_t total = 0;
 
@@ -466,7 +468,7 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 				if ( !inter ) {
 					int32_t mode = plane ? info.uv_mode : info.size < 3 ? info.sub_modes [ ( row << 1 ) + col ] : info.mode;
 					bool top = row > 0 || mi_row > 0;
-					bool left = col > 0 || mi_col > into.tile.col_start;
+					bool left = col > 0 || mi_col > lane.tile.col_start;
 					bool right = col + step < across;
 
 					vp9_intra_predict ( frame, plane, x, y, tx, mode, top, left, right, plane_width, plane_height );
@@ -477,7 +479,7 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 					type = plane || into.lossless ? 0 : vp9_intra_tx_type [ mode ];
 				}
 
-				int32_t eob = vp9_read_tokens ( into, plane, above_at + col, left_at + row, tx, tx == 3 ? 0 : type, inter, info.segment, max_wide - col, max_high - row );
+				int32_t eob = vp9_read_tokens ( into, lane, plane, above_at + col, left_at + row, tx, tx == 3 ? 0 : type, inter, info.segment, max_wide - col, max_high - row );
 
 				total += eob;
 
@@ -485,14 +487,14 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 					uint16_t* out = frame.planes [ plane ].data ( ) + y * stride + x;
 
 					if ( into.lossless )
-						vp9_walsh_add ( into.coefficients, out, stride, into.depth );
+						vp9_walsh_add ( lane.coefficients, out, stride, into.depth );
 					else
-						vp9_inverse_add ( into.coefficients, tx, tx == 3 ? 0 : type, out, stride, into.depth );
+						vp9_inverse_add ( lane.coefficients, tx, tx == 3 ? 0 : type, out, stride, into.depth );
 
 					int32_t count = 16 << ( tx << 1 );
 
 					for ( int32_t i = 0; i < count; i++ )
-						into.coefficients [ i ] = 0;
+						lane.coefficients [ i ] = 0;
 				}
 			}
 		}
@@ -502,7 +504,7 @@ void media::vp9_decode_block ( vp9_decoder& into, int32_t mi_row, int32_t mi_col
 		info.skip = 1;
 }
 
-void media::vp9_decode_partition ( vp9_decoder& into, int32_t mi_row, int32_t mi_col, int32_t size, int32_t log4 ) {
+void media::vp9_decode_partition ( vp9_decoder& into, vp9_lane& lane, int32_t mi_row, int32_t mi_col, int32_t size, int32_t log4 ) {
 	if ( mi_row >= into.mi_rows || mi_col >= into.mi_cols )
 		return;
 
@@ -512,47 +514,47 @@ void media::vp9_decode_partition ( vp9_decoder& into, int32_t mi_row, int32_t mi
 	bool has_rows = mi_row + half < into.mi_rows;
 	bool has_cols = mi_col + half < into.mi_cols;
 	int32_t above = ( into.above_partition [ mi_col ] >> log8 ) & 1;
-	int32_t left = ( into.left_partition [ mi_row & 7 ] >> log8 ) & 1;
+	int32_t left = ( lane.left_partition [ mi_row & 7 ] >> log8 ) & 1;
 	int32_t context = left * 2 + above + log8 * 4;
 	const uint8_t* probs = into.key || into.intra_only ? vp9_kf_partition_probs [ context ] : into.probs.partition [ context ];
 	int32_t partition = 3;
 
 	if ( has_rows && has_cols )
-		partition = vp8_tree ( into.bools, vp9_partition_tree, probs );
+		partition = vp8_tree ( lane.bools, vp9_partition_tree, probs );
 	else if ( !has_rows && has_cols )
-		partition = vp8_bool ( into.bools, probs [ 1 ] ) ? 3 : 1;
+		partition = vp8_bool ( lane.bools, probs [ 1 ] ) ? 3 : 1;
 	else if ( has_rows && !has_cols )
-		partition = vp8_bool ( into.bools, probs [ 2 ] ) ? 3 : 2;
+		partition = vp8_bool ( lane.bools, probs [ 2 ] ) ? 3 : 2;
 
-	into.counts.partition [ context ] [ partition ]++;
+	lane.counts.partition [ context ] [ partition ]++;
 
 	int32_t sub = partition == 0 ? size : size - partition;
 
 	if ( !half ) {
-		vp9_decode_block ( into, mi_row, mi_col, sub );
+		vp9_decode_block ( into, lane, mi_row, mi_col, sub );
 	} else if ( partition == 0 ) {
-		vp9_decode_block ( into, mi_row, mi_col, sub );
+		vp9_decode_block ( into, lane, mi_row, mi_col, sub );
 	} else if ( partition == 1 ) {
-		vp9_decode_block ( into, mi_row, mi_col, sub );
+		vp9_decode_block ( into, lane, mi_row, mi_col, sub );
 
 		if ( has_rows )
-			vp9_decode_block ( into, mi_row + half, mi_col, sub );
+			vp9_decode_block ( into, lane, mi_row + half, mi_col, sub );
 	} else if ( partition == 2 ) {
-		vp9_decode_block ( into, mi_row, mi_col, sub );
+		vp9_decode_block ( into, lane, mi_row, mi_col, sub );
 
 		if ( has_cols )
-			vp9_decode_block ( into, mi_row, mi_col + half, sub );
+			vp9_decode_block ( into, lane, mi_row, mi_col + half, sub );
 	} else {
-		vp9_decode_partition ( into, mi_row, mi_col, sub, log8 );
-		vp9_decode_partition ( into, mi_row, mi_col + half, sub, log8 );
-		vp9_decode_partition ( into, mi_row + half, mi_col, sub, log8 );
-		vp9_decode_partition ( into, mi_row + half, mi_col + half, sub, log8 );
+		vp9_decode_partition ( into, lane, mi_row, mi_col, sub, log8 );
+		vp9_decode_partition ( into, lane, mi_row, mi_col + half, sub, log8 );
+		vp9_decode_partition ( into, lane, mi_row + half, mi_col, sub, log8 );
+		vp9_decode_partition ( into, lane, mi_row + half, mi_col + half, sub, log8 );
 	}
 
 	if ( size == 3 || partition != 3 ) {
 		for ( int32_t i = 0; i < count8; i++ ) {
 			into.above_partition [ mi_col + i ] = vp9_above_partition [ sub ];
-			into.left_partition [ ( mi_row + i ) & 7 ] = vp9_left_partition [ sub ];
+			lane.left_partition [ ( mi_row + i ) & 7 ] = vp9_left_partition [ sub ];
 		}
 	}
 }
@@ -570,9 +572,20 @@ bool media::vp9_decode_tiles ( vp9_decoder& into, const uint8_t* data, int64_t s
 
 	into.above_partition.clear ( );
 	into.above_partition.resize ( aligned + 8 );
+	into.lanes.resize ( tile_cols );
+
+	for ( vp9_lane& each : into.lanes ) {
+		each.counts = vp9_counts ( );
+		each.corrupt = false;
+	}
+
+	vp9_tile_job job;
+
+	job.into = &into;
 
 	for ( int32_t tile_row = 0; tile_row < tile_rows; tile_row++ ) {
 		for ( int32_t tile_col = 0; tile_col < tile_cols; tile_col++ ) {
+			vp9_lane& lane = into.lanes [ tile_col ];
 			bool last = tile_row == tile_rows - 1 && tile_col == tile_cols - 1;
 			int64_t length = end - data;
 
@@ -592,32 +605,60 @@ bool media::vp9_decode_tiles ( vp9_decoder& into, const uint8_t* data, int64_t s
 			int32_t row_start = ( ( tile_row * into.sb_rows ) >> into.tile_rows_log2 ) << 3;
 			int32_t row_end = ( ( ( tile_row + 1 ) * into.sb_rows ) >> into.tile_rows_log2 ) << 3;
 
-			into.tile.col_start = col_start < into.mi_cols ? col_start : into.mi_cols;
-			into.tile.col_end = col_end < into.mi_cols ? col_end : into.mi_cols;
-			into.tile.row_start = row_start < into.mi_rows ? row_start : into.mi_rows;
-			into.tile.row_end = row_end < into.mi_rows ? row_end : into.mi_rows;
-			vp8_bools_start ( into.bools, data, length );
-
-			if ( vp8_bool ( into.bools, 128 ) )
-				return false;
-
-			for ( int32_t mi_row = into.tile.row_start; mi_row < into.tile.row_end; mi_row += 8 ) {
-				for ( int32_t plane = 0; plane < 3; plane++ )
-					for ( int32_t i = 0; i < 16; i++ )
-						into.left_nonzero [ plane ] [ i ] = 0;
-
-				for ( int32_t i = 0; i < 8; i++ )
-					into.left_partition [ i ] = 0;
-
-				for ( int32_t mi_col = into.tile.col_start; mi_col < into.tile.col_end; mi_col += 8 )
-					vp9_decode_partition ( into, mi_row, mi_col, 12, 4 );
-			}
-
+			lane.tile.col_start = col_start < into.mi_cols ? col_start : into.mi_cols;
+			lane.tile.col_end = col_end < into.mi_cols ? col_end : into.mi_cols;
+			lane.tile.row_start = row_start < into.mi_rows ? row_start : into.mi_rows;
+			lane.tile.row_end = row_end < into.mi_rows ? row_end : into.mi_rows;
+			lane.data = data;
+			lane.size = length;
 			data += length;
 		}
+
+		host::share_each ( vp9_tile_columns, &job, tile_cols );
+	}
+
+	uint32_t* total = reinterpret_cast < uint32_t* > ( &into.counts );
+	int32_t count = static_cast < int32_t > ( sizeof ( vp9_counts ) / sizeof ( uint32_t ) );
+
+	for ( const vp9_lane& each : into.lanes ) {
+		const uint32_t* part = reinterpret_cast < const uint32_t* > ( &each.counts );
+
+		for ( int32_t i = 0; i < count; i++ )
+			total [ i ] += part [ i ];
+
+		into.corrupt = into.corrupt || each.corrupt;
 	}
 
 	return !into.corrupt;
+}
+
+void media::vp9_tile_columns ( void* context, int32_t first, int32_t last ) {
+	vp9_tile_job& job = *static_cast < vp9_tile_job* > ( context );
+
+	for ( int32_t col = first; col < last; col++ )
+		vp9_decode_tile ( *job.into, job.into->lanes [ col ] );
+}
+
+void media::vp9_decode_tile ( vp9_decoder& into, vp9_lane& lane ) {
+	vp8_bools_start ( lane.bools, lane.data, lane.size );
+
+	if ( vp8_bool ( lane.bools, 128 ) ) {
+		lane.corrupt = true;
+
+		return;
+	}
+
+	for ( int32_t mi_row = lane.tile.row_start; mi_row < lane.tile.row_end; mi_row += 8 ) {
+		for ( int32_t plane = 0; plane < 3; plane++ )
+			for ( int32_t i = 0; i < 16; i++ )
+				lane.left_nonzero [ plane ] [ i ] = 0;
+
+		for ( int32_t i = 0; i < 8; i++ )
+			lane.left_partition [ i ] = 0;
+
+		for ( int32_t mi_col = lane.tile.col_start; mi_col < lane.tile.col_end; mi_col += 8 )
+			vp9_decode_partition ( into, lane, mi_row, mi_col, 12, 4 );
+	}
 }
 
 bool media::vp9_frame_decode ( vp9_decoder& into, const uint8_t* data, int64_t size ) {
@@ -654,8 +695,7 @@ bool media::vp9_frame_decode ( vp9_decoder& into, const uint8_t* data, int64_t s
 
 	vp9_frame_make ( frame, into );
 	frame.intra_only = into.key || into.intra_only;
-	into.blocks.clear ( );
-	into.blocks.reserve ( into.mi_cols * into.mi_rows );
+	into.blocks.resize ( into.mi_cols * into.mi_rows );
 	into.grid.clear ( );
 	into.grid.resize ( into.mi_cols * into.mi_rows );
 
@@ -803,6 +843,17 @@ void media::vp9_to_rgba ( const vp9_decoder& from, uint8_t* rgba ) {
 	if ( from.shown < 0 )
 		return;
 
+	vp9_rgba_job job;
+
+	job.from = &from;
+	job.rgba = rgba;
+	host::share_rows ( vp9_rgba_rows, &job, from.pool [ from.shown ].height );
+}
+
+void media::vp9_rgba_rows ( void* context, int32_t first, int32_t last ) {
+	const vp9_rgba_job& job = *static_cast < const vp9_rgba_job* > ( context );
+	const vp9_decoder& from = *job.from;
+	uint8_t* rgba = job.rgba;
 	const vp9_frame& frame = from.pool [ from.shown ];
 	int32_t shift = frame.depth - 8;
 	bool wide_gamut = from.color_space == 2;
@@ -816,7 +867,7 @@ void media::vp9_to_rgba ( const vp9_decoder& from, uint8_t* rgba ) {
 	int32_t half_w = ( frame.width + frame.ss_x ) >> frame.ss_x;
 	int32_t half_h = ( frame.height + frame.ss_y ) >> frame.ss_y;
 
-	for ( int32_t y = 0; y < frame.height; y++ ) {
+	for ( int32_t y = first; y < last; y++ ) {
 		for ( int32_t x = 0; x < frame.width; x++ ) {
 			int32_t cx = x >> frame.ss_x;
 			int32_t cy = y >> frame.ss_y;
