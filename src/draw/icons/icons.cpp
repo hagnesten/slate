@@ -255,6 +255,108 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 	if ( which == icon::KEY )
 		icon_diamond ( pen, 8.0f, 8.0f, 4.0f );
 
+	if ( which == icon::TWIRL_OPEN ) {
+		icon_line ( pen, 4.5f, 6.5f, 8.0f, 10.0f );
+		icon_line ( pen, 8.0f, 10.0f, 11.5f, 6.5f );
+	}
+
+	if ( which == icon::TWIRL_SHUT ) {
+		icon_line ( pen, 6.5f, 4.5f, 10.0f, 8.0f );
+		icon_line ( pen, 10.0f, 8.0f, 6.5f, 11.5f );
+	}
+
+	if ( which == icon::STOPWATCH ) {
+		icon_ring ( pen, 8.0f, 9.0f, 5.0f );
+		icon_line ( pen, 8.0f, 2.0f, 8.0f, 4.0f );
+		icon_line ( pen, 6.5f, 1.5f, 9.5f, 1.5f );
+		icon_line ( pen, 8.0f, 9.0f, 10.5f, 6.5f );
+	}
+
+	if ( which == icon::SOLO ) {
+		icon_ring ( pen, 8.0f, 8.0f, 5.5f );
+		icon_dot ( pen, 8.0f, 8.0f, 2.5f );
+	}
+
+	if ( which == icon::SHY ) {
+		icon_curve ( pen, 3.0f, 10.0f, 8.0f, 2.0f, 13.0f, 10.0f );
+		icon_line ( pen, 1.5f, 10.5f, 14.5f, 10.5f );
+		icon_dot ( pen, 6.5f, 8.0f, 1.0f );
+		icon_dot ( pen, 9.5f, 8.0f, 1.0f );
+	}
+
+	if ( which == icon::COLLAPSE ) {
+		icon_line ( pen, 8.0f, 2.0f, 8.0f, 14.0f );
+		icon_line ( pen, 2.8f, 5.0f, 13.2f, 11.0f );
+		icon_line ( pen, 2.8f, 11.0f, 13.2f, 5.0f );
+	}
+
+	if ( which == icon::QUALITY_BEST )
+		icon_line ( pen, 3.0f, 13.0f, 13.0f, 3.0f );
+
+	if ( which == icon::QUALITY_DRAFT ) {
+		icon_line ( pen, 3.0f, 13.0f, 6.5f, 13.0f );
+		icon_line ( pen, 6.5f, 13.0f, 6.5f, 8.0f );
+		icon_line ( pen, 6.5f, 8.0f, 11.0f, 8.0f );
+		icon_line ( pen, 11.0f, 8.0f, 11.0f, 3.0f );
+		icon_line ( pen, 11.0f, 3.0f, 13.0f, 3.0f );
+	}
+
+	if ( which == icon::FX ) {
+		icon_curve ( pen, 7.5f, 2.5f, 4.0f, 1.5f, 4.5f, 6.0f );
+		icon_line ( pen, 4.5f, 6.0f, 3.5f, 13.5f );
+		icon_line ( pen, 2.5f, 7.0f, 7.0f, 7.0f );
+		icon_line ( pen, 8.5f, 7.5f, 13.5f, 13.5f );
+		icon_line ( pen, 13.5f, 7.5f, 8.5f, 13.5f );
+	}
+
+	if ( which == icon::FRAME_BLEND ) {
+		icon_box ( pen, 2.5f, 2.5f, 10.5f, 10.5f );
+		icon_box ( pen, 5.5f, 5.5f, 13.5f, 13.5f );
+	}
+
+	if ( which == icon::MOTION_BLUR ) {
+		icon_dot ( pen, 11.0f, 8.0f, 3.0f );
+		icon_line ( pen, 1.5f, 5.5f, 6.5f, 5.5f );
+		icon_line ( pen, 0.5f, 8.0f, 6.5f, 8.0f );
+		icon_line ( pen, 1.5f, 10.5f, 6.5f, 10.5f );
+	}
+
+	if ( which == icon::ADJUST ) {
+		icon_ring ( pen, 8.0f, 8.0f, 5.5f );
+		icon_bar ( pen, 8.0f, 3.0f, 5.0f, 10.0f );
+	}
+
+	if ( which == icon::CUBE ) {
+		icon_box ( pen, 2.5f, 5.5f, 10.5f, 13.5f );
+		icon_line ( pen, 2.5f, 5.5f, 5.5f, 2.5f );
+		icon_line ( pen, 10.5f, 5.5f, 13.5f, 2.5f );
+		icon_line ( pen, 10.5f, 13.5f, 13.5f, 10.5f );
+		icon_line ( pen, 5.5f, 2.5f, 13.5f, 2.5f );
+		icon_line ( pen, 13.5f, 2.5f, 13.5f, 10.5f );
+	}
+
+	if ( which == icon::WHIP ) {
+		icon_ring ( pen, 8.0f, 8.0f, 5.5f );
+		icon_ring ( pen, 8.0f, 8.0f, 2.5f );
+		icon_line ( pen, 8.0f, 8.0f, 14.5f, 1.5f );
+	}
+
+	if ( which == icon::KEY_PREV ) {
+		icon_line ( pen, 10.0f, 4.0f, 6.0f, 8.0f );
+		icon_line ( pen, 6.0f, 8.0f, 10.0f, 12.0f );
+	}
+
+	if ( which == icon::KEY_NEXT ) {
+		icon_line ( pen, 6.0f, 4.0f, 10.0f, 8.0f );
+		icon_line ( pen, 10.0f, 8.0f, 6.0f, 12.0f );
+	}
+
+	if ( which == icon::PRESERVE ) {
+		icon_box ( pen, 2.5f, 2.5f, 13.5f, 13.5f );
+		icon_bar ( pen, 2.5f, 2.5f, 5.5f, 5.5f );
+		icon_bar ( pen, 8.0f, 8.0f, 5.5f, 5.5f );
+	}
+
 	if ( which == icon::COMP ) {
 		icon_box ( pen, 2.0f, 3.0f, 14.0f, 13.0f );
 		icon_line ( pen, 5.0f, 3.0f, 5.0f, 13.0f );
