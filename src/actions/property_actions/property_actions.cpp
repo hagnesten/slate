@@ -1,6 +1,9 @@
 #include "actions/property_actions/property_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "actions/effect_actions/effect_actions.h"
+#include "actions/mask_actions/mask_actions.h"
+#include "comp/effect/effect.h"
 #include "anim/expressions/run/run.h"
 #include "base/strings/strings.h"
 
@@ -13,6 +16,39 @@ comp::property* actions::args_property ( const base::json& args, base::writer& e
 		return nullptr;
 
 	const char* name = base::json_text ( args, "property", "" );
+
+	if ( base::json_find ( args, "effect" ) ) {
+		comp::effect* within = args_effect ( *on, args, error );
+		comp::property* setting = within ? comp::effect_property ( *within, name ) : nullptr;
+
+		if ( within && !setting ) {
+			error.add ( "effect '" ).add ( within->kind.get ( ) ).add ( "' has no setting '" ).add ( name ).add ( "'; it has:" );
+
+			for ( const comp::property& each : within->properties )
+				error.add ( " " ).add ( each.name.get ( ) );
+		}
+
+		return setting;
+	}
+
+	if ( base::json_find ( args, "mask" ) ) {
+		comp::mask* within = args_mask ( *on, args, error );
+		comp::property* setting = nullptr;
+
+		for ( int32_t i = 0; within && i < within->properties.count ( ) && !setting; i++ )
+			if ( within->properties [ i ].name.is ( name ) )
+				setting = &within->properties [ i ];
+
+		if ( within && !setting ) {
+			error.add ( "mask '" ).add ( within->name.get ( ) ).add ( "' has no property '" ).add ( name ).add ( "'; it has:" );
+
+			for ( const comp::property& each : within->properties )
+				error.add ( " " ).add ( each.name.get ( ) );
+		}
+
+		return setting;
+	}
+
 	comp::property* found = comp::layer_property ( *on, name );
 
 	if ( !found ) {
@@ -441,6 +477,8 @@ void actions::property_actions_add ( ) {
 	with_text ( get, "comp", false, "Composition name; the open one when left out" );
 	with_text ( get, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( get, "property", true, "anchor, position, scale, rotation or opacity" );
+	with_text ( get, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( get, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 	with_number ( get, "time", false, "Time in seconds; the playhead when left out" );
 
 	action& set = registry_add ( "property_set", "Set property", "Animation", "Sets a property. If it has keyframes, this adds or changes the keyframe at the playhead.", property_set, true );
@@ -448,6 +486,8 @@ void actions::property_actions_add ( ) {
 	with_text ( set, "comp", false, "Composition name; the open one when left out" );
 	with_text ( set, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( set, "property", true, "anchor, position, scale, rotation or opacity" );
+	with_text ( set, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( set, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 	with_text ( set, "value", true, "Numbers separated by commas, for example 960,540" );
 
 	action& add = registry_add ( "key_add", "Add keyframe", "Animation", "Adds or changes a keyframe. Without a value it keys the current value.", key_add, true );
@@ -455,6 +495,8 @@ void actions::property_actions_add ( ) {
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
 	with_text ( add, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( add, "property", true, "anchor, position, scale, rotation or opacity" );
+	with_text ( add, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( add, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 	with_number ( add, "time", false, "Time in seconds; the playhead when left out" );
 	with_text ( add, "value", false, "Numbers separated by commas" );
 	with_text ( add, "ease", false, "linear, ease or hold" );
@@ -464,6 +506,8 @@ void actions::property_actions_add ( ) {
 	with_text ( remove, "comp", false, "Composition name; the open one when left out" );
 	with_text ( remove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( remove, "property", true, "Property name" );
+	with_text ( remove, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( remove, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 	with_number ( remove, "time", false, "Time in seconds; the playhead when left out" );
 
 	action& keys = registry_add ( "key_list", "List keyframes", "Animation", "Lists a property's keyframes in time order.", key_list, false );
@@ -471,10 +515,14 @@ void actions::property_actions_add ( ) {
 	with_text ( keys, "comp", false, "Composition name; the open one when left out" );
 	with_text ( keys, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( keys, "property", true, "Property name" );
+	with_text ( keys, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( keys, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 
 	action& clear = registry_add ( "key_clear", "Remove all keyframes", "Animation", "Removes every keyframe from a property and keeps the value at the playhead.", key_clear, true );
 
 	with_text ( clear, "comp", false, "Composition name; the open one when left out" );
 	with_text ( clear, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( clear, "property", true, "Property name" );
+	with_text ( clear, "effect", false, "Effect name or number when the property belongs to one of the layer's effects" );
+	with_text ( clear, "mask", false, "Mask name or number when the property belongs to one of the layer's masks" );
 }
