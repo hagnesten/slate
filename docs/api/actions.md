@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 598 actions.
+There are 599 actions.
 
 ## Contents
 
@@ -11,7 +11,7 @@ There are 598 actions.
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
-- [Animation](#animation) (43)
+- [Animation](#animation) (44)
 - [Effect](#effect) (321)
 - [Text](#text) (4)
 - [View](#view) (39)
@@ -2472,6 +2472,8 @@ Takes no arguments.
 | `to_x` | number | yes | Where the drag ends, in composition pixels |
 | `to_y` | number | yes | Where the drag ends, down |
 | `even` | true or false | no | The same as holding Shift: moves along one axis, scales corners evenly, turns in 45 degree steps |
+| `snap` | true or false | no | For moves: snap the layer's edges and center to the frame's edges and center and to other layers |
+| `reach` | number | no | How close counts for snapping, in composition pixels; 8 when left out |
 
 ### `layer_handle_at`
 
@@ -3196,6 +3198,30 @@ Takes no arguments.
 | `time` | text | no | Column heading or number holding the times in seconds; one row per frame when left out |
 | `part` | number | no | Which part of a property with several, from 0; every part when left out |
 | `start` | number | no | Time of the first row when there is no time column; 0 when left out |
+
+### `key_path`
+
+**Motion path handles**. Shapes the path a layer travels between keyframes: sets a key's incoming and outgoing path handles, makes it smooth from its neighbors, or makes it a straight corner. The layer still keeps its timing; it moves along the curve at the speed its keyframes give.
+
+- MCP tool: `slate_key_path`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or number; the selected layer when left out |
+| `property` | text | no | position or anchor; position when left out |
+| `key` | number | no | Which keyframe, counting from 1; the one at the playhead when left out |
+| `time` | number | no | Or the keyframe at this time, in seconds |
+| `in_x` | number | no | Incoming handle, across, relative to the key's value |
+| `in_y` | number | no | Incoming handle, down |
+| `in_z` | number | no | Incoming handle, depth, for 3D layers |
+| `out_x` | number | no | Outgoing handle, across, relative to the key's value |
+| `out_y` | number | no | Outgoing handle, down |
+| `out_z` | number | no | Outgoing handle, depth |
+| `linked` | true or false | no | Mirror the handle you give onto the other side, as a smooth point |
+| `smooth` | true or false | no | Work out smooth handles from the keys before and after |
+| `straight` | true or false | no | Remove both handles so the path has a corner here |
 
 ## Effect
 
@@ -8325,6 +8351,7 @@ Takes no arguments.
 | `grid_step` | number | no | Grid spacing in composition pixels; 100 when left out |
 | `thirds` | true or false | no | Show lines that divide the frame in thirds |
 | `safe` | true or false | no | Show the action-safe and title-safe margins and the center |
+| `snap` | true or false | no | Snap layers you move to the frame's edges and center, guides and other layers; Ctrl while dragging flips it |
 
 ### `viewer_guide`
 

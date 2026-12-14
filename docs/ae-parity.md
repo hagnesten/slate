@@ -11,7 +11,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
 | Panels and interface | 5 | 10 | 9 |
 | Timeline | 17 | 6 | 2 |
-| Viewer | 11 | 6 | 3 |
+| Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 3 | 7 |
@@ -91,8 +91,8 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Multiple viewers, locked viewer | 2 and 4 pane layouts of one composition | Partial: no second viewer of another composition, no lock |
 | On-picture transform handles (move, scale, rotate, anchor) | The selected layer's box with eight scale handles and its anchor point; drag inside to move (Shift keeps one axis), a handle to scale around the anchor (Shift keeps the shape at corners), just outside a corner to rotate (Shift in 45 degree steps), Alt-drag to move the anchor with the layer staying put; click a layer to select it. Each drag is one undo step and keys keyed properties (`layer_handle`, `layer_handle_at`) | Partial: 3D layers move through their properties |
 | Mask, pen, shape drawing and editing on the picture | Masks of the selected layer drawn on the picture in their own colors; drag points and curve handles (Alt breaks the handle pair), the Pen tool (G) draws a new mask point by point with drag-out curves and closes on the first point, adds points on an outline and deletes a point by clicking it; V goes back to selection. Rectangles and ellipses turn into paths when edited, keyed paths get a shape key (`mask_point_move`, `mask_point_add`, `mask_point_remove`, `mask_pen`, `viewer_tool`) | Partial: shape layer paths are edited through actions |
-| Motion paths and keyframes on the picture | none | Missing |
-| Snapping | none | Missing |
+| Motion paths and keyframes on the picture | The selected layer's position path drawn with a dot per frame and its keys; drag a key to move it, drag its path handles to curve the path (Alt breaks the pair). Keys carry spatial handles that are saved, and the layer moves along the curve at the speed its keyframes give (`key_path` sets, smooths or straightens them) | Done |
+| Snapping | Snap button and `viewer_set snap`: a moved layer's edges and center snap to the frame's edges and center, guides and other layers' edges and centers, with a line showing what it caught; Ctrl flips it for one drag (`layer_handle snap`) | Done |
 | Fast previews, adaptive resolution | Drafts | Done |
 | Take snapshot / show snapshot | Shift+F5 takes one, F5 shows it (`viewer_snapshot`, `viewer_snapshot_show`) | Done |
 | Comparison view (A/B) | Multicam angles view | Partial |

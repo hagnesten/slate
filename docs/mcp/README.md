@@ -226,6 +226,7 @@ The other layer switches are also `slate_layer_set` flags: `shy=true` hides the 
 | `slate_mask_point_add` | Adds a point without changing the outline's shape: on `segment` (from 1) at `t` between 0 and 1, or where the outline passes nearest `x`, `y` within `reach` (8 layer pixels by default). |
 | `slate_mask_point_remove` | Removes point `index`; a closed mask keeps at least three points, an open one two. |
 | `slate_mask_pen` | The pen tool: the first call starts an open path mask at `x`, `y`, each call adds a point, `out_x`, `out_y` drag a curve handle out of the new point, and a call within `reach` of the first point closes the path. |
+| `slate_key_path` | Shapes the motion path between keyframes: for `key` (from 1, or the key at `time`) of `property` (position when left out), sets `in_x`, `in_y`, `in_z` and `out_x`, `out_y`, `out_z` handles relative to the key's value (`linked` mirrors the other side), or `smooth=true` works them out from the neighboring keys, or `straight=true` removes them. The layer travels along the curve at an even speed set by its keyframes' timing. |
 | `slate_viewer_tool` | Sets what a press in the viewer does: `select` (V) or `pen` (G); also `slate_viewer_tool_select` and `slate_viewer_tool_pen`. |
 | `slate_mask_remove` | Removes a mask. |
 | `slate_layer_add_path` | Adds a shape drawn through points, straight or curved, closed or open. |
