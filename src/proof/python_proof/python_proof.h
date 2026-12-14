@@ -25,5 +25,7 @@ namespace proof {
 
 	bool floats_read_and_print_exactly ( );
 
+	bool python_raises_its_own_exceptions ( );
+
 	bool languages_build_the_same_project ( );
 }

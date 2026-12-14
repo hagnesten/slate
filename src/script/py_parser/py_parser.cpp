@@ -1141,8 +1141,10 @@ int32_t script::py_class ( parser& from, int32_t decorators ) {
 		else if ( !parser_is ( from, ")" ) )
 			parent = py_test ( from );
 
-		if ( parser_is ( from, "," ) )
+		if ( parser_is ( from, "," ) && !( parser_peek ( from, 1 ).kind == token_kind::MARK && parser_peek ( from, 1 ).text.is ( ")" ) ) )
 			return py_fail ( from, "classes with more than one base are not supported yet" );
+
+		parser_take ( from, "," );
 
 		py_expect ( from, ")" );
 	}

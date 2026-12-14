@@ -207,6 +207,28 @@ bool proof::floats_read_and_print_exactly ( ) {
 	return ok;
 }
 
+bool proof::python_raises_its_own_exceptions ( ) {
+	comp::project_reset ( );
+
+	const char* classes = "class AppError(Exception):\n    pass\nclass ClipMissing(AppError, ):\n    def __init__(self, name, frame=0):\n        super().__init__(f'clip {name} is missing')\n        self.name = name\n        self.frame = frame\nclass Tiny(ValueError):\n    def __str__(self):\n        return 'tiny!'\n";
+	base::writer caught;
+	base::writer kinds;
+	base::writer reraised;
+	base::writer uncaught;
+	bool ok = true;
+
+	caught.add ( classes ).add ( "try:\n    raise ClipMissing('intro.mp4', 12)\nexcept AppError as e:\n    print(type(e).__name__, e, e.name, e.frame, e.args, isinstance(e, Exception), isinstance(e, ClipMissing), isinstance(e, ValueError))" );
+	kinds.add ( classes ).add ( "for kind in (AppError, Tiny):\n    try:\n        raise kind('x', 2)\n    except ValueError as e:\n        print('value', e, repr(e))\n    except Exception as e:\n        print('other', e, repr(e), e.args)\ntry:\n    raise AppError\nexcept AppError as e:\n    print('bare', repr(e), e.args, str(e) == '')\nprint([str(e) for e in [AppError('a'), Tiny(), ClipMissing('b')]])" );
+	reraised.add ( classes ).add ( "try:\n    try:\n        raise Tiny('negative')\n    except Tiny:\n        print('caught tiny')\n        raise\nexcept LookupError:\n    print('wrong')\nexcept ValueError as e:\n    print('reraised', e)\ntry:\n    raise KeyError('k')\nexcept AppError:\n    print('wrong')\nexcept KeyError as e:\n    print('builtin still', e)" );
+	uncaught.add ( classes ).add ( "raise ClipMissing('final.mov')" );
+	ok = py_gives ( caught.get ( ), "ClipMissing clip intro.mp4 is missing intro.mp4 12 ('clip intro.mp4 is missing',) True True False\n" ) && ok;
+	ok = py_gives ( kinds.get ( ), "other ('x', 2) AppError('x', 2) ('x', 2)\nvalue tiny! Tiny('x', 2)\nbare AppError() () True\n['a', 'tiny!', 'clip b is missing']\n" ) && ok;
+	ok = py_gives ( reraised.get ( ), "caught tiny\nreraised tiny!\nbuiltin still 'k'\n" ) && ok;
+	ok = py_fails_with ( uncaught.get ( ), "ClipMissing: clip final.mov is missing" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 
@@ -246,7 +268,7 @@ bool proof::python_reports_errors ( ) {
 	ok = py_fails_with ( "class A:\n    def f(self):\n        return self.g()\nA().f()", "case.py:3:22: AttributeError: 'A' object has no attribute 'g'\n  called from (script) at case.py:4" ) && ok;
 	ok = py_fails_with ( "class A:\n    def f(self):\n        raise ValueError('inside')\n    def g(self):\n        self.f()\nA().g()", "case.py:3:9: ValueError: inside\n  called from A.g at case.py:5\n  called from (script) at case.py:6" ) && ok;
 	ok = py_fails_with ( "class A:\n    print('hi')", "SyntaxError: only assignments and methods are supported in a class body yet" ) && ok;
-	ok = py_fails_with ( "class E(Exception):\n    pass", "TypeError: classes based on exceptions are not supported yet" ) && ok;
+	ok = py_fails_with ( "class E(Exception):\n    pass\nraise E('boom')", "case.py:3:1: E: boom" ) && ok;
 	ok = py_fails_with ( "def g():\n    try:\n        yield 1\n    except ValueError:\n        pass", "case.py:3:9: SyntaxError: yield inside try is not supported yet" ) && ok;
 	ok = py_fails_with ( "yield 5", "SyntaxError: 'yield' outside function" ) && ok;
 	ok = py_fails_with ( "def g():\n    yield 1\nx = g()\nnext(x)\nnext(x)", "case.py:5:5: StopIteration" ) && ok;

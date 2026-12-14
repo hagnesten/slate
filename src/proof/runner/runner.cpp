@@ -236,6 +236,7 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_sets", python_runs_sets },
 	{ "python_grows_big_integers", python_grows_big_integers },
 	{ "floats_read_and_print_exactly", floats_read_and_print_exactly },
+	{ "python_raises_its_own_exceptions", python_raises_its_own_exceptions },
 	{ "javascript_runs_programs", javascript_runs_programs },
 	{ "javascript_reports_errors", javascript_reports_errors },
 	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },

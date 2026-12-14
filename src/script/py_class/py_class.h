@@ -15,6 +15,14 @@ namespace script {
 
 	bool py_class_make ( machine& m, const value* args, int32_t count, value& out );
 
+	bool py_is_exception ( const value& one );
+
+	bool py_exception_matches ( const value& error, const char* wanted );
+
+	void py_exception_text ( const value& error, bool repr, base::writer& out );
+
+	value py_exception_args ( machine& m, const value* args, int32_t count, bool named );
+
 	bool py_super_make ( machine& m, const value* args, int32_t count, value& out );
 
 	bool py_role_make ( machine& m, const value& function, int32_t role, value& out );

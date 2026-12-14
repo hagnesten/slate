@@ -2287,7 +2287,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				py wanted = static_cast < py > ( each.ref->native - py_base );
 
 				if ( wanted == py::EXCEPTION )
-					found = found || ( one.type == kind::ERROR && error_matches ( one.ref->held.ref->text.get ( ), each.ref->text.get ( ) ) );
+					found = found || ( one.type == kind::ERROR && error_matches ( one.ref->held.ref->text.get ( ), each.ref->text.get ( ) ) ) || ( py_is_exception ( one ) && py_exception_matches ( one, each.ref->text.get ( ) ) );
 				else if ( wanted == py::INT )
 					found = found || one.type == kind::INT || one.type == kind::BOOL || one.type == kind::BIG;
 				else if ( wanted == py::FLOAT )
@@ -2364,11 +2364,19 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 		case py::EXCEPTION: {
 			base::writer message;
 
-			for ( int32_t i = 0; i < given.count; i++ ) {
-				if ( i > 0 )
-					message.add ( ", " );
+			if ( given.count == 1 && base::equal ( text, "KeyError" ) ) {
+				py_repr ( given.items [ 0 ], message );
+			} else if ( given.count == 1 ) {
+				py_str ( given.items [ 0 ], message );
+			} else if ( given.count > 1 ) {
+				value whole = make_list ( *m.memory );
 
-				py_str ( given.items [ i ], message );
+				whole.ref->frozen = true;
+
+				for ( int32_t i = 0; i < given.count; i++ )
+					whole.ref->items.push ( given.items [ i ] );
+
+				py_repr ( whole, message );
 			}
 
 			out = make_error ( *m.memory, text, message.size ( ) ? message.get ( ) : "" );

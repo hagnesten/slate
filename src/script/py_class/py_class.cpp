@@ -7,12 +7,19 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 		return vm_raise ( m, "TypeError", "the class could not be built" );
 
 	const value& parent = args [ 1 ];
+	int32_t root = -1;
 
-	if ( parent.type != kind::NONE && parent.type != kind::CLASS ) {
-		if ( parent.type == kind::NATIVE && parent.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) )
-			return vm_raise ( m, "TypeError", "classes based on exceptions are not supported yet" );
+	if ( parent.type == kind::NATIVE && parent.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) ) {
+		for ( int32_t i = 0; i < error_type_count; i++ )
+			if ( parent.ref->text.is ( error_types [ i ] ) )
+				root = i;
 
+		if ( root < 0 )
+			root = 1;
+	} else if ( parent.type != kind::NONE && parent.type != kind::CLASS ) {
 		return vm_raise ( m, "TypeError", "a class can only be based on another class" );
+	} else if ( parent.type == kind::CLASS ) {
+		root = parent.ref->native;
 	}
 
 	out.type = kind::CLASS;
@@ -20,9 +27,59 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	out.ref->text = args [ 0 ].ref->text;
 	out.ref->keys = args [ 2 ].ref->keys;
 	out.ref->items = args [ 2 ].ref->items;
-	out.ref->held = parent;
+	out.ref->held = parent.type == kind::CLASS ? parent : make_none ( );
+	out.ref->native = root;
 
 	return true;
+}
+
+bool script::py_is_exception ( const value& one ) {
+	if ( one.type == kind::CLASS )
+		return one.ref->native >= 0;
+
+	return one.type == kind::INSTANCE && one.ref->role != py_role_super && one.ref->held.type == kind::CLASS && one.ref->held.ref->native >= 0;
+}
+
+bool script::py_exception_matches ( const value& error, const char* wanted ) {
+	value walk = error.ref->held;
+
+	for ( int32_t depth = 0; depth < 200 && walk.type == kind::CLASS; depth++ ) {
+		if ( walk.ref->text.is ( wanted ) )
+			return true;
+
+		if ( walk.ref->held.type != kind::CLASS )
+			return error_matches ( error_types [ walk.ref->native ], wanted );
+
+		walk = walk.ref->held;
+	}
+
+	return false;
+}
+
+void script::py_exception_text ( const value& error, bool repr, base::writer& out ) {
+	int32_t at = map_find_text ( *error.ref, "args" );
+	value given = at >= 0 ? error.ref->items [ at ] : make_none ( );
+	int32_t count = given.type == kind::LIST ? given.ref->items.count ( ) : 0;
+
+	if ( repr ) {
+		out.add ( error.ref->held.ref->text.get ( ) ).letter ( '(' );
+
+		for ( int32_t i = 0; i < count; i++ ) {
+			if ( i > 0 )
+				out.add ( ", " );
+
+			py_repr ( given.ref->items [ i ], out );
+		}
+
+		out.letter ( ')' );
+
+		return;
+	}
+
+	if ( count == 1 )
+		py_str ( given.ref->items [ 0 ], out );
+	else if ( count > 1 )
+		py_repr ( given, out );
 }
 
 bool script::py_super_make ( machine& m, const value* args, int32_t count, value& out ) {
@@ -234,6 +291,21 @@ bool script::py_method ( machine& m, int32_t self, const char* name, int32_t cou
 	if ( !py_class_find ( start, name, item ) ) {
 		base::writer text;
 
+		if ( proxy && py_is_exception ( target ) && ( base::equal ( name, "__init__" ) || base::equal ( name, "__str__" ) ) ) {
+			value args = py_exception_args ( m, m.stack.data ( ) + self + 1, count, named );
+			base::writer shown;
+
+			if ( base::equal ( name, "__init__" ) )
+				map_put ( *m.memory, *target.ref, "args", args );
+			else
+				py_exception_text ( target, false, shown );
+
+			m.stack.resize ( self );
+			m.stack.push ( base::equal ( name, "__init__" ) ? make_none ( ) : make_text ( *m.memory, shown.size ( ) ? shown.get ( ) : "", shown.size ( ) ) );
+
+			return true;
+		}
+
 		if ( owner.type == kind::CLASS )
 			text.add ( "type object '" ).add ( owner.ref->text.get ( ) ).add ( "' has no attribute '" ).add ( name ).add ( "'" );
 		else if ( proxy )
@@ -286,6 +358,17 @@ bool script::py_method ( machine& m, int32_t self, const char* name, int32_t cou
 	return vm_call ( m, count + 1, named );
 }
 
+script::value script::py_exception_args ( machine& m, const value* args, int32_t count, bool named ) {
+	value made = make_list ( *m.memory );
+
+	made.ref->frozen = true;
+
+	for ( int32_t i = 0; i < count - ( named ? 1 : 0 ); i++ )
+		made.ref->items.push ( args [ i ] );
+
+	return made;
+}
+
 bool script::py_instantiate ( machine& m, int32_t base, int32_t count, bool named ) {
 	value cls = m.stack [ base - 1 ];
 	value made;
@@ -294,6 +377,11 @@ bool script::py_instantiate ( machine& m, int32_t base, int32_t count, bool name
 	made.type = kind::INSTANCE;
 	made.ref = heap_new ( *m.memory, kind::INSTANCE );
 	made.ref->held = cls;
+
+	bool error = py_is_exception ( cls );
+
+	if ( error )
+		map_put ( *m.memory, *made.ref, "args", py_exception_args ( m, m.stack.data ( ) + base, count, named ) );
 
 	if ( py_class_find ( cls, "__init__", init ) && init.type == kind::FUNCTION ) {
 		int32_t depth = m.frames.count ( );
@@ -310,7 +398,7 @@ bool script::py_instantiate ( machine& m, int32_t base, int32_t count, bool name
 		return true;
 	}
 
-	if ( count > 0 ) {
+	if ( count > 0 && !error ) {
 		base::writer text;
 
 		text.add ( cls.ref->text.get ( ) ).add ( "() takes no arguments" );
@@ -445,6 +533,12 @@ bool script::py_show ( machine& m, const value& one, base::writer& out, bool rep
 
 		if ( !found && !py_dunder ( m, one, "__repr__", nullptr, 0, got, found ) )
 			return false;
+
+		if ( !found && py_is_exception ( one ) ) {
+			py_exception_text ( one, repr, out );
+
+			return true;
+		}
 
 		if ( !found ) {
 			write_value_in ( one, out, true, style::PYTHON );

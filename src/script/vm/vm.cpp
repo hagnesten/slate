@@ -121,6 +121,27 @@ bool script::vm_throw ( machine& m, const value& error ) {
 	if ( error.type == kind::ERROR )
 		return vm_raise ( m, error.ref->held.ref->text.get ( ), error.ref->text.get ( ) );
 
+	if ( m.dialect == style::PYTHON && error.type == kind::CLASS && py_is_exception ( error ) ) {
+		value made;
+
+		if ( !py_call_value ( m, error, nullptr, 0, made ) )
+			return false;
+
+		return vm_throw ( m, made );
+	}
+
+	if ( m.dialect == style::PYTHON && py_is_exception ( error ) ) {
+		base::writer text;
+
+		if ( !py_show ( m, error, text, false ) )
+			return false;
+
+		vm_raise ( m, error.ref->held.ref->text.get ( ), text.size ( ) ? text.get ( ) : "" );
+		m.thrown = error;
+
+		return false;
+	}
+
 	if ( error.type == kind::NATIVE && error.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) )
 		return vm_raise ( m, error.ref->text.get ( ), "" );
 
@@ -1724,14 +1745,16 @@ bool script::vm_step ( machine& m ) {
 			value error = vm_top ( m, 0 );
 			bool found = false;
 
-			if ( error.type == kind::ERROR ) {
-				const char* have = error.ref->held.ref->text.get ( );
+			bool custom = py_is_exception ( error );
+
+			if ( error.type == kind::ERROR || custom ) {
+				const char* have = custom ? nullptr : error.ref->held.ref->text.get ( );
 				const char* names = wanted.ref->text.get ( );
 				base::writer one;
 
 				for ( int32_t i = 0; ; i++ ) {
 					if ( names [ i ] == ',' || names [ i ] == 0 ) {
-						if ( one.size ( ) && error_matches ( have, one.get ( ) ) )
+						if ( one.size ( ) && ( custom ? py_exception_matches ( error, one.get ( ) ) : error_matches ( have, one.get ( ) ) ) )
 							found = true;
 
 						one.clear ( );
