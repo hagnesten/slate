@@ -540,6 +540,65 @@ bool proof::background_renders_carry_settings ( ) {
 	return carried && read && worst == 0.0;
 }
 
+bool proof::split_renders_cover_formats ( ) {
+	if ( !host::process_available ( ) || host::share_cores ( ) < 2 )
+		return true;
+
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer tone;
+	base::writer out;
+	bool good = true;
+
+	temp_path ( "slate_proof_split_tone.wav", tone );
+	sound_tone ( made, 48000, 2, 330.0f, 31.0f, 0.4f );
+
+	if ( !media::wav_write ( made, 16, file ) || !host::write_file ( tone.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	const char* const names [ 7 ] = { "slate_proof_split_a.mp4", "slate_proof_split_b.mov", "slate_proof_split_c.mkv", "slate_proof_split_d.mp4", "slate_proof_split_e.mp4", "slate_proof_split_f.mov", "slate_proof_split_g.mp4" };
+	const char* const extras [ 7 ] = { "", "", "", "", "width=64 height=36", "rate=24", "" };
+	const double durations [ 7 ] = { 2.0333, 2.0333, 2.0333, 2.0, 2.0, 3.0, 30.0 };
+	const bool loud [ 7 ] = { true, true, true, false, true, true, true };
+	const int32_t frames [ 7 ] = { 61, 61, 61, 60, 60, 72, 900 };
+	const int32_t widths [ 7 ] = { 96, 96, 96, 96, 64, 96, 96 };
+
+	for ( int32_t c = 0; c < 7 && good; c++ ) {
+		base::writer movie;
+		base::writer script;
+		media::film read;
+
+		temp_path ( names [ c ], movie );
+		host::remove_file ( movie.get ( ) );
+		comp::project_reset ( );
+		output::queue_reset ( );
+		output::preset_reset ( );
+		script.add ( "comp_create name=Cover width=96 height=64 rate=30 duration=" ).fixed ( durations [ c ], 4 ).add ( "\nlayer_add_shape name=Disc shape=ellipse width=30 color=#e6c34a\nkey_add layer=Disc property=position time=0 value=10,32\nkey_add layer=Disc property=position time=2 value=86,32\n" );
+
+		if ( loud [ c ] )
+			script.add ( "footage_import path=\"" ).add ( tone.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_split_tone.wav\n" );
+
+		script.add ( "render_add path=\"" ).add ( movie.get ( ) ).add ( "\" " ).add ( extras [ c ] ).add ( "\nrender_start processes=true" );
+
+		bool ran = actions::script_run ( script.get ( ), out ) == 0 && output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE;
+		bool boxed = base::find ( names [ c ], ".mkv" ) >= 0;
+		bool opened = ran && host::read_file ( movie.get ( ), read.file ) && ( boxed ? media::mkv_read ( read ) : media::mov_read ( read ) );
+		bool counted = opened && read.frames.count ( ) == frames [ c ] && read.width == widths [ c ];
+		bool heard = !loud [ c ] || ( opened && media::sound_frames ( read.audio ) > 0 && base::absolute ( static_cast < float > ( static_cast < double > ( media::sound_frames ( read.audio ) ) / 48000.0 - static_cast < double > ( frames [ c ] ) / ( c == 5 ? 24.0 : 30.0 ) ) ) < 0.05f );
+		bool quiet = loud [ c ] || ( opened && media::sound_frames ( read.audio ) == 0 );
+		bool tidy = output::queue_now.jobs.count ( ) == 1 && part_files ( output::queue_now.jobs [ 0 ] ) == 0;
+
+		good = counted && heard && quiet && tidy;
+		host::remove_file ( movie.get ( ) );
+	}
+
+	host::remove_file ( tone.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return good;
+}
+
 bool proof::renders_finish_without_a_window ( ) {
 	base::writer out;
 	base::writer movie;

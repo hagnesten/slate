@@ -28,6 +28,8 @@ namespace proof {
 
 	bool background_renders_carry_settings ( );
 
+	bool split_renders_cover_formats ( );
+
 	bool scenes_found_in_a_movie ( );
 
 	bool queue_writes_h264_movies ( );
