@@ -21,6 +21,8 @@ namespace actions {
 
 	bool render_remove ( const base::json& args, base::json& result, base::writer& error );
 
+	void render_progress ( base::list < int32_t >& states );
+
 	bool render_start ( const base::json& args, base::json& result, base::writer& error );
 
 	void render_actions_add ( );

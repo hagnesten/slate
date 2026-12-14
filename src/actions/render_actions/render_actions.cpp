@@ -5,6 +5,7 @@
 #include "output/queue/queue.h"
 #include "output/preset/preset.h"
 #include "output/keep/keep.h"
+#include "output/handoff/handoff.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "media/images/png/png.h"
@@ -469,7 +470,44 @@ bool actions::render_remove ( const base::json& args, base::json& result, base::
 	return true;
 }
 
+void actions::render_progress ( base::list < int32_t >& states ) {
+	for ( int32_t i = 0; i < output::queue_now.jobs.count ( ); i++ ) {
+		const output::job& each = output::queue_now.jobs [ i ];
+		int32_t now = static_cast < int32_t > ( each.state );
+
+		if ( i >= states.count ( ) )
+			states.push ( -1 );
+
+		if ( each.state != output::job_state::RENDERING && states [ i ] == now )
+			continue;
+
+		base::writer line;
+
+		line.add ( "progress " ).number ( i ).add ( " " ).number ( each.done ).add ( " " ).number ( each.total ).add ( " " ).add ( output::job_state_names [ now ] ).add ( "\n" );
+		host::print ( line.get ( ) );
+		states [ i ] = now;
+	}
+}
+
 bool actions::render_start ( const base::json& args, base::json& result, base::writer& error ) {
+	if ( output::handoff_ready ( ) && !base::json_flag ( args, "here", false ) ) {
+		int32_t handed = output::handoff_start ( error );
+
+		if ( handed < 0 )
+			return false;
+
+		if ( handed == 0 ) {
+			error.add ( "nothing is waiting in the render queue; add a job with render_add" );
+
+			return false;
+		}
+
+		base::json_put ( result, "started", static_cast < double > ( handed ) );
+		base::json_put ( result, "background", true );
+
+		return true;
+	}
+
 	int32_t started = output::queue_start ( );
 	int32_t failed = 0;
 
@@ -480,9 +518,16 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 	}
 
 	bool wait = base::json_flag ( args, "wait", true );
+	bool telling = base::json_flag ( args, "progress", false );
+	base::list < int32_t > states;
 
-	while ( wait && output::queue_step ( 8 ) )
-		wait = true;
+	while ( wait && output::queue_step ( 1 ) ) {
+		if ( telling )
+			render_progress ( states );
+	}
+
+	if ( telling )
+		render_progress ( states );
 
 	for ( const output::job& each : output::queue_now.jobs )
 		if ( each.state == output::job_state::FAILED )
@@ -531,7 +576,11 @@ void actions::render_actions_add ( ) {
 	with_text ( preset, "space", false, "Output color space for new jobs, such as srgb, rec709, rec2020, rec2020_pq or p3" );
 	registry_add ( "render_list", "List render queue", "Composition", "Lists the render jobs with their state and progress.", render_list, false );
 	with_number ( registry_add ( "render_remove", "Remove from render queue", "Composition", "Removes one render job, or every job when no number is given.", render_remove, false ), "job", false, "Job number from render_list" );
-	with_flag ( registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue.", render_start, false ), "wait", false, "true returns when rendering has finished (the default); false renders while the interface stays live" );
+	action& start = registry_add ( "render_start", "Render", "Composition", "Renders every waiting job in the queue. With the Slate window open the render runs in a separate background process, so the window never stalls; without a window it renders here and returns when done.", render_start, false );
+
+	with_flag ( start, "wait", false, "Without a window: true returns when rendering has finished (the default); false renders while the interface stays live" );
+	with_flag ( start, "progress", false, "Without a window: print a progress line after every frame" );
+	with_flag ( start, "here", false, "true renders in this process even when the window is open" );
 
 	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG, JPEG, TIFF, OpenEXR, Photoshop or lossless WebP file, or returns the picture to the caller when no path is given.", render_frame, false );
 

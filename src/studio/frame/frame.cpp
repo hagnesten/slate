@@ -16,6 +16,7 @@
 #include "workbench/dock/dock.h"
 #include "workbench/playback/playback.h"
 #include "output/queue/queue.h"
+#include "output/handoff/handoff.h"
 #include "draw/strokes/strokes.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
@@ -155,7 +156,9 @@ void studio::frame_draw ( ) {
 	if ( workbench::playback_step ( motion_shared.time ) )
 		motion_shared.moving++;
 
-	if ( output::queue_step ( 2 ) )
+	if ( output::handoff_now.active )
+		output::handoff_step ( );
+	else if ( output::queue_step ( 1 ) )
 		motion_shared.moving++;
 
 	if ( watch_step ( motion_shared.time ) )
