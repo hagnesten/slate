@@ -42,4 +42,8 @@ namespace proof {
 	bool inspector_edits_expressions ( );
 
 	bool masks_morph_feather_and_flip ( );
+
+	void pointer_wheel ( draw::surface& page, float x, float y, float wheel, float across, bool ctrl, bool shift, double time );
+
+	bool lists_scroll_with_wheel_and_bar ( );
 }

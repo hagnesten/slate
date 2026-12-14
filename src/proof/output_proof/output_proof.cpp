@@ -29,6 +29,9 @@
 #include "host/process/process.h"
 #include "host/clock/clock.h"
 #include "output/handoff/handoff.h"
+#include "output/parts/parts.h"
+#include "media/video/avi/avi.h"
+#include "host/threads/threads.h"
 #include "actions/registry/registry.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -219,6 +222,108 @@ bool proof::renders_run_in_another_process ( ) {
 	comp::project_reset ( );
 
 	return returned_at_once && finished && written;
+}
+
+bool proof::renders_split_across_processes ( ) {
+	base::writer out;
+	base::writer whole;
+	base::writer split;
+	base::writer script;
+	base::json none;
+	base::json result;
+	base::writer error;
+	media::film one;
+	media::film two;
+
+	if ( !host::process_available ( ) )
+		return true;
+
+	media::sound made;
+	base::list < uint8_t > file;
+	base::writer tone;
+
+	temp_path ( "slate_proof_whole.mp4", whole );
+	temp_path ( "slate_proof_split.mp4", split );
+	temp_path ( "slate_proof_slices.wav", tone );
+	host::remove_file ( whole.get ( ) );
+	host::remove_file ( split.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	sound_tone ( made, 48000, 2, 440.0f, 4.0f, 0.5f );
+
+	if ( !media::wav_write ( made, 16, file ) || !host::write_file ( tone.get ( ), file.data ( ), file.count ( ) ) )
+		return false;
+
+	script.add ( "comp_create name=Slices width=96 height=64 duration=4 rate=30\nlayer_add_solid name=Ground color=#203040 width=96 height=64\nlayer_add_shape name=Disc shape=ellipse width=30 color=#e6c34a\nkey_add property=position time=0 value=10,32\nkey_add property=position time=4 value=86,32\nfootage_import path=\"" ).add ( tone.get ( ) ).add ( "\"\nlayer_add_footage footage=slate_proof_slices.wav\nrender_add path=\"" ).add ( whole.get ( ) ).add ( "\"\nrender_start here=true" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	output::queue_reset ( );
+	script.clear ( );
+	script.add ( "render_add path=\"" ).add ( split.get ( ) ).add ( "\"" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	output::handoff_allowed = true;
+	none.kind = base::json_kind::OBJECT;
+
+	bool handed = actions::registry_call ( "render_start", none, result, error ) && base::json_flag ( result, "background", false );
+	bool sliced = handed && ( host::share_cores ( ) < 2 || output::handoff_now.tasks.count ( ) == output::parts_count ( output::queue_now.jobs [ 0 ], output::handoff_now.slots ) + 1 );
+	double began = host::seconds_now ( );
+
+	while ( output::handoff_now.active && host::seconds_now ( ) - began < 120.0 ) {
+		output::handoff_step ( );
+		host::sleep_for ( 0.02 );
+	}
+
+	output::handoff_allowed = false;
+
+	if ( output::handoff_now.active )
+		output::handoff_stop ( );
+
+	bool finished = output::queue_now.jobs [ 0 ].state == output::job_state::DONE && output::queue_now.jobs [ 0 ].done == 120;
+	bool read = host::read_file ( whole.get ( ), one.file ) && media::mov_read ( one ) && host::read_file ( split.get ( ), two.file ) && media::mov_read ( two );
+	bool counted = read && one.frames.count ( ) == 120 && two.frames.count ( ) == 120 && two.width == 96 && two.height == 64;
+	bool heard = read && two.audio.rate == 48000 && media::sound_frames ( two.audio ) > 0 && media::sound_frames ( two.audio ) == media::sound_frames ( one.audio );
+
+	for ( int32_t i = 0; heard && i < one.audio.samples.count ( ); i += 997 )
+		heard = base::absolute ( one.audio.samples [ i ] - two.audio.samples [ i ] ) < 0.001f;
+	bool tidy = true;
+	double worst = 0.0;
+	for ( int32_t f = 0; counted && f < 120; f++ ) {
+		media::picture a;
+		media::picture b;
+		double total = 0.0;
+
+		if ( !media::film_picture ( one, f, a ) || !media::film_picture ( two, f, b ) || a.rgba.count ( ) != b.rgba.count ( ) ) {
+			counted = false;
+
+			break;
+		}
+
+		for ( int32_t i = 0; i < a.rgba.count ( ); i++ )
+			total += base::magnitude ( static_cast < int32_t > ( a.rgba [ i ] ) - static_cast < int32_t > ( b.rgba [ i ] ) );
+
+		worst = base::most ( worst, total / static_cast < double > ( a.rgba.count ( ) ) );
+	}
+
+	for ( int32_t k = 0; k < output::parts_most; k++ ) {
+		base::writer path;
+
+		output::parts_path ( output::queue_now.jobs [ 0 ], k, path );
+		tidy = tidy && !host::file_exists ( path.get ( ) );
+	}
+
+	host::remove_file ( whole.get ( ) );
+	host::remove_file ( split.get ( ) );
+	host::remove_file ( tone.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return sliced && finished && counted && heard && worst < 6.0 && tidy;
 }
 
 bool proof::exports_set_resolution_and_rate ( ) {

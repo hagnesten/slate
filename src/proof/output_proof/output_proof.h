@@ -15,6 +15,8 @@ namespace proof {
 
 	bool renders_run_in_another_process ( );
 
+	bool renders_split_across_processes ( );
+
 	bool scenes_found_in_a_movie ( );
 
 	bool queue_writes_h264_movies ( );

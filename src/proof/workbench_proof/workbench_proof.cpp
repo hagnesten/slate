@@ -3,6 +3,8 @@
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/bin/bin.h"
+#include "workbench/views/timeline/timeline.h"
+#include "studio/widgets/scroller/scroller.h"
 #include "draw/blend/blend.h"
 #include "comp/compose/compose.h"
 #include "studio/capture/capture.h"
@@ -749,4 +751,118 @@ bool proof::viewer_fits_inside_its_room ( ) {
 		return false;
 
 	return tall.w == 268.0f && tall.h == 150.0f && none.w == 0.0f;
+}
+
+void proof::pointer_wheel ( draw::surface& page, float x, float y, float wheel, float across, bool ctrl, bool shift, double time ) {
+	studio::pointer mouse;
+
+	mouse.inside = true;
+	mouse.x = x;
+	mouse.y = y;
+	mouse.wheel = wheel;
+	mouse.wheel_across = across;
+	mouse.wheel_ctrl = ctrl;
+	mouse.wheel_shift = shift;
+	studio::stage_begin ( page, mouse, time );
+	studio::frame_draw ( );
+	studio::stage_end ( );
+}
+
+bool proof::lists_scroll_with_wheel_and_bar ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer script;
+	base::writer out;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::timeline_now = workbench::timeline_state { };
+	workbench::bin_now.scroll = 0.0f;
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1440, 900 );
+
+	for ( int32_t i = 0; i < 30; i++ )
+		script.add ( "comp_create name=Spare" ).number ( i ).add ( " width=64 height=64\n" );
+
+	script.add ( "comp_create name=Long width=64 height=64 rate=10 duration=60\n" );
+
+	for ( int32_t i = 0; i < 40; i++ )
+		script.add ( "layer_add_solid name=Strip" ).number ( i ).add ( "\n" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	comp::composition* open = comp::project_find ( "Long" );
+	uint64_t chosen = comp::project_now.selected;
+	draw::rect row;
+	double time = 0.0;
+
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, time );
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, time += 1.0 );
+
+	if ( !open || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( open->layers [ 0 ].id ), studio::stage_id ( "spot_layer" ) ), row ) )
+		return false;
+
+	float lane_x = row.x + row.w - studio::px ( 120.0f );
+	float lane_y = row.y + row.h * 0.5f;
+
+	pointer_wheel ( page, lane_x, lane_y, -3.0f, 0.0f, false, false, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+
+	draw::rect gone;
+	bool scrolled = workbench::timeline_now.down == base::round ( studio::px ( studio::scroll_step ) * 3.0f ) && !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( open->layers [ 0 ].id ), studio::stage_id ( "spot_layer" ) ), gone );
+
+	pointer_wheel ( page, lane_x, lane_y, 2.0f, 0.0f, true, false, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+
+	bool zoomed = base::absolute ( workbench::timeline_now.zoom - 1.5625f ) < 0.001f && workbench::timeline_now.across > 0.0f && workbench::timeline_now.down > 0.0f;
+	float across = workbench::timeline_now.across;
+
+	pointer_wheel ( page, lane_x, lane_y, -1.0f, 0.0f, false, true, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+	pointer_frame ( page, lane_x, lane_y, false, false, false, time += 1.0 );
+
+	bool shifted = workbench::timeline_now.across > across;
+	float down = workbench::timeline_now.down;
+	float bar_x = row.x + row.w + studio::px ( 4.0f );
+
+	pointer_frame ( page, bar_x, row.y + studio::px ( 40.0f ), true, true, false, time += 1.0 );
+	pointer_frame ( page, bar_x, row.y + studio::px ( 120.0f ), true, false, false, time += 0.01 );
+	pointer_frame ( page, bar_x, row.y + studio::px ( 120.0f ), false, false, true, time += 0.01 );
+	pointer_frame ( page, bar_x, row.y + studio::px ( 120.0f ), false, false, false, time += 1.0 );
+
+	bool dragged = workbench::timeline_now.down > down && comp::project_now.selected == chosen;
+	comp::composition* spare = comp::project_find ( "Spare0" );
+	draw::rect line;
+
+	if ( !spare || !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( spare->id ), studio::stage_id ( "bin_row" ) ), line ) )
+		return false;
+
+	pointer_wheel ( page, line.x + line.w * 0.5f, line.y + line.h * 0.5f, -2.0f, 0.0f, false, false, time += 1.0 );
+	pointer_frame ( page, line.x + line.w * 0.5f, line.y + line.h * 0.5f, false, false, false, time += 1.0 );
+	pointer_frame ( page, line.x + line.w * 0.5f, line.y + line.h * 0.5f, false, false, false, time += 1.0 );
+	pointer_frame ( page, line.x + line.w * 0.5f, line.y + line.h * 0.5f, false, false, false, time += 1.0 );
+
+	bool binned = workbench::bin_now.scroll > 0.0f && !studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( spare->id ), studio::stage_id ( "bin_row" ) ), gone );
+	bool told = actions::script_run ( "view_timeline zoom=4 start=10 row=5", out ) == 0;
+
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, time += 1.0 );
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, time += 1.0 );
+	told = told && workbench::timeline_now.zoom == 4.0f && workbench::timeline_now.down == studio::px ( 28.0f ) * 5.0f && workbench::timeline_now.across > 0.0f && workbench::timeline_now.start < 0.0;
+
+	actions::script_run ( "view_timeline fit=true row=0", out );
+	pointer_frame ( page, 700.0f, 800.0f, false, false, false, time += 1.0 );
+	told = told && workbench::timeline_now.zoom == 1.0f && workbench::timeline_now.across == 0.0f && workbench::timeline_now.down == 0.0f;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::timeline_now = workbench::timeline_state { };
+	workbench::bin_now.scroll = 0.0f;
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return scrolled && zoomed && shifted && dragged && binned && told;
 }
