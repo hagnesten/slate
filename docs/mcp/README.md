@@ -316,6 +316,7 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | Tool | Does |
 | --- | --- |
 | `slate_view_theme` | Switches between dark and light, or sets the one named. |
+| `slate_view_bin_search` | Shows only the bin items whose names contain `text`, ignoring case, and lists them; no text shows everything. The same filter as typing in the bin's Search field. |
 | `slate_view_motion` | Sets interface motion to full, reduced or off. |
 | `slate_view_workspace` | Shows a workspace. |
 | `slate_panel_place` | Puts a panel (`bin`, `inspector`, `timeline`, `effects`, `scopes`, `mixer`, `templates`, `character`, `tracker`, `queue`, `curves`, `nodes` or `none`) in the `left`, `right` or `bottom` slot of a workspace; a panel already shown elsewhere in it trades places. |
