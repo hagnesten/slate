@@ -383,6 +383,7 @@
     <ClCompile Include="src\output\queue\queue.cpp" />
     <ClCompile Include="src\plugins\plugin_actions\plugin_actions.cpp" />
     <ClCompile Include="src\plugins\plugin_effect\plugin_effect.cpp" />
+    <ClCompile Include="src\plugins\plugin_export\plugin_export.cpp" />
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
@@ -921,6 +922,7 @@
     <ClInclude Include="src\output\queue\queue.h" />
     <ClInclude Include="src\plugins\plugin_actions\plugin_actions.h" />
     <ClInclude Include="src\plugins\plugin_effect\plugin_effect.h" />
+    <ClInclude Include="src\plugins\plugin_export\plugin_export.h" />
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />

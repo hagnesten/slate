@@ -9,6 +9,7 @@
 #include "media/video/prores/prores.h"
 #include "media/video/vc3/vc3.h"
 #include "media/video/vp8_encode/vp8_encode.h"
+#include "plugins/plugin_export/plugin_export.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -187,6 +188,7 @@ void output::queue_fail ( job& which, const char* note ) {
 
 	which.state = job_state::FAILED;
 	which.note = base::text ( note );
+	plugins::export_drop ( which.id );
 	host::stream_close ( which.film.disk.out );
 	host::stream_close ( which.movie.disk.out );
 	host::stream_close ( which.reel.disk.out );
@@ -224,7 +226,15 @@ bool output::queue_frame ( job& which ) {
 	comp::layer_guides_now = true;
 	queue_shape ( which, frame );
 
-	if ( which.format.is ( "gif" ) ) {
+	if ( which.codec.is ( "plugin" ) ) {
+		base::writer note;
+
+		if ( !plugins::export_frame ( which.id, which.format.get ( ), which.path.get ( ), which.done, which.total, rate, frame, which.space, note ) ) {
+			queue_fail ( which, note.get ( ) );
+
+			return false;
+		}
+	} else if ( which.format.is ( "gif" ) ) {
 		base::list < uint32_t > pixels;
 
 		if ( which.done == 0 ) {
@@ -417,6 +427,16 @@ bool output::queue_frame ( job& which ) {
 
 	if ( which.done < which.total )
 		return true;
+
+	if ( which.codec.is ( "plugin" ) ) {
+		base::writer note;
+
+		if ( !plugins::export_finish ( which.id, note ) ) {
+			queue_fail ( which, note.get ( ) );
+
+			return false;
+		}
+	}
 
 	if ( which.format.is ( "gif" ) ) {
 		media::gif_end ( which.film );

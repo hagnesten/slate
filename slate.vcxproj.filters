@@ -1228,6 +1228,9 @@
     <Filter Include="src\plugins\plugin_effect">
       <UniqueIdentifier>{31C71B3A-2FAA-4C6E-8F54-844C3A3CCE80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\plugin_export">
+      <UniqueIdentifier>{B12481D3-81D0-492D-A22F-B4F46768EF30}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\plugin_guard">
       <UniqueIdentifier>{A9CCDB54-84D5-46D8-9631-53DFF0E75821}</UniqueIdentifier>
     </Filter>
@@ -2828,6 +2831,9 @@
     </ClCompile>
     <ClCompile Include="src\plugins\plugin_effect\plugin_effect.cpp">
       <Filter>src\plugins\plugin_effect</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_export\plugin_export.cpp">
+      <Filter>src\plugins\plugin_export</Filter>
     </ClCompile>
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp">
       <Filter>src\plugins\plugin_guard</Filter>
@@ -4436,6 +4442,9 @@
     </ClInclude>
     <ClInclude Include="src\plugins\plugin_effect\plugin_effect.h">
       <Filter>src\plugins\plugin_effect</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_export\plugin_export.h">
+      <Filter>src\plugins\plugin_export</Filter>
     </ClInclude>
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h">
       <Filter>src\plugins\plugin_guard</Filter>

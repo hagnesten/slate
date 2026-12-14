@@ -132,10 +132,10 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 9 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/samples/sky_layer/sky_layer.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 9 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "sky_layer", "crash" };
+	const char* sources [ 10 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/samples/sky_layer/sky_layer.c", "sdk/samples/y4m_export/y4m_export.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 10 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "sky_layer", "y4m_export", "crash" };
 
-	for ( int32_t i = 0; i < 9; i++ ) {
+	for ( int32_t i = 0; i < 10; i++ ) {
 		base::writer target;
 		base::writer problem;
 
@@ -305,6 +305,32 @@ bool proof::plugins_build_load_and_render ( ) {
 	}
 
 	ok = ok && sky_layer && sky_drawn && sky_undone;
+
+	base::writer y4m_path;
+	base::writer y4m_script;
+	base::list < uint8_t > y4m_file;
+
+	temp_path ( "slate_proof_export.y4m", y4m_path );
+	y4m_script.add ( "comp_open comp=Plugged\nrender_add path=\"" ).add ( y4m_path.get ( ) ).add ( "\" from=0 to=0.5\nrender_start" );
+
+	bool exported = actions::script_run ( y4m_script.get ( ), out ) == 0 && host::read_file ( y4m_path.get ( ), y4m_file );
+	const char* y4m_head = "YUV4MPEG2 W320 H180 F10000:1000 Ip A1:1 C444 XCOLORRANGE=FULL\n";
+	int32_t head_size = base::length ( y4m_head );
+	int64_t frame_bytes = 6 + 320 * 180 * 3;
+	bool y4m_right = exported && y4m_file.count ( ) == head_size + frame_bytes * 5 && base::same ( y4m_file.data ( ), y4m_head, head_size ) && base::same ( y4m_file.data ( ) + head_size, "FRAME\n", 6 );
+	bool y4m_bright = y4m_right && y4m_file [ head_size + 6 + 90 * 320 + 160 ] > 240 && y4m_file [ head_size + 6 + 10 * 320 + 10 ] < 16;
+	bool y4m_refused = actions::script_run ( "render_add path=wrong.mov format=y4m", missing_out ) != 0;
+
+	host::remove_file ( y4m_path.get ( ) );
+
+	if ( !y4m_right || !y4m_bright || !y4m_refused ) {
+		base::writer said;
+
+		said.add ( "the y4m exporter: written " ).add ( exported ? "yes" : "no" ).add ( ", bytes " ).number ( y4m_file.count ( ) ).add ( ", picture " ).add ( y4m_bright ? "yes" : "no" ).add ( ", refused " ).add ( y4m_refused ? "yes" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && y4m_right && y4m_bright && y4m_refused;
 	ok = actions::script_run ( "viewer_tool tool=select\nplugin_enable plugin=\"Test Crash\" on=true", out ) == 0 && ok;
 	ok = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true\nlayer_remove layer=\"Quick box\"\nlayer_remove layer=\"Quick title\"", out ) == 0 && ok;
 	ok = actions::script_run ( "fx_test_crash layer=Back where=0", out ) == 0 && ok;

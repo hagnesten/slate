@@ -24,6 +24,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `menu_items`, `menu_item_count` | The menu items it adds, at most 32 |
 | `tools`, `tool_count` | The viewer tools it adds, at most 16 |
 | `layer_types`, `layer_type_count` | The layer types it adds, at most 16 |
+| `exporters`, `exporter_count` | The file formats it renders to, at most 16 |
 
 ## slate_effect
 
@@ -203,6 +204,28 @@ const slate_layer_type sky_types [ 1 ] = {
 ```
 
 Adding the layer is one undo step.
+
+## slate_exporter
+
+An exporter adds a file format to the render queue. `render_add path=clip.y4m` picks the exporter whose ending matches the path, or `format=<name>` names it; the job then renders like any other, in the window's queue, from scripts and over MCP. Slate opens the file and hands the plugin a `write` function, so the plugin needs no file access of its own.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique format name, as `render_add format=` takes it |
+| `about` | One sentence on the format |
+| `ending` | The file ending, such as `.y4m` |
+| `begin ( host, out )` | Called once before the first frame; may be 0 |
+| `frame ( host, out, picture, index )` | Called for every frame in order, `index` from 0 |
+| `finish ( host, out )` | Called once after the last frame; may be 0 |
+
+| `slate_export` | Meaning |
+| --- | --- |
+| `write ( sink, bytes, size )` | Appends bytes to the file; returns 0 when the disk refuses |
+| `sink` | Pass it back to `write` |
+| `width`, `height`, `rate`, `frames` | The size of each frame, frames per second and how many frames come |
+| `user` | The plugin's own pointer, kept between calls |
+
+Frames arrive as four floats per pixel from 0 to 1, red, green, blue and alpha, rows from the top, without premultiplied alpha and encoded for the job's color space (sRGB unless `render_add space=` says otherwise), the same values Slate writes into its PNG files. Each function returns 1, or 0 to stop the render; a failed render removes the file. A crash is caught, the plugin is turned off and the job fails with the crash as its note.
 
 ## Rules
 

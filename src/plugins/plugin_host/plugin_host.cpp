@@ -7,6 +7,7 @@
 #include "plugins/plugin_menus/plugin_menus.h"
 #include "plugins/plugin_tools/plugin_tools.h"
 #include "plugins/plugin_layers/plugin_layers.h"
+#include "plugins/plugin_export/plugin_export.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -307,6 +308,30 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->exporter_count < 0 || table->exporter_count > 16 || ( table->exporter_count > 0 && !table->exporters ) ) {
+		problem.add ( "the plugin's list of exporters is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->exporter_count; i++ ) {
+		const slate_exporter& one = table->exporters [ i ];
+		int32_t other_plugin = -1;
+		int32_t other_part = -1;
+
+		if ( !one.name || !one.name [ 0 ] || !one.frame || !one.ending || one.ending [ 0 ] != '.' || !one.ending [ 1 ] ) {
+			problem.add ( "exporter " ).number ( i + 1 ).add ( " is missing its name, its frame function or a file ending such as .ppm" );
+
+			return false;
+		}
+
+		if ( exporter_find ( one.name, other_plugin, other_part ) ) {
+			problem.add ( "an exporter named " ).add ( one.name ).add ( " already exists" );
+
+			return false;
+		}
+	}
+
 	if ( table->layer_type_count < 0 || table->layer_type_count > 16 || ( table->layer_type_count > 0 && !table->layer_types ) ) {
 		problem.add ( "the plugin's list of layer types is not valid" );
 
@@ -395,6 +420,7 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 	made.actions = table->action_count;
 	made.importers = table->importer_count;
 	made.panels = table->panel_count;
+	made.exporters = table->exporter_count;
 
 	for ( int32_t i = 0; i < table->effect_count; i++ )
 		plugin_effect_add ( index, i );

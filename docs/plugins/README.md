@@ -17,6 +17,7 @@ A plugin is a shared library with the ending `.slx`: a DLL on Windows, a `.so` o
 - **Transitions and generators**, which are effects too: a transition hides the layer as a `completion` setting goes from 0 to 100, and a generator ignores the picture it is given.
 - **Actions**, which Slate lists with its own and offers over MCP as `slate_<name>`. An action gets its arguments as JSON and can run any of Slate's actions through the host.
 - **Importers** for still-picture formats Slate does not read itself, used for single pictures and numbered sequences.
+- **Exporters** that add file formats to the render queue, picked by the file ending or by name.
 - **Panels** with headings, text, buttons, checkboxes and sliders, shown as tabs in the Plugin panels view and pressed from scripts with `plugin_panel_press`.
 - **Menu items** in Slate's File, Edit, Composition, Layer, Effect, Animation, View, Window and Help menus, alone or in a submenu, each running an action with arguments filled in.
 - **Viewer tools**, shown next to Pen in the viewer's bar, which get the press, every drag step and the release in composition pixels, each gesture one undo step.
@@ -81,4 +82,4 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 
 ## Not yet
 
-The interface will grow in later versions with movie importers and exporters and GPU paths for effects.
+The interface will grow in later versions with movie importers and GPU paths for effects.

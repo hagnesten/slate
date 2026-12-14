@@ -396,6 +396,7 @@ SOURCES = \
 	src/output/queue/queue.cpp \
 	src/plugins/plugin_actions/plugin_actions.cpp \
 	src/plugins/plugin_effect/plugin_effect.cpp \
+	src/plugins/plugin_export/plugin_export.cpp \
 	src/plugins/plugin_guard/plugin_guard.cpp \
 	src/plugins/plugin_host/plugin_host.cpp \
 	src/plugins/plugin_import/plugin_import.cpp \
@@ -934,6 +935,7 @@ HEADERS = \
 	src/output/queue/queue.h \
 	src/plugins/plugin_actions/plugin_actions.h \
 	src/plugins/plugin_effect/plugin_effect.h \
+	src/plugins/plugin_export/plugin_export.h \
 	src/plugins/plugin_guard/plugin_guard.h \
 	src/plugins/plugin_host/plugin_host.h \
 	src/plugins/plugin_import/plugin_import.h \

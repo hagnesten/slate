@@ -9,6 +9,7 @@ The samples live in [sdk/samples](../../sdk/samples), one C file each, built wit
 | [beat_pulse](../../sdk/samples/beat_pulse/beat_pulse.c) | Effect `fx_sample_beat_pulse` with strength, window and base | A beat-reactive effect: `host->loudness` measures the sound just before each frame and brightens the picture with it |
 | [ppm_import](../../sdk/samples/ppm_import/ppm_import.c) | Importer for `.ppm`, `.pgm` and `.pnm` | An importer: text and binary portable pixmaps, color and grey, 8 and 16 bits, read without any help from Slate |
 | [star_field](../../sdk/samples/star_field/star_field.c) | Action `sample_star_field` (`slate_sample_star_field` over MCP) with count and seed | An MCP action that builds layers by calling Slate's own actions through `host->call`, as one undo step, and two menu items under Layer > Star field that run it with different counts |
+| [y4m_export](../../sdk/samples/y4m_export/y4m_export.c) | Exporter `y4m` for `.y4m` files | An exporter: uncompressed YUV4MPEG2 video, 8-bit 4:4:4 full range with BT.709 colors, which ffmpeg and most players read |
 | [sky_layer](../../sdk/samples/sky_layer/sky_layer.c) | Generator `fx_sample_sky` and layer types Sky and Night sky (`layer_add_sky`, `layer_add_night_sky`) | Layer types: one with the effect's defaults and one with its own settings, both under Layer > New plugin layer |
 | [spot_tool](../../sdk/samples/spot_tool/spot_tool.c) | Viewer tool `sample_spot` (Spot) | A tool: drag out from a center to draw a round spot as wide as the drag, orange with Shift |
 | [quick_panel](../../sdk/samples/quick_panel/quick_panel.c) | Panel `quick_layers` | A panel: two buttons side by side that add a title or a box, a checkbox and a slider whose values the plugin keeps, and a line of text it updates |
@@ -25,6 +26,7 @@ The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which cra
 | ppm_import | A binary color pixmap and a text grey one decode to the right sizes and linear values, and a pixmap with no pixels is refused |
 | star_field | The action adds three layers to the composition; the A few stars menu item sits in Layer > Star field, adds twelve and goes away with one undo |
 | quick_panel | Pressing Title and Box with `plugin_panel_press` adds the two layers, and pressing a label the panel does not have is refused |
+| y4m_export | Five frames of a 320 by 180 composition at 10 fps make a file with the exact header and size, the white dot bright and the corner black in the first frame's luma, and a `.mov` path with `format=y4m` is refused |
 | sky_layer | Night sky adds one layer with the sky effect as one undo step, dark at the top and lighter toward the horizon |
 | spot_tool | A drag from 100,50 adds Spot 1 centered there, and one undo removes it |
 | crash | Each of the five crashes (worker thread, calling thread, action, panel, tool) is caught, the plugin is off afterwards, and the glow on the same composition still renders |

@@ -161,6 +161,25 @@ typedef struct slate_layer_type {
 	const char* settings;
 } slate_layer_type;
 
+typedef struct slate_export {
+	void* sink;
+	int ( *write ) ( void* sink, const void* bytes, long long size );
+	int width;
+	int height;
+	double rate;
+	int frames;
+	void* user;
+} slate_export;
+
+typedef struct slate_exporter {
+	const char* name;
+	const char* about;
+	const char* ending;
+	int ( *begin ) ( const slate_host* host, slate_export* out );
+	int ( *frame ) ( const slate_host* host, slate_export* out, const slate_image* picture, int index );
+	int ( *finish ) ( const slate_host* host, slate_export* out );
+} slate_exporter;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -179,6 +198,8 @@ typedef struct slate_plugin {
 	int tool_count;
 	const slate_layer_type* layer_types;
 	int layer_type_count;
+	const slate_exporter* exporters;
+	int exporter_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

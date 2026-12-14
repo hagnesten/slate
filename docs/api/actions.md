@@ -664,7 +664,7 @@ Takes no arguments.
 | --- | --- | --- | --- |
 | `comp` | text | no | Composition name; the open one when left out |
 | `path` | text | no | File to write: movie.mp4, movie.mov, movie.mkv, movie.mxf, movie.webm, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset |
-| `format` | text | no | mp4, mov, mkv, mxf, webm, avi, gif, png, jpg, tif or exr; taken from the path when left out |
+| `format` | text | no | mp4, mov, mkv, mxf, webm, avi, gif, png, jpg, tif, exr or a plugin exporter's name; taken from the path when left out |
 | `codec` | text | no | Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, and for mov or mxf dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444, and vp8 for webm; h264 for mp4 and mkv, dnxhr_hq for mxf, vp8 for webm, jpeg otherwise when left out |
 | `quality` | number | no | Picture quality for movies and jpg, 1 to 100; 90 when left out |
 | `progressive` | true or false | no | true writes progressive JPEG files that sharpen as they load |

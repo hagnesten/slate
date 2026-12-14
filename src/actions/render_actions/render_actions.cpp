@@ -7,6 +7,7 @@
 #include "output/keep/keep.h"
 #include "output/handoff/handoff.h"
 #include "output/parts/parts.h"
+#include "plugins/plugin_export/plugin_export.h"
 #include "host/clock/clock.h"
 #include "host/process/process.h"
 #include "comp/project/project.h"
@@ -247,15 +248,30 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	bool as_webm = size > 5 && base::equal_loose ( path + size - 5, ".webm" );
 	bool as_exr = size > 4 && base::equal_loose ( path + size - 4, ".exr" );
 	bool as_tif = size > 4 && base::equal_loose ( path + size - 4, ".tif" );
-	const char* format = base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : as_mxf ? "mxf" : as_webm ? "webm" : "png" );
-	const char* codec = base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : base::equal ( format, "mxf" ) ? "dnxhr_hq" : base::equal ( format, "webm" ) ? "vp8" : "jpeg" );
+	int32_t export_plugin = -1;
+	int32_t export_part = -1;
+	bool by_plugin = base::json_find ( args, "format" ) ? plugins::exporter_find ( base::json_text ( args, "format", "" ), export_plugin, export_part ) : plugins::exporter_for_path ( path, export_plugin, export_part );
+	const char* format = by_plugin ? plugins::plugins_now.loaded [ export_plugin ].table->exporters [ export_part ].name : base::json_text ( args, "format", as_gif ? "gif" : as_jpg ? "jpg" : as_exr ? "exr" : as_tif ? "tif" : as_avi ? "avi" : as_mov ? "mov" : as_mp4 ? "mp4" : as_mkv ? "mkv" : as_mxf ? "mxf" : as_webm ? "webm" : "png" );
+	const char* codec = by_plugin ? "plugin" : base::json_text ( args, "codec", preset ? kind.codec : base::equal ( format, "mp4" ) || base::equal ( format, "mkv" ) ? "h264" : base::equal ( format, "mxf" ) ? "dnxhr_hq" : base::equal ( format, "webm" ) ? "vp8" : "jpeg" );
 	double from = base::json_number ( args, "from", comp::composition_work_start ( *in ) );
 	double to = base::json_number ( args, "to", comp::composition_work_end ( *in ) );
 	double scale = base::json_number ( args, "scale", preset ? static_cast < double > ( output::preset_now.scale ) : 100.0 );
 	double quality = base::json_number ( args, "quality", preset ? static_cast < double > ( output::preset_now.quality ) : 90.0 );
 
-	if ( !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) && !base::equal ( format, "mxf" ) && !base::equal ( format, "webm" ) ) {
-		error.add ( "format must be mp4, mov, mkv, mxf or avi (a movie with sound), webm (VP8 picture only), gif, or png, jpg, tif or exr (a numbered picture sequence)" );
+	if ( by_plugin && !plugins::plugins_now.loaded [ export_plugin ].enabled ) {
+		error.add ( "the plugin with the exporter " ).add ( format ).add ( " is turned off" );
+
+		return false;
+	}
+
+	if ( by_plugin && !base::ends_loose ( path, plugins::plugins_now.loaded [ export_plugin ].table->exporters [ export_part ].ending ) ) {
+		error.add ( "path must end in " ).add ( plugins::plugins_now.loaded [ export_plugin ].table->exporters [ export_part ].ending ).add ( " for the exporter " ).add ( format );
+
+		return false;
+	}
+
+	if ( !by_plugin && !base::equal ( format, "gif" ) && !base::equal ( format, "png" ) && !base::equal ( format, "jpg" ) && !base::equal ( format, "exr" ) && !base::equal ( format, "tif" ) && !base::equal ( format, "avi" ) && !base::equal ( format, "mov" ) && !base::equal ( format, "mp4" ) && !base::equal ( format, "mkv" ) && !base::equal ( format, "mxf" ) && !base::equal ( format, "webm" ) ) {
+		error.add ( "format must be mp4, mov, mkv, mxf or avi (a movie with sound), webm (VP8 picture only), gif, png, jpg, tif or exr (a numbered picture sequence), or the name of a plugin exporter" );
 
 		return false;
 	}
@@ -266,7 +282,7 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 		return false;
 	}
 
-	if ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) || ( base::equal ( format, "mxf" ) && !as_mxf ) || ( base::equal ( format, "webm" ) && !as_webm ) ) {
+	if ( !by_plugin && ( ( base::equal ( format, "gif" ) && !as_gif ) || ( base::equal ( format, "png" ) && !as_png ) || ( base::equal ( format, "jpg" ) && !as_jpg ) || ( base::equal ( format, "exr" ) && !as_exr ) || ( base::equal ( format, "tif" ) && !as_tif ) || ( base::equal ( format, "avi" ) && !as_avi ) || ( base::equal ( format, "mov" ) && !as_mov ) || ( base::equal ( format, "mp4" ) && !as_mp4 ) || ( base::equal ( format, "mkv" ) && !as_mkv ) || ( base::equal ( format, "mxf" ) && !as_mxf ) || ( base::equal ( format, "webm" ) && !as_webm ) ) ) {
 		error.add ( "path must end in ." ).add ( format ).add ( "; for a sequence, # marks the frame number, as in shot_####.png" );
 
 		return false;
@@ -284,7 +300,7 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 
 	bool vp8 = base::equal ( codec, "vp8" );
 
-	if ( ( !coded && !prores && !vp8 && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov && !( vc3 && as_mxf ) ) || ( as_mxf && !vc3 ) || vp8 != as_webm ) {
+	if ( !by_plugin && ( ( !coded && !prores && !vp8 && !base::equal ( codec, "jpeg" ) ) || ( coded && !as_mov && !as_mp4 && !as_mkv ) || ( !coded && as_mp4 ) || ( prores && !as_mov && !( vc3 && as_mxf ) ) || ( as_mxf && !vc3 ) || vp8 != as_webm ) ) {
 		error.add ( "codec must be jpeg, h264, prores (prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq), dnxhr (dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx, dnxhr_444) or vp8; h264 goes in mp4, mov or mkv files, prores only in mov, dnxhr in mov or mxf, vp8 only in webm, mp4 files only hold h264 and mxf files only dnxhr" );
 
 		return false;
@@ -302,7 +318,7 @@ bool actions::render_add ( const base::json& args, base::json& result, base::wri
 	int32_t height = preset ? output::preset_now.height : 0;
 	double rate = preset ? output::preset_now.rate : 0.0;
 	int32_t fit = preset ? output::preset_now.fit : 0;
-	bool still = base::equal ( format, "png" ) || base::equal ( format, "jpg" ) || base::equal ( format, "exr" ) || base::equal ( format, "tif" ) || base::equal ( format, "gif" );
+	bool still = by_plugin || base::equal ( format, "png" ) || base::equal ( format, "jpg" ) || base::equal ( format, "exr" ) || base::equal ( format, "tif" ) || base::equal ( format, "gif" );
 
 	if ( !render_shape_args ( args, width, height, rate, fit, error ) )
 		return false;
@@ -731,7 +747,7 @@ void actions::render_actions_add ( ) {
 
 	with_text ( add, "comp", false, "Composition name; the open one when left out" );
 	with_text ( add, "path", false, "File to write: movie.mp4, movie.mov, movie.mkv, movie.mxf, movie.webm, movie.avi, movie.gif, or shot_####.png or shot_####.jpg where # is the frame number. Left out, the file is named after the composition and written with the output settings from render_preset" );
-	with_text ( add, "format", false, "mp4, mov, mkv, mxf, webm, avi, gif, png, jpg, tif or exr; taken from the path when left out" );
+	with_text ( add, "format", false, "mp4, mov, mkv, mxf, webm, avi, gif, png, jpg, tif, exr or a plugin exporter's name; taken from the path when left out" );
 	with_text ( add, "codec", false, "Picture coding for movies: jpeg, h264, or for mov prores_proxy, prores_lt, prores_422, prores_hq, prores_4444, prores_4444xq, and for mov or mxf dnxhr_lb, dnxhr_sq, dnxhr_hq, dnxhr_hqx or dnxhr_444, and vp8 for webm; h264 for mp4 and mkv, dnxhr_hq for mxf, vp8 for webm, jpeg otherwise when left out" );
 	with_number ( add, "quality", false, "Picture quality for movies and jpg, 1 to 100; 90 when left out" );
 	with_flag ( add, "progressive", false, "true writes progressive JPEG files that sharpen as they load" );
