@@ -44,6 +44,7 @@ SOURCES = \
 	src/actions/arrange_actions/arrange_actions.cpp \
 	src/actions/assist_actions/assist_actions.cpp \
 	src/actions/audio_actions/audio_actions.cpp \
+	src/actions/beat_actions/beat_actions.cpp \
 	src/actions/bus_actions/bus_actions.cpp \
 	src/actions/caption_actions/caption_actions.cpp \
 	src/actions/color_actions/color_actions.cpp \
@@ -263,6 +264,7 @@ SOURCES = \
 	src/media/sound/aac_sbr_bands/aac_sbr_bands.cpp \
 	src/media/sound/aac_sbr_qmf/aac_sbr_qmf.cpp \
 	src/media/sound/aac_sbr_read/aac_sbr_read.cpp \
+	src/media/sound/beat_grid/beat_grid.cpp \
 	src/media/sound/clip/clip.cpp \
 	src/media/sound/flac/flac.cpp \
 	src/media/sound/listen/listen.cpp \
@@ -387,6 +389,7 @@ SOURCES = \
 	src/proof/anim_proof/anim_proof.cpp \
 	src/proof/av1_proof/av1_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
+	src/proof/beat_proof/beat_proof.cpp \
 	src/proof/bus_proof/bus_proof.cpp \
 	src/proof/comp_proof/comp_proof.cpp \
 	src/proof/draw_proof/draw_proof.cpp \
@@ -483,6 +486,7 @@ HEADERS = \
 	src/actions/arrange_actions/arrange_actions.h \
 	src/actions/assist_actions/assist_actions.h \
 	src/actions/audio_actions/audio_actions.h \
+	src/actions/beat_actions/beat_actions.h \
 	src/actions/bus_actions/bus_actions.h \
 	src/actions/caption_actions/caption_actions.h \
 	src/actions/color_actions/color_actions.h \
@@ -714,6 +718,7 @@ HEADERS = \
 	src/media/sound/aac_sbr_state/aac_sbr_state.h \
 	src/media/sound/aac_sbr_tables/aac_sbr_tables.h \
 	src/media/sound/aac_tables/aac_tables.h \
+	src/media/sound/beat_grid/beat_grid.h \
 	src/media/sound/clip/clip.h \
 	src/media/sound/flac/flac.h \
 	src/media/sound/listen/listen.h \
@@ -855,6 +860,7 @@ HEADERS = \
 	src/proof/av1_proof/av1_proof.h \
 	src/proof/av1_samples/av1_samples.h \
 	src/proof/base_proof/base_proof.h \
+	src/proof/beat_proof/beat_proof.h \
 	src/proof/bus_proof/bus_proof.h \
 	src/proof/comp_proof/comp_proof.h \
 	src/proof/draw_proof/draw_proof.h \
