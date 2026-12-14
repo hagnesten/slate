@@ -33,7 +33,7 @@ void workbench::viewer_handles_draw ( comp::composition& open, const comp::layer
 		float cx = 0.0f;
 		float cy = 0.0f;
 
-		comp::handle_spot ( which, corners [ i ], lx, ly );
+		comp::handle_spot ( open, which, open.time, corners [ i ], lx, ly );
 		draw::affine_apply ( place, lx, ly, cx, cy );
 		sx [ i ] = viewer_screen_x ( cx );
 		sy [ i ] = viewer_screen_y ( cy );
@@ -50,7 +50,7 @@ void workbench::viewer_handles_draw ( comp::composition& open, const comp::layer
 		float cx = 0.0f;
 		float cy = 0.0f;
 
-		comp::handle_spot ( which, static_cast < comp::handle_kind > ( k ), lx, ly );
+		comp::handle_spot ( open, which, open.time, static_cast < comp::handle_kind > ( k ), lx, ly );
 		draw::affine_apply ( place, lx, ly, cx, cy );
 
 		draw::rect box { base::round ( viewer_screen_x ( cx ) - size * 0.5f ), base::round ( viewer_screen_y ( cy ) - size * 0.5f ), size, size };

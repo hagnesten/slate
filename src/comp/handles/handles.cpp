@@ -1,9 +1,12 @@
 #include "comp/handles/handles.h"
 #include "comp/compose/compose.h"
+#include "comp/letters/letters.h"
 #include "comp/layer/layer.h"
 #include "comp/property/property.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+
+comp::handle_text_cache comp::handle_text_now;
 
 const char* const comp::handle_names [ handle_count ] = { "none", "move", "anchor", "rotate", "top_left", "top", "top_right", "right", "bottom_right", "bottom", "bottom_left", "left" };
 
@@ -37,13 +40,77 @@ float comp::handle_height ( const layer& which ) {
 	return tall > 0.0f ? tall : 100.0f;
 }
 
-void comp::handle_spot ( const layer& which, handle_kind kind, float& x, float& y ) {
+bool comp::handle_text_box ( const composition& in, const layer& which, double time, float* box ) {
+	letters_style style;
+	base::text words;
+	handle_text_cache& kept = handle_text_now;
+
+	text_style ( in, which, time, style );
+	text_words ( in, which, time, words );
+
+	bool same = kept.valid && kept.layer == which.id && kept.words.is ( words.get ( ) ? words.get ( ) : "" ) && kept.size == style.size && kept.tracking == style.tracking && kept.leading == style.leading && kept.align == style.align && kept.bold == style.bold && kept.font.is ( style.font ? style.font : "" );
+
+	if ( !same ) {
+		draw::outline shape;
+		letters_style plain;
+
+		plain.size = style.size;
+		plain.tracking = style.tracking;
+		plain.leading = style.leading;
+		plain.align = style.align;
+		plain.bold = style.bold;
+		plain.underline = style.underline;
+		plain.font = style.font;
+		plain.font_style = style.font_style;
+		letters_outline ( words.get ( ) ? words.get ( ) : "", plain, shape );
+		kept.layer = which.id;
+		kept.words = base::text ( words.get ( ) ? words.get ( ) : "" );
+		kept.size = style.size;
+		kept.tracking = style.tracking;
+		kept.leading = style.leading;
+		kept.align = style.align;
+		kept.bold = style.bold;
+		kept.font = base::text ( style.font ? style.font : "" );
+		kept.box [ 0 ] = 1.0e30f;
+		kept.box [ 1 ] = 1.0e30f;
+		kept.box [ 2 ] = -1.0e30f;
+		kept.box [ 3 ] = -1.0e30f;
+
+		for ( int32_t i = 0; i < shape.xs.count ( ); i++ ) {
+			kept.box [ 0 ] = base::least ( kept.box [ 0 ], shape.xs [ i ] );
+			kept.box [ 1 ] = base::least ( kept.box [ 1 ], shape.ys [ i ] );
+			kept.box [ 2 ] = base::most ( kept.box [ 2 ], shape.xs [ i ] );
+			kept.box [ 3 ] = base::most ( kept.box [ 3 ], shape.ys [ i ] );
+		}
+
+		kept.valid = true;
+	}
+
+	if ( kept.box [ 2 ] < kept.box [ 0 ] || kept.box [ 3 ] < kept.box [ 1 ] )
+		return false;
+
+	for ( int32_t i = 0; i < 4; i++ )
+		box [ i ] = kept.box [ i ];
+
+	return true;
+}
+
+void comp::handle_spot ( const composition& in, const layer& which, double time, handle_kind kind, float& x, float& y ) {
 	const float across [ handle_count ] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.5f, 1.0f, 1.0f, 1.0f, 0.5f, 0.0f, 0.0f };
 	const float down [ handle_count ] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 1.0f, 1.0f, 0.5f };
 	bool centered = which.kind == layer_kind::SHAPE || which.kind == layer_kind::TEXT;
+	int32_t at = base::clamp ( static_cast < int32_t > ( kind ), 0, handle_count - 1 );
+	float box [ 4 ] = { };
+
+	if ( which.kind == layer_kind::TEXT && which.width <= 0.0f && handle_text_box ( in, which, time, box ) ) {
+		x = box [ 0 ] + across [ at ] * ( box [ 2 ] - box [ 0 ] );
+		y = box [ 1 ] + down [ at ] * ( box [ 3 ] - box [ 1 ] );
+
+		return;
+	}
+
 	float wide = handle_width ( which );
 	float tall = handle_height ( which );
-	int32_t at = base::clamp ( static_cast < int32_t > ( kind ), 0, handle_count - 1 );
 
 	x = ( across [ at ] - ( centered ? 0.5f : 0.0f ) ) * wide;
 	y = ( down [ at ] - ( centered ? 0.5f : 0.0f ) ) * tall;
@@ -142,7 +209,7 @@ void comp::handle_move ( const composition& in, const layer& which, double time,
 	float lx = cos_r * dx + sin_r * dy;
 	float ly = -sin_r * dx + cos_r * dy;
 
-	handle_spot ( which, kind, hx, hy );
+	handle_spot ( in, which, time, kind, hx, hy );
 
 	float reach_x = hx - start.anchor [ 0 ];
 	float reach_y = hy - start.anchor [ 1 ];
@@ -207,7 +274,7 @@ comp::handle_kind comp::handle_hit ( const composition& in, const layer& which, 
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		handle_spot ( which, static_cast < handle_kind > ( i ), lx, ly );
+		handle_spot ( in, which, time, static_cast < handle_kind > ( i ), lx, ly );
 		draw::affine_apply ( place, lx, ly, sx, sy );
 
 		if ( base::absolute ( comp_x - sx ) <= reach && base::absolute ( comp_y - sy ) <= reach )
@@ -225,8 +292,8 @@ comp::handle_kind comp::handle_hit ( const composition& in, const layer& which, 
 	float bottom = 0.0f;
 
 	draw::affine_apply ( inverse, comp_x, comp_y, lx, ly );
-	handle_spot ( which, handle_kind::TOP_LEFT, left, top );
-	handle_spot ( which, handle_kind::BOTTOM_RIGHT, right, bottom );
+	handle_spot ( in, which, time, handle_kind::TOP_LEFT, left, top );
+	handle_spot ( in, which, time, handle_kind::BOTTOM_RIGHT, right, bottom );
 
 	if ( lx >= left && lx <= right && ly >= top && ly <= bottom )
 		return handle_kind::MOVE;
@@ -238,7 +305,7 @@ comp::handle_kind comp::handle_hit ( const composition& in, const layer& which, 
 		float sx = 0.0f;
 		float sy = 0.0f;
 
-		handle_spot ( which, corners [ i ], cx, cy );
+		handle_spot ( in, which, time, corners [ i ], cx, cy );
 		draw::affine_apply ( place, cx, cy, sx, sy );
 
 		if ( ( comp_x - sx ) * ( comp_x - sx ) + ( comp_y - sy ) * ( comp_y - sy ) <= turn_reach * turn_reach )
@@ -265,8 +332,8 @@ comp::layer* comp::handle_pick ( composition& in, double time, float comp_x, flo
 			continue;
 
 		draw::affine_apply ( inverse, comp_x, comp_y, lx, ly );
-		handle_spot ( each, handle_kind::TOP_LEFT, left, top );
-		handle_spot ( each, handle_kind::BOTTOM_RIGHT, right, bottom );
+		handle_spot ( in, each, time, handle_kind::TOP_LEFT, left, top );
+		handle_spot ( in, each, time, handle_kind::BOTTOM_RIGHT, right, bottom );
 
 		if ( lx >= left && lx <= right && ly >= top && ly <= bottom )
 			return &each;

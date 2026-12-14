@@ -18,7 +18,7 @@ void comp::layer_bounds ( const composition& in, const layer& which, double time
 		float x = 0.0f;
 		float y = 0.0f;
 
-		handle_spot ( which, corner, lx, ly );
+		handle_spot ( in, which, time, corner, lx, ly );
 		draw::affine_apply ( place, lx, ly, x, y );
 		box [ 0 ] = base::least ( box [ 0 ], x );
 		box [ 1 ] = base::least ( box [ 1 ], y );

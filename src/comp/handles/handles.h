@@ -29,6 +29,21 @@ namespace comp {
 		float rotation [ 4 ] = { };
 	};
 
+	struct handle_text_cache {
+		uint64_t layer = 0;
+		base::text words;
+		float size = -1.0f;
+		float tracking = 0.0f;
+		float leading = 0.0f;
+		int32_t align = 0;
+		bool bold = false;
+		base::text font;
+		float box [ 4 ] = { };
+		bool valid = false;
+	};
+
+	extern handle_text_cache handle_text_now;
+
 	extern const char* const handle_names [ handle_count ];
 
 	bool handle_find ( const char* name, handle_kind& out );
@@ -39,7 +54,9 @@ namespace comp {
 
 	float handle_height ( const layer& which );
 
-	void handle_spot ( const layer& which, handle_kind kind, float& x, float& y );
+	bool handle_text_box ( const composition& in, const layer& which, double time, float* box );
+
+	void handle_spot ( const composition& in, const layer& which, double time, handle_kind kind, float& x, float& y );
 
 	void grip_read ( const composition& in, const layer& which, double time, grip& out );
 

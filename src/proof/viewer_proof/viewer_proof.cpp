@@ -16,6 +16,7 @@
 #include "comp/mask_edit/mask_edit.h"
 #include "actions/registry/registry.h"
 #include "base/strings/strings.h"
+#include "host/files/files.h"
 
 bool proof::viewer_controls_change_the_view ( ) {
 	base::writer out;
@@ -228,10 +229,73 @@ bool proof::viewer_corner ( const comp::composition& open, const char* name, com
 	if ( !found )
 		return false;
 
-	comp::handle_spot ( *found, kind, lx, ly );
+	comp::handle_spot ( open, *found, open.time, kind, lx, ly );
 	draw::affine_apply ( comp::layer_place ( open, *found, open.time ), lx, ly, x, y );
 
 	return true;
+}
+
+bool proof::text_handles_fit_the_words ( ) {
+	base::writer out;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+
+	bool made = actions::script_run ( "comp_create name=Words width=640 height=360 duration=1 rate=24\nlayer_add_text name=Wide text=\"WIDE TEXT\" size=80 color=#ffffff", out ) == 0;
+	comp::composition* open = comp::project_find ( "Words" );
+	float left = 0.0f;
+	float top = 0.0f;
+	float right = 0.0f;
+	float bottom = 0.0f;
+	bool found = made && open && viewer_corner ( *open, "Wide", comp::handle_kind::TOP_LEFT, left, top ) && viewer_corner ( *open, "Wide", comp::handle_kind::BOTTOM_RIGHT, right, bottom );
+	int32_t ink_left = 100000;
+	int32_t ink_top = 100000;
+	int32_t ink_right = -1;
+	int32_t ink_bottom = -1;
+
+	if ( found ) {
+		comp::layer_guides_now = false;
+		comp::compose_frame ( *open, 0.0, frame );
+		comp::layer_guides_now = true;
+	}
+
+	for ( int32_t y = 0; found && y < frame.height; y++ ) {
+		for ( int32_t x = 0; x < frame.width; x++ ) {
+			if ( frame.rgba [ ( static_cast < int64_t > ( y ) * frame.width + x ) * 4 ] < 0.5f )
+				continue;
+
+			ink_left = base::least ( ink_left, x );
+			ink_top = base::least ( ink_top, y );
+			ink_right = base::most ( ink_right, x + 1 );
+			ink_bottom = base::most ( ink_bottom, y + 1 );
+		}
+	}
+
+	bool fits = found && ink_right > 0 && base::absolute ( left - static_cast < float > ( ink_left ) ) < 4.0f && base::absolute ( right - static_cast < float > ( ink_right ) ) < 4.0f && base::absolute ( top - static_cast < float > ( ink_top ) ) < 4.0f && base::absolute ( bottom - static_cast < float > ( ink_bottom ) ) < 4.0f;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	args.kind = base::json_kind::OBJECT;
+	base::json_put ( args, "x", static_cast < double > ( ( left + right ) * 0.5f ) );
+	base::json_put ( args, "y", static_cast < double > ( ( top + bottom ) * 0.5f ) );
+
+	bool picked = fits && actions::registry_call ( "layer_handle_at", args, result, error ) && base::equal ( base::json_text ( result, "layer", "" ), "Wide" );
+
+	base::json_put ( args, "x", static_cast < double > ( left - 20.0f ) );
+
+	bool missed = picked && actions::registry_call ( "layer_handle_at", args, result, error ) && base::equal ( base::json_text ( result, "layer", "" ), "" );
+
+	if ( !fits || !missed ) {
+		base::writer said;
+
+		said.add ( "text box " ).fixed ( left, 1 ).letter ( ' ' ).fixed ( top, 1 ).letter ( ' ' ).fixed ( right, 1 ).letter ( ' ' ).fixed ( bottom, 1 ).add ( " ink " ).number ( ink_left ).letter ( ' ' ).number ( ink_top ).letter ( ' ' ).number ( ink_right ).letter ( ' ' ).number ( ink_bottom ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+
+	return fits && picked && missed;
 }
 
 bool proof::viewer_handles_drag_layers ( ) {
