@@ -399,8 +399,49 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 				break;
 			}
 
+			if ( c.out->dialect == style::JAVASCRIPT && compiler_state ( c ).tries > 0 ) {
+				compiler_fail ( c, at, "SyntaxError: yield inside try is not supported yet" );
+				break;
+			}
+
+			if ( made.whole == 1 && !made.kids.empty ( ) ) {
+				scope_begin ( c );
+				compile_expression ( c, made.kids [ 0 ] );
+
+				int32_t items = local_declare ( c, "(delegate)", at );
+
+				compiler_emit ( c, code_op::SET_LOCAL, at );
+				code_arg ( compiler_proto ( c ), items );
+				compiler_emit ( c, code_op::POP, at );
+				compiler_emit ( c, code_op::CONSTANT, at );
+				code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( 0 ) ) );
+
+				int32_t place = local_declare ( c, "(delegate place)", at );
+
+				compiler_emit ( c, code_op::SET_LOCAL, at );
+				code_arg ( compiler_proto ( c ), place );
+				compiler_emit ( c, code_op::POP, at );
+
+				int32_t start = compiler_here ( c );
+
+				compiler_emit ( c, code_op::NEXT, at );
+				code_arg ( compiler_proto ( c ), items );
+				code_arg ( compiler_proto ( c ), place );
+				code_arg ( compiler_proto ( c ), -1 );
+
+				int32_t leave = compiler_here ( c ) - 1;
+
+				compiler_emit ( c, code_op::YIELD, at );
+				compiler_emit ( c, code_op::POP, at );
+				compiler_patch_to ( c, compiler_jump ( c, code_op::JUMP, at ), start );
+				compiler_patch ( c, leave );
+				scope_end ( c );
+				compile_nothing ( c, at );
+				break;
+			}
+
 			if ( made.kids.empty ( ) )
-				compiler_emit ( c, code_op::NONE_VALUE, at );
+				compile_nothing ( c, at );
 			else
 				compile_expression ( c, made.kids [ 0 ] );
 
@@ -730,7 +771,7 @@ void script::compile_function ( compiler& c, int32_t at ) {
 	}
 
 	c.out->protos [ index ].rest = ( made.whole & 2 ) != 0;
-	c.out->protos [ index ].generator = ( made.whole & 4 ) != 0 && c.out->dialect == style::PYTHON;
+	c.out->protos [ index ].generator = ( made.whole & 4 ) != 0 && c.out->dialect != style::SSC;
 
 	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
 		const char* name = compiler_node ( c, made.kids [ i ] ).text.get ( );

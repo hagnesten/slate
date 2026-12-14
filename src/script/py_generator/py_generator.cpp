@@ -18,12 +18,17 @@ script::value script::py_generator_make ( machine& m, const value& callee, int32
 }
 
 bool script::py_generator_next ( machine& m, const value& generator, value& out, bool& done ) {
+	return py_generator_resume ( m, generator, m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( ), out, done );
+}
+
+bool script::py_generator_resume ( machine& m, const value& generator, const value& sent, value& out, bool& done ) {
 	object* state = generator.ref;
 
 	done = false;
 
 	if ( state->role == py_generator_done ) {
 		done = true;
+		out = m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( );
 
 		return true;
 	}
@@ -44,7 +49,7 @@ bool script::py_generator_next ( machine& m, const value& generator, value& out,
 		m.stack.push ( each );
 
 	if ( resumed )
-		m.stack.push ( make_none ( ) );
+		m.stack.push ( sent );
 
 	frame& made = m.frames.emplace ( );
 
@@ -65,7 +70,7 @@ bool script::py_generator_next ( machine& m, const value& generator, value& out,
 	out = vm_pop ( m );
 	done = state->role == py_generator_done;
 
-	if ( done )
+	if ( done && m.dialect != style::JAVASCRIPT )
 		out = make_none ( );
 
 	return true;

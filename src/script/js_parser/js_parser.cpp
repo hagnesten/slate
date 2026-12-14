@@ -432,8 +432,8 @@ int32_t script::js_function ( js_parser& p, bool method, bool arrow ) {
 	if ( !method ) {
 		p.at.at++;
 
-		if ( js_mark ( p, "*" ) )
-			return js_fail ( p, "generator functions are not supported yet" );
+		if ( js_take ( p, "*" ) )
+			p.at.out->nodes [ made ].whole |= 4;
 
 		if ( parser_peek ( p.at, 0 ).kind == token_kind::NAME ) {
 			p.at.out->nodes [ made ].text = parser_peek ( p.at, 0 ).text;
@@ -509,6 +509,7 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 		}
 
 		int32_t key = -1;
+		bool producing = js_take ( p, "*" );
 		const token& head = parser_peek ( p.at, 0 );
 
 		if ( head.kind == token_kind::NAME || head.kind == token_kind::TEXT ) {
@@ -524,7 +525,7 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 		if ( js_mark ( p, "(" ) ) {
 			int32_t method = js_node ( p, node_kind::FUNCTION );
 
-			p.at.out->nodes [ method ].whole |= 1;
+			p.at.out->nodes [ method ].whole |= producing ? 5 : 1;
 			p.at.out->nodes [ method ].text = p.at.out->nodes [ key ].kind == node_kind::TEXT ? p.at.out->nodes [ key ].text : base::text ( "method" );
 			js_params ( p, method );
 			js_function_body ( p, method );
@@ -691,6 +692,7 @@ int32_t script::js_object ( js_parser& p ) {
 			p.at.at++;
 		}
 
+		bool producing = js_take ( p, "*" );
 		const token& head = parser_peek ( p.at, 0 );
 		int32_t key = -1;
 		bool shorthand = false;
@@ -722,7 +724,7 @@ int32_t script::js_object ( js_parser& p ) {
 		if ( js_mark ( p, "(" ) ) {
 			int32_t method = js_node ( p, node_kind::FUNCTION );
 
-			p.at.out->nodes [ method ].whole |= 1;
+			p.at.out->nodes [ method ].whole |= producing ? 5 : 1;
 			p.at.out->nodes [ method ].text = p.at.out->nodes [ key ].kind == node_kind::TEXT ? p.at.out->nodes [ key ].text : base::text ( "method" );
 			js_params ( p, method );
 			js_function_body ( p, method );
@@ -870,7 +872,24 @@ int32_t script::js_primary ( js_parser& p ) {
 			return js_arguments ( p, call );
 		}
 
-		if ( now.text.is ( "async" ) || now.text.is ( "await" ) || now.text.is ( "yield" ) ) {
+		if ( now.text.is ( "yield" ) ) {
+			int32_t made = js_node ( p, node_kind::YIELD );
+
+			p.at.at++;
+
+			if ( js_take ( p, "*" ) )
+				p.at.out->nodes [ made ].whole = 1;
+
+			const token& next = parser_peek ( p.at, 0 );
+			bool ends = next.kind == token_kind::END || ( next.kind == token_kind::MARK && ( next.text.is ( ")" ) || next.text.is ( "]" ) || next.text.is ( "}" ) || next.text.is ( "," ) || next.text.is ( ";" ) || next.text.is ( ":" ) ) ) || next.line != now.line;
+
+			if ( !ends || p.at.out->nodes [ made ].whole == 1 )
+				tree_kid ( *p.at.out, made, js_assignment ( p ) );
+
+			return made;
+		}
+
+		if ( now.text.is ( "async" ) || now.text.is ( "await" ) ) {
 			base::writer message;
 
 			message.add ( "'" ).add ( now.text.get ( ) ).add ( "' is not supported yet" );
@@ -1556,7 +1575,7 @@ void script::js_statement ( js_parser& p, int32_t block ) {
 		p.at.depth--;
 
 		return;
-	} else if ( js_word ( p, "function" ) && parser_peek ( p.at, 1 ).kind == token_kind::NAME ) {
+	} else if ( js_word ( p, "function" ) && ( parser_peek ( p.at, 1 ).kind == token_kind::NAME || ( parser_peek ( p.at, 1 ).kind == token_kind::MARK && parser_peek ( p.at, 1 ).text.is ( "*" ) && parser_peek ( p.at, 2 ).kind == token_kind::NAME ) ) ) {
 		made = js_function ( p, false, false );
 	} else if ( js_word ( p, "class" ) ) {
 		made = js_class ( p, true );

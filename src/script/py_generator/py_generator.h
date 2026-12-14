@@ -15,6 +15,8 @@ namespace script {
 
 	bool py_generator_next ( machine& m, const value& generator, value& out, bool& done );
 
+	bool py_generator_resume ( machine& m, const value& generator, const value& sent, value& out, bool& done );
+
 	bool py_generator_yield ( machine& m );
 
 	bool py_generator_drain ( machine& m, const value& generator, base::list < value >& out );

@@ -16,4 +16,6 @@ namespace proof {
 	bool javascript_runs_maps_sets_and_patterns ( );
 
 	bool javascript_keeps_dates ( );
+
+	bool javascript_runs_generators ( );
 }

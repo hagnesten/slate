@@ -109,6 +109,8 @@ namespace script {
 		TEXT_SEARCH,
 		DATE_NOW,
 		DATE_ZONE,
+		GENERATOR_NEXT,
+		GENERATOR_RETURN,
 		COUNT
 	};
 

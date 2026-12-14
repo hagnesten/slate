@@ -84,6 +84,29 @@ bool proof::javascript_keeps_dates ( ) {
 	return ok;
 }
 
+bool proof::javascript_runs_generators ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	const char* count = "function* count(from, to) {\n  for (let i = from; i <= to; i++) yield i;\n  return 'done';\n}\n";
+	base::writer basics;
+	base::writer endless;
+	base::writer nested;
+	base::writer control;
+
+	basics.add ( count ).add ( "const g = count(1, 3);\nconsole.log(g.next(), g.next(), g.next(), g.next(), g.next());\nconsole.log([...count(4, 7)], Array.from(count(1, 2)), new Set(count(1, 3)).size);" );
+	endless.add ( "function* fib() {\n  let [a, b] = [0, 1];\n  while (true) {\n    yield a;\n    [a, b] = [b, a + b];\n  }\n}\nconst firsts = [];\nfor (const n of fib()) {\n  if (n > 50) break;\n  firsts.push(n);\n}\nconsole.log(firsts.join(','));" );
+	nested.add ( "function* inner() { yield 'a'; yield 'b'; }\nfunction* outer() { yield 1; yield* inner(); yield* [2, 3]; yield; }\nconst shapes = { *corners() { yield [0, 0]; yield [1, 1]; } };\nclass Track {\n  constructor(keys) { this.keys = keys; }\n  *times() { for (const k of this.keys) yield k.t; }\n}\nconsole.log([...outer()], [...shapes.corners()], [...new Track([{ t: 1 }, { t: 2.5 }]).times()]);" );
+	control.add ( count ).add ( "const early = count(1, 10);\nconsole.log(early.next().value, early.return(42), early.next(), typeof early, String(early), early);\nconst echo = (function* () { const got = yield 1; yield got; })();\nconsole.log(echo.next().value, echo.next('x').value);" );
+	ok = js_gives ( basics.get ( ), "{ value: 1, done: false } { value: 2, done: false } { value: 3, done: false } { value: 'done', done: true } { value: undefined, done: true }\n[ 4, 5, 6, 7 ] [ 1, 2 ] 3\n" ) && ok;
+	ok = js_gives ( endless.get ( ), "0,1,1,2,3,5,8,13,21,34\n" ) && ok;
+	ok = js_gives ( nested.get ( ), "[ 1, 'a', 'b', 2, 3, undefined ] [ [ 0, 0 ], [ 1, 1 ] ] [ 1, 2.5 ]\n" ) && ok;
+	ok = js_gives ( control.get ( ), "1 { value: 42, done: true } { value: undefined, done: true } object [object Generator] Object [Generator] {}\n1 x\n" ) && ok;
+	ok = js_fails_with ( "function* g() { try { yield 1; } finally { } }", "yield inside try is not supported yet" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_programs ( ) {
 	comp::project_reset ( );
 

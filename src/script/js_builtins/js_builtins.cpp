@@ -2,11 +2,12 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_regex/js_regex.h"
+#include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -181,7 +182,7 @@ void script::js_string ( machine& m, const value& one, base::writer& out ) {
 			if ( js_is_regexp ( one ) )
 				js_regexp_write ( one, out );
 			else
-				out.add ( "[object Object]" );
+				out.add ( one.type == kind::GENERATOR ? "[object Generator]" : "[object Object]" );
 
 			break;
 	}
@@ -309,6 +310,9 @@ void script::js_inspect_group ( const value& one, base::list < base::text >& par
 
 void script::js_inspect_at ( machine& m, const value& one, base::writer& out, int32_t level, int32_t& current ) {
 	switch ( one.type ) {
+		case kind::GENERATOR:
+			out.add ( "Object [Generator] {}" );
+			break;
 		case kind::TEXT:
 			if ( level == 0 )
 				out.add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size );
@@ -1224,6 +1228,17 @@ bool script::js_primitive ( machine& m, const value& one, bool prefer_text, valu
 }
 
 bool script::js_iterable ( machine& m, value& from ) {
+	if ( from.type == kind::GENERATOR ) {
+		value drained = make_list ( *m.memory );
+
+		if ( !py_generator_drain ( m, from, drained.ref->items ) )
+			return false;
+
+		from = drained;
+
+		return true;
+	}
+
 	if ( from.type != kind::MAP || js_is_regexp ( from ) )
 		return true;
 
@@ -1252,6 +1267,12 @@ script::js script::js_method_find ( const value& self, const char* name, bool& f
 	int32_t last = -1;
 
 	found = false;
+
+	if ( self.type == kind::GENERATOR && ( base::equal ( name, "next" ) || base::equal ( name, "return" ) ) ) {
+		found = true;
+
+		return base::equal ( name, "next" ) ? js::GENERATOR_NEXT : js::GENERATOR_RETURN;
+	}
 
 	if ( js_is_regexp ( self ) && ( base::equal ( name, "test" ) || base::equal ( name, "exec" ) ) ) {
 		found = true;
@@ -2093,6 +2114,27 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= js::REGEXP && which <= js::TEXT_SEARCH )
 		return js_regexp_call ( m, which, args, count, out );
+
+	if ( which == js::GENERATOR_NEXT || which == js::GENERATOR_RETURN ) {
+		value item = make_undefined ( );
+		bool done = true;
+
+		if ( count < 1 || args [ 0 ].type != kind::GENERATOR )
+			return vm_raise ( m, "TypeError", "next method called on an object that is not a generator" );
+
+		if ( which == js::GENERATOR_RETURN ) {
+			args [ 0 ].ref->role = py_generator_done;
+			item = count > 1 ? args [ 1 ] : make_undefined ( );
+		} else if ( !py_generator_resume ( m, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) ) {
+			return false;
+		}
+
+		out = make_map ( *m.memory );
+		map_put ( *m.memory, *out.ref, "value", item );
+		map_put ( *m.memory, *out.ref, "done", make_bool ( done ) );
+
+		return true;
+	}
 
 	if ( which == js::DATE_NOW || which == js::DATE_ZONE ) {
 		out = which == js::DATE_NOW ? js_number_value ( host::epoch_milliseconds ( ) ) : make_int ( host::zone_minutes ( ) );

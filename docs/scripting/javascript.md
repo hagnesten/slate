@@ -47,6 +47,7 @@ The whole run is one undo step whether or not the script calls `beginUndoGroup`.
 | Area | Supported |
 | --- | --- |
 | Values | numbers (doubles, with whole numbers kept exact), strings, booleans, `null`, `undefined`, arrays, objects, functions, classes, `Map` and `Set` (`get`, `set`, `has`, `delete`, `clear`, `size`, `forEach`, `keys`, `values`, `entries`, `for...of`, spread and `Array.from`; keys compare like `===` with `NaN` equal to itself), `Date` (`Date.now`, `Date.UTC`, `Date.parse` and `new Date(...)` for ISO dates and times with `Z` or an offset, every `get`/`set`/`getUTC`/`setUTC` method, `getTimezoneOffset`, `toISOString`, `toJSON`, `toUTCString`, `toString`, `toDateString`, `toTimeString` and US-style `toLocale...String`; subtracting and comparing dates; the local zone comes from Windows, and is UTC on Linux) |
+| Generators | `function*` declarations and expressions, `*name()` methods in classes and object literals, `yield`, `yield value`, `yield* iterable`, `next()` (also handing a value back to the paused `yield`) and `return()` giving `{ value, done }` with the function's return value at the end; generators work in `for...of`, spread, `Array.from`, `new Set` and `new Map`, and endless ones stop at `break`. `yield` inside `try` is not there yet |
 | Objects to values | `valueOf` and `toString` on your own classes are used by arithmetic, comparisons, `+`, template literals and `String()`; `toJSON` is used by `JSON.stringify` |
 | Destructuring | array and object patterns in `let`, `const`, assignments, `for...of` heads and function and arrow parameters, with defaults (`{ size = 2 }`, `[a = 1]`, used only for `undefined`), renaming (`{ s: t }`), nesting and array rest (`[first, ...rest]`) |
 | Declarations | `let`, `const` (assigning again is an error), `var`, function declarations (usable before the line that defines them), destructuring of arrays and objects in `let`, `const`, assignments and `for ... of` |
@@ -82,7 +83,7 @@ Some of the messages: `TypeError: Cannot read properties of null (reading 'x')`,
 
 These are part of the plan and not done:
 
-- generators, `async` and `await`, labels, the comma operator, tagged templates
+- `async` and `await`, `yield` inside `try`, labels, the comma operator, tagged templates
 - `WeakMap`, `Symbol` (so `[Symbol.iterator]` on your own classes), `Promise`, typed arrays, `Intl` and locale-aware formatting
 - object rest in patterns (`{ a, ...others }`)
 - `let` in a `for (;;)` loop is one binding for the whole loop rather than a new one for each pass
