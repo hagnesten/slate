@@ -529,8 +529,11 @@ bool proof::masks_morph_feather_and_flip ( ) {
 	draw::canvas morph;
 	draw::canvas soft;
 
+	studio::motion_state motion = studio::motion_shared;
+
 	comp::project_reset ( );
 	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
 	studio::frame_now.active = studio::workspace::EDIT;
 	workbench::inspector_now = workbench::inspector_state { };
 	draw::surface_size ( page, 1920, 1080 );
@@ -556,33 +559,50 @@ bool proof::masks_morph_feather_and_flip ( ) {
 
 	bool kept_keys = comp::layer_read ( saved, again ) && again.masks [ 0 ].shapes.count ( ) == 2 && again.masks [ 0 ].shapes [ 1 ].time == 1.0;
 	int32_t refused = actions::script_run ( "mask_path_key points=\"1,1 2,2\"\nmask_feather_points layer=Soft feathers=\"1;2\"", out );
+
+	actions::script_run ( "layer_select layer=Morph", out );
+	shapes = comp::project_find ( "Shapes" );
+	moving = shapes ? comp::composition_find ( *shapes, "Morph" ) : nullptr;
+
+	if ( !moving ) {
+		studio::motion_shared = motion;
+
+		return false;
+	}
+
 	uint64_t id = studio::stage_id ( static_cast < int64_t > ( moving->id ), studio::stage_id ( "inspector_layer" ) );
 	uint64_t flip = studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "mask_invert", id ) );
 	draw::rect spot;
 
-	actions::script_run ( "layer_select layer=Morph", out );
-
 	for ( int32_t settle = 0; settle < 4; settle++ )
 		pointer_frame ( page, 5.0f, 5.0f, false, false, false, 0.5 * settle );
 
-	if ( !pick_spot ( flip, spot ) )
+	if ( !pick_spot ( flip, spot ) ) {
+		studio::motion_shared = motion;
+
 		return false;
+	}
 
 	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 2.1 );
 
 	for ( int32_t settle = 0; settle < 3; settle++ )
 		pointer_frame ( page, 5.0f, 5.0f, false, false, false, 2.2 + 0.5 * settle );
 
-	if ( !pick_spot ( studio::stage_id ( 1, flip ), spot ) )
+	if ( !pick_spot ( studio::stage_id ( 1, flip ), spot ) ) {
+		studio::motion_shared = motion;
+
 		return false;
+	}
 
 	pointer_click ( page, spot.x + spot.w * 0.5f, spot.y + spot.h * 0.5f, 3.8 );
-	moving = comp::composition_find ( *shapes, "Morph" );
+	shapes = comp::project_find ( "Shapes" );
+	moving = shapes ? comp::composition_find ( *shapes, "Morph" ) : nullptr;
 
 	bool flipped = moving && moving->masks [ 0 ].inverted;
 
 	studio::stage_forget ( );
 	studio::frame_now = kept;
+	studio::motion_shared = motion;
 	workbench::inspector_now.picking = 0;
 	comp::project_reset ( );
 
