@@ -95,7 +95,7 @@ const comp::property* comp::layer_property ( const layer& in, const char* name )
 }
 
 bool comp::layer_live ( const layer& in, double time ) {
-	return in.shown && time >= in.in_point && time < in.out_point;
+	return in.shown && time + layer_time_slack >= in.in_point && time + layer_time_slack < in.out_point;
 }
 
 bool comp::layer_shows ( const layer& in, const char* property ) {

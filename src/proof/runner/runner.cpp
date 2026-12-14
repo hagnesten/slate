@@ -290,7 +290,8 @@ const proof::entry proof::entries [ ] = {
 	{ "expression_actions_check_first", expression_actions_check_first },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
-	{ "render_tool_returns_a_picture", render_tool_returns_a_picture }
+	{ "render_tool_returns_a_picture", render_tool_returns_a_picture },
+	{ "cuts_land_on_their_frames", cuts_land_on_their_frames }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

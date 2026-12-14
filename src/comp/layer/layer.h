@@ -10,6 +10,8 @@
 #include "comp/parts/parts.h"
 
 namespace comp {
+	constexpr double layer_time_slack = 0.000001;
+
 	enum class layer_kind : int32_t {
 		SOLID,
 		EMPTY,

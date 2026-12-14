@@ -32,4 +32,6 @@ namespace proof {
 	bool transforms_and_parents_place_layers ( );
 
 	bool render_tool_returns_a_picture ( );
+
+	bool cuts_land_on_their_frames ( );
 }

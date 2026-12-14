@@ -12,6 +12,48 @@
 #include "proof/matte_proof/matte_proof.h"
 #include "host/files/files.h"
 
+bool proof::cuts_land_on_their_frames ( ) {
+	base::writer script;
+	base::writer out;
+	bool exact = true;
+
+	comp::project_reset ( );
+	script.add ( "comp_create name=Cuts width=16 height=16 rate=60 duration=3\nlayer_add_solid name=Base color=#0000ff width=16 height=16\n" );
+
+	for ( int32_t k = 1; k <= 24; k++ ) {
+		int32_t first = k * 7;
+
+		script.add ( "layer_add_solid name=Cut" ).number ( k ).add ( " color=#ff0000 width=16 height=16\nlayer_set layer=Cut" ).number ( k );
+		script.add ( " in=" ).fixed ( static_cast < double > ( first ) / 60.0, 15 ).add ( " out=" ).fixed ( static_cast < double > ( first + 5 ) / 60.0, 15 ).add ( "\n" );
+	}
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	const comp::composition* cuts = comp::project_find ( "Cuts" );
+
+	for ( int32_t k = 1; cuts && exact && k <= 24; k++ ) {
+		int32_t first = k * 7;
+		const int32_t frames [ 4 ] = { first - 1, first, first + 4, first + 5 };
+		const bool red [ 4 ] = { false, true, true, false };
+
+		for ( int32_t i = 0; i < 4 && exact; i++ ) {
+			draw::canvas frame;
+
+			comp::compose_frame ( *cuts, static_cast < double > ( frames [ i ] ) / 60.0, frame );
+
+			uint32_t pixel = draw::canvas_pixel ( frame, 8, 8 );
+			bool shows_red = ( ( pixel >> 16 ) & 255 ) > 200 && ( pixel & 255 ) < 50;
+
+			exact = shows_red == red [ i ];
+		}
+	}
+
+	comp::project_reset ( );
+
+	return cuts && exact;
+}
+
 bool proof::undo_survives_saving ( ) {
 	base::writer path;
 	base::writer script;
