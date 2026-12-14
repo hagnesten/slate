@@ -467,6 +467,45 @@ bool actions::layer_set ( const base::json& args, base::json& result, base::writ
 	found->locked = base::json_flag ( args, "locked", found->locked );
 	found->guide = base::json_flag ( args, "guide", found->guide );
 	found->muted = base::json_flag ( args, "muted", found->muted );
+	found->shy = base::json_flag ( args, "shy", found->shy );
+	found->collapsed = base::json_flag ( args, "collapse", found->collapsed );
+	found->effects_off = !base::json_flag ( args, "effects", !found->effects_off );
+	found->preserve = base::json_flag ( args, "preserve_transparency", found->preserve );
+
+	const char* quality = base::json_text ( args, "quality", "" );
+
+	if ( quality [ 0 ] && !base::equal ( quality, "best" ) && !base::equal ( quality, "draft" ) ) {
+		error.add ( "quality must be best or draft" );
+
+		return false;
+	}
+
+	if ( quality [ 0 ] )
+		found->draft = base::equal ( quality, "draft" );
+
+	if ( base::json_find ( args, "label" ) ) {
+		double label = base::json_number ( args, "label", -1.0 );
+
+		if ( label < 0.0 || label > 16.0 || label != base::floor ( label ) ) {
+			error.add ( "label must be a whole number from 0 (none) to 16" );
+
+			return false;
+		}
+
+		found->label = static_cast < int32_t > ( label );
+	}
+
+	if ( base::json_find ( args, "adjustment" ) ) {
+		bool wanted = base::json_flag ( args, "adjustment", false );
+
+		if ( found->kind != comp::layer_kind::SOLID && found->kind != comp::layer_kind::ADJUSTMENT ) {
+			error.add ( "only solid layers can become adjustment layers" );
+
+			return false;
+		}
+
+		found->kind = wanted ? comp::layer_kind::ADJUSTMENT : comp::layer_kind::SOLID;
+	}
 
 	if ( found->out_point <= found->in_point ) {
 		error.add ( "'out' must be after 'in'" );
@@ -573,6 +612,13 @@ void actions::layer_actions_add ( ) {
 	with_flag ( set, "locked", false, "Protect the layer from edits in the interface" );
 	with_flag ( set, "muted", false, "Silences the layer's own sound and leaves its picture alone" );
 	with_flag ( set, "guide", false, "A guide layer shows while you work but is left out of renders and of compositions that nest this one" );
+	with_flag ( set, "shy", false, "Hide the layer from the timeline while the composition hides shy layers; it still renders" );
+	with_flag ( set, "collapse", false, "For a nested composition, render it at the size it is shown so scaling up stays sharp" );
+	with_text ( set, "quality", false, "best or draft; draft places the layer with nearest-pixel sampling" );
+	with_flag ( set, "effects", false, "false turns off every effect on the layer without removing them" );
+	with_flag ( set, "preserve_transparency", false, "Draw the layer only where the layers below already have pixels" );
+	with_number ( set, "label", false, "Label color, 0 for none or 1 to 16" );
+	with_flag ( set, "adjustment", false, "Turn a solid into an adjustment layer whose effects change everything below it, or back" );
 	with_text ( set, "parent", false, "Layer to follow; empty text removes the parent" );
 	with_text ( set, "color", false, "Solid color, for example #e6c34a" );
 	with_text ( set, "blend", false, "Blend mode, for example multiply or screen" );

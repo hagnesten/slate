@@ -45,6 +45,9 @@ namespace comp {
 		float background [ 4 ] = { 0.0f, 0.0f, 0.0f, 1.0f };
 		double shutter = 180.0;
 		int32_t blur_samples = 8;
+		bool hide_shy = false;
+		bool blur_on = true;
+		bool blend_on = true;
 		double work_from = 0.0;
 		double work_to = -1.0;
 		base::list < marker > markers;

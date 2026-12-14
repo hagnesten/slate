@@ -149,6 +149,9 @@ void actions::describe_comp ( const comp::composition& from, base::json& out ) {
 	base::json_put ( out, "rate", from.rate );
 	base::json_put ( out, "duration", from.duration );
 	base::json_put ( out, "time", from.time );
+	base::json_put ( out, "hide_shy", from.hide_shy );
+	base::json_put ( out, "motion_blur", from.blur_on );
+	base::json_put ( out, "frame_blend", from.blend_on );
 	base::json_put ( out, "layers", static_cast < double > ( from.layers.count ( ) ) );
 	base::json_put ( out, "open", from.id == comp::project_now.active );
 }
@@ -179,6 +182,14 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 
 	if ( from.muted )
 		base::json_put ( out, "muted", true );
+
+	base::json_put ( out, "shy", from.shy );
+	base::json_put ( out, "collapse", from.collapsed );
+	base::json_put ( out, "quality", from.draft ? "draft" : "best" );
+	base::json_put ( out, "effects", !from.effects_off );
+	base::json_put ( out, "preserve_transparency", from.preserve );
+	base::json_put ( out, "three_d", from.deep );
+	base::json_put ( out, "label", static_cast < double > ( from.label ) );
 	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
 	base::json_put ( out, "blend", draw::blend_names [ base::clamp ( from.blend, 0, draw::blend_count - 1 ) ] );
 

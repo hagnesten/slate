@@ -155,6 +155,21 @@ void comp::layer_write ( const layer& from, base::json& out ) {
 	if ( from.muted )
 		base::json_put ( out, "muted", true );
 
+	if ( from.shy )
+		base::json_put ( out, "shy", true );
+
+	if ( from.collapsed )
+		base::json_put ( out, "collapse", true );
+
+	if ( from.draft )
+		base::json_put ( out, "quality", "draft" );
+
+	if ( from.effects_off )
+		base::json_put ( out, "effects", false );
+
+	if ( from.preserve )
+		base::json_put ( out, "preserve_transparency", true );
+
 	if ( from.bus != 0 )
 		base::json_put ( out, "bus", static_cast < double > ( from.bus ) );
 
@@ -290,7 +305,12 @@ bool comp::layer_read ( const base::json& from, layer& out ) {
 	out.locked = base::json_flag ( from, "locked", false );
 	out.guide = base::json_flag ( from, "guide", false );
 	out.muted = base::json_flag ( from, "muted", false );
-	out.bus = static_cast < uint64_t > ( base::json_number ( from, "bus", 0.0 ) );
+	out.shy = base::json_flag ( from, "shy", false );
+	out.collapsed = base::json_flag ( from, "collapse", false );
+	out.draft = base::equal ( base::json_text ( from, "quality", "best" ), "draft" );
+	out.effects_off = !base::json_flag ( from, "effects", true );
+	out.preserve = base::json_flag ( from, "preserve_transparency", false );
+	out.bus =static_cast < uint64_t > ( base::json_number ( from, "bus", 0.0 ) );
 	out.deep = base::json_flag ( from, "deep", false );
 	out.casts_shadows = base::json_flag ( from, "casts_shadows", false );
 	out.accepts_shadows = base::json_flag ( from, "accepts_shadows", true );

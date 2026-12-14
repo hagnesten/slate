@@ -103,6 +103,9 @@ bool actions::comp_set ( const base::json& args, base::json& result, base::write
 	found->duration = base::clamp ( base::json_number ( args, "duration", found->duration ), 0.001, 10800.0 );
 	found->shutter = base::clamp ( base::json_number ( args, "shutter", found->shutter ), 0.0, 720.0 );
 	found->blur_samples = static_cast < int32_t > ( base::clamp ( base::json_number ( args, "blur_samples", static_cast < double > ( found->blur_samples ) ), 1.0, 64.0 ) );
+	found->hide_shy = base::json_flag ( args, "hide_shy", found->hide_shy );
+	found->blur_on = base::json_flag ( args, "motion_blur", found->blur_on );
+	found->blend_on = base::json_flag ( args, "frame_blend", found->blend_on );
 	describe_comp ( *found, result );
 
 	return true;
@@ -190,6 +193,9 @@ void actions::comp_actions_add ( ) {
 	with_text ( set, "background", false, "Background color, for example #101820" );
 	with_number ( set, "shutter", false, "Motion blur shutter angle in degrees, 0 to 720; 180 is the film look" );
 	with_number ( set, "blur_samples", false, "Motion blur quality, 1 to 64 samples per frame" );
+	with_flag ( set, "hide_shy", false, "Hide shy layers from the timeline; they still render" );
+	with_flag ( set, "motion_blur", false, "Master switch for motion blur on the layers that ask for it" );
+	with_flag ( set, "frame_blend", false, "Master switch for frame blending on the layers that ask for it" );
 	with_keys ( set, "Ctrl+K" );
 	with_text ( registry_add ( "comp_open", "Open composition", "Composition", "Makes a composition the one shown in the viewer and timeline.", comp_open, false ), "comp", true, "Composition name" );
 

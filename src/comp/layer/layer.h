@@ -48,6 +48,11 @@ namespace comp {
 		bool locked = false;
 		bool guide = false;
 		bool muted = false;
+		bool shy = false;
+		bool collapsed = false;
+		bool draft = false;
+		bool effects_off = false;
+		bool preserve = false;
 		uint64_t bus = 0;
 		bool deep = false;
 		bool casts_shadows = false;

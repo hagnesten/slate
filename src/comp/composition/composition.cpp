@@ -89,6 +89,15 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 	base::json_put ( out, "shutter", from.shutter );
 	base::json_put ( out, "blur_samples", static_cast < double > ( from.blur_samples ) );
 
+	if ( from.hide_shy )
+		base::json_put ( out, "hide_shy", true );
+
+	if ( !from.blur_on )
+		base::json_put ( out, "motion_blur", false );
+
+	if ( !from.blend_on )
+		base::json_put ( out, "frame_blend", false );
+
 	if ( from.work_to > from.work_from ) {
 		base::json_put ( out, "work_from", from.work_from );
 		base::json_put ( out, "work_to", from.work_to );
@@ -171,6 +180,9 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 	out.time = base::json_number ( from, "time", 0.0 );
 	out.shutter = base::json_number ( from, "shutter", 180.0 );
 	out.blur_samples = static_cast < int32_t > ( base::json_number ( from, "blur_samples", 8.0 ) );
+	out.hide_shy = base::json_flag ( from, "hide_shy", false );
+	out.blur_on = base::json_flag ( from, "motion_blur", true );
+	out.blend_on = base::json_flag ( from, "frame_blend", true );
 	out.work_from = base::json_number ( from, "work_from", 0.0 );
 	out.work_to = base::json_number ( from, "work_to", -1.0 );
 
