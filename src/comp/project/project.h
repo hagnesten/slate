@@ -2,12 +2,14 @@
 
 #include "comp/composition/composition.h"
 #include "comp/footage/footage.h"
+#include "comp/preset/preset.h"
 #include "draw/working/working.h"
 
 namespace comp {
 	struct project {
 		base::list < composition > comps;
 		base::list < footage > media;
+		base::list < effect_preset > presets;
 		uint64_t next_id = 1;
 		uint64_t active = 0;
 		uint64_t selected = 0;

@@ -250,8 +250,10 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
 	draw::rect kept_clip = target.clip;
 
-	if ( open )
+	if ( open ) {
 		info_point ( canvas, *open );
+		studio::stage_mark ( studio::stage_id ( "viewer_canvas" ), canvas );
+	}
 
 	bool picking = open && canvas.w > 0.0f && tracker_pick ( canvas, *open );
 

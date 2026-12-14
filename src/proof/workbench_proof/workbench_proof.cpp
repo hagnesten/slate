@@ -8,6 +8,8 @@
 #include "workbench/views/marker_view/marker_view.h"
 #include "workbench/views/effect_controls/effect_controls.h"
 #include "workbench/views/tracker/tracker.h"
+#include "workbench/views/shelf/shelf.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "comp/effect/effect.h"
 #include "comp/property/property.h"
 #include "host/files/files.h"
@@ -1149,6 +1151,127 @@ bool proof::effect_controls_work_by_hand ( ) {
 	studio::frame_now = kept;
 
 	return moved && folded && reset && hidden && removed && undone && refused;
+}
+
+bool proof::panel_drop ( draw::surface& page, uint64_t from, float to_x, float to_y, double time ) {
+	draw::rect spot;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time );
+
+	if ( !pick_spot ( from, spot ) )
+		return false;
+
+	float x = spot.x + spot.w * 0.5f;
+	float y = spot.y + spot.h * 0.5f;
+
+	pointer_frame ( page, x, y, true, true, false, time + 0.01 );
+	pointer_frame ( page, ( x + to_x ) * 0.5f, ( y + to_y ) * 0.5f, true, false, false, time + 0.02 );
+	pointer_frame ( page, to_x, to_y, true, false, false, time + 0.03 );
+	pointer_frame ( page, to_x, to_y, false, false, true, time + 0.04 );
+	pointer_frame ( page, to_x, to_y, false, false, false, time + 0.05 );
+
+	return true;
+}
+
+bool proof::effect_presets_work_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	base::writer slp;
+	base::writer project_path;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::shelf_now = workbench::shelf_state { };
+	draw::surface_size ( page, 1920, 1080 );
+	temp_path ( "slate_proof_soft.slp", slp );
+	temp_path ( "slate_proof_presets.slate", project_path );
+
+	bool built = actions::script_run ( "comp_create name=Look width=160 height=90 rate=10 duration=2\nlayer_add_solid name=Back color=#202020\nlayer_add_solid name=Card width=60 height=40 color=#e6c34a\nlayer_select layer=Card\npanel_place slot=right panel=effects\nview_workspace name=edit", out ) == 0;
+	comp::composition* look = comp::project_find ( "Look" );
+
+	if ( !built || !look )
+		return false;
+
+	uint64_t shelf = studio::stage_id ( "effects_shelf" );
+	bool searched = panel_click ( page, studio::stage_id ( "effects_search" ), time += 1.0 );
+
+	type_text ( page, "gaussian", time += 1.0 );
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	draw::rect first;
+	draw::rect second;
+
+	bool field_clicked = searched;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+	searched = searched && pick_spot ( studio::stage_id ( static_cast < int64_t > ( 0 ), shelf ), first ) && !pick_spot ( studio::stage_id ( static_cast < int64_t > ( 40 ), shelf ), second );
+
+	if ( !searched ) {
+		base::writer said;
+
+		said.add ( "presets search: field " ).add ( field_clicked ? "clicked" : "missing" ).add ( ", typed '" ).add ( studio::field_get ( workbench::shelf_now.effects_search ) ).add ( "', right view " ).number ( static_cast < int32_t > ( studio::workspace_layouts [ static_cast < int32_t > ( studio::frame_now.active ) ].right ) ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	bool clicked = searched && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), shelf ), time += 1.0 );
+	comp::layer* card = comp::composition_find ( *look, "Card" );
+
+	clicked = clicked && card && card->effects.count ( ) == 1 && card->effects [ 0 ].kind.is ( "gaussian_blur" );
+
+	bool saved = clicked && actions::script_run ( "comp_time time=0.5\nkey_add layer=Card effect=gaussian_blur property=radius time=0.5 value=0\nkey_add layer=Card effect=gaussian_blur property=radius time=1.5 value=20\npreset_save layer=Card name=Soft about=\"Blur in\"", out ) == 0 && comp::project_now.presets.count ( ) == 1;
+
+	studio::field_set ( workbench::shelf_now.effects_search, "soft" );
+
+	draw::rect back_row;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	comp::layer* back = comp::composition_find ( *look, "Back" );
+	bool dropped = saved && back && pick_spot ( studio::stage_id ( static_cast < int64_t > ( back->id ), studio::stage_id ( "spot_layer" ) ), back_row ) && actions::script_run ( "comp_time time=1", out ) == 0 && panel_drop ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), shelf ), back_row.x + back_row.w * 0.5f, back_row.y + back_row.h * 0.5f, time += 1.0 );
+
+	back = comp::composition_find ( *look, "Back" );
+
+	const comp::property* radius = back && back->effects.count ( ) == 1 ? comp::effect_property ( back->effects [ 0 ], "radius" ) : nullptr;
+
+	dropped = dropped && radius && radius->keys.count ( ) == 2 && base::absolute ( static_cast < float > ( radius->keys [ 0 ].time ) - 1.0f ) < 0.001f && base::absolute ( static_cast < float > ( radius->keys [ 1 ].time ) - 2.0f ) < 0.001f;
+
+	bool viewed = false;
+	draw::rect canvas;
+
+	if ( dropped && pick_spot ( studio::stage_id ( "viewer_canvas" ), canvas ) ) {
+		viewed = panel_drop ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), shelf ), canvas.x + canvas.w * 0.5f, canvas.y + canvas.h * 0.5f, time += 1.0 );
+		card = comp::composition_find ( *look, "Card" );
+		viewed = viewed && card && card->effects.count ( ) == 2;
+	}
+
+	base::writer script;
+
+	script.add ( "preset_export name=Soft path=\"" ).add ( slp.get ( ) ).add ( "\"\npreset_remove name=Soft\npreset_import path=\"" ).add ( slp.get ( ) ).add ( "\" name=Again\nproject_save path=\"" ).add ( project_path.get ( ) ).add ( "\"\nproject_open path=\"" ).add ( project_path.get ( ) ).add ( "\"" );
+
+	bool round = actions::script_run ( script.get ( ), out ) == 0 && comp::project_now.presets.count ( ) == 1 && comp::project_now.presets [ 0 ].name.is ( "Again" ) && comp::project_now.presets [ 0 ].about.is ( "Blur in" ) && comp::project_now.presets [ 0 ].effects.count ( ) == 1;
+	bool refused = actions::script_run ( "preset_apply name=Nothing", out ) != 0 && actions::script_run ( "preset_save name=Bare layer=Back\npreset_save layer=Card", out ) != 0 && actions::script_run ( "preset_export name=Again path=wrong.txt", out ) != 0;
+
+	if ( !searched || !clicked || !saved || !dropped || !viewed || !round || !refused ) {
+		base::writer said;
+
+		said.add ( "presets by hand: searched " ).add ( searched ? "ok" : "no" ).add ( ", clicked " ).add ( clicked ? "ok" : "no" ).add ( ", saved " ).add ( saved ? "ok" : "no" ).add ( ", dropped " ).add ( dropped ? "ok" : "no" ).add ( ", viewed " ).add ( viewed ? "ok" : "no" ).add ( ", round trip " ).add ( round ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	host::remove_file ( slp.get ( ) );
+	host::remove_file ( project_path.get ( ) );
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::shelf_now = workbench::shelf_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return searched && clicked && saved && dropped && viewed && round && refused;
 }
 
 bool proof::tracker_panel_tracks_by_hand ( ) {

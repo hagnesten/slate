@@ -70,6 +70,7 @@ SOURCES = \
 	src/actions/paint_actions/paint_actions.cpp \
 	src/actions/path_actions/path_actions.cpp \
 	src/actions/plane_actions/plane_actions.cpp \
+	src/actions/preset_actions/preset_actions.cpp \
 	src/actions/project_actions/project_actions.cpp \
 	src/actions/property_actions/property_actions.cpp \
 	src/actions/psd_actions/psd_actions.cpp \
@@ -125,6 +126,7 @@ SOURCES = \
 	src/comp/nodes/nodes.cpp \
 	src/comp/operators/operators.cpp \
 	src/comp/parts/parts.cpp \
+	src/comp/preset/preset.cpp \
 	src/comp/project/project.cpp \
 	src/comp/property/property.cpp \
 	src/comp/proxy/proxy.cpp \
@@ -590,6 +592,7 @@ HEADERS = \
 	src/actions/paint_actions/paint_actions.h \
 	src/actions/path_actions/path_actions.h \
 	src/actions/plane_actions/plane_actions.h \
+	src/actions/preset_actions/preset_actions.h \
 	src/actions/project_actions/project_actions.h \
 	src/actions/property_actions/property_actions.h \
 	src/actions/psd_actions/psd_actions.h \
@@ -647,6 +650,7 @@ HEADERS = \
 	src/comp/nodes/nodes.h \
 	src/comp/operators/operators.h \
 	src/comp/parts/parts.h \
+	src/comp/preset/preset.h \
 	src/comp/project/project.h \
 	src/comp/property/property.h \
 	src/comp/proxy/proxy.h \

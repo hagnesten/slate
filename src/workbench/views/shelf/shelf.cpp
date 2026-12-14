@@ -8,6 +8,9 @@
 #include "workbench/views/thumbs/thumbs.h"
 #include "studio/finder/finder.h"
 #include "studio/widgets/button/button.h"
+#include "studio/widgets/field/field.h"
+#include "workbench/views/info_view/info_view.h"
+#include "comp/handles/handles.h"
 #include "comp/project/project.h"
 #include "studio/command/command.h"
 #include "studio/audit/audit.h"
@@ -82,6 +85,8 @@ int32_t workbench::shelf_draw ( uint64_t id, draw::rect body, const base::list <
 		studio::label ( draw::rect { row.x + inset, row.y, row.w - inset - studio::px ( 12.0f ), row.h }, each.title, draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
 		studio::audit_now.loose = false;
 
+		studio::stage_mark ( row_id, draw::overlap ( row, body ) );
+
 		if ( studio::stage_pressed ( row_id, draw::overlap ( row, body ) ) )
 			picked = i;
 	}
@@ -93,14 +98,137 @@ int32_t workbench::shelf_draw ( uint64_t id, draw::rect body, const base::list <
 	return picked;
 }
 
+bool workbench::shelf_matches ( const shelf_item& item, const char* search ) {
+	if ( !search || !search [ 0 ] )
+		return true;
+
+	return base::find_loose ( item.title, search ) >= 0 || base::find_loose ( item.name, search ) >= 0 || base::find_loose ( item.group, search ) >= 0;
+}
+
+uint64_t workbench::shelf_drop_layer ( ) {
+	comp::composition* open = comp::project_comp ( comp::project_now.active );
+
+	if ( !open )
+		return 0;
+
+	if ( info_now.over ) {
+		const comp::layer* picked = comp::handle_pick ( *open, open->time, info_now.x, info_now.y );
+
+		return picked ? picked->id : 0;
+	}
+
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	uint64_t found = 0;
+
+	target.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
+
+	for ( const comp::layer& each : open->layers ) {
+		draw::rect row;
+
+		if ( !found && studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "spot_layer" ) ), row ) && studio::stage_over ( row ) )
+			found = each.id;
+	}
+
+	target.clip = kept;
+
+	return found;
+}
+
+void workbench::shelf_drop ( const shelf_item& item, uint64_t layer ) {
+	base::json args;
+	base::writer target;
+	base::writer tool;
+
+	args.kind = base::json_kind::OBJECT;
+
+	if ( layer ) {
+		target.add ( "id:" ).number ( static_cast < int64_t > ( layer ) );
+		base::json_put ( args, "layer", target.get ( ) );
+	}
+
+	if ( item.mark == 1 ) {
+		base::json_put ( args, "name", item.name );
+		studio::command_run ( "preset_apply", args );
+
+		return;
+	}
+
+	studio::command_run ( tool.add ( "fx_" ).add ( item.name ).get ( ), args );
+}
+
+void workbench::shelf_drag ( uint64_t id, const base::list < shelf_item >& items ) {
+	const studio::pointer& mouse = studio::stage_now.mouse;
+	int32_t held = -1;
+
+	for ( int32_t i = 0; i < items.count ( ); i++ )
+		if ( studio::stage_now.held == studio::stage_id ( i, id ) )
+			held = i;
+
+	if ( held < 0 ) {
+		shelf_now.drag_row = 0;
+		shelf_now.dragging = false;
+
+		return;
+	}
+
+	if ( shelf_now.drag_row != studio::stage_now.held ) {
+		shelf_now.drag_row = studio::stage_now.held;
+		shelf_now.drag_x = mouse.x;
+		shelf_now.drag_y = mouse.y;
+		shelf_now.dragging = false;
+	}
+
+	if ( !shelf_now.dragging && base::absolute ( mouse.x - shelf_now.drag_x ) + base::absolute ( mouse.y - shelf_now.drag_y ) > studio::px ( 6.0f ) )
+		shelf_now.dragging = true;
+
+	if ( !shelf_now.dragging )
+		return;
+
+	if ( mouse.released ) {
+		uint64_t layer = shelf_drop_layer ( );
+
+		shelf_now.dragging = false;
+		shelf_now.drag_row = 0;
+
+		if ( layer )
+			shelf_drop ( items [ held ], layer );
+
+		return;
+	}
+
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	const char* title = items [ held ].title;
+	float wide = studio::label_width ( title, draw::type_role::BODY ) + studio::px ( 24.0f );
+	draw::rect ghost { base::round ( mouse.x + studio::px ( 12.0f ) ), base::round ( mouse.y + studio::px ( 8.0f ) ), wide, studio::px ( 26.0f ) };
+
+	target.clip = draw::rect { 0.0f, 0.0f, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
+	draw::fill_round ( target, ghost, studio::px ( studio::radius_control ), studio::ink ( shelf_drop_layer ( ) ? studio::tone::ACCENT : studio::tone::RAISED ) );
+	studio::label ( ghost, title, draw::type_role::BODY, studio::ink ( shelf_drop_layer ( ) ? studio::tone::ACCENT_INK : studio::tone::INK ), studio::align::CENTER );
+	target.clip = kept;
+}
+
 void workbench::effects_view ( draw::rect area ) {
 	base::list < shelf_item > items;
+	base::list < shelf_item > every;
 	base::writer note;
-	base::writer tool;
-	base::json none;
+	const char* search = studio::field_get ( shelf_now.effects_search );
 
 	fx::catalog_fill ( );
-	none.kind = base::json_kind::OBJECT;
+
+	for ( const comp::effect_preset& each : comp::project_now.presets ) {
+		shelf_item& made = every.emplace ( );
+
+		made.title = each.name.get ( );
+		made.group = "Presets";
+		made.name = each.name.get ( );
+		made.mark = 1;
+	}
+
+	for ( shelf_item& each : every )
+		if ( shelf_matches ( each, search ) )
+			items.push ( each );
 
 	for ( int32_t i = 0; i < fx::catalog_now.count ( ); i++ ) {
 		bool first = true;
@@ -112,21 +240,49 @@ void workbench::effects_view ( draw::rect area ) {
 			if ( !base::equal ( fx::catalog_now [ k ].group, fx::catalog_now [ i ].group ) )
 				continue;
 
-			shelf_item& made = items.emplace ( );
+			shelf_item made;
 
 			made.title = fx::catalog_now [ k ].title;
 			made.group = fx::catalog_now [ k ].group;
 			made.name = fx::catalog_now [ k ].name;
+
+			if ( shelf_matches ( made, search ) )
+				items.push ( made );
 		}
 	}
 
 	note.number ( items.count ( ) );
 
-	draw::rect body = studio::pane ( area, "Effects", note.get ( ), draw::icon::EFFECTS );
-	int32_t picked = shelf_draw ( studio::stage_id ( "effects_shelf" ), body, items, draw::icon::EFFECTS, shelf_now.effects_scroll, false );
+	const char* title = studio::label_width ( "Effects and presets", draw::type_role::CAPTION ) + studio::label_width ( note.get ( ), draw::type_role::SMALL ) + studio::px ( 96.0f ) < area.w ? "Effects and presets" : "Effects";
+	draw::rect body = studio::pane ( area, title, note.get ( ), draw::icon::EFFECTS );
+	float tall = studio::px ( studio::row_default );
+	float gap = studio::px ( studio::gap );
+	draw::rect bar = studio::cut_top ( body, tall + gap * 2.0f );
+	draw::rect foot = studio::cut_bottom ( body, studio::px ( 44.0f ) );
+	draw::rect field_box { bar.x + gap, bar.y + gap, bar.w - gap * 2.0f, tall };
+	uint64_t id = studio::stage_id ( "effects_shelf" );
+
+	studio::stage_mark ( studio::stage_id ( "effects_search" ), field_box );
+	studio::field ( studio::stage_id ( "effects_search" ), field_box, shelf_now.effects_search, "Search", draw::icon::SEARCH );
+	studio::divider_across ( body.x, body.y, body.w );
+	studio::divider_across ( foot.x, foot.y, foot.w );
+	studio::stage_mark ( studio::stage_id ( "preset_save_button" ), draw::inset ( foot, studio::px ( 8.0f ) ) );
+
+	if ( studio::button ( studio::stage_id ( "preset_save_button" ), draw::inset ( foot, studio::px ( 8.0f ) ), "Save effects as preset", studio::button_kind::PLAIN, draw::icon::PLUS ) )
+		studio::finder_type ( "preset_save name=" );
+
+	if ( items.empty ( ) ) {
+		studio::pane_hint ( body, "Nothing found", "No effect or preset matches the search" );
+
+		return;
+	}
+
+	int32_t picked = shelf_draw ( id, body, items, draw::icon::EFFECTS, shelf_now.effects_scroll, false );
+
+	shelf_drag ( id, items );
 
 	if ( picked >= 0 )
-		studio::command_run ( tool.add ( "fx_" ).add ( items [ picked ].name ).get ( ), none );
+		shelf_drop ( items [ picked ], 0 );
 }
 
 void workbench::templates_view ( draw::rect area ) {

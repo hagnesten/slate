@@ -7,6 +7,7 @@
 #include "actions/mask_actions/mask_actions.h"
 #include "actions/footage_actions/footage_actions.h"
 #include "actions/effect_actions/effect_actions.h"
+#include "actions/preset_actions/preset_actions.h"
 #include "actions/audio_actions/audio_actions.h"
 #include "actions/time_actions/time_actions.h"
 #include "actions/template_actions/template_actions.h"
@@ -108,6 +109,7 @@ void actions::registry_fill ( ) {
 	mask_actions_add ( );
 	footage_actions_add ( );
 	effect_actions_add ( );
+	preset_actions_add ( );
 	audio_actions_add ( );
 	time_actions_add ( );
 	template_actions_add ( );

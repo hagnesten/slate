@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 10 | 9 | 6 |
+| Panels and interface | 11 | 8 | 6 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -29,7 +29,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Info panel (color under cursor, position) | Info panel with the color under the pointer (swatch, hex, 8-bit and linear values), position, layer, and the composition's size, rate, time and selection; `info_read` reads and pins any point. [Picture](media/info_panel.png), [light](media/info_panel_light.png) | Done |
 | Preview panel (play options, range, frame rate, skip, resolution) | Transport, drafts, region | Partial |
 | Audio panel (levels meter) | Mixer | Done |
-| Effects & Presets panel (search, categories, presets, drag onto layer) | Effects shelf | Partial: no presets, no drag onto a layer in the viewer |
+| Effects & Presets panel (search, categories, presets, drag onto layer) | Effects and presets panel: a search field over effects, groups and presets, effects by group, the project's presets on top; click adds to the selected layer, dragging drops onto a layer in the viewer or a timeline row; Save effects as preset; presets keep settings, keyframes (relative to the playhead) and expressions, live in the project and move between projects as .slp files (`preset_save`, `preset_apply`, `preset_list`, `preset_remove`, `preset_export`, `preset_import`). [Picture](media/effects_presets.png), [light](media/effects_presets_light.png) | Done |
 | Character panel | Text rows in the inspector | Partial |
 | Paragraph panel | Text box settings | Partial: no justification, indents, spacing panel |
 | Align panel | Align panel with left, center, right, top, middle and bottom against the composition and even spacing across or down; `layer_align` lines up what the layer actually draws (text letters, rotated and scaled shapes, parented layers) and `layer_distribute` spaces layers. [Picture](media/align_panel.png), [light](media/align_panel_light.png) | Done |

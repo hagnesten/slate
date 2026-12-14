@@ -247,7 +247,12 @@ bool proof::shelves_add_effects_and_templates ( ) {
 	draw::surface_size ( page, 1440, 900 );
 	actions::script_run ( "comp_create name=Shelf width=320 height=200\nlayer_add_solid name=Card", out );
 	watch_frames ( page, 0.0, 1.0 );
-	pointer_click ( page, 150.0f, 114.0f, 1.5 );
+
+	draw::rect first_effect;
+
+	if ( studio::stage_find ( studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "effects_shelf" ) ), first_effect ) )
+		pointer_click ( page, first_effect.x + first_effect.w * 0.5f, first_effect.y + first_effect.h * 0.5f, 1.5 );
+
 	watch_frames ( page, 1.6, 2.0 );
 
 	comp::composition* shelf = comp::project_find ( "Shelf" );

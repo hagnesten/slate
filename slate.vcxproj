@@ -57,6 +57,7 @@
     <ClCompile Include="src\actions\paint_actions\paint_actions.cpp" />
     <ClCompile Include="src\actions\path_actions\path_actions.cpp" />
     <ClCompile Include="src\actions\plane_actions\plane_actions.cpp" />
+    <ClCompile Include="src\actions\preset_actions\preset_actions.cpp" />
     <ClCompile Include="src\actions\project_actions\project_actions.cpp" />
     <ClCompile Include="src\actions\property_actions\property_actions.cpp" />
     <ClCompile Include="src\actions\psd_actions\psd_actions.cpp" />
@@ -112,6 +113,7 @@
     <ClCompile Include="src\comp\nodes\nodes.cpp" />
     <ClCompile Include="src\comp\operators\operators.cpp" />
     <ClCompile Include="src\comp\parts\parts.cpp" />
+    <ClCompile Include="src\comp\preset\preset.cpp" />
     <ClCompile Include="src\comp\project\project.cpp" />
     <ClCompile Include="src\comp\property\property.cpp" />
     <ClCompile Include="src\comp\proxy\proxy.cpp" />
@@ -577,6 +579,7 @@
     <ClInclude Include="src\actions\paint_actions\paint_actions.h" />
     <ClInclude Include="src\actions\path_actions\path_actions.h" />
     <ClInclude Include="src\actions\plane_actions\plane_actions.h" />
+    <ClInclude Include="src\actions\preset_actions\preset_actions.h" />
     <ClInclude Include="src\actions\project_actions\project_actions.h" />
     <ClInclude Include="src\actions\property_actions\property_actions.h" />
     <ClInclude Include="src\actions\psd_actions\psd_actions.h" />
@@ -634,6 +637,7 @@
     <ClInclude Include="src\comp\nodes\nodes.h" />
     <ClInclude Include="src\comp\operators\operators.h" />
     <ClInclude Include="src\comp\parts\parts.h" />
+    <ClInclude Include="src\comp\preset\preset.h" />
     <ClInclude Include="src\comp\project\project.h" />
     <ClInclude Include="src\comp\property\property.h" />
     <ClInclude Include="src\comp\proxy\proxy.h" />

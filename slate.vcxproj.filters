@@ -100,6 +100,9 @@
     <Filter Include="src\actions\plane_actions">
       <UniqueIdentifier>{316A60DF-BF8D-4B3A-91C1-1B5358A2DB39}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\preset_actions">
+      <UniqueIdentifier>{F7C7A14D-A100-45CA-8123-AFF2B350BE06}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\project_actions">
       <UniqueIdentifier>{96A5622A-F138-4B2D-8CC5-6304E7DC86E4}</UniqueIdentifier>
     </Filter>
@@ -282,6 +285,9 @@
     </Filter>
     <Filter Include="src\comp\parts">
       <UniqueIdentifier>{C62A240A-EAF2-43A8-8432-D6298F114BE7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\preset">
+      <UniqueIdentifier>{A597CCD8-6A34-4E64-8566-D2BDB1D7BDD1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\project">
       <UniqueIdentifier>{51494754-77A2-412E-9DF7-AD893E70BB21}</UniqueIdentifier>
@@ -1875,6 +1881,9 @@
     <ClCompile Include="src\actions\plane_actions\plane_actions.cpp">
       <Filter>src\actions\plane_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\actions\preset_actions\preset_actions.cpp">
+      <Filter>src\actions\preset_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\actions\project_actions\project_actions.cpp">
       <Filter>src\actions\project_actions</Filter>
     </ClCompile>
@@ -2039,6 +2048,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\parts\parts.cpp">
       <Filter>src\comp\parts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\preset\preset.cpp">
+      <Filter>src\comp\preset</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\project\project.cpp">
       <Filter>src\comp\project</Filter>
@@ -3429,6 +3441,9 @@
     <ClInclude Include="src\actions\plane_actions\plane_actions.h">
       <Filter>src\actions\plane_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\actions\preset_actions\preset_actions.h">
+      <Filter>src\actions\preset_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\actions\project_actions\project_actions.h">
       <Filter>src\actions\project_actions</Filter>
     </ClInclude>
@@ -3599,6 +3614,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\parts\parts.h">
       <Filter>src\comp\parts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\preset\preset.h">
+      <Filter>src\comp\preset</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\project\project.h">
       <Filter>src\comp\project</Filter>

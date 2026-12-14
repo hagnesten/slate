@@ -11,6 +11,7 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "workbench/views/info_view/info_view.h"
 #include "actions/registry/registry.h"
+#include "host/files/files.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
 #include "base/strings/strings.h"
@@ -141,8 +142,12 @@ bool proof::theme_tones_keep_contrast ( ) {
 
 bool proof::spacing_audit_finds_nothing ( ) {
 	base::writer report;
+	int32_t found = studio::audit_all ( report );
 
-	return studio::audit_all ( report ) == 0;
+	if ( found != 0 )
+		host::print ( report.size ( ) ? report.get ( ) : "the spacing audit found problems\n" );
+
+	return found == 0;
 }
 
 void proof::key_frame ( draw::surface& page, host::key code, uint32_t letter, bool ctrl, bool shift, double time ) {

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 614 actions.
+There are 620 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 614 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (45)
-- [Effect](#effect) (322)
+- [Effect](#effect) (328)
 - [Text](#text) (4)
 - [Plugin](#plugin) (7)
 - [View](#view) (40)
@@ -7959,6 +7959,77 @@ Takes no arguments.
 | `size` | number | no | Size of the swirls in pixels |
 | `evolution` | number | no | Moves through the currents, in degrees |
 | `speed` | number | no | Evolution cycles per second |
+
+### `preset_save`
+
+**Save effect preset**. Saves a layer's effects, with their settings, keyframes and expressions, as a named preset in the project. Keyframe times are kept relative to the playhead, so applying the preset later starts its animation at the playhead then.
+
+- MCP tool: `slate_preset_save`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `name` | text | yes | Name of the preset; an existing preset with that name is replaced |
+| `about` | text | no | One line about what the preset does |
+
+### `preset_apply`
+
+**Apply effect preset**. Adds a preset's effects to the end of a layer's effects, with its animation starting at the playhead.
+
+- MCP tool: `slate_preset_apply`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `name` | text | yes | Name of the preset |
+
+### `preset_list`
+
+**List effect presets**. Lists the project's effect presets with their effects and how many keyframes they hold.
+
+- MCP tool: `slate_preset_list`
+- Undo: not recorded
+
+Takes no arguments.
+
+### `preset_remove`
+
+**Remove effect preset**. Deletes an effect preset from the project.
+
+- MCP tool: `slate_preset_remove`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | text | yes | Name of the preset |
+
+### `preset_export`
+
+**Export effect preset**. Writes an effect preset to a .slp file so other projects can import it.
+
+- MCP tool: `slate_preset_export`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | text | yes | Name of the preset |
+| `path` | text | yes | File to write, ending in .slp |
+
+### `preset_import`
+
+**Import effect preset**. Reads an effect preset from a .slp file into the project.
+
+- MCP tool: `slate_preset_import`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | yes | The .slp file |
+| `name` | text | no | Name to give it; the name stored in the file when left out |
 
 ### `transition_add`
 

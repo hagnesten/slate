@@ -118,6 +118,9 @@ void comp::project_write ( base::json& out ) {
 	for ( const footage& each : project_now.media )
 		footage_write ( each, base::json_add ( base::json_set ( out, "media" ) ) );
 
+	for ( const effect_preset& each : project_now.presets )
+		preset_write ( each, base::json_add ( base::json_set ( out, "presets" ) ) );
+
 	base::json& comps = base::json_set ( out, "compositions" );
 
 	comps.kind = base::json_kind::ARRAY;
@@ -168,6 +171,15 @@ bool comp::project_read ( const base::json& from ) {
 		}
 
 		footage_read ( media->items [ i ], made.media.emplace ( ) );
+	}
+
+	const base::json* presets = base::json_find ( from, "presets" );
+
+	for ( int32_t i = 0; presets && presets->kind == base::json_kind::ARRAY && i < presets->items.count ( ); i++ ) {
+		effect_preset read;
+
+		if ( preset_read ( presets->items [ i ], read ) )
+			made.presets.push ( read );
 	}
 
 	made.path = project_now.path;
