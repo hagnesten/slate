@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 625 actions.
+There are 633 actions.
 
 ## Contents
 
@@ -15,7 +15,7 @@ There are 625 actions.
 - [Effect](#effect) (328)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
-- [View](#view) (41)
+- [View](#view) (49)
 - [Window](#window) (6)
 - [Script](#script) (4)
 
@@ -8696,6 +8696,84 @@ Takes no arguments.
 - MCP tool: `slate_viewer_tool_pen`
 - Undo: not recorded
 - Shortcut: G
+
+Takes no arguments.
+
+### `viewer_tool_hand`
+
+**Hand tool**. Switches the viewer to the hand tool: dragging moves the picture around in the viewer.
+
+- MCP tool: `slate_viewer_tool_hand`
+- Undo: not recorded
+- Shortcut: H
+
+Takes no arguments.
+
+### `viewer_tool_zoom`
+
+**Zoom tool**. Switches the viewer to the zoom tool: a click zooms in around the point, with Alt or Shift it zooms out.
+
+- MCP tool: `slate_viewer_tool_zoom`
+- Undo: not recorded
+- Shortcut: Z
+
+Takes no arguments.
+
+### `viewer_tool_rotate`
+
+**Rotate tool**. Switches the viewer to the rotate tool: dragging turns the selected layer around its anchor point.
+
+- MCP tool: `slate_viewer_tool_rotate`
+- Undo: not recorded
+- Shortcut: W
+
+Takes no arguments.
+
+### `viewer_tool_anchor`
+
+**Anchor tool**. Switches the viewer to the anchor tool: dragging moves the selected layer's anchor point while the picture stays put.
+
+- MCP tool: `slate_viewer_tool_anchor`
+- Undo: not recorded
+- Shortcut: Y
+
+Takes no arguments.
+
+### `viewer_tool_shape`
+
+**Shape tool**. Switches the viewer to the shape tool: dragging draws a new rectangle layer, Shift keeps it square.
+
+- MCP tool: `slate_viewer_tool_shape`
+- Undo: not recorded
+- Shortcut: Q
+
+Takes no arguments.
+
+### `viewer_tool_type`
+
+**Type tool**. Switches the viewer to the type tool: a click adds a text layer there.
+
+- MCP tool: `slate_viewer_tool_type`
+- Undo: not recorded
+
+Takes no arguments.
+
+### `viewer_tool_brush`
+
+**Brush tool**. Switches the viewer to the brush, painting on the selected layer with the Paint panel's settings.
+
+- MCP tool: `slate_viewer_tool_brush`
+- Undo: not recorded
+- Shortcut: Ctrl+B
+
+Takes no arguments.
+
+### `viewer_tool_puppet`
+
+**Puppet tool**. Switches the viewer to the puppet tool: a click adds a pin to the selected layer, dragging a pin bends the layer.
+
+- MCP tool: `slate_viewer_tool_puppet`
+- Undo: not recorded
 
 Takes no arguments.
 

@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 14 | 7 | 4 |
+| Panels and interface | 14 | 8 | 3 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -46,7 +46,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Workspaces, save and reset | Workspaces, `panel_layout`, `panel_reset` | Done |
 | Dockable, tearable panel groups with tabs | Fixed docks per workspace | Missing: free docking, tab groups, drag to dock |
 | Keyboard shortcut editor | Shortcuts panel: search every action, Changed only, pick an action and press its new keys (Esc keeps the old ones), Clear, Reset to Slate's default, and Move it here when the keys belong to another action; changes are saved to shortcuts.json in the user's Slate folder and load at start; `shortcut_set`, `shortcut_reset`, `shortcut_list`. [Picture](media/shortcuts_panel.png), [light](media/shortcuts_panel_light.png) | Done |
-| Tools panel (selection, hand, zoom, rotate, camera, pan behind, shapes, pen, type, brush, clone, eraser, roto, puppet) | Timeline tools plus actions | Missing as a toolbar with on-picture tools |
+| Tools panel (selection, hand, zoom, rotate, camera, pan behind, shapes, pen, type, brush, clone, eraser, roto, puppet) | Tools bar over the viewer: Select (V), Hand (H) pans the picture, Zoom (Z) zooms in on a click and out with Alt or Shift, Rotate (W) turns the selected layer around its anchor, Anchor (Y) moves the anchor while the picture stays, Rectangle (Q) and Ellipse draw new shape layers by dragging (Shift keeps them even), Pen (G), Type adds a text layer where clicked, Brush (Ctrl+B), Clone and Eraser paint with the Paint panel's settings, Puppet adds pins and bends by dragging them; each drag is one undo step; `viewer_tool tool=`. [Picture](media/tools_bar.png), [light](media/tools_bar_light.png) | Partial: no camera orbit or roto brush tool on the picture |
 
 ## Timeline
 

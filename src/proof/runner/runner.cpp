@@ -346,7 +346,8 @@ const proof::entry proof::entries [ ] = {
 	{ "effect_presets_work_by_hand", effect_presets_work_by_hand },
 	{ "paragraphs_justify_indent_and_space", paragraphs_justify_indent_and_space },
 	{ "paint_panel_paints_by_hand", paint_panel_paints_by_hand },
-	{ "shortcuts_change_save_and_fire", shortcuts_change_save_and_fire }
+	{ "shortcuts_change_save_and_fire", shortcuts_change_save_and_fire },
+	{ "tools_bar_works_by_hand", tools_bar_works_by_hand }
 };
 
 const int32_t proof::entry_count = static_cast < int32_t > ( sizeof ( entries ) / sizeof ( entries [ 0 ] ) );

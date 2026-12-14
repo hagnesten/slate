@@ -552,6 +552,7 @@
     <ClCompile Include="src\workbench\views\viewer_paths\viewer_paths.cpp" />
     <ClCompile Include="src\workbench\views\viewer_plugin_tool\viewer_plugin_tool.cpp" />
     <ClCompile Include="src\workbench\views\viewer_snap\viewer_snap.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_tools\viewer_tools.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\actions\api_docs\api_docs.h" />
@@ -1120,6 +1121,7 @@
     <ClInclude Include="src\workbench\views\viewer_paths\viewer_paths.h" />
     <ClInclude Include="src\workbench\views\viewer_plugin_tool\viewer_plugin_tool.h" />
     <ClInclude Include="src\workbench\views\viewer_snap\viewer_snap.h" />
+    <ClInclude Include="src\workbench\views\viewer_tools\viewer_tools.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

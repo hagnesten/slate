@@ -4,6 +4,7 @@
 #include "workbench/views/viewer_masks/viewer_masks.h"
 #include "workbench/preview/preview.h"
 #include "plugins/plugin_tools/plugin_tools.h"
+#include "workbench/views/viewer_tools/viewer_tools.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
@@ -103,16 +104,34 @@ bool studio::viewer_view3d ( const base::json& args, base::json& result, base::w
 bool studio::viewer_tool ( const base::json& args, base::json& result, base::writer& error ) {
 	const char* tool = base::json_text ( args, "tool", "" );
 
-	if ( base::equal ( tool, "select" ) ) {
-		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::SELECT );
-	} else if ( base::equal ( tool, "pen" ) ) {
-		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PEN );
-	} else if ( base::equal ( tool, "paint" ) ) {
+	bool keeps_brush = base::equal ( tool, "paint" );
+	bool built_in = keeps_brush || workbench::viewer_tool_choose ( tool );
+
+	if ( keeps_brush )
 		workbench::viewer_now.tool = static_cast < int32_t > ( workbench::viewer_tool::PAINT );
-	} else if ( plugins::tool_find ( tool ) >= 0 && plugins::tool_usable ( plugins::tool_find ( tool ) ) ) {
+
+	if ( !built_in && plugins::tool_find ( tool ) >= 0 && plugins::tool_usable ( plugins::tool_find ( tool ) ) ) {
 		workbench::viewer_now.tool = workbench::viewer_tool_plugin_first + plugins::tool_find ( tool );
-	} else {
-		error.add ( "tool must be select, pen, paint or the name of a plugin tool" );
+	} else if ( !built_in ) {
+		error.add ( "tool must be select, hand, zoom, rotate, anchor, rectangle, ellipse, pen, type, brush, clone, eraser, puppet, paint or the name of a plugin tool" );
+
+		return false;
+	}
+
+	base::json_put ( result, "tool", tool );
+
+	return true;
+}
+
+bool studio::viewer_tool_key ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* name = actions::registry_running ? actions::registry_running->name : "";
+	const char* tool = base::starts ( name, "viewer_tool_" ) ? name + 12 : "";
+
+	if ( base::equal ( tool, "shape" ) )
+		tool = "rectangle";
+
+	if ( !workbench::viewer_tool_choose ( tool ) ) {
+		error.add ( "no viewer tool named " ).add ( tool );
 
 		return false;
 	}
@@ -396,6 +415,14 @@ void studio::viewer_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "viewer_tool", "Viewer tool", "View", "Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), paint (drag to paint a stroke on the selected layer with the Paint panel's settings), or a tool a plugin added.", viewer_tool, false ), "tool", true, "select, pen, paint or a plugin tool's name" );
 	actions::with_keys ( actions::registry_add ( "viewer_tool_select", "Selection tool", "View", "Switches the viewer to the selection tool.", viewer_tool_select, false ), "V" );
 	actions::with_keys ( actions::registry_add ( "viewer_tool_pen", "Pen tool", "View", "Switches the viewer to the pen tool for drawing masks.", viewer_tool_pen, false ), "G" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_hand", "Hand tool", "View", "Switches the viewer to the hand tool: dragging moves the picture around in the viewer.", viewer_tool_key, false ), "H" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_zoom", "Zoom tool", "View", "Switches the viewer to the zoom tool: a click zooms in around the point, with Alt or Shift it zooms out.", viewer_tool_key, false ), "Z" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_rotate", "Rotate tool", "View", "Switches the viewer to the rotate tool: dragging turns the selected layer around its anchor point.", viewer_tool_key, false ), "W" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_anchor", "Anchor tool", "View", "Switches the viewer to the anchor tool: dragging moves the selected layer's anchor point while the picture stays put.", viewer_tool_key, false ), "Y" );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_shape", "Shape tool", "View", "Switches the viewer to the shape tool: dragging draws a new rectangle layer, Shift keeps it square.", viewer_tool_key, false ), "Q" );
+	actions::registry_add ( "viewer_tool_type", "Type tool", "View", "Switches the viewer to the type tool: a click adds a text layer there.", viewer_tool_key, false );
+	actions::with_keys ( actions::registry_add ( "viewer_tool_brush", "Brush tool", "View", "Switches the viewer to the brush, painting on the selected layer with the Paint panel's settings.", viewer_tool_key, false ), "Ctrl+B" );
+	actions::registry_add ( "viewer_tool_puppet", "Puppet tool", "View", "Switches the viewer to the puppet tool: a click adds a pin to the selected layer, dragging a pin bends the layer.", viewer_tool_key, false );
 	actions::with_keys ( actions::registry_add ( "viewer_front", "Front view", "View", "Shows the 3D scene straight from the front in the active pane.", viewer_front, false ), "F10" );
 	actions::with_keys ( actions::registry_add ( "viewer_custom", "Custom view 1", "View", "Shows custom view 1 in the active pane; drag to orbit it and use the wheel to move closer.", viewer_custom, false ), "F11" );
 	actions::with_keys ( actions::registry_add ( "viewer_camera", "Active camera view", "View", "Shows the scene through the active camera in the active pane.", viewer_camera, false ), "F12" );

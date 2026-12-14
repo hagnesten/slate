@@ -9,10 +9,17 @@ namespace workbench {
 	enum class viewer_tool : int32_t {
 		SELECT,
 		PEN,
-		PAINT
+		PAINT,
+		HAND,
+		ZOOM,
+		ROTATE,
+		ANCHOR,
+		SHAPE,
+		TYPE,
+		PUPPET
 	};
 
-	constexpr int32_t viewer_tool_plugin_first = 3;
+	constexpr int32_t viewer_tool_plugin_first = 10;
 
 	constexpr float viewer_point_size = 7.0f;
 

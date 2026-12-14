@@ -10,6 +10,8 @@
 #include "workbench/views/tracker/tracker.h"
 #include "workbench/views/shelf/shelf.h"
 #include "workbench/views/paint_view/paint_view.h"
+#include "workbench/views/viewer_tools/viewer_tools.h"
+#include "proof/studio_proof/studio_proof.h"
 #include "workbench/views/viewer_masks/viewer_masks.h"
 #include "comp/stroke/stroke.h"
 #include "proof/matte_proof/matte_proof.h"
@@ -1512,6 +1514,154 @@ bool proof::paint_panel_paints_by_hand ( ) {
 	studio::frame_now = kept;
 
 	return armed && painted && cloned && removed && undone && settings && refused;
+}
+
+bool proof::canvas_drag ( draw::surface& page, float from_x, float from_y, float to_x, float to_y, double time ) {
+	draw::rect canvas;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time );
+
+	if ( !pick_spot ( studio::stage_id ( "viewer_canvas" ), canvas ) )
+		return false;
+
+	float x0 = canvas.x + canvas.w * from_x;
+	float y0 = canvas.y + canvas.h * from_y;
+	float x1 = canvas.x + canvas.w * to_x;
+	float y1 = canvas.y + canvas.h * to_y;
+
+	pointer_frame ( page, x0, y0, true, true, false, time + 0.01 );
+
+	for ( int32_t i = 1; i <= 6; i++ ) {
+		float t = static_cast < float > ( i ) / 6.0f;
+
+		pointer_frame ( page, x0 + ( x1 - x0 ) * t, y0 + ( y1 - y0 ) * t, true, false, false, time + 0.01 + 0.01 * static_cast < double > ( i ) );
+	}
+
+	pointer_frame ( page, x1, y1, false, false, true, time + 0.2 );
+	pointer_frame ( page, x1, y1, false, false, false, time + 0.21 );
+
+	return true;
+}
+
+bool proof::tools_bar_works_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	workbench::viewer_state kept_viewer = workbench::viewer_now;
+	draw::surface page;
+	base::writer out;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::viewer_now.tool = 0;
+	workbench::viewer_tools_now = workbench::viewer_tools_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Tools width=160 height=90 rate=10 duration=1\nlayer_add_solid name=Back color=#000000\nlayer_add_solid name=Card width=40 height=20 color=#ffffff\nlayer_select layer=Card\nview_workspace name=edit", out ) == 0;
+	comp::composition* tools = comp::project_find ( "Tools" );
+
+	if ( !built || !tools )
+		return false;
+
+	uint64_t bar = studio::stage_id ( "viewer_tools" );
+	int32_t steps = comp::history_now.past.count ( );
+	bool shaped = panel_click ( page, studio::stage_id ( "rectangle", bar ), time += 1.0 ) && canvas_drag ( page, 0.1f, 0.1f, 0.3f, 0.4f, time += 1.0 );
+
+	tools = comp::project_find ( "Tools" );
+
+	comp::layer* box = tools ? comp::composition_find ( *tools, "Rectangle 1" ) : nullptr;
+
+	shaped = shaped && box && box->kind == comp::layer_kind::SHAPE && base::absolute ( comp::layer_property ( *box, "size" )->value [ 0 ] - 32.0f ) <= 2.0f && base::absolute ( comp::layer_property ( *box, "position" )->value [ 0 ] - 32.0f ) <= 2.0f && comp::history_now.past.count ( ) == steps + 1;
+
+	bool typed = panel_click ( page, studio::stage_id ( "type", bar ), time += 1.0 );
+	draw::rect canvas;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	if ( typed && pick_spot ( studio::stage_id ( "viewer_canvas" ), canvas ) )
+		pointer_click ( page, canvas.x + canvas.w * 0.5f, canvas.y + canvas.h * 0.8f, time += 1.0 );
+
+	tools = comp::project_find ( "Tools" );
+
+	comp::layer* words = tools ? comp::composition_find ( *tools, "Text 1" ) : nullptr;
+
+	typed = typed && words && base::absolute ( comp::layer_property ( *words, "position" )->value [ 1 ] - 72.0f ) <= 2.0f && comp::project_now.selected == words->id;
+
+	actions::script_run ( "layer_select layer=Card", out );
+
+	bool turned = panel_click ( page, studio::stage_id ( "rotate", bar ), time += 1.0 ) && canvas_drag ( page, 0.8f, 0.5f, 0.5f, 0.1f, time += 1.0 );
+
+	tools = comp::project_find ( "Tools" );
+
+	comp::layer* card = tools ? comp::composition_find ( *tools, "Card" ) : nullptr;
+
+	if ( card && base::absolute ( comp::layer_property ( *card, "rotation" )->value [ 0 ] ) <= 30.0f ) {
+		base::writer said;
+
+		said.add ( "rotate tool: rotation " ).fixed ( comp::layer_property ( *card, "rotation" )->value [ 0 ], 2 ).add ( " position " ).fixed ( comp::layer_property ( *card, "position" )->value [ 0 ], 2 ).add ( " tool " ).number ( workbench::viewer_now.tool ).add ( " selected " ).number ( static_cast < int64_t > ( comp::project_now.selected ) ).add ( " card " ).number ( static_cast < int64_t > ( card->id ) ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	turned = turned && card && base::absolute ( comp::layer_property ( *card, "rotation" )->value [ 0 ] ) > 30.0f && base::absolute ( comp::layer_property ( *card, "position" )->value [ 0 ] - 80.0f ) < 0.01f;
+
+	bool anchored = panel_click ( page, studio::stage_id ( "anchor", bar ), time += 1.0 ) && canvas_drag ( page, 0.5f, 0.5f, 0.6f, 0.5f, time += 1.0 );
+
+	tools = comp::project_find ( "Tools" );
+	card = tools ? comp::composition_find ( *tools, "Card" ) : nullptr;
+	anchored = anchored && card && base::absolute ( comp::layer_property ( *card, "position" )->value [ 0 ] - 80.0f ) > 5.0f;
+
+	bool pinned = panel_click ( page, studio::stage_id ( "puppet", bar ), time += 1.0 );
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	if ( pinned && pick_spot ( studio::stage_id ( "viewer_canvas" ), canvas ) )
+		pointer_click ( page, canvas.x + canvas.w * 0.5f, canvas.y + canvas.h * 0.5f, time += 1.0 );
+
+	tools = comp::project_find ( "Tools" );
+	card = tools ? comp::composition_find ( *tools, "Card" ) : nullptr;
+	pinned = pinned && card && card->pins.count ( ) == 1;
+
+	float before_scale = workbench::viewer_now.scale;
+	bool zoomed = panel_click ( page, studio::stage_id ( "zoom", bar ), time += 1.0 );
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	if ( zoomed && pick_spot ( studio::stage_id ( "viewer_canvas" ), canvas ) )
+		pointer_click ( page, canvas.x + canvas.w * 0.5f, canvas.y + canvas.h * 0.5f, time += 1.0 );
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+	zoomed = zoomed && workbench::viewer_now.scale > before_scale * 1.1f;
+
+	float before_x = workbench::viewer_now.center_x;
+	bool panned = panel_click ( page, studio::stage_id ( "hand", bar ), time += 1.0 ) && canvas_drag ( page, 0.5f, 0.5f, 0.3f, 0.5f, time += 1.0 ) && workbench::viewer_now.center_x > before_x + 1.0f;
+
+	key_frame ( page, static_cast < host::key > ( 'W' ), 'w', false, false, time += 1.0 );
+
+	bool keyed = workbench::viewer_now.tool == static_cast < int32_t > ( workbench::viewer_tool::ROTATE );
+
+	key_frame ( page, static_cast < host::key > ( 'V' ), 'v', false, false, time += 1.0 );
+	keyed = keyed && workbench::viewer_now.tool == static_cast < int32_t > ( workbench::viewer_tool::SELECT );
+
+	bool refused = actions::script_run ( "viewer_tool tool=lasso", out ) != 0;
+
+	if ( !shaped || !typed || !turned || !anchored || !pinned || !zoomed || !panned || !keyed || !refused ) {
+		base::writer said;
+
+		said.add ( "tools by hand: shaped " ).add ( shaped ? "ok" : "no" ).add ( ", typed " ).add ( typed ? "ok" : "no" ).add ( ", turned " ).add ( turned ? "ok" : "no" ).add ( ", anchored " ).add ( anchored ? "ok" : "no" ).add ( ", pinned " ).add ( pinned ? "ok" : "no" ).add ( ", zoomed " ).add ( zoomed ? "ok" : "no" ).add ( ", panned " ).add ( panned ? "ok" : "no" ).add ( ", keyed " ).add ( keyed ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::viewer_now = kept_viewer;
+	workbench::viewer_now.tool = 0;
+	workbench::viewer_tools_now = workbench::viewer_tools_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return shaped && typed && turned && anchored && pinned && zoomed && panned && keyed && refused;
 }
 
 bool proof::tracker_panel_tracks_by_hand ( ) {

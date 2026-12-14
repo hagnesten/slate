@@ -71,4 +71,8 @@ namespace proof {
 	bool paint_drag ( draw::surface& page, float from_x, float from_y, float to_x, float to_y, double time );
 
 	bool paint_panel_paints_by_hand ( );
+
+	bool canvas_drag ( draw::surface& page, float from_x, float from_y, float to_x, float to_y, double time );
+
+	bool tools_bar_works_by_hand ( );
 }

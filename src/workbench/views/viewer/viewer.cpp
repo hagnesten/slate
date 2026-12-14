@@ -21,6 +21,7 @@
 #include "workbench/views/info_view/info_view.h"
 #include "workbench/views/tracker/tracker.h"
 #include "workbench/views/paint_view/paint_view.h"
+#include "workbench/views/viewer_tools/viewer_tools.h"
 #include "workbench/views/viewer_paths/viewer_paths.h"
 #include "workbench/views/viewer_snap/viewer_snap.h"
 #include "comp/footage/footage.h"
@@ -227,6 +228,11 @@ void workbench::viewer_view ( draw::rect area ) {
 
 		viewer_options ( strip, *open );
 		studio::divider_across ( strip.x, strip.y + strip.h - 1.0f, strip.w );
+
+		draw::rect tools_row = studio::cut_top ( body, studio::px ( 32.0f ) );
+
+		viewer_tools_bar ( tools_row );
+		studio::divider_across ( tools_row.x, tools_row.y + tools_row.h - 1.0f, tools_row.w );
 	}
 
 	draw::rect stage = open && viewer_now.angles && open->angles.count ( ) >= 2 ? viewer_angles ( body, *open ) : body;
@@ -258,12 +264,21 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	bool picking = open && canvas.w > 0.0f && tracker_pick ( canvas, *open );
 
-	if ( !picking && open && canvas.w > 0.0f && viewer_now.tool == static_cast < int32_t > ( viewer_tool::PAINT ) )
+	int32_t tool = viewer_now.tool;
+	bool handled = tool == static_cast < int32_t > ( viewer_tool::SELECT ) || tool == static_cast < int32_t > ( viewer_tool::ROTATE ) || tool == static_cast < int32_t > ( viewer_tool::ANCHOR );
+	bool own = tool == static_cast < int32_t > ( viewer_tool::HAND ) || tool == static_cast < int32_t > ( viewer_tool::ZOOM ) || tool == static_cast < int32_t > ( viewer_tool::SHAPE ) || tool == static_cast < int32_t > ( viewer_tool::TYPE ) || tool == static_cast < int32_t > ( viewer_tool::PUPPET );
+
+	if ( !picking && open && canvas.w > 0.0f && tool == static_cast < int32_t > ( viewer_tool::PAINT ) )
 		paint_brush ( canvas, *open );
-	else if ( !picking && open && canvas.w > 0.0f && viewer_now.tool >= viewer_tool_plugin_first )
+	else if ( !picking && open && canvas.w > 0.0f && own )
+		viewer_tools_use ( stage, canvas, *open, margin );
+	else if ( !picking && open && canvas.w > 0.0f && tool >= viewer_tool_plugin_first )
 		viewer_plugin_tool ( canvas, *open );
-	else if ( !picking && open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
+	else if ( !picking && open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && handled && !viewer_paths ( stage, *open ) )
 		viewer_handles ( stage, *open );
+
+	if ( open && tool == static_cast < int32_t > ( viewer_tool::HAND ) )
+		canvas = viewer_place ( stage, *open, margin );
 
 	if ( orbiting )
 		viewer_orbit ( stage );
@@ -361,7 +376,7 @@ void workbench::viewer_view ( draw::rect area ) {
 			comp::layer* chosen = viewer_now.snapshot_shown ? nullptr : viewer_selected ( *open );
 
 			if ( chosen ) {
-				if ( viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) )
+				if ( viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) || viewer_now.tool == static_cast < int32_t > ( viewer_tool::ROTATE ) || viewer_now.tool == static_cast < int32_t > ( viewer_tool::ANCHOR ) )
 					viewer_handles_draw ( *open, *chosen );
 
 				viewer_paths_draw ( *open, *chosen );
@@ -371,6 +386,7 @@ void workbench::viewer_view ( draw::rect area ) {
 
 			tracker_overlay ( *open );
 			paint_preview ( );
+			viewer_tools_preview ( *open );
 		} else {
 			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
 		}

@@ -23,6 +23,8 @@ namespace studio {
 
 	bool viewer_tool ( const base::json& args, base::json& result, base::writer& error );
 
+	bool viewer_tool_key ( const base::json& args, base::json& result, base::writer& error );
+
 	bool viewer_tool_select ( const base::json& args, base::json& result, base::writer& error );
 
 	bool viewer_tool_pen ( const base::json& args, base::json& result, base::writer& error );

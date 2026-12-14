@@ -564,7 +564,8 @@ SOURCES = \
 	src/workbench/views/viewer_panes/viewer_panes.cpp \
 	src/workbench/views/viewer_paths/viewer_paths.cpp \
 	src/workbench/views/viewer_plugin_tool/viewer_plugin_tool.cpp \
-	src/workbench/views/viewer_snap/viewer_snap.cpp
+	src/workbench/views/viewer_snap/viewer_snap.cpp \
+	src/workbench/views/viewer_tools/viewer_tools.cpp
 
 HEADERS = \
 	src/actions/api_docs/api_docs.h \
@@ -1132,7 +1133,8 @@ HEADERS = \
 	src/workbench/views/viewer_panes/viewer_panes.h \
 	src/workbench/views/viewer_paths/viewer_paths.h \
 	src/workbench/views/viewer_plugin_tool/viewer_plugin_tool.h \
-	src/workbench/views/viewer_snap/viewer_snap.h
+	src/workbench/views/viewer_snap/viewer_snap.h \
+	src/workbench/views/viewer_tools/viewer_tools.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 

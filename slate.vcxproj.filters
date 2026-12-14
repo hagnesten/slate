@@ -1804,6 +1804,9 @@
     <Filter Include="src\workbench\views\viewer_snap">
       <UniqueIdentifier>{6FB03905-2085-424D-9455-EE170D326BF5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\viewer_tools">
+      <UniqueIdentifier>{D9629AC0-FA9B-46C2-8E3C-1F06C0223A09}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\actions\api_docs\api_docs.cpp">
@@ -3380,6 +3383,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\viewer_snap\viewer_snap.cpp">
       <Filter>src\workbench\views\viewer_snap</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_tools\viewer_tools.cpp">
+      <Filter>src\workbench\views\viewer_tools</Filter>
     </ClCompile>
     <ClInclude Include="src\actions\api_docs\api_docs.h">
       <Filter>src\actions\api_docs</Filter>
@@ -5078,6 +5084,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_snap\viewer_snap.h">
       <Filter>src\workbench\views\viewer_snap</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_tools\viewer_tools.h">
+      <Filter>src\workbench\views\viewer_tools</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

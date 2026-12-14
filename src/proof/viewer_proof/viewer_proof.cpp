@@ -600,7 +600,7 @@ bool proof::viewer_masks_edit_by_hand ( ) {
 	actions::script_run ( "comp_time time=0", out );
 	keyed = keyed && viewer_point_is ( *open, "Plate", 0, 0, 50.0f, 20.0f );
 
-	bool refused = actions::script_run ( "mask_point_move layer=Plate mask=1 index=99 x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=1 index=1 part=side x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 segment=9", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 x=390 y=290", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=7 index=1 x=0 y=0", out ) == 1 && actions::script_run ( "viewer_tool tool=brush", out ) == 1;
+	bool refused = actions::script_run ( "mask_point_move layer=Plate mask=1 index=99 x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=1 index=1 part=side x=0 y=0", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 segment=9", out ) == 1 && actions::script_run ( "mask_point_add layer=Plate mask=1 x=390 y=290", out ) == 1 && actions::script_run ( "mask_point_move layer=Plate mask=7 index=1 x=0 y=0", out ) == 1 && actions::script_run ( "viewer_tool tool=lasso", out ) == 1;
 
 	draw::surface page;
 

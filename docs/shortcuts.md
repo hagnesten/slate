@@ -50,6 +50,12 @@ Every shortcut runs an action, listed with the action's name so it can also be c
 | F5 | Show snapshot | `viewer_snapshot_show` |
 | V | Selection tool | `viewer_tool_select` |
 | G | Pen tool | `viewer_tool_pen` |
+| H | Hand tool | `viewer_tool_hand` |
+| Z | Zoom tool | `viewer_tool_zoom` |
+| W | Rotate tool | `viewer_tool_rotate` |
+| Y | Anchor tool | `viewer_tool_anchor` |
+| Q | Shape tool | `viewer_tool_shape` |
+| Ctrl+B | Brush tool | `viewer_tool_brush` |
 | F10 | Front view | `viewer_front` |
 | F11 | Custom view 1 | `viewer_custom` |
 | F12 | Active camera view | `viewer_camera` |

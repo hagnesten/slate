@@ -1,6 +1,7 @@
 #include "workbench/views/viewer_handles/viewer_handles.h"
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/viewer_display/viewer_display.h"
+#include "workbench/views/viewer_masks/viewer_masks.h"
 #include "comp/compose/compose.h"
 #include "comp/project/project.h"
 #include "comp/snap/snap.h"
@@ -90,9 +91,12 @@ bool workbench::viewer_handles ( draw::rect stage, comp::composition& open ) {
 	viewer_comp_point ( mouse.x, mouse.y, comp_x, comp_y );
 
 	if ( mouse.pressed && studio::stage_now.held == 0 && studio::stage_over ( stage ) && now.dragging_guide < 0 && !now.snapshot_shown ) {
+		bool turning = now.tool == static_cast < int32_t > ( viewer_tool::ROTATE );
+		bool pinning = now.tool == static_cast < int32_t > ( viewer_tool::ANCHOR );
+		bool forced = ( turning || pinning ) && chosen;
 		comp::handle_kind kind = chosen ? comp::handle_hit ( open, *chosen, open.time, comp_x, comp_y, studio::px ( viewer_handle_reach ) / scale, studio::px ( viewer_turn_reach ) / scale ) : comp::handle_kind::NONE;
 
-		if ( kind == comp::handle_kind::NONE || ( kind == comp::handle_kind::ROTATE && comp::handle_pick ( open, open.time, comp_x, comp_y ) ) ) {
+		if ( !forced && ( kind == comp::handle_kind::NONE || ( kind == comp::handle_kind::ROTATE && comp::handle_pick ( open, open.time, comp_x, comp_y ) ) ) ) {
 			comp::layer* picked = comp::handle_pick ( open, open.time, comp_x, comp_y );
 
 			if ( picked ) {
@@ -106,6 +110,18 @@ bool workbench::viewer_handles ( draw::rect stage, comp::composition& open ) {
 				chosen = nullptr;
 			}
 		}
+
+		if ( ( turning || pinning ) && !chosen ) {
+			comp::layer* picked = comp::handle_pick ( open, open.time, comp_x, comp_y );
+
+			if ( picked ) {
+				chosen = picked;
+				comp::project_now.selected = picked->id;
+			}
+		}
+
+		if ( chosen && ( turning || pinning ) )
+			kind = turning ? comp::handle_kind::ROTATE : comp::handle_kind::ANCHOR;
 
 		if ( chosen && kind != comp::handle_kind::NONE ) {
 			if ( mouse.alt && kind == comp::handle_kind::MOVE )
