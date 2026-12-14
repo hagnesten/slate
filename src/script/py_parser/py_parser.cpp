@@ -799,9 +799,16 @@ void script::py_collect ( tree& from, int32_t at, base::list < base::text >& nam
 			if ( goal.kind == node_kind::NAME || goal.kind == node_kind::TUPLE || goal.kind == node_kind::LIST )
 				py_collect ( from, target, names, outside );
 
-			py_collect ( from, made.kids [ 1 ], names, outside );
+			if ( from.nodes [ made.kids [ 1 ] ].kind == node_kind::ASSIGN )
+				py_collect ( from, made.kids [ 1 ], names, outside );
+
 			return;
 		}
+		case node_kind::EXPRESSION:
+			if ( !made.kids.empty ( ) && made.kids [ 0 ] >= 0 && from.nodes [ made.kids [ 0 ] ].kind == node_kind::ASSIGN )
+				py_collect ( from, made.kids [ 0 ], names, outside );
+
+			return;
 		case node_kind::TUPLE:
 		case node_kind::LIST:
 			for ( int32_t kid : made.kids )

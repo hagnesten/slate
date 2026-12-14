@@ -63,6 +63,7 @@ bool proof::python_runs_programs ( ) {
 	ok = py_gives ( "count = 0\ndef bump():\n    global count\n    count += 1\nbump(); bump()\nprint(count)", "2\n" ) && ok;
 	ok = py_gives ( "def twice(f):\n    def run(x):\n        return f(f(x))\n    return run\n@twice\ndef inc(x):\n    return x + 1\nprint(inc(1))", "3\n" ) && ok;
 	ok = py_gives ( "def grade(n):\n    if n >= 90:\n        return 'A'\n    elif n >= 80:\n        return 'B'\n    else:\n        return 'C'\nprint(grade(95), grade(85), grade(10), 'yes' if 1 < 2 < 3 else 'no', None is not None)", "A B C yes False\n" ) && ok;
+	ok = py_gives ( "def f():\n    x = 1\n    y = x\n    return y\ndef depth(n):\n    mine = n\n    if n > 0:\n        depth(n - 1)\n    return mine\ny = 'outer'\nprint(f(), depth(3), y)\ntry:\n    print(x)\nexcept NameError as e:\n    print('gone:', e)", "1 3 outer\ngone: name 'x' is not defined\n" ) && ok;
 	ok = py_gives ( "rows = [\n    {'day': 'Mon', 'n': 1},\n    {'day': 'Tue', 'n': 2},\n]\ntotal = sum(\n    row['n']\n    for row in rows\n)\nprint(rows[1]['day'], total)", "Tue 3\n" ) && ok;
 	ok = py_gives ( "print('a', 'b', sep='-', end='!\\n')\nif __name__ == '__main__':\n    print('main')", "a-b!\nmain\n" ) && ok;
 	ok = py_gives ( "try:\n    assert 1 == 2, 'math broke'\nexcept AssertionError as e:\n    print('assert', e)", "assert math broke\n" ) && ok;
