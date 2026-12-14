@@ -1,13 +1,14 @@
 #include "script/py_builtins/py_builtins.h"
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
+#include "script/py_set/py_set.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "next" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -38,6 +39,9 @@ script::value script::py_global ( machine& m, const char* name ) {
 		if ( base::equal ( py_names [ i ], name ) )
 			return py_native ( *m.memory, static_cast < py > ( i ), name );
 
+	if ( base::equal ( name, "set" ) || base::equal ( name, "frozenset" ) )
+		return py_native ( *m.memory, base::equal ( name, "set" ) ? py::SET : py::FROZENSET, name );
+
 	if ( base::equal ( name, "__name__" ) )
 		return make_text ( *m.memory, "__main__" );
 
@@ -62,6 +66,23 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 			found = true;
 
 			return base::equal ( name, "index" ) ? py::LIST_INDEX : py::LIST_COUNT;
+		}
+
+		return py::COUNT;
+	}
+
+	if ( value_is_set ( self ) ) {
+		first = static_cast < int32_t > ( self.ref->frozen ? py::SET_COPY : py::SET_ADD );
+		last = static_cast < int32_t > ( py::SET_ISDISJOINT );
+
+		for ( int32_t i = first; i <= last; i++ ) {
+			bool changes = i >= static_cast < int32_t > ( py::SET_UPDATE ) && i <= static_cast < int32_t > ( py::SET_SYMMETRIC_DIFFERENCE_UPDATE );
+
+			if ( base::equal ( py_names [ i ], name ) && !( self.ref->frozen && changes ) ) {
+				found = true;
+
+				return static_cast < py > ( i );
+			}
 		}
 
 		return py::COUNT;
@@ -1528,7 +1549,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return true;
 			}
 
-			py found = one.type == kind::INT ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
+			py found = one.type == kind::INT ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
 
 			out = py_native ( *m.memory, found, found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ] );
 
@@ -1628,6 +1649,9 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= py::TYPE && which <= py::NEXT_ITEM )
 		return py_object_call ( m, which, given, out );
+
+	if ( which >= py::SET && which <= py::SET_ISDISJOINT )
+		return py_set_call ( m, which, given, out );
 
 	switch ( which ) {
 		case py::PRINT: {
@@ -2211,7 +2235,9 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				else if ( wanted == py::TUPLE )
 					found = found || ( one.type == kind::LIST && one.ref->frozen );
 				else if ( wanted == py::DICT )
-					found = found || one.type == kind::MAP;
+					found = found || ( one.type == kind::MAP && !value_is_set ( one ) );
+				else if ( wanted == py::SET || wanted == py::FROZENSET )
+					found = found || ( value_is_set ( one ) && one.ref->frozen == ( wanted == py::FROZENSET ) );
 			}
 
 			out = make_bool ( found );

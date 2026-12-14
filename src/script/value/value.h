@@ -63,6 +63,14 @@ namespace script {
 
 	constexpr int64_t heap_limit = 1024ll * 1024ll * 1024ll;
 
+	constexpr int32_t value_role_set = 9;
+
+	bool value_is_set ( const value& one );
+
+	void write_set_open ( const value& one, base::writer& out );
+
+	void write_set_close ( const value& one, base::writer& out );
+
 	value make_none ( );
 
 	value make_undefined ( );

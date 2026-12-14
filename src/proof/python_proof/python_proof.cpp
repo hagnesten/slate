@@ -156,6 +156,25 @@ bool proof::finally_runs_on_every_exit ( ) {
 	return ok;
 }
 
+bool proof::python_runs_sets ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "a = {1, 2, 3, 3}\nb = set([2, 3, 4])\nprint(a, len(a), set(), frozenset(), frozenset([1]))\nprint(a | b, a & b, a - b, a ^ b)", "{1, 2, 3} 3 set() frozenset() frozenset({1})\n{1, 2, 3, 4} {2, 3} {1} {1, 4}\n" ) && ok;
+	ok = py_gives ( "a = {1, 2, 3}\nprint(a <= {1, 2, 3, 9}, a < a, a >= {1}, a == {3, 2, 1}, {1} == frozenset({1}), {1} == {1: None})", "True False True True True False\n" ) && ok;
+	ok = py_gives ( "a = {1, 2, 3}\na.add(7)\na.discard(42)\na.remove(1)\nprint(sorted(a), 7 in a, 1 in a)\nprint(a.union([10]), a.intersection({2, 3}, [3]), a.difference({2}), a.symmetric_difference({2, 9}))", "[2, 3, 7] True False\n{2, 3, 7, 10} {3} {3, 7} {3, 7, 9}\n" ) && ok;
+	ok = py_gives ( "a = {2, 3}\nprint(a.issubset([1, 2, 3]), a.issuperset([]), a.isdisjoint({100}))\nc = a.copy()\nc.update([1], (5,))\nc.difference_update({3})\nc.intersection_update(range(4))\nprint(sorted(c), type(c).__name__, isinstance(c, set), isinstance(c, dict), isinstance(frozenset(), frozenset))", "True True True\n[1, 2] set True False True\n" ) && ok;
+	ok = py_gives ( "print({x % 3 for x in range(10)}, sorted(set('hello')))\ns = {1}\nprint(s.pop(), s, bool(s), bool({0}))\nseen = set()\nfor word in ['a', 'b', 'a']:\n    if word not in seen:\n        seen.add(word)\nprint(len(seen), [x for x in seen])", "{0, 1, 2} ['e', 'h', 'l', 'o']\n1 set() False True\n2 ['a', 'b']\n" ) && ok;
+	ok = py_fails_with ( "set().pop()", "KeyError: 'pop from an empty set'" ) && ok;
+	ok = py_fails_with ( "x = {[1]}", "TypeError: unhashable type: 'list'" ) && ok;
+	ok = py_fails_with ( "{1}.remove(5)", "KeyError: 5" ) && ok;
+	ok = py_fails_with ( "frozenset([1]).add(2)", "AttributeError: 'frozenset' object has no attribute 'add'" ) && ok;
+	ok = py_fails_with ( "set(5)", "TypeError" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 

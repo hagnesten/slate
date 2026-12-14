@@ -377,8 +377,27 @@ int32_t script::py_atom ( parser& from ) {
 
 		int32_t key = py_test ( from );
 
-		if ( !parser_take ( from, ":" ) )
-			return py_fail ( from, "sets are not supported yet; use a list" );
+		if ( !parser_is ( from, ":" ) ) {
+			if ( py_is_word ( from, "for" ) )
+				return py_call ( from, "set", py_comprehension ( from, key, -1, "}" ), -1 );
+
+			int32_t members = parser_node ( from, node_kind::LIST );
+
+			tree_kid ( *from.out, members, key );
+
+			while ( !from.failed && parser_take ( from, "," ) ) {
+				if ( parser_is ( from, "}" ) )
+					break;
+
+				tree_kid ( *from.out, members, py_test ( from ) );
+			}
+
+			py_expect ( from, "}" );
+
+			return py_call ( from, "set", members, -1 );
+		}
+
+		from.at++;
 
 		int32_t item = py_test ( from );
 

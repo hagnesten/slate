@@ -483,6 +483,7 @@ SOURCES = \
 	src/script/py_generator/py_generator.cpp \
 	src/script/py_lexer/py_lexer.cpp \
 	src/script/py_parser/py_parser.cpp \
+	src/script/py_set/py_set.cpp \
 	src/script/runner/runner.cpp \
 	src/script/ssc_lexer/ssc_lexer.cpp \
 	src/script/ssc_parser/ssc_parser.cpp \
@@ -1052,6 +1053,7 @@ HEADERS = \
 	src/script/py_generator/py_generator.h \
 	src/script/py_lexer/py_lexer.h \
 	src/script/py_parser/py_parser.h \
+	src/script/py_set/py_set.h \
 	src/script/runner/runner.h \
 	src/script/ssc_lexer/ssc_lexer.h \
 	src/script/ssc_parser/ssc_parser.h \

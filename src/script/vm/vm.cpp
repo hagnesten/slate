@@ -4,6 +4,7 @@
 #include "script/js_builtins/js_builtins.h"
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
+#include "script/py_set/py_set.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -458,6 +459,16 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 		bool handled = false;
 
 		if ( !py_binary_dunder ( m, how, a, b, out, handled ) )
+			return false;
+
+		if ( handled )
+			return true;
+	}
+
+	if ( python && value_is_set ( a ) && value_is_set ( b ) ) {
+		bool handled = false;
+
+		if ( !py_set_binary ( m, how, a, b, out, handled ) )
 			return false;
 
 		if ( handled )

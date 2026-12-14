@@ -1543,6 +1543,9 @@
     <Filter Include="src\script\py_parser">
       <UniqueIdentifier>{90553401-3194-4D2F-9AAF-B6C896298C38}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_set">
+      <UniqueIdentifier>{6C3880CE-BFDD-4C1E-8796-29C0727D52EB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\runner">
       <UniqueIdentifier>{ED13999B-CA3A-424A-9687-5F32C713F3BB}</UniqueIdentifier>
     </Filter>
@@ -3137,6 +3140,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_parser\py_parser.cpp">
       <Filter>src\script\py_parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_set\py_set.cpp">
+      <Filter>src\script\py_set</Filter>
     </ClCompile>
     <ClCompile Include="src\script\runner\runner.cpp">
       <Filter>src\script\runner</Filter>
@@ -4838,6 +4844,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_parser\py_parser.h">
       <Filter>src\script\py_parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_set\py_set.h">
+      <Filter>src\script\py_set</Filter>
     </ClInclude>
     <ClInclude Include="src\script\runner\runner.h">
       <Filter>src\script\runner</Filter>

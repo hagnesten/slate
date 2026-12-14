@@ -23,7 +23,8 @@ Run it with `Slate --script titles.py`, or over MCP with `slate_run_script` and 
 
 | Area | Supported |
 | --- | --- |
-| Values | `int` (64-bit), `float`, `str`, `bool`, `None`, `list`, `tuple`, `dict` |
+| Values | `int` (64-bit), `float`, `str`, `bool`, `None`, `list`, `tuple`, `dict`, `set`, `frozenset` |
+| Sets | `{1, 2}` literals, set comprehensions, `set(...)` and `frozenset(...)` from any iterable; `in`, `len`, iteration; `\|`, `&`, `-`, `^` and the subset comparisons `<=`, `<`, `>=`, `>`; methods `add`, `remove`, `discard`, `pop`, `clear`, `copy`, `update`, `intersection_update`, `difference_update`, `symmetric_difference_update`, `union`, `intersection`, `difference`, `symmetric_difference` (all taking any iterables), `issubset`, `issuperset`, `isdisjoint`; frozensets work as dict keys and set members, and lists, dicts and sets raise `unhashable type`. Sets keep the order items went in, where CPython uses hash order |
 | Operators | `+ - * / // % **`, `== != < <= > >=` chained like `1 < x < 3`, `and or not`, `in`, `not in`, `is`, `is not`, bit operators, `x if c else y` |
 | Statements | assignment with unpacking (`a, (b, c) = ...`), augmented assignment, `if/elif/else`, `while`, `for` over lists, tuples, dicts, strings and `range`, `break`, `continue`, `pass`, `del`, `assert`, `global`, `nonlocal`, `return` |
 | Functions | `def` with defaults and keyword arguments, `*args` (a tuple of the extra positional arguments), keyword-only parameters after `*` or `*args`, `**kwargs` (a dict of the extra keyword arguments), nested functions and closures, `lambda`, decorators |
@@ -66,6 +67,6 @@ These are part of the plan and not done:
 - classes based on exceptions, more than one base class, class decorators, property setters, `__next__` iterators, and statements other than assignments and methods directly in a class body
 - objects without `__str__` or `__repr__` print as `<__main__.Name object>`, without CPython's memory address
 - integers beyond 64 bits (they stop with `OverflowError` instead of growing)
-- sets, `for ... else`, `while ... else`
+- `for ... else`, `while ... else`, `{*a, *b}` unpacking inside set and list displays
 - default argument values are worked out on every call rather than once when the function is defined
 - other standard library modules

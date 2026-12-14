@@ -470,6 +470,7 @@
     <ClCompile Include="src\script\py_generator\py_generator.cpp" />
     <ClCompile Include="src\script\py_lexer\py_lexer.cpp" />
     <ClCompile Include="src\script\py_parser\py_parser.cpp" />
+    <ClCompile Include="src\script\py_set\py_set.cpp" />
     <ClCompile Include="src\script\runner\runner.cpp" />
     <ClCompile Include="src\script\ssc_lexer\ssc_lexer.cpp" />
     <ClCompile Include="src\script\ssc_parser\ssc_parser.cpp" />
@@ -1039,6 +1040,7 @@
     <ClInclude Include="src\script\py_generator\py_generator.h" />
     <ClInclude Include="src\script\py_lexer\py_lexer.h" />
     <ClInclude Include="src\script\py_parser\py_parser.h" />
+    <ClInclude Include="src\script\py_set\py_set.h" />
     <ClInclude Include="src\script\runner\runner.h" />
     <ClInclude Include="src\script\ssc_lexer\ssc_lexer.h" />
     <ClInclude Include="src\script\ssc_parser\ssc_parser.h" />

@@ -19,5 +19,7 @@ namespace proof {
 
 	bool finally_runs_on_every_exit ( );
 
+	bool python_runs_sets ( );
+
 	bool languages_build_the_same_project ( );
 }

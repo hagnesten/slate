@@ -122,6 +122,21 @@ bool script::truthy ( const value& one ) {
 	}
 }
 
+bool script::value_is_set ( const value& one ) {
+	return one.type == kind::MAP && one.ref && one.ref->role == value_role_set;
+}
+
+void script::write_set_open ( const value& one, base::writer& out ) {
+	if ( one.ref->frozen )
+		out.add ( "frozenset(" );
+
+	out.add ( one.ref->keys.empty ( ) ? ( one.ref->frozen ? "" : "set(" ) : "{" );
+}
+
+void script::write_set_close ( const value& one, base::writer& out ) {
+	out.add ( one.ref->keys.empty ( ) ? ")" : one.ref->frozen ? "})" : "}" );
+}
+
 bool script::numeric ( const value& one ) {
 	return one.type == kind::INT || one.type == kind::REAL || one.type == kind::BOOL;
 }
@@ -165,7 +180,7 @@ bool script::same ( const value& a, const value& b ) {
 	}
 
 	if ( a.type == kind::MAP ) {
-		if ( a.ref->keys.count ( ) != b.ref->keys.count ( ) )
+		if ( a.ref->keys.count ( ) != b.ref->keys.count ( ) || value_is_set ( a ) != value_is_set ( b ) )
 			return false;
 
 		for ( int32_t i = 0; i < a.ref->keys.count ( ); i++ ) {
@@ -198,6 +213,9 @@ const char* script::type_name_in ( const value& one, style how ) {
 
 	if ( how == style::PYTHON && one.type == kind::LIST && one.ref->frozen )
 		return "tuple";
+
+	if ( how == style::PYTHON && value_is_set ( one ) )
+		return one.ref->frozen ? "frozenset" : "set";
 
 	if ( how == style::JAVASCRIPT )
 		return script_names [ static_cast < int32_t > ( one.type ) ];
@@ -259,6 +277,20 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			out.add ( one.ref->frozen && one.ref->items.count ( ) == 1 ? ",)" : one.ref->frozen ? ")" : "]" );
 			break;
 		case kind::MAP:
+			if ( value_is_set ( one ) ) {
+				write_set_open ( one, out );
+
+				for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
+					if ( i > 0 )
+						out.add ( ", " );
+
+					write_value_in ( one.ref->keys [ i ], out, true, how );
+				}
+
+				write_set_close ( one, out );
+				break;
+			}
+
 			out.add ( "{" );
 
 			for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {

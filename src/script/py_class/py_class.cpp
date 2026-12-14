@@ -481,6 +481,22 @@ bool script::py_show ( machine& m, const value& one, base::writer& out, bool rep
 		return true;
 	}
 
+	if ( value_is_set ( one ) ) {
+		write_set_open ( one, out );
+
+		for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
+			if ( i > 0 )
+				out.add ( ", " );
+
+			if ( !py_show ( m, one.ref->keys [ i ], out, true ) )
+				return false;
+		}
+
+		write_set_close ( one, out );
+
+		return true;
+	}
+
 	if ( one.type == kind::MAP ) {
 		out.add ( "{" );
 
