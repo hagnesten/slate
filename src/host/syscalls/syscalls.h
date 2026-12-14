@@ -63,6 +63,14 @@ namespace host {
 	constexpr long call_futex = 202;
 	constexpr long call_affinity = 204;
 	constexpr long call_yield = 24;
+	constexpr long call_pipe = 293;
+	constexpr long call_clone = 56;
+	constexpr long call_duplicate = 292;
+	constexpr long call_execute = 59;
+	constexpr long call_wait_child = 61;
+	constexpr long call_kill = 62;
+	constexpr long call_file_flags = 72;
+	constexpr long call_read_link = 267;
 	constexpr long open_folder = 0200000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
@@ -102,6 +110,14 @@ namespace host {
 	constexpr long call_futex = 98;
 	constexpr long call_affinity = 123;
 	constexpr long call_yield = 124;
+	constexpr long call_pipe = 59;
+	constexpr long call_clone = 220;
+	constexpr long call_duplicate = 24;
+	constexpr long call_execute = 221;
+	constexpr long call_wait_child = 260;
+	constexpr long call_kill = 129;
+	constexpr long call_file_flags = 25;
+	constexpr long call_read_link = 78;
 	constexpr long open_folder = 040000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
