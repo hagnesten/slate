@@ -36,6 +36,7 @@
 #include "actions/shape_actions/shape_actions.h"
 #include "actions/bus_actions/bus_actions.h"
 #include "actions/scene_actions/scene_actions.h"
+#include "actions/shot_actions/shot_actions.h"
 #include "actions/psd_actions/psd_actions.h"
 #include "actions/drive_actions/drive_actions.h"
 #include "actions/record_actions/record_actions.h"
@@ -130,6 +131,7 @@ void actions::registry_fill ( ) {
 	shape_actions_add ( );
 	bus_actions_add ( );
 	scene_actions_add ( );
+	shot_actions_add ( );
 	psd_actions_add ( );
 	drive_actions_add ( );
 	record_actions_add ( );
