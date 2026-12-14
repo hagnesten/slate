@@ -1,5 +1,6 @@
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
+#include "plugins/plugin_menus/plugin_menus.h"
 #include "actions/registry/registry.h"
 #include "script/runner/runner.h"
 #include "comp/project/project.h"
@@ -129,6 +130,25 @@ void plugins::script_panels_apply ( int32_t plugin, const base::json& manifest )
 		panel_add_script ( plugin, entries->items [ i ] );
 
 	plugins_now.loaded [ plugin ].panels = panel_count ( plugin );
+
+	const base::json* items = base::json_find ( manifest, "menus" );
+
+	menu_forget_script ( plugin );
+
+	for ( int32_t i = 0; items && items->kind == base::json_kind::ARRAY && i < items->items.count ( ) && i < 32; i++ ) {
+		const base::json& one = items->items [ i ];
+		const base::json* given = base::json_find ( one, "arguments" );
+		base::json arguments;
+		base::writer wrong;
+
+		if ( given )
+			arguments = *given;
+
+		if ( !menu_add ( plugin, base::json_text ( one, "name", "" ), base::json_text ( one, "menu", "" ), base::json_text ( one, "group", "" ), base::json_text ( one, "title", "" ), base::json_text ( one, "action", "" ), arguments, wrong ) )
+			plugins_now.loaded [ plugin ].problem = base::text ( wrong.get ( ) );
+	}
+
+	plugins_now.loaded [ plugin ].menu_items = menu_count ( plugin );
 }
 
 bool plugins::script_plugin_load ( const char* folder, base::writer& problem ) {

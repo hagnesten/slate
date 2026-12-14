@@ -14,6 +14,10 @@
 			]
 		}
 	],
+	"menus": [
+		{ "name": "lower_third_host", "menu": "Layer", "group": "Lower third", "title": "Host", "action": "lower_third", "arguments": { "name": "Sam Ortiz", "title": "Host" } },
+		{ "name": "lower_third_guest", "menu": "Layer", "group": "Lower third", "title": "Guest", "action": "lower_third", "arguments": { "name": "Robin Hale", "title": "Guest", "color": "#4aa3e6" } }
+	],
 	"panels": [
 		{
 			"name": "lower_thirds",

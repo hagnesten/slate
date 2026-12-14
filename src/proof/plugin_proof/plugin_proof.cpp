@@ -3,6 +3,7 @@
 #include "proof/beat_proof/beat_proof.h"
 #include "plugins/plugin_host/plugin_host.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
+#include "plugins/plugin_menus/plugin_menus.h"
 #include "actions/registry/registry.h"
 #include "media/sound/wav/wav.h"
 #include "actions/script/script.h"
@@ -232,6 +233,24 @@ bool proof::plugins_build_load_and_render ( ) {
 		host::print ( "the plugin panels did not press, refuse or catch their crash\n" );
 
 	ok = ok && panel_built && panel_refused && crash_panel;
+
+	int32_t before_stars = plugged ? plugged->layers.count ( ) : 0;
+	bool starred = actions::script_run ( "sample_star_field_few", out ) == 0 && comp::project_find ( "Plugged" )->layers.count ( ) == before_stars + 12;
+	const actions::action* few = plugins::menu_action ( "sample_star_field_few" );
+	bool in_menu = few && base::equal ( few->menu, "Layer" ) && base::equal ( few->group, "Star field" ) && base::equal ( few->title, "A few stars" );
+
+	comp::history_undo ( );
+
+	bool undone = comp::project_find ( "Plugged" )->layers.count ( ) == before_stars;
+
+	if ( !starred || !in_menu || !undone ) {
+		base::writer said;
+
+		said.add ( "the star field menu item: ran " ).add ( starred ? "yes" : "no" ).add ( ", in menu " ).add ( in_menu ? "yes" : "no" ).add ( ", undone " ).add ( undone ? "yes" : "no" ).add ( ", layers " ).number ( before_stars ).letter ( ' ' ).number ( comp::project_find ( "Plugged" )->layers.count ( ) ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && starred && in_menu && undone;
 	ok = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true\nlayer_remove layer=\"Quick box\"\nlayer_remove layer=\"Quick title\"", out ) == 0 && ok;
 	ok = actions::script_run ( "fx_test_crash layer=Back where=0", out ) == 0 && ok;
 	ok = plugin_frame ( "Plugged", 0.0, frame ) && ok;
@@ -361,6 +380,11 @@ bool proof::script_plugins_run_and_reload ( ) {
 
 	ok = actions::script_run ( "plugin_panel_press panel=\"Lower thirds\" item=Guest", out ) == 0 && ok;
 	third = third && plugin_layer_keys ( "Scripted", "Robin Hale bar", "position" ) == 4 && plugin_layer_keys ( "Scripted", "Sam Ortiz bar", "position" ) < 0;
+	ok = actions::script_run ( "lower_third_host", out ) == 0 && ok;
+
+	const actions::action* host_item = plugins::menu_action ( "lower_third_host" );
+
+	third = third && plugin_layer_keys ( "Scripted", "Sam Ortiz bar", "position" ) == 4 && host_item && base::equal ( host_item->menu, "Layer" ) && base::equal ( host_item->group, "Lower third" ) && base::equal ( host_item->title, "Host" );
 
 	temp_path ( "slate_proof_live_plugin", live );
 	host::make_folder ( live.get ( ) );

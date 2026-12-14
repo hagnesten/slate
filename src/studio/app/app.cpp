@@ -166,6 +166,8 @@ int32_t studio::run ( const host::arguments& given ) {
 			if ( base::equal_loose ( menu, menus_now.names [ i ] ) )
 				menus_now.open = i;
 
+		menus_now.group = argument_after ( given, "--submenu" );
+
 		if ( find ) {
 			finder_open ( );
 			field_set ( finder_now.text, find );

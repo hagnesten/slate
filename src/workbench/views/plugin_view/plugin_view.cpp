@@ -63,6 +63,16 @@ void workbench::plugin_view_row ( draw::rect row, int32_t index, const plugins::
 			any = true;
 		}
 
+		if ( record.panels > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.panels ).add ( record.panels == 1 ? " panel" : " panels" );
+			any = true;
+		}
+
+		if ( record.menu_items > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.menu_items ).add ( record.menu_items == 1 ? " menu item" : " menu items" );
+			any = true;
+		}
+
 		if ( !any )
 			counts.add ( "Adds nothing" );
 	}

@@ -152,7 +152,12 @@ const slate_action star_actions [ 1 ] = {
 	{ "sample_star_field", "Add a star field", "Adds small star shapes at scattered places in the open composition, from the plugin SDK's MCP action sample. Over MCP it is slate_sample_star_field.", star_arguments, 2, 1, star_run }
 };
 
-const slate_plugin star_plugin = { SLATE_PLUGIN_VERSION, "Sample Star Field", "The plugin SDK's MCP action sample: an action that builds layers by calling Slate's own actions.", 0, 0, star_actions, 1 };
+const slate_menu_item star_menu [ 2 ] = {
+	{ "sample_star_field_few", "Layer", "Star field", "A few stars", "sample_star_field", "{\"count\": 12}" },
+	{ "sample_star_field_many", "Layer", "Star field", "Many stars", "sample_star_field", "{\"count\": 80, \"seed\": 9}" }
+};
+
+const slate_plugin star_plugin = { SLATE_PLUGIN_VERSION, "Sample Star Field", "The plugin SDK's MCP action sample: an action that builds layers by calling Slate's own actions, with Layer menu items that run it.", 0, 0, star_actions, 1, 0, 0, 0, 0, star_menu, 2 };
 
 SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host ) {
 	return host->version >= SLATE_PLUGIN_VERSION ? &star_plugin : 0;

@@ -18,6 +18,7 @@ A plugin is a shared library with the ending `.slx`: a DLL on Windows, a `.so` o
 - **Actions**, which Slate lists with its own and offers over MCP as `slate_<name>`. An action gets its arguments as JSON and can run any of Slate's actions through the host.
 - **Importers** for still-picture formats Slate does not read itself, used for single pictures and numbered sequences.
 - **Panels** with headings, text, buttons, checkboxes and sliders, shown as tabs in the Plugin panels view and pressed from scripts with `plugin_panel_press`.
+- **Menu items** in Slate's File, Edit, Composition, Layer, Effect, Animation, View, Window and Help menus, alone or in a submenu, each running an action with arguments filled in.
 
 Effects get the frame as linear-light, premultiplied 32-bit float RGBA, the time, frame rate and frame number, the draft scale and the settings. They can split their work across Slate's thread pool with `host->parallel`, ask how loud the composition's sound is around the frame with `host->loudness`, and take memory from Slate with `host->memory`.
 
@@ -43,6 +44,12 @@ The Plugins panel lists every loaded plugin with what it adds and an On button, 
 
 Panels that plugins add appear as tabs in the Plugin panels view, one tab each, with the panel's own line of help under the tabs. Place it with `panel_place slot=right panel=plugin_panels`. A [light version](../media/plugin_panels_light.png) of the picture is also in the docs.
 
+## Menu items
+
+![The Layer menu with the star field sample's submenu open](../media/plugin_menus.png)
+
+Menu items from plugins sit in Slate's menus next to its own, here the star field sample's Layer > Star field submenu. A [light version](../media/plugin_menus_light.png) is also in the docs.
+
 ## Crashes
 
 Every call into a plugin, on the calling thread and on every worker thread of `host->parallel`, runs inside a guard. If the plugin crashes, Slate catches it, turns the plugin off, keeps the picture as it was before the effect, records the problem and carries on; the project is never lost. `plugin_list` shows the problem and `plugin_enable plugin=Name on=true` turns the plugin back on. The self-test `plugins_build_load_and_render` crashes a plugin on purpose on a worker thread, on the calling thread and in an action, and checks that Slate catches all three.
@@ -59,4 +66,4 @@ Every call into a plugin, on the calling thread and on every worker thread of `h
 
 ## Not yet
 
-The interface will grow in later versions with movie importers and exporters, layer types, menu items and tools, and GPU paths for effects.
+The interface will grow in later versions with movie importers and exporters, layer types and tools, and GPU paths for effects.

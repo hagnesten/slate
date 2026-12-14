@@ -3,6 +3,7 @@
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
+#include "plugins/plugin_menus/plugin_menus.h"
 #include "actions/registry/registry.h"
 #include "host/heap/heap.h"
 #include "base/strings/strings.h"
@@ -119,6 +120,19 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 		base::json_add ( panels ) = base::json ( );
 		panels.items.back ( ).kind = base::json_kind::STRING;
 		panels.items.back ( ).string = base::text ( each.name );
+	}
+
+	base::json& items = base::json_set ( out, "menu_items" );
+
+	items.kind = base::json_kind::ARRAY;
+
+	for ( const menu_entry& each : menu_items_now.entries ) {
+		if ( each.missing || each.plugin != self || self < 0 )
+			continue;
+
+		base::json_add ( items ) = base::json ( );
+		items.items.back ( ).kind = base::json_kind::STRING;
+		items.items.back ( ).string = base::text ( each.name );
 	}
 
 	base::json& names = base::json_set ( out, "adds" );

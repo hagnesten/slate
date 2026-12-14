@@ -144,6 +144,9 @@ void studio::menus_draw ( draw::rect window ) {
 		bool shown = branch && menus_now.group && base::equal ( each.group, menus_now.group );
 		float glow = stage_glow ( row_id, row );
 
+		if ( shown )
+			menus_now.group_y = row.y;
+
 		if ( stage_over ( row ) && stage_now.held == 0 ) {
 			menus_now.group = branch ? each.group : nullptr;
 			menus_now.group_y = row.y;

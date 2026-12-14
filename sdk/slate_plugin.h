@@ -119,6 +119,15 @@ typedef struct slate_panel {
 	void ( *draw ) ( const slate_host* host, const slate_ui_calls* calls, slate_ui* ui );
 } slate_panel;
 
+typedef struct slate_menu_item {
+	const char* name;
+	const char* menu;
+	const char* group;
+	const char* title;
+	const char* action;
+	const char* arguments;
+} slate_menu_item;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -131,6 +140,8 @@ typedef struct slate_plugin {
 	int importer_count;
 	const slate_panel* panels;
 	int panel_count;
+	const slate_menu_item* menu_items;
+	int menu_item_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

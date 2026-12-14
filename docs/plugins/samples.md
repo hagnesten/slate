@@ -8,7 +8,7 @@ The samples live in [sdk/samples](../../sdk/samples), one C file each, built wit
 | [block_wipe](../../sdk/samples/block_wipe/block_wipe.c) | Transition `fx_sample_block_wipe` with completion, block size, softness and seed | A transition: the layer disappears block by block in a scattered order as completion goes from 0 to 100 |
 | [beat_pulse](../../sdk/samples/beat_pulse/beat_pulse.c) | Effect `fx_sample_beat_pulse` with strength, window and base | A beat-reactive effect: `host->loudness` measures the sound just before each frame and brightens the picture with it |
 | [ppm_import](../../sdk/samples/ppm_import/ppm_import.c) | Importer for `.ppm`, `.pgm` and `.pnm` | An importer: text and binary portable pixmaps, color and grey, 8 and 16 bits, read without any help from Slate |
-| [star_field](../../sdk/samples/star_field/star_field.c) | Action `sample_star_field` (`slate_sample_star_field` over MCP) with count and seed | An MCP action that builds layers by calling Slate's own actions through `host->call`, as one undo step |
+| [star_field](../../sdk/samples/star_field/star_field.c) | Action `sample_star_field` (`slate_sample_star_field` over MCP) with count and seed | An MCP action that builds layers by calling Slate's own actions through `host->call`, as one undo step, and two menu items under Layer > Star field that run it with different counts |
 | [quick_panel](../../sdk/samples/quick_panel/quick_panel.c) | Panel `quick_layers` | A panel: two buttons side by side that add a title or a box, a checkbox and a slider whose values the plugin keeps, and a line of text it updates |
 
 The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which crashes on purpose in a worker thread, on the calling thread, in an action and in a panel, to check that Slate catches each crash, turns the plugin off and keeps rendering.
@@ -21,6 +21,6 @@ The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which cra
 | block_wipe | A white layer is fully there at 0, about half there at 50 and gone at 100 |
 | beat_pulse | In silence the picture is the base brightness: half the grey at base 0.5 |
 | ppm_import | A binary color pixmap and a text grey one decode to the right sizes and linear values, and a pixmap with no pixels is refused |
-| star_field | The action adds three layers to the composition |
+| star_field | The action adds three layers to the composition; the A few stars menu item sits in Layer > Star field, adds twelve and goes away with one undo |
 | quick_panel | Pressing Title and Box with `plugin_panel_press` adds the two layers, and pressing a label the panel does not have is refused |
 | crash | Each of the four crashes is caught, the plugin is off afterwards, and the glow on the same composition still renders |

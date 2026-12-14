@@ -4,6 +4,7 @@
 #include "plugins/plugin_actions/plugin_actions.h"
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
+#include "plugins/plugin_menus/plugin_menus.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -304,6 +305,28 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->menu_item_count < 0 || table->menu_item_count > 32 || ( table->menu_item_count > 0 && !table->menu_items ) ) {
+		problem.add ( "the plugin's list of menu items is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->menu_item_count; i++ ) {
+		const slate_menu_item& one = table->menu_items [ i ];
+
+		if ( !one.name || !one.name [ 0 ] || !one.action || !one.action [ 0 ] || !menu_place ( one.menu ) ) {
+			problem.add ( "menu item " ).number ( i + 1 ).add ( " needs a name, an action and one of Slate's menus" );
+
+			return false;
+		}
+
+		if ( menu_action ( one.name ) ) {
+			problem.add ( "an action named " ).add ( one.name ).add ( " already exists" );
+
+			return false;
+		}
+	}
+
 	for ( int32_t i = 0; i < table->action_count; i++ ) {
 		const slate_action& one = table->actions [ i ];
 
@@ -341,6 +364,15 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 
 	for ( int32_t i = 0; i < table->panel_count; i++ )
 		panel_add_native ( index, i );
+
+	for ( int32_t i = 0; i < table->menu_item_count; i++ ) {
+		base::writer wrong;
+
+		if ( menu_add_native ( index, i, wrong ) )
+			plugins_now.loaded [ index ].menu_items++;
+		else
+			plugins_now.loaded [ index ].problem = base::text ( wrong.get ( ) );
+	}
 
 	return true;
 }

@@ -21,6 +21,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `actions`, `action_count` | The actions it adds, at most 64 |
 | `importers`, `importer_count` | The picture formats it reads, at most 16 |
 | `panels`, `panel_count` | The panels it adds, at most 16 |
+| `menu_items`, `menu_item_count` | The menu items it adds, at most 32 |
 
 ## slate_effect
 
@@ -137,6 +138,27 @@ const slate_panel quick_panels [ 1 ] = {
 	{ "quick_layers", "Quick layers", "Adds a box with one click.", quick_draw }
 };
 ```
+
+## slate_menu_item
+
+A menu item puts an action, with arguments filled in, into one of Slate's menus. The action can be the plugin's own, another plugin's or one of Slate's.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique action name for the item, so it can also be run from scripts and MCP |
+| `menu` | `File`, `Edit`, `Composition`, `Layer`, `Effect`, `Animation`, `View`, `Window` or `Help` |
+| `group` | A submenu to put it in, such as the plugin's name; 0 puts it in the menu itself |
+| `title` | The item's label |
+| `action` | The action it runs |
+| `arguments` | A JSON object of arguments for that action, or 0 for none; arguments given when the item is run from a script are added on top |
+
+```c
+const slate_menu_item star_menu [ 1 ] = {
+	{ "sample_star_field_many", "Layer", "Star field", "Many stars", "sample_star_field", "{\"count\": 80}" }
+};
+```
+
+The item is one undo step when the action it runs changes the project.
 
 ## Rules
 
