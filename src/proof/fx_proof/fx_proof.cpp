@@ -1466,6 +1466,109 @@ bool proof::adjustment_layers_change_what_is_below ( ) {
 	return changed && masked && above;
 }
 
+void proof::fx_two_colors ( draw::canvas& out, const float* left, const float* right ) {
+	draw::canvas_size ( out, 64, 48 );
+
+	for ( int32_t y = 0; y < 48; y++ )
+		for ( int32_t x = 0; x < 64; x++ )
+			for ( int32_t c = 0; c < 4; c++ )
+				out.rgba [ ( y * 64 + x ) * 4 + c ] = x < 32 ? left [ c ] : right [ c ];
+}
+
+bool proof::utility_effects_do_their_jobs ( ) {
+	const float green [ 4 ] = { 0.0f, 1.0f, 0.0f, 1.0f };
+	const float red [ 4 ] = { 1.0f, 0.0f, 0.0f, 1.0f };
+	const float bright [ 4 ] = { 2.0f, 2.0f, 2.0f, 1.0f };
+	const float gray [ 4 ] = { 0.25f, 0.25f, 0.25f, 1.0f };
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	draw::canvas plain;
+	draw::canvas work;
+
+	fx_picture ( plain );
+	work = plain;
+	fx_run ( "magnify", work, nullptr, 0.0f, 0.0 );
+
+	bool magnified = work.rgba [ ( 24 * 64 + 40 ) * 4 ] < plain.rgba [ ( 24 * 64 + 40 ) * 4 ] - 0.01f && base::absolute ( work.rgba [ ( 24 * 64 + 32 ) * 4 ] - plain.rgba [ ( 24 * 64 + 32 ) * 4 ] ) < 0.02f;
+
+	fx_two_colors ( work, green, red );
+	fx_run ( "color_range", work, nullptr, 0.0f, 0.0 );
+
+	bool ranged = work.rgba [ ( 10 * 64 + 5 ) * 4 + 3 ] < 0.01f && work.rgba [ ( 10 * 64 + 50 ) * 4 + 3 ] > 0.99f;
+
+	fx_two_colors ( work, green, red );
+	fx_run ( "difference_key", work, nullptr, 0.0f, 0.0 );
+
+	bool keyed = work.rgba [ ( 10 * 64 + 5 ) * 4 + 3 ] < 0.01f && work.rgba [ ( 10 * 64 + 50 ) * 4 + 3 ] > 0.99f;
+
+	fx_run ( "difference_key", work, "screen", 2.0f, 0.0 );
+
+	bool red_screen = work.rgba [ ( 10 * 64 + 50 ) * 4 + 3 ] < 0.01f;
+
+	fx_two_colors ( work, bright, gray );
+	fx_run ( "hdr_compander", work, nullptr, 0.0f, 0.0 );
+
+	bool squeezed = base::absolute ( work.rgba [ ( 10 * 64 + 5 ) * 4 ] - 0.5f ) < 0.001f;
+
+	fx_run ( "hdr_compander", work, "expand", 1.0f, 0.0 );
+
+	bool restored = base::absolute ( work.rgba [ ( 10 * 64 + 5 ) * 4 ] - 2.0f ) < 0.001f && base::absolute ( work.rgba [ ( 10 * 64 + 50 ) * 4 ] - 0.25f ) < 0.001f;
+
+	fx_two_colors ( work, bright, gray );
+	fx_run ( "overbrights", work, nullptr, 0.0f, 0.0 );
+
+	bool warned = work.rgba [ ( 10 * 64 + 5 ) * 4 ] > 0.99f && work.rgba [ ( 10 * 64 + 5 ) * 4 + 1 ] < 0.01f && work.rgba [ ( 10 * 64 + 50 ) * 4 ] == 0.25f;
+
+	fx_two_colors ( work, clear, clear );
+
+	for ( int32_t x = 0; x < 64; x++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			work.rgba [ ( 20 * 64 + x ) * 4 + c ] = 1.0f;
+
+	fx_run ( "flicker_filter", work, nullptr, 0.0f, 0.0 );
+
+	bool softened = base::absolute ( work.rgba [ ( 20 * 64 + 9 ) * 4 + 3 ] - 0.75f ) < 0.001f && base::absolute ( work.rgba [ ( 19 * 64 + 9 ) * 4 + 3 ] - 0.125f ) < 0.001f && work.rgba [ ( 17 * 64 + 9 ) * 4 + 3 ] == 0.0f;
+
+	fx_two_colors ( work, clear, clear );
+	fx_run ( "ellipse", work, nullptr, 0.0f, 0.0 );
+
+	bool ringed = work.rgba [ ( 24 * 64 + 32 ) * 4 + 3 ] < 0.01f && work.rgba [ ( 24 * 64 + 52 ) * 4 + 3 ] > 0.99f && work.rgba [ ( 2 * 64 + 2 ) * 4 + 3 ] < 0.01f;
+
+	work = plain;
+	fx_run ( "eyedropper_fill", work, nullptr, 0.0f, 0.0 );
+
+	bool dropped = base::absolute ( work.rgba [ ( 14 * 64 + 18 ) * 4 ] - work.rgba [ ( 30 * 64 + 44 ) * 4 ] ) < 0.0001f && work.rgba [ ( 2 * 64 + 2 ) * 4 + 3 ] == 0.0f;
+	float whole = fx_alpha_total ( plain );
+	bool swept = true;
+	bool bitten = true;
+
+	work = plain;
+	fx_run ( "line_sweep", work, "progress", 0.0f, 0.0 );
+	swept = swept && base::absolute ( fx_alpha_total ( work ) - whole ) < 0.01f;
+	work = plain;
+	fx_run ( "line_sweep", work, "progress", 100.0f, 0.0 );
+	swept = swept && fx_alpha_total ( work ) < 0.01f;
+	work = plain;
+	fx_run ( "line_sweep", work, nullptr, 0.0f, 0.0 );
+	swept = swept && fx_alpha_total ( work ) > 0.1f * whole && fx_alpha_total ( work ) < 0.9f * whole;
+	work = plain;
+	fx_run ( "jaws_wipe", work, "progress", 0.0f, 0.0 );
+	bitten = bitten && base::absolute ( fx_alpha_total ( work ) - whole ) < 0.01f;
+	work = plain;
+	fx_run ( "jaws_wipe", work, "progress", 100.0f, 0.0 );
+	bitten = bitten && fx_alpha_total ( work ) < 0.01f;
+
+	bool ok = magnified && ranged && keyed && red_screen && squeezed && restored && warned && softened && ringed && dropped && swept && bitten;
+
+	if ( !ok ) {
+		base::writer said;
+
+		said.add ( "utility effects: magnify " ).number ( magnified ? 1 : 0 ).add ( " range " ).number ( ranged ? 1 : 0 ).add ( " key " ).number ( keyed ? 1 : 0 ).add ( " red " ).number ( red_screen ? 1 : 0 ).add ( " squeeze " ).number ( squeezed ? 1 : 0 ).add ( " restore " ).number ( restored ? 1 : 0 ).add ( " warn " ).number ( warned ? 1 : 0 ).add ( " soften " ).number ( softened ? 1 : 0 ).add ( " ring " ).number ( ringed ? 1 : 0 ).add ( " drop " ).number ( dropped ? 1 : 0 ).add ( " sweep " ).number ( swept ? 1 : 0 ).add ( " jaws " ).number ( bitten ? 1 : 0 ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	return ok;
+}
+
 bool proof::effect_menu_adds_from_a_submenu ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;

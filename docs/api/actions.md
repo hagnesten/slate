@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 633 actions.
+There are 643 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 633 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (45)
-- [Effect](#effect) (328)
+- [Effect](#effect) (338)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -7994,6 +7994,158 @@ Takes no arguments.
 | `size` | number | no | Size of the swirls in pixels |
 | `evolution` | number | no | Moves through the currents, in degrees |
 | `speed` | number | no | Evolution cycles per second |
+
+### `fx_magnify`
+
+**Magnify**. Enlarges a round area of the picture like a loupe.
+
+- MCP tool: `slate_fx_magnify`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `center` | text | no | Center of the loupe, in percent of width and height |
+| `radius` | number | no | Size of the loupe in pixels |
+| `magnification` | number | no | Enlargement in percent; 200 doubles |
+| `feather` | number | no | Soft edge of the loupe in pixels |
+
+### `fx_color_range`
+
+**Color range**. Makes every color between two colors transparent, channel by channel.
+
+- MCP tool: `slate_fx_color_range`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `low` | text | no | One end of the range |
+| `high` | text | no | The other end of the range |
+| `softness` | number | no | Width of the soft edge, in percent |
+
+### `fx_difference_key`
+
+**Difference key**. Keys a green, blue or red screen by how far its channel stands above the other two.
+
+- MCP tool: `slate_fx_difference_key`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `screen` | number | no | 0 green, 1 blue, 2 red |
+| `threshold` | number | no | Difference that still counts as foreground, in percent |
+| `gain` | number | no | How hard the matte cuts, in percent |
+
+### `fx_hdr_compander`
+
+**HDR compander**. Squeezes bright values into 0 to 1 for effects that clip, then stretches them back.
+
+- MCP tool: `slate_fx_hdr_compander`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `expand` | number | no | 0 compresses, 1 expands |
+| `gain` | number | no | Range factor |
+| `gamma` | number | no | Curve applied with the range |
+
+### `fx_overbrights`
+
+**Overbrights**. Paints values above white and below black in warning colors.
+
+- MCP tool: `slate_fx_overbrights`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `over` | text | no | Color for values above white |
+| `under` | text | no | Color for values below black |
+
+### `fx_flicker_filter`
+
+**Flicker filter**. Softens thin horizontal lines that flicker on interlaced screens.
+
+- MCP tool: `slate_fx_flicker_filter`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `softness` | number | no | How much each row blends with its neighbors, in percent |
+
+### `fx_ellipse`
+
+**Ellipse**. Draws a soft-edged ellipse ring over the layer.
+
+- MCP tool: `slate_fx_ellipse`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `center` | text | no | Center, in percent of width and height |
+| `width` | number | no | Width in pixels |
+| `height` | number | no | Height in pixels |
+| `thickness` | number | no | Ring thickness in pixels |
+| `softness` | number | no | Edge softness in pixels |
+| `color` | text | no | Ring color |
+
+### `fx_eyedropper_fill`
+
+**Eyedropper fill**. Fills the layer with the color found at one point of it.
+
+- MCP tool: `slate_fx_eyedropper_fill`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `point` | text | no | Where the color is picked, in percent of width and height |
+| `amount` | number | no | Strength in percent |
+
+### `fx_line_sweep`
+
+**Line sweep**. Wipes the layer away along an edge broken into slanted steps.
+
+- MCP tool: `slate_fx_line_sweep`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How much is wiped away, in percent |
+| `angle` | number | no | Direction of the sweep, in degrees |
+| `thickness` | number | no | Height of each step in pixels |
+| `slant` | number | no | How far each step leans, in pixels |
+
+### `fx_jaws_wipe`
+
+**Jaws wipe**. Opens a toothed gap across the layer until it is gone.
+
+- MCP tool: `slate_fx_jaws_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `progress` | number | no | How far the gap has opened, in percent |
+| `width` | number | no | Width of each tooth in pixels |
+| `height` | number | no | Height of each tooth in pixels |
+| `center` | number | no | Where the gap opens, in percent of the height |
 
 ### `preset_save`
 

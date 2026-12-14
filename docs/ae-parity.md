@@ -8,13 +8,13 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 180 | 25 | 63 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
-| Expressions and scripting | 2 | 6 | 4 |
+| Expressions and scripting | 4 | 5 | 3 |
 | Plugins | 5 | 0 | 0 |
 | Project, import, render, preferences | 16 | 9 | 9 |
 
@@ -276,7 +276,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Fast Box Blur | `box_blur` | Done |
 | Gaussian Blur | `gaussian_blur` | Done |
 | Radial Blur | `spin_blur`, `zoom_blur` | Done |
-| Reduce Interlace Flicker | none | Missing |
+| Reduce Interlace Flicker | `flicker_filter` (Flicker filter): blends each row with the rows above and below | Done |
 | Sharpen | `sharpen` | Done |
 | Smart Blur | `smart_blur` | Done |
 | Unsharp Mask | `unsharp_mask` | Done |
@@ -362,7 +362,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Detail-preserving Upscale | none | Missing |
 | Displacement Map | `displacement_map` | Done |
 | Liquify | none | Missing |
-| Magnify | none | Missing |
+| Magnify | `magnify` (Magnify): a round loupe with center, radius, magnification and feather | Done |
 | Mesh Warp | `mesh_warp` | Done |
 | Mirror | `mirror` | Done |
 | Offset | `offset` | Done |
@@ -403,8 +403,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Cell Pattern | `cells` | Done |
 | Checkerboard | `checkerboard` | Done |
 | Circle | `circle` | Done |
-| Ellipse | none | Missing |
-| Eyedropper Fill | none | Missing |
+| Ellipse | `ellipse` (Ellipse): a soft ellipse ring with center, width, height, thickness, softness and color | Done |
+| Eyedropper Fill | `eyedropper_fill` (Eyedropper fill): fills with the color picked at a point, with a strength | Done |
 | Fill | `fill` | Done |
 | Fractal | none | Missing |
 | Fractal Noise | `fractal_noise` | Done |
@@ -430,8 +430,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Advanced Spill Suppressor | `spill_suppress` | Partial: no advanced method |
 | CC Simple Wire Removal | none | Missing |
-| Color Difference Key | none | Missing |
-| Color Range | none | Missing |
+| Color Difference Key | `difference_key` (Difference key): keys a green, blue or red screen by how far its channel stands above the others, with threshold and gain | Done |
+| Color Range | `color_range` (Color range): keys every color between two colors, with a soft edge | Done |
 | Difference Matte | none | Missing |
 | Extract | `extract` | Done |
 | Inner/Outer Key | none | Missing |
@@ -566,9 +566,9 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Glass Wipe | none | Missing |
 | CC Grid Wipe | `checker_wipe` | Partial |
 | CC Image Wipe | `gradient_wipe` | Done |
-| CC Jaws | none | Missing |
+| CC Jaws | `jaws_wipe` (Jaws wipe): opens a toothed gap with tooth width and height and where it opens | Done |
 | CC Light Wipe | none | Missing |
-| CC Line Sweep | none | Missing |
+| CC Line Sweep | `line_sweep` (Line sweep): a stepped, slanted wipe at any angle | Done |
 | CC Radial ScaleWipe | none | Missing |
 | CC Scale Wipe | none | Missing |
 | CC Twister | none | Missing |
@@ -584,11 +584,11 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | After Effects | Slate | State |
 | --- | --- | --- |
 | Apply Color LUT | `lut` | Done |
-| CC Overbrights | none | Missing |
+| CC Overbrights | `overbrights` (Overbrights): paints values above white and below black in two warning colors | Done |
 | Cineon Converter | `log_convert` | Done |
 | Color Profile Converter | none | Missing |
 | Grow Bounds | none | Missing |
-| HDR Compander | none | Missing |
+| HDR Compander | `hdr_compander` (HDR compander): squeezes or stretches the range by a gain and gamma, a round trip back to the same values | Done |
 | HDR Highlight Compression | `tone_map` | Partial |
 
 ### Obsolete (kept for old projects)

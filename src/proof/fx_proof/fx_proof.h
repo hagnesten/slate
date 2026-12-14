@@ -78,4 +78,8 @@ namespace proof {
 	bool adjustment_layers_change_what_is_below ( );
 
 	bool effect_menu_adds_from_a_submenu ( );
+
+	void fx_two_colors ( draw::canvas& out, const float* left, const float* right );
+
+	bool utility_effects_do_their_jobs ( );
 }

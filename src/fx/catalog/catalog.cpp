@@ -60,6 +60,7 @@
 #include "fx/channel_math_shaders/channel_math_shaders.h"
 #include "fx/grain_noise/grain_noise.h"
 #include "fx/grain_noise_shaders/grain_noise_shaders.h"
+#include "fx/utility/utility.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -227,6 +228,7 @@ void fx::catalog_fill ( ) {
 	grading_add ( );
 	channel_math_add ( );
 	grain_noise_add ( );
+	utility_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );
