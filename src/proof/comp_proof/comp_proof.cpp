@@ -54,6 +54,61 @@ bool proof::cuts_land_on_their_frames ( ) {
 	return cuts && exact;
 }
 
+bool proof::failed_lines_stop_safely ( ) {
+	base::writer out;
+	base::writer path;
+	base::json args;
+	base::json result;
+	base::writer error;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Keep width=32 height=32\nlayer_add_solid name=Base\ncomp_create name=Other width=32 height=32", out ) != 0 )
+		return false;
+
+	out.clear ( );
+
+	int32_t failed = actions::script_run ( "comp_create name=Keep width=32 height=32\nlayer_add_solid name=Stray\nlayer_add_solid name=Stray2", out );
+	comp::composition* other = comp::project_find ( "Other" );
+	comp::composition* keep = comp::project_find ( "Keep" );
+	bool stopped = failed == 1 && other && other->layers.empty ( ) && keep && keep->layers.count ( ) == 1 && base::find ( out.get ( ), "stopped at line 1" ) >= 0;
+	int32_t steps = comp::history_now.past.count ( );
+
+	base::json_put ( args, "script", "layer_add_solid name=One\nlayer_set layer=Nope in=1\nlayer_add_solid name=Two" );
+
+	bool ran = actions::registry_call ( "run_script", args, result, error ) && base::json_number ( result, "stopped_at", 0.0 ) == 2.0 && base::json_number ( result, "failed", 0.0 ) == 1.0;
+	bool one_step = comp::history_now.past.count ( ) == steps + 1 && other->layers.count ( ) == 1 && other->layers [ 0 ].name.is ( "One" );
+	bool undone = one_step && comp::history_undo ( ) && comp::project_find ( "Other" )->layers.empty ( );
+	base::json going;
+
+	base::json_put ( going, "script", "layer_add_solid name=One\nlayer_set layer=Nope in=1\nlayer_add_solid name=Two" );
+	base::json_put ( going, "keep_going", true );
+
+	bool kept_going = actions::registry_call ( "run_script", going, result, error ) && comp::project_find ( "Other" )->layers.count ( ) == 2;
+
+	temp_path ( "slate_proof_batch.txt", path );
+
+	const char* file_text = "layer_add_solid name=Three\n";
+	bool written = host::write_file ( path.get ( ), file_text, base::length ( file_text ) );
+	base::json from_file;
+
+	base::json_put ( from_file, "path", path.get ( ) );
+
+	bool filed = written && actions::registry_call ( "run_script", from_file, result, error ) && comp::project_find ( "Other" )->layers.count ( ) == 3;
+	base::json both;
+	base::json neither;
+
+	base::json_put ( both, "script", "layer_add_solid" );
+	base::json_put ( both, "path", path.get ( ) );
+
+	bool refused = !actions::registry_call ( "run_script", both, result, error ) && !actions::registry_call ( "run_script", neither, result, error );
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return stopped && ran && one_step && undone && kept_going && filed && refused;
+}
+
 bool proof::undo_survives_saving ( ) {
 	base::writer path;
 	base::writer script;
@@ -275,7 +330,11 @@ bool proof::actions_report_clear_errors ( ) {
 
 	comp::project_reset ( );
 
-	int32_t failed = actions::script_run ( "layer_add_solid name=A\ncomp_create name=One\ncomp_create name=One\nlayer_add_solid color=red\nlayer_remove layer=Missing\ncomp_create width=wide\nno_such_action\nlayer_add_solid nonsense=1\nkey_add layer=1 property=position", out );
+	const char* const lines [ 9 ] = { "layer_add_solid name=A", "comp_create name=One", "comp_create name=One", "layer_add_solid color=red", "layer_remove layer=Missing", "comp_create width=wide", "no_such_action", "layer_add_solid nonsense=1", "key_add layer=1 property=position" };
+	int32_t failed = 0;
+
+	for ( const char* line : lines )
+		failed += actions::script_run ( line, out );
 	bool counted = failed == 8 && comp::project_now.comps.count ( ) == 1 && comp::history_now.past.count ( ) == 1;
 	bool worded = base::find ( out.get ( ), "no composition is open" ) >= 0 && base::find ( out.get ( ), "already exists" ) >= 0 && base::find ( out.get ( ), "must be a number" ) >= 0 && base::find ( out.get ( ), "no action named" ) >= 0 && base::find ( out.get ( ), "unknown argument 'nonsense'" ) >= 0;
 

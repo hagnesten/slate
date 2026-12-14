@@ -34,4 +34,6 @@ namespace proof {
 	bool render_tool_returns_a_picture ( );
 
 	bool cuts_land_on_their_frames ( );
+
+	bool failed_lines_stop_safely ( );
 }

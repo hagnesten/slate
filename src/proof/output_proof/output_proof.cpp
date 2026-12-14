@@ -712,7 +712,11 @@ bool proof::multicam_cuts_between_cameras ( ) {
 		views++;
 	}
 
-	int32_t refused = actions::script_run ( "multicam_switch comp=Cams footage=nope\nmulticam_switch comp=Cams footage=slate_proof_cam.avi time=5\nmulticam_create main=slate_proof_cam.avi name=Cams\nmulticam_offset main=slate_proof_cam.avi other=nope", out );
+	const char* const bad [ 4 ] = { "multicam_switch comp=Cams footage=nope", "multicam_switch comp=Cams footage=slate_proof_cam.avi time=5", "multicam_create main=slate_proof_cam.avi name=Cams", "multicam_offset main=slate_proof_cam.avi other=nope" };
+	int32_t refused = 0;
+
+	for ( const char* line : bad )
+		refused += actions::script_run ( line, out );
 
 	comp::project_reset ( );
 	output::queue_reset ( );
