@@ -18,7 +18,9 @@ namespace script {
 		CELL,
 		ERROR,
 		UNDEFINED,
-		ACCESSOR
+		ACCESSOR,
+		CLASS,
+		INSTANCE
 	};
 
 	enum class style : int32_t {
@@ -49,6 +51,8 @@ namespace script {
 		int32_t slot = -1;
 		bool open = false;
 		bool frozen = false;
+		bool bound = false;
+		int32_t role = 0;
 	};
 
 	struct heap {

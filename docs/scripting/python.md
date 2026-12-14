@@ -27,6 +27,8 @@ Run it with `Slate --script titles.py`, or over MCP with `slate_run_script` and 
 | Operators | `+ - * / // % **`, `== != < <= > >=` chained like `1 < x < 3`, `and or not`, `in`, `not in`, `is`, `is not`, bit operators, `x if c else y` |
 | Statements | assignment with unpacking (`a, (b, c) = ...`), augmented assignment, `if/elif/else`, `while`, `for` over lists, tuples, dicts, strings and `range`, `break`, `continue`, `pass`, `del`, `assert`, `global`, `nonlocal`, `return` |
 | Functions | `def` with defaults and keyword arguments, keyword-only `*`, nested functions and closures, `lambda`, decorators |
+| Classes | `class` with one base class (or `object`), `__init__`, methods, class attributes, instance attributes, `super().method(...)`, `@staticmethod`, `@classmethod`, `@property`, `isinstance`, `type(x)`, `x.__class__`, `Name.__name__`, `getattr` (with a default), `hasattr`, `setattr`, bound methods kept in variables |
+| Special methods | `__str__` and `__repr__` (used by `print`, `str`, `repr`, f-strings and inside lists and dicts), `__eq__`, `__ne__`, `__lt__`, `__le__`, `__gt__`, `__ge__` (so `sorted` works on objects), `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`, `__mod__`, `__pow__` and their reflected forms such as `__radd__`, `__len__`, `__getitem__`, `__setitem__`, `__contains__` for `in`, `__iter__` returning a list for `for`, `list()` and unpacking |
 | Exceptions | `try/except/else/finally`, `except (A, B) as e`, `raise`, bare `raise` to re-raise, the built-in exception classes and their hierarchy (`except LookupError` catches `KeyError` and `IndexError`) |
 | Expressions | list and dict comprehensions with several `for` and `if` clauses, generator expressions in calls (`sum(x for x in items)`), slices with steps (`items[::-1]`), f-strings with format specs and `!r` |
 | Built-ins | `print` (`sep`, `end`), `len`, `range`, `str`, `int`, `float`, `bool`, `list`, `tuple`, `dict`, `abs`, `min`, `max`, `sum`, `sorted` and `list.sort` (`key`, `reverse`, stable), `reversed`, `enumerate`, `zip`, `any`, `all`, `round` (to even), `repr`, `map`, `filter`, `chr`, `ord`, `isinstance`, `pow` (with a modulus), `divmod`, `format` |
@@ -53,7 +55,9 @@ A syntax error stops the script before anything runs, for example `edit.py:1:6: 
 
 These are part of the plan and not done:
 
-- classes, generators (`yield`), `with`, `async`
+- generators (`yield`), `with`, `async`
+- classes based on exceptions, more than one base class, class decorators, property setters, `__next__` iterators, and statements other than assignments and methods directly in a class body
+- objects without `__str__` or `__repr__` print as `<__main__.Name object>`, without CPython's memory address
 - integers beyond 64 bits (they stop with `OverflowError` instead of growing)
 - `*args`, `**kwargs`, sets, `for ... else`, `while ... else`
 - `finally` blocks do not run when `return`, `break` or `continue` leaves the `try`

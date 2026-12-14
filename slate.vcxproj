@@ -451,6 +451,7 @@
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
+    <ClCompile Include="src\script\py_class\py_class.cpp" />
     <ClCompile Include="src\script\py_lexer\py_lexer.cpp" />
     <ClCompile Include="src\script\py_parser\py_parser.cpp" />
     <ClCompile Include="src\script\runner\runner.cpp" />
@@ -988,6 +989,7 @@
     <ClInclude Include="src\script\js_parser\js_parser.h" />
     <ClInclude Include="src\script\js_prelude\js_prelude.h" />
     <ClInclude Include="src\script\py_builtins\py_builtins.h" />
+    <ClInclude Include="src\script\py_class\py_class.h" />
     <ClInclude Include="src\script\py_lexer\py_lexer.h" />
     <ClInclude Include="src\script\py_parser\py_parser.h" />
     <ClInclude Include="src\script\runner\runner.h" />

@@ -59,6 +59,8 @@ namespace script {
 
 	int32_t py_def ( parser& from, int32_t decorators );
 
+	int32_t py_class ( parser& from, int32_t decorators );
+
 	int32_t py_suite ( parser& from );
 
 	int32_t py_if ( parser& from );

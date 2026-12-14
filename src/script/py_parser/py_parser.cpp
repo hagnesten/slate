@@ -342,6 +342,17 @@ int32_t script::py_atom ( parser& from ) {
 		if ( py_keyword ( now.text.get ( ) ) )
 			return py_fail ( from, "invalid syntax" );
 
+		if ( now.text.is ( "super" ) && parser_peek ( from, 1 ).kind == token_kind::MARK && parser_peek ( from, 1 ).text.is ( "(" ) && parser_peek ( from, 2 ).kind == token_kind::MARK && parser_peek ( from, 2 ).text.is ( ")" ) ) {
+			if ( from.classes.empty ( ) || from.selves.empty ( ) || from.selves.back ( ).empty ( ) )
+				return py_fail ( from, "super() is only supported inside a method yet" );
+
+			int32_t call = py_call ( from, "__pysuper__", py_text ( from, node_kind::NAME, from.classes.back ( ).get ( ) ), py_text ( from, node_kind::NAME, from.selves.back ( ).get ( ) ) );
+
+			from.at += 3;
+
+			return call;
+		}
+
 		int32_t made = parser_node ( from, node_kind::NAME );
 
 		from.out->nodes [ made ].text = now.text;
@@ -931,7 +942,15 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	if ( parser_take ( from, "->" ) )
 		py_test ( from );
 
+	bool method = from.class_body;
+
+	from.selves.push ( method && !params.empty ( ) ? params [ 0 ] : base::text ( "" ) );
+	from.class_body = false;
+
 	int32_t body = py_suite ( from );
+
+	from.selves.pop ( );
+	from.class_body = method;
 
 	if ( from.failed )
 		return -1;
@@ -986,6 +1005,127 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	from.out->nodes [ target ].text = from.out->nodes [ made ].text;
 	tree_kid ( *from.out, assign, target );
 	tree_kid ( *from.out, assign, value );
+
+	if ( method && !from.classes.empty ( ) ) {
+		base::writer qualified;
+
+		qualified.add ( from.classes.back ( ).get ( ) ).letter ( '.' ).add ( from.out->nodes [ made ].text.get ( ) );
+		from.out->nodes [ made ].text = base::text ( qualified.get ( ) );
+	}
+
+	int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
+
+	tree_kid ( *from.out, statement, assign );
+
+	return statement;
+}
+
+int32_t script::py_class ( parser& from, int32_t decorators ) {
+	int32_t line = parser_peek ( from, 0 ).line;
+	int32_t column = parser_peek ( from, 0 ).column;
+
+	from.at++;
+
+	const token& name = parser_peek ( from, 0 );
+
+	if ( name.kind != token_kind::NAME || py_keyword ( name.text.get ( ) ) )
+		return py_fail ( from, "invalid syntax" );
+
+	base::text class_name = name.text;
+	int32_t parent = -1;
+
+	from.at++;
+
+	if ( parser_take ( from, "(" ) ) {
+		if ( py_is_word ( from, "object" ) && parser_peek ( from, 1 ).kind == token_kind::MARK && parser_peek ( from, 1 ).text.is ( ")" ) )
+			from.at++;
+		else if ( !parser_is ( from, ")" ) )
+			parent = py_test ( from );
+
+		if ( parser_is ( from, "," ) )
+			return py_fail ( from, "classes with more than one base are not supported yet" );
+
+		py_expect ( from, ")" );
+	}
+
+	if ( decorators >= 0 )
+		return py_fail ( from, "class decorators are not supported yet" );
+
+	bool kept = from.class_body;
+
+	from.classes.push ( class_name );
+	from.class_body = true;
+
+	int32_t body = py_suite ( from );
+
+	from.class_body = kept;
+	from.classes.pop ( );
+
+	if ( from.failed )
+		return -1;
+
+	int32_t members = tree_add ( *from.out, node_kind::MAP, line, column );
+	base::list < int32_t > walk;
+
+	walk.push ( body );
+
+	for ( int32_t i = 0; i < walk.count ( ); i++ ) {
+		base::list < int32_t > kids = from.out->nodes [ walk [ i ] ].kids;
+
+		for ( int32_t kid : kids ) {
+			node_kind kind_of = from.out->nodes [ kid ].kind;
+			int32_t line_of = from.out->nodes [ kid ].line;
+			int32_t column_of = from.out->nodes [ kid ].column;
+			int32_t first = from.out->nodes [ kid ].kids.empty ( ) ? -1 : from.out->nodes [ kid ].kids [ 0 ];
+
+			if ( kind_of == node_kind::BLOCK ) {
+				walk.push ( kid );
+				continue;
+			}
+
+			node_kind inner = first >= 0 ? from.out->nodes [ first ].kind : node_kind::NONE_VALUE;
+
+			if ( kind_of == node_kind::EXPRESSION && inner == node_kind::TEXT )
+				continue;
+
+			bool assign = kind_of == node_kind::EXPRESSION && inner == node_kind::ASSIGN && from.out->nodes [ first ].how == op::NONE && from.out->nodes [ from.out->nodes [ first ].kids [ 0 ] ].kind == node_kind::NAME;
+
+			if ( !assign ) {
+				from.at = 0;
+
+				while ( from.at < from.tokens.count ( ) - 1 && from.tokens [ from.at ].line < line_of )
+					from.at++;
+
+				return py_fail ( from, "only assignments and methods are supported in a class body yet" );
+			}
+
+			int32_t named = from.out->nodes [ first ].kids [ 0 ];
+			int32_t item = from.out->nodes [ first ].kids [ 1 ];
+			int32_t key = tree_add ( *from.out, node_kind::TEXT, line_of, column_of );
+
+			from.out->nodes [ key ].text = from.out->nodes [ named ].text;
+			tree_kid ( *from.out, members, key );
+			tree_kid ( *from.out, members, item );
+		}
+	}
+
+	int32_t call = tree_add ( *from.out, node_kind::CALL, line, column );
+	int32_t maker = tree_add ( *from.out, node_kind::NAME, line, column );
+	int32_t label = tree_add ( *from.out, node_kind::TEXT, line, column );
+
+	from.out->nodes [ maker ].text = base::text ( "__pyclass__" );
+	from.out->nodes [ label ].text = class_name;
+	tree_kid ( *from.out, call, maker );
+	tree_kid ( *from.out, call, label );
+	tree_kid ( *from.out, call, parent >= 0 ? parent : tree_add ( *from.out, node_kind::NONE_VALUE, line, column ) );
+	tree_kid ( *from.out, call, members );
+
+	int32_t assign = tree_add ( *from.out, node_kind::ASSIGN, line, column );
+	int32_t target = tree_add ( *from.out, node_kind::NAME, line, column );
+
+	from.out->nodes [ target ].text = class_name;
+	tree_kid ( *from.out, assign, target );
+	tree_kid ( *from.out, assign, call );
 
 	int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
 
@@ -1354,7 +1494,7 @@ int32_t script::py_simple ( parser& from ) {
 	if ( py_is_word ( from, "import" ) || py_is_word ( from, "from" ) )
 		return py_import ( from );
 
-	if ( py_is_word ( from, "yield" ) || py_is_word ( from, "with" ) || py_is_word ( from, "class" ) || py_is_word ( from, "async" ) || py_is_word ( from, "await" ) ) {
+	if ( py_is_word ( from, "yield" ) || py_is_word ( from, "with" ) || py_is_word ( from, "async" ) || py_is_word ( from, "await" ) ) {
 		base::writer message;
 
 		message.add ( "'" ).add ( parser_peek ( from, 0 ).text.get ( ) ).add ( "' is not supported yet" );
@@ -1512,6 +1652,8 @@ void script::py_statement ( parser& from, int32_t block ) {
 			py_fail ( from, "for ... else is not supported yet" );
 	} else if ( py_is_word ( from, "def" ) ) {
 		tree_kid ( *from.out, block, py_def ( from, -1 ) );
+	} else if ( py_is_word ( from, "class" ) ) {
+		tree_kid ( *from.out, block, py_class ( from, -1 ) );
 	} else if ( parser_is ( from, "@" ) ) {
 		int32_t decorators = parser_node ( from, node_kind::LIST );
 

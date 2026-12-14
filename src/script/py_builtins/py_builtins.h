@@ -95,6 +95,15 @@ namespace script {
 		FORMAT_VALUE,
 		SLICE,
 		DELETE,
+		TYPE,
+		HASATTR,
+		GETATTR,
+		SETATTR,
+		STATICMETHOD,
+		CLASSMETHOD,
+		PROPERTY,
+		PYCLASS,
+		PYSUPER,
 		COUNT
 	};
 
@@ -137,6 +146,8 @@ namespace script {
 	bool py_need ( machine& m, const char* name, const py_args& given, int32_t least, int32_t most );
 
 	value py_new_text ( machine& m, base::writer& text );
+
+	bool py_object_call ( machine& m, py which, py_args& given, value& out );
 
 	bool py_less ( machine& m, const value& a, const value& b, bool& out );
 

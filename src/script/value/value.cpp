@@ -186,12 +186,18 @@ const char* script::type_name ( const value& one ) {
 }
 
 const char* script::type_name_in ( const value& one, style how ) {
-	const char* names [ 13 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor" };
-	const char* python [ 13 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property" };
-	const char* script_names [ 13 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object" };
+	const char* names [ 15 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor", "class", "object" };
+	const char* python [ 15 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property", "type", "object" };
+	const char* script_names [ 15 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object", "function", "object" };
 
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );
+
+	if ( how != style::JAVASCRIPT && one.type == kind::INSTANCE && one.ref->held.ref )
+		return one.ref->held.ref->text.get ( );
+
+	if ( how == style::PYTHON && one.type == kind::LIST && one.ref->frozen )
+		return "tuple";
 
 	if ( how == style::JAVASCRIPT )
 		return script_names [ static_cast < int32_t > ( one.type ) ];
@@ -277,6 +283,12 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 				out.add ( one.ref->text.get ( ) );
 			}
 
+			break;
+		case kind::CLASS:
+			out.add ( how == style::PYTHON ? "<class '__main__." : "<class " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( how == style::PYTHON ? "'>" : ">" );
+			break;
+		case kind::INSTANCE:
+			out.add ( how == style::PYTHON ? "<__main__." : "<" ).add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" ).add ( " object>" );
 			break;
 		default:
 			out.add ( "<function>" );

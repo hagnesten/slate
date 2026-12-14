@@ -11,6 +11,9 @@ namespace script {
 		base::writer* error = nullptr;
 		bool failed = false;
 		int32_t depth = 0;
+		base::list < base::text > classes;
+		base::list < base::text > selves;
+		bool class_body = false;
 	};
 
 	constexpr int32_t parser_depth_limit = 400;

@@ -2,6 +2,7 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_builtins/js_builtins.h"
+#include "script/py_class/py_class.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -452,6 +453,16 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_binary ( m, how, a, b, out );
 
+	if ( python && ( a.type == kind::INSTANCE || b.type == kind::INSTANCE ) ) {
+		bool handled = false;
+
+		if ( !py_binary_dunder ( m, how, a, b, out, handled ) )
+			return false;
+
+		if ( handled )
+			return true;
+	}
+
 	if ( how == op::EQUAL || how == op::NOT_EQUAL ) {
 		out = make_bool ( same ( a, b ) == ( how == op::EQUAL ) );
 
@@ -671,6 +682,22 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_get ( m, from, key, out );
 
+	if ( python && from.type == kind::INSTANCE ) {
+		bool found = false;
+
+		if ( !py_dunder ( m, from, "__getitem__", &key, 1, out, found ) )
+			return false;
+
+		if ( found )
+			return true;
+
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( from, m.dialect ) ).add ( "' object is not subscriptable" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
 	if ( from.type == kind::MAP ) {
 		int32_t at = map_find ( *from.ref, key );
 
@@ -734,6 +761,25 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_set ( m, into, key, item );
+
+	if ( python && into.type == kind::INSTANCE ) {
+		value pair [ 2 ] = { key, item };
+		value ignored;
+		bool found = false;
+		value self = into;
+
+		if ( !py_dunder ( m, self, "__setitem__", pair, 2, ignored, found ) )
+			return false;
+
+		if ( found )
+			return true;
+
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( self, m.dialect ) ).add ( "' object does not support item assignment" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
 
 	if ( into.type == kind::MAP ) {
 		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) ) {
@@ -807,6 +853,24 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		out = at >= 0 ? owner.ref->items [ at ] : make_none ( );
 
 		return true;
+	}
+
+	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE ) ) {
+		bool found = false;
+
+		if ( !py_attribute ( m, owner, member, out, found ) )
+			return false;
+
+		if ( found )
+			return true;
+
+		if ( owner.type == kind::CLASS ) {
+			base::writer text;
+
+			text.add ( "type object '" ).add ( owner.ref->text.get ( ) ).add ( "' has no attribute '" ).add ( member ).add ( "'" );
+
+			return vm_raise ( m, "AttributeError", text.get ( ) );
+		}
 	}
 
 	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "args" ) ) {
@@ -975,6 +1039,14 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		m.stack.push ( result );
 
 		return true;
+	}
+
+	if ( callee.type == kind::CLASS && m.dialect == style::PYTHON )
+		return py_instantiate ( m, base, count, named );
+
+	if ( callee.type == kind::FUNCTION && callee.ref->bound ) {
+		m.stack.insert ( base, callee.ref->held );
+		count++;
 	}
 
 	if ( callee.type != kind::FUNCTION ) {
@@ -1263,6 +1335,9 @@ bool script::vm_step ( machine& m ) {
 				}
 			}
 
+			if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS ) )
+				return py_method ( m, self, name.ref->text.get ( ), count, named );
+
 			if ( m.dialect == style::PYTHON ) {
 				bool found = false;
 				py which = py_method_find ( owner, name.ref->text.get ( ), found );
@@ -1300,7 +1375,7 @@ bool script::vm_step ( machine& m ) {
 			int32_t depth = m.frames.count ( );
 
 			if ( now.made && !js_is_object ( result ) ) {
-				result.type = kind::MAP;
+				result.type = now.made->type;
 				result.ref = now.made;
 			}
 
@@ -1402,6 +1477,14 @@ bool script::vm_step ( machine& m ) {
 				break;
 			}
 
+			if ( m.dialect == style::PYTHON && ( into.type == kind::INSTANCE || into.type == kind::CLASS ) ) {
+				if ( !py_attribute_set ( m, into, name.ref->text.get ( ), item ) )
+					return false;
+
+				m.stack.push ( item );
+				break;
+			}
+
 			if ( into.type != kind::MAP || m.dialect == style::PYTHON ) {
 				base::writer text;
 
@@ -1418,6 +1501,28 @@ bool script::vm_step ( machine& m ) {
 			int32_t items = stream [ now.pc++ ];
 			int32_t place = stream [ now.pc++ ];
 			int32_t leave = stream [ now.pc++ ];
+			if ( m.stack [ now.base + items ].type == kind::INSTANCE && m.dialect == style::PYTHON ) {
+				value self = m.stack [ now.base + items ];
+				value got;
+				bool found = false;
+				int32_t slot = now.base + items;
+
+				if ( !py_dunder ( m, self, "__iter__", nullptr, 0, got, found ) )
+					return false;
+
+				if ( !found || got.type == kind::INSTANCE ) {
+					base::writer text;
+
+					text.add ( "'" ).add ( type_name_in ( found ? got : self, m.dialect ) ).add ( found ? "' iterators with __next__ are not supported yet; return a list from __iter__" : "' object is not iterable" );
+
+					return vm_raise ( m, "TypeError", text.get ( ) );
+				}
+
+				m.stack [ slot ] = got;
+				m.frames.back ( ).pc -= 4;
+				break;
+			}
+
 			value& from = m.stack [ now.base + items ];
 			value& index = m.stack [ now.base + place ];
 			int64_t count = 0;
@@ -1543,6 +1648,19 @@ bool script::vm_step ( machine& m ) {
 		}
 		case code_op::UNPACK: {
 			int32_t wanted = stream [ now.pc++ ];
+
+			if ( vm_top ( m, 0 ).type == kind::INSTANCE && m.dialect == style::PYTHON ) {
+				value self = vm_top ( m, 0 );
+				value got;
+				bool found = false;
+
+				if ( !py_dunder ( m, self, "__iter__", nullptr, 0, got, found ) )
+					return false;
+
+				if ( found && got.type != kind::INSTANCE )
+					vm_top ( m, 0 ) = got;
+			}
+
 			const value& from = vm_top ( m, 0 );
 
 			if ( from.type == kind::MAP || from.type == kind::TEXT ) {

@@ -464,6 +464,7 @@ SOURCES = \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
 	src/script/py_builtins/py_builtins.cpp \
+	src/script/py_class/py_class.cpp \
 	src/script/py_lexer/py_lexer.cpp \
 	src/script/py_parser/py_parser.cpp \
 	src/script/runner/runner.cpp \
@@ -1001,6 +1002,7 @@ HEADERS = \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
 	src/script/py_builtins/py_builtins.h \
+	src/script/py_class/py_class.h \
 	src/script/py_lexer/py_lexer.h \
 	src/script/py_parser/py_parser.h \
 	src/script/runner/runner.h \

@@ -1,11 +1,12 @@
 #include "script/py_builtins/py_builtins.h"
+#include "script/py_class/py_class.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -31,6 +32,10 @@ script::value script::py_global ( machine& m, const char* name ) {
 
 	if ( base::equal ( name, "__delete__" ) )
 		return py_native ( *m.memory, py::DELETE, name );
+
+	for ( int32_t i = static_cast < int32_t > ( py::TYPE ); i <= static_cast < int32_t > ( py::PYSUPER ); i++ )
+		if ( base::equal ( py_names [ i ], name ) )
+			return py_native ( *m.memory, static_cast < py > ( i ), name );
 
 	if ( base::equal ( name, "__name__" ) )
 		return make_text ( *m.memory, "__main__" );
@@ -265,6 +270,17 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 		return true;
 	}
 
+	if ( from.type == kind::INSTANCE ) {
+		value got;
+		bool found = false;
+
+		if ( !py_dunder ( m, from, "__iter__", nullptr, 0, got, found ) )
+			return false;
+
+		if ( found && got.type != kind::INSTANCE )
+			return py_iterate ( m, got, out );
+	}
+
 	base::writer text;
 
 	text.add ( "'" ).add ( type_name_in ( from, style::PYTHON ) ).add ( "' object is not iterable" );
@@ -412,6 +428,17 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 	int64_t precision = -1;
 	char type = 0;
 	int32_t at = 0;
+
+	if ( !spec [ 0 ] && py_has_objects ( one, 0 ) )
+		return py_show ( m, one, out, false );
+
+	if ( spec [ 0 ] && one.type == kind::INSTANCE ) {
+		base::writer text;
+
+		text.add ( "unsupported format string passed to " ).add ( type_name_in ( one, style::PYTHON ) ).add ( ".__format__" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
 
 	if ( spec [ 0 ] && ( spec [ 1 ] == '<' || spec [ 1 ] == '>' || spec [ 1 ] == '^' || spec [ 1 ] == '=' ) ) {
 		fill = spec [ 0 ];
@@ -1438,6 +1465,102 @@ bool script::py_math ( machine& m, py which, py_args& given, value& out ) {
 	}
 }
 
+bool script::py_object_call ( machine& m, py which, py_args& given, value& out ) {
+	switch ( which ) {
+		case py::PYCLASS:
+			return py_class_make ( m, given.items, given.count, out );
+		case py::PYSUPER:
+			return py_super_make ( m, given.items, given.count, out );
+		case py::STATICMETHOD:
+		case py::CLASSMETHOD:
+		case py::PROPERTY:
+			if ( !py_need ( m, py_names [ static_cast < int32_t > ( which ) ], given, 1, 1 ) )
+				return false;
+
+			return py_role_make ( m, given.items [ 0 ], which == py::STATICMETHOD ? py_role_static : which == py::CLASSMETHOD ? py_role_class : py_role_property, out );
+		case py::TYPE: {
+			if ( !py_need ( m, "type", given, 1, 1 ) )
+				return false;
+
+			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::INSTANCE ) {
+				out = one.ref->role == py_role_super ? py_native ( *m.memory, py::TYPE, "super" ) : one.ref->held;
+
+				return true;
+			}
+
+			py found = one.type == kind::INT ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
+
+			out = py_native ( *m.memory, found, found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ] );
+
+			return true;
+		}
+		case py::HASATTR:
+		case py::GETATTR: {
+			if ( !py_need ( m, py_names [ static_cast < int32_t > ( which ) ], given, 2, which == py::GETATTR ? 3 : 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT ) {
+				base::writer text;
+
+				text.add ( "attribute name must be string, not '" ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) ).add ( "'" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			bool found = false;
+			value got;
+
+			if ( !py_attribute ( m, given.items [ 0 ], given.items [ 1 ].ref->text.get ( ), got, found ) )
+				return false;
+
+			if ( which == py::HASATTR ) {
+				out = make_bool ( found );
+
+				return true;
+			}
+
+			if ( found ) {
+				out = got;
+
+				return true;
+			}
+
+			if ( given.count == 3 ) {
+				out = given.items [ 2 ];
+
+				return true;
+			}
+
+			base::writer text;
+
+			text.add ( "'" ).add ( type_name_in ( given.items [ 0 ], style::PYTHON ) ).add ( "' object has no attribute '" ).add ( given.items [ 1 ].ref->text.get ( ) ).add ( "'" );
+
+			return vm_raise ( m, "AttributeError", text.get ( ) );
+		}
+		case py::SETATTR: {
+			if ( !py_need ( m, "setattr", given, 3, 3 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT )
+				return vm_raise ( m, "TypeError", "attribute name must be string" );
+
+			if ( given.items [ 0 ].type != kind::INSTANCE && given.items [ 0 ].type != kind::CLASS ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( given.items [ 0 ], style::PYTHON ) ).add ( "' object has no attribute '" ).add ( given.items [ 1 ].ref->text.get ( ) ).add ( "'" );
+
+				return vm_raise ( m, "AttributeError", text.get ( ) );
+			}
+
+			return py_attribute_set ( m, given.items [ 0 ], given.items [ 1 ].ref->text.get ( ), given.items [ 2 ] );
+		}
+		default:
+			return vm_raise ( m, "TypeError", "unknown object function" );
+	}
+}
+
 bool script::py_call ( machine& m, int32_t code, const char* text, value* args, int32_t count, value& out ) {
 	py which = static_cast < py > ( code );
 	py_args given;
@@ -1465,6 +1588,9 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::MATH_SQRT && which <= py::MATH_ISCLOSE )
 		return py_math ( m, which, given, out );
 
+	if ( which >= py::TYPE && which <= py::PYSUPER )
+		return py_object_call ( m, which, given, out );
+
 	switch ( which ) {
 		case py::PRINT: {
 			value sep = py_keyword ( given, "sep" );
@@ -1475,7 +1601,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				if ( i > 0 )
 					line.add ( !vm_is_missing ( sep ) && sep.type == kind::TEXT ? ( sep.ref->text.get ( ) ? sep.ref->text.get ( ) : "" ) : " " );
 
-				py_str ( given.items [ i ], line );
+				if ( !py_show ( m, given.items [ i ], line, false ) )
+					return false;
 			}
 
 			line.add ( !vm_is_missing ( end ) && end.type == kind::TEXT ? ( end.ref->text.get ( ) ? end.ref->text.get ( ) : "" ) : "\n" );
@@ -1490,6 +1617,19 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				return false;
 
 			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::INSTANCE ) {
+				bool found = false;
+
+				if ( !py_dunder ( m, one, "__len__", nullptr, 0, out, found ) )
+					return false;
+
+				if ( found && out.type == kind::INT && out.whole >= 0 )
+					return true;
+
+				if ( found )
+					return vm_raise ( m, "TypeError", "__len__() should return an int of zero or more" );
+			}
 
 			if ( one.type == kind::TEXT )
 				out = make_int ( one.ref->text.size );
@@ -1550,10 +1690,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				return true;
 			}
 
-			if ( which == py::STR )
-				py_str ( given.items [ 0 ], made );
-			else
-				py_repr ( given.items [ 0 ], made );
+			if ( !py_show ( m, given.items [ 0 ], made, which == py::REPR ) )
+				return false;
 
 			out = py_new_text ( m, made );
 
@@ -2010,6 +2148,11 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			const value& one = given.items [ 0 ];
 
 			for ( const value& each : kinds ) {
+				if ( each.type == kind::CLASS ) {
+					found = found || ( one.type == kind::INSTANCE && one.ref->role == py_role_plain && py_is_subclass ( one.ref->held, each ) );
+					continue;
+				}
+
 				if ( each.type != kind::NATIVE || each.ref->native < py_base )
 					return vm_raise ( m, "TypeError", "isinstance() arg 2 must be a type, a tuple of types, or a union" );
 

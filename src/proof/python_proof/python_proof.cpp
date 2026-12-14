@@ -72,6 +72,20 @@ bool proof::python_runs_programs ( ) {
 	return ok;
 }
 
+bool proof::python_runs_classes ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	const char* animals = "class Animal:\n    kind = 'animal'\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"{self.name} makes a sound\"\n    def __repr__(self):\n        return f\"Animal({self.name!r})\"\n\nclass Dog(Animal):\n    def __init__(self, name, tricks=None):\n        super().__init__(name)\n        self.tricks = tricks or []\n    def speak(self):\n        return super().speak() + ' (woof)'\n    def __str__(self):\n        return f'Dog {self.name}'\n\nd = Dog('Rex', ['sit'])\nprint(d.speak(), d.kind, d.tricks, isinstance(d, Animal), isinstance(d, Dog), isinstance(Animal('x'), Dog), type(d).__name__)\nprint(d, repr(d), [d], str(Animal('Cat')), f'{d}!', {'pet': d})";
+
+	ok = py_gives ( animals, "Rex makes a sound (woof) animal ['sit'] True True False Dog\nDog Rex Animal('Rex') [Animal('Rex')] Animal('Cat') Dog Rex! {'pet': Animal('Rex')}\n" ) && ok;
+	ok = py_gives ( "class Counter:\n    count = 0\n    def __init__(self):\n        Counter.count += 1\n        self.value = 0\n    def add(self, n=1):\n        self.value += n\n        return self\n    @staticmethod\n    def zero():\n        return 0\n    @classmethod\n    def made(cls):\n        return cls.count\n    @property\n    def double(self):\n        return self.value * 2\n\na = Counter()\nb = Counter()\na.add().add(5)\nprint(a.value, a.double, Counter.made(), a.made(), Counter.zero(), b.value, Counter.count, a.count)\nb.count = 10\nprint(Counter.count, b.count, hasattr(a, 'value'), hasattr(a, 'nope'), getattr(a, 'nope', 'fallback'))\nsetattr(a, 'value', 99)\nadd = a.add\nadd(1)\nprint(a.value)", "6 12 2 2 0 0 2 2\n2 10 True False fallback\n100\n" ) && ok;
+	ok = py_gives ( "class V:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return V(self.x + other.x, self.y + other.y)\n    def __mul__(self, k):\n        return V(self.x * k, self.y * k)\n    def __rmul__(self, k):\n        return self * k\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n    def __lt__(self, other):\n        return (self.x, self.y) < (other.x, other.y)\n    def __len__(self):\n        return 2\n    def __getitem__(self, i):\n        return [self.x, self.y][i]\n    def __iter__(self):\n        return [self.x, self.y]\n    def __contains__(self, item):\n        return item == self.x or item == self.y\n    def __repr__(self):\n        return f'V({self.x}, {self.y})'\n\nprint(V(1, 2) + V(3, 4), V(1, 2) * 3, 2 * V(1, 1), V(1, 2) == V(1, 2), V(1, 2) != V(2, 2), sorted([V(2, 1), V(1, 5)]), len(V(0, 0)), V(7, 8)[1], list(V(3, 4)), 4 in V(3, 4), 5 in V(3, 4))\nx, y = V(5, 6)\nfor part in V(9, 10):\n    print(part, end=' ')\nprint(x, y)", "V(4, 6) V(3, 6) V(2, 2) True True [V(1, 5), V(2, 1)] 2 8 [3, 4] True False\n9 10 5 6\n" ) && ok;
+	ok = py_gives ( "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\nclass Stack:\n    def __init__(self):\n        self.top = None\n        self.size = 0\n    def push(self, value):\n        self.top = Node(value, self.top)\n        self.size += 1\n    def pop(self):\n        node = self.top\n        self.top = node.next\n        self.size -= 1\n        return node.value\n\ns = Stack()\nfor i in range(4):\n    s.push(i * i)\nprint(s.pop(), s.pop(), s.size, s.top.value, Node(1) == Node(1), s == s)\n\nclass Base(object):\n    def hello(self):\n        return 'base ' + self.name()\n    def name(self):\n        return 'b'\nclass Child(Base):\n    def name(self):\n        return 'c'\nprint(Child().hello(), Base().hello())", "9 4 2 1 False True\nbase c base b\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_reports_errors ( ) {
 	comp::project_reset ( );
 
@@ -101,6 +115,17 @@ bool proof::python_reports_errors ( ) {
 	ok = py_fails_with ( "import os", "ModuleNotFoundError: No module named 'os'" ) && ok;
 	ok = py_fails_with ( "1 < 'a'", "TypeError: '<' not supported between instances of 'int' and 'str'" ) && ok;
 	ok = py_fails_with ( "def outer():\n    inner()\ndef inner():\n    raise ValueError('deep')\nouter()", "case.py:4:5: ValueError: deep\n  called from outer at case.py:2\n  called from (script) at case.py:5" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nA().missing", "AttributeError: 'A' object has no attribute 'missing'" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nA.missing", "AttributeError: type object 'A' has no attribute 'missing'" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nA(1)", "TypeError: A() takes no arguments" ) && ok;
+	ok = py_fails_with ( "class A:\n    def __init__(self, x):\n        self.x = x\nA()", "TypeError: A.__init__() missing 1 required positional argument: 'x'" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nA() + A()", "TypeError: unsupported operand type(s) for +: 'A' and 'A'" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nA() < A()", "TypeError: '<' not supported between instances of 'A' and 'A'" ) && ok;
+	ok = py_fails_with ( "class A:\n    @property\n    def x(self):\n        return 1\nA().x = 2", "AttributeError: property 'x' of 'A' object has no setter" ) && ok;
+	ok = py_fails_with ( "class A:\n    def f(self):\n        return self.g()\nA().f()", "case.py:3:22: AttributeError: 'A' object has no attribute 'g'\n  called from (script) at case.py:4" ) && ok;
+	ok = py_fails_with ( "class A:\n    def f(self):\n        raise ValueError('inside')\n    def g(self):\n        self.f()\nA().g()", "case.py:3:9: ValueError: inside\n  called from A.g at case.py:5\n  called from (script) at case.py:6" ) && ok;
+	ok = py_fails_with ( "class A:\n    print('hi')", "SyntaxError: only assignments and methods are supported in a class body yet" ) && ok;
+	ok = py_fails_with ( "class E(Exception):\n    pass", "TypeError: classes based on exceptions are not supported yet" ) && ok;
 
 	return ok;
 }
