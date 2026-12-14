@@ -56,4 +56,6 @@ namespace proof {
 	bool marker_and_align_panels_work_by_hand ( );
 
 	bool effect_controls_work_by_hand ( );
+
+	bool tracker_panel_tracks_by_hand ( );
 }

@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 9 | 10 | 6 |
+| Panels and interface | 10 | 9 | 6 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -33,7 +33,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Character panel | Text rows in the inspector | Partial |
 | Paragraph panel | Text box settings | Partial: no justification, indents, spacing panel |
 | Align panel | Align panel with left, center, right, top, middle and bottom against the composition and even spacing across or down; `layer_align` lines up what the layer actually draws (text letters, rotated and scaled shapes, parented layers) and `layer_distribute` spaces layers. [Picture](media/align_panel.png), [light](media/align_panel_light.png) | Done |
-| Tracker panel | Track workspace actions | Partial: no tracker panel with track buttons |
+| Tracker panel | Tracker panel: pick the track point on the viewer (patch and search boxes drawn over the picture), patch size and search reach, Track backward and Track forward from the playhead (`track_point direction=`), a list of tracks, a target layer with Attach and Stabilize, plus plane, warp and camera tools; `tracker_set` sets the same from scripts. [Picture](media/tracker_panel.png), [light](media/tracker_panel_light.png) | Done |
 | Paint and Brushes panels | `paint_stroke` | Missing as panels |
 | Content-Aware Fill panel | `fill_remove` | Missing as a panel |
 | Essential Graphics panel | Template controls | Partial |

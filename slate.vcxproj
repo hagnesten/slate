@@ -492,6 +492,7 @@
     <ClCompile Include="src\studio\session\session.cpp" />
     <ClCompile Include="src\studio\stage\stage.cpp" />
     <ClCompile Include="src\studio\theme\theme.cpp" />
+    <ClCompile Include="src\studio\tracker_actions\tracker_actions.cpp" />
     <ClCompile Include="src\studio\view_actions\view_actions.cpp" />
     <ClCompile Include="src\studio\viewer_actions\viewer_actions.cpp" />
     <ClCompile Include="src\studio\watch\watch.cpp" />
@@ -1052,6 +1053,7 @@
     <ClInclude Include="src\studio\session\session.h" />
     <ClInclude Include="src\studio\stage\stage.h" />
     <ClInclude Include="src\studio\theme\theme.h" />
+    <ClInclude Include="src\studio\tracker_actions\tracker_actions.h" />
     <ClInclude Include="src\studio\view_actions\view_actions.h" />
     <ClInclude Include="src\studio\viewer_actions\viewer_actions.h" />
     <ClInclude Include="src\studio\watch\watch.h" />

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 613 actions.
+There are 614 actions.
 
 ## Contents
 
@@ -11,7 +11,7 @@ There are 613 actions.
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
-- [Animation](#animation) (44)
+- [Animation](#animation) (45)
 - [Effect](#effect) (322)
 - [Text](#text) (4)
 - [Plugin](#plugin) (7)
@@ -3077,7 +3077,8 @@ Takes no arguments.
 | `x` | number | no | Starting point across, in pixels; the center when left out |
 | `y` | number | no | Starting point down, in pixels |
 | `from` | number | no | Start time in seconds; the playhead when left out |
-| `to` | number | no | End time in seconds; the end of the composition when left out |
+| `to` | number | no | End time in seconds; the end of the composition when left out, or its start when tracking backward |
+| `direction` | text | no | forward (later frames) or backward (earlier frames); forward when left out |
 | `size` | number | no | Size of the patch to follow, in pixels; 24 when left out |
 | `search` | number | no | How far the spot may move between frames, in pixels; 32 when left out |
 | `x2` | number | no | A second spot across, to track rotation and scale as well |
@@ -3236,6 +3237,24 @@ Takes no arguments.
 | `linked` | true or false | no | Mirror the handle you give onto the other side, as a smooth point |
 | `smooth` | true or false | no | Work out smooth handles from the keys before and after |
 | `straight` | true or false | no | Remove both handles so the path has a corner here |
+
+### `tracker_set`
+
+**Tracker panel point**. Sets the Tracker panel's point, patch size, search reach, track and target, the same as picking them in the panel; the viewer shows the patch and search boxes around the point.
+
+- MCP tool: `slate_tracker_set`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `x` | number | no | Point across, in composition pixels |
+| `y` | number | no | Point down, in composition pixels |
+| `size` | number | no | Patch size in pixels, 4 to 256 |
+| `search` | number | no | Search reach in pixels, 1 to 256 |
+| `clear` | true or false | no | true forgets the point |
+| `track` | text | no | The track layer the panel's Attach and Stabilize use |
+| `target` | text | no | The layer the panel's Attach and Stabilize change |
 
 ## Effect
 

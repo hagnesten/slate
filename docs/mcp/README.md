@@ -120,6 +120,7 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_plugin_load` | Loads a `.slx` plugin from `path` and returns what it adds. Its effects then work with `slate_effect_add` and their own `slate_fx_` tools, and its actions appear as `slate_` tools. See [docs/plugins](../plugins/README.md). |
 | `slate_plugin_enable` | Turns the `plugin` named on or off with `on`; a plugin that crashed is off until turned on again. |
 | `slate_plugin_log` | Returns the plugin `log` and how many plugin `crashes` were caught; `clear=true` empties the log. |
+| `slate_tracker_set` | Sets the Tracker panel's point (`x`, `y`), patch `size`, `search` reach, `track` and `target`; `clear=true` forgets the point. `slate_track_point` also takes `direction=backward` to track toward earlier frames. |
 | `slate_effect_reset` | Puts every setting of an effect back to its default; keyed settings get a key with the default at the playhead and expressions stay. |
 | `slate_info_read` | Reads what the Info panel shows at composition point `x`,`y` (or under the pointer): `color` as hex, `rgba` in 8-bit display values, `linear` light values, the top `layer`, `time` and `frame`; pins the panel to the point unless `pin=false`. |
 | `slate_plugin_tool_use` | Uses the plugin viewer tool `tool`: presses at `x`,`y`, drags to `to_x`,`to_y` and lets go, as one undo step; returns what a script tool printed. |

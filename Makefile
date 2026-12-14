@@ -505,6 +505,7 @@ SOURCES = \
 	src/studio/session/session.cpp \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
+	src/studio/tracker_actions/tracker_actions.cpp \
 	src/studio/view_actions/view_actions.cpp \
 	src/studio/viewer_actions/viewer_actions.cpp \
 	src/studio/watch/watch.cpp \
@@ -1065,6 +1066,7 @@ HEADERS = \
 	src/studio/session/session.h \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
+	src/studio/tracker_actions/tracker_actions.h \
 	src/studio/view_actions/view_actions.h \
 	src/studio/viewer_actions/viewer_actions.h \
 	src/studio/watch/watch.h \

@@ -19,6 +19,7 @@
 #include "workbench/views/viewer_masks/viewer_masks.h"
 #include "workbench/views/viewer_plugin_tool/viewer_plugin_tool.h"
 #include "workbench/views/info_view/info_view.h"
+#include "workbench/views/tracker/tracker.h"
 #include "workbench/views/viewer_paths/viewer_paths.h"
 #include "workbench/views/viewer_snap/viewer_snap.h"
 #include "comp/footage/footage.h"
@@ -252,9 +253,11 @@ void workbench::viewer_view ( draw::rect area ) {
 	if ( open )
 		info_point ( canvas, *open );
 
-	if ( open && canvas.w > 0.0f && viewer_now.tool >= viewer_tool_plugin_first )
+	bool picking = open && canvas.w > 0.0f && tracker_pick ( canvas, *open );
+
+	if ( !picking && open && canvas.w > 0.0f && viewer_now.tool >= viewer_tool_plugin_first )
 		viewer_plugin_tool ( canvas, *open );
-	else if ( open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
+	else if ( !picking && open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
 		viewer_handles ( stage, *open );
 
 	if ( orbiting )
@@ -360,6 +363,8 @@ void workbench::viewer_view ( draw::rect area ) {
 
 				viewer_masks_draw ( *open, *chosen );
 			}
+
+			tracker_overlay ( *open );
 		} else {
 			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
 		}

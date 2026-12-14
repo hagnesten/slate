@@ -1612,6 +1612,9 @@
     <Filter Include="src\studio\theme">
       <UniqueIdentifier>{C30F7641-7D2B-44E2-BD22-72E472C8DC44}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\tracker_actions">
+      <UniqueIdentifier>{E583F123-9152-4C9A-AA6B-443A903ED90B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\view_actions">
       <UniqueIdentifier>{2D1C67F6-A79E-4206-8C39-03F8DD9D936A}</UniqueIdentifier>
     </Filter>
@@ -3176,6 +3179,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\theme\theme.cpp">
       <Filter>src\studio\theme</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\tracker_actions\tracker_actions.cpp">
+      <Filter>src\studio\tracker_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\view_actions\view_actions.cpp">
       <Filter>src\studio\view_actions</Filter>
@@ -4850,6 +4856,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\theme\theme.h">
       <Filter>src\studio\theme</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\tracker_actions\tracker_actions.h">
+      <Filter>src\studio\tracker_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\view_actions\view_actions.h">
       <Filter>src\studio\view_actions</Filter>

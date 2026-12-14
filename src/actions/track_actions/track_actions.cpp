@@ -110,8 +110,17 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 	if ( !in )
 		return false;
 
+	const char* direction = base::json_text ( args, "direction", "forward" );
+	bool back = base::equal ( direction, "backward" );
+
+	if ( !back && !base::equal ( direction, "forward" ) ) {
+		error.add ( "direction must be forward or backward" );
+
+		return false;
+	}
+
 	double from = base::json_number ( args, "from", in->time );
-	double to = base::json_number ( args, "to", in->duration );
+	double to = base::json_number ( args, "to", back ? 0.0 : in->duration );
 	float x = static_cast < float > ( base::json_number ( args, "x", static_cast < double > ( in->width ) * 0.5 ) );
 	float y = static_cast < float > ( base::json_number ( args, "y", static_cast < double > ( in->height ) * 0.5 ) );
 	int32_t reach = static_cast < int32_t > ( base::json_number ( args, "size", 24.0 ) ) / 2;
@@ -119,8 +128,8 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 	base::writer made_name;
 	int32_t tracks = 1;
 
-	if ( from < 0.0 || to > in->duration + 0.0001 || to <= from || x < 0.0f || y < 0.0f || x >= static_cast < float > ( in->width ) || y >= static_cast < float > ( in->height ) || reach < 2 || reach > 128 || search < 1 || search > 256 ) {
-		error.add ( "the point must lie inside the frame, 'to' after 'from' inside the composition, size 4 to 256 and search 1 to 256 pixels" );
+	if ( from < 0.0 || to < 0.0 || from > in->duration + 0.0001 || to > in->duration + 0.0001 || ( back ? to >= from : to <= from ) || x < 0.0f || y < 0.0f || x >= static_cast < float > ( in->width ) || y >= static_cast < float > ( in->height ) || reach < 2 || reach > 128 || search < 1 || search > 256 ) {
+		error.add ( "the point must lie inside the frame, 'to' after 'from' (before it when tracking backward) inside the composition, size 4 to 256 and search 1 to 256 pixels" );
 
 		return false;
 	}
@@ -133,6 +142,7 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 	const char* name = base::json_text ( args, "name", made_name.get ( ) );
 	int32_t first = static_cast < int32_t > ( from * in->rate + 0.5 );
 	int32_t last = base::least ( static_cast < int32_t > ( to * in->rate + 0.5 ), static_cast < int32_t > ( in->duration * in->rate - 0.0001 ) );
+	int32_t step = back ? -1 : 1;
 	comp::layer target = comp::layer_make ( comp::layer_kind::EMPTY, name, 100.0f, 100.0f, in->duration );
 	comp::property* path = comp::layer_property ( target, "position" );
 	draw::canvas frame;
@@ -169,7 +179,7 @@ bool actions::track_point ( const base::json& args, base::json& result, base::wr
 		comp::property_set_key ( *grow, static_cast < double > ( first ) / in->rate, size );
 	}
 
-	for ( int32_t at = first + 1; at <= last && static_cast < double > ( at ) / in->rate <= in->duration; at++ ) {
+	for ( int32_t at = first + step; ( back ? at >= last && at >= 0 : at <= last ) && static_cast < double > ( at ) / in->rate <= in->duration; at += step ) {
 		float next_x = place [ 0 ];
 		float next_y = place [ 1 ];
 
@@ -361,7 +371,8 @@ void actions::track_actions_add ( ) {
 	with_number ( point, "x", false, "Starting point across, in pixels; the center when left out" );
 	with_number ( point, "y", false, "Starting point down, in pixels" );
 	with_number ( point, "from", false, "Start time in seconds; the playhead when left out" );
-	with_number ( point, "to", false, "End time in seconds; the end of the composition when left out" );
+	with_number ( point, "to", false, "End time in seconds; the end of the composition when left out, or its start when tracking backward" );
+	with_text ( point, "direction", false, "forward (later frames) or backward (earlier frames); forward when left out" );
 	with_number ( point, "size", false, "Size of the patch to follow, in pixels; 24 when left out" );
 	with_number ( point, "search", false, "How far the spot may move between frames, in pixels; 32 when left out" );
 	with_number ( point, "x2", false, "A second spot across, to track rotation and scale as well" );

@@ -7,6 +7,7 @@
 #include "workbench/views/timeline_columns/timeline_columns.h"
 #include "workbench/views/marker_view/marker_view.h"
 #include "workbench/views/effect_controls/effect_controls.h"
+#include "workbench/views/tracker/tracker.h"
 #include "comp/effect/effect.h"
 #include "comp/property/property.h"
 #include "host/files/files.h"
@@ -1148,4 +1149,99 @@ bool proof::effect_controls_work_by_hand ( ) {
 	studio::frame_now = kept;
 
 	return moved && folded && reset && hidden && removed && undone && refused;
+}
+
+bool proof::tracker_panel_tracks_by_hand ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	draw::surface page;
+	base::writer out;
+	double time = 0.0;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
+	studio::frame_now.active = studio::workspace::EDIT;
+	workbench::tracker_now = workbench::tracker_state { };
+	draw::surface_size ( page, 1920, 1080 );
+
+	bool built = actions::script_run ( "comp_create name=Follow width=160 height=90 rate=10 duration=1\nlayer_add_solid name=Back color=#000000\nlayer_add_shape name=Dot shape=ellipse width=10 height=10 color=#ffffff\nkey_add layer=Dot property=position time=0 value=40,45\nkey_add layer=Dot property=position time=1 value=120,45\nlayer_add_solid name=Tag width=20 height=10 color=#ff0000\nproperty_set layer=Tag property=opacity value=0\ncomp_time time=0\npanel_place slot=right panel=tracker\nview_workspace name=edit", out ) == 0;
+	comp::composition* follow = comp::project_find ( "Follow" );
+
+	if ( !built || !follow )
+		return false;
+
+	uint64_t id = studio::stage_id ( "tracker" );
+	bool picking = panel_click ( page, studio::stage_id ( "pick", id ), time += 1.0 ) && workbench::tracker_now.picking;
+	draw::rect canvas;
+
+	pointer_frame ( page, 5.0f, 5.0f, false, false, false, time += 1.0 );
+
+	bool found = picking && pick_spot ( studio::stage_id ( "tracker_pick" ), canvas );
+
+	if ( found )
+		pointer_click ( page, canvas.x + canvas.w * 40.0f / 160.0f + 1.0f, canvas.y + canvas.h * 45.0f / 90.0f + 1.0f, time += 1.0 );
+
+	bool picked = found && workbench::tracker_now.point_set && !workbench::tracker_now.picking && base::absolute ( workbench::tracker_now.x - 40.0f ) <= 2.0f && base::absolute ( workbench::tracker_now.y - 45.0f ) <= 2.0f;
+
+	actions::script_run ( "tracker_set x=40 y=45 size=12 search=16", out );
+
+	bool forward = picked && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 1 ), studio::stage_id ( "run", id ) ), time += 1.0 );
+	follow = comp::project_find ( "Follow" );
+
+	const comp::layer* track = follow && !follow->layers.empty ( ) ? &follow->layers [ 0 ] : nullptr;
+	const comp::property* path = track ? comp::layer_property ( *track, "position" ) : nullptr;
+
+	int32_t forward_keys = path ? path->keys.count ( ) : -1;
+	float forward_last = path && !path->keys.empty ( ) ? path->keys.back ( ).value [ 0 ] : -1.0f;
+
+	forward = forward && track && workbench::tracker_is_track ( *track ) && forward_keys == 10 && base::absolute ( forward_last - 112.0f ) < 3.0f && workbench::tracker_now.track == track->id;
+
+	bool aimed = forward && panel_click ( page, studio::stage_id ( "next", id ), time += 1.0 );
+
+	follow = comp::project_find ( "Follow" );
+
+	const comp::layer* tag = follow ? comp::composition_find ( *follow, "Tag" ) : nullptr;
+
+	aimed = aimed && tag && workbench::tracker_now.target == tag->id;
+
+	bool attached = aimed && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "apply", id ) ), time += 1.0 );
+
+	follow = comp::project_find ( "Follow" );
+	tag = follow ? comp::composition_find ( *follow, "Tag" ) : nullptr;
+	attached = attached && tag && tag->parent == workbench::tracker_now.track;
+
+	bool backward = attached && actions::script_run ( "comp_time time=0.9\ntracker_set x=112 y=45", out ) == 0 && panel_click ( page, studio::stage_id ( static_cast < int64_t > ( 0 ), studio::stage_id ( "run", id ) ), time += 1.0 );
+
+	follow = comp::project_find ( "Follow" );
+
+	const comp::layer* back_track = follow && !follow->layers.empty ( ) ? &follow->layers [ 0 ] : nullptr;
+	const comp::property* back_path = back_track ? comp::layer_property ( *back_track, "position" ) : nullptr;
+
+	backward = backward && back_track && back_track->name.is ( "Track 2" ) && back_path && back_path->keys.count ( ) == 10 && base::absolute ( back_path->keys [ 0 ].value [ 0 ] - 40.0f ) < 3.0f && back_path->keys [ 0 ].time == 0.0;
+
+	bool refused = actions::script_run ( "track_point x=40 y=45 direction=sideways", out ) != 0 && actions::script_run ( "comp_time time=0\ntrack_point x=40 y=45 direction=backward", out ) != 0 && actions::script_run ( "tracker_set x=400 y=10", out ) != 0 && actions::script_run ( "tracker_set track=Back", out ) != 0 && actions::script_run ( "tracker_set target=\"Track 1\"", out ) != 0;
+
+	bool chose = refused && actions::script_run ( "tracker_set track=\"Track 1\" target=Dot", out ) == 0;
+
+	follow = comp::project_find ( "Follow" );
+	chose = chose && follow && workbench::tracker_now.target == comp::composition_find ( *follow, "Dot" )->id && workbench::tracker_now.track == comp::composition_find ( *follow, "Track 1" )->id;
+	refused = refused && chose;
+
+	if ( !picked || !forward || !aimed || !attached || !backward || !refused ) {
+		base::writer said;
+
+		said.add ( "tracker by hand: picked " ).add ( picked ? "ok" : "no" ).add ( ", forward " ).add ( forward ? "ok" : "no" ).add ( ", aimed " ).add ( aimed ? "ok" : "no" ).add ( ", attached " ).add ( attached ? "ok" : "no" ).add ( ", backward " ).add ( backward ? "ok" : "no" ).add ( ", refused " ).add ( refused ? "ok" : "no" ).add ( "\n" );
+
+		said.add ( "forward keys " ).number ( forward_keys ).add ( " last " ).fixed ( forward_last, 2 ).add ( "\n" ).add ( out.get ( ) );
+		host::print ( said.get ( ) );
+	}
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::tracker_now = workbench::tracker_state { };
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+
+	return picked && forward && aimed && attached && backward && refused;
 }
