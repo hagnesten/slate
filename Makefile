@@ -430,6 +430,7 @@ SOURCES = \
 	src/proof/record_proof/record_proof.cpp \
 	src/proof/runner/runner.cpp \
 	src/proof/scene_proof/scene_proof.cpp \
+	src/proof/script_proof/script_proof.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
@@ -444,6 +445,15 @@ SOURCES = \
 	src/proof/vp9_proof/vp9_proof.cpp \
 	src/proof/watch_proof/watch_proof.cpp \
 	src/proof/workbench_proof/workbench_proof.cpp \
+	src/script/ast/ast.cpp \
+	src/script/builtins/builtins.cpp \
+	src/script/code/code.cpp \
+	src/script/compiler/compiler.cpp \
+	src/script/runner/runner.cpp \
+	src/script/ssc_lexer/ssc_lexer.cpp \
+	src/script/ssc_parser/ssc_parser.cpp \
+	src/script/value/value.cpp \
+	src/script/vm/vm.cpp \
 	src/studio/app/app.cpp \
 	src/studio/audit/audit.cpp \
 	src/studio/capture/capture.cpp \
@@ -930,6 +940,7 @@ HEADERS = \
 	src/proof/record_proof/record_proof.h \
 	src/proof/runner/runner.h \
 	src/proof/scene_proof/scene_proof.h \
+	src/proof/script_proof/script_proof.h \
 	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
@@ -950,6 +961,15 @@ HEADERS = \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/webp_samples/webp_samples.h \
 	src/proof/workbench_proof/workbench_proof.h \
+	src/script/ast/ast.h \
+	src/script/builtins/builtins.h \
+	src/script/code/code.h \
+	src/script/compiler/compiler.h \
+	src/script/runner/runner.h \
+	src/script/ssc_lexer/ssc_lexer.h \
+	src/script/ssc_parser/ssc_parser.h \
+	src/script/value/value.h \
+	src/script/vm/vm.h \
 	src/studio/app/app.h \
 	src/studio/audit/audit.h \
 	src/studio/capture/capture.h \

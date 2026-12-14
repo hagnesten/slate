@@ -417,6 +417,7 @@
     <ClCompile Include="src\proof\record_proof\record_proof.cpp" />
     <ClCompile Include="src\proof\runner\runner.cpp" />
     <ClCompile Include="src\proof\scene_proof\scene_proof.cpp" />
+    <ClCompile Include="src\proof\script_proof\script_proof.cpp" />
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp" />
     <ClCompile Include="src\proof\solve_proof\solve_proof.cpp" />
     <ClCompile Include="src\proof\sound_proof\sound_proof.cpp" />
@@ -431,6 +432,15 @@
     <ClCompile Include="src\proof\vp9_proof\vp9_proof.cpp" />
     <ClCompile Include="src\proof\watch_proof\watch_proof.cpp" />
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp" />
+    <ClCompile Include="src\script\ast\ast.cpp" />
+    <ClCompile Include="src\script\builtins\builtins.cpp" />
+    <ClCompile Include="src\script\code\code.cpp" />
+    <ClCompile Include="src\script\compiler\compiler.cpp" />
+    <ClCompile Include="src\script\runner\runner.cpp" />
+    <ClCompile Include="src\script\ssc_lexer\ssc_lexer.cpp" />
+    <ClCompile Include="src\script\ssc_parser\ssc_parser.cpp" />
+    <ClCompile Include="src\script\value\value.cpp" />
+    <ClCompile Include="src\script\vm\vm.cpp" />
     <ClCompile Include="src\studio\app\app.cpp" />
     <ClCompile Include="src\studio\audit\audit.cpp" />
     <ClCompile Include="src\studio\capture\capture.cpp" />
@@ -917,6 +927,7 @@
     <ClInclude Include="src\proof\record_proof\record_proof.h" />
     <ClInclude Include="src\proof\runner\runner.h" />
     <ClInclude Include="src\proof\scene_proof\scene_proof.h" />
+    <ClInclude Include="src\proof\script_proof\script_proof.h" />
     <ClInclude Include="src\proof\shape_proof\shape_proof.h" />
     <ClInclude Include="src\proof\solve_proof\solve_proof.h" />
     <ClInclude Include="src\proof\sound_proof\sound_proof.h" />
@@ -937,6 +948,15 @@
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />
     <ClInclude Include="src\proof\webp_samples\webp_samples.h" />
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />
+    <ClInclude Include="src\script\ast\ast.h" />
+    <ClInclude Include="src\script\builtins\builtins.h" />
+    <ClInclude Include="src\script\code\code.h" />
+    <ClInclude Include="src\script\compiler\compiler.h" />
+    <ClInclude Include="src\script\runner\runner.h" />
+    <ClInclude Include="src\script\ssc_lexer\ssc_lexer.h" />
+    <ClInclude Include="src\script\ssc_parser\ssc_parser.h" />
+    <ClInclude Include="src\script\value\value.h" />
+    <ClInclude Include="src\script\vm\vm.h" />
     <ClInclude Include="src\studio\app\app.h" />
     <ClInclude Include="src\studio\audit\audit.h" />
     <ClInclude Include="src\studio\capture\capture.h" />

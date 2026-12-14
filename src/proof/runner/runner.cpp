@@ -28,6 +28,7 @@
 #include "proof/preview_proof/preview_proof.h"
 #include "proof/viewer_proof/viewer_proof.h"
 #include "proof/docs_proof/docs_proof.h"
+#include "proof/script_proof/script_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -216,6 +217,9 @@ const proof::entry proof::entries [ ] = {
 	{ "viewer_masks_edit_by_hand", viewer_masks_edit_by_hand },
 	{ "motion_paths_and_snapping", motion_paths_and_snapping },
 	{ "api_docs_match_the_program", api_docs_match_the_program },
+	{ "slate_script_runs_programs", slate_script_runs_programs },
+	{ "slate_script_reports_errors", slate_script_reports_errors },
+	{ "slate_script_edits_the_project", slate_script_edits_the_project },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },

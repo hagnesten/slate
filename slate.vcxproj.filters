@@ -1354,6 +1354,9 @@
     <Filter Include="src\proof\scene_proof">
       <UniqueIdentifier>{6C047C9A-D836-4A02-A146-BF0B830950E7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\script_proof">
+      <UniqueIdentifier>{76483554-7C91-47D5-9449-8F9EF63487F4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\shape_proof">
       <UniqueIdentifier>{CCFAE667-4196-4618-A3C3-4EE4751BF661}</UniqueIdentifier>
     </Filter>
@@ -1413,6 +1416,36 @@
     </Filter>
     <Filter Include="src\proof\workbench_proof">
       <UniqueIdentifier>{78053D9D-4153-4773-9574-BD767F3E0C89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script">
+      <UniqueIdentifier>{B2049EB2-CCC0-42E4-9959-D852595A1F3B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\ast">
+      <UniqueIdentifier>{A3516E03-616B-4C14-B021-9B5B7C4495A4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\builtins">
+      <UniqueIdentifier>{218B5137-A310-4878-A68E-1A4B4E1C07CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\code">
+      <UniqueIdentifier>{C8452449-2CAE-4703-A7A4-A99B369CDC24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\compiler">
+      <UniqueIdentifier>{E2FABA6C-48BE-4CB1-A8B0-F86DCD18D0B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\runner">
+      <UniqueIdentifier>{ED13999B-CA3A-424A-9687-5F32C713F3BB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\ssc_lexer">
+      <UniqueIdentifier>{48D15E4B-8CF2-40DC-907C-66736F56ED75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\ssc_parser">
+      <UniqueIdentifier>{AFCC13C5-B6E7-4995-B727-52330DC04430}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\value">
+      <UniqueIdentifier>{598058FE-7973-4BA4-A2BA-91481EAB155F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\vm">
+      <UniqueIdentifier>{5CB0A917-FEE7-4A65-A9FD-3C90F43369DE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio">
       <UniqueIdentifier>{E919EE68-020F-45F3-95EF-65E50564C239}</UniqueIdentifier>
@@ -2781,6 +2814,9 @@
     <ClCompile Include="src\proof\scene_proof\scene_proof.cpp">
       <Filter>src\proof\scene_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\script_proof\script_proof.cpp">
+      <Filter>src\proof\script_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp">
       <Filter>src\proof\shape_proof</Filter>
     </ClCompile>
@@ -2822,6 +2858,33 @@
     </ClCompile>
     <ClCompile Include="src\proof\workbench_proof\workbench_proof.cpp">
       <Filter>src\proof\workbench_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\ast\ast.cpp">
+      <Filter>src\script\ast</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\builtins\builtins.cpp">
+      <Filter>src\script\builtins</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\code\code.cpp">
+      <Filter>src\script\code</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\compiler\compiler.cpp">
+      <Filter>src\script\compiler</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\runner\runner.cpp">
+      <Filter>src\script\runner</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\ssc_lexer\ssc_lexer.cpp">
+      <Filter>src\script\ssc_lexer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\ssc_parser\ssc_parser.cpp">
+      <Filter>src\script\ssc_parser</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\value\value.cpp">
+      <Filter>src\script\value</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\vm\vm.cpp">
+      <Filter>src\script\vm</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\app\app.cpp">
       <Filter>src\studio\app</Filter>
@@ -4275,6 +4338,9 @@
     <ClInclude Include="src\proof\scene_proof\scene_proof.h">
       <Filter>src\proof\scene_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\script_proof\script_proof.h">
+      <Filter>src\proof\script_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\shape_proof\shape_proof.h">
       <Filter>src\proof\shape_proof</Filter>
     </ClInclude>
@@ -4334,6 +4400,33 @@
     </ClInclude>
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h">
       <Filter>src\proof\workbench_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\ast\ast.h">
+      <Filter>src\script\ast</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\builtins\builtins.h">
+      <Filter>src\script\builtins</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\code\code.h">
+      <Filter>src\script\code</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\compiler\compiler.h">
+      <Filter>src\script\compiler</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\runner\runner.h">
+      <Filter>src\script\runner</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\ssc_lexer\ssc_lexer.h">
+      <Filter>src\script\ssc_lexer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\ssc_parser\ssc_parser.h">
+      <Filter>src\script\ssc_parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\value\value.h">
+      <Filter>src\script\value</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\vm\vm.h">
+      <Filter>src\script\vm</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\app\app.h">
       <Filter>src\studio\app</Filter>

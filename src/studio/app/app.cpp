@@ -1,5 +1,6 @@
 #include "studio/app/app.h"
 #include "actions/api_docs/api_docs.h"
+#include "script/runner/runner.h"
 #include "studio/theme/theme.h"
 #include "studio/scale/scale.h"
 #include "studio/frame/frame.h"
@@ -80,6 +81,27 @@ int32_t studio::run ( const host::arguments& given ) {
 	const char* script = argument_after ( given, "--run" );
 	const char* script_file = argument_after ( given, "--script" );
 	base::list < uint8_t > script_text;
+	script::language coded = script::language::SSC;
+
+	if ( script_file && script::language_of_file ( script_file, coded ) ) {
+		script::run_report report;
+		bool ran = script::run_file ( script_file, static_cast < int64_t > ( argument_number ( given, "--steps", static_cast < double > ( script::default_steps ) ) ), report );
+
+		host::print ( report.output.size ( ) ? report.output.get ( ) : "" );
+
+		if ( !ran ) {
+			base::writer line;
+
+			host::print ( line.add ( report.error.size ( ) ? report.error.get ( ) : "the script failed" ).add ( "\n" ).get ( ) );
+
+			return 1;
+		}
+
+		if ( !argument_after ( given, "--capture" ) && !argument_has ( given, "--pace" ) )
+			return 0;
+
+		script_file = nullptr;
+	}
 
 	if ( script_file && !host::read_file ( script_file, script_text ) )
 		return 1;
