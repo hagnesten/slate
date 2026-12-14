@@ -154,6 +154,9 @@ intptr_t host::window_message ( void* window, uint32_t message, uintptr_t wide, 
 		input.x = static_cast < float > ( static_cast < int16_t > ( extra & 0xFFFF ) );
 		input.y = static_cast < float > ( static_cast < int16_t > ( ( extra >> 16 ) & 0xFFFF ) );
 		input.inside = true;
+		input.held_shift = ( wide & 0x0004 ) != 0;
+		input.held_ctrl = ( wide & 0x0008 ) != 0;
+		input.held_alt = ( GetKeyState ( 0x12 ) & 0x8000 ) != 0;
 
 		if ( !window_now.tracking ) {
 			win32::mouse_track track;
@@ -529,6 +532,14 @@ bool host::window_read ( window_input& out, bool wait ) {
 		uint8_t kind = event [ 0 ] & 0x7F;
 		int32_t x = static_cast < int16_t > ( x11_read16 ( event + 24 ) );
 		int32_t y = static_cast < int16_t > ( x11_read16 ( event + 26 ) );
+
+		if ( kind == x11_motion || kind == x11_button_press || kind == x11_button_release ) {
+			uint32_t held = x11_read16 ( event + 28 );
+
+			input.held_shift = ( held & 1 ) != 0;
+			input.held_ctrl = ( held & 4 ) != 0;
+			input.held_alt = ( held & 8 ) != 0;
+		}
 
 		if ( kind == x11_motion || kind == x11_enter ) {
 			input.x = static_cast < float > ( x );

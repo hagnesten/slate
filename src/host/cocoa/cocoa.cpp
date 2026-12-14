@@ -159,6 +159,14 @@ void host::cocoa_event ( void* event, window_input& input ) {
 		input.released = true;
 	}
 
+	if ( type == 1 || type == 2 || type == 5 || type == 6 || type == 8 ) {
+		uint64_t held = cocoa_send_whole ( event, "modifierFlags" );
+
+		input.held_shift = ( held & ( 1ull << 17 ) ) != 0;
+		input.held_ctrl = ( held & ( 1ull << 18 ) ) != 0 || ( held & ( 1ull << 20 ) ) != 0;
+		input.held_alt = ( held & ( 1ull << 19 ) ) != 0;
+	}
+
 	if ( type == 5 || type == 6 || type == 8 ) {
 		input.x = x;
 		input.y = y;

@@ -16,6 +16,9 @@ namespace studio {
 		float wheel_across = 0.0f;
 		bool wheel_ctrl = false;
 		bool wheel_shift = false;
+		bool shift = false;
+		bool ctrl = false;
+		bool alt = false;
 	};
 
 	struct stage_slot {

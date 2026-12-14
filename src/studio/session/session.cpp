@@ -55,6 +55,9 @@ void studio::session_draw ( ) {
 	mouse.wheel_across = input.wheel_across;
 	mouse.wheel_ctrl = input.wheel_ctrl;
 	mouse.wheel_shift = input.wheel_shift;
+	mouse.shift = input.held_shift;
+	mouse.ctrl = input.held_ctrl;
+	mouse.alt = input.held_alt;
 
 	for ( int32_t i = 0; i < input.key_count; i++ )
 		stage_now.keys.push ( input.keys [ i ] );

@@ -65,6 +65,9 @@ namespace host {
 		float wheel_across = 0.0f;
 		bool wheel_ctrl = false;
 		bool wheel_shift = false;
+		bool held_shift = false;
+		bool held_ctrl = false;
+		bool held_alt = false;
 		bool closed = false;
 		bool zoomed = false;
 	};
