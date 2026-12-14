@@ -5,8 +5,10 @@ Slate runs programs written in its own languages, all built into the program wit
 | Language | Files | State |
 | --- | --- | --- |
 | [Slate Script](slate-script.md) | `.ssc` | Runs |
-| Python 3 (Slate's own) | `.py` | In progress |
-| JavaScript (ES2020, AE's object model) | `.js`, `.jsx` | In progress |
+| [Python 3](python.md) (Slate's own) | `.py` | Runs; classes, generators and big integers still to come |
+| JavaScript (ES2020, AE's object model) | `.js`, `.jsx` | Not started |
+
+The same edit written in Slate Script and in Python builds a byte-identical project and a pixel-identical render; the self-test `languages_build_the_same_project` checks it.
 
 ## Running a script
 

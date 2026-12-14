@@ -1,0 +1,61 @@
+# Python
+
+Slate runs Python 3 scripts (`.py`) with its own implementation, built into the program; CPython is not used or needed. Scripts reach Slate through `import slate`, where every action is a function that takes keyword arguments and returns a dict.
+
+```python
+import slate
+
+slate.comp_create(name="Titles", width=1920, height=1080, duration=6)
+
+def title(text, y):
+    slate.layer_add_text(text=text, size=96, color="#ffffff")
+    slate.property_set(property="position", value=[960, y])
+
+for i, line in enumerate(["One", "Two", "Three"]):
+    title(line, 300 + i * 200)
+
+print(f"made {len(slate.project()['compositions'][0]['layers'])} titles")
+```
+
+Run it with `Slate --script titles.py`, or over MCP with `slate_run_script` and `language: "python"` (or a `path` ending in `.py`).
+
+## What works
+
+| Area | Supported |
+| --- | --- |
+| Values | `int` (64-bit), `float`, `str`, `bool`, `None`, `list`, `tuple`, `dict` |
+| Operators | `+ - * / // % **`, `== != < <= > >=` chained like `1 < x < 3`, `and or not`, `in`, `not in`, `is`, `is not`, bit operators, `x if c else y` |
+| Statements | assignment with unpacking (`a, (b, c) = ...`), augmented assignment, `if/elif/else`, `while`, `for` over lists, tuples, dicts, strings and `range`, `break`, `continue`, `pass`, `del`, `assert`, `global`, `nonlocal`, `return` |
+| Functions | `def` with defaults and keyword arguments, keyword-only `*`, nested functions and closures, `lambda`, decorators |
+| Exceptions | `try/except/else/finally`, `except (A, B) as e`, `raise`, bare `raise` to re-raise, the built-in exception classes and their hierarchy (`except LookupError` catches `KeyError` and `IndexError`) |
+| Expressions | list and dict comprehensions with several `for` and `if` clauses, generator expressions in calls (`sum(x for x in items)`), slices with steps (`items[::-1]`), f-strings with format specs and `!r` |
+| Built-ins | `print` (`sep`, `end`), `len`, `range`, `str`, `int`, `float`, `bool`, `list`, `tuple`, `dict`, `abs`, `min`, `max`, `sum`, `sorted` and `list.sort` (`key`, `reverse`, stable), `reversed`, `enumerate`, `zip`, `any`, `all`, `round` (to even), `repr`, `map`, `filter`, `chr`, `ord`, `isinstance`, `pow` (with a modulus), `divmod`, `format` |
+| `str` methods | `upper`, `lower`, `title`, `capitalize`, `strip`, `lstrip`, `rstrip`, `split`, `join`, `replace`, `startswith`, `endswith`, `find`, `count`, `format`, `isdigit`, `isalpha`, `zfill` |
+| `list` methods | `append`, `extend`, `insert`, `pop`, `remove`, `index`, `count`, `sort`, `reverse`, `clear`, `copy` |
+| `dict` methods | `keys`, `values`, `items`, `get`, `update`, `pop`, `setdefault`, `clear`, `copy` |
+| Modules | `slate`, `math` (`sqrt`, `floor`, `ceil`, `sin`, `cos`, `tan`, `atan2`, `log`, `exp`, `pow`, `fabs`, `radians`, `degrees`, `hypot`, `isclose`, `pi`, `e`, `tau`, `inf`, `nan`), `json` (`dumps`, `loads`); `import x as y` and `from x import a, b` |
+
+Printing follows CPython: `print(0.1 + 0.2)` shows `0.30000000000000004`, `repr("it's")` shows `"it's"`, a one-item tuple prints as `(1,)`, and `json.dumps` escapes non-ASCII text the way CPython's default does.
+
+## Errors
+
+Errors use CPython's exception names and messages, with the file, line and column where they happened and the calls that led there:
+
+```
+edit.py:4:5: ValueError: deep
+  called from outer at edit.py:2
+  called from (script) at edit.py:5
+```
+
+A syntax error stops the script before anything runs, for example `edit.py:1:6: SyntaxError: '(' was never closed`.
+
+## Not yet
+
+These are part of the plan and not done:
+
+- classes, generators (`yield`), `with`, `async`
+- integers beyond 64 bits (they stop with `OverflowError` instead of growing)
+- `*args`, `**kwargs`, sets, `for ... else`, `while ... else`
+- `finally` blocks do not run when `return`, `break` or `continue` leaves the `try`
+- default argument values are worked out on every call rather than once when the function is defined
+- other standard library modules

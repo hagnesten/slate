@@ -152,6 +152,22 @@ Lists given where an action wants text become comma-separated values, so `value:
 | `project()` | the project as maps and lists |
 | `error(message)` | stop the script with a message |
 
+## Catching errors
+
+```
+try {
+	layer_add_footage(footage: "missing.mp4")
+} catch (e) {
+	print("skipped:", e.message)     // e.type names the kind, such as "IndexError"
+} finally {
+	print("done")
+}
+
+throw "a message"                  // stops the script unless a catch is waiting
+```
+
+`catch` without `(e)` catches without naming the error, and `throw` alone inside a `catch` throws the same error again. The step, call-depth and memory limits cannot be caught. A `finally` block runs when the `try` ends normally or with an error; it does not run when `return`, `break` or `continue` leaves the `try`.
+
 ## Errors
 
 Errors give the file, line and column, then the calls that led there:
