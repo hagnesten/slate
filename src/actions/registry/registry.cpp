@@ -15,6 +15,7 @@
 #include "actions/caption_actions/caption_actions.h"
 #include "actions/listen_actions/listen_actions.h"
 #include "actions/beat_actions/beat_actions.h"
+#include "actions/script_actions/script_actions.h"
 #include "actions/multicam_actions/multicam_actions.h"
 #include "actions/edit_actions/edit_actions.h"
 #include "actions/tidy_actions/tidy_actions.h"
@@ -111,6 +112,7 @@ void actions::registry_fill ( ) {
 	caption_actions_add ( );
 	listen_actions_add ( );
 	beat_actions_add ( );
+	script_actions_add ( );
 	multicam_actions_add ( );
 	edit_actions_add ( );
 	tidy_actions_add ( );
@@ -254,13 +256,23 @@ bool actions::registry_call ( const char* name, const base::json& args, base::js
 	if ( !registry_fit ( *found, fitted, error ) )
 		return false;
 
-	if ( found->changes )
+	bool held = comp::history_now.holding > 0;
+
+	if ( found->changes && !held )
 		comp::history_mark ( found->title );
+
+	if ( found->changes && held ) {
+		comp::project_now.changes++;
+		comp::project_stamp++;
+	}
 
 	registry_running = found;
 
 	if ( found->run ( fitted, result, error ) )
 		return true;
+
+	if ( held )
+		return false;
 
 	if ( found->changes )
 		comp::history_undo ( );

@@ -21,6 +21,7 @@ namespace comp {
 		base::list < base::text > labels;
 		base::list < base::text > future;
 		base::list < base::text > future_labels;
+		int32_t holding = 0;
 	};
 
 	extern project project_now;
