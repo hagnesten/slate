@@ -27,6 +27,7 @@ namespace output {
 		base::list < handoff_task > tasks;
 		bool active = false;
 		int32_t slots = 1;
+		int32_t cores = 1;
 		base::text project;
 		base::text self;
 	};
@@ -34,6 +35,8 @@ namespace output {
 	extern handoff_state handoff_now;
 
 	extern bool handoff_allowed;
+
+	extern int32_t handoff_most;
 
 	bool handoff_ready ( );
 
@@ -51,7 +54,17 @@ namespace output {
 
 	void handoff_tally ( int32_t job );
 
+	void handoff_halt ( int32_t job, bool keep_parts );
+
 	void handoff_drop ( int32_t job, const char* note );
+
+	bool handoff_cancel ( int32_t job );
+
+	bool handoff_pause ( int32_t job );
+
+	bool handoff_resume ( int32_t job, base::writer& error );
+
+	bool handoff_detach ( base::writer& error );
 
 	bool handoff_step ( );
 
