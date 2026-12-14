@@ -276,7 +276,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Fast Box Blur | `box_blur` | Done |
 | Gaussian Blur | `gaussian_blur` | Done |
 | Radial Blur | `spin_blur`, `zoom_blur` | Done |
-| Reduce Interlace Flicker | `flicker_filter` (Flicker filter): blends each row with the rows above and below | Done |
+| Reduce Interlace Flicker | `flicker_filter` (Flicker filter): blends each row with the rows above and below [Picture](media/fx_flicker_filter.png), [light](media/fx_flicker_filter_light.png) | Done |
 | Sharpen | `sharpen` | Done |
 | Smart Blur | `smart_blur` | Done |
 | Unsharp Mask | `unsharp_mask` | Done |
@@ -348,7 +348,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Bend It | none | Missing |
 | CC Bender | none | Missing |
 | CC Blobbylize | none | Missing |
-| CC Flo Motion | `flow` (Flow): two points that pull or push the picture with their own strength and a shared reach | Done |
+| CC Flo Motion | `flow` (Flow): two points that pull or push the picture with their own strength and a shared reach [Picture](media/fx_flow.png), [light](media/fx_flow_light.png) | Done |
 | CC Griddler | `tiles_shuffle` | Partial |
 | CC Lens | `lens_distortion` | Done |
 | CC Page Turn | `page_turn` | Done |
@@ -356,13 +356,13 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Ripple Pulse | `ripple` | Partial |
 | CC Slant | `shear` | Done |
 | CC Smear | none | Missing |
-| CC Split, CC Split 2 | `split` (Split): splits the picture open between two points with a tapered opening | Done |
+| CC Split, CC Split 2 | `split` (Split): splits the picture open between two points with a tapered opening [Picture](media/fx_split.png), [light](media/fx_split_light.png) | Done |
 | CC Tiler | `tile` | Done |
 | Corner Pin | `corner_pin` | Done |
 | Detail-preserving Upscale | none | Missing |
 | Displacement Map | `displacement_map` | Done |
 | Liquify | none | Missing |
-| Magnify | `magnify` (Magnify): a round loupe with center, radius, magnification and feather | Done |
+| Magnify | `magnify` (Magnify): a round loupe with center, radius, magnification and feather [Picture](media/fx_magnify.png), [light](media/fx_magnify_light.png) | Done |
 | Mesh Warp | `mesh_warp` | Done |
 | Mirror | `mirror` | Done |
 | Offset | `offset` | Done |
@@ -371,7 +371,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Reshape | none | Missing |
 | Ripple | `ripple` | Done |
 | Rolling Shutter Repair | none | Missing |
-| Smear | `smear` (Smear): drags the picture from one point to another inside a soft round area | Done |
+| Smear | `smear` (Smear): drags the picture from one point to another inside a soft round area [Picture](media/fx_smear.png), [light](media/fx_smear_light.png) | Done |
 | Spherize | `bulge` | Done |
 | Transform | `transform` | Done |
 | Turbulent Displace | `turbulent_displace` | Done |
@@ -403,8 +403,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Cell Pattern | `cells` | Done |
 | Checkerboard | `checkerboard` | Done |
 | Circle | `circle` | Done |
-| Ellipse | `ellipse` (Ellipse): a soft ellipse ring with center, width, height, thickness, softness and color | Done |
-| Eyedropper Fill | `eyedropper_fill` (Eyedropper fill): fills with the color picked at a point, with a strength | Done |
+| Ellipse | `ellipse` (Ellipse): a soft ellipse ring with center, width, height, thickness, softness and color [Picture](media/fx_ellipse.png), [light](media/fx_ellipse_light.png) | Done |
+| Eyedropper Fill | `eyedropper_fill` (Eyedropper fill): fills with the color picked at a point, with a strength [Picture](media/fx_eyedropper_fill.png), [light](media/fx_eyedropper_fill_light.png) | Done |
 | Fill | `fill` | Done |
 | Fractal | none | Missing |
 | Fractal Noise | `fractal_noise` | Done |
@@ -430,8 +430,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Advanced Spill Suppressor | `spill_suppress` | Partial: no advanced method |
 | CC Simple Wire Removal | none | Missing |
-| Color Difference Key | `difference_key` (Difference key): keys a green, blue or red screen by how far its channel stands above the others, with threshold and gain | Done |
-| Color Range | `color_range` (Color range): keys every color between two colors, with a soft edge | Done |
+| Color Difference Key | `difference_key` (Difference key): keys a green, blue or red screen by how far its channel stands above the others, with threshold and gain [Picture](media/fx_difference_key.png), [light](media/fx_difference_key_light.png) | Done |
+| Color Range | `color_range` (Color range): keys every color between two colors, with a soft edge [Picture](media/fx_color_range.png), [light](media/fx_color_range_light.png) | Done |
 | Difference Matte | none | Missing |
 | Extract | `extract` | Done |
 | Inner/Outer Key | none | Missing |
@@ -513,8 +513,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Brush Strokes | `brush_strokes` | Done |
 | Cartoon | `cartoon` | Done |
-| CC Block Load | `block_load` (Block load): resolves from large blocks to full detail | Done |
-| CC Burn Film | `burn_film` (Burn film): burns noise-shaped holes with charred edges, with scale and seed | Done |
+| CC Block Load | `block_load` (Block load): resolves from large blocks to full detail [Picture](media/fx_block_load.png), [light](media/fx_block_load_light.png) | Done |
+| CC Burn Film | `burn_film` (Burn film): burns noise-shaped holes with charred edges, with scale and seed [Picture](media/fx_burn_film.png), [light](media/fx_burn_film_light.png) | Done |
 | CC Glass | `glass` | Done |
 | CC HexTile | `hexagons` | Partial: generator, not a tile of the layer |
 | CC Kaleida | `kaleidoscope` | Done |
@@ -563,14 +563,14 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Block Dissolve | `dissolve` | Done |
 | Card Wipe | `card_wipe` | Done |
-| CC Glass Wipe | `glass_wipe` (Glass wipe): wipes by brightness and bends the picture along the edge like glass | Done |
+| CC Glass Wipe | `glass_wipe` (Glass wipe): wipes by brightness and bends the picture along the edge like glass [Picture](media/fx_glass_wipe.png), [light](media/fx_glass_wipe_light.png) | Done |
 | CC Grid Wipe | `checker_wipe` | Partial |
 | CC Image Wipe | `gradient_wipe` | Done |
-| CC Jaws | `jaws_wipe` (Jaws wipe): opens a toothed gap with tooth width and height and where it opens | Done |
-| CC Light Wipe | `light_wipe` (Light wipe): a growing circle with a glowing rim in any color | Done |
-| CC Line Sweep | `line_sweep` (Line sweep): a stepped, slanted wipe at any angle | Done |
-| CC Radial ScaleWipe | `radial_scale_wipe` (Radial scale wipe): opens a hole that pushes the picture outward | Done |
-| CC Scale Wipe | `scale_wipe` (Scale wipe): stretches the picture from a moving line at any angle | Done |
+| CC Jaws | `jaws_wipe` (Jaws wipe): opens a toothed gap with tooth width and height and where it opens [Picture](media/fx_jaws_wipe.png), [light](media/fx_jaws_wipe_light.png) | Done |
+| CC Light Wipe | `light_wipe` (Light wipe): a growing circle with a glowing rim in any color [Picture](media/fx_light_wipe.png), [light](media/fx_light_wipe_light.png) | Done |
+| CC Line Sweep | `line_sweep` (Line sweep): a stepped, slanted wipe at any angle [Picture](media/fx_line_sweep.png), [light](media/fx_line_sweep_light.png) | Done |
+| CC Radial ScaleWipe | `radial_scale_wipe` (Radial scale wipe): opens a hole that pushes the picture outward [Picture](media/fx_radial_scale_wipe.png), [light](media/fx_radial_scale_wipe_light.png) | Done |
+| CC Scale Wipe | `scale_wipe` (Scale wipe): stretches the picture from a moving line at any angle [Picture](media/fx_scale_wipe.png), [light](media/fx_scale_wipe_light.png) | Done |
 | CC Twister | none | Missing |
 | CC WarpoMatic | none | Missing |
 | Gradient Wipe | `gradient_wipe` | Done |
@@ -584,11 +584,11 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | After Effects | Slate | State |
 | --- | --- | --- |
 | Apply Color LUT | `lut` | Done |
-| CC Overbrights | `overbrights` (Overbrights): paints values above white and below black in two warning colors | Done |
+| CC Overbrights | `overbrights` (Overbrights): paints values above white and below black in two warning colors [Picture](media/fx_overbrights.png), [light](media/fx_overbrights_light.png) | Done |
 | Cineon Converter | `log_convert` | Done |
 | Color Profile Converter | none | Missing |
 | Grow Bounds | none | Missing |
-| HDR Compander | `hdr_compander` (HDR compander): squeezes or stretches the range by a gain and gamma, a round trip back to the same values | Done |
+| HDR Compander | `hdr_compander` (HDR compander): squeezes or stretches the range by a gain and gamma, a round trip back to the same values [Picture](media/fx_hdr_compander.png), [light](media/fx_hdr_compander_light.png) | Done |
 | HDR Highlight Compression | `tone_map` | Partial |
 
 ### Obsolete (kept for old projects)
