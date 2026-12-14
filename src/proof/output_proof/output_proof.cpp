@@ -294,7 +294,7 @@ bool proof::renders_split_across_processes ( ) {
 	none.kind = base::json_kind::OBJECT;
 
 	bool handed = actions::registry_call ( "render_start", none, result, error ) && base::json_flag ( result, "background", false );
-	bool sliced = handed && ( host::share_cores ( ) < 2 || output::handoff_now.tasks.count ( ) == output::parts_count ( output::queue_now.jobs [ 0 ], output::handoff_now.slots ) + 1 );
+	bool sliced = handed && ( host::share_cores ( ) < 2 || output::handoff_now.tasks.count ( ) == output::parts_count ( output::queue_now.jobs [ 0 ], output::handoff_now.cores ) + 1 );
 	double began = host::seconds_now ( );
 
 	while ( output::handoff_now.active && host::seconds_now ( ) - began < 120.0 ) {
@@ -347,6 +347,170 @@ bool proof::renders_split_across_processes ( ) {
 	comp::project_reset ( );
 
 	return sliced && finished && counted && heard && worst < 6.0 && tidy;
+}
+
+int32_t proof::part_files ( const output::job& which ) {
+	int32_t found = 0;
+
+	for ( int32_t k = 0; k < output::parts_most; k++ ) {
+		base::writer path;
+
+		output::parts_path ( which, k, path );
+		found += host::file_exists ( path.get ( ) ) ? 1 : 0;
+	}
+
+	return found;
+}
+
+bool proof::handoff_until ( double seconds, int32_t job, int32_t finished_parts ) {
+	double began = host::seconds_now ( );
+
+	while ( output::handoff_now.active && host::seconds_now ( ) - began < seconds ) {
+		int32_t done = 0;
+
+		output::handoff_step ( );
+
+		for ( const output::handoff_task& each : output::handoff_now.tasks )
+			done += each.job == job && each.part >= 0 && each.state == output::task_state::DONE ? 1 : 0;
+
+		if ( finished_parts > 0 && done >= finished_parts )
+			return true;
+
+		host::sleep_for ( 0.01 );
+	}
+
+	return !output::handoff_now.active;
+}
+
+bool proof::renders_pause_resume_and_cancel ( ) {
+	base::writer out;
+	base::writer movie;
+	base::writer other;
+	base::writer script;
+	media::film read;
+
+	if ( !host::process_available ( ) || host::share_cores ( ) < 2 )
+		return true;
+
+	temp_path ( "slate_proof_pause.mp4", movie );
+	temp_path ( "slate_proof_cancel.mp4", other );
+	host::remove_file ( movie.get ( ) );
+	host::remove_file ( other.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	output::preset_reset ( );
+	script.add ( "comp_create name=Long width=160 height=90 duration=8 rate=30\nlayer_add_solid name=Ground color=#203040 width=160 height=90\nlayer_add_shape name=Disc shape=ellipse width=30 color=#e6c34a\nkey_add layer=Disc property=position time=0 value=10,45\nkey_add layer=Disc property=position time=8 value=150,45\neffect_add layer=Disc effect=gaussian_blur radius=6\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"" );
+
+	if ( actions::script_run ( script.get ( ), out ) != 0 )
+		return false;
+
+	output::handoff_allowed = true;
+	output::handoff_most = 1;
+
+	bool started = actions::script_run ( "render_start wait=false", out ) == 0 && output::handoff_now.active;
+	bool waited = started && handoff_until ( 120.0, 0, 1 );
+	bool paused = waited && actions::script_run ( "render_pause", out ) == 0 && output::queue_now.jobs [ 0 ].state == output::job_state::PAUSED;
+
+	handoff_until ( 30.0, 0, 0 );
+
+	int32_t kept = part_files ( output::queue_now.jobs [ 0 ] );
+	int32_t planned = output::queue_now.jobs [ 0 ].parts;
+	bool held = paused && kept >= 1 && kept < planned && !host::file_exists ( movie.get ( ) );
+	bool resumed = held && actions::script_run ( "render_resume wait=false", out ) == 0 && output::handoff_now.active;
+	int32_t reused = 0;
+
+	for ( const output::handoff_task& each : output::handoff_now.tasks )
+		reused += each.part >= 0 && each.state == output::task_state::DONE ? 1 : 0;
+
+	bool finished = resumed && reused == kept && handoff_until ( 180.0, 0, 0 ) && output::queue_now.jobs [ 0 ].state == output::job_state::DONE;
+	bool whole = finished && host::read_file ( movie.get ( ), read.file ) && media::mov_read ( read ) && read.frames.count ( ) == 240 && part_files ( output::queue_now.jobs [ 0 ] ) == 0;
+
+	script.clear ( );
+	script.add ( "render_add path=\"" ).add ( other.get ( ) ).add ( "\"\nrender_start wait=false" );
+
+	bool again = actions::script_run ( script.get ( ), out ) == 0 && output::handoff_now.active;
+	uint64_t second = output::queue_now.jobs.count ( ) > 1 ? output::queue_now.jobs [ 1 ].id : 0;
+	base::writer remove;
+	base::writer cancel;
+
+	remove.add ( "render_remove job=" ).number ( static_cast < int64_t > ( second ) );
+	cancel.add ( "render_cancel job=" ).number ( static_cast < int64_t > ( second ) );
+
+	bool busy = again && handoff_until ( 60.0, 1, 1 );
+	bool refused = busy && actions::script_run ( remove.get ( ), out ) == 1;
+	bool canceled = refused && actions::script_run ( cancel.get ( ), out ) == 0 && output::queue_now.jobs [ 1 ].state == output::job_state::CANCELED;
+
+	handoff_until ( 30.0, 1, 0 );
+
+	bool tidy = canceled && part_files ( output::queue_now.jobs [ 1 ] ) == 0 && !host::file_exists ( other.get ( ) );
+
+	output::handoff_allowed = false;
+	output::handoff_most = 0;
+
+	if ( output::handoff_now.active )
+		output::handoff_stop ( );
+
+	host::remove_file ( movie.get ( ) );
+	host::remove_file ( other.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return started && waited && paused && held && resumed && finished && whole && again && busy && refused && canceled && tidy;
+}
+
+bool proof::renders_finish_without_a_window ( ) {
+	base::writer out;
+	base::writer movie;
+	base::writer project;
+	base::writer marker;
+	base::writer script;
+	base::writer command;
+	media::film read;
+
+	if ( !host::process_available ( ) )
+		return true;
+
+	temp_path ( "slate_proof_headless.mp4", movie );
+	temp_path ( "slate_proof_detach.slate", project );
+	temp_path ( "slate_proof_detach.txt", script );
+	temp_path ( "slate_proof_detached.slate", marker );
+	host::remove_file ( movie.get ( ) );
+	host::remove_file ( marker.get ( ) );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	command.add ( "comp_create name=Away width=96 height=64 duration=4 rate=30\nlayer_add_shape name=Disc shape=ellipse width=30 color=#e6c34a\nkey_add layer=Disc property=position time=0 value=10,32\nkey_add layer=Disc property=position time=4 value=86,32\nrender_add path=\"" ).add ( movie.get ( ) ).add ( "\"\nrender_start processes=true" );
+
+	bool rendered = actions::script_run ( command.get ( ), out ) == 0 && !output::handoff_now.active && output::queue_now.jobs.count ( ) == 1 && output::queue_now.jobs [ 0 ].state == output::job_state::DONE;
+	bool movie_ok = rendered && host::read_file ( movie.get ( ), read.file ) && media::mov_read ( read ) && read.frames.count ( ) == 120;
+	base::writer self;
+	base::list < base::text > arguments;
+
+	command.clear ( );
+	command.add ( "comp_create name=Later width=32 height=32\nproject_save path=\"" ).add ( marker.get ( ) ).add ( "\"\n" );
+
+	bool written = host::process_self ( self ) && host::write_file ( script.get ( ), command.get ( ), command.size ( ) );
+
+	arguments.push ( base::text ( self.get ( ) ) );
+	arguments.push ( base::text ( "--script" ) );
+	arguments.push ( base::text ( script.get ( ) ) );
+
+	bool detached = written && host::process_detach ( arguments );
+	double began = host::seconds_now ( );
+
+	while ( detached && !host::file_exists ( marker.get ( ) ) && host::seconds_now ( ) - began < 60.0 )
+		host::sleep_for ( 0.05 );
+
+	bool outlived = detached && host::file_exists ( marker.get ( ) );
+
+	host::sleep_for ( 0.2 );
+	host::remove_file ( movie.get ( ) );
+	host::remove_file ( script.get ( ) );
+	host::remove_file ( marker.get ( ) );
+	host::remove_file ( project.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+
+	return rendered && movie_ok && outlived;
 }
 
 bool proof::exports_set_resolution_and_rate ( ) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "output/queue/queue.h"
 
 namespace proof {
 	bool playback_advances_and_loops ( );
@@ -16,6 +17,14 @@ namespace proof {
 	bool renders_run_in_another_process ( );
 
 	bool renders_split_across_processes ( );
+
+	int32_t part_files ( const output::job& which );
+
+	bool handoff_until ( double seconds, int32_t job, int32_t finished_parts );
+
+	bool renders_pause_resume_and_cancel ( );
+
+	bool renders_finish_without_a_window ( );
 
 	bool scenes_found_in_a_movie ( );
 
