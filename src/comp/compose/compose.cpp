@@ -113,6 +113,19 @@ draw::affine comp::layer_place ( const composition& in, const layer& which, doub
 	return made;
 }
 
+bool comp::layer_holds_still ( const composition& in, const layer& which, double time, double span ) {
+	if ( which.kind != layer_kind::FOOTAGE || !which.effects.empty ( ) || !which.masks.empty ( ) )
+		return false;
+
+	draw::affine first = layer_place ( in, which, time - span * 0.5 );
+	draw::affine middle = layer_place ( in, which, time );
+	draw::affine last = layer_place ( in, which, time + span * 0.5 );
+	float opacity_first = layer_opacity ( in, which, time - span * 0.5 );
+	float opacity_last = layer_opacity ( in, which, time + span * 0.5 );
+
+	return first.a == middle.a && first.b == middle.b && first.c == middle.c && first.d == middle.d && first.x == middle.x && first.y == middle.y && last.a == middle.a && last.b == middle.b && last.c == middle.c && last.d == middle.d && last.x == middle.x && last.y == middle.y && opacity_first == opacity_last;
+}
+
 float comp::layer_heading ( const composition& in, const layer& which, double time ) {
 	double step = 0.5 / ( in.rate > 0.0 ? in.rate : 30.0 );
 
@@ -1254,7 +1267,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 			continue;
 		}
 
-		if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 ) {
+		if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 && !layer_holds_still ( in, each, time, in.shutter / 360.0 / in.rate ) ) {
 			draw::canvas streak;
 			int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
 			float share = 1.0f / static_cast < float > ( samples );

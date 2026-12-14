@@ -45,6 +45,8 @@ namespace comp {
 
 	float layer_heading ( const composition& in, const layer& which, double time );
 
+	bool layer_holds_still ( const composition& in, const layer& which, double time, double span );
+
 	bool layer_drawn ( const composition& in, const layer& which, double time );
 
 	float layer_opacity ( const composition& in, const layer& which, double time );
