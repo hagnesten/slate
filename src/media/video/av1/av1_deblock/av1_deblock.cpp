@@ -2,6 +2,7 @@
 #include "media/video/av1/av1_modes/av1_modes.h"
 #include "media/video/av1/av1_lookup/av1_lookup.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 int32_t media::av1_filter_level ( const av1_decoder& decoder, const av1_mi& mi, int32_t plane, int32_t pass ) {
 	const av1_header& header = decoder.header;
@@ -233,12 +234,33 @@ void media::av1_deblock_frame ( av1_decoder& decoder ) {
 		if ( plane > 0 && !header.loop.level [ plane + 1 ] )
 			continue;
 
-		int32_t row_step = plane == 0 ? 1 : 1 << sequence.sub_y;
-		int32_t col_step = plane == 0 ? 1 : 1 << sequence.sub_x;
+		av1_deblock_job job;
 
-		for ( int32_t pass = 0; pass < 2; pass++ )
-			for ( int32_t row = 0; row < header.mi_rows; row += row_step )
-				for ( int32_t col = 0; col < header.mi_cols; col += col_step )
-					av1_edge_filter ( decoder, plane, pass, row, col );
+		job.decoder = &decoder;
+		job.plane = plane;
+		job.row_step = plane == 0 ? 1 : 1 << sequence.sub_y;
+		job.col_step = plane == 0 ? 1 : 1 << sequence.sub_x;
+		job.pass = 0;
+		host::share_rows ( av1_deblock_rows, &job, ( header.mi_rows + job.row_step - 1 ) / job.row_step, 4 );
+		job.pass = 1;
+		host::share_rows ( av1_deblock_columns, &job, ( header.mi_cols + job.col_step - 1 ) / job.col_step, 4 );
 	}
+}
+
+void media::av1_deblock_rows ( void* context, int32_t first, int32_t last ) {
+	const av1_deblock_job& job = *static_cast < const av1_deblock_job* > ( context );
+	int32_t mi_cols = job.decoder->header.mi_cols;
+
+	for ( int32_t i = first; i < last; i++ )
+		for ( int32_t col = 0; col < mi_cols; col += job.col_step )
+			av1_edge_filter ( *job.decoder, job.plane, job.pass, i * job.row_step, col );
+}
+
+void media::av1_deblock_columns ( void* context, int32_t first, int32_t last ) {
+	const av1_deblock_job& job = *static_cast < const av1_deblock_job* > ( context );
+	int32_t mi_rows = job.decoder->header.mi_rows;
+
+	for ( int32_t row = 0; row < mi_rows; row += job.row_step )
+		for ( int32_t i = first; i < last; i++ )
+			av1_edge_filter ( *job.decoder, job.plane, job.pass, row, i * job.col_step );
 }

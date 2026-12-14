@@ -22,5 +22,13 @@ namespace media {
 
 	void av1_cdef_block ( av1_decoder& decoder, const av1_frame& source, av1_frame& target, int32_t plane, int32_t row, int32_t col, int32_t direction, int32_t variance, int32_t index );
 
+	struct av1_cdef_job {
+		av1_decoder* decoder = nullptr;
+		const av1_frame* source = nullptr;
+		av1_frame* target = nullptr;
+	};
+
+	void av1_cdef_rows ( void* context, int32_t first, int32_t last );
+
 	void av1_cdef_frame ( av1_decoder& decoder, const av1_frame& source, av1_frame& target );
 }

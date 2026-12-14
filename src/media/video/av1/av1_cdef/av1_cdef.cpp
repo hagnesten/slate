@@ -1,6 +1,7 @@
 #include "media/video/av1/av1_cdef/av1_cdef.h"
 #include "media/video/av1/av1_modes/av1_modes.h"
 #include "base/math/math.h"
+#include "host/threads/threads.h"
 
 int32_t media::av1_cdef_direction ( const uint16_t* pixels, int32_t stride, int32_t shift, int32_t& variance ) {
 	constexpr int32_t divide [ 9 ] = { 0, 840, 420, 280, 210, 168, 140, 120, 105 };
@@ -198,12 +199,25 @@ void media::av1_cdef_block ( av1_decoder& decoder, const av1_frame& source, av1_
 }
 
 void media::av1_cdef_frame ( av1_decoder& decoder, const av1_frame& source, av1_frame& target ) {
+	av1_cdef_job job;
+
+	job.decoder = &decoder;
+	job.source = &source;
+	job.target = &target;
+	host::share_rows ( av1_cdef_rows, &job, ( decoder.header.mi_rows + 15 ) >> 4, 1 );
+}
+
+void media::av1_cdef_rows ( void* context, int32_t first, int32_t last ) {
+	av1_cdef_job& job = *static_cast < av1_cdef_job* > ( context );
+	av1_decoder& decoder = *job.decoder;
+	const av1_frame& source = *job.source;
+	av1_frame& target = *job.target;
 	const av1_header& header = decoder.header;
 	const av1_sequence& sequence = decoder.sequence;
 	int32_t planes = sequence.mono ? 1 : 3;
 	int32_t shift = sequence.depth - 8;
 
-	for ( int32_t fb_row = 0; fb_row < header.mi_rows; fb_row += 16 ) {
+	for ( int32_t fb_row = first * 16; fb_row < last * 16 && fb_row < header.mi_rows; fb_row += 16 ) {
 		for ( int32_t fb_col = 0; fb_col < header.mi_cols; fb_col += 16 ) {
 			int32_t index = decoder.cdef_idx [ ( fb_row >> 4 ) * decoder.cdef_cols + ( fb_col >> 4 ) ];
 
