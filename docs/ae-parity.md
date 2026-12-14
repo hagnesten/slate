@@ -1,0 +1,610 @@
+# After Effects parity
+
+A feature-by-feature audit of Slate against After Effects, using After Effects' own menus, panels and Effects and Presets list as the source. Each row gives the After Effects feature, what Slate has, and its state. States are Done (Slate does the same job at the same depth), Partial (Slate has it but with less depth or a missing piece) and Missing. Slate uses its own names; the After Effects name is only the reference.
+
+When a row reaches Done it also has its `slate_` tool, a self-test, an entry in [docs/mcp](mcp/README.md), a row in [coverage.md](coverage.md) and pictures.
+
+## Summary
+
+| Area | Done | Partial | Missing |
+| --- | --- | --- | --- |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
+| Panels and interface | 5 | 10 | 9 |
+| Timeline | 10 | 7 | 8 |
+| Viewer | 4 | 3 | 13 |
+| Layers, keyframes, masks, text, 3D | 21 | 12 | 5 |
+| Tracking, roto, paint | 6 | 3 | 2 |
+| Expressions and scripting | 2 | 3 | 7 |
+| Plugins | 0 | 0 | 5 |
+| Project, import, render, preferences | 16 | 8 | 10 |
+
+## Panels and interface
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Project panel (folders, columns, search, thumbnails, interpret footage) | Bin with search, interpret | Partial: no folders, columns, thumbnails or sort |
+| Composition panel | Viewer | Partial: see Viewer |
+| Timeline panel | Timeline | Partial: see Timeline |
+| Effect Controls panel | Effect rows in the inspector | Partial: no panel of its own, no twirl-down groups per effect |
+| Info panel (color under cursor, position) | `render_pixel`, scopes | Missing as a panel |
+| Preview panel (play options, range, frame rate, skip, resolution) | Transport, drafts, region | Partial |
+| Audio panel (levels meter) | Mixer | Done |
+| Effects & Presets panel (search, categories, presets, drag onto layer) | Effects shelf | Partial: no presets, no drag onto a layer in the viewer |
+| Character panel | Text rows in the inspector | Partial |
+| Paragraph panel | Text box settings | Partial: no justification, indents, spacing panel |
+| Align panel | `layer_align`, `layer_distribute` | Missing as a panel |
+| Tracker panel | Track workspace actions | Partial: no tracker panel with track buttons |
+| Paint and Brushes panels | `paint_stroke` | Missing as panels |
+| Content-Aware Fill panel | `fill_remove` | Missing as a panel |
+| Essential Graphics panel | Template controls | Partial |
+| Libraries / Learn / Properties panels | none | Missing (Properties panel replaces with inspector: Done) |
+| Lumetri Scopes panel | Scopes | Done |
+| Metadata / Markers panel | Markers list | Missing as a panel |
+| Flowchart | Node view | Done |
+| Render Queue panel | Render queue | Done |
+| Workspaces, save and reset | Workspaces, `panel_layout`, `panel_reset` | Done |
+| Dockable, tearable panel groups with tabs | Fixed docks per workspace | Missing: free docking, tab groups, drag to dock |
+| Keyboard shortcut editor | Shortcut list in the finder | Missing: editor |
+| Tools panel (selection, hand, zoom, rotate, camera, pan behind, shapes, pen, type, brush, clone, eraser, roto, puppet) | Timeline tools plus actions | Missing as a toolbar with on-picture tools |
+
+## Timeline
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Layer rows with name, number, label color | Rows with number, name, kind color | Partial: labels not clickable |
+| Twirl-down property groups (Transform, Masks, Effects, Audio, Text, Contents, Material Options) | Properties live in the inspector | Missing |
+| Stopwatch per property, keyframe navigator, keys in the row | Keys drawn on the bar | Missing: per-property rows |
+| A/V switches: video, audio, solo, lock | Eye, guide | Partial |
+| Switches column: shy, collapse/continuous rasterize, quality, effects, frame blending, motion blur, adjustment, 3D | Layer settings in the inspector | Missing as a column |
+| Modes column: blend mode, preserve transparency, track matte | Inspector pickers | Missing as a column |
+| Parent pick-whip and parent column | Parent picker in the inspector | Partial |
+| Expression pick-whip | none | Missing |
+| Work area bar and markers | Work area, markers | Done |
+| Comp markers and layer markers with comments and duration | Comp markers | Partial: no layer markers, durations or comments in the UI |
+| Current time indicator, scrubbable timecode | Playhead, timecode | Partial: timecode not scrubbable or typeable |
+| Zoom and scroll | Ctrl+wheel zoom, scroll bars | Done |
+| Graph editor (value, speed, separate dimensions, auto-select) | Graph view | Partial: no separate dimensions |
+| Layer bar trimming, slipping, sliding by dragging | Timeline tools | Done |
+| Shy layers and hide shy | none | Missing |
+| Search field (filter properties) | none | Missing |
+| Comp mini-flowchart, toggle switches/modes | none | Missing |
+| Frame blending and motion blur master switches | Comp settings | Done |
+| Draft 3D | 3D renderer | Done |
+| Time remap row | `layer_remap` | Done |
+| Keyframe interpolation dialog, temporal/spatial, rove | `key_ease`, `key_rove`, `key_shape` | Done |
+| Keyframe velocity dialog | `key_shape` numbers | Partial: no dialog-equivalent row |
+| Copy/paste keys across layers | `key_copy`, `key_paste` | Done |
+| Sequence layers, keyframe assistants | `layer_sequence`, assistants | Done |
+| Audio waveform in the row | Waveforms on bars | Done |
+
+## Viewer
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Magnification, fit, resolution (full, half, third, quarter, custom) | Fit, full, drafts | Partial |
+| Region of interest | `viewer_region` | Done |
+| Transparency grid | Checker | Done |
+| Channels: RGB, R, G, B, alpha, RGB straight | `show_channel` effect only | Missing as viewer control |
+| Exposure adjustment | none | Missing |
+| Guides, rulers, grid, proportional grid, safe margins | none | Missing |
+| 3D view: active camera, front/left/top/back/right/bottom, custom views, 1/2/4-view layouts | Camera view | Missing |
+| On-picture transform handles (move, scale, rotate, anchor) | none | Missing |
+| Mask, pen, shape drawing and editing on the picture | Actions with points | Missing in the viewer |
+| Motion paths and keyframes on the picture | none | Missing |
+| Snapping | none | Missing |
+| Fast previews, adaptive resolution | Drafts | Done |
+| Take snapshot / show snapshot | none | Missing |
+| Comparison view (A/B) | Multicam angles view | Partial |
+| Color management display, view LUT | Working space | Partial |
+| Pixel aspect correction | none | Missing |
+| Multiple viewers, locked viewer | none | Missing |
+| Show channel / alpha boundary | none | Missing |
+| Preview with audio, cache bar | Playback, cache line | Done |
+| Viewer zoom and pan with mouse | none | Missing |
+
+## Layers, keyframes, masks, text and 3D
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Solid, null, adjustment, shape, text, camera, light, footage, precomp, guide layers | All | Done |
+| Data-driven layers, audio-driven keys | `key_from_data`, `key_from_audio` | Done |
+| 3D model layers (OBJ, glTF) | glTF, Kiln scenes | Done |
+| Environment light | Lights | Partial: no image-based environment light |
+| Layer styles (drop shadow, inner shadow, outer glow, inner glow, bevel and emboss, satin, color overlay, gradient overlay, stroke) | Effects with the same looks | Partial: not grouped as layer styles |
+| Blend modes (38), preserve transparency, track mattes (alpha, luma, inverted, any layer) | 38 modes, mattes | Done |
+| Collapse transformations / continuous rasterize | none | Missing |
+| Motion blur per layer with shutter angle, phase, samples | Done | Done |
+| Frame blending (frame mix, pixel motion) | Done | Done |
+| Time stretch, reverse, freeze, time remap | Done | Done |
+| Auto-orient (off, along path, towards camera) | Along path | Partial: no towards camera |
+| Parenting and pick-whip | Parenting | Done |
+| Keyframes: linear, Bezier, continuous/auto Bezier, hold, roving, easy ease in/out | Done | Done |
+| Spatial interpolation and motion path handles | Bezier spatial | Partial: no handle editing on the picture |
+| Separate dimensions | none | Missing |
+| Motion sketch, smoother, wiggler | Done | Done |
+| Masks: add, subtract, intersect, lighten, darken, difference, none, inverted | Mask modes | Done |
+| Mask feather, variable-width feather points, expansion, opacity | Feather points | Done |
+| Mask path animation, RotoBezier | Animated paths | Partial: no RotoBezier |
+| Mask tracking | Point tracking to masks | Partial |
+| Shape layers: rectangle, ellipse, polygon, star, path, fill, stroke, gradient fill/stroke | Shapes | Done |
+| Shape operators: merge, offset, pucker and bloat, repeater, round corners, trim paths, twist, wiggle paths, wiggle transform, zig zag | Path operators | Done |
+| Shape groups with own transform | Shape parts | Partial |
+| Create shapes from text, from vector layer, masks from text | none | Missing |
+| Text: point and paragraph, character and paragraph styles, fonts | Text, boxes, fonts | Partial: no paragraph styles |
+| Text animators: properties, range/wiggly/expression selectors, per-character 3D | Animators, selectors | Partial: no per-character 3D |
+| Text on a path | none | Missing |
+| Source text animation, text presets | Source text keys | Partial: no text presets library |
+| Cameras: one/two-node, depth of field, iris shape | Camera, focus | Partial: no iris shapes |
+| Lights: parallel, spot, point, ambient, shadows | Lights with shadows | Done |
+| Material options: casts/accepts shadows, light transmission, ambient, diffuse, specular, metal | `layer_material` | Done |
+| Extrude and bevel (3D renderer) | Extrusion | Done |
+| Ray-traced renderer (reflections, refraction) | none | Missing |
+| Camera from 3D camera tracker, create solids and text on track points | `camera_track` | Done |
+| Puppet: pins, advanced, bend, starch, overlap | Pins | Partial: no starch, overlap, bend |
+| Expressions on any property | Done | Done |
+| Markers driving expressions | Done | Done |
+| Undo history panel | `edit_history` | Done |
+
+## Tracking, roto and paint
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Point tracker (one-point, two-point, corner pin, perspective) | `track_point`, corner pin | Done |
+| Planar tracker (mocha-style) | `track_plane` | Done |
+| 3D camera tracker | `camera_track` | Done |
+| Warp stabilizer | `stabilize_warp` | Done |
+| Stabilize motion | `track_stabilize` | Done |
+| Face tracking (outline, detailed features) | none | Missing |
+| Roto brush with propagation, refine edge, matte freeze | `roto_brush`, `roto_refine` | Partial: no freeze, no propagation controls in the UI |
+| Content-aware fill (object, surface, edge blend, reference frames) | `fill_remove` | Partial: one fill method |
+| Paint: brush, clone stamp, eraser, strokes with duration, write-on | Paint, clone, eraser | Done |
+| Tracking mask paths | Point track to mask | Partial |
+| Rotobrush 3.0-style object selection | none | Missing |
+
+## Expressions and scripting
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Expression language (JavaScript engine, ES2018+) | Expression engine with AE vocabulary | Partial: subset of JavaScript |
+| Expression methods (wiggle, loopIn/Out, valueAtTime, linear/ease, toComp, sampleImage, etc.) | Most | Partial |
+| Expression controls | Eight controls | Done |
+| Expression pick-whip, error bar, language menu | none | Missing |
+| Scripting language (ExtendScript / JavaScript) with object model | Line-by-line script commands | Missing |
+| Script UI panels (ScriptUI), dockable script panels | none | Missing |
+| Run script file, scripts menu, startup scripts | `--script` command files | Partial |
+| Slate's own language, Python, JavaScript on one API | none | Missing |
+| Scripting docs and examples | none | Missing |
+| JIT and interpreter | none | Missing |
+| Debugging scripts (breakpoints, console) | none | Missing |
+| Bake expressions | `expression_bake` | Done |
+
+## Plugins
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Native plugin SDK (effects, AEGP, artisans, AEIO importers) | none | Missing |
+| Effect plugins with parameters, keyframes, GPU | none | Missing |
+| Import/export plugins | none | Missing |
+| Panel and menu plugins | none | Missing |
+| Plugin manager, crash isolation | none | Missing |
+
+## Project, import, render and preferences
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Projects with folders, collect files, reduce project, remove unused | Project file | Partial: no folders, collect, reduce |
+| Increment and save, auto-save, project versions | Save | Missing: auto-save and increment |
+| Import: footage, sequences, PSD layers, AI/PDF/EPS, AEP projects, C4D | Footage, sequences, PSD, SVG | Partial: no AI/PDF/EPS |
+| Interpret footage: frame rate, alpha, fields, pixel aspect, loop, color | Rate, space | Partial: no fields, pixel aspect, loop |
+| Replace footage, reload, relink missing | Reload, missing shown | Partial: no replace or relink UI |
+| Proxies and placeholders | Proxies | Done |
+| Dependencies: missing fonts, effects, footage | Missing footage | Partial |
+| Render queue with templates, output modules, post-render actions | Queue, output settings | Partial: no templates or post-render actions |
+| Multiple output modules per item | One per job | Missing |
+| Render settings: quality, resolution, field render, motion blur, time span, frame rate | Size, rate, range | Done |
+| Output: H.264, HEVC, ProRes, DNx, AVI, QuickTime, image sequences, audio only | All | Done |
+| Background rendering in another process, multiple frames at once | Background and split renders | Done |
+| Send to encoder / queue to another app | none | Missing (not needed: built in) |
+| Preferences: general, previews, display, import, output, grids and guides, labels, media cache, video preview, appearance, auto-save, memory, audio | Settings | Partial |
+| Media and disk cache management | Preview cache | Done |
+| Color settings per project (working space, linearize, blend colors using 1.0 gamma) | Working space | Done |
+| HDR, OCIO-style transforms | Spaces and LUTs | Done |
+| Team projects / sharing | none | Missing |
+| Essential Graphics templates (.mogrt) | Templates | Done |
+| Templates gallery | Templates in ten groups | Done |
+| Undo history | Done | Done |
+| Find and replace across project | none | Missing |
+| Scripts and expressions library | none | Missing |
+| Keyboard shortcuts, customizable | Fixed set | Partial |
+| Snapping and grids (preferences) | none | Missing |
+| Labels (preferences, colors, defaults) | Kind colors | Missing |
+| Audio hardware and mapping | Speaker | Done |
+| Video preview to external monitor | none | Missing |
+| Cineware / C4D | Kiln scenes | Done |
+| Data from CSV/JSON (data-driven animation) | `key_from_data` | Done |
+| Speech to text, captions | Done | Done |
+| Scene edit detection | Done | Done |
+| Auto-reframe | Done | Done |
+| Content credentials | none | Missing |
+
+## Effects
+
+Rows follow After Effects' Effects and Presets categories. The Slate column names the Slate effect that does the same job; several After Effects effects map onto one Slate effect when they differ only in name.
+
+### 3D Channel
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| 3D Channel Extract | none | Missing |
+| Depth Matte | none | Missing |
+| Depth of Field | Camera focus | Partial: no depth-pass input |
+| EXtractoR (multichannel EXR) | none | Missing |
+| Fog 3D | none | Missing |
+| ID Matte | none | Missing |
+| IDentifier | none | Missing |
+
+### Audio
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Backwards | none | Missing |
+| Bass & Treble | `bass_boost` | Partial: no treble |
+| Delay | `echo` | Done |
+| Flange & Chorus | `flanger`, `chorus` | Done |
+| High-Low Pass | `high_cut`, `low_cut` | Done |
+| Modulator | `ring_modulator`, `tremolo` | Done |
+| Parametric EQ | `equalizer` | Done |
+| Reverb | `reverb` | Done |
+| Stereo Mixer | `stereo_width`, `auto_pan` | Partial: no per-side level |
+| Tone | none | Missing |
+
+### Blur & Sharpen
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Bilateral Blur | `bilateral_blur` | Done |
+| Camera Lens Blur | `lens_blur` | Done |
+| Camera-Shake Deblur | none | Missing |
+| CC Cross Blur | none | Missing |
+| CC Radial Blur | `spin_blur`, `zoom_blur` | Done |
+| CC Radial Fast Blur | `zoom_blur` | Done |
+| CC Vector Blur | none | Missing |
+| Channel Blur | `channel_blur` | Done |
+| Compound Blur | `compound_blur` | Done |
+| Directional Blur | `directional_blur` | Done |
+| Fast Box Blur | `box_blur` | Done |
+| Gaussian Blur | `gaussian_blur` | Done |
+| Radial Blur | `spin_blur`, `zoom_blur` | Done |
+| Reduce Interlace Flicker | none | Missing |
+| Sharpen | `sharpen` | Done |
+| Smart Blur | `smart_blur` | Done |
+| Unsharp Mask | `unsharp_mask` | Done |
+
+### Channel
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Arithmetic | `arithmetic` | Done |
+| Blend | `layer_blend` | Done |
+| Calculations | `calculations` | Done |
+| CC Composite | `solid_composite` | Partial |
+| Channel Combiner | `channel_combiner` | Done |
+| Compound Arithmetic | `compound_arithmetic` | Done |
+| Invert | `invert` | Done |
+| Minimax | `minimax` | Done |
+| Remove Color Matting | `remove_color_matting` | Done |
+| Set Channels | `set_channels` | Done |
+| Set Matte | `set_matte` | Done |
+| Shift Channels | `shift_channels` | Done |
+| Solid Composite | `solid_composite` | Done |
+
+### Color Correction
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Auto Color | `auto_color` | Done |
+| Auto Contrast | `auto_contrast` | Done |
+| Auto Levels | `auto_levels` | Done |
+| Black & White | `black_white` | Done |
+| Brightness & Contrast | `brightness_contrast` | Done |
+| Broadcast Colors | `broadcast_colors` | Done |
+| CC Color Neutralizer | `color_neutralizer` | Done |
+| CC Color Offset | `color_offset` | Done |
+| CC Kernel | `kernel` | Done |
+| CC Toner | `tritone`, `duotone` | Done |
+| Change Color | `change_color` | Done |
+| Change to Color | `change_to_color` | Done |
+| Channel Mixer | `channel_mixer` | Done |
+| Color Balance | `color_balance` | Done |
+| Color Balance (HLS) | `color_balance_hls` | Done |
+| Color Link | none | Missing |
+| Color Stabilizer | none | Missing |
+| Colorama | `colorama` | Done |
+| Curves | `curves` | Done |
+| Equalize | `equalize` | Done |
+| Exposure | `exposure` | Done |
+| Gamma/Pedestal/Gain | `gamma_channels`, `gain_channels` | Done |
+| Hue/Saturation | `hue_saturation` | Done |
+| Leave Color | `leave_color` | Done |
+| Levels | `levels` | Done |
+| Levels (Individual Controls) | `levels` | Partial: no per-channel controls |
+| Lumetri Color (basic, creative, curves, hue vs, color wheels, vignette) | `basic_correction`, `curves`, `lift_gamma_gain`, `vignette` | Partial: not one combined effect, no hue-vs curves |
+| Photo Filter | `photo_filter` | Done |
+| PS Arbitrary Map | `arbitrary_map` | Done |
+| Selective Color | `selective_color` | Done |
+| Shadow/Highlight | `shadows_highlights` | Done |
+| Tint | `tint` | Done |
+| Tritone | `tritone` | Done |
+| Vibrance | `vibrance` | Done |
+| Video Limiter | `video_limiter` | Done |
+
+### Distort
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Bezier Warp | none | Missing |
+| Bulge | `bulge` | Done |
+| CC Bend It | none | Missing |
+| CC Bender | none | Missing |
+| CC Blobbylize | none | Missing |
+| CC Flo Motion | none | Missing |
+| CC Griddler | `tiles_shuffle` | Partial |
+| CC Lens | `lens_distortion` | Done |
+| CC Page Turn | `page_turn` | Done |
+| CC Power Pin | `corner_pin` | Partial: no expansion or perspective guides |
+| CC Ripple Pulse | `ripple` | Partial |
+| CC Slant | `shear` | Done |
+| CC Smear | none | Missing |
+| CC Split, CC Split 2 | none | Missing |
+| CC Tiler | `tile` | Done |
+| Corner Pin | `corner_pin` | Done |
+| Detail-preserving Upscale | none | Missing |
+| Displacement Map | `displacement_map` | Done |
+| Liquify | none | Missing |
+| Magnify | none | Missing |
+| Mesh Warp | `mesh_warp` | Done |
+| Mirror | `mirror` | Done |
+| Offset | `offset` | Done |
+| Optics Compensation | `lens_distortion` | Partial: no reverse distortion |
+| Polar Coordinates | `polar` | Done |
+| Reshape | none | Missing |
+| Ripple | `ripple` | Done |
+| Rolling Shutter Repair | none | Missing |
+| Smear | none | Missing |
+| Spherize | `bulge` | Done |
+| Transform | `transform` | Done |
+| Turbulent Displace | `turbulent_displace` | Done |
+| Twirl | `twirl` | Done |
+| Warp (arc, bulge, flag, wave, fish, rise, squeeze, twist) | `squeeze`, `bulge` | Partial: no warp style list |
+| Warp Stabilizer | `stabilize_warp` | Done |
+| Wave Warp | `wave` | Done |
+
+### Expression Controls
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| 3D Point, Angle, Checkbox, Color, Dropdown Menu, Layer, Point, Slider controls | Eight controls | Done |
+
+### Generate
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| 4-Color Gradient | `four_color` | Done |
+| Advanced Lightning | none | Missing |
+| Audio Spectrum | `audio_spectrum` | Done |
+| Audio Waveform | none | Missing |
+| Beam | none | Missing |
+| CC Glue Gun | none | Missing |
+| CC Light Burst 2.5 | `light_rays` | Partial |
+| CC Light Rays | `light_rays` | Done |
+| CC Light Sweep | `light_sweep` | Done |
+| CC Threads | `weave` | Partial |
+| Cell Pattern | `cells` | Done |
+| Checkerboard | `checkerboard` | Done |
+| Circle | `circle` | Done |
+| Ellipse | none | Missing |
+| Eyedropper Fill | none | Missing |
+| Fill | `fill` | Done |
+| Fractal | none | Missing |
+| Fractal Noise | `fractal_noise` | Done |
+| Grid | `grid` | Done |
+| Lens Flare | `lens_flare` | Done |
+| Paint Bucket | none | Missing |
+| Radio Waves | `rings` | Partial: no emitted shapes over time |
+| Gradient Ramp | `gradient`, `radial_gradient` | Done |
+| Scribble | none | Missing |
+| Stroke | `stroke` | Done |
+| Vegas | none | Missing |
+| Write-on | none | Missing |
+
+### Immersive Video
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| VR Blur, VR Chromatic Aberrations, VR Color Gradients, VR De-Noise, VR Digital Glitch, VR Fractal Noise, VR Glow, VR Plane to Sphere, VR Projection, VR Rotate Sphere, VR Sharpen, VR Sphere to Plane, VR Converter | none | Missing (13 effects) |
+
+### Keying
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Advanced Spill Suppressor | `spill_suppress` | Partial: no advanced method |
+| CC Simple Wire Removal | none | Missing |
+| Color Difference Key | none | Missing |
+| Color Range | none | Missing |
+| Difference Matte | none | Missing |
+| Extract | `extract` | Done |
+| Inner/Outer Key | none | Missing |
+| Key Cleaner | `refine_matte` | Partial |
+| Keylight (screen matte, clip black/white, despill, screen gain/balance) | `screen_key` | Partial |
+| Linear Color Key | `color_key` | Partial |
+| Luma Key | `luma_key` | Done |
+| Color Key | `color_key` | Done |
+| Hue key | `hue_key` | Done |
+
+### Matte
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Matte Choker | `matte_choke` | Done |
+| Refine Hard Matte | `refine_matte` | Done |
+| Refine Soft Matte | `refine_matte` | Done |
+| Simple Choker | `matte_choke` | Done |
+| Mocha shape | `track_plane` masks | Done |
+
+### Noise & Grain
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Add Grain | `film_grain` | Done |
+| Dust & Scratches | `dust_and_scratches` | Done |
+| Fractal Noise | `fractal_noise` | Done |
+| Match Grain | `match_grain` | Done |
+| Median | `median` | Done |
+| Noise | `noise` | Done |
+| Noise Alpha | `noise_alpha` | Done |
+| Noise HLS | `noise_hls` | Done |
+| Noise HLS Auto | `noise_hls_auto` | Done |
+| Remove Grain | `denoise` | Done |
+| Turbulent Noise | `curl_noise` | Partial |
+
+### Perspective
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| 3D Camera Tracker | `camera_track` | Done |
+| 3D Glasses | `anaglyph` | Done |
+| Bevel Alpha | `bevel` | Done |
+| Bevel Edges | `bevel` | Done |
+| CC Cylinder | `cylinder` | Done |
+| CC Environment | `environment` | Done |
+| CC Sphere | `sphere` | Done |
+| CC Spotlight | `spotlight` | Done |
+| Drop Shadow | `drop_shadow` | Done |
+| Radial Shadow | `radial_shadow` | Done |
+| Basic 3D | `basic_3d` | Done |
+
+### Simulation
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Card Dance | none | Missing |
+| Caustics | `caustics` | Done |
+| CC Ball Action | `ball_action` | Done |
+| CC Bubbles | `bubbles` | Done |
+| CC Drizzle | `drizzle` | Done |
+| CC Hair | none | Missing |
+| CC Mr. Mercury | none | Missing |
+| CC Particle Systems II | `particles` | Done |
+| CC Particle World | `particles` | Partial: no 3D world, floor, camera |
+| CC Pixel Polly | none | Missing |
+| CC Rainfall | `rain` | Done |
+| CC Scatterize | `scatter` | Done |
+| CC Snowfall | `snow` | Done |
+| CC Star Burst | `star_burst` | Done |
+| Foam | none | Missing |
+| Particle Playground | none | Missing |
+| Shatter | `shatter` | Done |
+| Wave World | none | Missing |
+
+### Stylize
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Brush Strokes | `brush_strokes` | Done |
+| Cartoon | `cartoon` | Done |
+| CC Block Load | none | Missing |
+| CC Burn Film | none | Missing |
+| CC Glass | `glass` | Done |
+| CC HexTile | `hexagons` | Partial: generator, not a tile of the layer |
+| CC Kaleida | `kaleidoscope` | Done |
+| CC Mr. Smoothie | none | Missing |
+| CC Plastic | none | Missing |
+| CC RepeTile | `motion_tile` | Done |
+| CC Threshold | `threshold` | Done |
+| CC Threshold RGB | `threshold_color` | Done |
+| CC Vignette | `vignette` | Done |
+| Color Emboss | `color_emboss` | Done |
+| Emboss | `emboss` | Done |
+| Find Edges | `find_edges` | Done |
+| Glow | `glow` | Done |
+| Mosaic | `mosaic` | Done |
+| Motion Tile | `motion_tile` | Done |
+| Posterize | `posterize` | Done |
+| Roughen Edges | `roughen_edges` | Done |
+| Scatter | `scatter` | Done |
+| Strobe Light | `strobe` | Done |
+| Texturize | `texturize` | Done |
+| Threshold | `threshold` | Done |
+
+### Text
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Numbers | none | Missing |
+| Timecode | none | Missing |
+
+### Time
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| CC Force Motion Blur | none | Missing |
+| CC Wide Time | `time_echo` | Partial |
+| Echo | `time_echo` | Done |
+| Pixel Motion Blur | none | Missing |
+| Posterize Time | `posterize_time` | Done |
+| Time Difference | `time_difference` | Done |
+| Time Displacement | `time_displacement` | Done |
+| Timewarp | Optical-flow retiming | Partial: not an effect with speed and source crop |
+
+### Transition
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Block Dissolve | `dissolve` | Done |
+| Card Wipe | `card_wipe` | Done |
+| CC Glass Wipe | none | Missing |
+| CC Grid Wipe | `checker_wipe` | Partial |
+| CC Image Wipe | `gradient_wipe` | Done |
+| CC Jaws | none | Missing |
+| CC Light Wipe | none | Missing |
+| CC Line Sweep | none | Missing |
+| CC Radial ScaleWipe | none | Missing |
+| CC Scale Wipe | none | Missing |
+| CC Twister | none | Missing |
+| CC WarpoMatic | none | Missing |
+| Gradient Wipe | `gradient_wipe` | Done |
+| Iris Wipe | `iris_wipe` | Done |
+| Linear Wipe | `linear_wipe` | Done |
+| Radial Wipe | `radial_wipe` | Done |
+| Venetian Blinds | `blinds` | Done |
+
+### Utility
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Apply Color LUT | `lut` | Done |
+| CC Overbrights | none | Missing |
+| Cineon Converter | `log_convert` | Done |
+| Color Profile Converter | none | Missing |
+| Grow Bounds | none | Missing |
+| HDR Compander | none | Missing |
+| HDR Highlight Compression | `tone_map` | Partial |
+
+### Obsolete (kept for old projects)
+
+| After Effects | Slate | State |
+| --- | --- | --- |
+| Basic Text | `text` layers | Done |
+| Path Text | none | Missing |
+| Lightning | none | Missing |
+| Gaussian Blur (Legacy), Fast Blur | `gaussian_blur`, `box_blur` | Done |
+
+## Order of work
+
+1. Frame-exact cuts, beat grid, hidden cuts, batch safety, render cancel (the known bugs).
+2. Timeline twirl-downs, switches and modes columns, stopwatches, then the viewer (handles, rulers, guides, channels, 3D views).
+3. Dockable panels: Effect Controls, Info, Align, Tracker, Character, Paragraph, Effects & Presets with presets.
+4. Scripting: shared API, Slate Script, JavaScript, Python, Scripts panel.
+5. Plugin SDK and samples.
+6. Missing effects, category by category.
+7. Remaining project, import and render rows.
