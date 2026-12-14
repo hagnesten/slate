@@ -24,16 +24,7 @@ bool host::process_self ( base::writer& out ) {
 	return true;
 }
 
-bool host::process_start ( const base::list < base::text >& arguments, child_process& into ) {
-	base::writer line;
-	win32::security_attributes shared;
-	win32::startup_info start;
-	win32::process_information made;
-	void* reading = nullptr;
-	void* writing = nullptr;
-
-	into = child_process { };
-
+void host::process_command ( const base::list < base::text >& arguments, base::writer& line ) {
 	for ( int32_t i = 0; i < arguments.count ( ); i++ ) {
 		if ( i > 0 )
 			line.letter ( ' ' );
@@ -49,6 +40,46 @@ bool host::process_start ( const base::list < base::text >& arguments, child_pro
 
 		line.letter ( '"' );
 	}
+}
+
+bool host::process_detach ( const base::list < base::text >& arguments ) {
+	base::writer line;
+	win32::startup_info start;
+	win32::process_information made;
+
+	process_command ( arguments, line );
+
+	int32_t room = line.size ( ) + 8;
+	wchar_t* command = static_cast < wchar_t* > ( base::allocate ( static_cast < size_t > ( room ) * sizeof ( wchar_t ) ) );
+
+	base::widen ( line.get ( ), command, room );
+
+	bool fine = CreateProcessW ( nullptr, command, nullptr, nullptr, 0, 0x01000208u, nullptr, nullptr, &start, &made ) != 0;
+
+	if ( !fine )
+		fine = CreateProcessW ( nullptr, command, nullptr, nullptr, 0, 0x00000208u, nullptr, nullptr, &start, &made ) != 0;
+
+	base::release ( command );
+
+	if ( !fine )
+		return false;
+
+	CloseHandle ( made.thread );
+	CloseHandle ( made.process );
+
+	return true;
+}
+
+bool host::process_start ( const base::list < base::text >& arguments, child_process& into ) {
+	base::writer line;
+	win32::security_attributes shared;
+	win32::startup_info start;
+	win32::process_information made;
+	void* reading = nullptr;
+	void* writing = nullptr;
+
+	into = child_process { };
+	process_command ( arguments, line );
 
 	if ( !CreatePipe ( &reading, &writing, &shared, 0 ) )
 		return false;
@@ -160,6 +191,10 @@ bool host::process_start ( const base::list < base::text >& arguments, child_pro
 	return false;
 }
 
+bool host::process_detach ( const base::list < base::text >& arguments ) {
+	return false;
+}
+
 void host::process_lines ( child_process& from, base::list < base::text >& out ) {
 	out.clear ( );
 }
@@ -225,6 +260,46 @@ bool host::process_start ( const base::list < base::text >& arguments, child_pro
 	into.process = child;
 	into.output = ends [ 0 ];
 	into.running = true;
+
+	return true;
+}
+
+bool host::process_detach ( const base::list < base::text >& arguments ) {
+	const char* given [ 64 ] = { };
+	int32_t count = arguments.count ( ) < 63 ? arguments.count ( ) : 63;
+	int32_t status = 0;
+
+	if ( count < 1 )
+		return false;
+
+	for ( int32_t i = 0; i < count; i++ )
+		given [ i ] = arguments [ i ].get ( );
+
+	long middle = system_call ( call_clone, 17, 0, 0, 0, 0 );
+
+	if ( middle == 0 ) {
+		system_call ( call_new_session );
+
+		long quiet = system_call ( call_open_at, open_at_here, reinterpret_cast < long > ( "/dev/null" ), 2, 0 );
+
+		if ( quiet >= 0 ) {
+			system_call ( call_duplicate, quiet, 0, 0 );
+			system_call ( call_duplicate, quiet, 1, 0 );
+			system_call ( call_duplicate, quiet, 2, 0 );
+		}
+
+		if ( system_call ( call_clone, 17, 0, 0, 0, 0 ) == 0 ) {
+			system_call ( call_execute, reinterpret_cast < long > ( given [ 0 ] ), reinterpret_cast < long > ( given ), reinterpret_cast < long > ( environment_list ) );
+			system_call ( call_exit, 127 );
+		}
+
+		system_call ( call_exit, 0 );
+	}
+
+	if ( middle < 0 )
+		return false;
+
+	system_call ( call_wait_child, middle, reinterpret_cast < long > ( &status ), 0, 0 );
 
 	return true;
 }

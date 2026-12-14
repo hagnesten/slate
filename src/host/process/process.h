@@ -19,6 +19,10 @@ namespace host {
 
 	bool process_start ( const base::list < base::text >& arguments, child_process& into );
 
+	bool process_detach ( const base::list < base::text >& arguments );
+
+	void process_command ( const base::list < base::text >& arguments, base::writer& line );
+
 	void process_lines ( child_process& from, base::list < base::text >& out );
 
 	bool process_running ( child_process& from );
