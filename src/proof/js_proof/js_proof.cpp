@@ -70,6 +70,20 @@ bool proof::javascript_runs_maps_sets_and_patterns ( ) {
 	return ok;
 }
 
+bool proof::javascript_keeps_dates ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = js_gives ( "const d = new Date(Date.UTC(2024, 2, 17, 13, 5, 9, 42));\nconsole.log(d.getTime(), d.toISOString(), d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCDay(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());\nconsole.log(d.toUTCString(), JSON.stringify({ when: d }), d);", "1710680709042 2024-03-17T13:05:09.042Z 2024 2 17 0 13 5 9 42\nSun, 17 Mar 2024 13:05:09 GMT {\"when\":\"2024-03-17T13:05:09.042Z\"} 2024-03-17T13:05:09.042Z\n" ) && ok;
+	ok = js_gives ( "console.log(Date.parse('2024-03-17'), Date.parse('2024-03-17T13:05:09.042Z'), Date.parse('2024-03-17T13:05:09+02:00'), Date.parse('nope'), new Date('bad').getTime());\nconst d = new Date(Date.UTC(2024, 2, 17, 13, 5, 9, 42));\nconst e = new Date(0);\ne.setUTCFullYear(2000, 1, 29);\ne.setUTCHours(23, 59, 59, 999);\nconsole.log(e.toISOString(), e - d, d < e, d > e, new Date(8.64e15).toISOString(), new Date(-1).toISOString());", "1710633600000 1710680709042 1710673509000 NaN NaN\n2000-02-29T23:59:59.999Z -758811909043 false true +275760-09-13T00:00:00.000Z 1969-12-31T23:59:59.999Z\n" ) && ok;
+	ok = js_gives ( "const f = new Date(Date.UTC(2023, 11, 31));\nf.setUTCDate(f.getUTCDate() + 1);\nconsole.log(f.toISOString(), new Date(Date.UTC(2024, 1, 29) + 365 * 86400000).toISOString(), Date.UTC(1969, 11, 31, 23, 59, 59), Date.UTC(-1, 0, 1), Date.UTC(99, 0));\nconst local = new Date(2024, 0, 15, 10, 30);\nconsole.log(local.getFullYear(), local.getMonth(), local.getDate(), local.getHours(), local.getMinutes(), ((local.getUTCHours() * 60 + local.getUTCMinutes() - local.getTimezoneOffset()) % 1440 + 1440) % 1440 === 630);\nconst t0 = Date.now();\nconsole.log(typeof t0, t0 > 1.7e12, new Date() - t0 < 5000, new Date(NaN) + '', String(new Date(NaN)));", "2024-01-01T00:00:00.000Z 2025-02-28T00:00:00.000Z -1000 -62198755200000 915148800000\n2024 0 15 10 30 true\nnumber true true Invalid Date Invalid Date\n" ) && ok;
+	ok = js_gives ( "class Money {\n  constructor(cents) { this.cents = cents; }\n  valueOf() { return this.cents; }\n  toString() { return `$${(this.cents / 100).toFixed(2)}`; }\n}\nconst a = new Money(150), b = new Money(275);\nconsole.log(a + b, b - a, a < b, `${a}`, String(b), 'total ' + a);", "425 125 true $1.50 $2.75 total 150\n" ) && ok;
+	ok = js_fails_with ( "new Date(NaN).toISOString()", "RangeError: Invalid time value" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_programs ( ) {
 	comp::project_reset ( );
 

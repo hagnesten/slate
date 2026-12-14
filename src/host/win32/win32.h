@@ -65,6 +65,16 @@ namespace win32 {
 		uint32_t thread_id = 0;
 	};
 
+	struct zone_information {
+		int32_t bias = 0;
+		wchar_t standard_name [ 32 ] = { };
+		uint16_t standard_date [ 8 ] = { };
+		int32_t standard_bias = 0;
+		wchar_t daylight_name [ 32 ] = { };
+		uint16_t daylight_date [ 8 ] = { };
+		int32_t daylight_bias = 0;
+	};
+
 	inline handle bad_handle ( ) { return reinterpret_cast < handle > ( static_cast < intptr_t > ( -1 ) ); }
 }
 
@@ -94,6 +104,8 @@ extern "C" {
 	__declspec ( dllimport ) void* GetStdHandle ( uint32_t which );
 	__declspec ( dllimport ) int32_t QueryPerformanceCounter ( int64_t* ticks );
 	__declspec ( dllimport ) int32_t QueryPerformanceFrequency ( int64_t* rate );
+	__declspec ( dllimport ) void GetSystemTimeAsFileTime ( uint64_t* time );
+	__declspec ( dllimport ) uint32_t GetTimeZoneInformation ( win32::zone_information* zone );
 	__declspec ( dllimport ) void Sleep ( uint32_t milliseconds );
 	__declspec ( dllimport ) __declspec ( noreturn ) void ExitProcess ( uint32_t code );
 	__declspec ( dllimport ) const wchar_t* GetCommandLineW ( );

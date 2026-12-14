@@ -2,10 +2,11 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_regex/js_regex.h"
+#include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -191,8 +192,12 @@ script::value script::js_text ( machine& m, const value& one ) {
 		return one;
 
 	base::writer made;
+	value shown = one;
 
-	js_string ( m, one, made );
+	if ( one.type == kind::MAP && !js_is_regexp ( one ) && !m.failed && !js_primitive ( m, one, true, shown ) )
+		shown = one;
+
+	js_string ( m, shown, made );
 
 	return make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
 }
@@ -320,6 +325,25 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 
 			bool list = one.type == kind::LIST;
 			const char* name = list ? nullptr : js_class_name ( one );
+
+			if ( name && base::equal ( name, "Date" ) && map_find_text ( *one.ref, "__t" ) >= 0 ) {
+				value moment = one.ref->items [ map_find_text ( *one.ref, "__t" ) ];
+				double time = js_number ( moment );
+				value method;
+				value shown;
+				value self = one;
+				bool present = false;
+
+				if ( time != time ) {
+					out.add ( "Invalid Date" );
+					break;
+				}
+
+				if ( js_lookup ( m, one, make_text ( *m.memory, "toISOString" ), method, present ) && present && js_invoke ( m, method, &self, nullptr, 0, shown ) && shown.type == kind::TEXT ) {
+					out.add ( shown.ref->text.get ( ) ? shown.ref->text.get ( ) : "", shown.ref->text.size );
+					break;
+				}
+			}
 
 			if ( name && ( base::equal ( name, "Map" ) || base::equal ( name, "Set" ) ) ) {
 				bool keyed = base::equal ( name, "Map" );
@@ -493,6 +517,22 @@ void script::js_json_break ( base::writer& out, const char* gap, int32_t level )
 }
 
 void script::js_json ( machine& m, const value& one, base::writer& out, const char* gap, int32_t level ) {
+	if ( one.type == kind::MAP && !m.failed ) {
+		value method;
+		bool present = false;
+
+		if ( js_lookup ( m, one, make_text ( *m.memory, "toJSON" ), method, present ) && present && method.type == kind::FUNCTION ) {
+			value made;
+			value self = one;
+
+			if ( js_invoke ( m, method, &self, nullptr, 0, made ) && made.type != kind::MAP ) {
+				js_json ( m, made, out, gap, level );
+
+				return;
+			}
+		}
+	}
+
 	switch ( one.type ) {
 		case kind::TEXT: {
 			const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
@@ -729,6 +769,21 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 		}
 		default:
 			break;
+	}
+
+	if ( ( a.type == kind::MAP && !js_is_regexp ( a ) ) || ( b.type == kind::MAP && !js_is_regexp ( b ) ) ) {
+		const char* left_name = js_class_name ( a );
+		const char* right_name = js_class_name ( b );
+		value left;
+		value right;
+
+		if ( !js_primitive ( m, a, how == op::ADD && left_name && base::equal ( left_name, "Date" ), left ) || !js_primitive ( m, b, how == op::ADD && right_name && base::equal ( right_name, "Date" ), right ) )
+			return false;
+
+		bool changed = left.type != a.type || right.type != b.type || left.ref != a.ref || right.ref != b.ref;
+
+		if ( changed )
+			return js_binary ( m, how, left, right, out );
 	}
 
 	if ( how == op::ADD ) {
@@ -1134,6 +1189,40 @@ bool script::js_callback ( machine& m, const value& callee, const value* args, i
 	return js_invoke ( m, callee, nullptr, args, count, out );
 }
 
+bool script::js_primitive ( machine& m, const value& one, bool prefer_text, value& out ) {
+	out = one;
+
+	if ( one.type != kind::MAP || js_is_regexp ( one ) )
+		return true;
+
+	const char* order [ 2 ] = { prefer_text ? "toString" : "valueOf", prefer_text ? "valueOf" : "toString" };
+
+	for ( const char* name : order ) {
+		value method;
+		bool present = false;
+
+		if ( !js_lookup ( m, one, make_text ( *m.memory, name ), method, present ) )
+			return false;
+
+		if ( !present || method.type != kind::FUNCTION )
+			continue;
+
+		value made;
+		value self = one;
+
+		if ( !js_invoke ( m, method, &self, nullptr, 0, made ) )
+			return false;
+
+		if ( made.type != kind::MAP && made.type != kind::LIST ) {
+			out = made;
+
+			return true;
+		}
+	}
+
+	return true;
+}
+
 bool script::js_iterable ( machine& m, value& from ) {
 	if ( from.type != kind::MAP || js_is_regexp ( from ) )
 		return true;
@@ -1339,7 +1428,7 @@ void script::js_globals ( machine& m ) {
 }
 
 script::value script::js_global ( machine& m, const char* name ) {
-	const js callable [ 14 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::REGEXP };
+	const js callable [ 16 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::REGEXP, js::DATE_NOW, js::DATE_ZONE };
 
 	for ( js each : callable )
 		if ( base::equal ( js_names [ static_cast < int32_t > ( each ) ], name ) )
@@ -2004,6 +2093,12 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= js::REGEXP && which <= js::TEXT_SEARCH )
 		return js_regexp_call ( m, which, args, count, out );
+
+	if ( which == js::DATE_NOW || which == js::DATE_ZONE ) {
+		out = which == js::DATE_NOW ? js_number_value ( host::epoch_milliseconds ( ) ) : make_int ( host::zone_minutes ( ) );
+
+		return true;
+	}
 
 	if ( ( which == js::TEXT_REPLACE || which == js::TEXT_REPLACE_ALL || which == js::TEXT_SPLIT ) && count > 1 && js_is_regexp ( args [ 1 ] ) )
 		return js_regexp_call ( m, which, args, count, out );

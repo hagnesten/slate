@@ -107,6 +107,8 @@ namespace script {
 		TEXT_MATCH,
 		TEXT_MATCH_ALL,
 		TEXT_SEARCH,
+		DATE_NOW,
+		DATE_ZONE,
 		COUNT
 	};
 
@@ -173,6 +175,8 @@ namespace script {
 	bool js_callback ( machine& m, const value& callee, const value* args, int32_t count, value& out );
 
 	bool js_iterable ( machine& m, value& from );
+
+	bool js_primitive ( machine& m, const value& one, bool prefer_text, value& out );
 
 	int64_t js_place ( const value& one, int64_t size, int64_t otherwise );
 

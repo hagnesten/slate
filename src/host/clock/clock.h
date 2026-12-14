@@ -17,5 +17,9 @@ namespace host {
 
 	double seconds_now ( );
 
+	double epoch_milliseconds ( );
+
+	int32_t zone_minutes ( );
+
 	void sleep_for ( double seconds );
 }
