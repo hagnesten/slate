@@ -53,6 +53,7 @@ namespace workbench {
 		int32_t last_h = 0;
 		preview_slice slice;
 		bool live = false;
+		int32_t resolution = 0;
 	};
 
 	constexpr double preview_slice_budget = 0.0004;
@@ -90,6 +91,8 @@ namespace workbench {
 	void preview_store ( const comp::composition& open, int64_t frame, const draw::canvas& picture, int32_t width, int32_t height );
 
 	void preview_show ( const preview_frame& cached, draw::surface& target, draw::rect area );
+
+	void preview_show_scaled ( const preview_frame& cached, draw::surface& target, draw::rect area );
 
 	float preview_draft ( const comp::composition& open );
 

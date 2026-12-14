@@ -416,6 +416,7 @@
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
     <ClCompile Include="src\proof\svg_proof\svg_proof.cpp" />
     <ClCompile Include="src\proof\text_proof\text_proof.cpp" />
+    <ClCompile Include="src\proof\viewer_proof\viewer_proof.cpp" />
     <ClCompile Include="src\proof\vorbis_proof\vorbis_proof.cpp" />
     <ClCompile Include="src\proof\vp8_proof\vp8_proof.cpp" />
     <ClCompile Include="src\proof\vp9_proof\vp9_proof.cpp" />
@@ -439,6 +440,7 @@
     <ClCompile Include="src\studio\stage\stage.cpp" />
     <ClCompile Include="src\studio\theme\theme.cpp" />
     <ClCompile Include="src\studio\view_actions\view_actions.cpp" />
+    <ClCompile Include="src\studio\viewer_actions\viewer_actions.cpp" />
     <ClCompile Include="src\studio\watch\watch.cpp" />
     <ClCompile Include="src\studio\widgets\button\button.cpp" />
     <ClCompile Include="src\studio\widgets\field\field.cpp" />
@@ -472,6 +474,9 @@
     <ClCompile Include="src\workbench\views\timeline_tools\timeline_tools.cpp" />
     <ClCompile Include="src\workbench\views\tracker\tracker.cpp" />
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\actions\args\args.h" />
@@ -897,6 +902,7 @@
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
     <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
     <ClInclude Include="src\proof\text_proof\text_proof.h" />
+    <ClInclude Include="src\proof\viewer_proof\viewer_proof.h" />
     <ClInclude Include="src\proof\vorbis_lsp_samples\vorbis_lsp_samples.h" />
     <ClInclude Include="src\proof\vorbis_proof\vorbis_proof.h" />
     <ClInclude Include="src\proof\vorbis_samples\vorbis_samples.h" />
@@ -926,6 +932,7 @@
     <ClInclude Include="src\studio\stage\stage.h" />
     <ClInclude Include="src\studio\theme\theme.h" />
     <ClInclude Include="src\studio\view_actions\view_actions.h" />
+    <ClInclude Include="src\studio\viewer_actions\viewer_actions.h" />
     <ClInclude Include="src\studio\watch\watch.h" />
     <ClInclude Include="src\studio\widgets\button\button.h" />
     <ClInclude Include="src\studio\widgets\field\field.h" />
@@ -959,6 +966,9 @@
     <ClInclude Include="src\workbench\views\timeline_tools\timeline_tools.h" />
     <ClInclude Include="src\workbench\views\tracker\tracker.h" />
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />
+    <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h" />
+    <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h" />
+    <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="assets\slate.rc" />

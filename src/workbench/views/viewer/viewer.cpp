@@ -11,6 +11,9 @@
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
 #include "studio/motion/motion.h"
+#include "workbench/views/viewer_display/viewer_display.h"
+#include "workbench/views/viewer_overlay/viewer_overlay.h"
+#include "workbench/views/viewer_options/viewer_options.h"
 #include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -19,6 +22,10 @@
 #include "base/math/math.h"
 
 workbench::viewer_state workbench::viewer_now;
+
+const float workbench::viewer_zoom_levels [ viewer_zoom_count ] = { 1.5f, 3.1f, 6.25f, 12.5f, 25.0f, 33.3f, 50.0f, 66.7f, 100.0f, 200.0f, 400.0f, 800.0f, 1600.0f, 3200.0f };
+
+const char* const workbench::viewer_channel_names [ static_cast < int32_t > ( viewer_channel::COUNT ) ] = { "rgb", "red", "green", "blue", "alpha", "straight" };
 
 draw::rect workbench::viewer_fit ( draw::rect area, float width, float height, float margin ) {
 	float room_w = area.w - margin * 2.0f;
@@ -206,18 +213,58 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
 
+	if ( open ) {
+		draw::rect strip = studio::cut_top ( body, studio::px ( viewer_options_height ) );
+
+		viewer_options ( strip, *open );
+		studio::divider_across ( strip.x, strip.y + strip.h - 1.0f, strip.w );
+	}
+
 	draw::rect stage = open && viewer_now.angles && open->angles.count ( ) >= 2 ? viewer_angles ( body, *open ) : body;
-	draw::rect canvas = viewer_fit ( stage, open ? static_cast < float > ( open->width ) : 1920.0f, open ? static_cast < float > ( open->height ) : 1080.0f, studio::px ( 16.0f ) );
+	draw::rect across { };
+	draw::rect down { };
+
+	if ( open && viewer_now.rulers ) {
+		across = studio::cut_top ( stage, studio::px ( viewer_ruler_size ) );
+		down = studio::cut_left ( stage, studio::px ( viewer_ruler_size ) );
+		across.x = down.x + down.w;
+		across.w = stage.w;
+	}
+
+	float margin = studio::px ( 16.0f );
+	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
+	draw::rect kept_clip = target.clip;
+
+	if ( open && studio::stage_over ( stage ) && studio::stage_now.mouse.wheel != 0.0f && !studio::stage_now.mouse.wheel_shift ) {
+		viewer_zoom_at ( stage, *open, viewer_zoom_next ( base::most ( viewer_now.scale, 0.001f ), studio::stage_now.mouse.wheel > 0.0f ? 1 : -1 ), studio::stage_now.mouse.x, studio::stage_now.mouse.y, margin );
+		canvas = viewer_place ( stage, *open, margin );
+	}
+
+	uint64_t pan = studio::stage_id ( "viewer_pan" );
+
+	if ( open && viewer_now.zoom > 0.0f && viewer_now.dragging_guide < 0 && studio::stage_drag ( pan, stage ) ) {
+		if ( !studio::stage_now.mouse.pressed ) {
+			viewer_now.center_x -= ( studio::stage_now.mouse.x - viewer_now.pan_from_x ) / base::most ( viewer_now.scale, 0.0001f );
+			viewer_now.center_y -= ( studio::stage_now.mouse.y - viewer_now.pan_from_y ) / base::most ( viewer_now.scale, 0.0001f );
+			canvas = viewer_place ( stage, *open, margin );
+		}
+
+		viewer_now.pan_from_x = studio::stage_now.mouse.x;
+		viewer_now.pan_from_y = studio::stage_now.mouse.y;
+	}
+
+	target.clip = draw::overlap ( kept_clip, stage );
 
 	if ( canvas.w > 0.0f ) {
 		draw::fill ( target, canvas, draw::from_hex ( 0x000000 ) );
 		draw::outline_round ( target, draw::inset ( canvas, -1.0f ), 0.0f, 1.0f, studio::ink ( studio::tone::LINE ) );
 
 		if ( open ) {
-			int32_t view_w = static_cast < int32_t > ( canvas.w );
-			int32_t view_h = static_cast < int32_t > ( canvas.h );
+			int32_t view_w = static_cast < int32_t > ( base::least ( canvas.w, static_cast < float > ( open->width ) ) );
+			int32_t view_h = static_cast < int32_t > ( base::least ( canvas.h, static_cast < float > ( open->height ) ) );
 			int64_t index = preview_index ( *open, open->time );
-			preview_frame* cached = preview_find ( *open, index, view_w, view_h );
+			bool plain = viewer_plain ( );
+			preview_frame* cached = plain ? preview_find ( *open, index, view_w, view_h ) : nullptr;
 			bool scrubbing = studio::stage_now.held == studio::stage_id ( "timeline_scrub" );
 
 			preview_now.view_w = view_w;
@@ -252,16 +299,22 @@ void workbench::viewer_view ( draw::rect area ) {
 					viewer_now.time = moment;
 				}
 
-				if ( !viewer_now.rough && viewer_now.shown == open->id && viewer_now.time == moment && viewer_now.stamp == preview_key ( ) ) {
+				if ( plain && !viewer_now.rough && viewer_now.shown == open->id && viewer_now.time == moment && viewer_now.stamp == preview_key ( ) ) {
 					preview_store ( *open, index, viewer_now.frame, view_w, view_h );
 					cached = preview_find ( *open, index, view_w, view_h );
 				}
 			}
 
-			if ( cached )
+			const draw::canvas& source = viewer_now.snapshot_shown && viewer_now.snapshot.width > 0 ? viewer_now.snapshot : viewer_now.frame;
+
+			if ( cached ) {
 				preview_show ( *cached, target, canvas );
-			else
-				draw::canvas_show ( viewer_now.frame, target, canvas );
+			} else if ( viewer_now.channel != viewer_channel::RGB || viewer_now.exposure != 0.0f || viewer_now.boundary ) {
+				viewer_display_build ( source );
+				draw::canvas_show ( viewer_now.display, target, canvas );
+			} else {
+				draw::canvas_show ( source, target, canvas );
+			}
 
 			if ( preview_now.region && open->width > 0 && open->height > 0 ) {
 				float sx = canvas.w / static_cast < float > ( open->width );
@@ -275,6 +328,11 @@ void workbench::viewer_view ( draw::rect area ) {
 			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
 		}
 	}
+
+	target.clip = kept_clip;
+
+	if ( open )
+		viewer_overlays ( stage, across, down, *open );
 
 	studio::divider_across ( bar.x, bar.y, bar.w );
 	viewer_transport ( bar );

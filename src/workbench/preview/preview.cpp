@@ -27,6 +27,8 @@ uint64_t workbench::preview_key ( ) {
 	if ( !preview_now.drafts )
 		key ^= 0xc2b2ae3d27d4eb4full;
 
+	key ^= static_cast < uint64_t > ( preview_now.resolution ) * 0x27d4eb2f165667c5ull;
+
 	return key;
 }
 
@@ -97,6 +99,12 @@ void workbench::preview_store ( const comp::composition& open, int64_t frame, co
 }
 
 void workbench::preview_show ( const preview_frame& cached, draw::surface& target, draw::rect area ) {
+	if ( static_cast < int32_t > ( area.w ) != cached.width || static_cast < int32_t > ( area.h ) != cached.height ) {
+		preview_show_scaled ( cached, target, area );
+
+		return;
+	}
+
 	int32_t left = static_cast < int32_t > ( area.x );
 	int32_t top = static_cast < int32_t > ( area.y );
 	int32_t x0 = base::most ( left, base::most ( static_cast < int32_t > ( target.clip.x ), 0 ) );
@@ -111,9 +119,31 @@ void workbench::preview_show ( const preview_frame& cached, draw::surface& targe
 		base::copy ( target.pixels.data ( ) + y * target.width + x0, cached.pixels.data ( ) + ( y - top ) * cached.width + ( x0 - left ), static_cast < size_t > ( x1 - x0 ) * 4 );
 }
 
+void workbench::preview_show_scaled ( const preview_frame& cached, draw::surface& target, draw::rect area ) {
+	draw::rect seen = draw::overlap ( area, target.clip );
+	int32_t x0 = base::most ( static_cast < int32_t > ( seen.x ), 0 );
+	int32_t y0 = base::most ( static_cast < int32_t > ( seen.y ), 0 );
+	int32_t x1 = base::least ( static_cast < int32_t > ( seen.x + seen.w ), target.width );
+	int32_t y1 = base::least ( static_cast < int32_t > ( seen.y + seen.h ), target.height );
+	float step_x = static_cast < float > ( cached.width ) / base::most ( area.w, 1.0f );
+	float step_y = static_cast < float > ( cached.height ) / base::most ( area.h, 1.0f );
+
+	for ( int32_t y = y0; y < y1; y++ ) {
+		int32_t sy = base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( y ) + 0.5f - area.y ) * step_y ), 0, cached.height - 1 );
+		const uint32_t* row = cached.pixels.data ( ) + static_cast < int64_t > ( sy ) * cached.width;
+		uint32_t* out = target.pixels.data ( ) + static_cast < int64_t > ( y ) * target.width;
+
+		for ( int32_t x = x0; x < x1; x++ )
+			out [ x ] = row [ base::clamp ( static_cast < int32_t > ( ( static_cast < float > ( x ) + 0.5f - area.x ) * step_x ), 0, cached.width - 1 ) ];
+	}
+}
+
 float workbench::preview_draft ( const comp::composition& open ) {
 	int32_t width = preview_now.view_w;
 	int32_t height = preview_now.view_h;
+
+	if ( preview_now.resolution > 0 )
+		return preview_now.region || !comp::compose_draftable ( open, true ) ? 1.0f : 1.0f / static_cast < float > ( preview_now.resolution );
 
 	if ( !preview_now.drafts || preview_now.region || width <= 0 || height <= 0 || !comp::compose_draftable ( open ) )
 		return 1.0f;

@@ -5,6 +5,16 @@
 #include "comp/composition/composition.h"
 
 namespace workbench {
+	enum class viewer_channel : int32_t {
+		RGB,
+		RED,
+		GREEN,
+		BLUE,
+		ALPHA,
+		STRAIGHT,
+		COUNT
+	};
+
 	struct viewer_state {
 		draw::canvas frame;
 		uint64_t shown = 0;
@@ -12,7 +22,36 @@ namespace workbench {
 		double time = -1.0;
 		bool angles = false;
 		bool rough = false;
+		float zoom = 0.0f;
+		float center_x = -1.0f;
+		float center_y = -1.0f;
+		viewer_channel channel = viewer_channel::RGB;
+		float exposure = 0.0f;
+		bool boundary = false;
+		bool rulers = false;
+		bool guides_shown = true;
+		bool grid = false;
+		bool thirds = false;
+		bool safe = false;
+		float grid_step = 100.0f;
+		base::list < float > guides_x;
+		base::list < float > guides_y;
+		draw::canvas snapshot;
+		bool snapshot_shown = false;
+		draw::canvas display;
+		draw::rect canvas;
+		float scale = 1.0f;
+		int32_t dragging_guide = -1;
+		bool dragging_across = false;
+		float pan_from_x = 0.0f;
+		float pan_from_y = 0.0f;
 	};
+
+	constexpr int32_t viewer_zoom_count = 14;
+
+	extern const float viewer_zoom_levels [ viewer_zoom_count ];
+
+	extern const char* const viewer_channel_names [ static_cast < int32_t > ( viewer_channel::COUNT ) ];
 
 	extern viewer_state viewer_now;
 

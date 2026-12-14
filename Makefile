@@ -429,6 +429,7 @@ SOURCES = \
 	src/proof/studio_proof/studio_proof.cpp \
 	src/proof/svg_proof/svg_proof.cpp \
 	src/proof/text_proof/text_proof.cpp \
+	src/proof/viewer_proof/viewer_proof.cpp \
 	src/proof/vorbis_proof/vorbis_proof.cpp \
 	src/proof/vp8_proof/vp8_proof.cpp \
 	src/proof/vp9_proof/vp9_proof.cpp \
@@ -452,6 +453,7 @@ SOURCES = \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
 	src/studio/view_actions/view_actions.cpp \
+	src/studio/viewer_actions/viewer_actions.cpp \
 	src/studio/watch/watch.cpp \
 	src/studio/widgets/button/button.cpp \
 	src/studio/widgets/field/field.cpp \
@@ -484,7 +486,10 @@ SOURCES = \
 	src/workbench/views/timeline_lines/timeline_lines.cpp \
 	src/workbench/views/timeline_tools/timeline_tools.cpp \
 	src/workbench/views/tracker/tracker.cpp \
-	src/workbench/views/viewer/viewer.cpp
+	src/workbench/views/viewer/viewer.cpp \
+	src/workbench/views/viewer_display/viewer_display.cpp \
+	src/workbench/views/viewer_options/viewer_options.cpp \
+	src/workbench/views/viewer_overlay/viewer_overlay.cpp
 
 HEADERS = \
 	src/actions/args/args.h \
@@ -910,6 +915,7 @@ HEADERS = \
 	src/proof/studio_proof/studio_proof.h \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
+	src/proof/viewer_proof/viewer_proof.h \
 	src/proof/vorbis_lsp_samples/vorbis_lsp_samples.h \
 	src/proof/vorbis_proof/vorbis_proof.h \
 	src/proof/vorbis_samples/vorbis_samples.h \
@@ -939,6 +945,7 @@ HEADERS = \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
 	src/studio/view_actions/view_actions.h \
+	src/studio/viewer_actions/viewer_actions.h \
 	src/studio/watch/watch.h \
 	src/studio/widgets/button/button.h \
 	src/studio/widgets/field/field.h \
@@ -971,7 +978,10 @@ HEADERS = \
 	src/workbench/views/timeline_lines/timeline_lines.h \
 	src/workbench/views/timeline_tools/timeline_tools.h \
 	src/workbench/views/tracker/tracker.h \
-	src/workbench/views/viewer/viewer.h
+	src/workbench/views/viewer/viewer.h \
+	src/workbench/views/viewer_display/viewer_display.h \
+	src/workbench/views/viewer_options/viewer_options.h \
+	src/workbench/views/viewer_overlay/viewer_overlay.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
 

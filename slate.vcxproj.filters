@@ -1351,6 +1351,9 @@
     <Filter Include="src\proof\text_proof">
       <UniqueIdentifier>{0DEB6757-527F-4509-AE79-ACADF631682B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\viewer_proof">
+      <UniqueIdentifier>{8DE45CE0-2CC4-41FB-B35A-C339927FDFDA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\vorbis_lsp_samples">
       <UniqueIdentifier>{A1AE40E1-BA67-4907-A45F-C0F34930CED5}</UniqueIdentifier>
     </Filter>
@@ -1440,6 +1443,9 @@
     </Filter>
     <Filter Include="src\studio\view_actions">
       <UniqueIdentifier>{2D1C67F6-A79E-4206-8C39-03F8DD9D936A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\viewer_actions">
+      <UniqueIdentifier>{88E81DA8-9EA7-499F-BFDE-88CDDA060717}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\watch">
       <UniqueIdentifier>{99F1462C-2CD0-4694-BDE3-0F5B9C4ABA12}</UniqueIdentifier>
@@ -1551,6 +1557,15 @@
     </Filter>
     <Filter Include="src\workbench\views\viewer">
       <UniqueIdentifier>{22297595-6E69-4076-AAC8-9A29A0780E30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer_display">
+      <UniqueIdentifier>{7620E524-7507-48E6-8693-162514D6ECF0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer_options">
+      <UniqueIdentifier>{3F1F468A-A7D3-4678-A23C-60137773CE3A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer_overlay">
+      <UniqueIdentifier>{4A8077EE-BE8C-4F07-A94A-3B2D219DD555}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -2721,6 +2736,9 @@
     <ClCompile Include="src\proof\text_proof\text_proof.cpp">
       <Filter>src\proof\text_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\viewer_proof\viewer_proof.cpp">
+      <Filter>src\proof\viewer_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\vorbis_proof\vorbis_proof.cpp">
       <Filter>src\proof\vorbis_proof</Filter>
     </ClCompile>
@@ -2789,6 +2807,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\view_actions\view_actions.cpp">
       <Filter>src\studio\view_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\viewer_actions\viewer_actions.cpp">
+      <Filter>src\studio\viewer_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\watch\watch.cpp">
       <Filter>src\studio\watch</Filter>
@@ -2888,6 +2909,15 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp">
       <Filter>src\workbench\views\viewer</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp">
+      <Filter>src\workbench\views\viewer_display</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp">
+      <Filter>src\workbench\views\viewer_options</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp">
+      <Filter>src\workbench\views\viewer_overlay</Filter>
     </ClCompile>
     <ClInclude Include="src\actions\args\args.h">
       <Filter>src\actions\args</Filter>
@@ -4158,6 +4188,9 @@
     <ClInclude Include="src\proof\text_proof\text_proof.h">
       <Filter>src\proof\text_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\viewer_proof\viewer_proof.h">
+      <Filter>src\proof\viewer_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\vorbis_lsp_samples\vorbis_lsp_samples.h">
       <Filter>src\proof\vorbis_lsp_samples</Filter>
     </ClInclude>
@@ -4244,6 +4277,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\view_actions\view_actions.h">
       <Filter>src\studio\view_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\viewer_actions\viewer_actions.h">
+      <Filter>src\studio\viewer_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\watch\watch.h">
       <Filter>src\studio\watch</Filter>
@@ -4343,6 +4379,15 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer\viewer.h">
       <Filter>src\workbench\views\viewer</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h">
+      <Filter>src\workbench\views\viewer_display</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h">
+      <Filter>src\workbench\views\viewer_options</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h">
+      <Filter>src\workbench\views\viewer_overlay</Filter>
     </ClInclude>
     <ResourceCompile Include="assets\slate.rc">
       <Filter>assets</Filter>

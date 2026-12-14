@@ -26,6 +26,7 @@
 #include "proof/bus_proof/bus_proof.h"
 #include "proof/pulse_proof/pulse_proof.h"
 #include "proof/preview_proof/preview_proof.h"
+#include "proof/viewer_proof/viewer_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -208,6 +209,7 @@ const proof::entry proof::entries [ ] = {
 	{ "drafts_compose_smaller", drafts_compose_smaller },
 	{ "moving_previews_adapt_and_slice", moving_previews_adapt_and_slice },
 	{ "drafts_halve_footage", drafts_halve_footage },
+	{ "viewer_controls_change_the_view", viewer_controls_change_the_view },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },
