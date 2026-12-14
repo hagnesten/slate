@@ -45,6 +45,7 @@
     <ClCompile Include="src\actions\fill_actions\fill_actions.cpp" />
     <ClCompile Include="src\actions\font_actions\font_actions.cpp" />
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp" />
+    <ClCompile Include="src\actions\handle_actions\handle_actions.cpp" />
     <ClCompile Include="src\actions\join_actions\join_actions.cpp" />
     <ClCompile Include="src\actions\layer_actions\layer_actions.cpp" />
     <ClCompile Include="src\actions\listen_actions\listen_actions.cpp" />
@@ -98,6 +99,7 @@
     <ClCompile Include="src\comp\effect\effect.cpp" />
     <ClCompile Include="src\comp\fill\fill.cpp" />
     <ClCompile Include="src\comp\footage\footage.cpp" />
+    <ClCompile Include="src\comp\handles\handles.cpp" />
     <ClCompile Include="src\comp\layer\layer.cpp" />
     <ClCompile Include="src\comp\letters\letters.cpp" />
     <ClCompile Include="src\comp\look\look.cpp" />
@@ -476,6 +478,7 @@
     <ClCompile Include="src\workbench\views\tracker\tracker.cpp" />
     <ClCompile Include="src\workbench\views\viewer\viewer.cpp" />
     <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp" />
+    <ClCompile Include="src\workbench\views\viewer_handles\viewer_handles.cpp" />
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp" />
     <ClCompile Include="src\workbench\views\viewer_overlay\viewer_overlay.cpp" />
     <ClCompile Include="src\workbench\views\viewer_panes\viewer_panes.cpp" />
@@ -499,6 +502,7 @@
     <ClInclude Include="src\actions\fill_actions\fill_actions.h" />
     <ClInclude Include="src\actions\font_actions\font_actions.h" />
     <ClInclude Include="src\actions\footage_actions\footage_actions.h" />
+    <ClInclude Include="src\actions\handle_actions\handle_actions.h" />
     <ClInclude Include="src\actions\join_actions\join_actions.h" />
     <ClInclude Include="src\actions\layer_actions\layer_actions.h" />
     <ClInclude Include="src\actions\listen_actions\listen_actions.h" />
@@ -554,6 +558,7 @@
     <ClInclude Include="src\comp\effect\effect.h" />
     <ClInclude Include="src\comp\fill\fill.h" />
     <ClInclude Include="src\comp\footage\footage.h" />
+    <ClInclude Include="src\comp\handles\handles.h" />
     <ClInclude Include="src\comp\layer\layer.h" />
     <ClInclude Include="src\comp\letters\letters.h" />
     <ClInclude Include="src\comp\look\look.h" />
@@ -970,6 +975,7 @@
     <ClInclude Include="src\workbench\views\tracker\tracker.h" />
     <ClInclude Include="src\workbench\views\viewer\viewer.h" />
     <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h" />
+    <ClInclude Include="src\workbench\views\viewer_handles\viewer_handles.h" />
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h" />
     <ClInclude Include="src\workbench\views\viewer_overlay\viewer_overlay.h" />
     <ClInclude Include="src\workbench\views\viewer_panes\viewer_panes.h" />

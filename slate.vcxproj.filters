@@ -64,6 +64,9 @@
     <Filter Include="src\actions\footage_actions">
       <UniqueIdentifier>{A14B5E9A-826D-4F4F-992E-CC73F12F3114}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\actions\handle_actions">
+      <UniqueIdentifier>{574B10C3-3C79-473F-B8E7-92CA99A1E2CE}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\actions\join_actions">
       <UniqueIdentifier>{D9357CC8-B8FE-465C-B308-84171EC2FB9E}</UniqueIdentifier>
     </Filter>
@@ -240,6 +243,9 @@
     </Filter>
     <Filter Include="src\comp\footage">
       <UniqueIdentifier>{3C9EAF87-3163-431F-A471-B919602F51C9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\comp\handles">
+      <UniqueIdentifier>{ED8A1FE3-D6F7-40E1-8679-33C34E12D89B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\comp\layer">
       <UniqueIdentifier>{045650C3-554F-4876-A262-5155EE277A5D}</UniqueIdentifier>
@@ -1564,6 +1570,9 @@
     <Filter Include="src\workbench\views\viewer_display">
       <UniqueIdentifier>{7620E524-7507-48E6-8693-162514D6ECF0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\viewer_handles">
+      <UniqueIdentifier>{E2E98CB3-DC58-4F29-9F1D-08BFBFB02096}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\viewer_options">
       <UniqueIdentifier>{3F1F468A-A7D3-4678-A23C-60137773CE3A}</UniqueIdentifier>
     </Filter>
@@ -1628,6 +1637,9 @@
     </ClCompile>
     <ClCompile Include="src\actions\footage_actions\footage_actions.cpp">
       <Filter>src\actions\footage_actions</Filter>
+    </ClCompile>
+    <ClCompile Include="src\actions\handle_actions\handle_actions.cpp">
+      <Filter>src\actions\handle_actions</Filter>
     </ClCompile>
     <ClCompile Include="src\actions\join_actions\join_actions.cpp">
       <Filter>src\actions\join_actions</Filter>
@@ -1787,6 +1799,9 @@
     </ClCompile>
     <ClCompile Include="src\comp\footage\footage.cpp">
       <Filter>src\comp\footage</Filter>
+    </ClCompile>
+    <ClCompile Include="src\comp\handles\handles.cpp">
+      <Filter>src\comp\handles</Filter>
     </ClCompile>
     <ClCompile Include="src\comp\layer\layer.cpp">
       <Filter>src\comp\layer</Filter>
@@ -2922,6 +2937,9 @@
     <ClCompile Include="src\workbench\views\viewer_display\viewer_display.cpp">
       <Filter>src\workbench\views\viewer_display</Filter>
     </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_handles\viewer_handles.cpp">
+      <Filter>src\workbench\views\viewer_handles</Filter>
+    </ClCompile>
     <ClCompile Include="src\workbench\views\viewer_options\viewer_options.cpp">
       <Filter>src\workbench\views\viewer_options</Filter>
     </ClCompile>
@@ -2984,6 +3002,9 @@
     </ClInclude>
     <ClInclude Include="src\actions\footage_actions\footage_actions.h">
       <Filter>src\actions\footage_actions</Filter>
+    </ClInclude>
+    <ClInclude Include="src\actions\handle_actions\handle_actions.h">
+      <Filter>src\actions\handle_actions</Filter>
     </ClInclude>
     <ClInclude Include="src\actions\join_actions\join_actions.h">
       <Filter>src\actions\join_actions</Filter>
@@ -3149,6 +3170,9 @@
     </ClInclude>
     <ClInclude Include="src\comp\footage\footage.h">
       <Filter>src\comp\footage</Filter>
+    </ClInclude>
+    <ClInclude Include="src\comp\handles\handles.h">
+      <Filter>src\comp\handles</Filter>
     </ClInclude>
     <ClInclude Include="src\comp\layer\layer.h">
       <Filter>src\comp\layer</Filter>
@@ -4397,6 +4421,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_display\viewer_display.h">
       <Filter>src\workbench\views\viewer_display</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_handles\viewer_handles.h">
+      <Filter>src\workbench\views\viewer_handles</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_options\viewer_options.h">
       <Filter>src\workbench\views\viewer_options</Filter>

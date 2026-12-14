@@ -4,6 +4,7 @@
 #include "draw/canvas/canvas.h"
 #include "comp/composition/composition.h"
 #include "comp/look/look.h"
+#include "comp/handles/handles.h"
 
 namespace workbench {
 	enum class viewer_channel : int32_t {
@@ -53,6 +54,12 @@ namespace workbench {
 		uint64_t side_stamps [ 4 ] = { };
 		double side_times [ 4 ] = { -1.0, -1.0, -1.0, -1.0 };
 		uint64_t side_shown [ 4 ] = { };
+		comp::handle_kind grabbed = comp::handle_kind::NONE;
+		uint64_t grabbed_layer = 0;
+		float grab_x = 0.0f;
+		float grab_y = 0.0f;
+		bool grab_marked = false;
+		comp::grip grab_start;
 	};
 
 	constexpr int32_t viewer_zoom_count = 14;

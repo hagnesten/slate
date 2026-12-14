@@ -58,6 +58,7 @@ SOURCES = \
 	src/actions/fill_actions/fill_actions.cpp \
 	src/actions/font_actions/font_actions.cpp \
 	src/actions/footage_actions/footage_actions.cpp \
+	src/actions/handle_actions/handle_actions.cpp \
 	src/actions/join_actions/join_actions.cpp \
 	src/actions/layer_actions/layer_actions.cpp \
 	src/actions/listen_actions/listen_actions.cpp \
@@ -111,6 +112,7 @@ SOURCES = \
 	src/comp/effect/effect.cpp \
 	src/comp/fill/fill.cpp \
 	src/comp/footage/footage.cpp \
+	src/comp/handles/handles.cpp \
 	src/comp/layer/layer.cpp \
 	src/comp/letters/letters.cpp \
 	src/comp/look/look.cpp \
@@ -489,6 +491,7 @@ SOURCES = \
 	src/workbench/views/tracker/tracker.cpp \
 	src/workbench/views/viewer/viewer.cpp \
 	src/workbench/views/viewer_display/viewer_display.cpp \
+	src/workbench/views/viewer_handles/viewer_handles.cpp \
 	src/workbench/views/viewer_options/viewer_options.cpp \
 	src/workbench/views/viewer_overlay/viewer_overlay.cpp \
 	src/workbench/views/viewer_panes/viewer_panes.cpp
@@ -512,6 +515,7 @@ HEADERS = \
 	src/actions/fill_actions/fill_actions.h \
 	src/actions/font_actions/font_actions.h \
 	src/actions/footage_actions/footage_actions.h \
+	src/actions/handle_actions/handle_actions.h \
 	src/actions/join_actions/join_actions.h \
 	src/actions/layer_actions/layer_actions.h \
 	src/actions/listen_actions/listen_actions.h \
@@ -567,6 +571,7 @@ HEADERS = \
 	src/comp/effect/effect.h \
 	src/comp/fill/fill.h \
 	src/comp/footage/footage.h \
+	src/comp/handles/handles.h \
 	src/comp/layer/layer.h \
 	src/comp/letters/letters.h \
 	src/comp/look/look.h \
@@ -983,6 +988,7 @@ HEADERS = \
 	src/workbench/views/tracker/tracker.h \
 	src/workbench/views/viewer/viewer.h \
 	src/workbench/views/viewer_display/viewer_display.h \
+	src/workbench/views/viewer_handles/viewer_handles.h \
 	src/workbench/views/viewer_options/viewer_options.h \
 	src/workbench/views/viewer_overlay/viewer_overlay.h \
 	src/workbench/views/viewer_panes/viewer_panes.h

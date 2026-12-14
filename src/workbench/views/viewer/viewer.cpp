@@ -15,6 +15,7 @@
 #include "workbench/views/viewer_overlay/viewer_overlay.h"
 #include "workbench/views/viewer_options/viewer_options.h"
 #include "workbench/views/viewer_panes/viewer_panes.h"
+#include "workbench/views/viewer_handles/viewer_handles.h"
 #include "comp/footage/footage.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
@@ -243,6 +244,9 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
 	draw::rect kept_clip = target.clip;
 
+	if ( open && canvas.w > 0.0f )
+		viewer_handles ( stage, *open );
+
 	if ( orbiting )
 		viewer_orbit ( stage );
 
@@ -335,6 +339,11 @@ void workbench::viewer_view ( draw::rect area ) {
 				studio::stage_mark ( studio::stage_id ( "viewer_region" ), box );
 				draw::outline_round ( target, draw::overlap ( box, canvas ), 0.0f, 1.0f, studio::ink ( studio::tone::ACCENT ) );
 			}
+
+			comp::layer* chosen = viewer_now.snapshot_shown ? nullptr : viewer_selected ( *open );
+
+			if ( chosen )
+				viewer_handles_draw ( *open, *chosen );
 		} else {
 			studio::pane_hint_in ( canvas, "No composition open", "Create one from the Bin or drop media here", draw::from_hex ( 0xA3AAB2 ), draw::from_hex ( 0x6B737C ) );
 		}

@@ -9,6 +9,12 @@
 #include "base/math/math.h"
 #include "comp/look/look.h"
 #include "studio/command/command.h"
+#include "studio/stage/stage.h"
+#include "studio/frame/frame.h"
+#include "comp/layer/layer.h"
+#include "comp/property/property.h"
+#include "actions/registry/registry.h"
+#include "base/strings/strings.h"
 
 bool proof::viewer_controls_change_the_view ( ) {
 	base::writer out;
@@ -184,4 +190,232 @@ bool proof::viewer_3d_views_look_around ( ) {
 	comp::project_reset ( );
 
 	return chosen && flat_front && edge_on && orbited && untouched && keyed && laid && refused && narrowed && keys && front_key;
+}
+
+void proof::viewer_frame ( draw::surface& page, float x, float y, bool down, bool pressed, bool released, bool shift, double time ) {
+	studio::pointer mouse;
+
+	mouse.inside = true;
+	mouse.x = x;
+	mouse.y = y;
+	mouse.down = down;
+	mouse.pressed = pressed;
+	mouse.released = released;
+	mouse.shift = shift;
+	studio::stage_begin ( page, mouse, time );
+	studio::frame_draw ( );
+	studio::stage_end ( );
+}
+
+void proof::viewer_drag ( draw::surface& page, float x, float y, float to_x, float to_y, bool shift, double time ) {
+	viewer_frame ( page, x, y, true, true, false, shift, time );
+	viewer_frame ( page, ( x + to_x ) * 0.5f, ( y + to_y ) * 0.5f, true, false, false, shift, time + 0.01 );
+	viewer_frame ( page, to_x, to_y, true, false, false, shift, time + 0.02 );
+	viewer_frame ( page, to_x, to_y, false, false, true, shift, time + 0.03 );
+	viewer_frame ( page, to_x, to_y, false, false, false, shift, time + 0.04 );
+}
+
+bool proof::viewer_corner ( const comp::composition& open, const char* name, comp::handle_kind kind, float& x, float& y ) {
+	const comp::layer* found = nullptr;
+	float lx = 0.0f;
+
+	for ( const comp::layer& each : open.layers )
+		if ( base::equal ( each.name.get ( ), name ) )
+			found = &each;
+	float ly = 0.0f;
+
+	if ( !found )
+		return false;
+
+	comp::handle_spot ( *found, kind, lx, ly );
+	draw::affine_apply ( comp::layer_place ( open, *found, open.time ), lx, ly, x, y );
+
+	return true;
+}
+
+bool proof::viewer_handles_drag_layers ( ) {
+	base::writer out;
+	studio::frame_state kept_frame = studio::frame_now;
+	workbench::viewer_state kept = workbench::viewer_now;
+
+	comp::project_reset ( );
+	studio::stage_forget ( );
+	workbench::viewer_now = workbench::viewer_state ( );
+
+	comp::composition* open = actions::script_run ( "comp_create name=Hand width=400 height=300\nlayer_add_solid name=Box color=#c04848 width=100 height=50\nproperty_set property=position value=200,150", out ) == 0 ? comp::project_find ( "Hand" ) : nullptr;
+	comp::layer* box = open ? comp::composition_find ( *open, "Box" ) : nullptr;
+
+	if ( !open || !box )
+		return false;
+
+	comp::grip now;
+	float x = 0.0f;
+	float y = 0.0f;
+	int32_t steps = comp::history_now.past.count ( );
+	bool moved = actions::script_run ( "layer_handle layer=Box handle=move from_x=200 from_y=150 to_x=230 to_y=170", out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	moved = moved && now.position [ 0 ] == 230.0f && now.position [ 1 ] == 170.0f && comp::history_now.past.count ( ) == steps + 1;
+
+	bool stretched = actions::script_run ( "layer_handle layer=Box handle=right from_x=280 from_y=170 to_x=330 to_y=170", out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	stretched = stretched && base::absolute ( now.scale [ 0 ] - 200.0f ) < 0.01f && now.scale [ 1 ] == 100.0f;
+
+	bool turned = actions::script_run ( "layer_handle layer=Box handle=rotate from_x=330 from_y=170 to_x=230 to_y=270", out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	turned = turned && base::absolute ( now.rotation [ 0 ] - 90.0f ) < 0.01f;
+	viewer_corner ( *open, "Box", comp::handle_kind::RIGHT, x, y );
+
+	base::writer line;
+
+	line.add ( "layer_handle layer=Box handle=right from_x=" ).fixed ( x, 4 ).add ( " from_y=" ).fixed ( y, 4 ).add ( " to_x=" ).fixed ( x + ( x - now.position [ 0 ] ) * 0.5f, 4 ).add ( " to_y=" ).fixed ( y + ( y - now.position [ 1 ] ) * 0.5f, 4 );
+
+	bool rotated_scale = actions::script_run ( line.get ( ), out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	rotated_scale = rotated_scale && base::absolute ( now.scale [ 0 ] - 300.0f ) < 0.05f && base::absolute ( now.scale [ 1 ] - 100.0f ) < 0.05f;
+	viewer_corner ( *open, "Box", comp::handle_kind::BOTTOM_RIGHT, x, y );
+	line.clear ( );
+	line.add ( "layer_handle layer=Box handle=bottom_right even=true from_x=" ).fixed ( x, 4 ).add ( " from_y=" ).fixed ( y, 4 ).add ( " to_x=" ).fixed ( now.position [ 0 ] + ( x - now.position [ 0 ] ) * 1.2f + 5.0f, 4 ).add ( " to_y=" ).fixed ( now.position [ 1 ] + ( y - now.position [ 1 ] ) * 1.2f - 3.0f, 4 );
+
+	bool even = actions::script_run ( line.get ( ), out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	even = even && base::absolute ( now.scale [ 0 ] / now.scale [ 1 ] - 3.0f ) < 0.001f && now.scale [ 0 ] > 300.0f;
+
+	float corner_x = 0.0f;
+	float corner_y = 0.0f;
+	float before_x = now.position [ 0 ];
+	float before_y = now.position [ 1 ];
+
+	viewer_corner ( *open, "Box", comp::handle_kind::TOP_LEFT, corner_x, corner_y );
+	line.clear ( );
+	line.add ( "layer_handle layer=Box handle=anchor from_x=" ).fixed ( before_x, 4 ).add ( " from_y=" ).fixed ( before_y, 4 ).add ( " to_x=" ).fixed ( before_x + 10.0f, 4 ).add ( " to_y=" ).fixed ( before_y + 4.0f, 4 );
+
+	bool anchored = actions::script_run ( line.get ( ), out ) == 0;
+
+	comp::grip_read ( *open, *box, open->time, now );
+	viewer_corner ( *open, "Box", comp::handle_kind::TOP_LEFT, x, y );
+	anchored = anchored && base::absolute ( x - corner_x ) < 0.01f && base::absolute ( y - corner_y ) < 0.01f && base::absolute ( now.position [ 0 ] - before_x - 10.0f ) < 0.001f && base::absolute ( now.position [ 1 ] - before_y - 4.0f ) < 0.001f;
+
+	comp::grip_read ( *open, *box, open->time, now );
+
+	float undo_x = now.position [ 0 ];
+	bool undone = actions::script_run ( "layer_handle layer=Box to_x=0 to_y=0 from_x=10 from_y=0", out ) == 0 && comp::history_undo ( );
+
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+	undone = undone && now.position [ 0 ] == undo_x;
+
+	bool keyed = actions::script_run ( "key_add layer=Box property=position time=0\ncomp_time time=0.5\nlayer_handle layer=Box from_x=0 from_y=0 to_x=20 to_y=0", out ) == 0;
+
+	box = comp::composition_find ( *open, "Box" );
+
+	const comp::property* place = box ? comp::layer_property ( *box, "position" ) : nullptr;
+
+	keyed = keyed && place && place->keys.count ( ) == 2 && place->keys [ 1 ].time == 0.5;
+	actions::script_run ( "comp_time time=0", out );
+
+	bool parented = actions::script_run ( "layer_add_solid name=Parent width=40 height=40\nproperty_set property=position value=100,100\nproperty_set property=scale value=200,200\nlayer_add_solid name=Kid width=20 height=20\nlayer_set layer=Kid parent=Parent\nlayer_handle layer=Kid from_x=0 from_y=0 to_x=20 to_y=10", out ) == 0;
+	comp::layer* kid = comp::composition_find ( *open, "Kid" );
+
+	if ( kid ) {
+		comp::grip start;
+		float kid_before [ 4 ] = { };
+
+		comp::grip_read ( *open, *kid, open->time, start );
+		comp::layer_value ( *open, *kid, "position", open->time, kid_before );
+		actions::script_run ( "layer_handle layer=Kid from_x=0 from_y=0 to_x=20 to_y=10", out );
+		kid = comp::composition_find ( *open, "Kid" );
+		comp::grip_read ( *open, *kid, open->time, now );
+		parented = parented && base::absolute ( now.position [ 0 ] - start.position [ 0 ] - 10.0f ) < 0.001f && base::absolute ( now.position [ 1 ] - start.position [ 1 ] - 5.0f ) < 0.001f;
+	} else {
+		parented = false;
+	}
+
+	bool refused = actions::script_run ( "layer_handle layer=Box handle=spin to_x=1 to_y=1", out ) == 1 && actions::script_run ( "layer_add_camera name=Eye\nlayer_handle layer=Eye to_x=1 to_y=1", out ) == 1 && actions::script_run ( "layer_set layer=Kid locked=true\nlayer_handle layer=Kid to_x=1 to_y=1", out ) == 1 && actions::script_run ( "layer_handle layer=Box", out ) == 1;
+
+	actions::script_run ( "layer_select layer=Box", out );
+	box = comp::composition_find ( *open, "Box" );
+	viewer_corner ( *open, "Box", comp::handle_kind::TOP_LEFT, x, y );
+	line.clear ( );
+	line.add ( "layer_handle_at x=" ).fixed ( x, 3 ).add ( " y=" ).fixed ( y, 3 );
+
+	base::json report;
+	base::writer error;
+	base::json args;
+
+	base::json_put ( args, "x", static_cast < double > ( x ) );
+	base::json_put ( args, "y", static_cast < double > ( y ) );
+
+	bool found = actions::registry_call ( "layer_handle_at", args, report, error ) && base::equal ( base::json_text ( report, "handle", "" ), "top_left" );
+
+	viewer_corner ( *open, "Box", comp::handle_kind::MOVE, x, y );
+	args = base::json ( );
+	base::json_put ( args, "x", static_cast < double > ( x ) );
+	base::json_put ( args, "y", static_cast < double > ( y ) );
+	found = found && actions::registry_call ( "layer_handle_at", args, report, error ) && base::equal ( base::json_text ( report, "layer", "" ), "Box" ) && base::equal ( base::json_text ( report, "handle", "" ), "move" );
+
+	draw::surface page;
+
+	actions::script_run ( "layer_set layer=Kid locked=false\nproperty_set layer=Box property=rotation value=0\nproperty_set layer=Box property=scale value=100,100\nproperty_set layer=Box property=anchor value=50,25\nlayer_select layer=Box", out );
+	studio::frame_now.active = studio::workspace::EDIT;
+	draw::surface_size ( page, 1920, 1080 );
+	viewer_frame ( page, 10.0f, 10.0f, false, false, false, false, 0.0 );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	float start_x = now.position [ 0 ];
+	float start_y = now.position [ 1 ];
+	float scale = workbench::viewer_now.scale;
+	float sx = workbench::viewer_screen_x ( start_x );
+	float sy = workbench::viewer_screen_y ( start_y );
+	int32_t before_drag = comp::history_now.past.count ( );
+
+	viewer_drag ( page, sx, sy, sx + 40.0f, sy + 20.0f, false, 0.1 );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	bool dragged = scale > 0.0f && base::absolute ( now.position [ 0 ] - start_x - 40.0f / scale ) < 0.01f && base::absolute ( now.position [ 1 ] - start_y - 20.0f / scale ) < 0.01f && comp::history_now.past.count ( ) == before_drag + 1 && comp::history_now.holding == 0;
+
+	start_x = now.position [ 0 ];
+	start_y = now.position [ 1 ];
+	sx = workbench::viewer_screen_x ( start_x );
+	sy = workbench::viewer_screen_y ( start_y );
+	viewer_drag ( page, sx, sy, sx + 30.0f, sy + 6.0f, true, 0.2 );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	bool shifted = base::absolute ( now.position [ 0 ] - start_x - 30.0f / scale ) < 0.01f && now.position [ 1 ] == start_y;
+
+	viewer_corner ( *open, "Box", comp::handle_kind::RIGHT, x, y );
+	sx = workbench::viewer_screen_x ( x );
+	sy = workbench::viewer_screen_y ( y );
+	viewer_drag ( page, sx, sy, sx + 50.0f * scale, sy, false, 0.3 );
+	box = comp::composition_find ( *open, "Box" );
+	comp::grip_read ( *open, *box, open->time, now );
+
+	bool hand_scaled = base::absolute ( now.scale [ 0 ] - 200.0f ) < 1.0f && now.scale [ 1 ] == 100.0f;
+	float empty_x = workbench::viewer_screen_x ( 390.0f );
+	float empty_y = workbench::viewer_screen_y ( 290.0f );
+
+	viewer_frame ( page, empty_x, empty_y, true, true, false, false, 0.4 );
+	viewer_frame ( page, empty_x, empty_y, false, false, true, false, 0.41 );
+
+	bool cleared = comp::project_now.selected == 0;
+
+	viewer_corner ( *open, "Box", comp::handle_kind::MOVE, x, y );
+	viewer_frame ( page, workbench::viewer_screen_x ( x ), workbench::viewer_screen_y ( y ), true, true, false, false, 0.5 );
+	viewer_frame ( page, workbench::viewer_screen_x ( x ), workbench::viewer_screen_y ( y ), false, false, true, false, 0.51 );
+
+	bool picked = box && comp::project_now.selected == box->id;
+
+	studio::frame_now = kept_frame;
+	workbench::viewer_now = kept;
+	studio::stage_forget ( );
+	comp::project_reset ( );
+
+	return moved && stretched && turned && rotated_scale && even && anchored && undone && keyed && parented && refused && found && dragged && shifted && hand_scaled && cleared && picked;
 }

@@ -108,7 +108,7 @@ void workbench::viewer_guides ( draw::rect stage, draw::rect across, draw::rect 
 		}
 	}
 
-	if ( now.dragging_guide < 0 && mouse.pressed && now.guides_shown && draw::inside ( stage, mouse.x, mouse.y ) ) {
+	if ( now.dragging_guide < 0 && mouse.pressed && studio::stage_now.held == 0 && now.guides_shown && draw::inside ( stage, mouse.x, mouse.y ) ) {
 		for ( int32_t i = 0; i < now.guides_y.count ( ) && now.dragging_guide < 0; i++ ) {
 			if ( base::absolute ( viewer_screen_y ( now.guides_y [ i ] ) - mouse.y ) <= reach ) {
 				now.dragging_guide = i;

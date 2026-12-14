@@ -43,6 +43,7 @@
 #include "actions/drive_actions/drive_actions.h"
 #include "actions/record_actions/record_actions.h"
 #include "actions/sketch_actions/sketch_actions.h"
+#include "actions/handle_actions/handle_actions.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 
@@ -140,6 +141,7 @@ void actions::registry_fill ( ) {
 	drive_actions_add ( );
 	record_actions_add ( );
 	sketch_actions_add ( );
+	handle_actions_add ( );
 
 	if ( registry_more )
 		registry_more ( );

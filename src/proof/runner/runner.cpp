@@ -211,6 +211,7 @@ const proof::entry proof::entries [ ] = {
 	{ "drafts_halve_footage", drafts_halve_footage },
 	{ "viewer_controls_change_the_view", viewer_controls_change_the_view },
 	{ "viewer_3d_views_look_around", viewer_3d_views_look_around },
+	{ "viewer_handles_drag_layers", viewer_handles_drag_layers },
 	{ "speed_budget_composition", speed_budget_composition },
 	{ "speed_budget_scrub", speed_budget_scrub },
 	{ "webm_renders_with_vp8", webm_renders_with_vp8 },
