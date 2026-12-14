@@ -2,9 +2,15 @@
 
 #include "draw/icons/icons.h"
 #include "comp/composition/composition.h"
+#include "workbench/views/timeline_lines/timeline_lines.h"
 
 namespace workbench {
 	constexpr float timeline_zoom_most = 64.0f;
+
+	struct timeline_spot {
+		uint64_t layer = 0;
+		draw::rect area;
+	};
 
 	struct timeline_state {
 		float down = 0.0f;
@@ -12,7 +18,17 @@ namespace workbench {
 		float zoom = 1.0f;
 		double start = -1.0;
 		draw::rect shown;
+		base::list < uint64_t > open;
+		bool modes = false;
+		float scrub_x = 0.0f;
+		base::list < timeline_spot > rows;
+		base::list < timeline_spot > rows_before;
+		uint64_t whip_from = 0;
+		base::list < timeline_line > lines;
+		base::text only;
 	};
+
+	constexpr float timeline_names_width = 304.0f;
 
 	extern timeline_state timeline_now;
 
@@ -30,7 +46,9 @@ namespace workbench {
 
 	draw::icon timeline_icon ( comp::layer_kind kind );
 
-	void timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect lane, float pixels_per_second );
+	void timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect columns, draw::rect parent, draw::rect lane, float pixels_per_second );
+
+	float timeline_left_width ( );
 
 	void timeline_view ( draw::rect area );
 }

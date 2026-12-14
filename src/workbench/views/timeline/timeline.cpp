@@ -2,6 +2,7 @@
 #include "workbench/timecode/timecode.h"
 #include "workbench/views/graph/graph.h"
 #include "workbench/views/timeline_tools/timeline_tools.h"
+#include "workbench/views/timeline_columns/timeline_columns.h"
 #include "workbench/preview/preview.h"
 #include "studio/widgets/button/button.h"
 #include "actions/registry/registry.h"
@@ -179,29 +180,70 @@ draw::icon workbench::timeline_icon ( comp::layer_kind kind ) {
 	return draw::icon::COMP;
 }
 
-void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect lane, float pixels_per_second ) {
+float workbench::timeline_left_width ( ) {
+	return studio::px ( timeline_names_width + timeline_columns_width + timeline_parent_width );
+}
+
+void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect columns, draw::rect parent, draw::rect lane, float pixels_per_second ) {
 	draw::surface& target = *studio::stage_now.target;
 	comp::layer& each = in.layers [ index ];
 	uint64_t id = studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "timeline_row" ) );
+	uint64_t twirl = timeline_line_key ( each, -1, -1 );
 	bool chosen = comp::project_now.selected == each.id;
-	draw::rect whole { names.x, names.y, names.w + lane.w, names.h };
+	bool sounding = each.kind == comp::layer_kind::AUDIO || each.kind == comp::layer_kind::FOOTAGE;
+	draw::rect whole { names.x, names.y, names.w + columns.w + parent.w + lane.w, names.h };
 	draw::rect cells = names;
-	draw::rect eye = studio::cut_left ( cells, studio::px ( 32.0f ) );
-	draw::rect kind = studio::cut_left ( cells, studio::px ( 24.0f ) );
-	draw::rect number = studio::cut_left ( cells, studio::px ( 24.0f ) );
+	draw::rect eye = studio::cut_left ( cells, studio::px ( 22.0f ) );
+	draw::rect sound = studio::cut_left ( cells, studio::px ( 22.0f ) );
+	draw::rect solo = studio::cut_left ( cells, studio::px ( 22.0f ) );
+	draw::rect lock = studio::cut_left ( cells, studio::px ( 22.0f ) );
+	draw::rect swatch = studio::cut_left ( cells, studio::px ( 14.0f ) );
+	draw::rect number = studio::cut_left ( cells, studio::px ( 22.0f ) );
+	draw::rect arrow = studio::cut_left ( cells, studio::px ( 16.0f ) );
+	draw::rect kind = studio::cut_left ( cells, studio::px ( 20.0f ) );
 	draw::color tint = studio::label_color ( each.label ? each.label : ( static_cast < int32_t > ( each.kind ) + 5 ) % 8 );
 	base::writer count;
 	float glow = studio::stage_glow ( id, whole );
 	float picked = studio::stage_fade ( studio::stage_id ( "picked", id ), chosen );
 	float seen = studio::stage_fade ( studio::stage_id ( "seen", id ), each.shown, studio::motion_normal );
 	float born = studio::stage_arrive ( studio::stage_id ( "born", id ) );
+	timeline_spot spot;
 
+	spot.layer = each.id;
+	spot.area = whole;
+	timeline_now.rows.push ( spot );
 	studio::stage_mark ( studio::stage_id ( static_cast < int64_t > ( each.id ), studio::stage_id ( "spot_layer" ) ), whole );
 	draw::fill ( target, whole, studio::ink ( studio::tone::HOVER, glow * 0.6f * ( 1.0f - picked ) ) );
 	draw::fill ( target, whole, studio::ink ( studio::tone::RAISED, picked ) );
 	draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT, picked ) );
 
 	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, each.shown ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+		timeline_layer_flag ( each, "shown", !each.shown );
+
+		return;
+	}
+
+	if ( sounding && studio::tool ( studio::stage_id ( "sound", id ), sound, draw::icon::AUDIO, studio::ink ( each.muted ? studio::tone::INK_FAINT : studio::tone::INK_SOFT, each.muted ? 0.5f : 1.0f ) ) ) {
+		timeline_layer_flag ( each, "muted", !each.muted );
+
+		return;
+	}
+
+	if ( studio::tool ( studio::stage_id ( "solo", id ), solo, draw::icon::SOLO, studio::ink ( each.solo ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.solo ? 1.0f : 0.5f ) ) ) {
+		timeline_layer_flag ( each, "solo", !each.solo );
+
+		return;
+	}
+
+	if ( studio::tool ( studio::stage_id ( "lock", id ), lock, draw::icon::LOCK, studio::ink ( each.locked ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.locked ? 1.0f : 0.4f ) ) ) {
+		timeline_layer_flag ( each, "locked", !each.locked );
+
+		return;
+	}
+
+	draw::fill_round ( target, draw::rect { swatch.x + studio::px ( 2.0f ), swatch.y + base::floor ( ( swatch.h - studio::px ( 10.0f ) ) * 0.5f ), studio::px ( 10.0f ), studio::px ( 10.0f ) }, studio::px ( 2.0f ), tint );
+
+	if ( studio::stage_pressed ( studio::stage_id ( "swatch", id ), swatch ) ) {
 		base::json args;
 		base::json result;
 		base::writer error;
@@ -209,11 +251,25 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 
 		key.add ( "id:" ).number ( static_cast < int64_t > ( each.id ) );
 		base::json_put ( args, "layer", key.get ( ) );
-		base::json_put ( args, "shown", !each.shown );
+		base::json_put ( args, "label", static_cast < double > ( ( each.label + 1 ) % 17 ) );
 		actions::registry_call ( "layer_set", args, result, error );
 
 		return;
 	}
+
+	if ( studio::tool ( studio::stage_id ( "twirl", id ), arrow, timeline_twirled ( twirl ) ? draw::icon::TWIRL_OPEN : draw::icon::TWIRL_SHUT, studio::ink ( studio::tone::INK_SOFT ) ) ) {
+		timeline_twirl ( twirl, !timeline_twirled ( twirl ) );
+		timeline_now.only = base::text ( "" );
+
+		return;
+	}
+
+	if ( timeline_now.modes )
+		timeline_modes ( in, each, index, columns );
+	else
+		timeline_switches ( in, each, columns );
+
+	timeline_parent ( in, each, parent );
 
 	draw::rect guide = studio::cut_right ( cells, studio::px ( 32.0f ) );
 
@@ -244,7 +300,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	float right = base::round ( lane.x + static_cast < float > ( each.out_point ) * pixels_per_second );
 	draw::rect bar { left, lane.y + studio::px ( 4.0f ), base::most ( right - left, studio::px ( 4.0f ) ), lane.h - studio::px ( 8.0f ) };
 
-	target.clip = draw::overlap ( draw::overlap ( kept, lane ), draw::rect { names.x + names.w, lane.y, base::most ( lane.x + lane.w - names.x - names.w, 0.0f ), lane.h } );
+	target.clip = draw::overlap ( draw::overlap ( kept, lane ), draw::rect { parent.x + parent.w, lane.y, base::most ( lane.x + lane.w - parent.x - parent.w, 0.0f ), lane.h } );
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
 
@@ -255,7 +311,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	for ( double at : hidden )
 		draw::fill ( target, draw::rect { base::round ( lane.x + static_cast < float > ( at ) * pixels_per_second ) - 1.0f, bar.y - studio::px ( 2.0f ), 2.0f, bar.h + studio::px ( 4.0f ) }, studio::ink ( studio::tone::INK, born ) );
 
-	if ( timeline_tools_drag ( in, each, bar, lane, pixels_per_second ) ) {
+	if ( !each.locked && timeline_tools_drag ( in, each, bar, lane, pixels_per_second ) ) {
 		target.clip = kept;
 
 		return;
@@ -270,8 +326,8 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 		draw::fill ( target, draw::rect { x, base::round ( bar.y + ( bar.h - tall ) * 0.5f ), 1.0f, base::most ( tall, 1.0f ) }, studio::ink ( studio::tone::INK, ( 0.3f + 0.4f * seen ) * born ) );
 	}
 
-	for ( const comp::property& property : each.properties ) {
-		for ( const comp::keyframe& key : property.keys ) {
+	for ( int32_t p = 0; p < each.properties.count ( ) && !timeline_twirled ( twirl ); p++ ) {
+		for ( const comp::keyframe& key : each.properties [ p ].keys ) {
 			float x = base::round ( lane.x + static_cast < float > ( key.time ) * pixels_per_second ) + 0.5f;
 			float y = lane.y + lane.h * 0.5f;
 			float r = studio::px ( 4.0f );
@@ -302,8 +358,19 @@ void workbench::timeline_view ( draw::rect area ) {
 	if ( open && !open->layers.empty ( ) )
 		timeline_tools_bar ( draw::rect { area.x + studio::px ( 160.0f ), area.y + studio::px ( 4.0f ), studio::px ( 336.0f ), body.y - area.y - studio::px ( 8.0f ) } );
 
-	draw::rect names = studio::cut_left ( body, studio::px ( 304.0f ) );
+	draw::rect names = studio::cut_left ( body, timeline_left_width ( ) );
 	draw::rect clock = studio::cut_top ( names, studio::px ( 28.0f ) );
+	float name_w = studio::px ( timeline_names_width );
+	float columns_w = studio::px ( timeline_columns_width );
+	float parent_w = studio::px ( timeline_parent_width );
+
+	timeline_now.rows_before.swap ( timeline_now.rows );
+	timeline_now.rows.clear ( );
+
+	if ( open )
+		timeline_lines_build ( *open, timeline_now.lines );
+	else
+		timeline_now.lines.clear ( );
 	draw::rect ruler = studio::cut_top ( body, studio::px ( 28.0f ) );
 	float fit = open ? base::most ( ( body.w - studio::px ( 24.0f ) ) / static_cast < float > ( open->duration ), 1.0f ) : studio::px ( 96.0f );
 	draw::rect view { body.x, ruler.y, body.w, ruler.h + body.h };
@@ -323,7 +390,7 @@ void workbench::timeline_view ( draw::rect area ) {
 	float thick = studio::px ( studio::scroll_thick );
 	float wide = open ? base::round ( static_cast < float > ( open->duration ) * pixels_per_second + studio::px ( 24.0f ) ) : body.w;
 	bool listing = open && !graph_now.on;
-	float rows = listing ? tall * static_cast < float > ( open->layers.count ( ) ) + thick : 0.0f;
+	float rows = listing ? tall * static_cast < float > ( timeline_now.lines.count ( ) ) + thick : 0.0f;
 	bool spill_across = wide > body.w;
 	bool spill_down = rows > body.h;
 	draw::rect lanes_seen { body.x, body.y, body.w - ( spill_down ? thick : 0.0f ), body.h - ( spill_across ? thick : 0.0f ) };
@@ -336,8 +403,20 @@ void workbench::timeline_view ( draw::rect area ) {
 	draw::fill ( target, ruler, studio::ink ( studio::tone::PANEL ) );
 	timecode_write ( time, open ? static_cast < int64_t > ( open->time * open->rate + 0.5 ) : 0, rate );
 	rate_text.number ( rate ).add ( " fps" );
-	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::ACCENT ) );
-	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, name_w - studio::px ( 24.0f ), clock.h }, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::ACCENT ) );
+	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, name_w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+
+	if ( open )
+		timeline_columns_header ( *open, draw::rect { clock.x + name_w, clock.y, columns_w + parent_w, clock.h } );
+
+	if ( open && studio::stage_drag ( studio::stage_id ( "timeline_clock" ), draw::rect { clock.x, clock.y, studio::px ( 110.0f ), clock.h } ) ) {
+		float moved = studio::stage_now.mouse.x - timeline_now.scrub_x;
+
+		if ( studio::stage_now.held == studio::stage_id ( "timeline_clock" ) && !studio::stage_now.mouse.pressed )
+			open->time = base::clamp ( open->time + static_cast < double > ( moved ) / open->rate, 0.0, open->duration );
+
+		timeline_now.scrub_x = studio::stage_now.mouse.x;
+	}
 	target.clip = draw::overlap ( kept, ruler );
 	timeline_ruler ( lined, pixels_per_second, rate );
 
@@ -390,16 +469,31 @@ void workbench::timeline_view ( draw::rect area ) {
 
 	int32_t first = static_cast < int32_t > ( down / tall );
 
-	for ( int32_t i = first; listing && i < open->layers.count ( ); i++ ) {
+	for ( int32_t i = first; listing && i < timeline_now.lines.count ( ); i++ ) {
 		float y = base::round ( names.y + tall * static_cast < float > ( i ) - down );
+		timeline_line line = timeline_now.lines [ i ];
+		draw::rect lane { lined.x, y, wide, tall };
 
 		if ( y >= names.y + lanes_seen.h )
 			break;
 
+		if ( line.layer >= open->layers.count ( ) )
+			continue;
+
 		studio::audit_now.loose = y < names.y || y + tall > names.y + lanes_seen.h;
-		timeline_row ( *open, i, draw::rect { names.x, y, names.w, tall }, draw::rect { lined.x, y, wide, tall }, pixels_per_second );
+
+		if ( line.kind == timeline_line_kind::LAYER )
+			timeline_row ( *open, line.layer, draw::rect { names.x, y, name_w, tall }, draw::rect { names.x + name_w, y, columns_w, tall }, draw::rect { names.x + name_w + columns_w, y, parent_w, tall }, lane, pixels_per_second );
+		else if ( line.kind == timeline_line_kind::GROUP )
+			timeline_group_row ( *open, line, draw::rect { names.x, y, name_w + columns_w, tall }, lane );
+		else
+			timeline_property_row ( *open, line, draw::rect { names.x, y, name_w + columns_w, tall }, lane, pixels_per_second );
+
 		studio::audit_now.loose = false;
 	}
+
+	if ( open )
+		timeline_whip_finish ( *open );
 
 	target.clip = kept;
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );

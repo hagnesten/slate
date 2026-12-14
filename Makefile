@@ -480,6 +480,8 @@ SOURCES = \
 	src/workbench/views/shelf/shelf.cpp \
 	src/workbench/views/thumbs/thumbs.cpp \
 	src/workbench/views/timeline/timeline.cpp \
+	src/workbench/views/timeline_columns/timeline_columns.cpp \
+	src/workbench/views/timeline_lines/timeline_lines.cpp \
 	src/workbench/views/timeline_tools/timeline_tools.cpp \
 	src/workbench/views/tracker/tracker.cpp \
 	src/workbench/views/viewer/viewer.cpp
@@ -965,6 +967,8 @@ HEADERS = \
 	src/workbench/views/shelf/shelf.h \
 	src/workbench/views/thumbs/thumbs.h \
 	src/workbench/views/timeline/timeline.h \
+	src/workbench/views/timeline_columns/timeline_columns.h \
+	src/workbench/views/timeline_lines/timeline_lines.h \
 	src/workbench/views/timeline_tools/timeline_tools.h \
 	src/workbench/views/tracker/tracker.h \
 	src/workbench/views/viewer/viewer.h
