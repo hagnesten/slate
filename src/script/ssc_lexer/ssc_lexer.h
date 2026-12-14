@@ -15,7 +15,8 @@ namespace script {
 		NEWLINE,
 		INDENT,
 		DEDENT,
-		FORMAT
+		FORMAT,
+		REGEX
 	};
 
 	struct token {

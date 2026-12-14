@@ -35,6 +35,27 @@ bool proof::js_fails_with ( const char* source, const char* part ) {
 	return found;
 }
 
+bool proof::javascript_runs_regular_expressions ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = js_gives ( "const date = /(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/;\nconst m = date.exec('Shot on 2024-03-17 at noon');\nconsole.log(m[0], m.index, m.groups.year, m.groups.month, m[3]);\nconsole.log(/ab+c/i.test('xxABBBCxx'), /^\\s*$/.test('   '), /colou?r/.source, /a/gi.flags, /x/g.global);", "2024-03-17 8 2024 03 17\ntrue true colou?r gi true\n" ) && ok;
+	ok = js_gives ( "console.log('a1b22c333'.replace(/\\d+/g, '#'), 'a1b22c333'.replace(/\\d+/, (s) => `<${s.length}>`));\nconsole.log('John Smith'.replace(/(\\w+)\\s(\\w+)/, '$2, $1'), '2024-03-17'.replace(/(?<y>\\d+)-(?<m>\\d+)-(?<d>\\d+)/, '$<d>/$<m>/$<y>'), 'x'.replace(/(y)?x/, '[$1]'), 'aaa'.replace(/a*?/g, '-'), 'ab'.replace(/b/, \"$$-$&-$`-$'\"));", "a#b#c# a<1>b22c333\nSmith, John 17/03/2024 [] -a-a-a- a$-b-a-\n" ) && ok;
+	ok = js_gives ( "console.log('one, two;three  four'.split(/[,;\\s]+/), 'a1b2c3'.split(/\\d/), 'abc'.split(/(b)/), ''.split(/x/), 'a,b,c'.split(/,/, 2));\nconsole.log('The Quick Brown'.match(/[A-Z]/g), 'no caps'.match(/[A-Z]/g), 'price: 42'.search(/\\d/), 'abc'.search('z'));", "[ 'one', 'two', 'three', 'four' ] [ 'a', 'b', 'c', '' ] [ 'a', 'b', 'c' ] [ '' ] [ 'a', 'b' ]\n[ 'T', 'Q', 'B' ] null 7 -1\n" ) && ok;
+	ok = js_gives ( "console.log([...'a1b2c3'.matchAll(/([a-z])(\\d)/g)].map((x) => x[1] + '=' + x[2] + '@' + x.index).join(' '));\nconst g = /o/g;\nlet hit;\nconst spots = [];\nwhile ((hit = g.exec('foo boo')) !== null) spots.push(g.lastIndex);\nconsole.log(spots.join(','), g.lastIndex);", "a=1@0 b=2@2 c=3@4\n2,3,6,7 0\n" ) && ok;
+	ok = js_gives ( "console.log(/(?<=\\$)\\d+/.exec('cost $45')[0], /\\d+(?!px)/.exec('12px 34em')[0], /(a)\\1/.test('aa'), /\\bcat\\b/.test('concat'), /\\bcat\\b/.test('a cat!'), /[^a-c\\d]/.exec('ab3d')[0]);\nconsole.log(/a.c/s.test('a\\nc'), /a.c/.test('a\\nc'), /^b/m.test('a\\nb'), /(\\d+)?x/.exec('x')[1], /a{2,3}/.exec('aaaa')[0], /a{2,3}?/.exec('aaaa')[0], /(?:ab)+/.exec('ababab')[0]);", "45 1 true false true d\ntrue false true undefined aaa aa ababab\n" ) && ok;
+	ok = js_gives ( "console.log(new RegExp('h(.)llo', 'i').exec('HELLO')[1], String(/a\\/b/), RegExp('x+').test('xx'), `${/q/y}`, 'ÅSA åsa'.replace(/å/gi, 'a'), /(a+)+b/.test('aaaaaaaaaaaaaaaaaaaaaaaab'));\nconst a = 8, b = 2, c = [4];\nlet i = 6;\nconsole.log(a / b / 2, (a) / b, c[0] / 2, i++ / 2, a /b/ 1);", "E /a\\/b/ true /q/y aSA asa true\n2 4 2 3 4\n" ) && ok;
+	ok = js_fails_with ( "new RegExp('(')", "SyntaxError: Invalid regular expression: /(/: Unterminated group" ) && ok;
+	ok = js_fails_with ( "'x'.matchAll(/x/)", "TypeError: String.prototype.matchAll called with a non-global RegExp argument" ) && ok;
+	ok = js_fails_with ( "/a/q", "Invalid flags supplied to RegExp constructor 'q'" ) && ok;
+	ok = js_fails_with ( "/a**/", "Nothing to repeat" ) && ok;
+	ok = js_fails_with ( "/[z-a]/", "Range out of order in character class" ) && ok;
+	ok = js_fails_with ( "/(a+)+$/.test('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab')", "RangeError: Maximum regular expression work exceeded" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_programs ( ) {
 	comp::project_reset ( );
 
@@ -86,7 +107,7 @@ bool proof::javascript_reports_errors ( ) {
 	ok = js_fails_with ( "undefined.length", "TypeError: Cannot read properties of undefined (reading 'length')" ) && ok;
 	ok = js_fails_with ( "({}).a.b", "TypeError: Cannot read properties of undefined (reading 'b')" ) && ok;
 	ok = js_fails_with ( "JSON.parse('{bad')", "SyntaxError" ) && ok;
-	ok = js_fails_with ( "x = /ab/", "regular expressions are not supported yet" ) && ok;
+	ok = js_fails_with ( "x = /a(b/", "SyntaxError: Invalid regular expression: /a(b/: Unterminated group" ) && ok;
 	ok = js_fails_with ( "function outer() { inner(); }\nfunction inner() { throw new RangeError('deep'); }\nouter()", "case.js:2:20: RangeError: deep\n  called from outer at case.js:1\n  called from (script) at case.js:3" ) && ok;
 	ok = js_fails_with ( "slate.layer_remove({ layer: 'nothing here' })", "layer_remove:" ) && ok;
 	ok = js_fails_with ( "app.project.items.addComp('A', 100, 100, 1, 1, 10).layers.addSolid([0, 0, 0], 'S').property('Bogus')", "(ae):" ) && ok;

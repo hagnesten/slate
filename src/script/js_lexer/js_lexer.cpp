@@ -160,6 +160,80 @@ bool script::js_read_number ( lexer& from, token& out, base::writer& error ) {
 	return true;
 }
 
+bool script::js_regex_allowed ( const base::list < token >& out ) {
+	if ( out.count ( ) < 2 )
+		return true;
+
+	const token& last = out [ out.count ( ) - 2 ];
+	const char* const words [ 14 ] = { "return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "instanceof", "yield", "await" };
+
+	if ( last.kind == token_kind::MARK )
+		return !last.text.is ( ")" ) && !last.text.is ( "]" ) && !last.text.is ( "}" ) && !last.text.is ( "++" ) && !last.text.is ( "--" );
+
+	if ( last.kind == token_kind::NAME ) {
+		for ( const char* word : words )
+			if ( last.text.is ( word ) )
+				return true;
+
+		return false;
+	}
+
+	return false;
+}
+
+bool script::js_read_regex ( lexer& from, token& out, base::writer& error ) {
+	base::writer pattern;
+	bool in_class = false;
+
+	lexer_step ( from );
+
+	for ( ;; ) {
+		char one = lexer_peek ( from, 0 );
+
+		if ( !one || one == '\n' || one == '\r' ) {
+			error.number ( out.line ).add ( ":" ).number ( out.column ).add ( ": SyntaxError: Invalid regular expression: missing /" );
+
+			return false;
+		}
+
+		if ( one == '/' && !in_class )
+			break;
+
+		if ( one == '\\' ) {
+			pattern.letter ( one );
+			lexer_step ( from );
+			one = lexer_peek ( from, 0 );
+
+			if ( !one || one == '\n' ) {
+				error.number ( out.line ).add ( ":" ).number ( out.column ).add ( ": SyntaxError: Invalid regular expression: missing /" );
+
+				return false;
+			}
+		} else if ( one == '[' ) {
+			in_class = true;
+		} else if ( one == ']' ) {
+			in_class = false;
+		}
+
+		pattern.letter ( one );
+		lexer_step ( from );
+	}
+
+	lexer_step ( from );
+	out.whole = pattern.size ( );
+	pattern.letter ( '/' );
+
+	while ( js_name_letter ( lexer_peek ( from, 0 ) ) ) {
+		pattern.letter ( lexer_peek ( from, 0 ) );
+		lexer_step ( from );
+	}
+
+	out.kind = token_kind::REGEX;
+	out.text = base::text ( pattern.get ( ), pattern.size ( ) );
+
+	return true;
+}
+
 bool script::js_tokens ( const char* source, base::list < token >& out, base::writer& error ) {
 	lexer from;
 
@@ -201,6 +275,13 @@ bool script::js_tokens ( const char* source, base::list < token >& out, base::wr
 
 		if ( ( one >= '0' && one <= '9' ) || ( one == '.' && lexer_peek ( from, 1 ) >= '0' && lexer_peek ( from, 1 ) <= '9' ) ) {
 			if ( !js_read_number ( from, made, error ) )
+				return false;
+
+			continue;
+		}
+
+		if ( one == '/' && js_regex_allowed ( out ) ) {
+			if ( !js_read_regex ( from, made, error ) )
 				return false;
 
 			continue;

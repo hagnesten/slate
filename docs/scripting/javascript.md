@@ -58,7 +58,8 @@ The whole run is one undo step whether or not the script calls `beginUndoGroup`.
 | `JSON` | `stringify` (with an indent as its third argument), `parse` |
 | `Object` | `keys`, `values`, `entries`, `assign`, `freeze`, `hasOwnProperty` |
 | `Array` | `isArray`, `from`, and on arrays `push`, `pop`, `shift`, `unshift`, `slice`, `splice`, `concat`, `join`, `indexOf`, `lastIndexOf`, `includes`, `reverse`, `sort` (stable, with or without a compare function), `map`, `filter`, `forEach`, `reduce`, `find`, `findIndex`, `some`, `every`, `fill`, `flat`, `length` |
-| Strings | `toUpperCase`, `toLowerCase`, `trim`, `trimStart`, `trimEnd`, `split`, `indexOf`, `lastIndexOf`, `includes`, `startsWith`, `endsWith`, `slice`, `substring`, `charAt`, `charCodeAt`, `replace`, `replaceAll`, `padStart`, `padEnd`, `repeat`, `length` |
+| Strings | `toUpperCase`, `toLowerCase`, `trim`, `trimStart`, `trimEnd`, `split`, `indexOf`, `lastIndexOf`, `includes`, `startsWith`, `endsWith`, `slice`, `substring`, `charAt`, `charCodeAt`, `replace`, `replaceAll`, `padStart`, `padEnd`, `repeat`, `length`, `match`, `matchAll`, `search` |
+| Regular expressions | `/pattern/flags` literals and `new RegExp(text, flags)` with Slate's own engine: classes and ranges, `\d \w \s \b` and their opposites, `.`, `^ $`, greedy and lazy `* + ? {n,m}`, alternation, capturing, non-capturing and named groups `(?<name>...)`, backreferences `\1` and `\k<name>`, lookahead and lookbehind, the flags `g i m s u y d`; `test`, `exec` (with `index`, `input`, `groups` and `lastIndex`), `source`, `flags` and the flag properties; strings take them in `match`, `matchAll`, `search`, `split` (with captures and a limit), `replace` and `replaceAll` with `$&`, `` $` ``, `$'`, `$1`, `$<name>`, `$$` or a function. A pattern that would backtrack without end stops with `RangeError` instead of hanging. `\p{...}` Unicode properties are not there yet |
 | Numbers | `toFixed`, `toString(radix)`, `Number.isInteger` |
 
 `console.log` prints the way Node does: `0.1 + 0.2` shows `0.30000000000000004`, strings inside arrays and objects get single quotes, nesting deeper than two levels shows `[Array]` or `[Object]`, lines longer than 80 columns break with two-space indents, arrays of more than six short items are laid out in columns, and objects made by a class start with the class name, as in `Counter { count: 13 }`.
@@ -79,7 +80,7 @@ Some of the messages: `TypeError: Cannot read properties of null (reading 'x')`,
 
 These are part of the plan and not done:
 
-- regular expressions, generators, `async` and `await`, labels, the comma operator, tagged templates
+- generators, `async` and `await`, labels, the comma operator, tagged templates
 - `Map`, `Set`, `Symbol`, `Date`, `Promise`, typed arrays
 - destructuring in function parameters, defaults inside destructuring patterns
 - `let` in a `for (;;)` loop is one binding for the whole loop rather than a new one for each pass

@@ -10,4 +10,6 @@ namespace proof {
 	bool javascript_reports_errors ( );
 
 	bool javascript_drives_the_ae_model ( );
+
+	bool javascript_runs_regular_expressions ( );
 }

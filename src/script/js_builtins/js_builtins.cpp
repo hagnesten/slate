@@ -1,10 +1,11 @@
 #include "script/js_builtins/js_builtins.h"
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
+#include "script/js_regex/js_regex.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -176,7 +177,11 @@ void script::js_string ( machine& m, const value& one, base::writer& out ) {
 			out.add ( "function " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "() { [native code] }" );
 			break;
 		default:
-			out.add ( "[object Object]" );
+			if ( js_is_regexp ( one ) )
+				js_regexp_write ( one, out );
+			else
+				out.add ( "[object Object]" );
+
 			break;
 	}
 }
@@ -308,6 +313,11 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 			break;
 		case kind::LIST:
 		case kind::MAP: {
+			if ( js_is_regexp ( one ) ) {
+				js_regexp_write ( one, out );
+				break;
+			}
+
 			bool list = one.type == kind::LIST;
 			const char* name = list ? nullptr : js_class_name ( one );
 
@@ -363,6 +373,17 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 
 				more.add ( "... " ).number ( size - shown ).add ( size - shown == 1 ? " more item" : " more items" );
 				parts.push ( base::text ( more.get ( ), more.size ( ) ) );
+			}
+
+			if ( list && one.ref->held.type == kind::MAP ) {
+				for ( int32_t i = 0; i < one.ref->held.ref->keys.count ( ); i++ ) {
+					base::writer piece;
+
+					js_string ( m, one.ref->held.ref->keys [ i ], piece );
+					piece.add ( ": " );
+					js_inspect_at ( m, one.ref->held.ref->items [ i ], piece, level + 1, current );
+					parts.push ( base::text ( piece.get ( ), piece.size ( ) ) );
+				}
 			}
 
 			int32_t entries = parts.count ( );
@@ -853,6 +874,13 @@ bool script::js_lookup ( machine& m, const value& owner, const value& key, value
 		if ( place >= 0 && place < owner.ref->items.count ( ) ) {
 			found = owner.ref->items [ static_cast < int32_t > ( place ) ];
 			present = true;
+		} else if ( key.type == kind::TEXT && owner.ref->held.type == kind::MAP ) {
+			int32_t at = map_find ( *owner.ref->held.ref, key );
+
+			if ( at >= 0 ) {
+				found = owner.ref->held.ref->items [ at ];
+				present = true;
+			}
 		}
 
 		return true;
@@ -862,6 +890,12 @@ bool script::js_lookup ( machine& m, const value& owner, const value& key, value
 		return true;
 
 	value name = js_key ( m, key );
+
+	if ( js_is_regexp ( owner ) && name.type == kind::TEXT && js_regexp_property ( m, owner, name.ref->text.get ( ) ? name.ref->text.get ( ) : "", found ) ) {
+		present = true;
+
+		return true;
+	}
 	value walk = owner;
 
 	for ( int32_t depth = 0; depth < 1000; depth++ ) {
@@ -1080,6 +1114,18 @@ script::js script::js_method_find ( const value& self, const char* name, bool& f
 
 	found = false;
 
+	if ( js_is_regexp ( self ) && ( base::equal ( name, "test" ) || base::equal ( name, "exec" ) ) ) {
+		found = true;
+
+		return base::equal ( name, "test" ) ? js::REGEXP_TEST : js::REGEXP_EXEC;
+	}
+
+	if ( self.type == kind::TEXT && ( base::equal ( name, "match" ) || base::equal ( name, "matchAll" ) || base::equal ( name, "search" ) ) ) {
+		found = true;
+
+		return base::equal ( name, "match" ) ? js::TEXT_MATCH : base::equal ( name, "search" ) ? js::TEXT_SEARCH : js::TEXT_MATCH_ALL;
+	}
+
 	if ( self.type == kind::LIST ) {
 		first = static_cast < int32_t > ( js::ARRAY_PUSH );
 		last = static_cast < int32_t > ( js::ARRAY_FLAT );
@@ -1243,7 +1289,7 @@ void script::js_globals ( machine& m ) {
 }
 
 script::value script::js_global ( machine& m, const char* name ) {
-	const js callable [ 14 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::ERROR };
+	const js callable [ 14 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::REGEXP };
 
 	for ( js each : callable )
 		if ( base::equal ( js_names [ static_cast < int32_t > ( each ) ], name ) )
@@ -1905,6 +1951,12 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= js::ARRAY_PUSH && which <= js::ARRAY_FLAT )
 		return js_array_method ( m, which, args, count, out );
+
+	if ( which >= js::REGEXP && which <= js::TEXT_SEARCH )
+		return js_regexp_call ( m, which, args, count, out );
+
+	if ( ( which == js::TEXT_REPLACE || which == js::TEXT_REPLACE_ALL || which == js::TEXT_SPLIT ) && count > 1 && js_is_regexp ( args [ 1 ] ) )
+		return js_regexp_call ( m, which, args, count, out );
 
 	if ( which >= js::TEXT_UPPER && which <= js::TEXT_REPEAT )
 		return js_text_method ( m, which, args, count, out );

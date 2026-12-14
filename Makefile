@@ -106,6 +106,7 @@ SOURCES = \
 	src/base/matrix/matrix.cpp \
 	src/base/memory/memory.cpp \
 	src/base/middle/middle.cpp \
+	src/base/regex/regex.cpp \
 	src/base/ring/ring.cpp \
 	src/base/strings/strings.cpp \
 	src/base/table/table.cpp \
@@ -479,6 +480,7 @@ SOURCES = \
 	src/script/js_lexer/js_lexer.cpp \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
+	src/script/js_regex/js_regex.cpp \
 	src/script/py_bigint/py_bigint.cpp \
 	src/script/py_builtins/py_builtins.cpp \
 	src/script/py_class/py_class.cpp \
@@ -638,6 +640,7 @@ HEADERS = \
 	src/base/matrix/matrix.h \
 	src/base/memory/memory.h \
 	src/base/middle/middle.h \
+	src/base/regex/regex.h \
 	src/base/ring/ring.h \
 	src/base/strings/strings.h \
 	src/base/table/table.h \
@@ -1051,6 +1054,7 @@ HEADERS = \
 	src/script/js_lexer/js_lexer.h \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
+	src/script/js_regex/js_regex.h \
 	src/script/py_bigint/py_bigint.h \
 	src/script/py_builtins/py_builtins.h \
 	src/script/py_class/py_class.h \

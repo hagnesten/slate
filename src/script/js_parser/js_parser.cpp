@@ -1,5 +1,6 @@
 #include "script/js_parser/js_parser.h"
 #include "script/js_lexer/js_lexer.h"
+#include "base/regex/regex.h"
 #include "base/strings/strings.h"
 
 bool script::js_word ( js_parser& p, const char* word ) {
@@ -680,6 +681,34 @@ int32_t script::js_primary ( js_parser& p ) {
 		return js_template ( p, now );
 	}
 
+	if ( now.kind == token_kind::REGEX ) {
+		base::text pattern ( now.text.get ( ), static_cast < int32_t > ( now.whole ) );
+		base::text flags ( now.text.get ( ) + now.whole + 1 );
+		base::regex checked;
+		base::writer problem;
+
+		if ( !base::regex_compile ( pattern.get ( ) ? pattern.get ( ) : "", flags.get ( ) ? flags.get ( ) : "", checked, problem ) ) {
+			base::writer message;
+
+			message.add ( "Invalid regular expression: /" ).add ( pattern.get ( ) ? pattern.get ( ) : "" ).add ( "/" ).add ( flags.get ( ) ? flags.get ( ) : "" ).add ( ": " ).add ( problem.get ( ) );
+
+			return js_fail ( p, message.get ( ) );
+		}
+
+		int32_t call = js_node ( p, node_kind::CALL );
+		int32_t maker = js_node ( p, node_kind::NAME );
+		int32_t source = js_text_node ( p, pattern.get ( ) ? pattern.get ( ) : "" );
+		int32_t marks = js_text_node ( p, flags.get ( ) ? flags.get ( ) : "" );
+
+		p.at.out->nodes [ maker ].text = base::text ( "RegExp" );
+		tree_kid ( *p.at.out, call, maker );
+		tree_kid ( *p.at.out, call, source );
+		tree_kid ( *p.at.out, call, marks );
+		p.at.at++;
+
+		return call;
+	}
+
 	if ( now.kind == token_kind::NAME ) {
 		if ( now.text.is ( "true" ) || now.text.is ( "false" ) || now.text.is ( "null" ) ) {
 			int32_t made = js_node ( p, now.text.is ( "true" ) ? node_kind::TRUE_VALUE : now.text.is ( "false" ) ? node_kind::FALSE_VALUE : node_kind::NONE_VALUE );
@@ -768,9 +797,6 @@ int32_t script::js_primary ( js_parser& p ) {
 
 		return inner;
 	}
-
-	if ( js_mark ( p, "/" ) )
-		return js_fail ( p, "regular expressions are not supported yet" );
 
 	return js_fail ( p, "Unexpected token" );
 }

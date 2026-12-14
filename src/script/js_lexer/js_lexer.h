@@ -13,5 +13,9 @@ namespace script {
 
 	bool js_read_number ( lexer& from, token& out, base::writer& error );
 
+	bool js_regex_allowed ( const base::list < token >& out );
+
+	bool js_read_regex ( lexer& from, token& out, base::writer& error );
+
 	bool js_tokens ( const char* source, base::list < token >& out, base::writer& error );
 }

@@ -220,6 +220,9 @@
     <Filter Include="src\base\middle">
       <UniqueIdentifier>{B97DAC4A-3818-4D93-BB96-BB7915C847DE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\regex">
+      <UniqueIdentifier>{E969F910-7F8B-478D-8EA9-0043EEABD224}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\ring">
       <UniqueIdentifier>{62B5354E-9FFC-4FD0-B4A7-9ED1BD73044F}</UniqueIdentifier>
     </Filter>
@@ -1531,6 +1534,9 @@
     <Filter Include="src\script\js_prelude">
       <UniqueIdentifier>{F572A0CF-9FED-44DB-B9BD-F18FA81F3671}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\js_regex">
+      <UniqueIdentifier>{431F2CBD-12FD-4048-BDFE-CEBB2798FD03}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_bigint">
       <UniqueIdentifier>{38DE41D6-257B-4757-A6E2-6675B00D52EC}</UniqueIdentifier>
     </Filter>
@@ -2015,6 +2021,9 @@
     </ClCompile>
     <ClCompile Include="src\base\middle\middle.cpp">
       <Filter>src\base\middle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\regex\regex.cpp">
+      <Filter>src\base\regex</Filter>
     </ClCompile>
     <ClCompile Include="src\base\ring\ring.cpp">
       <Filter>src\base\ring</Filter>
@@ -3135,6 +3144,9 @@
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp">
       <Filter>src\script\js_prelude</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\js_regex\js_regex.cpp">
+      <Filter>src\script\js_regex</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_bigint\py_bigint.cpp">
       <Filter>src\script\py_bigint</Filter>
     </ClCompile>
@@ -3605,6 +3617,9 @@
     </ClInclude>
     <ClInclude Include="src\base\middle\middle.h">
       <Filter>src\base\middle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\regex\regex.h">
+      <Filter>src\base\regex</Filter>
     </ClInclude>
     <ClInclude Include="src\base\ring\ring.h">
       <Filter>src\base\ring</Filter>
@@ -4844,6 +4859,9 @@
     </ClInclude>
     <ClInclude Include="src\script\js_prelude\js_prelude.h">
       <Filter>src\script\js_prelude</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_regex\js_regex.h">
+      <Filter>src\script\js_regex</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_bigint\py_bigint.h">
       <Filter>src\script\py_bigint</Filter>

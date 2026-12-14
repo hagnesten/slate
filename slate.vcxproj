@@ -93,6 +93,7 @@
     <ClCompile Include="src\base\matrix\matrix.cpp" />
     <ClCompile Include="src\base\memory\memory.cpp" />
     <ClCompile Include="src\base\middle\middle.cpp" />
+    <ClCompile Include="src\base\regex\regex.cpp" />
     <ClCompile Include="src\base\ring\ring.cpp" />
     <ClCompile Include="src\base\strings\strings.cpp" />
     <ClCompile Include="src\base\table\table.cpp" />
@@ -466,6 +467,7 @@
     <ClCompile Include="src\script\js_lexer\js_lexer.cpp" />
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
+    <ClCompile Include="src\script\js_regex\js_regex.cpp" />
     <ClCompile Include="src\script\py_bigint\py_bigint.cpp" />
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
     <ClCompile Include="src\script\py_class\py_class.cpp" />
@@ -625,6 +627,7 @@
     <ClInclude Include="src\base\matrix\matrix.h" />
     <ClInclude Include="src\base\memory\memory.h" />
     <ClInclude Include="src\base\middle\middle.h" />
+    <ClInclude Include="src\base\regex\regex.h" />
     <ClInclude Include="src\base\ring\ring.h" />
     <ClInclude Include="src\base\strings\strings.h" />
     <ClInclude Include="src\base\table\table.h" />
@@ -1038,6 +1041,7 @@
     <ClInclude Include="src\script\js_lexer\js_lexer.h" />
     <ClInclude Include="src\script\js_parser\js_parser.h" />
     <ClInclude Include="src\script\js_prelude\js_prelude.h" />
+    <ClInclude Include="src\script\js_regex\js_regex.h" />
     <ClInclude Include="src\script\py_bigint\py_bigint.h" />
     <ClInclude Include="src\script\py_builtins\py_builtins.h" />
     <ClInclude Include="src\script\py_class\py_class.h" />
