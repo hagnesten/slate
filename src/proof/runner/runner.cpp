@@ -300,6 +300,7 @@ const proof::entry proof::entries [ ] = {
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture },
 	{ "cuts_land_on_their_frames", cuts_land_on_their_frames },
 	{ "transparent_pictures_keep_clean_edges", transparent_pictures_keep_clean_edges },
+	{ "layer_switches_change_the_picture", layer_switches_change_the_picture },
 	{ "failed_lines_stop_safely", failed_lines_stop_safely },
 	{ "beat_grid_reads_known_tempos", beat_grid_reads_known_tempos },
 	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep }

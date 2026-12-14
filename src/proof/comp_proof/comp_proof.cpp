@@ -142,6 +142,135 @@ bool proof::transparent_pictures_keep_clean_edges ( ) {
 	return made && edges > 500 && worst < 2.5f;
 }
 
+int32_t proof::soft_pixels ( const draw::canvas& frame ) {
+	int32_t soft = 0;
+
+	for ( int32_t p = 0; p < frame.width * frame.height; p++ ) {
+		float alpha = frame.rgba [ p * 4 + 3 ];
+
+		soft += alpha > 0.02f && alpha < 0.98f ? 1 : 0;
+	}
+
+	return soft;
+}
+
+bool proof::layer_switches_change_the_picture ( ) {
+	base::writer out;
+	base::writer path;
+	draw::canvas plain;
+	draw::canvas fx_off;
+	draw::canvas fx_on;
+
+	comp::project_reset ( );
+
+	if ( actions::script_run ( "comp_create name=Switches width=96 height=64 rate=30 duration=2\nlayer_add_solid name=Card color=#e6c34a width=40 height=30\nproperty_set layer=Card property=rotation value=17", out ) != 0 )
+		return false;
+
+	comp::composition* made = comp::project_find ( "Switches" );
+
+	if ( !made )
+		return false;
+
+	comp::compose_frame ( *made, 0.0, plain, 0, false );
+	out.clear ( );
+	actions::script_run ( "effect_add layer=Card effect=gaussian_blur radius=6", out );
+	comp::compose_frame ( *made, 0.0, fx_on, 0, false );
+	out.clear ( );
+
+	bool fx_ok = actions::script_run ( "layer_set layer=Card effects=false", out ) == 0 && made->layers [ 0 ].effects_off;
+
+	comp::compose_frame ( *made, 0.0, fx_off, 0, false );
+
+	bool fx_same = fx_ok && fx_off.rgba.count ( ) == plain.rgba.count ( ) && soft_pixels ( fx_on ) > soft_pixels ( plain ) + 40;
+
+	for ( int32_t i = 0; fx_same && i < plain.rgba.count ( ); i++ )
+		fx_same = fx_off.rgba [ i ] == plain.rgba [ i ];
+
+	draw::canvas rough;
+
+	out.clear ( );
+	actions::script_run ( "layer_set layer=Card effects=true\neffect_remove layer=Card effect=1\nlayer_set layer=Card quality=draft", out );
+	comp::compose_frame ( *made, 0.0, rough, 0, false );
+
+	bool draft_ok = made->layers [ 0 ].draft && soft_pixels ( plain ) > 20 && soft_pixels ( rough ) < soft_pixels ( plain ) / 4;
+	draw::canvas kept;
+
+	out.clear ( );
+	actions::script_run ( "layer_set layer=Card quality=best\nlayer_add_solid name=Wash color=#2060c0 width=96 height=64\nlayer_set layer=Wash preserve_transparency=true", out );
+	comp::compose_frame ( *made, 0.0, kept, 0, false );
+
+	int32_t inside = 0;
+	int32_t leaked = 0;
+
+	for ( int32_t p = 0; p < kept.width * kept.height; p++ ) {
+		float under = plain.rgba [ p * 4 + 3 ];
+		float now = kept.rgba [ p * 4 + 3 ];
+
+		leaked += under < 0.001f && now > 0.001f ? 1 : 0;
+		inside += under > 0.99f && kept.rgba [ p * 4 + 2 ] > kept.rgba [ p * 4 ] ? 1 : 0;
+	}
+
+	bool preserve_ok = leaked == 0 && inside > 500 && base::absolute ( kept.rgba [ ( 32 * 96 + 48 ) * 4 + 3 ] - 1.0f ) < 0.001f;
+
+	out.clear ( );
+
+	bool adjust_ok = actions::script_run ( "layer_set layer=Wash preserve_transparency=false adjustment=true", out ) == 0 && made->layers [ 0 ].kind == comp::layer_kind::ADJUSTMENT;
+
+	out.clear ( );
+	adjust_ok = adjust_ok && actions::script_run ( "layer_set layer=Wash adjustment=false", out ) == 0 && made->layers [ 0 ].kind == comp::layer_kind::SOLID;
+	out.clear ( );
+
+	bool label_ok = actions::script_run ( "layer_set layer=Card label=9", out ) == 0 && made->layers [ 1 ].label == 9;
+
+	out.clear ( );
+	label_ok = label_ok && actions::script_run ( "layer_set layer=Card label=17", out ) != 0 && made->layers [ 1 ].label == 9;
+	out.clear ( );
+	label_ok = label_ok && actions::script_run ( "layer_set layer=Card quality=fine", out ) != 0;
+	out.clear ( );
+
+	draw::canvas small;
+	draw::canvas sharp;
+
+	actions::script_run ( "comp_create name=Tiny width=24 height=24 rate=30 duration=2\nlayer_add_shape name=Dot shape=ellipse width=16 color=#ffffff\ncomp_create name=Holder width=96 height=96 rate=30 duration=2\nlayer_add_comp source=Tiny\nproperty_set property=scale value=400,400", out );
+
+	comp::composition* holder = comp::project_find ( "Holder" );
+
+	if ( !holder || holder->layers.empty ( ) )
+		return false;
+
+	comp::compose_frame ( *holder, 0.0, small, 0, false );
+	out.clear ( );
+	actions::script_run ( "layer_set layer=1 collapse=true", out );
+	comp::compose_frame ( *holder, 0.0, sharp, 0, false );
+
+	bool collapse_ok = holder->layers [ 0 ].collapsed && soft_pixels ( small ) > soft_pixels ( sharp ) * 2 && soft_pixels ( sharp ) > 0;
+
+	out.clear ( );
+	adjust_ok = adjust_ok && actions::script_run ( "layer_set layer=1 adjustment=true", out ) != 0 && holder->layers [ 0 ].kind == comp::layer_kind::NESTED;
+
+	out.clear ( );
+	actions::script_run ( "comp_open comp=Switches\nlayer_set layer=Card shy=true\ncomp_set hide_shy=true motion_blur=false frame_blend=false", out );
+
+	bool master_ok = made->hide_shy && !made->blur_on && !made->blend_on && made->layers [ 1 ].shy;
+
+	temp_path ( "slate_proof_switches.slate", path );
+	out.clear ( );
+
+	base::writer saving;
+
+	saving.add ( "layer_set layer=Card collapse=true quality=draft effects=false preserve_transparency=true\nproject_save path=\"" ).add ( path.get ( ) ).add ( "\"\nproject_open path=\"" ).add ( path.get ( ) ).add ( "\"" );
+
+	bool saved = actions::script_run ( saving.get ( ), out ) == 0;
+	comp::composition* back = comp::project_find ( "Switches" );
+	const comp::layer* card = back ? comp::composition_find ( *back, "Card" ) : nullptr;
+	bool round_ok = saved && card && card->shy && card->collapsed && card->draft && card->effects_off && card->preserve && card->label == 9 && back->hide_shy && !back->blur_on && !back->blend_on;
+
+	host::remove_file ( path.get ( ) );
+	comp::project_reset ( );
+
+	return fx_same && draft_ok && preserve_ok && adjust_ok && label_ok && collapse_ok && master_ok && round_ok;
+}
+
 bool proof::failed_lines_stop_safely ( ) {
 	base::writer out;
 	base::writer path;

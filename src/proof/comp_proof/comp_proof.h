@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "draw/canvas/canvas.h"
 
 namespace proof {
 	bool json_round_trips ( );
@@ -36,6 +37,10 @@ namespace proof {
 	bool cuts_land_on_their_frames ( );
 
 	bool transparent_pictures_keep_clean_edges ( );
+
+	int32_t soft_pixels ( const draw::canvas& frame );
+
+	bool layer_switches_change_the_picture ( );
 
 	bool failed_lines_stop_safely ( );
 }
