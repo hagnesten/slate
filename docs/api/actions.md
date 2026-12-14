@@ -8570,7 +8570,7 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `slot` | text | yes | left, right or bottom |
-| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts or none |
+| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts, plugins or none |
 | `workspace` | text | no | The workspace to change; the one shown when left out |
 
 ### `panel_size`

@@ -1,0 +1,211 @@
+#include "workbench/views/plugin_view/plugin_view.h"
+#include "workbench/views/inspector/inspector.h"
+#include "studio/widgets/pane/pane.h"
+#include "studio/widgets/button/button.h"
+#include "studio/widgets/label/label.h"
+#include "studio/stage/stage.h"
+#include "studio/scale/scale.h"
+#include "studio/layout/layout.h"
+#include "studio/theme/theme.h"
+#include "host/file_pick/file_pick.h"
+#include "host/window/window.h"
+#include "draw/icons/icons.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+workbench::plugin_view_state workbench::plugin_view_now;
+
+void workbench::plugin_view_load ( ) {
+	base::list < base::text > chosen;
+
+	if ( !host::pick_available ( ) || !host::pick_files ( host::window_now.handle, chosen ) )
+		return;
+
+	for ( const base::text& each : chosen ) {
+		base::writer problem;
+
+		if ( !plugins::plugin_load ( each.get ( ), problem ) )
+			plugin_view_now.message = base::text ( problem.get ( ) );
+		else
+			plugin_view_now.message = base::text ( "" );
+	}
+}
+
+void workbench::plugin_view_row ( draw::rect row, int32_t index, const plugins::plugin_record& record, bool failed ) {
+	draw::surface& target = *studio::stage_now.target;
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( failed ? 1000 + index : index ), studio::stage_id ( "plugin_rows" ) );
+	bool chosen = !failed && plugin_view_now.chosen == index;
+	float pad = studio::px ( 12.0f );
+	float half = row.h * 0.5f;
+	base::writer counts;
+
+	draw::fill ( target, row, studio::ink ( chosen ? studio::tone::RAISED : studio::tone::HOVER, chosen ? 1.0f : studio::stage_glow ( id, row ) * 0.6f ) );
+	draw::icon_draw ( target, draw::icon::FX, row.x + pad, row.y + half * 0.5f - studio::px ( 8.0f ) + studio::px ( 4.0f ), studio::px ( 16.0f ), studio::ink ( failed || record.crashed ? studio::tone::RECORD : record.enabled ? studio::tone::ACCENT : studio::tone::INK_FAINT ) );
+
+	if ( failed ) {
+		counts.add ( "Not loaded" );
+	} else {
+		bool any = false;
+
+		if ( record.effects > 0 ) {
+			counts.number ( record.effects ).add ( record.effects == 1 ? " effect" : " effects" );
+			any = true;
+		}
+
+		if ( record.actions > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.actions ).add ( record.actions == 1 ? " action" : " actions" );
+			any = true;
+		}
+
+		if ( record.importers > 0 ) {
+			counts.add ( any ? ", " : "" ).number ( record.importers ).add ( record.importers == 1 ? " importer" : " importers" );
+			any = true;
+		}
+
+		if ( !any )
+			counts.add ( "Adds nothing" );
+	}
+
+	float toggle_wide = failed ? 0.0f : studio::button_width ( record.enabled ? "On" : "Off" );
+	draw::rect toggle { row.x + row.w - pad - toggle_wide, row.y + ( half - studio::px ( 24.0f ) ) * 0.5f + studio::px ( 4.0f ), toggle_wide, studio::px ( 24.0f ) };
+	float text_x = row.x + pad + studio::px ( 28.0f );
+	float text_w = toggle.x - text_x - pad;
+	const char* second = failed || record.crashed ? ( record.problem.get ( ) ? record.problem.get ( ) : "" ) : ( record.about.get ( ) ? record.about.get ( ) : "" );
+
+	studio::label ( draw::rect { text_x, row.y + studio::px ( 4.0f ), text_w * 0.6f, half }, record.name.get ( ) ? record.name.get ( ) : "", draw::type_role::STRONG, studio::ink ( record.enabled || failed ? studio::tone::INK : studio::tone::INK_FAINT ) );
+	studio::label ( draw::rect { text_x, row.y + studio::px ( 4.0f ), text_w, half }, counts.get ( ), draw::type_role::SMALL, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	studio::label ( draw::rect { text_x, row.y + half - studio::px ( 2.0f ), text_w, half }, second, draw::type_role::BODY, studio::ink ( failed || record.crashed ? studio::tone::RECORD : studio::tone::INK_SOFT ) );
+
+	if ( !failed && studio::button ( studio::stage_id ( "toggle", id ), toggle, record.enabled ? "On" : "Off", record.enabled ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+		plugins::plugin_record& changed = plugins::plugins_now.loaded [ index ];
+
+		changed.enabled = !changed.enabled;
+
+		if ( changed.enabled ) {
+			changed.crashed = false;
+			changed.problem = base::text ( "" );
+		}
+	} else if ( !failed && studio::stage_pressed ( id, draw::rect { row.x, row.y, toggle.x - row.x - studio::px ( 4.0f ), row.h } ) ) {
+		plugin_view_now.chosen = index;
+	}
+}
+
+void workbench::plugin_view_details ( draw::rect area, const plugins::plugin_record& record ) {
+	float tall = studio::px ( 24.0f );
+	float pad = studio::px ( 12.0f );
+	base::writer calls;
+
+	inspector_caption ( studio::cut_top ( area, studio::px ( studio::row_default ) ), "Details" );
+
+	const char* names [ 3 ] = { "File", "Runs", "State" };
+	base::writer state;
+
+	calls.number ( record.calls ).add ( record.calls == 1 ? " call" : " calls" );
+	state.add ( record.crashed ? "Turned off after a crash" : record.enabled ? "On" : "Off" );
+
+	const char* values [ 3 ] = { record.path.get ( ) ? record.path.get ( ) : "", calls.get ( ), state.get ( ) };
+
+	for ( int32_t i = 0; i < 3 && area.h >= tall; i++ ) {
+		draw::rect row = studio::cut_top ( area, tall );
+
+		studio::label ( draw::rect { row.x + pad, row.y, studio::px ( 72.0f ), row.h }, names [ i ], draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+		studio::label ( draw::rect { row.x + pad + studio::px ( 80.0f ), row.y, row.w - pad * 2.0f - studio::px ( 80.0f ), row.h }, values [ i ], draw::type_role::BODY, studio::ink ( i == 2 && record.crashed ? studio::tone::RECORD : studio::tone::INK ) );
+	}
+
+	if ( !record.table || area.h < tall )
+		return;
+
+	inspector_caption ( studio::cut_top ( area, studio::px ( studio::row_default ) ), "Adds" );
+
+	for ( int32_t i = 0; i < record.effects && area.h >= tall; i++ ) {
+		draw::rect row = studio::cut_top ( area, tall );
+		base::writer name;
+
+		name.add ( "fx_" ).add ( record.table->effects [ i ].name );
+		studio::label ( draw::rect { row.x + pad, row.y, row.w * 0.45f, row.h }, record.table->effects [ i ].title ? record.table->effects [ i ].title : name.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
+		studio::label ( draw::rect { row.x, row.y, row.w - pad, row.h }, name.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	}
+
+	for ( int32_t i = 0; i < record.actions && area.h >= tall; i++ ) {
+		draw::rect row = studio::cut_top ( area, tall );
+
+		studio::label ( draw::rect { row.x + pad, row.y, row.w * 0.45f, row.h }, record.table->actions [ i ].title ? record.table->actions [ i ].title : record.table->actions [ i ].name, draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
+		studio::label ( draw::rect { row.x, row.y, row.w - pad, row.h }, record.table->actions [ i ].name, draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	}
+
+	for ( int32_t i = 0; i < record.importers && area.h >= tall; i++ ) {
+		draw::rect row = studio::cut_top ( area, tall );
+
+		studio::label ( draw::rect { row.x + pad, row.y, row.w * 0.45f, row.h }, record.table->importers [ i ].name, draw::type_role::BODY, studio::ink ( studio::tone::INK ) );
+		studio::label ( draw::rect { row.x, row.y, row.w - pad, row.h }, record.table->importers [ i ].endings ? record.table->importers [ i ].endings : "", draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
+	}
+}
+
+void workbench::plugin_view ( draw::rect area ) {
+	base::writer note;
+	int32_t loaded = plugins::plugins_now.loaded.count ( );
+	int32_t failed = plugins::plugins_now.failed.count ( );
+
+	note.number ( loaded ).add ( " loaded" );
+
+	if ( failed > 0 )
+		note.add ( ", " ).number ( failed ).add ( " failed" );
+
+	draw::rect body = studio::pane ( area, "Plugins", note.get ( ), draw::icon::FX );
+	float tall = studio::px ( studio::row_default );
+	float gap = studio::px ( studio::gap );
+	draw::rect bar = studio::cut_top ( body, tall + gap * 2.0f );
+	float load_wide = studio::button_width ( "Load plugin", draw::icon::PLUS );
+
+	if ( studio::button ( studio::stage_id ( "plugin_load_button" ), draw::rect { bar.x + gap, bar.y + gap, load_wide, tall }, "Load plugin", studio::button_kind::PLAIN, draw::icon::PLUS ) )
+		plugin_view_load ( );
+
+	if ( !plugin_view_now.message.empty ( ) )
+		studio::label ( draw::rect { bar.x + gap * 2.0f + load_wide, bar.y + gap, bar.w - load_wide - gap * 3.0f, tall }, plugin_view_now.message.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::RECORD ) );
+
+	studio::divider_across ( body.x, body.y, body.w );
+
+	if ( loaded == 0 && failed == 0 ) {
+		studio::pane_hint ( body, "No plugins", "Put .slx files in the plugins folder next to Slate or a project, or press Load plugin" );
+
+		return;
+	}
+
+	if ( plugin_view_now.chosen >= loaded )
+		plugin_view_now.chosen = loaded - 1;
+
+	if ( plugin_view_now.chosen < 0 && loaded > 0 )
+		plugin_view_now.chosen = 0;
+
+	float row_tall = studio::px ( 48.0f );
+	float details_tall = plugin_view_now.chosen >= 0 ? base::least ( base::round ( body.h * 0.4f ), studio::px ( 240.0f ) ) : 0.0f;
+	draw::rect details = studio::cut_bottom ( body, details_tall );
+	float whole = row_tall * static_cast < float > ( loaded + failed ) + ( failed > 0 ? tall : 0.0f );
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+
+	if ( studio::stage_over ( body ) && studio::stage_now.mouse.wheel != 0.0f )
+		plugin_view_now.scroll -= studio::stage_now.mouse.wheel * row_tall;
+
+	plugin_view_now.scroll = base::round ( base::clamp ( plugin_view_now.scroll, 0.0f, base::most ( whole - body.h, 0.0f ) ) );
+	target.clip = draw::overlap ( kept, body );
+
+	draw::rect list { body.x, body.y - plugin_view_now.scroll, body.w, whole };
+
+	for ( int32_t i = 0; i < loaded; i++ )
+		plugin_view_row ( studio::cut_top ( list, row_tall ), i, plugins::plugins_now.loaded [ i ], false );
+
+	if ( failed > 0 ) {
+		inspector_caption ( studio::cut_top ( list, tall ), "Could not load" );
+
+		for ( int32_t i = 0; i < failed; i++ )
+			plugin_view_row ( studio::cut_top ( list, row_tall ), i, plugins::plugins_now.failed [ i ], true );
+	}
+
+	target.clip = kept;
+
+	if ( details_tall > 0.0f && plugin_view_now.chosen >= 0 ) {
+		studio::divider_across ( details.x, details.y, details.w );
+		plugin_view_details ( details, plugins::plugins_now.loaded [ plugin_view_now.chosen ] );
+	}
+}

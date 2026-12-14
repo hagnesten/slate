@@ -523,6 +523,7 @@ SOURCES = \
 	src/workbench/views/inspector/inspector.cpp \
 	src/workbench/views/mixer/mixer.cpp \
 	src/workbench/views/node_view/node_view.cpp \
+	src/workbench/views/plugin_view/plugin_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
 	src/workbench/views/scripts/scripts.cpp \
@@ -1068,6 +1069,7 @@ HEADERS = \
 	src/workbench/views/inspector/inspector.h \
 	src/workbench/views/mixer/mixer.h \
 	src/workbench/views/node_view/node_view.h \
+	src/workbench/views/plugin_view/plugin_view.h \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \
 	src/workbench/views/scripts/scripts.h \

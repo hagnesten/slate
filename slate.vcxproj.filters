@@ -1678,6 +1678,9 @@
     <Filter Include="src\workbench\views\node_view">
       <UniqueIdentifier>{E8109A79-ADE0-4015-9C46-C6938E2CE93A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\workbench\views\plugin_view">
+      <UniqueIdentifier>{F54096DA-C6B9-42DC-A7EA-C7470B890006}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\workbench\views\queue_view">
       <UniqueIdentifier>{719A91CD-BEAF-4571-B196-184E91DC6C6B}</UniqueIdentifier>
     </Filter>
@@ -3185,6 +3188,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp">
       <Filter>src\workbench\views\node_view</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\plugin_view\plugin_view.cpp">
+      <Filter>src\workbench\views\plugin_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp">
       <Filter>src\workbench\views\queue_view</Filter>
@@ -4814,6 +4820,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\node_view\node_view.h">
       <Filter>src\workbench\views\node_view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\plugin_view\plugin_view.h">
+      <Filter>src\workbench\views\plugin_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h">
       <Filter>src\workbench\views\queue_view</Filter>
