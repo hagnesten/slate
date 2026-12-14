@@ -900,6 +900,7 @@
     <ClInclude Include="src\proof\vp8_samples\vp8_samples.h" />
     <ClInclude Include="src\proof\vp9_proof\vp9_proof.h" />
     <ClInclude Include="src\proof\vp9_samples\vp9_samples.h" />
+    <ClInclude Include="src\proof\vp9_tile_samples\vp9_tile_samples.h" />
     <ClInclude Include="src\proof\watch_proof\watch_proof.h" />
     <ClInclude Include="src\proof\webp_samples\webp_samples.h" />
     <ClInclude Include="src\proof\workbench_proof\workbench_proof.h" />

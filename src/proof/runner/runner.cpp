@@ -229,6 +229,7 @@ const proof::entry proof::entries [ ] = {
 	{ "vp8_decodes_like_libwebp", vp8_decodes_like_libwebp },
 	{ "vp8_inter_frames_decode", vp8_inter_frames_decode },
 	{ "vp9_decodes_like_libvpx", vp9_decodes_like_libvpx },
+	{ "vp9_tiles_decode_in_parallel", vp9_tiles_decode_in_parallel },
 	{ "hevc_decodes_like_ffmpeg", hevc_decodes_like_ffmpeg },
 	{ "av1_decodes_like_dav1d", av1_decodes_like_dav1d },
 	{ "speech_parts_behave", speech_parts_behave },

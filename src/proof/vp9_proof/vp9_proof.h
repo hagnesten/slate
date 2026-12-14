@@ -14,5 +14,7 @@ namespace proof {
 
 	bool vp9_sample_plays ( );
 
+	bool vp9_tiles_decode_in_parallel ( );
+
 	bool vp9_decodes_like_libvpx ( );
 }

@@ -913,6 +913,7 @@ HEADERS = \
 	src/proof/vp8_samples/vp8_samples.h \
 	src/proof/vp9_proof/vp9_proof.h \
 	src/proof/vp9_samples/vp9_samples.h \
+	src/proof/vp9_tile_samples/vp9_tile_samples.h \
 	src/proof/watch_proof/watch_proof.h \
 	src/proof/webp_samples/webp_samples.h \
 	src/proof/workbench_proof/workbench_proof.h \

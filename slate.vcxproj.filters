@@ -1369,6 +1369,9 @@
     <Filter Include="src\proof\vp9_samples">
       <UniqueIdentifier>{7C78C882-8706-49C4-8465-03E670304C21}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\vp9_tile_samples">
+      <UniqueIdentifier>{2CF7FAA5-95B8-49BD-8F81-FE2C38957D8B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\watch_proof">
       <UniqueIdentifier>{635E9B97-AE74-4F62-AA19-0C94A32C5EB1}</UniqueIdentifier>
     </Filter>
@@ -4154,6 +4157,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\vp9_samples\vp9_samples.h">
       <Filter>src\proof\vp9_samples</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\vp9_tile_samples\vp9_tile_samples.h">
+      <Filter>src\proof\vp9_tile_samples</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\watch_proof\watch_proof.h">
       <Filter>src\proof\watch_proof</Filter>

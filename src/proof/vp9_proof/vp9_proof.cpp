@@ -1,5 +1,6 @@
 #include "proof/vp9_proof/vp9_proof.h"
 #include "proof/vp9_samples/vp9_samples.h"
+#include "proof/vp9_tile_samples/vp9_tile_samples.h"
 #include "media/video/mkv/mkv.h"
 #include "media/video/vp9_film/vp9_film.h"
 #include "host/files/files.h"
@@ -243,6 +244,45 @@ bool proof::vp9_sample_plays ( ) {
 	media::vp9_players_clear ( );
 
 	return fine && frames == vp9_sample_frames && seeks;
+}
+
+bool proof::vp9_tiles_decode_in_parallel ( ) {
+	media::film movie;
+
+	for ( int32_t i = 0; i < vp9_tile_sample_size; i++ )
+		movie.file.push ( vp9_tile_sample [ i ] );
+
+	if ( !media::mkv_read ( movie ) || !movie.vp9 || movie.width != 512 || movie.height != 64 )
+		return false;
+
+	media::vp9_decoder* decoder = new ( base::allocate ( sizeof ( media::vp9_decoder ) ) ) media::vp9_decoder ( );
+	base::list < uint8_t > planes;
+	int32_t frames = 0;
+	bool fine = true;
+	bool tiled = false;
+
+	for ( const media::film_frame& packet : movie.packets ) {
+		fine = fine && media::vp9_packet ( *decoder, movie.file.data ( ) + packet.at, packet.size );
+		tiled = tiled || decoder->tile_cols_log2 > 0;
+
+		if ( !fine || decoder->shown < 0 )
+			continue;
+
+		uint8_t sum [ 16 ] = { };
+
+		vp9_planes ( *decoder, planes );
+		base::md5 ( planes.data ( ), planes.count ( ), sum );
+
+		for ( int32_t i = 0; i < 16 && frames < vp9_tile_sample_frames; i++ )
+			fine = fine && sum [ i ] == vp9_tile_sample_digests [ frames ] [ i ];
+
+		frames++;
+	}
+
+	decoder->~vp9_decoder ( );
+	base::release ( decoder );
+
+	return fine && tiled && frames == vp9_tile_sample_frames;
 }
 
 bool proof::vp9_decodes_like_libvpx ( ) {
