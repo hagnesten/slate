@@ -217,10 +217,13 @@ void workbench::graph_view ( comp::composition& in, draw::rect names, draw::rect
 
 			top = base::most ( top * 1.15f, 0.001f );
 
-			for ( float x = 0.0f; x < plot.w; x += 1.0f ) {
+			float first = base::most ( base::floor ( target.clip.x - plot.x ) - 1.0f, 0.0f );
+			float last = base::least ( target.clip.x + target.clip.w - plot.x + 1.0f, plot.w );
+
+			for ( float x = first; x < last; x += 1.0f ) {
 				float y = base::round ( graph_y ( plot, graph_speed ( in, *chosen, each, static_cast < double > ( x / pixels_per_second ) ), 0.0f, top ) );
-				float upper = x > 0.0f ? base::least ( y, before ) : y;
-				float lower = x > 0.0f ? base::most ( y, before ) : y;
+				float upper = x > first ? base::least ( y, before ) : y;
+				float lower = x > first ? base::most ( y, before ) : y;
 
 				draw::fill ( target, draw::rect { plot.x + x, upper, 1.0f, lower - upper + 1.0f }, tint );
 				before = y;
@@ -238,14 +241,17 @@ void workbench::graph_view ( comp::composition& in, draw::rect names, draw::rect
 
 			tint.a = c == 0 ? 1.0f : 0.55f;
 
-			for ( float x = 0.0f; x < plot.w; x += 1.0f ) {
+			float first = base::most ( base::floor ( target.clip.x - plot.x ) - 1.0f, 0.0f );
+			float last = base::least ( target.clip.x + target.clip.w - plot.x + 1.0f, plot.w );
+
+			for ( float x = first; x < last; x += 1.0f ) {
 				float sample [ 4 ] = { };
 
 				anim::property_value ( in, *chosen, each, static_cast < double > ( x / pixels_per_second ), sample );
 
 				float y = base::round ( graph_y ( plot, sample [ c ], low, high ) );
-				float top = x > 0.0f ? base::least ( y, before ) : y;
-				float bottom = x > 0.0f ? base::most ( y, before ) : y;
+				float top = x > first ? base::least ( y, before ) : y;
+				float bottom = x > first ? base::most ( y, before ) : y;
 
 				draw::fill ( target, draw::rect { plot.x + x, top, 1.0f, bottom - top + 1.0f }, tint );
 				before = y;

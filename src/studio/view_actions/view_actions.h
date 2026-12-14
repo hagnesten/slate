@@ -17,6 +17,8 @@ namespace studio {
 
 	bool view_graph ( const base::json& args, base::json& result, base::writer& error );
 
+	bool view_timeline ( const base::json& args, base::json& result, base::writer& error );
+
 	bool view_angles ( const base::json& args, base::json& result, base::writer& error );
 
 	bool scope_read ( const base::json& args, base::json& result, base::writer& error );

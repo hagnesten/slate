@@ -4,6 +4,19 @@
 #include "comp/composition/composition.h"
 
 namespace workbench {
+	constexpr float timeline_zoom_most = 64.0f;
+
+	struct timeline_state {
+		float down = 0.0f;
+		float across = 0.0f;
+		float zoom = 1.0f;
+		double start = -1.0;
+	};
+
+	extern timeline_state timeline_now;
+
+	void timeline_zoom ( draw::rect view, float fit );
+
 	void timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate );
 
 	void timeline_cached ( const comp::composition& open, draw::rect ruler, float pixels_per_second );

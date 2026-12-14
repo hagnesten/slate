@@ -15,6 +15,8 @@
 #include "workbench/views/graph/graph.h"
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/views/timeline_tools/timeline_tools.h"
+#include "workbench/views/timeline/timeline.h"
+#include "studio/scale/scale.h"
 #include "studio/stage/stage.h"
 #include "comp/compose/compose.h"
 #include "base/math/math.h"
@@ -169,6 +171,26 @@ bool studio::view_angles ( const base::json& args, base::json& result, base::wri
 bool studio::view_graph ( const base::json& args, base::json& result, base::writer& error ) {
 	workbench::graph_now.on = base::json_flag ( args, "on", !workbench::graph_now.on );
 	base::json_put ( result, "graph", workbench::graph_now.on );
+
+	return true;
+}
+
+bool studio::view_timeline ( const base::json& args, base::json& result, base::writer& error ) {
+	workbench::timeline_state& state = workbench::timeline_now;
+
+	if ( base::json_flag ( args, "fit", false ) ) {
+		state.zoom = 1.0f;
+		state.across = 0.0f;
+	}
+
+	state.zoom = base::clamp ( static_cast < float > ( base::json_number ( args, "zoom", state.zoom ) ), 1.0f, workbench::timeline_zoom_most );
+	state.start = base::json_number ( args, "start", -1.0 );
+	state.down = base::most ( static_cast < float > ( base::json_number ( args, "row", static_cast < double > ( state.down / px ( 28.0f ) ) ) ), 0.0f ) * px ( 28.0f );
+	base::json_put ( result, "zoom", static_cast < double > ( state.zoom ) );
+	base::json_put ( result, "row", static_cast < double > ( state.down / px ( 28.0f ) ) );
+
+	if ( state.start >= 0.0 )
+		base::json_put ( result, "start", state.start );
 
 	return true;
 }
@@ -444,6 +466,7 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "timeline_tool", "Timeline tool", "Edit", "Picks what dragging a clip in the timeline does: select moves and trims, ripple trims and closes gaps, roll moves a cut, slip changes the source shown and slide moves a clip between its neighbors.", timeline_tool_pick, false ), "tool", true, "select, ripple, roll, slip or slide" );
 	actions::with_text ( actions::registry_add ( "scope_view", "Choose scope", "View", "Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel. Steps to the next one when none is named.", scope_view, false ), "scope", false, "waveform, parade or vectorscope" );
 	actions::with_flag ( actions::registry_add ( "view_angles", "Multicam angles", "View", "Shows every camera of a multicam composition beside the program picture. Click one, or press its number, to cut to it at the playhead, also while playing.", view_angles, false ), "on", false, "true shows the angles, false hides them; switches when left out" );
+	actions::with_flag ( actions::with_number ( actions::with_number ( actions::with_number ( actions::registry_add ( "view_timeline", "Zoom and scroll timeline", "View", "Zooms the timeline in on time and scrolls it sideways to a time or down to a layer row, the same as Ctrl+wheel, Shift+wheel, the wheel and the scroll bars.", view_timeline, false ), "zoom", false, "How far to zoom in, from 1 (the whole composition fits) to 64" ), "start", false, "Seconds to show at the left edge of the lanes" ), "row", false, "Layer row to show at the top, counting from 0" ), "fit", false, "true zooms back out so the whole composition fits" );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "view_graph", "Graph editor", "View", "Switches the timeline between layer bars and the value curves of the selected layer's animated properties.", view_graph, false ), "on", false, "true shows the curves, false the layer bars; switches when left out" ), "Shift+F3" );
 	actions::registry_add ( "play_stop", "Stop playback", "Composition", "Stops playback and leaves the playhead where it is.", play_stop, false );
 	actions::with_keys ( actions::with_flag ( actions::registry_add ( "play_sound", "Sound during playback", "Composition", "Turns sound during playback on or off, and reports whether the speaker is in use.", play_sound, false ), "on", false, "true plays sound, false mutes; switches when left out" ), "Ctrl+Shift+M" );

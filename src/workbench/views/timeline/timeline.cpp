@@ -17,6 +17,24 @@
 #include "draw/strokes/strokes.h"
 #include "draw/icons/icons.h"
 #include "base/math/math.h"
+#include "studio/widgets/scroller/scroller.h"
+
+workbench::timeline_state workbench::timeline_now;
+
+void workbench::timeline_zoom ( draw::rect view, float fit ) {
+	const studio::pointer& mouse = studio::stage_now.mouse;
+
+	if ( !mouse.wheel_ctrl || mouse.wheel == 0.0f || !studio::stage_over ( view ) )
+		return;
+
+	float before = timeline_now.zoom;
+	float after = base::clamp ( before * base::power ( 1.25f, mouse.wheel ), 1.0f, timeline_zoom_most );
+	float under = mouse.x - view.x;
+	float seconds = ( under + timeline_now.across ) / ( fit * before );
+
+	timeline_now.zoom = after;
+	timeline_now.across = base::most ( base::round ( seconds * fit * after - under ), 0.0f );
+}
 
 void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate ) {
 	draw::surface& target = *studio::stage_now.target;
@@ -27,9 +45,14 @@ void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32
 	target.clip = draw::overlap ( kept, area );
 	studio::audit_now.loose = true;
 
-	for ( int32_t i = 0; static_cast < float > ( i ) * part * pixels_per_second < area.w; i++ ) {
+	int32_t skip = static_cast < int32_t > ( base::most ( ( target.clip.x - area.x - studio::px ( 96.0f ) ) / ( part * pixels_per_second ), 0.0f ) ) / 4 * 4;
+
+	for ( int32_t i = skip; static_cast < float > ( i ) * part * pixels_per_second < area.w; i++ ) {
 		float x = base::round ( area.x + static_cast < float > ( i ) * part * pixels_per_second );
 		bool whole = i % 4 == 0;
+
+		if ( x > target.clip.x + target.clip.w )
+			break;
 		float tall = whole ? studio::px ( 8.0f ) : studio::px ( 4.0f );
 
 		draw::fill ( target, draw::rect { x, area.y + area.h - tall - 1.0f, 1.0f, tall }, studio::ink ( whole ? studio::tone::INK_FAINT : studio::tone::LINE ) );
@@ -167,7 +190,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	float right = base::round ( lane.x + static_cast < float > ( each.out_point ) * pixels_per_second );
 	draw::rect bar { left, lane.y + studio::px ( 4.0f ), base::most ( right - left, studio::px ( 4.0f ) ), lane.h - studio::px ( 8.0f ) };
 
-	target.clip = draw::overlap ( kept, lane );
+	target.clip = draw::overlap ( draw::overlap ( kept, lane ), draw::rect { names.x + names.w, lane.y, base::most ( lane.x + lane.w - names.x - names.w, 0.0f ), lane.h } );
 	tint.a = ( 0.35f + 0.5f * seen ) * born;
 	draw::fill_round ( target, bar, studio::px ( studio::radius_control ), tint );
 
@@ -179,7 +202,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 
 	const comp::footage* heard = each.kind == comp::layer_kind::AUDIO || each.kind == comp::layer_kind::FOOTAGE ? comp::project_footage ( each.source ) : nullptr;
 
-	for ( float x = base::most ( bar.x, lane.x ); heard && !heard->peaks.empty ( ) && x < bar.x + bar.w && x < lane.x + lane.w; x += 1.0f ) {
+	for ( float x = base::most ( bar.x, base::floor ( target.clip.x ) ); heard && !heard->peaks.empty ( ) && x < bar.x + bar.w && x < target.clip.x + target.clip.w; x += 1.0f ) {
 		double from = static_cast < double > ( ( x - lane.x ) / pixels_per_second ) - each.start;
 		float tall = base::round ( base::clamp ( comp::footage_peak ( *heard, from, from + static_cast < double > ( 1.0f / pixels_per_second ) ), 0.0f, 1.0f ) * ( bar.h - studio::px ( 4.0f ) ) );
 
@@ -219,7 +242,32 @@ void workbench::timeline_view ( draw::rect area ) {
 	draw::rect names = studio::cut_left ( body, studio::px ( 304.0f ) );
 	draw::rect clock = studio::cut_top ( names, studio::px ( 28.0f ) );
 	draw::rect ruler = studio::cut_top ( body, studio::px ( 28.0f ) );
-	float pixels_per_second = open ? base::most ( ( body.w - studio::px ( 24.0f ) ) / static_cast < float > ( open->duration ), 1.0f ) : studio::px ( 96.0f );
+	float fit = open ? base::most ( ( body.w - studio::px ( 24.0f ) ) / static_cast < float > ( open->duration ), 1.0f ) : studio::px ( 96.0f );
+	draw::rect view { body.x, ruler.y, body.w, ruler.h + body.h };
+
+	if ( open )
+		timeline_zoom ( view, fit );
+	else
+		timeline_now.zoom = 1.0f;
+
+	float pixels_per_second = fit * timeline_now.zoom;
+
+	if ( timeline_now.start >= 0.0 ) {
+		timeline_now.across = base::round ( static_cast < float > ( timeline_now.start ) * pixels_per_second );
+		timeline_now.start = -1.0;
+	}
+	float tall = studio::px ( 28.0f );
+	float thick = studio::px ( studio::scroll_thick );
+	float wide = open ? base::round ( static_cast < float > ( open->duration ) * pixels_per_second + studio::px ( 24.0f ) ) : body.w;
+	bool listing = open && !graph_now.on;
+	float rows = listing ? tall * static_cast < float > ( open->layers.count ( ) ) + thick : 0.0f;
+	bool spill_across = wide > body.w;
+	bool spill_down = rows > body.h;
+	draw::rect lanes_seen { body.x, body.y, body.w - ( spill_down ? thick : 0.0f ), body.h - ( spill_across ? thick : 0.0f ) };
+	float across = timeline_now.across;
+	float down = listing ? timeline_now.down : 0.0f;
+	draw::rect lined { ruler.x - across, ruler.y, wide, ruler.h };
+	draw::rect kept = target.clip;
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
 	draw::fill ( target, ruler, studio::ink ( studio::tone::PANEL ) );
@@ -227,14 +275,15 @@ void workbench::timeline_view ( draw::rect area ) {
 	rate_text.number ( rate ).add ( " fps" );
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::ACCENT ) );
 	studio::label ( draw::rect { clock.x + studio::px ( 12.0f ), clock.y, clock.w - studio::px ( 24.0f ), clock.h }, rate_text.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
-	timeline_ruler ( ruler, pixels_per_second, rate );
+	target.clip = draw::overlap ( kept, ruler );
+	timeline_ruler ( lined, pixels_per_second, rate );
 
 	if ( open )
-		timeline_cached ( *open, ruler, pixels_per_second );
+		timeline_cached ( *open, lined, pixels_per_second );
 
 	if ( open && open->work_to > open->work_from ) {
-		float start = base::round ( ruler.x + static_cast < float > ( comp::composition_work_start ( *open ) ) * pixels_per_second );
-		float end = base::round ( ruler.x + static_cast < float > ( comp::composition_work_end ( *open ) ) * pixels_per_second );
+		float start = base::round ( lined.x + static_cast < float > ( comp::composition_work_start ( *open ) ) * pixels_per_second );
+		float end = base::round ( lined.x + static_cast < float > ( comp::composition_work_end ( *open ) ) * pixels_per_second );
 
 		start = base::clamp ( start, ruler.x, ruler.x + ruler.w );
 		end = base::clamp ( end, ruler.x, ruler.x + ruler.w );
@@ -244,7 +293,7 @@ void workbench::timeline_view ( draw::rect area ) {
 	}
 
 	for ( int32_t i = 0; open && i < open->markers.count ( ); i++ ) {
-		float x = base::round ( ruler.x + static_cast < float > ( open->markers [ i ].time ) * pixels_per_second );
+		float x = base::round ( lined.x + static_cast < float > ( open->markers [ i ].time ) * pixels_per_second );
 
 		if ( x < ruler.x + studio::px ( 6.0f ) || x > ruler.x + ruler.w )
 			continue;
@@ -253,32 +302,54 @@ void workbench::timeline_view ( draw::rect area ) {
 		draw::fill ( target, draw::rect { x, ruler.y + studio::px ( 4.0f ), 1.0f, ruler.h - studio::px ( 4.0f ) }, studio::ink ( studio::tone::ACCENT ) );
 	}
 
+	target.clip = kept;
+
 	if ( open && studio::stage_drag ( studio::stage_id ( "timeline_scrub" ), ruler ) )
-		open->time = base::clamp ( static_cast < double > ( ( studio::stage_now.mouse.x - ruler.x ) / pixels_per_second ), 0.0, open->duration );
+		open->time = base::clamp ( static_cast < double > ( ( studio::stage_now.mouse.x - lined.x ) / pixels_per_second ), 0.0, open->duration );
 
 	if ( !open || open->layers.empty ( ) ) {
 		studio::pane_hint ( names, open ? "No layers yet" : "No tracks", open ? "Add one from the Layer menu" : "Tracks appear with a sequence" );
 		studio::pane_hint ( body, open ? "This composition is empty" : "Nothing on the timeline yet", open ? "Add a solid, text or footage layer" : "Drop clips here or press N for a new sequence" );
 	}
 
-	draw::rect kept = target.clip;
-	float tall = studio::px ( 28.0f );
 	draw::rect swap { clock.x + studio::px ( 120.0f ), clock.y + studio::px ( 2.0f ), studio::px ( 72.0f ), clock.h - studio::px ( 4.0f ) };
 
 	if ( open && !open->layers.empty ( ) && studio::button ( studio::stage_id ( "timeline_graph" ), swap, "Graph", graph_now.on ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
 		graph_now.on = !graph_now.on;
 
-	target.clip = draw::overlap ( kept, draw::rect { names.x, names.y, names.w + body.w, names.h } );
+	target.clip = draw::overlap ( kept, draw::rect { names.x, names.y, names.w + lanes_seen.w, lanes_seen.h } );
 
 	if ( open && graph_now.on && !open->layers.empty ( ) )
-		graph_view ( *open, names, body, pixels_per_second );
+		graph_view ( *open, names, draw::rect { body.x - across, body.y, wide, body.h }, pixels_per_second );
 
-	for ( int32_t i = 0; open && !graph_now.on && i < open->layers.count ( ) && static_cast < float > ( i ) * tall < names.h; i++ )
-		timeline_row ( *open, i, draw::rect { names.x, names.y + tall * static_cast < float > ( i ), names.w, tall }, draw::rect { body.x, body.y + tall * static_cast < float > ( i ), body.w, tall }, pixels_per_second );
+	int32_t first = static_cast < int32_t > ( down / tall );
+
+	for ( int32_t i = first; listing && i < open->layers.count ( ); i++ ) {
+		float y = base::round ( names.y + tall * static_cast < float > ( i ) - down );
+
+		if ( y >= names.y + lanes_seen.h )
+			break;
+
+		studio::audit_now.loose = y < names.y || y + tall > names.y + lanes_seen.h;
+		timeline_row ( *open, i, draw::rect { names.x, y, names.w, tall }, draw::rect { lined.x, y, wide, tall }, pixels_per_second );
+		studio::audit_now.loose = false;
+	}
 
 	target.clip = kept;
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );
 	studio::divider_across ( ruler.x, ruler.y + ruler.h - 1.0f, ruler.w );
 	studio::divider_down ( names.x + names.w - 1.0f, clock.y, clock.h + names.h );
-	timeline_playhead ( ruler, body, ruler.x + ( open ? static_cast < float > ( open->time ) * pixels_per_second : 0.0f ) );
+
+	float head = lined.x + ( open ? static_cast < float > ( open->time ) * pixels_per_second : 0.0f );
+
+	if ( head >= ruler.x - 1.0f && head <= ruler.x + ruler.w ) {
+		target.clip = draw::overlap ( kept, view );
+		timeline_playhead ( ruler, lanes_seen, head );
+		target.clip = kept;
+	}
+
+	studio::scroll_bar ( studio::stage_id ( "timeline_across" ), draw::rect { body.x, body.y, lanes_seen.w, body.h }, wide, timeline_now.across, studio::scroll_way::ACROSS );
+
+	if ( listing )
+		studio::scroll_bar ( studio::stage_id ( "timeline_down" ), draw::rect { names.x, names.y, names.w + body.w, body.h }, rows, timeline_now.down, studio::scroll_way::DOWN );
 }
