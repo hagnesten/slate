@@ -22,6 +22,7 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `importers`, `importer_count` | The picture formats it reads, at most 16 |
 | `panels`, `panel_count` | The panels it adds, at most 16 |
 | `menu_items`, `menu_item_count` | The menu items it adds, at most 32 |
+| `tools`, `tool_count` | The viewer tools it adds, at most 16 |
 
 ## slate_effect
 
@@ -159,6 +160,28 @@ const slate_menu_item star_menu [ 1 ] = {
 ```
 
 The item is one undo step when the action it runs changes the project.
+
+## slate_tool
+
+A tool appears as a button in the viewer's bar next to Pen. While it is chosen, pressing, dragging and letting go in the viewer call its `use` function instead of moving layers.
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique name, used by `viewer_tool tool=` and `plugin_tool_use` |
+| `title` | The button's label |
+| `about` | One sentence on what it does |
+| `use` | `int use ( const slate_host* host, const slate_tool_event* event )`; returns 1, or 0 when it failed |
+
+| `slate_tool_event` | Meaning |
+| --- | --- |
+| `step` | `SLATE_TOOL_PRESS` when the button goes down, `SLATE_TOOL_DRAG` each time the pointer moves while held, `SLATE_TOOL_RELEASE` when it is let go |
+| `x`, `y` | Where the pointer is, in composition pixels from the top left |
+| `start_x`, `start_y` | Where the press started |
+| `time` | The composition's current time in seconds |
+| `shift` | 1 while Shift is held |
+| `width`, `height` | The composition's size in pixels |
+
+`use` runs on the main thread and may call `host->call`. Everything a tool does between the press and the release is one undo step named after the tool. `plugin_tool_use tool= x= y= to_x= to_y=` presses at one point, drags to the other and lets go, the way scripts, tests and MCP agents use a tool.
 
 ## Rules
 

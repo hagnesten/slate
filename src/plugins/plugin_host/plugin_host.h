@@ -23,6 +23,7 @@ namespace plugins {
 		int32_t importers = 0;
 		int32_t panels = 0;
 		int32_t menu_items = 0;
+		int32_t tools = 0;
 		int64_t calls = 0;
 	};
 

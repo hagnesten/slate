@@ -34,5 +34,7 @@ namespace plugins {
 
 	bool plugin_panel_press ( const base::json& args, base::json& result, base::writer& error );
 
+	bool plugin_tool_use ( const base::json& args, base::json& result, base::writer& error );
+
 	void plugin_actions_add ( );
 }

@@ -132,10 +132,10 @@ bool proof::plugins_build_load_and_render ( ) {
 	host::make_folder ( "build/plugin_samples" );
 	host::make_folder ( folder.get ( ) );
 
-	const char* sources [ 7 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/tests/crash/crash.c" };
-	const char* names [ 7 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "crash" };
+	const char* sources [ 8 ] = { "sdk/samples/glow/glow.c", "sdk/samples/block_wipe/block_wipe.c", "sdk/samples/beat_pulse/beat_pulse.c", "sdk/samples/star_field/star_field.c", "sdk/samples/ppm_import/ppm_import.c", "sdk/samples/quick_panel/quick_panel.c", "sdk/samples/spot_tool/spot_tool.c", "sdk/tests/crash/crash.c" };
+	const char* names [ 8 ] = { "glow", "block_wipe", "beat_pulse", "star_field", "ppm_import", "quick_panel", "spot_tool", "crash" };
 
-	for ( int32_t i = 0; i < 7; i++ ) {
+	for ( int32_t i = 0; i < 8; i++ ) {
 		base::writer target;
 		base::writer problem;
 
@@ -219,8 +219,17 @@ bool proof::plugins_build_load_and_render ( ) {
 	}
 
 	ok = ok && dimmed;
-	ok = actions::script_run ( "comp_open comp=Plugged\nsample_star_field count=3 seed=4", out ) == 0 && ok;
+	ok = actions::script_run ( "comp_open comp=Plugged", out ) == 0 && ok;
+
+	int32_t star_steps = comp::history_now.past.count ( );
+
+	ok = actions::script_run ( "sample_star_field count=3 seed=4", out ) == 0 && ok;
 	ok = ok && comp::project_find ( "Plugged" ) && comp::project_find ( "Plugged" )->layers.count ( ) == 5;
+
+	if ( comp::history_now.past.count ( ) != star_steps + 1 )
+		host::print ( "the star field action was not one undo step\n" );
+
+	ok = ok && comp::history_now.past.count ( ) == star_steps + 1;
 
 	base::writer missing_out;
 	bool pressed = actions::script_run ( "plugin_panel_press panel=quick_layers item=Title\nplugin_panel_press panel=\"Quick layers\" item=Box", out ) == 0;
@@ -251,6 +260,27 @@ bool proof::plugins_build_load_and_render ( ) {
 	}
 
 	ok = ok && starred && in_menu && undone;
+
+	int32_t before_spot = comp::project_find ( "Plugged" )->layers.count ( );
+	bool spot_used = actions::script_run ( "viewer_tool tool=Spot\nplugin_tool_use tool=sample_spot x=100 y=50 to_x=130 to_y=90", out ) == 0;
+	comp::composition* spotted = comp::project_find ( "Plugged" );
+	const comp::property* spot_place = spotted->layers.count ( ) > before_spot ? comp::layer_property ( spotted->layers [ 0 ], "position" ) : nullptr;
+	bool spot_made = spot_used && spotted->layers.count ( ) == before_spot + 1 && spotted->layers [ 0 ].name.is ( "Spot 1" ) && spot_place && base::absolute ( spot_place->value [ 0 ] - 100.0f ) < 0.01f && base::absolute ( spot_place->value [ 1 ] - 50.0f ) < 0.01f;
+
+	comp::history_undo ( );
+
+	bool spot_undone = comp::project_find ( "Plugged" )->layers.count ( ) == before_spot;
+	bool tool_crash = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true", out ) == 0 && actions::script_run ( "plugin_tool_use tool=test_crash_tool x=10 y=10 to_x=20 to_y=20", missing_out ) != 0 && !plugins::plugins_now.loaded [ plugins::plugin_find ( "Test Crash" ) ].enabled && comp::history_now.holding == 0;
+
+	if ( !spot_made || !spot_undone || !tool_crash ) {
+		base::writer said;
+
+		said.add ( "the spot tool: made " ).add ( spot_made ? "yes" : "no" ).add ( ", undone " ).add ( spot_undone ? "yes" : "no" ).add ( ", crash caught " ).add ( tool_crash ? "yes" : "no" ).add ( "\n" );
+		host::print ( said.get ( ) );
+	}
+
+	ok = ok && spot_made && spot_undone && tool_crash;
+	ok = actions::script_run ( "viewer_tool tool=select\nplugin_enable plugin=\"Test Crash\" on=true", out ) == 0 && ok;
 	ok = actions::script_run ( "plugin_enable plugin=\"Test Crash\" on=true\nlayer_remove layer=\"Quick box\"\nlayer_remove layer=\"Quick title\"", out ) == 0 && ok;
 	ok = actions::script_run ( "fx_test_crash layer=Back where=0", out ) == 0 && ok;
 	ok = plugin_frame ( "Plugged", 0.0, frame ) && ok;
@@ -374,6 +404,20 @@ bool proof::script_plugins_run_and_reload ( ) {
 	bool titled = scripted && scripted->layers.count ( ) == before + 2 && scripted->layers [ 0 ].name.is ( "Title 2" ) && base::absolute ( scripted->layers [ 0 ].in_point - 2.0 ) < 0.001;
 	int32_t steps = comp::history_now.past.count ( );
 
+	ok = actions::script_run ( "plugin_load path=sdk/samples/scripts/note_stamp\nplugin_tool_use tool=note_stamp x=50 y=60 to_x=150 to_y=60", out ) == 0 && ok;
+	scripted = comp::project_find ( "Scripted" );
+
+	bool stamped = scripted && scripted->layers.count ( ) >= 2 && scripted->layers [ 0 ].name.is ( "Note 1 line" ) && scripted->layers [ 1 ].name.is ( "Note 1" ) && comp::history_now.past.count ( ) == steps + 1;
+
+	comp::history_undo ( );
+	scripted = comp::project_find ( "Scripted" );
+	stamped = stamped && scripted && !scripted->layers [ 0 ].name.is ( "Note 1 line" ) && !scripted->layers [ 1 ].name.is ( "Note 1" );
+
+	if ( !stamped )
+		host::print ( "the note stamp tool did not drop its note and line as one undo step\n" );
+
+	ok = ok && stamped;
+	steps = comp::history_now.past.count ( );
 	ok = actions::script_run ( "comp_time time=0\nlower_third name=Ada title=Engineer", out ) == 0 && ok;
 
 	bool third = plugin_layer_keys ( "Scripted", "Ada bar", "position" ) == 4 && plugin_layer_keys ( "Scripted", "Ada title", "position" ) == 4 && comp::history_now.past.count ( ) == steps + 1;

@@ -1246,6 +1246,9 @@
     <Filter Include="src\plugins\plugin_scripts">
       <UniqueIdentifier>{F4973E69-7158-44BA-9D9D-CA1F24F2B67E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\plugin_tools">
+      <UniqueIdentifier>{1F873CC6-D00A-4B4B-A343-9E0177877076}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof">
       <UniqueIdentifier>{693913BB-E42E-4270-B3AF-623B21087799}</UniqueIdentifier>
     </Filter>
@@ -1746,6 +1749,9 @@
     </Filter>
     <Filter Include="src\workbench\views\viewer_paths">
       <UniqueIdentifier>{8425FA0A-F783-486A-AE1A-565656C1CED2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\viewer_plugin_tool">
+      <UniqueIdentifier>{ED7C0DC0-AA3D-4661-A22F-0C498BB2EC9C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\viewer_snap">
       <UniqueIdentifier>{6FB03905-2085-424D-9455-EE170D326BF5}</UniqueIdentifier>
@@ -2838,6 +2844,9 @@
     <ClCompile Include="src\plugins\plugin_scripts\plugin_scripts.cpp">
       <Filter>src\plugins\plugin_scripts</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\plugin_tools\plugin_tools.cpp">
+      <Filter>src\plugins\plugin_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\aac_encode_proof\aac_encode_proof.cpp">
       <Filter>src\proof\aac_encode_proof</Filter>
     </ClCompile>
@@ -3269,6 +3278,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\viewer_paths\viewer_paths.cpp">
       <Filter>src\workbench\views\viewer_paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\viewer_plugin_tool\viewer_plugin_tool.cpp">
+      <Filter>src\workbench\views\viewer_plugin_tool</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\viewer_snap\viewer_snap.cpp">
       <Filter>src\workbench\views\viewer_snap</Filter>
@@ -4437,6 +4449,9 @@
     <ClInclude Include="src\plugins\plugin_scripts\plugin_scripts.h">
       <Filter>src\plugins\plugin_scripts</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\plugin_tools\plugin_tools.h">
+      <Filter>src\plugins\plugin_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\aac_encode_proof\aac_encode_proof.h">
       <Filter>src\proof\aac_encode_proof</Filter>
     </ClInclude>
@@ -4913,6 +4928,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_paths\viewer_paths.h">
       <Filter>src\workbench\views\viewer_paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\viewer_plugin_tool\viewer_plugin_tool.h">
+      <Filter>src\workbench\views\viewer_plugin_tool</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\viewer_snap\viewer_snap.h">
       <Filter>src\workbench\views\viewer_snap</Filter>

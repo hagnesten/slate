@@ -1,0 +1,12 @@
+{
+	"name": "Note Stamp",
+	"about": "Script plugin sample: a viewer tool that drops a note where you click.",
+	"tools": [
+		{
+			"name": "note_stamp",
+			"title": "Note",
+			"about": "Press in the viewer to drop a text note there; drag away and let go to point it at something with a line.",
+			"script": "note_stamp.js"
+		}
+	]
+}

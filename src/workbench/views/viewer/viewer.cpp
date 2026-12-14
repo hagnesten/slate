@@ -17,6 +17,7 @@
 #include "workbench/views/viewer_panes/viewer_panes.h"
 #include "workbench/views/viewer_handles/viewer_handles.h"
 #include "workbench/views/viewer_masks/viewer_masks.h"
+#include "workbench/views/viewer_plugin_tool/viewer_plugin_tool.h"
 #include "workbench/views/viewer_paths/viewer_paths.h"
 #include "workbench/views/viewer_snap/viewer_snap.h"
 #include "comp/footage/footage.h"
@@ -247,7 +248,9 @@ void workbench::viewer_view ( draw::rect area ) {
 	draw::rect canvas = open ? viewer_place ( stage, *open, margin ) : viewer_fit ( stage, 1920.0f, 1080.0f, margin );
 	draw::rect kept_clip = target.clip;
 
-	if ( open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
+	if ( open && canvas.w > 0.0f && viewer_now.tool >= viewer_tool_plugin_first )
+		viewer_plugin_tool ( canvas, *open );
+	else if ( open && canvas.w > 0.0f && !viewer_masks ( stage, *open ) && viewer_now.tool == static_cast < int32_t > ( viewer_tool::SELECT ) && !viewer_paths ( stage, *open ) )
 		viewer_handles ( stage, *open );
 
 	if ( orbiting )

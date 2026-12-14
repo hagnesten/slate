@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 610 actions.
+There are 611 actions.
 
 ## Contents
 
@@ -14,7 +14,7 @@ There are 610 actions.
 - [Animation](#animation) (44)
 - [Effect](#effect) (321)
 - [Text](#text) (4)
-- [Plugin](#plugin) (6)
+- [Plugin](#plugin) (7)
 - [View](#view) (39)
 - [Window](#window) (6)
 - [Script](#script) (4)
@@ -8053,6 +8053,23 @@ Takes no arguments.
 
 ## Plugin
 
+### `plugin_tool_use`
+
+**Use a plugin tool**. Uses a viewer tool a plugin added, the same as pressing in the viewer at x and y, dragging to to_x and to_y and letting go, as one undo step. Points are in composition pixels.
+
+- MCP tool: `slate_plugin_tool_use`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `tool` | text | yes | The tool's name or title, as plugin_list reports it |
+| `comp` | text | no | Composition name; the open one when left out |
+| `x` | number | yes | Where the press starts, in composition pixels from the left |
+| `y` | number | yes | Where the press starts, in composition pixels from the top |
+| `to_x` | number | no | Where the drag ends; x when left out |
+| `to_y` | number | no | Where the drag ends; y when left out |
+| `shift` | true or false | no | true holds Shift down |
+
 ### `plugin_panel_press`
 
 **Press a plugin panel item**. Presses a button or flips a checkbox in a panel a plugin added, the same as clicking it in the Plugin panels view. Script panels run the action the button names and return its result.
@@ -8497,14 +8514,14 @@ Takes no arguments.
 
 ### `viewer_tool`
 
-**Viewer tool**. Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it).
+**Viewer tool**. Picks what a press in the viewer does: select (move, scale and rotate layers, drag mask points) or pen (draw mask points on the selected layer, add points on an outline, delete a point by clicking it), or a tool a plugin added.
 
 - MCP tool: `slate_viewer_tool`
 - Undo: not recorded
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `tool` | text | yes | select or pen |
+| `tool` | text | yes | select, pen or a plugin tool's name |
 
 ### `viewer_tool_select`
 

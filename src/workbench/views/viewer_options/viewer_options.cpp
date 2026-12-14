@@ -1,6 +1,8 @@
 #include "workbench/views/viewer_options/viewer_options.h"
 #include "workbench/views/viewer/viewer.h"
 #include "workbench/preview/preview.h"
+#include "workbench/views/viewer_masks/viewer_masks.h"
+#include "plugins/plugin_tools/plugin_tools.h"
 #include "studio/viewer_actions/viewer_actions.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -160,6 +162,16 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 
 	if ( viewer_option_button ( left, studio::stage_id ( "pen", id ), "Pen", penning ) )
 		viewer_option_call ( "viewer_tool", "tool", penning ? "select" : "pen" );
+
+	for ( int32_t i = 0; i < plugins::tools_now.entries.count ( ); i++ ) {
+		if ( !plugins::tool_usable ( i ) )
+			continue;
+
+		bool using_tool = now.tool == viewer_tool_plugin_first + i;
+
+		if ( viewer_option_button ( left, studio::stage_id ( static_cast < int64_t > ( i ), studio::stage_id ( "plugin_tool", id ) ), plugins::tools_now.entries [ i ].title, using_tool ) )
+			viewer_option_call ( "viewer_tool", "tool", using_tool ? "select" : plugins::tools_now.entries [ i ].name );
+	}
 
 	if ( viewer_option_button ( left, studio::stage_id ( "look", id ), comp::look_titles [ look ], look > 0 ) )
 		viewer_option_call ( "viewer_view3d", "view", comp::look_names [ ( look + 1 ) % comp::look_count ] );

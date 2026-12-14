@@ -128,6 +128,31 @@ typedef struct slate_menu_item {
 	const char* arguments;
 } slate_menu_item;
 
+enum slate_tool_step {
+	SLATE_TOOL_PRESS = 1,
+	SLATE_TOOL_DRAG = 2,
+	SLATE_TOOL_RELEASE = 3
+};
+
+typedef struct slate_tool_event {
+	int step;
+	float x;
+	float y;
+	float start_x;
+	float start_y;
+	double time;
+	int shift;
+	int width;
+	int height;
+} slate_tool_event;
+
+typedef struct slate_tool {
+	const char* name;
+	const char* title;
+	const char* about;
+	int ( *use ) ( const slate_host* host, const slate_tool_event* event );
+} slate_tool;
+
 typedef struct slate_plugin {
 	int version;
 	const char* name;
@@ -142,6 +167,8 @@ typedef struct slate_plugin {
 	int panel_count;
 	const slate_menu_item* menu_items;
 	int menu_item_count;
+	const slate_tool* tools;
+	int tool_count;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );

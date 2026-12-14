@@ -1,6 +1,7 @@
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
+#include "plugins/plugin_tools/plugin_tools.h"
 #include "actions/registry/registry.h"
 #include "script/runner/runner.h"
 #include "comp/project/project.h"
@@ -149,6 +150,15 @@ void plugins::script_panels_apply ( int32_t plugin, const base::json& manifest )
 	}
 
 	plugins_now.loaded [ plugin ].menu_items = menu_count ( plugin );
+
+	const base::json* tools = base::json_find ( manifest, "tools" );
+
+	tool_forget_script ( plugin );
+
+	for ( int32_t i = 0; tools && tools->kind == base::json_kind::ARRAY && i < tools->items.count ( ) && i < 16; i++ )
+		tool_add_script ( plugin, tools->items [ i ] );
+
+	plugins_now.loaded [ plugin ].tools = tool_count ( plugin );
 }
 
 bool plugins::script_plugin_load ( const char* folder, base::writer& problem ) {

@@ -4,6 +4,9 @@
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
+#include "plugins/plugin_tools/plugin_tools.h"
+#include "actions/args/args.h"
+#include "comp/project/project.h"
 #include "actions/registry/registry.h"
 #include "host/heap/heap.h"
 #include "base/strings/strings.h"
@@ -62,7 +65,15 @@ bool plugins::plugin_action_run ( const base::json& args, base::json& result, ba
 			plugins_now.pending_crash = 0;
 			record.calls++;
 
+			bool changes = actions::registry_running && actions::registry_running->changes;
+
+			if ( changes )
+				comp::history_now.holding++;
+
 			bool finished = guard_run ( plugin_run_call, &job, signal );
+
+			if ( changes )
+				comp::history_now.holding--;
 
 			if ( !finished || plugins_now.pending_crash ) {
 				plugin_fail ( p, "action", one.name, finished ? plugins_now.pending_signal : signal );
@@ -133,6 +144,19 @@ void plugins::plugin_describe ( const plugin_record& from, base::json& out ) {
 		base::json_add ( items ) = base::json ( );
 		items.items.back ( ).kind = base::json_kind::STRING;
 		items.items.back ( ).string = base::text ( each.name );
+	}
+
+	base::json& tool_names = base::json_set ( out, "tools" );
+
+	tool_names.kind = base::json_kind::ARRAY;
+
+	for ( const tool_entry& each : tools_now.entries ) {
+		if ( each.missing || each.plugin != self || self < 0 )
+			continue;
+
+		base::json_add ( tool_names ) = base::json ( );
+		tool_names.items.back ( ).kind = base::json_kind::STRING;
+		tool_names.items.back ( ).string = base::text ( each.name );
 	}
 
 	base::json& names = base::json_set ( out, "adds" );
@@ -300,7 +324,66 @@ bool plugins::plugin_panel_press ( const base::json& args, base::json& result, b
 	return true;
 }
 
+bool plugins::plugin_tool_use ( const base::json& args, base::json& result, base::writer& error ) {
+	const char* name = base::json_text ( args, "tool", "" );
+	int32_t at = tool_find ( name );
+
+	if ( at < 0 ) {
+		error.add ( "no plugin tool named " ).add ( name );
+
+		return false;
+	}
+
+	comp::composition* in = actions::args_comp ( args, error );
+
+	if ( !in )
+		return false;
+
+	slate_tool_event event;
+	base::writer answer;
+	float x = static_cast < float > ( base::json_number ( args, "x", 0.0 ) );
+	float y = static_cast < float > ( base::json_number ( args, "y", 0.0 ) );
+	float to_x = static_cast < float > ( base::json_number ( args, "to_x", x ) );
+	float to_y = static_cast < float > ( base::json_number ( args, "to_y", y ) );
+	bool fine = true;
+
+	event.start_x = x;
+	event.start_y = y;
+	event.time = in->time;
+	event.shift = base::json_flag ( args, "shift", false ) ? 1 : 0;
+	event.width = in->width;
+	event.height = in->height;
+
+	for ( int32_t step = SLATE_TOOL_PRESS; fine && step <= SLATE_TOOL_RELEASE; step++ ) {
+		event.step = step;
+		event.x = step == SLATE_TOOL_PRESS ? x : to_x;
+		event.y = step == SLATE_TOOL_PRESS ? y : to_y;
+		fine = tool_step ( at, event, answer );
+	}
+
+	if ( !fine ) {
+		error.add ( answer.size ( ) ? answer.get ( ) : "the tool failed" );
+
+		return false;
+	}
+
+	base::json_put ( result, "tool", tools_now.entries [ at ].name );
+	base::json_put ( result, "output", answer.size ( ) ? answer.get ( ) : "" );
+
+	return true;
+}
+
 void plugins::plugin_actions_add ( ) {
+	actions::action& tool = actions::registry_add ( "plugin_tool_use", "Use a plugin tool", "Plugin", "Uses a viewer tool a plugin added, the same as pressing in the viewer at x and y, dragging to to_x and to_y and letting go, as one undo step. Points are in composition pixels.", plugin_tool_use, false );
+
+	actions::with_text ( tool, "tool", true, "The tool's name or title, as plugin_list reports it" );
+	actions::with_text ( tool, "comp", false, "Composition name; the open one when left out" );
+	actions::with_number ( tool, "x", true, "Where the press starts, in composition pixels from the left" );
+	actions::with_number ( tool, "y", true, "Where the press starts, in composition pixels from the top" );
+	actions::with_number ( tool, "to_x", false, "Where the drag ends; x when left out" );
+	actions::with_number ( tool, "to_y", false, "Where the drag ends; y when left out" );
+	actions::with_flag ( tool, "shift", false, "true holds Shift down" );
+
 	actions::action& press = actions::registry_add ( "plugin_panel_press", "Press a plugin panel item", "Plugin", "Presses a button or flips a checkbox in a panel a plugin added, the same as clicking it in the Plugin panels view. Script panels run the action the button names and return its result.", plugin_panel_press, true );
 
 	actions::with_text ( press, "panel", true, "The panel's name or title, as plugin_list reports it" );

@@ -5,6 +5,7 @@
 #include "plugins/plugin_scripts/plugin_scripts.h"
 #include "plugins/plugin_panels/plugin_panels.h"
 #include "plugins/plugin_menus/plugin_menus.h"
+#include "plugins/plugin_tools/plugin_tools.h"
 #include "actions/registry/registry.h"
 #include "fx/catalog/catalog.h"
 #include "host/threads/threads.h"
@@ -305,6 +306,28 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 		}
 	}
 
+	if ( table->tool_count < 0 || table->tool_count > 16 || ( table->tool_count > 0 && !table->tools ) ) {
+		problem.add ( "the plugin's list of tools is not valid" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < table->tool_count; i++ ) {
+		const slate_tool& one = table->tools [ i ];
+
+		if ( !one.name || !one.name [ 0 ] || !one.use ) {
+			problem.add ( "tool " ).number ( i + 1 ).add ( " is missing its name or use function" );
+
+			return false;
+		}
+
+		if ( tool_find ( one.name ) >= 0 ) {
+			problem.add ( "a tool named " ).add ( one.name ).add ( " already exists" );
+
+			return false;
+		}
+	}
+
 	if ( table->menu_item_count < 0 || table->menu_item_count > 32 || ( table->menu_item_count > 0 && !table->menu_items ) ) {
 		problem.add ( "the plugin's list of menu items is not valid" );
 
@@ -364,6 +387,11 @@ bool plugins::plugin_load ( const char* path, base::writer& problem ) {
 
 	for ( int32_t i = 0; i < table->panel_count; i++ )
 		panel_add_native ( index, i );
+
+	for ( int32_t i = 0; i < table->tool_count; i++ )
+		tool_add_native ( index, i );
+
+	plugins_now.loaded [ index ].tools = table->tool_count;
 
 	for ( int32_t i = 0; i < table->menu_item_count; i++ ) {
 		base::writer wrong;

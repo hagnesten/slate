@@ -11,6 +11,8 @@ namespace workbench {
 		PEN
 	};
 
+	constexpr int32_t viewer_tool_plugin_first = 2;
+
 	constexpr float viewer_point_size = 7.0f;
 
 	constexpr float viewer_point_reach = 7.0f;

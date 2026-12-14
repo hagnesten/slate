@@ -402,6 +402,7 @@ SOURCES = \
 	src/plugins/plugin_menus/plugin_menus.cpp \
 	src/plugins/plugin_panels/plugin_panels.cpp \
 	src/plugins/plugin_scripts/plugin_scripts.cpp \
+	src/plugins/plugin_tools/plugin_tools.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
 	src/proof/aac_proof/aac_proof.cpp \
 	src/proof/alsa_proof/alsa_proof.cpp \
@@ -546,6 +547,7 @@ SOURCES = \
 	src/workbench/views/viewer_overlay/viewer_overlay.cpp \
 	src/workbench/views/viewer_panes/viewer_panes.cpp \
 	src/workbench/views/viewer_paths/viewer_paths.cpp \
+	src/workbench/views/viewer_plugin_tool/viewer_plugin_tool.cpp \
 	src/workbench/views/viewer_snap/viewer_snap.cpp
 
 HEADERS = \
@@ -937,6 +939,7 @@ HEADERS = \
 	src/plugins/plugin_menus/plugin_menus.h \
 	src/plugins/plugin_panels/plugin_panels.h \
 	src/plugins/plugin_scripts/plugin_scripts.h \
+	src/plugins/plugin_tools/plugin_tools.h \
 	src/proof/aac_encode_proof/aac_encode_proof.h \
 	src/proof/aac_he_samples/aac_he_samples.h \
 	src/proof/aac_proof/aac_proof.h \
@@ -1096,6 +1099,7 @@ HEADERS = \
 	src/workbench/views/viewer_overlay/viewer_overlay.h \
 	src/workbench/views/viewer_panes/viewer_panes.h \
 	src/workbench/views/viewer_paths/viewer_paths.h \
+	src/workbench/views/viewer_plugin_tool/viewer_plugin_tool.h \
 	src/workbench/views/viewer_snap/viewer_snap.h
 
 OBJECTS = $(SOURCES:%.cpp=$(OUT)/obj/%.o)
