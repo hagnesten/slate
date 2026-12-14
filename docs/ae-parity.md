@@ -10,13 +10,13 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
 | Panels and interface | 5 | 10 | 9 |
-| Timeline | 10 | 7 | 8 |
+| Timeline | 17 | 6 | 2 |
 | Viewer | 4 | 3 | 13 |
-| Layers, keyframes, masks, text, 3D | 21 | 12 | 5 |
+| Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
 | Expressions and scripting | 2 | 3 | 7 |
 | Plugins | 0 | 0 | 5 |
-| Project, import, render, preferences | 16 | 8 | 10 |
+| Project, import, render, preferences | 16 | 9 | 9 |
 
 ## Panels and interface
 
@@ -51,23 +51,23 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Layer rows with name, number, label color | Rows with number, name, kind color | Partial: labels not clickable |
-| Twirl-down property groups (Transform, Masks, Effects, Audio, Text, Contents, Material Options) | Properties live in the inspector | Missing |
-| Stopwatch per property, keyframe navigator, keys in the row | Keys drawn on the bar | Missing: per-property rows |
-| A/V switches: video, audio, solo, lock | Eye, guide | Partial |
-| Switches column: shy, collapse/continuous rasterize, quality, effects, frame blending, motion blur, adjustment, 3D | Layer settings in the inspector | Missing as a column |
-| Modes column: blend mode, preserve transparency, track matte | Inspector pickers | Missing as a column |
-| Parent pick-whip and parent column | Parent picker in the inspector | Partial |
+| Layer rows with name, number, label color | Rows with number, name and one of 16 label colors, clicked to change (`layer_set label`) | Done |
+| Twirl-down property groups (Transform, Masks, Effects, Audio, Text, Contents, Material Options) | Twirl-downs for Transform, Text or Contents, Audio, Masks (each mask) and Effects (each effect, with its own fx switch); `timeline_reveal`, P, S, R, T, A, U, E, M | Partial: no Material Options group |
+| Stopwatch per property, keyframe navigator, keys in the row | Each property row has a stopwatch, previous/add/next key buttons, scrubbable values and its own keys; effect and mask settings take keys | Done |
+| A/V switches: video, audio, solo, lock | Eye, audio, solo and lock in every row | Done |
+| Switches column: shy, collapse/continuous rasterize, quality, effects, frame blending, motion blur, adjustment, 3D | All eight in the switches column, each a `layer_set` flag (3D through `layer_3d`) | Done |
+| Modes column: blend mode, preserve transparency, track matte | Modes column with blend mode, preserve transparency and track matte (alpha, alpha inverted, luma, luma inverted on the layer above); F4 swaps it with the switches | Done |
+| Parent pick-whip and parent column | Parent column with a pick-whip dragged onto another row, or clicked to step through layers | Done |
 | Expression pick-whip | none | Missing |
 | Work area bar and markers | Work area, markers | Done |
 | Comp markers and layer markers with comments and duration | Comp markers | Partial: no layer markers, durations or comments in the UI |
-| Current time indicator, scrubbable timecode | Playhead, timecode | Partial: timecode not scrubbable or typeable |
+| Current time indicator, scrubbable timecode | Playhead, timecode dragged sideways to scrub | Partial: timecode not typeable |
 | Zoom and scroll | Ctrl+wheel zoom, scroll bars | Done |
 | Graph editor (value, speed, separate dimensions, auto-select) | Graph view | Partial: no separate dimensions |
 | Layer bar trimming, slipping, sliding by dragging | Timeline tools | Done |
-| Shy layers and hide shy | none | Missing |
+| Shy layers and hide shy | Shy switch per layer and the hide shy button in the column header (`comp_set hide_shy`) | Done |
 | Search field (filter properties) | none | Missing |
-| Comp mini-flowchart, toggle switches/modes | none | Missing |
+| Comp mini-flowchart, toggle switches/modes | Switches/modes toggle (F4, `view_columns`); node view | Partial: no mini-flowchart button |
 | Frame blending and motion blur master switches | Comp settings | Done |
 | Draft 3D | 3D renderer | Done |
 | Time remap row | `layer_remap` | Done |
@@ -112,7 +112,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Environment light | Lights | Partial: no image-based environment light |
 | Layer styles (drop shadow, inner shadow, outer glow, inner glow, bevel and emboss, satin, color overlay, gradient overlay, stroke) | Effects with the same looks | Partial: not grouped as layer styles |
 | Blend modes (38), preserve transparency, track mattes (alpha, luma, inverted, any layer) | 38 modes, mattes | Done |
-| Collapse transformations / continuous rasterize | none | Missing |
+| Collapse transformations / continuous rasterize | `collapse` switch renders a nested composition at the size it is shown | Partial: nested blend modes do not pass through |
 | Motion blur per layer with shutter angle, phase, samples | Done | Done |
 | Frame blending (frame mix, pixel motion) | Done | Done |
 | Time stretch, reverse, freeze, time remap | Done | Done |
@@ -217,7 +217,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Scripts and expressions library | none | Missing |
 | Keyboard shortcuts, customizable | Fixed set | Partial |
 | Snapping and grids (preferences) | none | Missing |
-| Labels (preferences, colors, defaults) | Kind colors | Missing |
+| Labels (preferences, colors, defaults) | 16 label colors per layer, kind colors by default | Partial: no label preferences |
 | Audio hardware and mapping | Speaker | Done |
 | Video preview to external monitor | none | Missing |
 | Cineware / C4D | Kiln scenes | Done |

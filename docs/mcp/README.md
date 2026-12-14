@@ -206,6 +206,8 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_layer_freeze` | Holds the layer on the frame it shows at `time`. |
 
 Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the composition's `shutter` angle and `blur_samples` from `slate_comp_set`. `frame_blend=true` blends neighboring frames of a slowed-down movie, and `pixel_motion=true` builds the in-between frames from optical flow instead, so moving things slide rather than ghost. `auto_orient=true` turns a layer to face along its motion path, on top of its own rotation, like a car on a road.
+
+The other layer switches are also `slate_layer_set` flags: `shy=true` hides the layer from the timeline while `slate_comp_set hide_shy=true`, `collapse=true` renders a nested composition at the size it is shown so scaling it up stays sharp, `quality=draft` places the layer with nearest-pixel sampling and no edge smoothing, `effects=false` turns its effects off without removing them, `preserve_transparency=true` draws it only where the layers below already have pixels, `adjustment=true` turns a solid into an adjustment layer, and `label` picks one of 16 label colors (0 is none). `slate_comp_set motion_blur=false` and `frame_blend=false` are the composition's master switches. `slate_property_set`, `slate_property_get`, `slate_key_add`, `slate_key_remove`, `slate_key_list` and `slate_key_clear` reach an effect setting with `effect` (name or number) or a mask property with `mask`.
 | `slate_layer_select` | Selects a layer. |
 | `slate_layer_remove` | Deletes a layer. |
 
@@ -243,6 +245,9 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_audio_buses` | Lists the buses with their volume, pan, mute and layer count, and the master volume. |
 | `slate_view_graph` | Switches the timeline between layer bars and the graph editor. |
 | `slate_view_timeline` | Zooms the timeline in on time (`zoom` 1 to 64, where 1 fits the whole composition), scrolls it sideways so `start` seconds sit at the left edge, or down so layer `row` sits at the top. `fit=true` zooms back out. |
+| `slate_timeline_reveal` | Opens the selected layer, or every layer when none is selected, in the timeline: `show` is position, scale, rotation, opacity or anchor for that one property, `keyed` for every property with keyframes (effect and mask settings too), `effects`, `masks`, `all` or `none`. Reports the number of rows. |
+| `slate_reveal_position`, `slate_reveal_scale`, `slate_reveal_rotation`, `slate_reveal_opacity`, `slate_reveal_anchor`, `slate_reveal_keyed`, `slate_reveal_effects`, `slate_reveal_masks` | The same as `slate_timeline_reveal` for one choice each, bound to P, S, R, T, A, U, E and M. |
+| `slate_view_columns` | Shows the layer switches or the modes columns (blend mode, preserve transparency, track matte) in the timeline; `show` is switches or modes and F4 swaps them. |
 | `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, the share that is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue. |
 | `slate_scope_view` | Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel (`scope`). |
 | `slate_play_sound` | Turns sound during playback on or off (`on`), and reports whether the composition has sound and whether the speaker is in use. |
