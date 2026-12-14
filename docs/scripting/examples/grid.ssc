@@ -1,0 +1,15 @@
+comp_create(name: "Grid", width: 1280, height: 720, duration: 4, rate: 30)
+
+let colors = ["#e6c34a", "#c04848", "#38a070", "#3878c0"]
+
+for (row in 3) {
+	for (column in 4) {
+		let n = row * 4 + column
+		let x = 220 + column * 280
+		let y = 160 + row * 200
+		let made = layer_add_shape(name: "Cell " + n, shape: "rectangle", width: 200, height: 120, roundness: 12, color: colors[column])
+
+		key_add(layer: made.name, property: "position", time: 0, value: [x, -100])
+		key_add(layer: made.name, property: "position", time: 0.5 + n * 0.1, value: [x, y])
+	}
+}

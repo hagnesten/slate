@@ -1,0 +1,15 @@
+comp_create(name: "Numbered", width: 640, height: 360, duration: 2, rate: 24)
+
+for (i in 5) {
+	layer_add_solid(name: "Solid " + i, color: "#404040", width: 100 + i * 20, height: 60)
+}
+
+let layers = layer_list().layers
+
+for (i in len(layers)) {
+	layer_rename(layer: layers[i].index, name: "Layer " + layers[i].index + " of " + len(layers))
+}
+
+for (each in layer_list().layers) {
+	print(each.name)
+}

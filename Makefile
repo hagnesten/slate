@@ -407,6 +407,7 @@ SOURCES = \
 	src/proof/draw_proof/draw_proof.cpp \
 	src/proof/drive_proof/drive_proof.cpp \
 	src/proof/dwa_proof/dwa_proof.cpp \
+	src/proof/examples_proof/examples_proof.cpp \
 	src/proof/exr_proof/exr_proof.cpp \
 	src/proof/flow_proof/flow_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
@@ -922,6 +923,7 @@ HEADERS = \
 	src/proof/drive_proof/drive_proof.h \
 	src/proof/dwa_proof/dwa_proof.h \
 	src/proof/dwa_samples/dwa_samples.h \
+	src/proof/examples_proof/examples_proof.h \
 	src/proof/exr_proof/exr_proof.h \
 	src/proof/exr_samples/exr_samples.h \
 	src/proof/flow_proof/flow_proof.h \

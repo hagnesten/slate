@@ -8,7 +8,7 @@ Slate runs programs written in its own languages, all built into the program wit
 | [Python 3](python.md) (Slate's own) | `.py` | Runs; classes, generators and big integers still to come |
 | [JavaScript](javascript.md) (ES2020, AE's object model) | `.js`, `.jsx` | Runs; regular expressions, generators and async still to come |
 
-The same edit written in Slate Script, Python and JavaScript builds a byte-identical project and a pixel-identical render; the self-test `languages_build_the_same_project` checks it.
+The same edit written in Slate Script, Python and JavaScript builds a byte-identical project and a pixel-identical render; the self-tests `languages_build_the_same_project` and `scripting_examples_match` check it. [Six examples](examples/README.md) are written in all three languages side by side.
 
 ## Running a script
 

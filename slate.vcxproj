@@ -394,6 +394,7 @@
     <ClCompile Include="src\proof\draw_proof\draw_proof.cpp" />
     <ClCompile Include="src\proof\drive_proof\drive_proof.cpp" />
     <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp" />
+    <ClCompile Include="src\proof\examples_proof\examples_proof.cpp" />
     <ClCompile Include="src\proof\exr_proof\exr_proof.cpp" />
     <ClCompile Include="src\proof\flow_proof\flow_proof.cpp" />
     <ClCompile Include="src\proof\font_proof\font_proof.cpp" />
@@ -909,6 +910,7 @@
     <ClInclude Include="src\proof\drive_proof\drive_proof.h" />
     <ClInclude Include="src\proof\dwa_proof\dwa_proof.h" />
     <ClInclude Include="src\proof\dwa_samples\dwa_samples.h" />
+    <ClInclude Include="src\proof\examples_proof\examples_proof.h" />
     <ClInclude Include="src\proof\exr_proof\exr_proof.h" />
     <ClInclude Include="src\proof\exr_samples\exr_samples.h" />
     <ClInclude Include="src\proof\flow_proof\flow_proof.h" />

@@ -1,0 +1,14 @@
+comp_create(name: "Titles", width: 1920, height: 1080, duration: 6, rate: 24)
+layer_add_solid(name: "Background", color: "#16181d")
+
+let lines = ["Slate", "Scripts", "Everywhere"]
+
+for (i in len(lines)) {
+	let made = layer_add_text(name: "Title " + (i + 1), text: lines[i], size: 96, color: "#ffffff")
+
+	key_add(layer: made.name, property: "position", time: 0, value: [960, 340 + i * 200])
+	key_add(layer: made.name, property: "opacity", time: i, value: 0)
+	key_add(layer: made.name, property: "opacity", time: i + 0.5, value: 100)
+}
+
+print("made", len(lines), "titles")

@@ -1273,6 +1273,9 @@
     <Filter Include="src\proof\dwa_samples">
       <UniqueIdentifier>{B77F8719-A31A-4CE2-8B7F-399BFA7384D2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\examples_proof">
+      <UniqueIdentifier>{9611AF96-CCAE-48D6-98B1-C6A0C9DFE3F3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\exr_proof">
       <UniqueIdentifier>{49849740-A536-4DC1-A2CA-88CEB7CD179A}</UniqueIdentifier>
     </Filter>
@@ -2771,6 +2774,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\dwa_proof\dwa_proof.cpp">
       <Filter>src\proof\dwa_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\examples_proof\examples_proof.cpp">
+      <Filter>src\proof\examples_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\exr_proof\exr_proof.cpp">
       <Filter>src\proof\exr_proof</Filter>
@@ -4310,6 +4316,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\dwa_samples\dwa_samples.h">
       <Filter>src\proof\dwa_samples</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\examples_proof\examples_proof.h">
+      <Filter>src\proof\examples_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\exr_proof\exr_proof.h">
       <Filter>src\proof\exr_proof</Filter>

@@ -1,0 +1,33 @@
+let data = [
+	{day: "Mon", sales: 12},
+	{day: "Tue", sales: 19},
+	{day: "Wed", sales: 7},
+	{day: "Thu", sales: 15},
+	{day: "Fri", sales: 22}
+]
+
+comp_create(name: "Chart", width: 1280, height: 720, duration: 5, rate: 30)
+layer_add_solid(name: "Paper", color: "#f2efe8")
+
+let best = data[0]
+
+for (item in data) {
+	if (item.sales > best.sales) {
+		best = item
+	}
+}
+
+for (i in len(data)) {
+	let item = data[i]
+	let tall = item.sales * 20
+	let x = 240 + i * 200
+	let color = item.day == best.day ? "#c04848" : "#3878c0"
+	let bar = layer_add_shape(name: item.day, shape: "rectangle", width: 120, height: tall, color: color)
+
+	key_add(layer: bar.name, property: "position", time: 0, value: [x, 900])
+	key_add(layer: bar.name, property: "position", time: 1 + i * 0.2, value: [x, 620 - tall / 2])
+	layer_add_text(name: item.day + " label", text: item.day, size: 32, color: "#202020")
+	property_set(layer: item.day + " label", property: "position", value: [x, 660])
+}
+
+print("best day:", best.day)

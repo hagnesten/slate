@@ -1,0 +1,10 @@
+comp_create(name: "Bars", width: 1918, height: 1080, duration: 5, rate: 25)
+
+let colors = ["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"]
+let wide = 274
+
+for (i in len(colors)) {
+	let made = layer_add_solid(name: "Bar " + (i + 1), color: colors[i], width: wide, height: 1080)
+
+	property_set(layer: made.name, property: "position", value: [wide / 2 + i * wide, 540])
+}

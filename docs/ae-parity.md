@@ -173,7 +173,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Script UI panels (ScriptUI), dockable script panels | none | Missing |
 | Run script file, scripts menu, startup scripts | `--script` runs command files and `.ssc` programs, `run_script` over MCP with `language` | Partial: no menu, Ctrl+F7 or drop on the window yet |
 | Slate's own language, Python, JavaScript on one API | Slate Script, Slate's own Python 3 and Slate's own JavaScript run on one shared runtime (syntax tree, bytecode compiler, VM with exceptions) that reaches every action and the whole project, and build byte-identical projects and renders | Partial: Python classes, generators and big integers still to come |
-| Scripting docs and examples | [docs/scripting](scripting/README.md) with Slate Script, Python and JavaScript pages | Partial: the shared examples still to come |
+| Scripting docs and examples | [docs/scripting](scripting/README.md) with Slate Script, Python and JavaScript pages and [six examples](scripting/examples/README.md) written in all three, checked to build the same project, output and picture | Done |
 | JIT and interpreter | Bytecode interpreter with step, call-depth and memory limits | Partial: no JIT yet |
 | Debugging scripts (breakpoints, console) | none | Missing |
 | Bake expressions | `expression_bake` | Done |

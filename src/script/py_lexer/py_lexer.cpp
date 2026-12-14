@@ -298,9 +298,9 @@ bool script::py_tokens ( const char* source, base::list < token >& out, base::wr
 		if ( from.line_start && from.brackets == 0 ) {
 			if ( !py_indent ( from, out, error ) )
 				return false;
-
-			from.line_start = false;
 		}
+
+		from.line_start = false;
 
 		char one = lexer_peek ( from.at, 0 );
 
