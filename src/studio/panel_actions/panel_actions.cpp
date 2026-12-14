@@ -54,7 +54,7 @@ bool studio::panel_place ( const base::json& args, base::json& result, base::wri
 	}
 
 	if ( !view_named ( base::json_text ( args, "panel", "" ), kind ) || kind == view_kind::VIEWER ) {
-		error.add ( "panel must be one of bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes or none" );
+		error.add ( "panel must be one of bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts or none" );
 
 		return false;
 	}
@@ -132,7 +132,7 @@ void studio::panel_actions_add ( ) {
 	actions::action& place = actions::registry_add ( "panel_place", "Move panel", "Window", "Puts a panel on the left, right or bottom of a workspace. A panel already shown elsewhere in that workspace trades places with the one it replaces. Dragging a panel by its title does the same.", panel_place, false );
 
 	actions::with_text ( place, "slot", true, "left, right or bottom" );
-	actions::with_text ( place, "panel", true, "bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes or none" );
+	actions::with_text ( place, "panel", true, "bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts or none" );
 	actions::with_text ( place, "workspace", false, "The workspace to change; the one shown when left out" );
 
 	actions::action& size = actions::registry_add ( "panel_size", "Resize panels", "Window", "Sets the width of the left and right panels in pixels and the bottom panel's share of the height. Dragging the lines between panels does the same.", panel_size, false );

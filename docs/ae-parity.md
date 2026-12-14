@@ -9,7 +9,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 170 | 25 | 73 |
-| Panels and interface | 5 | 10 | 9 |
+| Panels and interface | 6 | 10 | 9 |
 | Timeline | 17 | 6 | 2 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
@@ -42,6 +42,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Metadata / Markers panel | Markers list | Missing as a panel |
 | Flowchart | Node view | Done |
 | Render Queue panel | Render queue | Done |
+| Scripts panel (script editor, run, open, save) | Scripts panel with an editor for Slate Script, Python and JavaScript, output with clickable errors, `scripts_set`, `scripts_run`, `scripts_open`, `scripts_save`. [Picture](media/scripts_panel.png), [light](media/scripts_panel_light.png) | Done |
 | Workspaces, save and reset | Workspaces, `panel_layout`, `panel_reset` | Done |
 | Dockable, tearable panel groups with tabs | Fixed docks per workspace | Missing: free docking, tab groups, drag to dock |
 | Keyboard shortcut editor | Shortcut list in the finder | Missing: editor |
@@ -171,7 +172,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Expression pick-whip, error bar, language menu | none | Missing |
 | Scripting language (ExtendScript / JavaScript) with object model | Slate's own JavaScript engine (ES2020 classes, destructuring, spread, optional chaining, template literals, exceptions with V8's messages) with AE's `app.project` object model: compositions, solids, text and shape layers, layer names and order, transform properties, `setValue`, `setValueAtTime`, `valueAtTime`, `$.writeln`, undo groups | Partial: footage, effects, masks and text documents in the object model, regular expressions and generators still to come |
 | Script UI panels (ScriptUI), dockable script panels | none | Missing |
-| Run script file, scripts menu, startup scripts | `--script` runs command files and `.ssc` programs, `run_script` over MCP with `language` | Partial: no menu, Ctrl+F7 or drop on the window yet |
+| Run script file, scripts menu, startup scripts | A dockable Scripts panel with an editor per language (syntax colors, line numbers, undo, indenting, clipboard), Open, Save, Run and Ctrl+Enter, output with clickable error lines; `--script` runs command files and programs in all three languages; `run_script` and `scripts_run` over MCP | Partial: no startup scripts or drop on the window yet |
 | Slate's own language, Python, JavaScript on one API | Slate Script, Slate's own Python 3 and Slate's own JavaScript run on one shared runtime (syntax tree, bytecode compiler, VM with exceptions) that reaches every action and the whole project, and build byte-identical projects and renders | Partial: Python classes, generators and big integers still to come |
 | Scripting docs and examples | [docs/scripting](scripting/README.md) with Slate Script, Python and JavaScript pages and [six examples](scripting/examples/README.md) written in all three, checked to build the same project, output and picture | Done |
 | JIT and interpreter | Bytecode interpreter with step, call-depth and memory limits | Partial: no JIT yet |

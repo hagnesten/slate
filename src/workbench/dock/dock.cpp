@@ -11,6 +11,7 @@
 #include "workbench/views/tracker/tracker.h"
 #include "workbench/views/curves/curves.h"
 #include "workbench/views/node_view/node_view.h"
+#include "workbench/views/scripts/scripts.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/scale/scale.h"
@@ -58,6 +59,8 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		curves_view ( area );
 	else if ( kind == studio::view_kind::NODES )
 		node_view ( area );
+	else if ( kind == studio::view_kind::SCRIPTS )
+		scripts_view ( area );
 	else
 		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 

@@ -357,6 +357,20 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 		icon_bar ( pen, 8.0f, 8.0f, 5.5f, 5.5f );
 	}
 
+	if ( which == icon::SCRIPT ) {
+		icon_line ( pen, 5.0f, 4.0f, 1.5f, 8.0f );
+		icon_line ( pen, 1.5f, 8.0f, 5.0f, 12.0f );
+		icon_line ( pen, 11.0f, 4.0f, 14.5f, 8.0f );
+		icon_line ( pen, 14.5f, 8.0f, 11.0f, 12.0f );
+		icon_line ( pen, 9.5f, 3.0f, 6.5f, 13.0f );
+	}
+
+	if ( which == icon::PLAY ) {
+		icon_line ( pen, 4.5f, 3.0f, 12.5f, 8.0f );
+		icon_line ( pen, 12.5f, 8.0f, 4.5f, 13.0f );
+		icon_line ( pen, 4.5f, 13.0f, 4.5f, 3.0f );
+	}
+
 	if ( which == icon::COMP ) {
 		icon_box ( pen, 2.0f, 3.0f, 14.0f, 13.0f );
 		icon_line ( pen, 5.0f, 3.0f, 5.0f, 13.0f );

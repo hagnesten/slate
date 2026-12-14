@@ -14,9 +14,30 @@ The same edit written in Slate Script, Python and JavaScript builds a byte-ident
 
 | From | How |
 | --- | --- |
+| Scripts panel | Type or open a script and press Run or Ctrl+Enter; see below |
 | Command line | `Slate --script edit.ssc` prints what the script prints; add `--capture out.png` to save a picture afterwards, `--steps N` to change the step limit |
 | MCP | tool `slate_run_script` with `language` = `ssc`, `python` or `javascript` and `script` text, or a `path` whose ending picks the language |
 | Another script | `run_script(path: "other.ssc")` |
+
+## The Scripts panel
+
+![The Scripts panel running the chart example](../media/scripts_panel.png)
+
+The Scripts panel holds one editor for each language, picked with the tabs at its top. Put it in a workspace by dragging any panel's title onto a slot and choosing Scripts, or with `panel_place slot=bottom panel=scripts`. A [light version](../media/scripts_panel_light.png) of the picture is also in the docs.
+
+| Control | What it does |
+| --- | --- |
+| Slate Script, Python, JavaScript | Switch between the three editors; each keeps its own text, file and undo |
+| Open | Picks a `.ssc`, `.py`, `.js` or `.jsx` file and shows it under the tab its ending names |
+| Save | Writes the editor back to the file it came from; shown once a file is open |
+| Run, Ctrl+Enter | Runs the editor's script as one undo step |
+| Output | What the script printed, then the value of its last line or its error; click an error line to jump to it |
+
+When a run stops on an error, the line it stopped on is marked in red and the editor scrolls to it. The status at the right of the output shows how many steps the run took and how long.
+
+The editor keeps the usual keys: arrows, Home (once to the first letter, again to the line start), End, Page Up and Down, Ctrl with the arrows or Backspace and Delete for whole words, Shift to select, Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z and Ctrl+Y. Enter keeps the line's indent and adds one after `{`, `[`, `(` or, in Python, `:`. Tab indents (a tab in Slate Script, four spaces in Python, two in JavaScript); with several lines chosen, Tab and Shift+Tab move them all. Words, text, numbers and notes are colored for the language.
+
+The panel's actions work without the window too: `scripts_set` puts text or a file in the editor, `scripts_run` runs it and reports the output and error line, `scripts_open` and `scripts_save` read and write files. Over MCP they are `slate_scripts_set`, `slate_scripts_run`, `slate_scripts_open` and `slate_scripts_save`.
 
 ## What every run guarantees
 

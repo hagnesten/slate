@@ -52,6 +52,8 @@ namespace draw {
 		KEY_PREV,
 		KEY_NEXT,
 		PRESERVE,
+		SCRIPT,
+		PLAY,
 		COUNT
 	};
 

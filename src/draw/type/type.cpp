@@ -12,12 +12,15 @@ bool draw::type_load ( ) {
 #if defined ( _WIN32 )
 	const char* regular [ 3 ] = { "C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\arial.ttf", "C:\\Windows\\Fonts\\tahoma.ttf" };
 	const char* strong [ 3 ] = { "C:\\Windows\\Fonts\\seguisb.ttf", "C:\\Windows\\Fonts\\segoeuib.ttf", "C:\\Windows\\Fonts\\arialbd.ttf" };
+	const char* fixed [ 3 ] = { "C:\\Windows\\Fonts\\consola.ttf", "C:\\Windows\\Fonts\\lucon.ttf", "C:\\Windows\\Fonts\\cour.ttf" };
 #elif defined ( __APPLE__ )
 	const char* regular [ 3 ] = { "/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf", "/System/Library/Fonts/Geneva.ttf" };
 	const char* strong [ 3 ] = { "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf", "/System/Library/Fonts/Geneva.ttf" };
+	const char* fixed [ 3 ] = { "/System/Library/Fonts/Monaco.ttf", "/System/Library/Fonts/Supplemental/Courier New.ttf", "/Library/Fonts/Courier New.ttf" };
 #else
 	const char* regular [ 3 ] = { "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf" };
 	const char* strong [ 3 ] = { "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" };
+	const char* fixed [ 3 ] = { "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf", "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf" };
 #endif
 
 	for ( int32_t i = 0; i < 3 && !type_shared.faces [ 0 ].ready; i++ )
@@ -28,12 +31,19 @@ bool draw::type_load ( ) {
 		if ( host::read_file ( strong [ i ], type_shared.faces [ 1 ].file ) )
 			media::font_read ( type_shared.faces [ 1 ] );
 
+	for ( int32_t i = 0; i < 3 && !type_shared.faces [ 2 ].ready; i++ )
+		if ( host::read_file ( fixed [ i ], type_shared.faces [ 2 ].file ) )
+			media::font_read ( type_shared.faces [ 2 ] );
+
 	type_shared.loaded = type_shared.faces [ 0 ].ready;
 
 	return type_shared.loaded;
 }
 
 int32_t draw::type_face_of ( type_role role ) {
+	if ( role == type_role::CODE )
+		return type_shared.faces [ 2 ].ready ? 2 : 0;
+
 	return ( role == type_role::STRONG || role == type_role::CAPTION ) && type_shared.faces [ 1 ].ready ? 1 : 0;
 }
 

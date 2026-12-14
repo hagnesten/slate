@@ -28,6 +28,8 @@ namespace host {
 		HOME = 10,
 		END = 11,
 		SPACE = 32,
+		PAGE_UP = 33,
+		PAGE_DOWN = 34,
 		ZERO = 48,
 		A = 65,
 		D = 68,

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 599 actions.
+There are 603 actions.
 
 ## Contents
 
@@ -16,6 +16,7 @@ There are 599 actions.
 - [Text](#text) (4)
 - [View](#view) (39)
 - [Window](#window) (6)
+- [Script](#script) (4)
 
 ## File
 
@@ -8523,7 +8524,7 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `slot` | text | yes | left, right or bottom |
-| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes or none |
+| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts or none |
 | `workspace` | text | no | The workspace to change; the one shown when left out |
 
 ### `panel_size`
@@ -8561,4 +8562,53 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `workspace` | text | no | A workspace name; the one shown when left out |
+
+## Script
+
+### `scripts_set`
+
+**Put a script in the panel**. Shows a script in the Scripts panel's editor: typed text, or a file whose ending picks the language. Leaves the project alone.
+
+- MCP tool: `slate_scripts_set`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `language` | text | no | ssc, python or javascript; the panel's language when left out |
+| `text` | text | no | The script itself |
+| `path` | text | no | A .ssc, .py, .js or .jsx file to open instead of text |
+
+### `scripts_run`
+
+**Run the panel's script**. Runs the script in the Scripts panel's editor, the same as its Run button, as one undo step, and reports what it printed and the line of any error.
+
+- MCP tool: `slate_scripts_run`
+- Undo: not recorded
+- Shortcut: Ctrl+Enter
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `language` | text | no | ssc, python or javascript; the panel's language when left out |
+
+### `scripts_open`
+
+**Open a script**. Opens a script file in the Scripts panel, from a path or a file dialog.
+
+- MCP tool: `slate_scripts_open`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | no | The file to open; a file dialog when left out |
+
+### `scripts_save`
+
+**Save the panel's script**. Saves the script in the Scripts panel's editor to its file, or to a new path.
+
+- MCP tool: `slate_scripts_save`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | no | Where to save; the file it was opened from when left out |
 

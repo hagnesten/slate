@@ -172,6 +172,15 @@ extern "C" {
 	__declspec ( dllimport ) int32_t DeleteDC ( void* context );
 	__declspec ( dllimport ) int32_t GetSystemMetrics ( int32_t which );
 	__declspec ( dllimport ) int32_t SetDIBitsToDevice ( void* context, int32_t x, int32_t y, uint32_t width, uint32_t height, int32_t from_x, int32_t from_y, uint32_t first_line, uint32_t lines, const void* pixels, const win32::bitmap_header* header, uint32_t usage );
+	__declspec ( dllimport ) int32_t OpenClipboard ( void* owner );
+	__declspec ( dllimport ) int32_t CloseClipboard ( );
+	__declspec ( dllimport ) int32_t EmptyClipboard ( );
+	__declspec ( dllimport ) void* GetClipboardData ( uint32_t format );
+	__declspec ( dllimport ) void* SetClipboardData ( uint32_t format, void* data );
+	__declspec ( dllimport ) void* GlobalAlloc ( uint32_t flags, size_t bytes );
+	__declspec ( dllimport ) void* GlobalLock ( void* memory );
+	__declspec ( dllimport ) int32_t GlobalUnlock ( void* memory );
+	__declspec ( dllimport ) void* GlobalFree ( void* memory );
 }
 
 #endif

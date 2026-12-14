@@ -583,6 +583,9 @@
     <Filter Include="src\host\alsa">
       <UniqueIdentifier>{1DF257E3-FCBC-4FED-B217-126E53BE4A4C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\clipboard">
+      <UniqueIdentifier>{6AD3EDEF-6B2C-4967-BD67-6D2C3503219F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\clock">
       <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
     </Filter>
@@ -1366,6 +1369,9 @@
     <Filter Include="src\proof\script_proof">
       <UniqueIdentifier>{76483554-7C91-47D5-9449-8F9EF63487F4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\scripts_proof">
+      <UniqueIdentifier>{5F133F57-62CB-4457-AB37-7E675551EB63}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\shape_proof">
       <UniqueIdentifier>{CCFAE667-4196-4618-A3C3-4EE4751BF661}</UniqueIdentifier>
     </Filter>
@@ -1522,6 +1528,9 @@
     <Filter Include="src\studio\scale">
       <UniqueIdentifier>{E7A90C96-81D2-4CAB-85B8-960E4859915F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\scripts_actions">
+      <UniqueIdentifier>{3F23687A-88D6-4007-BEE1-9E9466C345A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\session">
       <UniqueIdentifier>{5AD5A3BD-F53B-4011-9A31-49A6E8403CDD}</UniqueIdentifier>
     </Filter>
@@ -1545,6 +1554,9 @@
     </Filter>
     <Filter Include="src\studio\widgets\button">
       <UniqueIdentifier>{9E3D19A5-FAAD-47EC-851F-4F805B615E50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\code_edit">
+      <UniqueIdentifier>{4D5F3F99-A222-43C8-B4CB-1AD919FF0E8E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\widgets\field">
       <UniqueIdentifier>{969C3536-2A58-4725-B27F-EE771E441D46}</UniqueIdentifier>
@@ -1623,6 +1635,9 @@
     </Filter>
     <Filter Include="src\workbench\views\scopes">
       <UniqueIdentifier>{3A4EBCB0-2040-4F8B-BA11-DFFE77A64ECB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\scripts">
+      <UniqueIdentifier>{FED6DFC5-E8EC-47FC-B0DD-F52E65CACAEA}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\shelf">
       <UniqueIdentifier>{A65877F9-C464-42B9-B5C4-3A5FF7368F8E}</UniqueIdentifier>
@@ -2219,6 +2234,9 @@
     </ClCompile>
     <ClCompile Include="src\host\alsa\alsa.cpp">
       <Filter>src\host\alsa</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\clipboard\clipboard.cpp">
+      <Filter>src\host\clipboard</Filter>
     </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
@@ -2856,6 +2874,9 @@
     <ClCompile Include="src\proof\script_proof\script_proof.cpp">
       <Filter>src\proof\script_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\scripts_proof\scripts_proof.cpp">
+      <Filter>src\proof\scripts_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\shape_proof\shape_proof.cpp">
       <Filter>src\proof\shape_proof</Filter>
     </ClCompile>
@@ -2988,6 +3009,9 @@
     <ClCompile Include="src\studio\scale\scale.cpp">
       <Filter>src\studio\scale</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\scripts_actions\scripts_actions.cpp">
+      <Filter>src\studio\scripts_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\session\session.cpp">
       <Filter>src\studio\session</Filter>
     </ClCompile>
@@ -3008,6 +3032,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\widgets\button\button.cpp">
       <Filter>src\studio\widgets\button</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\code_edit\code_edit.cpp">
+      <Filter>src\studio\widgets\code_edit</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\widgets\field\field.cpp">
       <Filter>src\studio\widgets\field</Filter>
@@ -3077,6 +3104,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp">
       <Filter>src\workbench\views\scopes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\scripts\scripts.cpp">
+      <Filter>src\workbench\views\scripts</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\shelf\shelf.cpp">
       <Filter>src\workbench\views\shelf</Filter>
@@ -3677,6 +3707,9 @@
     </ClInclude>
     <ClInclude Include="src\host\alsa\alsa.h">
       <Filter>src\host\alsa</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\clipboard\clipboard.h">
+      <Filter>src\host\clipboard</Filter>
     </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
@@ -4410,6 +4443,9 @@
     <ClInclude Include="src\proof\script_proof\script_proof.h">
       <Filter>src\proof\script_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\scripts_proof\scripts_proof.h">
+      <Filter>src\proof\scripts_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\shape_proof\shape_proof.h">
       <Filter>src\proof\shape_proof</Filter>
     </ClInclude>
@@ -4560,6 +4596,9 @@
     <ClInclude Include="src\studio\scale\scale.h">
       <Filter>src\studio\scale</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\scripts_actions\scripts_actions.h">
+      <Filter>src\studio\scripts_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\session\session.h">
       <Filter>src\studio\session</Filter>
     </ClInclude>
@@ -4580,6 +4619,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\widgets\button\button.h">
       <Filter>src\studio\widgets\button</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\code_edit\code_edit.h">
+      <Filter>src\studio\widgets\code_edit</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\field\field.h">
       <Filter>src\studio\widgets\field</Filter>
@@ -4649,6 +4691,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\scopes\scopes.h">
       <Filter>src\workbench\views\scopes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\scripts\scripts.h">
+      <Filter>src\workbench\views\scripts</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\shelf\shelf.h">
       <Filter>src\workbench\views\shelf</Filter>

@@ -189,14 +189,14 @@ void host::cocoa_event ( void* event, window_input& input ) {
 		bool shift = flags & ( 1ull << 17 );
 		bool ctrl = ( flags & ( 1ull << 18 ) ) || ( flags & ( 1ull << 20 ) );
 		bool alt = flags & ( 1ull << 19 );
-		const uint16_t codes [ 13 ] = { 36, 53, 51, 117, 48, 123, 124, 126, 125, 115, 119, 49, 122 };
-		const key names [ 13 ] = { key::ENTER, key::ESCAPE, key::BACKSPACE, key::REMOVE, key::TAB, key::LEFT, key::RIGHT, key::UP, key::DOWN, key::HOME, key::END, key::SPACE, key::F1 };
+		const uint16_t codes [ 15 ] = { 36, 53, 51, 117, 48, 123, 124, 126, 125, 115, 119, 49, 122, 116, 121 };
+		const key names [ 15 ] = { key::ENTER, key::ESCAPE, key::BACKSPACE, key::REMOVE, key::TAB, key::LEFT, key::RIGHT, key::UP, key::DOWN, key::HOME, key::END, key::SPACE, key::F1, key::PAGE_UP, key::PAGE_DOWN };
 		key which = key::NONE;
 		uint32_t letter = 0;
 		const char* plain = static_cast < const char* > ( cocoa_send ( cocoa_send ( event, "charactersIgnoringModifiers" ), "UTF8String" ) );
 		const uint8_t* typed = static_cast < const uint8_t* > ( cocoa_send ( cocoa_send ( event, "characters" ), "UTF8String" ) );
 
-		for ( int32_t i = 0; i < 13; i++ )
+		for ( int32_t i = 0; i < 15; i++ )
 			if ( code == codes [ i ] )
 				which = names [ i ];
 

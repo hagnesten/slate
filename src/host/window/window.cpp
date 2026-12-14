@@ -212,7 +212,7 @@ intptr_t host::window_message ( void* window, uint32_t message, uintptr_t wide, 
 			if ( virtual_key == from [ i ] )
 				code = static_cast < key > ( i + 1 );
 
-		if ( virtual_key == 0x20 || ( virtual_key >= '0' && virtual_key <= '9' ) || ( virtual_key >= 'A' && virtual_key <= 'Z' ) || ( virtual_key >= 0x70 && virtual_key <= 0x7B ) )
+		if ( virtual_key == 0x20 || virtual_key == 0x21 || virtual_key == 0x22 || ( virtual_key >= '0' && virtual_key <= '9' ) || ( virtual_key >= 'A' && virtual_key <= 'Z' ) || ( virtual_key >= 0x70 && virtual_key <= 0x7B ) )
 			code = static_cast < key > ( virtual_key );
 
 		window_push_key ( code, 0, ( GetKeyState ( 0x11 ) & 0x8000 ) != 0, ( GetKeyState ( 0x10 ) & 0x8000 ) != 0, ( GetKeyState ( 0x12 ) & 0x8000 ) != 0 );
@@ -568,6 +568,9 @@ bool host::window_read ( window_input& out, bool wait ) {
 
 			if ( plain == 0xFF8D )
 				code = key::ENTER;
+
+			if ( plain == 0xFF55 || plain == 0xFF56 )
+				code = plain == 0xFF55 ? key::PAGE_UP : key::PAGE_DOWN;
 
 			if ( plain >= 'a' && plain <= 'z' )
 				code = static_cast < key > ( plain - 32 );

@@ -222,6 +222,7 @@ SOURCES = \
 	src/fx/wipe_shaders/wipe_shaders.cpp \
 	src/fx/wipes/wipes.cpp \
 	src/host/alsa/alsa.cpp \
+	src/host/clipboard/clipboard.cpp \
 	src/host/clock/clock.cpp \
 	src/host/cocoa/cocoa.cpp \
 	src/host/coreaudio/coreaudio.cpp \
@@ -434,6 +435,7 @@ SOURCES = \
 	src/proof/runner/runner.cpp \
 	src/proof/scene_proof/scene_proof.cpp \
 	src/proof/script_proof/script_proof.cpp \
+	src/proof/scripts_proof/scripts_proof.cpp \
 	src/proof/shape_proof/shape_proof.cpp \
 	src/proof/solve_proof/solve_proof.cpp \
 	src/proof/sound_proof/sound_proof.cpp \
@@ -478,6 +480,7 @@ SOURCES = \
 	src/studio/preview_actions/preview_actions.cpp \
 	src/studio/record/record.cpp \
 	src/studio/scale/scale.cpp \
+	src/studio/scripts_actions/scripts_actions.cpp \
 	src/studio/session/session.cpp \
 	src/studio/stage/stage.cpp \
 	src/studio/theme/theme.cpp \
@@ -485,6 +488,7 @@ SOURCES = \
 	src/studio/viewer_actions/viewer_actions.cpp \
 	src/studio/watch/watch.cpp \
 	src/studio/widgets/button/button.cpp \
+	src/studio/widgets/code_edit/code_edit.cpp \
 	src/studio/widgets/field/field.cpp \
 	src/studio/widgets/label/label.cpp \
 	src/studio/widgets/pane/pane.cpp \
@@ -508,6 +512,7 @@ SOURCES = \
 	src/workbench/views/node_view/node_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
+	src/workbench/views/scripts/scripts.cpp \
 	src/workbench/views/shelf/shelf.cpp \
 	src/workbench/views/thumbs/thumbs.cpp \
 	src/workbench/views/timeline/timeline.cpp \
@@ -710,6 +715,7 @@ HEADERS = \
 	src/fx/wipe_shaders/wipe_shaders.h \
 	src/fx/wipes/wipes.h \
 	src/host/alsa/alsa.h \
+	src/host/clipboard/clipboard.h \
 	src/host/clock/clock.h \
 	src/host/cocoa/cocoa.h \
 	src/host/coreaudio/coreaudio.h \
@@ -954,6 +960,7 @@ HEADERS = \
 	src/proof/runner/runner.h \
 	src/proof/scene_proof/scene_proof.h \
 	src/proof/script_proof/script_proof.h \
+	src/proof/scripts_proof/scripts_proof.h \
 	src/proof/shape_proof/shape_proof.h \
 	src/proof/solve_proof/solve_proof.h \
 	src/proof/sound_proof/sound_proof.h \
@@ -1004,6 +1011,7 @@ HEADERS = \
 	src/studio/preview_actions/preview_actions.h \
 	src/studio/record/record.h \
 	src/studio/scale/scale.h \
+	src/studio/scripts_actions/scripts_actions.h \
 	src/studio/session/session.h \
 	src/studio/stage/stage.h \
 	src/studio/theme/theme.h \
@@ -1011,6 +1019,7 @@ HEADERS = \
 	src/studio/viewer_actions/viewer_actions.h \
 	src/studio/watch/watch.h \
 	src/studio/widgets/button/button.h \
+	src/studio/widgets/code_edit/code_edit.h \
 	src/studio/widgets/field/field.h \
 	src/studio/widgets/label/label.h \
 	src/studio/widgets/pane/pane.h \
@@ -1034,6 +1043,7 @@ HEADERS = \
 	src/workbench/views/node_view/node_view.h \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \
+	src/workbench/views/scripts/scripts.h \
 	src/workbench/views/shelf/shelf.h \
 	src/workbench/views/thumbs/thumbs.h \
 	src/workbench/views/timeline/timeline.h \

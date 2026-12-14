@@ -1,5 +1,6 @@
 #include "studio/view_actions/view_actions.h"
 #include "studio/panel_actions/panel_actions.h"
+#include "studio/scripts_actions/scripts_actions.h"
 #include "studio/preview_actions/preview_actions.h"
 #include "studio/viewer_actions/viewer_actions.h"
 #include "studio/frame/frame.h"
@@ -567,6 +568,7 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "node_view", "Node view", "Window", "Shows the open composition as connected nodes in a panel: sources on the left, layers in the middle and the composition's output on the right. Click a layer to select it, or a nested composition to open it.", node_view_show, false ), "slot", false, "left, right or bottom; bottom when left out" );
 	actions::with_text ( actions::registry_add ( "view_workspace", "Go to workspace", "Window", "Shows one of the workspaces: edit, motion, color, audio, text, track or deliver.", view_workspace, false ), "name", true, "Workspace name" );
 	panel_actions_add ( );
+	scripts_actions_add ( );
 	preview_actions_add ( );
 	viewer_actions_add ( );
 }
