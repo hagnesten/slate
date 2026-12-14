@@ -136,6 +136,16 @@ void comp::composition_write ( const composition& from, base::json& out ) {
 	if ( from.master != 0.0f )
 		base::json_put ( out, "master", static_cast < double > ( from.master ) );
 
+	if ( from.grid.tempo > 0.0 ) {
+		base::json& grid = base::json_set ( out, "beat_grid" );
+
+		grid.kind = base::json_kind::OBJECT;
+		base::json_put ( grid, "tempo", from.grid.tempo );
+		base::json_put ( grid, "first", from.grid.first );
+		base::json_put ( grid, "bar", static_cast < double > ( from.grid.bar ) );
+		base::json_put ( grid, "downbeat", static_cast < double > ( from.grid.downbeat ) );
+	}
+
 	base::json& layers = base::json_set ( out, "layers" );
 
 	layers.kind = base::json_kind::ARRAY;
@@ -163,6 +173,15 @@ bool comp::composition_read ( const base::json& from, composition& out ) {
 	out.blur_samples = static_cast < int32_t > ( base::json_number ( from, "blur_samples", 8.0 ) );
 	out.work_from = base::json_number ( from, "work_from", 0.0 );
 	out.work_to = base::json_number ( from, "work_to", -1.0 );
+
+	const base::json* grid = base::json_find ( from, "beat_grid" );
+
+	if ( grid ) {
+		out.grid.tempo = base::json_number ( *grid, "tempo", 0.0 );
+		out.grid.first = base::json_number ( *grid, "first", 0.0 );
+		out.grid.bar = base::clamp ( static_cast < int32_t > ( base::json_number ( *grid, "bar", 4.0 ) ), 1, 16 );
+		out.grid.downbeat = base::clamp ( static_cast < int32_t > ( base::json_number ( *grid, "downbeat", 0.0 ) ), 0, out.grid.bar - 1 );
+	}
 
 	for ( int32_t i = 0; background && i < 4 && i < background->items.count ( ); i++ )
 		out.background [ i ] = static_cast < float > ( background->items [ i ].number );

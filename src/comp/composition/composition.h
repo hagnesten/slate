@@ -27,6 +27,13 @@ namespace comp {
 		bool muted = false;
 	};
 
+	struct tempo_grid {
+		double tempo = 0.0;
+		double first = 0.0;
+		int32_t bar = 4;
+		int32_t downbeat = 0;
+	};
+
 	struct composition {
 		uint64_t id = 0;
 		base::text name;
@@ -45,6 +52,7 @@ namespace comp {
 		base::list < angle > angles;
 		base::list < bus > buses;
 		float master = 0.0f;
+		tempo_grid grid;
 		base::list < layer > layers;
 	};
 
