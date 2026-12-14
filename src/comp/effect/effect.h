@@ -14,7 +14,7 @@ namespace comp {
 
 	property* effect_property ( effect& in, const char* name );
 
-	void effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start = fx::context ( ) );
+	void effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start = fx::context ( ), float scale = 1.0f );
 
 	void effect_write ( const effect& from, base::json& out );
 

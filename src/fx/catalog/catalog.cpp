@@ -88,6 +88,7 @@ fx::kind& fx::with_number ( kind& on, const char* name, float start, float low, 
 	made.low = low;
 	made.high = high;
 	made.about = about;
+	made.pixels = about && base::find_loose ( about, "pixel" ) >= 0;
 
 	return on;
 }
@@ -142,6 +143,7 @@ fx::kind& fx::with_point ( kind& on, const char* name, float x, float y, const c
 	made.low = -100000.0f;
 	made.high = 100000.0f;
 	made.about = about;
+	made.pixels = about && base::find_loose ( about, "pixel" ) >= 0;
 
 	return on;
 }

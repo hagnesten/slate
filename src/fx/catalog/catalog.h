@@ -41,6 +41,7 @@ namespace fx {
 		float low = 0.0f;
 		float high = 0.0f;
 		bool tint = false;
+		bool pixels = false;
 		const char* about = nullptr;
 	};
 

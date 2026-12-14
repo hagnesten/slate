@@ -26,7 +26,7 @@ comp::property* comp::effect_property ( effect& in, const char* name ) {
 	return nullptr;
 }
 
-void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start ) {
+void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start, float scale ) {
 	const fx::kind* known = fx::catalog_find ( which.kind.get ( ) );
 	float values [ fx::param_room ] [ 4 ] = { };
 	fx::context when = start;
@@ -46,6 +46,9 @@ void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw:
 
 		if ( wanted.size == 1 )
 			values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], wanted.low, wanted.high );
+
+		for ( int32_t c = 0; wanted.pixels && scale != 1.0f && c < wanted.size; c++ )
+			values [ i ] [ c ] *= scale;
 
 		if ( wanted.tint )
 			draw::working_param ( values [ i ] );
