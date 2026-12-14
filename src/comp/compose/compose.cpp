@@ -22,11 +22,11 @@
 
 comp::compose_state comp::compose_now;
 
-bool comp::compose_draftable ( const composition& in ) {
+bool comp::compose_draftable ( const composition& in, bool effects ) {
 	for ( const layer& each : in.layers ) {
 		bool fixed = each.kind == layer_kind::ADJUSTMENT || each.kind == layer_kind::CAMERA || each.kind == layer_kind::LIGHT || each.deep;
 
-		if ( fixed || !each.effects.empty ( ) || !each.masks.empty ( ) || !each.strokes.empty ( ) || !each.pins.empty ( ) || !each.fills.empty ( ) || each.cutout.on )
+		if ( fixed || ( !effects && !each.effects.empty ( ) ) || !each.masks.empty ( ) || !each.strokes.empty ( ) || !each.pins.empty ( ) || !each.fills.empty ( ) || each.cutout.on )
 			return false;
 	}
 
@@ -999,7 +999,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_mask = layer_fetch_mask;
 		start.fetch_sound = layer_fetch_sound;
 		start.from = &fetching;
-		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start );
+		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
 	}
 
 	if ( upto >= 0 )
@@ -1190,6 +1190,114 @@ void comp::layer_depth ( const composition& in, const layer& which, double time,
 	}
 }
 
+int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& out, int32_t i, int32_t depth, draw::canvas& picture, draw::cover& covered ) {
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	const layer& each = in.layers [ i ];
+
+	if ( each.deep && each.kind != layer_kind::CAMERA && each.kind != layer_kind::LIGHT && each.kind != layer_kind::ADJUSTMENT ) {
+		int32_t first = i;
+
+		while ( first > 0 && in.layers [ first - 1 ].deep && in.layers [ first - 1 ].kind != layer_kind::ADJUSTMENT )
+			first--;
+
+		if ( scene_needed ( in, time, first, i ) ) {
+			draw::gpu_settle ( out );
+			scene_draw ( in, time, first, i, depth, out );
+
+			return first;
+		}
+	}
+
+	draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( each.blend, 0, draw::blend_count - 1 ) );
+	float opacity = layer_opacity ( in, each, time );
+	uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
+	float stroke_width [ 4 ] = { };
+
+	if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO || each.kind == layer_kind::CAMERA || each.kind == layer_kind::LIGHT )
+		return i;
+
+	layer_value ( in, each,"stroke_width", time, stroke_width );
+
+	if ( each.kind == layer_kind::ADJUSTMENT ) {
+		draw::canvas changed;
+
+		if ( each.effects.empty ( ) )
+			return i;
+
+		draw::gpu_settle ( out );
+		changed.width = out.width;
+		changed.height = out.height;
+		changed.rgba = out.rgba;
+
+		for ( int32_t k = 0; k < each.effects.count ( ); k++ )
+			effect_apply ( each.effects [ k ], time, seed + static_cast < uint32_t > ( k ), changed, fx::context ( ), compose_draft ( depth ) );
+
+		layer_picture ( in, each, time, picture, depth );
+
+		for ( int32_t p = 0; p < out.width * out.height; p++ ) {
+			float amount = base::clamp ( picture.rgba [ p * 4 + 3 ] * opacity, 0.0f, 1.0f );
+
+			for ( int32_t c = 0; c < 4; c++ )
+				out.rgba [ p * 4 + c ] = base::mix ( out.rgba [ p * 4 + c ], changed.rgba [ p * 4 + c ], amount );
+		}
+
+		return i;
+	}
+
+	if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 && !layer_holds_still ( in, each, time, in.shutter / 360.0 / in.rate ) ) {
+		draw::canvas streak;
+		int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
+		float share = 1.0f / static_cast < float > ( samples );
+
+		draw::canvas_size ( streak, out.width, out.height );
+		draw::canvas_clear ( streak, clear );
+
+		for ( int32_t k = 0; k < samples; k++ ) {
+			double moment = time + ( ( static_cast < double > ( k ) + 0.5 ) / static_cast < double > ( samples ) - 0.5 ) * in.shutter / 360.0 / in.rate;
+
+			layer_picture ( in, each, moment, picture, depth );
+
+			for ( int32_t p = 0; p < streak.rgba.count ( ); p++ )
+				streak.rgba [ p ] += picture.rgba [ p ] * share;
+		}
+
+		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, streak, opacity, mode, seed ) ) {
+			draw::gpu_settle ( out );
+			draw::canvas_merge ( out, streak, opacity, mode, seed );
+		}
+
+		return i;
+	}
+
+	if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( )&& each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
+		draw::outline shape;
+		float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
+
+		if ( !layer_outline ( in, each, time, shape ) )
+			return i;
+
+		layer_value ( in, each,"fill", time, fill );
+		draw::outline_place ( shape, draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), layer_place ( in, each, time ) ) );
+		if ( fx::shading_now.device == fx::render_device::GPU && draw::gpu_cover_fill ( out, shape, fill, opacity, mode, seed ) )
+			return i;
+
+		draw::outline_cover ( shape, out.width, out.height, covered );
+		draw::gpu_settle ( out );
+		draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
+
+		return i;
+	}
+
+	layer_picture ( in, each, time, picture, depth );
+
+	if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
+		draw::gpu_settle ( out );
+		draw::canvas_merge ( out, picture, opacity, mode, seed );
+	}
+
+	return i;
+}
+
 void comp::compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth, bool backdrop ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::canvas spare_picture;
@@ -1213,111 +1321,8 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	if ( resident )
 		draw::gpu_keep ( out );
 
-	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- ) {
-		const layer& each = in.layers [ i ];
-
-		if ( each.deep && each.kind != layer_kind::CAMERA && each.kind != layer_kind::LIGHT && each.kind != layer_kind::ADJUSTMENT ) {
-			int32_t first = i;
-
-			while ( first > 0 && in.layers [ first - 1 ].deep && in.layers [ first - 1 ].kind != layer_kind::ADJUSTMENT )
-				first--;
-
-			if ( scene_needed ( in, time, first, i ) ) {
-				draw::gpu_settle ( out );
-				scene_draw ( in, time, first, i, depth, out );
-				i = first;
-
-				continue;
-			}
-		}
-
-		draw::blend_mode mode = static_cast < draw::blend_mode > ( base::clamp ( each.blend, 0, draw::blend_count - 1 ) );
-		float opacity = layer_opacity ( in, each, time );
-		uint32_t seed = static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( each.id ) * 977u;
-		float stroke_width [ 4 ] = { };
-
-		if ( !layer_drawn ( in, each, time ) || opacity <= 0.0f || each.kind == layer_kind::AUDIO || each.kind == layer_kind::CAMERA || each.kind == layer_kind::LIGHT )
-			continue;
-
-		layer_value ( in, each,"stroke_width", time, stroke_width );
-
-		if ( each.kind == layer_kind::ADJUSTMENT ) {
-			draw::canvas changed;
-
-			if ( each.effects.empty ( ) )
-				continue;
-
-			draw::gpu_settle ( out );
-			changed.width = out.width;
-			changed.height = out.height;
-			changed.rgba = out.rgba;
-
-			for ( int32_t k = 0; k < each.effects.count ( ); k++ )
-				effect_apply ( each.effects [ k ], time, seed + static_cast < uint32_t > ( k ), changed );
-
-			layer_picture ( in, each, time, picture, depth );
-
-			for ( int32_t p = 0; p < out.width * out.height; p++ ) {
-				float amount = base::clamp ( picture.rgba [ p * 4 + 3 ] * opacity, 0.0f, 1.0f );
-
-				for ( int32_t c = 0; c < 4; c++ )
-					out.rgba [ p * 4 + c ] = base::mix ( out.rgba [ p * 4 + c ], changed.rgba [ p * 4 + c ], amount );
-			}
-
-			continue;
-		}
-
-		if ( each.blurred && in.blur_samples > 1 && in.shutter > 0.0 && !layer_holds_still ( in, each, time, in.shutter / 360.0 / in.rate ) ) {
-			draw::canvas streak;
-			int32_t samples = base::clamp ( in.blur_samples, 2, 64 );
-			float share = 1.0f / static_cast < float > ( samples );
-
-			draw::canvas_size ( streak, out.width, out.height );
-			draw::canvas_clear ( streak, clear );
-
-			for ( int32_t k = 0; k < samples; k++ ) {
-				double moment = time + ( ( static_cast < double > ( k ) + 0.5 ) / static_cast < double > ( samples ) - 0.5 ) * in.shutter / 360.0 / in.rate;
-
-				layer_picture ( in, each, moment, picture, depth );
-
-				for ( int32_t p = 0; p < streak.rgba.count ( ); p++ )
-					streak.rgba [ p ] += picture.rgba [ p ] * share;
-			}
-
-			if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, streak, opacity, mode, seed ) ) {
-				draw::gpu_settle ( out );
-				draw::canvas_merge ( out, streak, opacity, mode, seed );
-			}
-
-			continue;
-		}
-
-		if ( layer_vector ( each ) && !text_pieced ( each ) && each.parts.empty ( ) && each.masks.empty ( )&& each.effects.empty ( ) && !each.matte && !each.deep && stroke_width [ 0 ] <= 0.0f ) {
-			draw::outline shape;
-			float fill [ 4 ] = { each.color [ 0 ], each.color [ 1 ], each.color [ 2 ], each.color [ 3 ] };
-
-			if ( !layer_outline ( in, each, time, shape ) )
-				continue;
-
-			layer_value ( in, each,"fill", time, fill );
-			draw::outline_place ( shape, draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), layer_place ( in, each, time ) ) );
-			if ( fx::shading_now.device == fx::render_device::GPU && draw::gpu_cover_fill ( out, shape, fill, opacity, mode, seed ) )
-				continue;
-
-			draw::outline_cover ( shape, out.width, out.height, covered );
-			draw::gpu_settle ( out );
-			draw::canvas_cover ( out, covered, fill, opacity, mode, seed );
-
-			continue;
-		}
-
-		layer_picture ( in, each, time, picture, depth );
-
-		if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
-			draw::gpu_settle ( out );
-			draw::canvas_merge ( out, picture, opacity, mode, seed );
-		}
-	}
+	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- )
+		i = compose_layer ( in, time, out, i, depth, picture, covered );
 
 	if ( resident )
 		draw::gpu_let_go ( out );

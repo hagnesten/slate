@@ -87,9 +87,11 @@ namespace comp {
 
 	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
 
+	int32_t compose_layer ( const composition& in, double time, draw::canvas& out, int32_t i, int32_t depth, draw::canvas& picture, draw::cover& covered );
+
 	void compose_frame ( const composition& in, double time, draw::canvas& out, int32_t depth = 0, bool backdrop = true );
 
-	bool compose_draftable ( const composition& in );
+	bool compose_draftable ( const composition& in, bool effects = false );
 
 	float compose_draft ( int32_t depth );
 
