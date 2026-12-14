@@ -235,6 +235,7 @@ Motion blur is a layer switch, `slate_layer_set motion_blur=true`, and uses the 
 | `slate_audio_master` | Sets the composition's master `volume` in dB, applied after every bus. |
 | `slate_audio_buses` | Lists the buses with their volume, pan, mute and layer count, and the master volume. |
 | `slate_view_graph` | Switches the timeline between layer bars and the graph editor. |
+| `slate_view_timeline` | Zooms the timeline in on time (`zoom` 1 to 64, where 1 fits the whole composition), scrolls it sideways so `start` seconds sit at the left edge, or down so layer `row` sits at the top. `fit=true` zooms back out. |
 | `slate_scope_read` | Measures a frame the way the scopes do: average, darkest and brightest level, the share that is pure black or clipped, the red, green and blue averages, and the average and peak saturation with its hue. |
 | `slate_scope_view` | Shows the waveform, the red, green and blue parade or the vectorscope in the Scopes panel (`scope`). |
 | `slate_play_sound` | Turns sound during playback on or off (`on`), and reports whether the composition has sound and whether the speaker is in use. |
@@ -354,7 +355,8 @@ Effect settings are animated like any property, named `fx1.radius`, `fx2.amount`
 | `slate_curves_set` | Sets a layer's point curves for a `channel` (`master`, `red`, `green` or `blue`) as up to four `points` given as input,output pairs in percent, such as `"25,15 75,90"`, adding the Point curves effect when needed. |
 | `slate_curves_reset` | Straightens a layer's point curves for one `channel` or `all`. |
 | `slate_footage_interpret` | Says which color `space` a `footage` item was recorded in, such as `slog3`, `logc3`, `vlog`, `acescct` or `rec709`, or `auto`. |
-| `slate_render_start` | Renders every waiting job. With the Slate window open the jobs run in a separate background Slate process, so the window never stalls; the call returns at once with `background: true` and the queue shows progress. Without a window it renders in place and returns when done unless `wait=false`; `progress=true` prints a line after every frame, and `here=true` forces an in-place render. |
+| `slate_render_start` | Renders every waiting job. With the Slate window open the jobs run in a separate background Slate process, so the window never stalls; the call returns at once with `background: true` and the queue shows progress. Without a window it renders in place and returns when done unless `wait=false`; `progress=true` prints a line after every frame, and `here=true` forces an in-place render. In the background, H.264 movies are split into slices encoded side by side, one process per core. `only` renders one job; with `part` and `parts` it encodes just that slice of an H.264 job into a part file. |
+| `slate_render_join` | Joins the part files `slate_render_start part=` wrote for job `only` (split into `parts`) into the finished movie, mixes its sound once and removes the parts. |
 | `slate_render_list` | Lists jobs with state and progress. |
 | `slate_render_remove` | Removes one job, or all of them. |
 
