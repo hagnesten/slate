@@ -90,6 +90,7 @@ SOURCES = \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
 	src/base/bits/bits.cpp \
+	src/base/bytes/bytes.cpp \
 	src/base/digest/digest.cpp \
 	src/base/fourier/fourier.cpp \
 	src/base/json/json.cpp \
@@ -376,6 +377,7 @@ SOURCES = \
 	src/media/video/vp9_transform/vp9_transform.cpp \
 	src/output/handoff/handoff.cpp \
 	src/output/keep/keep.cpp \
+	src/output/parts/parts.cpp \
 	src/output/preset/preset.cpp \
 	src/output/queue/queue.cpp \
 	src/proof/aac_encode_proof/aac_encode_proof.cpp \
@@ -450,6 +452,7 @@ SOURCES = \
 	src/studio/widgets/label/label.cpp \
 	src/studio/widgets/pane/pane.cpp \
 	src/studio/widgets/rail/rail.cpp \
+	src/studio/widgets/scroller/scroller.cpp \
 	src/studio/widgets/tabs/tabs.cpp \
 	src/studio/widgets/tool/tool.cpp \
 	src/studio/workspaces/workspaces.cpp \
@@ -526,6 +529,7 @@ HEADERS = \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
 	src/base/bits/bits.h \
+	src/base/bytes/bytes.h \
 	src/base/digest/digest.h \
 	src/base/fourier/fourier.h \
 	src/base/json/json.h \
@@ -838,6 +842,7 @@ HEADERS = \
 	src/media/video/vp9_transform/vp9_transform.h \
 	src/output/handoff/handoff.h \
 	src/output/keep/keep.h \
+	src/output/parts/parts.h \
 	src/output/preset/preset.h \
 	src/output/queue/queue.h \
 	src/proof/aac_encode_proof/aac_encode_proof.h \
@@ -925,6 +930,7 @@ HEADERS = \
 	src/studio/widgets/label/label.h \
 	src/studio/widgets/pane/pane.h \
 	src/studio/widgets/rail/rail.h \
+	src/studio/widgets/scroller/scroller.h \
 	src/studio/widgets/tabs/tabs.h \
 	src/studio/widgets/tool/tool.h \
 	src/studio/workspaces/workspaces.h \

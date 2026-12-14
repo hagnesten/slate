@@ -5,11 +5,30 @@
 #include "base/writer/writer.h"
 
 namespace output {
-	struct handoff_state {
+	enum class task_state : int32_t {
+		WAITING,
+		RUNNING,
+		DONE,
+		FAILED
+	};
+
+	struct handoff_task {
+		int32_t job = 0;
+		int32_t part = -1;
+		int32_t parts = 0;
+		bool join = false;
+		int32_t done = 0;
+		task_state state = task_state::WAITING;
 		host::child_process child;
-		bool active = false;
-		base::text project;
 		base::text script;
+	};
+
+	struct handoff_state {
+		base::list < handoff_task > tasks;
+		bool active = false;
+		int32_t slots = 1;
+		base::text project;
+		base::text self;
 	};
 
 	extern handoff_state handoff_now;
@@ -20,9 +39,19 @@ namespace output {
 
 	bool handoff_write ( const char* path );
 
+	void handoff_plan ( int32_t index, int32_t slots );
+
+	bool handoff_launch ( handoff_task& task );
+
+	void handoff_fill ( );
+
 	int32_t handoff_start ( base::writer& error );
 
-	void handoff_read ( const char* line );
+	void handoff_read ( handoff_task& task, const char* line );
+
+	void handoff_tally ( int32_t job );
+
+	void handoff_drop ( int32_t job, const char* note );
 
 	bool handoff_step ( );
 

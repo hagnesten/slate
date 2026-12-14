@@ -1,8 +1,10 @@
 #include "output/handoff/handoff.h"
 #include "output/queue/queue.h"
+#include "output/parts/parts.h"
 #include "comp/project/project.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
+#include "host/threads/threads.h"
 #include "host/environment/environment.h"
 #include "base/strings/strings.h"
 #include "base/json/json.h"
@@ -30,12 +32,109 @@ bool output::handoff_write ( const char* path ) {
 	return host::write_file ( path, text.get ( ), text.size ( ) );
 }
 
+void output::handoff_plan ( int32_t index, int32_t slots ) {
+	int32_t parts = parts_count ( queue_now.jobs [ index ], slots );
+
+	if ( parts <= 1 ) {
+		handoff_task& whole = handoff_now.tasks.emplace ( );
+
+		whole.job = index;
+
+		return;
+	}
+
+	for ( int32_t k = 0; k < parts; k++ ) {
+		handoff_task& slice = handoff_now.tasks.emplace ( );
+
+		slice.job = index;
+		slice.part = k;
+		slice.parts = parts;
+	}
+
+	handoff_task& join = handoff_now.tasks.emplace ( );
+
+	join.job = index;
+	join.parts = parts;
+	join.join = true;
+}
+
+bool output::handoff_launch ( handoff_task& task ) {
+	base::writer script;
+	base::writer command;
+	base::list < base::text > arguments;
+	int32_t number = 0;
+
+	for ( const handoff_task& each : handoff_now.tasks ) {
+		if ( &each == &task )
+			break;
+
+		number++;
+	}
+
+	script.add ( handoff_now.project.get ( ) ).add ( "." ).number ( number ).add ( ".txt" );
+	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
+
+	if ( task.join )
+		command.add ( "render_join progress=true only=" ).number ( task.job ).add ( " parts=" ).number ( task.parts ).add ( "\n" );
+	else if ( task.part >= 0 )
+		command.add ( "render_start progress=true only=" ).number ( task.job ).add ( " part=" ).number ( task.part ).add ( " parts=" ).number ( task.parts ).add ( "\n" );
+	else
+		command.add ( "render_start progress=true only=" ).number ( task.job ).add ( "\n" );
+
+	if ( !host::write_file ( script.get ( ), command.get ( ), command.size ( ) ) )
+		return false;
+
+	arguments.push ( handoff_now.self );
+	arguments.push ( base::text ( "--script" ) );
+	arguments.push ( base::text ( script.get ( ) ) );
+	task.script = base::text ( script.get ( ) );
+
+	if ( !host::process_start ( arguments, task.child ) )
+		return false;
+
+	task.state = task_state::RUNNING;
+
+	return true;
+}
+
+void output::handoff_fill ( ) {
+	int32_t running = 0;
+
+	for ( const handoff_task& each : handoff_now.tasks )
+		running += each.state == task_state::RUNNING ? 1 : 0;
+
+	for ( handoff_task& each : handoff_now.tasks ) {
+		if ( running >= handoff_now.slots )
+			return;
+
+		if ( each.state != task_state::WAITING )
+			continue;
+
+		if ( each.join ) {
+			bool ready = true;
+
+			for ( const handoff_task& other : handoff_now.tasks )
+				if ( other.job == each.job && !other.join && other.state != task_state::DONE )
+					ready = false;
+
+			if ( !ready )
+				continue;
+		}
+
+		if ( handoff_launch ( each ) ) {
+			running++;
+
+			continue;
+		}
+
+		handoff_drop ( each.job, "Could not start the background render process" );
+	}
+}
+
 int32_t output::handoff_start ( base::writer& error ) {
 	char folder [ 512 ] = { };
 	base::writer project;
 	base::writer self;
-	base::writer command;
-	base::list < base::text > arguments;
 	int32_t waiting = 0;
 
 	for ( const job& each : queue_now.jobs )
@@ -55,38 +154,42 @@ int32_t output::handoff_start ( base::writer& error ) {
 		return -1;
 	}
 
-	base::writer script;
+	handoff_now = handoff_state { };
+	handoff_now.project = base::text ( project.get ( ) );
+	handoff_now.self = base::text ( self.get ( ) );
+	handoff_now.slots = base::clamp ( host::share_cores ( ), 1, parts_most );
 
-	script.add ( project.get ( ) ).add ( ".txt" );
-	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\nrender_start progress=true\n" );
+	int32_t started = 0;
 
-	if ( !host::write_file ( script.get ( ), command.get ( ), command.size ( ) ) ) {
-		host::remove_file ( project.get ( ) );
-		error.add ( "could not hand the render to a background process" );
+	for ( int32_t i = 0; i < queue_now.jobs.count ( ); i++ ) {
+		if ( queue_now.jobs [ i ].state != job_state::WAITING )
+			continue;
 
-		return -1;
+		handoff_plan ( i, handoff_now.slots );
+		queue_now.jobs [ i ].state = job_state::RENDERING;
+		queue_now.jobs [ i ].done = 0;
+		started++;
 	}
 
-	arguments.push ( base::text ( self.get ( ) ) );
-	arguments.push ( base::text ( "--script" ) );
-	arguments.push ( base::text ( script.get ( ) ) );
+	handoff_now.active = true;
+	handoff_fill ( );
 
-	if ( !host::process_start ( arguments, handoff_now.child ) ) {
-		host::remove_file ( project.get ( ) );
-		host::remove_file ( script.get ( ) );
+	bool any = false;
+
+	for ( const handoff_task& each : handoff_now.tasks )
+		any = any || each.state == task_state::RUNNING;
+
+	if ( !any ) {
+		handoff_stop ( );
 		error.add ( "could not start the background render process" );
 
 		return -1;
 	}
 
-	handoff_now.active = true;
-	handoff_now.project = base::text ( project.get ( ) );
-	handoff_now.script = base::text ( script.get ( ) );
-
-	return queue_start ( );
+	return started;
 }
 
-void output::handoff_read ( const char* line ) {
+void output::handoff_read ( handoff_task& task, const char* line ) {
 	if ( !base::starts ( line, "progress " ) )
 		return;
 
@@ -109,45 +212,95 @@ void output::handoff_read ( const char* line ) {
 	while ( *at == ' ' )
 		at++;
 
-	if ( numbers [ 0 ] < 0 || numbers [ 0 ] >= queue_now.jobs.count ( ) )
+	if ( numbers [ 0 ] != task.job )
 		return;
 
-	job& which = queue_now.jobs [ static_cast < int32_t > ( numbers [ 0 ] ) ];
+	if ( base::equal ( at, "failed" ) ) {
+		handoff_drop ( task.job, "The render failed" );
 
-	which.done = static_cast < int32_t > ( numbers [ 1 ] );
-	which.total = base::most ( which.total, static_cast < int32_t > ( numbers [ 2 ] ) );
+		return;
+	}
 
-	if ( base::equal ( at, "done" ) )
-		which.state = job_state::DONE;
-	else if ( base::equal ( at, "failed" ) )
-		queue_fail ( which, "The render failed" );
+	if ( task.join )
+		return;
+
+	task.done = static_cast < int32_t > ( numbers [ 1 ] );
+	handoff_tally ( task.job );
+}
+
+void output::handoff_tally ( int32_t job ) {
+	int32_t done = 0;
+
+	for ( const handoff_task& each : handoff_now.tasks )
+		if ( each.job == job && !each.join )
+			done += each.done;
+
+	queue_now.jobs [ job ].done = base::least ( done, queue_now.jobs [ job ].total );
+}
+
+void output::handoff_drop ( int32_t job, const char* note ) {
+	for ( handoff_task& each : handoff_now.tasks ) {
+		if ( each.job != job )
+			continue;
+
+		if ( each.state == task_state::RUNNING )
+			host::process_stop ( each.child );
+
+		if ( each.state == task_state::WAITING || each.state == task_state::RUNNING )
+			each.state = task_state::FAILED;
+
+		if ( each.part >= 0 ) {
+			base::writer path;
+
+			parts_path ( queue_now.jobs [ job ], each.part, path );
+			host::remove_file ( path.get ( ) );
+		}
+	}
+
+	if ( queue_now.jobs [ job ].state != job_state::FAILED )
+		queue_fail ( queue_now.jobs [ job ], note );
 }
 
 bool output::handoff_step ( ) {
-	base::list < base::text > lines;
-
 	if ( !handoff_now.active )
 		return false;
 
-	bool running = host::process_running ( handoff_now.child );
-
-	host::process_lines ( handoff_now.child, lines );
-
-	for ( const base::text& each : lines )
-		handoff_read ( each.get ( ) );
-
-	if ( running )
-		return true;
-
-	for ( job& each : queue_now.jobs ) {
-		if ( each.state != job_state::RENDERING )
+	for ( handoff_task& each : handoff_now.tasks ) {
+		if ( each.state != task_state::RUNNING )
 			continue;
 
-		if ( handoff_now.child.code == 0 )
-			each.state = job_state::DONE;
-		else
-			queue_fail ( each, "The background render process stopped" );
+		base::list < base::text > lines;
+		bool running = host::process_running ( each.child );
+
+		host::process_lines ( each.child, lines );
+
+		for ( const base::text& line : lines )
+			handoff_read ( each, line.get ( ) );
+
+		if ( running || each.state != task_state::RUNNING )
+			continue;
+
+		if ( each.child.code != 0 ) {
+			handoff_drop ( each.job, "The background render process stopped" );
+
+			continue;
+		}
+
+		each.state = task_state::DONE;
+
+		job& which = queue_now.jobs [ each.job ];
+
+		if ( each.join || each.part < 0 ) {
+			which.done = which.total;
+			which.state = job_state::DONE;
+		}
 	}
+
+	handoff_fill ( );
+
+	for ( const handoff_task& each : handoff_now.tasks )
+		if ( each.state == task_state::WAITING || each.state == task_state::RUNNING )
+			return true;
 
 	handoff_stop ( );
 
@@ -155,13 +308,16 @@ bool output::handoff_step ( ) {
 }
 
 void output::handoff_stop ( ) {
-	host::process_stop ( handoff_now.child );
+	for ( handoff_task& each : handoff_now.tasks ) {
+		if ( each.state == task_state::RUNNING )
+			host::process_stop ( each.child );
+
+		if ( !each.script.empty ( ) )
+			host::remove_file ( each.script.get ( ) );
+	}
 
 	if ( !handoff_now.project.empty ( ) )
 		host::remove_file ( handoff_now.project.get ( ) );
-
-	if ( !handoff_now.script.empty ( ) )
-		host::remove_file ( handoff_now.script.get ( ) );
 
 	handoff_now = handoff_state { };
 }

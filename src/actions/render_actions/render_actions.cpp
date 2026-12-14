@@ -6,6 +6,7 @@
 #include "output/preset/preset.h"
 #include "output/keep/keep.h"
 #include "output/handoff/handoff.h"
+#include "output/parts/parts.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "media/images/png/png.h"
@@ -508,7 +509,11 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 		return true;
 	}
 
-	int32_t started = output::queue_start ( );
+	int32_t only = static_cast < int32_t > ( base::json_number ( args, "only", -1.0 ) );
+	int32_t parts = static_cast < int32_t > ( base::json_number ( args, "parts", 0.0 ) );
+	int32_t part = static_cast < int32_t > ( base::json_number ( args, "part", -1.0 ) );
+	bool sliced = parts > 0 && only >= 0 && only < output::queue_now.jobs.count ( );
+	int32_t started = sliced ? ( output::parts_begin ( output::queue_now.jobs [ only ], part, parts ) ? 1 : 0 ) : only >= 0 ? output::queue_start_one ( only ) : output::queue_start ( );
 	int32_t failed = 0;
 
 	if ( started == 0 ) {
@@ -535,6 +540,35 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 
 	base::json_put ( result, "started", static_cast < double > ( started ) );
 	base::json_put ( result, "failed", static_cast < double > ( failed ) );
+
+	return true;
+}
+
+bool actions::render_join ( const base::json& args, base::json& result, base::writer& error ) {
+	int32_t only = static_cast < int32_t > ( base::json_number ( args, "only", -1.0 ) );
+	int32_t parts = static_cast < int32_t > ( base::json_number ( args, "parts", 0.0 ) );
+
+	if ( only < 0 || only >= output::queue_now.jobs.count ( ) ) {
+		error.add ( "no job at that place in the queue" );
+
+		return false;
+	}
+
+	output::job& which = output::queue_now.jobs [ only ];
+	bool joined = output::parts_join ( which, parts, error );
+
+	if ( base::json_flag ( args, "progress", false ) ) {
+		base::writer line;
+
+		line.add ( "progress " ).number ( only ).add ( " " ).number ( which.done ).add ( " " ).number ( which.total ).add ( joined ? " done\n" : " failed\n" );
+		host::print ( line.get ( ) );
+	}
+
+	if ( !joined )
+		return false;
+
+	base::json_put ( result, "path", which.path.get ( ) );
+	base::json_put ( result, "frames", static_cast < double > ( which.total ) );
 
 	return true;
 }
@@ -581,6 +615,15 @@ void actions::render_actions_add ( ) {
 	with_flag ( start, "wait", false, "Without a window: true returns when rendering has finished (the default); false renders while the interface stays live" );
 	with_flag ( start, "progress", false, "Without a window: print a progress line after every frame" );
 	with_flag ( start, "here", false, "true renders in this process even when the window is open" );
+	with_number ( start, "only", false, "Render only the job at this place in the queue, counting from 0" );
+	with_number ( start, "parts", false, "With only and part: split an H.264 movie job into this many slices of frames" );
+	with_number ( start, "part", false, "With only and parts: encode just this slice, counting from 0, into a part file beside the movie for render_join" );
+
+	action& join = registry_add ( "render_join", "Join render parts", "Composition", "Joins the slices that render_start part= wrote for an H.264 movie job into the finished movie, mixing its sound once, and removes the part files. The window's background render uses this to encode one movie on every core.", render_join, false );
+
+	with_number ( join, "only", true, "The job's place in the queue, counting from 0" );
+	with_number ( join, "parts", true, "How many slices the job was split into" );
+	with_flag ( join, "progress", false, "Print a progress line when the movie is written" );
 
 	action& frame = registry_add ( "render_frame", "Render frame", "Composition", "Renders one frame of a composition to a PNG, JPEG, TIFF, OpenEXR, Photoshop or lossless WebP file, or returns the picture to the caller when no path is given.", render_frame, false );
 

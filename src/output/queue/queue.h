@@ -42,6 +42,10 @@ namespace output {
 		media::mkv_writer bundle;
 		media::mxf_writer package;
 		base::text codec;
+		int32_t part = -1;
+		int32_t first = 0;
+		int32_t span = 0;
+		base::list < uint8_t > units;
 	};
 
 	struct queue_state {
@@ -72,6 +76,8 @@ namespace output {
 	bool queue_frame ( job& which );
 
 	int32_t queue_start ( );
+
+	int32_t queue_start_one ( int32_t index );
 
 	bool queue_step ( int32_t frames );
 

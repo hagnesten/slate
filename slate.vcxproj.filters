@@ -169,6 +169,9 @@
     <Filter Include="src\base\bits">
       <UniqueIdentifier>{EEB363E6-0D33-48E3-AA44-D4E8F3256558}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\bytes">
+      <UniqueIdentifier>{69C121B3-B2F1-4922-A1C2-6B62531B346A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\digest">
       <UniqueIdentifier>{A239B516-A524-4579-BF29-492C0838A7C1}</UniqueIdentifier>
     </Filter>
@@ -1165,6 +1168,9 @@
     <Filter Include="src\output\keep">
       <UniqueIdentifier>{FE765ACA-F463-4F50-8F8B-D8B8CEC6A7E0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\output\parts">
+      <UniqueIdentifier>{B17E0D62-AE6B-4D67-9A6A-C4917314910C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\output\preset">
       <UniqueIdentifier>{CFA2D1A9-8572-46A9-B60D-635EE8F96123}</UniqueIdentifier>
     </Filter>
@@ -1435,6 +1441,9 @@
     <Filter Include="src\studio\widgets\rail">
       <UniqueIdentifier>{5F67AC7A-9867-45DF-8A49-3019D431F965}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\widgets\scroller">
+      <UniqueIdentifier>{0E95526A-678C-4B96-872C-159C33C529A4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\widgets\tabs">
       <UniqueIdentifier>{370909C1-5375-48D8-9ED0-44B0725A2D9C}</UniqueIdentifier>
     </Filter>
@@ -1667,6 +1676,9 @@
     </ClCompile>
     <ClCompile Include="src\base\bits\bits.cpp">
       <Filter>src\base\bits</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\bytes\bytes.cpp">
+      <Filter>src\base\bytes</Filter>
     </ClCompile>
     <ClCompile Include="src\base\digest\digest.cpp">
       <Filter>src\base\digest</Filter>
@@ -2526,6 +2538,9 @@
     <ClCompile Include="src\output\keep\keep.cpp">
       <Filter>src\output\keep</Filter>
     </ClCompile>
+    <ClCompile Include="src\output\parts\parts.cpp">
+      <Filter>src\output\parts</Filter>
+    </ClCompile>
     <ClCompile Include="src\output\preset\preset.cpp">
       <Filter>src\output\preset</Filter>
     </ClCompile>
@@ -2748,6 +2763,9 @@
     <ClCompile Include="src\studio\widgets\rail\rail.cpp">
       <Filter>src\studio\widgets\rail</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\widgets\scroller\scroller.cpp">
+      <Filter>src\studio\widgets\scroller</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\widgets\tabs\tabs.cpp">
       <Filter>src\studio\widgets\tabs</Filter>
     </ClCompile>
@@ -2969,6 +2987,9 @@
     </ClInclude>
     <ClInclude Include="src\base\bits\bits.h">
       <Filter>src\base\bits</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\bytes\bytes.h">
+      <Filter>src\base\bytes</Filter>
     </ClInclude>
     <ClInclude Include="src\base\digest\digest.h">
       <Filter>src\base\digest</Filter>
@@ -3906,6 +3927,9 @@
     <ClInclude Include="src\output\keep\keep.h">
       <Filter>src\output\keep</Filter>
     </ClInclude>
+    <ClInclude Include="src\output\parts\parts.h">
+      <Filter>src\output\parts</Filter>
+    </ClInclude>
     <ClInclude Include="src\output\preset\preset.h">
       <Filter>src\output\preset</Filter>
     </ClInclude>
@@ -4166,6 +4190,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\widgets\rail\rail.h">
       <Filter>src\studio\widgets\rail</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\scroller\scroller.h">
+      <Filter>src\studio\widgets\scroller</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\tabs\tabs.h">
       <Filter>src\studio\widgets\tabs</Filter>

@@ -25,5 +25,7 @@ namespace actions {
 
 	bool render_start ( const base::json& args, base::json& result, base::writer& error );
 
+	bool render_join ( const base::json& args, base::json& result, base::writer& error );
+
 	void render_actions_add ( );
 }

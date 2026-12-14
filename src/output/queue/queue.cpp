@@ -1,4 +1,5 @@
 #include "output/queue/queue.h"
+#include "output/parts/parts.h"
 #include "comp/compose/compose.h"
 #include "comp/mix/mix.h"
 #include "media/images/png/png.h"
@@ -164,6 +165,9 @@ void output::queue_fail ( job& which, const char* note ) {
 }
 
 bool output::queue_frame ( job& which ) {
+	if ( which.part >= 0 )
+		return parts_frame ( which );
+
 	const comp::composition* source = comp::project_comp ( which.source );
 	draw::canvas frame;
 
@@ -461,6 +465,16 @@ int32_t output::queue_start ( ) {
 	}
 
 	return started;
+}
+
+int32_t output::queue_start_one ( int32_t index ) {
+	if ( index < 0 || index >= queue_now.jobs.count ( ) || queue_now.jobs [ index ].state != job_state::WAITING )
+		return 0;
+
+	queue_now.jobs [ index ].state = job_state::RENDERING;
+	queue_now.jobs [ index ].done = 0;
+
+	return 1;
 }
 
 bool output::queue_step ( int32_t frames ) {
