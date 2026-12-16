@@ -669,6 +669,91 @@ void media::avc_luma_block ( const avc_frame& frame, int32_t plane, int32_t widt
 			out [ ly * 4 + lx ] = avc_window_sample ( window, lx, ly, fx, fy, depth );
 }
 
+void media::avc_luma_area ( const avc_frame& frame, int32_t x, int32_t y, int32_t wide, int32_t tall, int32_t fx, int32_t fy, int32_t depth, int32_t* out ) {
+	int32_t window [ 22 * 22 ];
+	int32_t across [ 22 * 16 ];
+	int32_t down [ 16 * 17 ];
+	const uint16_t* samples = frame.planes [ 0 ].data ( );
+	int32_t span = wide + 6;
+	int32_t edge = wide + 1;
+	bool inside = x >= 2 && y >= 2 && x + wide + 4 <= frame.width && y + tall + 4 <= frame.height;
+
+	for ( int32_t wy = 0; wy < tall + 6; wy++ ) {
+		int32_t sy = y - 2 + wy;
+
+		sy = sy < 0 ? 0 : sy >= frame.height ? frame.height - 1 : sy;
+
+		const uint16_t* line = samples + static_cast < int64_t > ( sy ) * frame.width;
+		int32_t* row = window + wy * span;
+
+		if ( inside ) {
+			for ( int32_t wx = 0; wx < span; wx++ )
+				row [ wx ] = line [ x - 2 + wx ];
+
+			continue;
+		}
+
+		for ( int32_t wx = 0; wx < span; wx++ ) {
+			int32_t sx = x - 2 + wx;
+
+			row [ wx ] = line [ sx < 0 ? 0 : sx >= frame.width ? frame.width - 1 : sx ];
+		}
+	}
+
+	if ( fx == 0 && fy == 0 ) {
+		for ( int32_t ly = 0; ly < tall; ly++ )
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				out [ ly * wide + lx ] = window [ ( ly + 2 ) * span + lx + 2 ];
+
+		return;
+	}
+
+	bool middle = ( fx == 2 && fy != 0 ) || ( fy == 2 && fx != 0 );
+
+	for ( int32_t wy = middle ? 0 : 2; fx != 0 && wy < ( middle ? tall + 6 : tall + 3 ); wy++ ) {
+		const int32_t* row = window + wy * span;
+		int32_t* made = across + wy * wide;
+
+		for ( int32_t lx = 0; lx < wide; lx++ )
+			made [ lx ] = row [ lx ] - 5 * row [ lx + 1 ] + 20 * row [ lx + 2 ] + 20 * row [ lx + 3 ] - 5 * row [ lx + 4 ] + row [ lx + 5 ];
+	}
+
+	for ( int32_t ly = 0; fy != 0 && fx != 2 && ly < tall; ly++ ) {
+		const int32_t* row = window + ly * span + 2;
+		int32_t* made = down + ly * edge;
+
+		for ( int32_t lx = 0; lx < edge; lx++ )
+			made [ lx ] = avc_clip ( ( row [ lx ] - 5 * row [ lx + span ] + 20 * row [ lx + span * 2 ] + 20 * row [ lx + span * 3 ] - 5 * row [ lx + span * 4 ] + row [ lx + span * 5 ] + 16 ) >> 5, depth );
+	}
+
+	for ( int32_t ly = 0; ly < tall; ly++ ) {
+		const int32_t* full = window + ( ly + 2 ) * span + 2;
+		const int32_t* taps = across + ( ly + 2 ) * wide;
+		const int32_t* column = down + ly * edge;
+		int32_t* made = out + ly * wide;
+
+		for ( int32_t lx = 0; lx < wide; lx++ ) {
+			int32_t j = middle ? avc_clip ( ( taps [ lx - wide * 2 ] - 5 * taps [ lx - wide ] + 20 * taps [ lx ] + 20 * taps [ lx + wide ] - 5 * taps [ lx + wide * 2 ] + taps [ lx + wide * 3 ] + 512 ) >> 10, depth ) : 0;
+
+			if ( fy == 0 ) {
+				int32_t b = avc_clip ( ( taps [ lx ] + 16 ) >> 5, depth );
+
+				made [ lx ] = fx == 2 ? b : ( ( fx == 1 ? full [ lx ] : full [ lx + 1 ] ) + b + 1 ) >> 1;
+			} else if ( fx == 0 ) {
+				made [ lx ] = fy == 2 ? column [ lx ] : ( ( fy == 1 ? full [ lx ] : full [ lx + span ] ) + column [ lx ] + 1 ) >> 1;
+			} else if ( fx == 2 && fy == 2 ) {
+				made [ lx ] = j;
+			} else if ( fx == 2 ) {
+				made [ lx ] = ( avc_clip ( ( taps [ fy == 1 ? lx : lx + wide ] + 16 ) >> 5, depth ) + j + 1 ) >> 1;
+			} else if ( fy == 2 ) {
+				made [ lx ] = ( column [ fx == 1 ? lx : lx + 1 ] + j + 1 ) >> 1;
+			} else {
+				made [ lx ] = ( avc_clip ( ( taps [ fy == 3 ? lx + wide : lx ] + 16 ) >> 5, depth ) + column [ fx == 3 ? lx + 1 : lx ] + 1 ) >> 1;
+			}
+		}
+	}
+}
+
 int32_t media::avc_chroma_sample ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy ) {
 	int32_t a = avc_full ( frame, plane, width, height, parity, x, y );
 	int32_t b = avc_full ( frame, plane, width, height, parity, x + 1, y );

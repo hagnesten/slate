@@ -26,6 +26,24 @@ int32_t media::avc_area_sad ( const avc_frame& frame, const int32_t* source, con
 	const uint16_t* plane = frame.planes [ 0 ].data ( );
 	int32_t total = 0;
 
+	if ( px + area.x + dx >= 0 && py + area.y + dy >= 0 && px + area.x + area.w + dx <= frame.width && py + area.y + area.h + dy <= frame.height ) {
+		for ( int32_t y = area.y; y < area.y + area.h && total < limit; y++ ) {
+			const uint16_t* row = plane + static_cast < int64_t > ( py + y + dy ) * frame.width + px + area.x + dx;
+			const int32_t* wanted = source + y * 16 + area.x;
+			int32_t line = 0;
+
+			for ( int32_t x = 0; x < area.w; x++ ) {
+				int32_t difference = wanted [ x ] - row [ x ];
+
+				line += difference < 0 ? -difference : difference;
+			}
+
+			total += line;
+		}
+
+		return total;
+	}
+
 	for ( int32_t y = area.y; y < area.y + area.h && total < limit; y++ ) {
 		int32_t row = base::clamp ( py + y + dy, 0, frame.height - 1 ) * frame.width;
 
@@ -40,24 +58,18 @@ int32_t media::avc_area_sad ( const avc_frame& frame, const int32_t* source, con
 }
 
 void media::avc_predict16 ( const avc_frame& frame, int32_t px, int32_t py, int32_t mx, int32_t my, int32_t* out ) {
-	for ( int32_t y = 0; y < 16; y++ )
-		for ( int32_t x = 0; x < 16; x++ )
-			out [ y * 16 + x ] = avc_luma_sample ( frame, 0, frame.width, frame.height, -1, px + x + ( mx >> 2 ), py + y + ( my >> 2 ), mx & 3, my & 3, 8 );
+	avc_luma_area ( frame, px + ( mx >> 2 ), py + ( my >> 2 ), 16, 16, mx & 3, my & 3, 8, out );
 }
 
 int32_t media::avc_area_cost ( const avc_frame& frame, const int32_t* source, const avc_area& area, int32_t px, int32_t py, int32_t mx, int32_t my, int32_t pmx, int32_t pmy, int32_t lambda ) {
 	int32_t prediction [ 256 ];
 	int32_t wanted [ 256 ];
 
-	for ( int32_t y = 0; y < area.h; y++ ) {
-		for ( int32_t x = 0; x < area.w; x++ ) {
-			int32_t sx = area.x + x;
-			int32_t sy = area.y + y;
+	avc_luma_area ( frame, px + area.x + ( mx >> 2 ), py + area.y + ( my >> 2 ), area.w, area.h, mx & 3, my & 3, 8, prediction );
 
-			prediction [ y * area.w + x ] = avc_luma_sample ( frame, 0, frame.width, frame.height, -1, px + sx + ( mx >> 2 ), py + sy + ( my >> 2 ), mx & 3, my & 3, 8 );
-			wanted [ y * area.w + x ] = source [ sy * 16 + sx ];
-		}
-	}
+	for ( int32_t y = 0; y < area.h; y++ )
+		for ( int32_t x = 0; x < area.w; x++ )
+			wanted [ y * area.w + x ] = source [ ( area.y + y ) * 16 + area.x + x ];
 
 	return avc_satd ( wanted, prediction, area.w, area.h ) + lambda * ( avc_vector_bits ( mx - pmx ) + avc_vector_bits ( my - pmy ) );
 }
