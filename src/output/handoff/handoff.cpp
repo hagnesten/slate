@@ -109,6 +109,9 @@ bool output::handoff_launch ( handoff_task& task ) {
 	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
 	handoff_settings ( command );
 
+	if ( task.part >= 0 && task.parts > 1 )
+		command.add ( "render_device threads=" ).number ( base::most ( host::share_cores ( ) / base::most ( base::least ( task.parts, handoff_now.slots ), 1 ), 1 ) ).add ( "\n" );
+
 	if ( task.join )
 		command.add ( "render_join progress=true only=" ).number ( task.job ).add ( " parts=" ).number ( task.parts ).add ( "\n" );
 	else if ( task.part >= 0 )
