@@ -24,6 +24,7 @@
 #include "base/matrix/matrix.h"
 #include "host/files/files.h"
 #include "host/threads/threads.h"
+#include "host/stages/stages.h"
 #include "plugins/plugin_import/plugin_import.h"
 #include "plugins/plugin_movies/plugin_movies.h"
 #include "base/strings/strings.h"
@@ -206,25 +207,15 @@ bool comp::footage_load_stills ( footage& into, const char* pattern ) {
 	into.film.width = into.pixels.width;
 	into.film.height = into.pixels.height;
 
-	for ( int32_t number = first; ; number++ ) {
+	for ( int32_t number = first; number < first + footage_still_most; number++ ) {
 		base::writer name;
 
 		footage_numbered ( pattern, number, name );
 
-		if ( number > first && !host::read_file ( name.get ( ), file ) )
+		if ( number > first && !host::file_exists ( name.get ( ) ) )
 			break;
 
-		if ( file.empty ( ) || static_cast < int64_t > ( into.film.file.count ( ) ) + file.count ( ) > footage_still_room )
-			break;
-
-		media::film_frame& made = into.film.frames.emplace ( );
-
-		made.at = into.film.file.count ( );
-		made.size = file.count ( );
-		into.film.file.reserve ( made.at + made.size );
-
-		for ( int32_t i = 0; i < made.size; i++ )
-			into.film.file.push ( file [ i ] );
+		into.film.frames.emplace ( ).at = number;
 	}
 
 	into.missing = false;
@@ -566,9 +557,20 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 	slot.frame = frame;
 	slot.proxy = false;
 	slot.half = false;
+	host::stage_begin ( host::stage::DECODE );
 
-	if ( from.film.stills && footage_still ( from.film.file.data ( ) + from.film.frames [ frame ].at, from.film.frames [ frame ].size, slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height )
-		return slot.pixels;
+	if ( from.film.stills ) {
+		base::writer name;
+		base::list < uint8_t >& file = footage_scratch_now.file;
+
+		footage_numbered ( from.path.get ( ), from.film.frames [ frame ].at, name );
+
+		if ( host::read_file ( name.get ( ), file ) && footage_still ( file.data ( ), file.count ( ), slot.pixels, from.space ) && slot.pixels.width == from.film.width && slot.pixels.height == from.film.height ) {
+			host::stage_end ( );
+
+			return slot.pixels;
+		}
+	}
 
 	bool rough = false;
 
@@ -580,6 +582,8 @@ const draw::canvas& comp::footage_frame ( const footage& from, double seconds ) 
 		slot.pixels.height = from.pixels.height;
 		slot.pixels.rgba = from.pixels.rgba;
 	}
+
+	host::stage_end ( );
 
 	return slot.pixels;
 }

@@ -13,6 +13,7 @@
 namespace comp {
 	struct footage_scratch {
 		media::picture image;
+		base::list < uint8_t > file;
 		bool quick = false;
 		bool rough = false;
 	};
@@ -95,7 +96,7 @@ namespace comp {
 
 	constexpr double footage_still_rate = 24.0;
 
-	constexpr int64_t footage_still_room = 0x70000000;
+	constexpr int32_t footage_still_most = 1000000;
 
 	bool footage_still ( const uint8_t* data, int64_t size, draw::canvas& out, int32_t space = -1 );
 
