@@ -120,19 +120,45 @@ void fx::blur_bounds ( void* context, int32_t first, int32_t last ) {
 
 	for ( int32_t y = first; y < last; y++ ) {
 		const float* row = job.from + static_cast < int64_t > ( y ) * job.width * 4;
-		int32_t low = -1;
-		int32_t high = -1;
+		int32_t count = job.width * 4;
+		int32_t low = 0;
+		int32_t high = count - 1;
 
-		for ( int32_t i = 0; i < job.width * 4; i++ ) {
-			if ( row [ i ] == 0.0f )
-				continue;
+		for ( ; low + 16 <= count; low += 16 ) {
+			int32_t filled = 0;
 
-			low = low < 0 ? i / 4 : low;
-			high = i / 4;
+			for ( int32_t k = 0; k < 16; k++ )
+				filled |= row [ low + k ] != 0.0f ? 1 : 0;
+
+			if ( filled )
+				break;
 		}
 
-		job.lows [ y ] = low;
-		job.highs [ y ] = high;
+		while ( low < count && row [ low ] == 0.0f )
+			low++;
+
+		if ( low == count ) {
+			job.lows [ y ] = -1;
+			job.highs [ y ] = -1;
+
+			continue;
+		}
+
+		for ( ; high - 16 >= low; high -= 16 ) {
+			int32_t filled = 0;
+
+			for ( int32_t k = 0; k < 16; k++ )
+				filled |= row [ high - k ] != 0.0f ? 1 : 0;
+
+			if ( filled )
+				break;
+		}
+
+		while ( row [ high ] == 0.0f )
+			high--;
+
+		job.lows [ y ] = low / 4;
+		job.highs [ y ] = high / 4;
 	}
 }
 
@@ -229,13 +255,36 @@ void fx::blur_across ( void* context, int32_t first, int32_t last ) {
 			for ( int32_t c = 0; c < 4 && x >= x0 && x < x1; c++ )
 				sum [ c ] += row [ x * 4 + c ];
 
-		for ( int32_t x = x0; x < x1; x++ ) {
-			int32_t add = x + reach + 1;
-			int32_t drop = x - reach;
+		int32_t dropping = base::clamp ( x0 + reach, x0, x1 );
+		int32_t adding = base::clamp ( x1 - reach - 1, x0, x1 );
+		int32_t first = base::least ( dropping, adding );
+		int32_t second = base::most ( dropping, adding );
 
+		for ( int32_t x = x0; x < first; x++ ) {
 			for ( int32_t c = 0; c < 4; c++ ) {
 				out [ x * 4 + c ] = sum [ c ] * scale;
-				sum [ c ] += ( add < x1 ? row [ add * 4 + c ] : 0.0f ) - ( drop >= x0 ? row [ drop * 4 + c ] : 0.0f );
+				sum [ c ] += row [ ( x + reach + 1 ) * 4 + c ];
+			}
+		}
+
+		for ( int32_t x = first; x < second && dropping <= adding; x++ ) {
+			for ( int32_t c = 0; c < 4; c++ ) {
+				out [ x * 4 + c ] = sum [ c ] * scale;
+				sum [ c ] += row [ ( x + reach + 1 ) * 4 + c ] - row [ ( x - reach ) * 4 + c ];
+			}
+		}
+
+		for ( int32_t x = first; x < second && dropping > adding; x++ ) {
+			for ( int32_t c = 0; c < 4; c++ ) {
+				out [ x * 4 + c ] = sum [ c ] * scale;
+				sum [ c ] += 0.0f;
+			}
+		}
+
+		for ( int32_t x = second; x < x1; x++ ) {
+			for ( int32_t c = 0; c < 4; c++ ) {
+				out [ x * 4 + c ] = sum [ c ] * scale;
+				sum [ c ] += 0.0f - row [ ( x - reach ) * 4 + c ];
 			}
 		}
 	}
