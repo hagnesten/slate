@@ -5,6 +5,8 @@
 
 fx::glow_state fx::glow_now;
 
+fx::shadow_state fx::shadow_now;
+
 void fx::mosaic ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
 	int32_t cell = base::clamp ( static_cast < int32_t > ( values [ 0 ] [ 0 ] + 0.5f ), 1, 4096 );
 
@@ -127,36 +129,85 @@ void fx::glow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], 
 }
 
 void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
-	draw::canvas shade;
+	draw::canvas& shade = shadow_now.shade;
 	float angle = values [ 2 ] [ 0 ] * base::pi / 180.0f;
 	int32_t shift_x = static_cast < int32_t > ( base::round ( base::cosine ( angle ) * values [ 3 ] [ 0 ] ) );
 	int32_t shift_y = static_cast < int32_t > ( base::round ( base::sine ( angle ) * values [ 3 ] [ 0 ] ) );
 	float strength = base::clamp ( values [ 1 ] [ 0 ] / 100.0f, 0.0f, 1.0f );
 	float tone [ 3 ] = { linear ( values [ 0 ] [ 0 ] ), linear ( values [ 0 ] [ 1 ] ), linear ( values [ 0 ] [ 2 ] ) };
 
-	draw::canvas_size ( shade, picture.width, picture.height );
+	int32_t width = picture.width;
+	int32_t height = picture.height;
+	int32_t left = width;
+	int32_t right = -1;
+	int32_t top = height;
+	int32_t bottom = -1;
 
-	for ( int32_t y = 0; y < picture.height; y++ ) {
-		for ( int32_t x = 0; x < picture.width; x++ ) {
-			int32_t from_x = x - shift_x;
-			int32_t from_y = y - shift_y;
-			float alpha = from_x >= 0 && from_y >= 0 && from_x < picture.width && from_y < picture.height ? picture.rgba [ ( from_y * picture.width + from_x ) * 4 + 3 ] : 0.0f;
+	for ( int32_t y = 0; y < height; y++ ) {
+		const float* row = picture.rgba.data ( ) + static_cast < int64_t > ( y ) * width * 4;
+		int32_t low = 0;
+		int32_t high = width - 1;
 
-			shade.rgba [ ( y * picture.width + x ) * 4 + 3 ] = alpha;
-		}
+		while ( low < width && row [ low * 4 + 3 ] == 0.0f )
+			low++;
+
+		if ( low == width )
+			continue;
+
+		while ( row [ high * 4 + 3 ] == 0.0f )
+			high--;
+
+		left = base::least ( left, low );
+		right = base::most ( right, high );
+		top = base::least ( top, y );
+		bottom = y;
 	}
+
+	if ( right < 0 )
+		return;
+
+	if ( shade.width != width || shade.height != height ) {
+		draw::canvas_size ( shade, width, height );
+		base::fill ( shade.rgba.data ( ), 0, static_cast < size_t > ( width ) * height * 4 * sizeof ( float ) );
+		shadow_now.x1 = 0;
+		shadow_now.y1 = 0;
+	}
+
+	for ( int32_t y = shadow_now.y0; y < shadow_now.y1 && shadow_now.x1 > shadow_now.x0; y++ )
+		base::fill ( shade.rgba.data ( ) + ( static_cast < int64_t > ( y ) * width + shadow_now.x0 ) * 4, 0, static_cast < size_t > ( shadow_now.x1 - shadow_now.x0 ) * 4 * sizeof ( float ) );
+
+	int32_t reach = static_cast < int32_t > ( values [ 4 ] [ 0 ] * 0.6f + 0.5f );
+	int32_t pad = base::most ( reach, 0 ) * 3 + 2;
+	int32_t fill_x0 = base::clamp ( left + shift_x, 0, width );
+	int32_t fill_x1 = base::clamp ( right + 1 + shift_x, 0, width );
+	int32_t fill_y0 = base::clamp ( top + shift_y, 0, height );
+	int32_t fill_y1 = base::clamp ( bottom + 1 + shift_y, 0, height );
+
+	shadow_now.x0 = base::most ( fill_x0 - pad, 0 );
+	shadow_now.x1 = base::least ( fill_x1 + pad, width );
+	shadow_now.y0 = base::most ( fill_y0 - pad, 0 );
+	shadow_now.y1 = base::least ( fill_y1 + pad, height );
+
+	for ( int32_t y = fill_y0; y < fill_y1; y++ )
+		for ( int32_t x = fill_x0; x < fill_x1; x++ )
+			shade.rgba [ ( y * width + x ) * 4 + 3 ] = picture.rgba [ ( ( y - shift_y ) * width + x - shift_x ) * 4 + 3 ];
+
+	if ( fill_x1 <= fill_x0 || fill_y1 <= fill_y0 )
+		return;
 
 	blur_canvas ( shade, values [ 4 ] [ 0 ], values [ 4 ] [ 0 ] );
 
-	for ( int32_t i = 0; i < picture.width * picture.height; i++ ) {
-		float* pixel = picture.rgba.data ( ) + i * 4;
-		float under = shade.rgba [ i * 4 + 3 ] * strength;
-		float keep = 1.0f - pixel [ 3 ];
+	for ( int32_t y = shadow_now.y0; y < shadow_now.y1; y++ ) {
+		for ( int32_t x = shadow_now.x0; x < shadow_now.x1; x++ ) {
+			float* pixel = picture.rgba.data ( ) + ( static_cast < int64_t > ( y ) * width + x ) * 4;
+			float under = shade.rgba [ ( static_cast < int64_t > ( y ) * width + x ) * 4 + 3 ] * strength;
+			float keep = 1.0f - pixel [ 3 ];
 
-		for ( int32_t c = 0; c < 3; c++ )
-			pixel [ c ] += tone [ c ] * under * keep;
+			for ( int32_t c = 0; c < 3; c++ )
+				pixel [ c ] += tone [ c ] * under * keep;
 
-		pixel [ 3 ] += under * keep;
+			pixel [ 3 ] += under * keep;
+		}
 	}
 }
 

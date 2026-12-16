@@ -16,6 +16,16 @@ namespace fx {
 
 	extern glow_state glow_now;
 
+	struct shadow_state {
+		draw::canvas shade;
+		int32_t x0 = 0;
+		int32_t y0 = 0;
+		int32_t x1 = 0;
+		int32_t y1 = 0;
+	};
+
+	extern shadow_state shadow_now;
+
 	void glow_pick_rows ( void* context, int32_t first, int32_t last );
 
 	void glow_add_rows ( void* context, int32_t first, int32_t last );
