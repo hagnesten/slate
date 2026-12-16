@@ -1236,3 +1236,51 @@ bool proof::renders_repeat_byte_for_byte ( ) {
 
 	return same && compared >= 10;
 }
+
+bool proof::speed_budget_export ( ) {
+	const char* scene = "comp_create name=Short width=1080 height=1920 duration=1 rate=30\ncomp_set background=#101820\nlayer_add_solid name=Sky color=#27496d width=1080 height=1920\nlayer_add_solid name=Sun color=#ffd27f width=420 height=420\nkey_add layer=Sun property=position time=0 value=\"300,500\"\nkey_add layer=Sun property=position time=1 value=\"780,900\"\neffect_add layer=Sun effect=glow threshold=40 radius=40 intensity=100\nlayer_add_solid name=Card color=#e4572e width=500 height=300\nkey_add layer=Card property=position time=0 value=\"540,1500\"\nkey_add layer=Card property=position time=1 value=\"540,1300\"\nkey_add layer=Card property=rotation time=0 value=0\nkey_add layer=Card property=rotation time=1 value=40\nlayer_add_text text=\"Speed budget\" name=Title size=74 color=#f4efe6 align=center\nproperty_set layer=Title property=position value=\"540,360\"\neffect_add layer=Title effect=drop_shadow opacity=100 distance=0 softness=30\neffect_add layer=Title effect=drop_shadow opacity=90 distance=0 softness=10\neffect_add layer=Title effect=drop_shadow opacity=70 distance=3 softness=4\n";
+	base::list < uint8_t > files [ 2 ];
+	base::writer path;
+	base::writer said;
+	double each = 0.0;
+	bool made = true;
+
+	temp_path ( "slate_proof_budget.mp4", path );
+
+	for ( int32_t pass = 0; pass < 2 && made; pass++ ) {
+		base::writer script;
+		base::writer out;
+
+		comp::project_reset ( );
+		output::queue_reset ( );
+		script.add ( scene ).add ( "render_device threads=" ).number ( pass ).add ( "\nrender_add path=\"" ).add ( path.get ( ) ).add ( "\" quality=85 from=0 to=0.4\n" );
+		made = actions::script_run ( script.get ( ), out ) == 0;
+
+		double started = host::seconds_now ( );
+
+		made = made && actions::script_run ( "render_start", out ) == 0 && host::read_file ( path.get ( ), files [ pass ] );
+
+		if ( pass == 0 )
+			each = ( host::seconds_now ( ) - started ) / 12.0 * 1000.0;
+
+		host::remove_file ( path.get ( ) );
+	}
+
+	bool same = made && files [ 0 ].count ( ) > 1000 && files [ 0 ].count ( ) == files [ 1 ].count ( ) && base::same ( files [ 0 ].data ( ), files [ 1 ].data ( ), static_cast < size_t > ( files [ 0 ].count ( ) ) );
+
+	host::share_now.limit = 0;
+	output::queue_reset ( );
+	comp::project_reset ( );
+	said.add ( "1080 x 1920 H.264 export: " ).fixed ( each, 1 ).add ( " ms a frame against the " ).number ( export_budget ).add ( " ms budget, " ).add ( same ? "one thread writes the same file" : "one thread writes a different file" );
+#if defined ( SLATE_RELEASE )
+	said.add ( "\n" );
+	host::print ( said.get ( ) );
+
+	return same && each < static_cast < double > ( export_budget );
+#else
+	said.add ( ", held in release builds\n" );
+	host::print ( said.get ( ) );
+
+	return same;
+#endif
+}

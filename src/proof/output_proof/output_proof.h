@@ -49,4 +49,8 @@ namespace proof {
 	bool help_panel_lists_and_runs_actions ( );
 
 	bool renders_repeat_byte_for_byte ( );
+
+	constexpr int32_t export_budget = 450;
+
+	bool speed_budget_export ( );
 }

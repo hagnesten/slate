@@ -282,6 +282,7 @@ const proof::entry proof::entries [ ] = {
 	{ "alsa_plays_through_a_loopback", alsa_plays_through_a_loopback },
 	{ "properties_follow_sound_and_data", properties_follow_sound_and_data },
 	{ "renders_repeat_byte_for_byte", renders_repeat_byte_for_byte },
+	{ "speed_budget_export", speed_budget_export },
 	{ "undo_survives_saving", undo_survives_saving },
 	{ "screen_records_into_footage", screen_records_into_footage },
 	{ "models_load_and_draw_in_depth", models_load_and_draw_in_depth },
