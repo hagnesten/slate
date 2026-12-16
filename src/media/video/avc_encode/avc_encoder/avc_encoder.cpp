@@ -4,6 +4,7 @@
 #include "media/video/avc/avc_build/avc_build.h"
 #include "media/video/avc/avc_macroblock/avc_macroblock.h"
 #include "media/video/avc/avc_motion/avc_motion.h"
+#include "media/video/avc/avc_reference/avc_reference.h"
 #include "media/video/avc/avc_decode/avc_decode.h"
 #include "media/video/avc/avc_frames/avc_frames.h"
 #include "media/video/avc/avc_constants/avc_constants.h"
@@ -573,7 +574,87 @@ int32_t media::avc_chroma_levels ( avc_decoder& decoder, int32_t address, const 
 	return cbp;
 }
 
+bool media::avc_inter_whole ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] ) {
+	const avc_block& block = decoder.blocks [ address ];
+	const avc_sequence& sequence = *decoder.sequence;
+	int32_t px = ( address % decoder.width_mbs ) * 16;
+	int32_t py = ( address / decoder.width_mbs ) * 16;
+	int32_t made [ 2 ] [ 384 ];
+	bool used [ 2 ] = { };
+
+	if ( decoder.mbaff || decoder.field_picture || sequence.separate || sequence.chroma != 1 || sequence.depth != 8 || sequence.chroma_depth != 8 || decoder.set->weighted || decoder.set->bipred != 0 )
+		return false;
+
+	for ( int32_t list = 0; list < 2; list++ ) {
+		for ( int32_t i = 1; i < 16; i++ )
+			if ( block.vectors [ list ] [ i ] [ 0 ] != block.vectors [ list ] [ 0 ] [ 0 ] || block.vectors [ list ] [ i ] [ 1 ] != block.vectors [ list ] [ 0 ] [ 1 ] )
+				return false;
+
+		for ( int32_t i = 1; i < 4; i++ )
+			if ( block.refs [ list ] [ i ] != block.refs [ list ] [ 0 ] )
+				return false;
+	}
+
+	for ( int32_t list = 0; list < 2; list++ ) {
+		int32_t slot = -1;
+		int32_t parity = -1;
+
+		if ( !avc_reference_of ( decoder, address, list, block.refs [ list ] [ 0 ], slot, parity ) )
+			continue;
+
+		if ( parity >= 0 )
+			return false;
+
+		const avc_frame& frame = decoder.store [ slot ];
+		int32_t mx = block.vectors [ list ] [ 0 ] [ 0 ];
+		int32_t my = block.vectors [ list ] [ 0 ] [ 1 ];
+		int32_t wide = frame.chroma_width;
+		int32_t tall = frame.chroma_height;
+		int32_t ix = px / 2 + ( mx >> 3 );
+		int32_t iy = py / 2 + ( my >> 3 );
+		int32_t fx = mx & 7;
+		int32_t fy = my & 7;
+
+		used [ list ] = true;
+		avc_luma_area ( frame, px + ( mx >> 2 ), py + ( my >> 2 ), 16, 16, mx & 3, my & 3, 8, made [ list ] );
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			const uint16_t* samples = frame.planes [ 1 + c ].data ( );
+			int32_t around [ 81 ];
+
+			for ( int32_t k = 0; k < 81; k++ ) {
+				int32_t sx = base::clamp ( ix + k % 9, 0, wide - 1 );
+				int32_t sy = base::clamp ( iy + k / 9, 0, tall - 1 );
+
+				around [ k ] = samples [ static_cast < int64_t > ( sy ) * wide + sx ];
+			}
+
+			for ( int32_t y = 0; y < 8; y++ ) {
+				for ( int32_t x = 0; x < 8; x++ ) {
+					const int32_t* corner = around + y * 9 + x;
+
+					made [ list ] [ 256 + c * 64 + y * 8 + x ] = ( ( 8 - fx ) * ( 8 - fy ) * corner [ 0 ] + fx * ( 8 - fy ) * corner [ 1 ] + ( 8 - fx ) * fy * corner [ 9 ] + fx * fy * corner [ 10 ] + 32 ) >> 6;
+				}
+			}
+		}
+	}
+
+	for ( int32_t i = 0; i < 384; i++ ) {
+		int32_t value = used [ 0 ] && used [ 1 ] ? ( made [ 0 ] [ i ] + made [ 1 ] [ i ] + 1 ) >> 1 : used [ 0 ] ? made [ 0 ] [ i ] : used [ 1 ] ? made [ 1 ] [ i ] : 0;
+
+		if ( i < 256 )
+			luma [ i ] = value;
+		else
+			chroma [ ( i - 256 ) / 64 ] [ ( i - 256 ) % 64 ] = value;
+	}
+
+	return true;
+}
+
 void media::avc_inter_samples ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] ) {
+	if ( avc_inter_whole ( decoder, address, luma, chroma ) )
+		return;
+
 	for ( int32_t blk = 0; blk < 16; blk++ ) {
 		int32_t x4 = avc_block_x [ blk ];
 		int32_t y4 = avc_block_y [ blk ];

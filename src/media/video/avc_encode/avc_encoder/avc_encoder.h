@@ -127,6 +127,8 @@ namespace media {
 
 	int32_t avc_chroma_levels ( avc_decoder& decoder, int32_t address, const avc_source& source, const int32_t prediction [ 2 ] [ 64 ], bool intra );
 
+	bool avc_inter_whole ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
+
 	void avc_inter_samples ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
 
 	bool avc_skip_fits ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp );

@@ -645,6 +645,12 @@ int32_t media::avc_window_sample ( const int32_t* window, int32_t x, int32_t y, 
 }
 
 void media::avc_luma_block ( const avc_frame& frame, int32_t plane, int32_t width, int32_t height, int32_t parity, int32_t x, int32_t y, int32_t fx, int32_t fy, int32_t depth, int32_t* out ) {
+	if ( parity < 0 && plane == 0 && width == frame.width && height == frame.height ) {
+		avc_luma_area ( frame, x, y, 4, 4, fx, fy, depth, out );
+
+		return;
+	}
+
 	int32_t window [ 81 ];
 	int32_t rows = parity < 0 ? height : height / 2;
 	const uint16_t* samples = frame.planes [ plane ].data ( );
@@ -678,7 +684,18 @@ void media::avc_luma_area ( const avc_frame& frame, int32_t x, int32_t y, int32_
 	int32_t edge = wide + 1;
 	bool inside = x >= 2 && y >= 2 && x + wide + 4 <= frame.width && y + tall + 4 <= frame.height;
 
-	for ( int32_t wy = 0; wy < tall + 6; wy++ ) {
+	if ( fx == 0 && fy == 0 && inside ) {
+		for ( int32_t ly = 0; ly < tall; ly++ ) {
+			const uint16_t* line = samples + static_cast < int64_t > ( y + ly ) * frame.width + x;
+
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				out [ ly * wide + lx ] = line [ lx ];
+		}
+
+		return;
+	}
+
+	for ( int32_t wy = fy == 0 ? 2 : 0; wy < ( fy == 0 ? tall + 3 : tall + 6 ); wy++ ) {
 		int32_t sy = y - 2 + wy;
 
 		sy = sy < 0 ? 0 : sy >= frame.height ? frame.height - 1 : sy;
@@ -726,30 +743,40 @@ void media::avc_luma_area ( const avc_frame& frame, int32_t x, int32_t y, int32_
 			made [ lx ] = avc_clip ( ( row [ lx ] - 5 * row [ lx + span ] + 20 * row [ lx + span * 2 ] + 20 * row [ lx + span * 3 ] - 5 * row [ lx + span * 4 ] + row [ lx + span * 5 ] + 16 ) >> 5, depth );
 	}
 
+	int32_t side = fx == 3 ? 1 : 0;
+	int32_t below = fy == 3 ? wide : 0;
+	int32_t under = fy == 3 ? span : 0;
+
 	for ( int32_t ly = 0; ly < tall; ly++ ) {
 		const int32_t* full = window + ( ly + 2 ) * span + 2;
 		const int32_t* taps = across + ( ly + 2 ) * wide;
 		const int32_t* column = down + ly * edge;
 		int32_t* made = out + ly * wide;
 
-		for ( int32_t lx = 0; lx < wide; lx++ ) {
-			int32_t j = middle ? avc_clip ( ( taps [ lx - wide * 2 ] - 5 * taps [ lx - wide ] + 20 * taps [ lx ] + 20 * taps [ lx + wide ] - 5 * taps [ lx + wide * 2 ] + taps [ lx + wide * 3 ] + 512 ) >> 10, depth ) : 0;
-
-			if ( fy == 0 ) {
-				int32_t b = avc_clip ( ( taps [ lx ] + 16 ) >> 5, depth );
-
-				made [ lx ] = fx == 2 ? b : ( ( fx == 1 ? full [ lx ] : full [ lx + 1 ] ) + b + 1 ) >> 1;
-			} else if ( fx == 0 ) {
-				made [ lx ] = fy == 2 ? column [ lx ] : ( ( fy == 1 ? full [ lx ] : full [ lx + span ] ) + column [ lx ] + 1 ) >> 1;
-			} else if ( fx == 2 && fy == 2 ) {
-				made [ lx ] = j;
-			} else if ( fx == 2 ) {
-				made [ lx ] = ( avc_clip ( ( taps [ fy == 1 ? lx : lx + wide ] + 16 ) >> 5, depth ) + j + 1 ) >> 1;
-			} else if ( fy == 2 ) {
-				made [ lx ] = ( column [ fx == 1 ? lx : lx + 1 ] + j + 1 ) >> 1;
-			} else {
-				made [ lx ] = ( avc_clip ( ( taps [ fy == 3 ? lx + wide : lx ] + 16 ) >> 5, depth ) + column [ fx == 3 ? lx + 1 : lx ] + 1 ) >> 1;
-			}
+		if ( fy == 0 && fx == 2 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = avc_clip ( ( taps [ lx ] + 16 ) >> 5, depth );
+		} else if ( fy == 0 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = ( full [ lx + side ] + avc_clip ( ( taps [ lx ] + 16 ) >> 5, depth ) + 1 ) >> 1;
+		} else if ( fx == 0 && fy == 2 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = column [ lx ];
+		} else if ( fx == 0 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = ( full [ lx + under ] + column [ lx ] + 1 ) >> 1;
+		} else if ( !middle ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = ( avc_clip ( ( taps [ lx + below ] + 16 ) >> 5, depth ) + column [ lx + side ] + 1 ) >> 1;
+		} else if ( fx == 2 && fy == 2 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = avc_clip ( ( avc_tap ( taps [ lx - wide * 2 ], taps [ lx - wide ], taps [ lx ], taps [ lx + wide ], taps [ lx + wide * 2 ], taps [ lx + wide * 3 ] ) + 512 ) >> 10, depth );
+		} else if ( fx == 2 ) {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = ( avc_clip ( ( taps [ lx + below ] + 16 ) >> 5, depth ) + avc_clip ( ( avc_tap ( taps [ lx - wide * 2 ], taps [ lx - wide ], taps [ lx ], taps [ lx + wide ], taps [ lx + wide * 2 ], taps [ lx + wide * 3 ] ) + 512 ) >> 10, depth ) + 1 ) >> 1;
+		} else {
+			for ( int32_t lx = 0; lx < wide; lx++ )
+				made [ lx ] = ( column [ lx + side ] + avc_clip ( ( avc_tap ( taps [ lx - wide * 2 ], taps [ lx - wide ], taps [ lx ], taps [ lx + wide ], taps [ lx + wide * 2 ], taps [ lx + wide * 3 ] ) + 512 ) >> 10, depth ) + 1 ) >> 1;
 		}
 	}
 }
@@ -863,7 +890,33 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 
 		avc_luma_block ( frame, avc_plane_index ( decoder, 0 ), frame.width, frame.height, parity, px + ( mx >> 2 ), py + ( my >> 2 ), mx & 3, my & 3, sequence.depth, predictions [ list ] [ 0 ] );
 
-		for ( int32_t c = 1; c < 3 && format != 0; c++ ) {
+		for ( int32_t c = 1; c < 3 && format == 1 && parity < 0; c++ ) {
+			const uint16_t* samples = frame.planes [ c ].data ( );
+			int32_t wide = frame.chroma_width;
+			int32_t tall = frame.chroma_height;
+			int32_t ix = px / 2 + ( mx >> 3 );
+			int32_t iy = py / 2 + ( chroma_my >> 3 );
+			int32_t fx = mx & 7;
+			int32_t fy = chroma_my & 7;
+			int32_t around [ 9 ];
+
+			for ( int32_t k = 0; k < 9; k++ ) {
+				int32_t sx = ix + k % 3;
+				int32_t sy = iy + k / 3;
+
+				sx = sx < 0 ? 0 : sx >= wide ? wide - 1 : sx;
+				sy = sy < 0 ? 0 : sy >= tall ? tall - 1 : sy;
+				around [ k ] = samples [ static_cast < int64_t > ( sy ) * wide + sx ];
+			}
+
+			for ( int32_t k = 0; k < 4; k++ ) {
+				const int32_t* corner = around + ( k >> 1 ) * 3 + ( k & 1 );
+
+				predictions [ list ] [ c ] [ k ] = ( ( 8 - fx ) * ( 8 - fy ) * corner [ 0 ] + fx * ( 8 - fy ) * corner [ 1 ] + ( 8 - fx ) * fy * corner [ 3 ] + fx * fy * corner [ 4 ] + 32 ) >> 6;
+			}
+		}
+
+		for ( int32_t c = 1; c < 3 && format != 0 && !( format == 1 && parity < 0 ); c++ ) {
 			for ( int32_t y = 0; y < ch; y++ ) {
 				for ( int32_t x = 0; x < cw; x++ ) {
 					if ( format == 3 ) {
@@ -895,6 +948,16 @@ void media::avc_inter_block ( avc_decoder& decoder, int32_t address, int32_t x4,
 		int32_t count = c == 0 ? 16 : cw * ch;
 		int32_t depth = c == 0 ? sequence.depth : sequence.chroma_depth;
 		int32_t denom = c == 0 ? decoder.head.luma_denom : decoder.head.chroma_denom;
+
+		if ( !explicit_weights && !implicit_weights ) {
+			const int32_t* first = predictions [ 0 ] [ c ];
+			const int32_t* second = predictions [ 1 ] [ c ];
+
+			for ( int32_t i = 0; i < count; i++ )
+				outputs [ c ] [ i ] = avc_clip ( used [ 0 ] && used [ 1 ] ? ( first [ i ] + second [ i ] + 1 ) >> 1 : used [ 0 ] ? first [ i ] : second [ i ], depth );
+
+			continue;
+		}
 
 		for ( int32_t i = 0; i < count; i++ ) {
 			int32_t a = predictions [ 0 ] [ c ] [ i ];
