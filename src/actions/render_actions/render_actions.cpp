@@ -587,7 +587,7 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 		render_progress ( states );
 
 	if ( timed )
-		render_timing_put ( result, frames );
+		host::stages_stop ( );
 
 	for ( const output::job& each : output::queue_now.jobs )
 		if ( each.state == output::job_state::FAILED )
@@ -596,12 +596,13 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 	base::json_put ( result, "started", static_cast < double > ( started ) );
 	base::json_put ( result, "failed", static_cast < double > ( failed ) );
 
+	if ( timed )
+		render_timing_put ( result, frames );
+
 	return true;
 }
 
 void actions::render_timing_put ( base::json& result, int32_t frames ) {
-	host::stages_stop ( );
-
 	base::json& timing = base::json_set ( result, "timing" );
 	double total = 0.0;
 
