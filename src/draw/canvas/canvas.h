@@ -58,6 +58,11 @@ namespace draw {
 		float value [ 4 ] = { };
 	};
 
+	struct canvas_pack_job {
+		const canvas* from = nullptr;
+		uint8_t* out = nullptr;
+	};
+
 	extern tone_table tone_shared;
 
 	extern region region_now;
@@ -105,6 +110,8 @@ namespace draw {
 	void canvas_show ( const canvas& from, surface& target, rect area );
 
 	void canvas_pack ( const canvas& from, base::list < uint8_t >& rgba );
+
+	void canvas_pack_rows ( void* context, int32_t first, int32_t last );
 
 	void canvas_pack_space ( const canvas& from, int32_t space, base::list < uint8_t >& rgba );
 }

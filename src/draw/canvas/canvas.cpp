@@ -482,12 +482,23 @@ void draw::canvas_scale_rows ( void* context, int32_t first, int32_t last ) {
 }
 
 void draw::canvas_pack ( const canvas& from, base::list < uint8_t >& rgba ) {
-	rgba.resize ( from.width * from.height * 4 );
+	canvas_pack_job job;
 
-	for ( int32_t y = 0; y < from.height; y++ ) {
+	rgba.resize_raw ( from.width * from.height * 4 );
+	tone_byte ( 0.0f );
+	job.from = &from;
+	job.out = rgba.data ( );
+	host::share_rows ( canvas_pack_rows, &job, from.height );
+}
+
+void draw::canvas_pack_rows ( void* context, int32_t first, int32_t last ) {
+	canvas_pack_job& job = *static_cast < canvas_pack_job* > ( context );
+	const canvas& from = *job.from;
+
+	for ( int32_t y = first; y < last; y++ ) {
 		for ( int32_t x = 0; x < from.width; x++ ) {
 			uint32_t pixel = canvas_pixel ( from, x, y );
-			uint8_t* out = rgba.data ( ) + ( y * from.width + x ) * 4;
+			uint8_t* out = job.out + ( static_cast < int64_t > ( y ) * from.width + x ) * 4;
 
 			out [ 0 ] = static_cast < uint8_t > ( pixel >> 16 );
 			out [ 1 ] = static_cast < uint8_t > ( pixel >> 8 );
