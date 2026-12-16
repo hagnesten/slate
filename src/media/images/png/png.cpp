@@ -115,8 +115,9 @@ bool media::png_read ( const uint8_t* data, int64_t size, picture& out ) {
 			for ( uint32_t i = 0; i < length && i < 256; i++ )
 				palette [ i * 4 + 3 ] = body [ i ];
 		} else if ( name [ 0 ] == 'I' && name [ 1 ] == 'D' ) {
-			for ( uint32_t i = 0; i < length; i++ )
-				packed.push ( body [ i ] );
+			packed.reserve ( packed.count ( ) + static_cast < int32_t > ( length ) );
+			base::copy ( packed.data ( ) + packed.count ( ), body, length );
+			packed.used += static_cast < int32_t > ( length );
 		} else if ( name [ 0 ] == 'I' && name [ 1 ] == 'E' )
 			break;
 
@@ -132,23 +133,71 @@ bool media::png_read ( const uint8_t* data, int64_t size, picture& out ) {
 	int32_t step = parts * bytes;
 	int32_t line = out.width * step;
 
+	if ( static_cast < int64_t > ( line + 1 ) * out.height < 0x40000000 )
+		rows.reserve ( ( line + 1 ) * out.height );
+
 	if ( !zlib_unpack ( packed.data ( ), packed.count ( ), rows ) || rows.count ( ) < ( line + 1 ) * out.height )
 		return false;
 
-	out.rgba.resize ( out.width * out.height * 4 );
+	out.rgba.resize_raw ( out.width * out.height * 4 );
 
 	for ( int32_t y = 0; y < out.height; y++ ) {
 		uint8_t* row = rows.data ( ) + y * ( line + 1 ) + 1;
 		const uint8_t* above = y > 0 ? row - ( line + 1 ) : nullptr;
 		int32_t filter = row [ -1 ];
 
-		for ( int32_t i = 0; i < line; i++ ) {
-			int32_t left = i >= step ? row [ i - step ] : 0;
-			int32_t up = above ? above [ i ] : 0;
-			int32_t corner = above && i >= step ? above [ i - step ] : 0;
-			int32_t add = filter == 1 ? left : filter == 2 ? up : filter == 3 ? ( left + up ) / 2 : filter == 4 ? png_predict ( left, up, corner ) : 0;
+		if ( filter == 1 ) {
+			for ( int32_t i = step; i < line; i++ )
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + row [ i - step ] );
+		} else if ( filter == 2 && above ) {
+			for ( int32_t i = 0; i < line; i++ )
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + above [ i ] );
+		} else if ( filter == 3 && above ) {
+			for ( int32_t i = 0; i < step; i++ )
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + above [ i ] / 2 );
 
-			row [ i ] = static_cast < uint8_t > ( row [ i ] + add );
+			for ( int32_t i = step; i < line; i++ )
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + ( row [ i - step ] + above [ i ] ) / 2 );
+		} else if ( filter == 4 && above ) {
+			for ( int32_t i = 0; i < step; i++ )
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + above [ i ] );
+
+			for ( int32_t i = step; i < line; i++ ) {
+				int32_t left = row [ i - step ];
+				int32_t up = above [ i ];
+				int32_t corner = above [ i - step ];
+				int32_t by_left = up > corner ? up - corner : corner - up;
+				int32_t by_above = left > corner ? left - corner : corner - left;
+				int32_t both = left + up - corner * 2;
+				int32_t by_corner = both < 0 ? -both : both;
+
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + ( by_left <= by_above && by_left <= by_corner ? left : by_above <= by_corner ? up : corner ) );
+			}
+		} else {
+			for ( int32_t i = 0; i < line && filter >= 3 && filter <= 4; i++ ) {
+				int32_t left = i >= step ? row [ i - step ] : 0;
+
+				row [ i ] = static_cast < uint8_t > ( row [ i ] + ( filter == 3 ? left / 2 : png_predict ( left, 0, 0 ) ) );
+			}
+		}
+
+		if ( kind == 6 && depth == 8 ) {
+			base::copy ( out.rgba.data ( ) + static_cast < int64_t > ( y ) * out.width * 4, row, static_cast < size_t > ( out.width ) * 4 );
+
+			continue;
+		}
+
+		if ( kind == 2 && depth == 8 ) {
+			uint8_t* pixel = out.rgba.data ( ) + static_cast < int64_t > ( y ) * out.width * 4;
+
+			for ( int32_t x = 0; x < out.width; x++ ) {
+				pixel [ x * 4 ] = row [ x * 3 ];
+				pixel [ x * 4 + 1 ] = row [ x * 3 + 1 ];
+				pixel [ x * 4 + 2 ] = row [ x * 3 + 2 ];
+				pixel [ x * 4 + 3 ] = 255;
+			}
+
+			continue;
 		}
 
 		for ( int32_t x = 0; x < out.width; x++ ) {

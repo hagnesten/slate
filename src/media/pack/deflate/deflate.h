@@ -27,7 +27,10 @@ namespace media {
 	struct huffman {
 		uint16_t counts [ 16 ] = { };
 		uint16_t symbols [ 288 ] = { };
+		uint16_t quick [ 1024 ] = { };
 	};
+
+	constexpr int32_t huffman_quick_bits = 10;
 
 	extern const uint16_t deflate_length_base [ 29 ];
 

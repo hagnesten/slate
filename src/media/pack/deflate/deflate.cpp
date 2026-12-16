@@ -176,12 +176,62 @@ void media::huffman_build ( huffman& table, const uint8_t* lengths, int32_t coun
 	for ( int32_t i = 0; i < count; i++ )
 		if ( lengths [ i ] )
 			table.symbols [ offsets [ lengths [ i ] ]++ ] = static_cast < uint16_t > ( i );
+
+	uint32_t next [ 16 ] = { };
+	uint32_t filled = 0;
+	uint32_t code = 0;
+
+	for ( uint16_t& held : table.quick )
+		held = 0;
+
+	for ( int32_t length = 1; length < 16; length++ ) {
+		next [ length ] = code;
+		code = ( code + table.counts [ length ] ) << 1;
+		filled += static_cast < uint32_t > ( table.counts [ length ] ) << ( 15 - length );
+	}
+
+	if ( filled > 32768u )
+		return;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		int32_t length = lengths [ i ];
+
+		if ( length == 0 )
+			continue;
+
+		uint32_t straight = next [ length ]++;
+
+		if ( length > huffman_quick_bits )
+			continue;
+
+		uint32_t turned = 0;
+
+		for ( int32_t k = 0; k < length; k++ )
+			turned |= ( ( straight >> k ) & 1u ) << ( length - 1 - k );
+
+		for ( uint32_t at = turned; at < 1024u; at += 1u << length )
+			table.quick [ at ] = static_cast < uint16_t > ( i | ( length << 9 ) );
+	}
 }
 
 int32_t media::huffman_take ( bit_reader& r, const huffman& table ) {
 	int32_t code = 0;
 	int32_t first = 0;
 	int32_t index = 0;
+
+	while ( r.count <= 24 && r.at < r.size ) {
+		r.held |= static_cast < uint32_t > ( r.data [ r.at++ ] ) << r.count;
+		r.count += 8;
+	}
+
+	int32_t known = table.quick [ r.held & 1023u ];
+
+	if ( known != 0 && ( known >> 9 ) <= r.count ) {
+		r.held >>= known >> 9;
+		r.count -= known >> 9;
+
+		return known & 511;
+	}
 
 	for ( int32_t length = 1; length < 16; length++ ) {
 		code |= static_cast < int32_t > ( bits_take ( r, 1 ) );
@@ -217,6 +267,7 @@ bool media::inflate ( const uint8_t* data, int64_t size, base::list < uint8_t >&
 		uint32_t kind = bits_take ( r, 2 );
 
 		if ( kind == 0 ) {
+			r.at -= r.count >> 3;
 			r.held = 0;
 			r.count = 0;
 
@@ -230,8 +281,10 @@ bool media::inflate ( const uint8_t* data, int64_t size, base::list < uint8_t >&
 			if ( r.at + length > r.size )
 				return false;
 
-			for ( int32_t i = 0; i < length; i++ )
-				out.push ( r.data [ r.at++ ] );
+			out.reserve ( out.count ( ) + length );
+			base::copy ( out.data ( ) + out.count ( ), r.data + r.at, static_cast < size_t > ( length ) );
+			out.used += length;
+			r.at += length;
 
 			continue;
 		}
@@ -344,8 +397,12 @@ bool media::inflate ( const uint8_t* data, int64_t size, base::list < uint8_t >&
 
 			out.reserve ( out.count ( ) + length );
 
+			uint8_t* to = out.data ( ) + out.count ( );
+
 			for ( int32_t i = 0; i < length; i++ )
-				out.push ( out [ out.count ( ) - distance ] );
+				to [ i ] = to [ i - distance ];
+
+			out.used += length;
 		}
 	}
 
@@ -356,9 +413,16 @@ uint32_t media::adler32 ( const uint8_t* data, int64_t size ) {
 	uint32_t a = 1;
 	uint32_t b = 0;
 
-	for ( int64_t i = 0; i < size; i++ ) {
-		a = ( a + data [ i ] ) % 65521u;
-		b = ( b + a ) % 65521u;
+	for ( int64_t at = 0; at < size; ) {
+		int64_t end = at + 5552 < size ? at + 5552 : size;
+
+		for ( ; at < end; at++ ) {
+			a += data [ at ];
+			b += a;
+		}
+
+		a %= 65521u;
+		b %= 65521u;
 	}
 
 	return ( b << 16 ) | a;
