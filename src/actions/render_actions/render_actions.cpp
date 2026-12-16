@@ -23,6 +23,7 @@
 #include "fx/shading/shading.h"
 #include "host/files/files.h"
 #include "host/threads/threads.h"
+#include "host/stages/stages.h"
 #include "base/base64/base64.h"
 #include "base/math/math.h"
 
@@ -568,15 +569,25 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 
 	bool wait = base::json_flag ( args, "wait", true );
 	bool telling = base::json_flag ( args, "progress", false );
+	bool timed = wait && base::json_flag ( args, "timing", false );
 	base::list < int32_t > states;
+	int32_t frames = 0;
+
+	if ( timed )
+		host::stages_start ( );
 
 	while ( wait && output::queue_step ( 1 ) ) {
+		frames++;
+
 		if ( telling )
 			render_progress ( states );
 	}
 
 	if ( telling )
 		render_progress ( states );
+
+	if ( timed )
+		render_timing_put ( result, frames );
 
 	for ( const output::job& each : output::queue_now.jobs )
 		if ( each.state == output::job_state::FAILED )
@@ -586,6 +597,24 @@ bool actions::render_start ( const base::json& args, base::json& result, base::w
 	base::json_put ( result, "failed", static_cast < double > ( failed ) );
 
 	return true;
+}
+
+void actions::render_timing_put ( base::json& result, int32_t frames ) {
+	host::stages_stop ( );
+
+	base::json& timing = base::json_set ( result, "timing" );
+	double total = 0.0;
+
+	timing.kind = base::json_kind::OBJECT;
+
+	for ( int32_t i = 0; i < host::stage_count; i++ )
+		total += host::stages_now.spent [ i ];
+
+	base::json_put ( timing, "frames", static_cast < double > ( frames ) );
+	base::json_put ( timing, "seconds", base::floor_wide ( total * 1000.0 + 0.5 ) / 1000.0 );
+
+	for ( int32_t i = 0; i < host::stage_count; i++ )
+		base::json_put ( timing, host::stage_names [ i ], base::floor_wide ( host::stages_now.spent [ i ] * 1000.0 + 0.5 ) / 1000.0 );
 }
 
 void actions::render_remove_after ( const char* paths ) {
@@ -780,6 +809,7 @@ void actions::render_actions_add ( ) {
 
 	with_flag ( start, "wait", false, "Without a window: true returns when rendering has finished (the default); false renders while the interface stays live" );
 	with_flag ( start, "progress", false, "Without a window: print a progress line after every frame" );
+	with_flag ( start, "timing", false, "Without a window: true adds the seconds spent per stage (decode, draw, effects, blend, convert, encode, write, sound, other) to the result" );
 	with_flag ( start, "here", false, "true renders in this process even when the window is open" );
 	with_number ( start, "only", false, "Render only the job at this place in the queue, counting from 0" );
 	with_number ( start, "parts", false, "With only and part: split an H.264 movie job into this many slices of frames" );

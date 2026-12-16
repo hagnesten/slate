@@ -655,6 +655,9 @@
     <Filter Include="src\host\speaker">
       <UniqueIdentifier>{A433590D-F3F5-4275-B35B-4FA10C0A63FF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\stages">
+      <UniqueIdentifier>{3DB06AEB-1552-445F-9B25-F776D885B7CC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\syscalls">
       <UniqueIdentifier>{E10C7EB3-03F5-455A-84A7-493C4AD8F284}</UniqueIdentifier>
     </Filter>
@@ -2445,6 +2448,9 @@
     <ClCompile Include="src\host\speaker\speaker.cpp">
       <Filter>src\host\speaker</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\stages\stages.cpp">
+      <Filter>src\host\stages</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\threads\threads.cpp">
       <Filter>src\host\threads</Filter>
     </ClCompile>
@@ -4052,6 +4058,9 @@
     </ClInclude>
     <ClInclude Include="src\host\speaker\speaker.h">
       <Filter>src\host\speaker</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\stages\stages.h">
+      <Filter>src\host\stages</Filter>
     </ClInclude>
     <ClInclude Include="src\host\syscalls\syscalls.h">
       <Filter>src\host\syscalls</Filter>

@@ -11,6 +11,7 @@
 #include "draw/gpu_compose/gpu_compose.h"
 #include "draw/gpu_mask/gpu_mask.h"
 #include "host/gpu/gpu.h"
+#include "host/stages/stages.h"
 #include "fx/shading/shading.h"
 #include "fx/tools/tools.h"
 #include "comp/letters/letters.h"
@@ -876,6 +877,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	else if ( compose_draft ( depth ) != 1.0f )
 		place = draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), place );
 
+	host::stage_begin ( host::stage::DRAW );
 	draw::canvas_size ( picture, framed ? flat_frame_now.width : compose_size ( in.width, depth ), framed ? flat_frame_now.height : compose_size ( in.height, depth ) );
 	draw::canvas_clear ( picture, clear );
 
@@ -889,8 +891,11 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		float stroke [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 		float stroke_width [ 4 ] = { };
 
-		if ( !layer_outline ( in, which, time, shape ) )
+		if ( !layer_outline ( in, which, time, shape ) ) {
+			host::stage_end ( );
+
 			return;
+		}
 
 		layer_value ( in, which,"fill", time, fill );
 		layer_value ( in, which,"stroke", time, stroke );
@@ -1018,6 +1023,8 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	int32_t last = upto < 0 ? which.effects.count ( ) : base::least ( upto, which.effects.count ( ) );
 
+	host::stage_begin ( host::stage::EFFECTS );
+
 	for ( int32_t i = 0; i < last && which.kind != layer_kind::ADJUSTMENT && !which.effects_off; i++ ) {
 		layer_fetching fetching { &in, &which, depth, i };
 		fx::context start;
@@ -1032,8 +1039,13 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
 	}
 
-	if ( upto >= 0 )
+	host::stage_end ( );
+
+	if ( upto >= 0 ) {
+		host::stage_end ( );
+
 		return;
+	}
 
 	if ( !which.strokes.empty ( ) ) {
 		draw::canvas painted;
@@ -1055,6 +1067,8 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( which.deep && !layer_flat_now )
 		layer_depth ( in, which, time, picture );
+
+	host::stage_end ( );
 }
 
 void comp::layer_depth ( const composition& in, const layer& which, double time, draw::canvas& picture ) {
@@ -1260,9 +1274,12 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		changed.height = out.height;
 		changed.rgba = out.rgba;
 
+		host::stage_begin ( host::stage::EFFECTS );
+
 		for ( int32_t k = 0; k < each.effects.count ( ); k++ )
 			effect_apply ( each.effects [ k ], time, seed + static_cast < uint32_t > ( k ), changed, fx::context ( ), compose_draft ( depth ) );
 
+		host::stage_end ( );
 		layer_picture ( in, each, time, picture, depth );
 
 		for ( int32_t p = 0; p < out.width * out.height; p++ ) {
@@ -1392,8 +1409,12 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 	if ( resident )
 		draw::gpu_keep ( out );
 
+	host::stage_begin ( host::stage::BLEND );
+
 	for ( int32_t i = in.layers.count ( ) - 1; i >= 0; i-- )
 		i = compose_layer ( in, time, out, i, depth, picture, covered );
+
+	host::stage_end ( );
 
 	if ( resident )
 		draw::gpu_let_go ( out );

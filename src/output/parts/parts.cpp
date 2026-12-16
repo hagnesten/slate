@@ -2,6 +2,7 @@
 #include "comp/compose/compose.h"
 #include "comp/mix/mix.h"
 #include "host/files/files.h"
+#include "host/stages/stages.h"
 #include "base/bytes/bytes.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -82,8 +83,8 @@ void output::parts_put ( job& which, const base::list < media::avc_access >& uni
 
 bool output::parts_frame ( job& which ) {
 	const comp::composition* source = comp::project_comp ( which.source );
-	draw::canvas frame;
-	media::picture image;
+	draw::canvas& frame = queue_now.frame;
+	media::picture& image = queue_now.image;
 	base::list < media::avc_access > units;
 
 	if ( !source ) {
@@ -100,7 +101,9 @@ bool output::parts_frame ( job& which ) {
 	queue_shape ( which, frame );
 	image.width = frame.width;
 	image.height = frame.height;
+	host::stage_begin ( host::stage::CONVERT );
 	draw::canvas_pack_space ( frame, which.space, image.rgba );
+	host::stage_end ( );
 
 	if ( which.done == 0 ) {
 		base::list < uint8_t > setup;
@@ -115,8 +118,12 @@ bool output::parts_frame ( job& which ) {
 		base::bytes_put ( which.units, setup.data ( ), setup.count ( ) );
 	}
 
+	host::stage_begin ( host::stage::ENCODE );
 	media::avc_encode_push ( which.coder, image, units );
+	host::stage_end ( );
+	host::stage_begin ( host::stage::WRITE );
 	parts_put ( which, units );
+	host::stage_end ( );
 	which.done++;
 
 	if ( which.done < which.span )

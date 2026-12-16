@@ -232,6 +232,7 @@
     <ClCompile Include="src\host\pulse\pulse.cpp" />
     <ClCompile Include="src\host\screen\screen.cpp" />
     <ClCompile Include="src\host\speaker\speaker.cpp" />
+    <ClCompile Include="src\host\stages\stages.cpp" />
     <ClCompile Include="src\host\threads\threads.cpp" />
     <ClCompile Include="src\host\vdec\vdec.cpp" />
     <ClCompile Include="src\host\vulkan\vulkan.cpp" />
@@ -770,6 +771,7 @@
     <ClInclude Include="src\host\pulse\pulse.h" />
     <ClInclude Include="src\host\screen\screen.h" />
     <ClInclude Include="src\host\speaker\speaker.h" />
+    <ClInclude Include="src\host\stages\stages.h" />
     <ClInclude Include="src\host\syscalls\syscalls.h" />
     <ClInclude Include="src\host\threads\threads.h" />
     <ClInclude Include="src\host\vdec\vdec.h" />

@@ -245,6 +245,7 @@ SOURCES = \
 	src/host/pulse/pulse.cpp \
 	src/host/screen/screen.cpp \
 	src/host/speaker/speaker.cpp \
+	src/host/stages/stages.cpp \
 	src/host/threads/threads.cpp \
 	src/host/vdec/vdec.cpp \
 	src/host/vulkan/vulkan.cpp \
@@ -783,6 +784,7 @@ HEADERS = \
 	src/host/pulse/pulse.h \
 	src/host/screen/screen.h \
 	src/host/speaker/speaker.h \
+	src/host/stages/stages.h \
 	src/host/syscalls/syscalls.h \
 	src/host/threads/threads.h \
 	src/host/vdec/vdec.h \

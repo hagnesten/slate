@@ -11,6 +11,7 @@
 #include "media/video/vp8_encode/vp8_encode.h"
 #include "plugins/plugin_export/plugin_export.h"
 #include "host/files/files.h"
+#include "host/stages/stages.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -211,7 +212,7 @@ bool output::queue_frame ( job& which ) {
 		return parts_frame ( which );
 
 	const comp::composition* source = comp::project_comp ( which.source );
-	draw::canvas frame;
+	draw::canvas& frame = queue_now.frame;
 
 	if ( !source ) {
 		queue_fail ( which, "The composition no longer exists" );
@@ -302,7 +303,7 @@ bool output::queue_frame ( job& which ) {
 		int32_t profile = quick ? queue_prores ( which.codec.get ( ) ) : -1;
 		int32_t cid = quick ? media::vc3_named ( which.codec.get ( ) ) : 0;
 		bool loud = comp::mix_heard ( *source ) && !webbed;
-		media::picture image;
+		media::picture& image = queue_now.image;
 		media::jpeg_choice choice;
 		base::list < uint8_t > file;
 		double per_frame = static_cast < double > ( comp::footage_rate ) / rate;
@@ -343,15 +344,21 @@ bool output::queue_frame ( job& which ) {
 
 		image.width = frame.width;
 		image.height = frame.height;
+		host::stage_begin ( host::stage::CONVERT );
 		draw::canvas_pack_space ( frame, which.space, image.rgba );
+		host::stage_end ( );
 		choice.quality = which.quality;
 		choice.half_color = which.quality < 95;
 
 		if ( coded ) {
 			base::list < media::avc_access > units;
 
+			host::stage_begin ( host::stage::ENCODE );
 			media::avc_encode_push ( which.coder, image, units );
+			host::stage_end ( );
+			host::stage_begin ( host::stage::WRITE );
 			queue_write_units ( which, units );
+			host::stage_end ( );
 		}
 
 		if ( profile >= 0 ) {
@@ -387,6 +394,7 @@ bool output::queue_frame ( job& which ) {
 		if ( loud ) {
 			media::sound mixed;
 
+			host::stage_begin ( host::stage::SOUND );
 			comp::layer_guides_now = false;
 			comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), mixed );
 			comp::layer_guides_now = true;
@@ -397,6 +405,8 @@ bool output::queue_frame ( job& which ) {
 				media::mov_sound ( which.reel, mixed.samples.data ( ), media::sound_frames ( mixed ) );
 			else
 				media::avi_sound ( which.movie, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+
+			host::stage_end ( );
 		}
 	} else {
 		media::picture image;

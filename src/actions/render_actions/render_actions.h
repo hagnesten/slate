@@ -25,6 +25,8 @@ namespace actions {
 
 	bool render_start ( const base::json& args, base::json& result, base::writer& error );
 
+	void render_timing_put ( base::json& result, int32_t frames );
+
 	void render_remove_after ( const char* paths );
 
 	int32_t render_job_index ( const base::json& args, base::writer& error );

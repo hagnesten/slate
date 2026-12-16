@@ -55,6 +55,8 @@ namespace output {
 	struct queue_state {
 		base::list < job > jobs;
 		uint64_t next_id = 1;
+		draw::canvas frame;
+		media::picture image;
 	};
 
 	extern queue_state queue_now;
