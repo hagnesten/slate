@@ -4,8 +4,19 @@
 #include "fx/sounds/sounds.h"
 #include "base/math/math.h"
 
+bool comp::mix_toned ( const layer& each ) {
+	for ( const effect& made : each.effects )
+		if ( made.on && made.kind.is ( "tone" ) )
+			return true;
+
+	return false;
+}
+
 bool comp::mix_heard ( const composition& in, int32_t depth ) {
 	for ( const layer& each : in.layers ) {
+		if ( mix_toned ( each ) )
+			return true;
+
 		const footage* heard = each.kind == layer_kind::AUDIO || each.kind == layer_kind::FOOTAGE ? project_footage ( each.source ) : nullptr;
 
 		if ( heard && !heard->audio.samples.empty ( ) )
@@ -38,7 +49,7 @@ void comp::mix_pan ( float volume, float pan, float& left, float& right ) {
 }
 
 bool comp::mix_skips ( const layer& each, bool solo, int32_t depth ) {
-	return !each.shown || each.muted || ( solo && !each.solo ) || ( each.guide && ( !layer_guides_now || depth > 0 ) ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE );
+	return !each.shown || each.muted || ( solo && !each.solo ) || ( each.guide && ( !layer_guides_now || depth > 0 ) ) || ( each.kind != layer_kind::AUDIO && each.kind != layer_kind::NESTED && each.kind != layer_kind::FOOTAGE && !mix_toned ( each ) );
 }
 
 void comp::mix_range ( const composition& in, double from, double to, media::sound& out, int32_t depth ) {
@@ -102,13 +113,81 @@ void comp::mix_bus ( const composition& in, const bus& group, double from, doubl
 	}
 }
 
+void comp::mix_values ( const effect& made, const fx::kind& known, double moment, float values [ fx::param_room ] [ 4 ] ) {
+	for ( int32_t i = 0; i < fx::param_room; i++ )
+		for ( int32_t c = 0; c < 4; c++ )
+			values [ i ] [ c ] = 0.0f;
+
+	for ( int32_t i = 0; i < known.param_count; i++ ) {
+		values [ i ] [ 0 ] = known.params [ i ].start [ 0 ];
+
+		for ( const property& held : made.properties )
+			if ( held.name.is ( known.params [ i ].name ) )
+				property_at ( held, moment, values [ i ] );
+
+		values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], known.params [ i ].low, known.params [ i ].high );
+	}
+}
+
+void comp::mix_effects ( const layer& each, int32_t first, int32_t last, media::sound& voice, double start ) {
+	double rate = static_cast < double > ( footage_rate );
+	int32_t frames = media::sound_frames ( voice );
+
+	for ( int32_t k = first; k < last; k++ ) {
+		const effect& made = each.effects [ k ];
+		fx::sound_apply apply = made.on && !made.kind.is ( "backwards" ) ? fx::sound_find ( made.kind.get ( ) ) : nullptr;
+		const fx::kind* known = fx::catalog_find ( made.kind.get ( ) );
+		fx::sound_memory* memory = apply && known ? new ( base::allocate ( sizeof ( fx::sound_memory ) ) ) fx::sound_memory ( ) : nullptr;
+
+		for ( int32_t at = 0; memory && at < frames; at += 1024 ) {
+			float values [ fx::param_room ] [ 4 ];
+			double moment = start + static_cast < double > ( at ) / rate;
+
+			mix_values ( made, *known, moment, values );
+			apply ( *memory, voice.samples.data ( ) + at * 2, base::least ( 1024, frames - at ), footage_rate, values, moment );
+		}
+
+		if ( memory ) {
+			memory->~sound_memory ( );
+			base::release ( memory );
+		}
+	}
+}
+
+void comp::mix_reverse ( media::sound& voice, bool swap ) {
+	int32_t frames = media::sound_frames ( voice );
+
+	for ( int32_t i = 0; i < frames / 2; i++ ) {
+		int32_t j = frames - 1 - i;
+
+		for ( int32_t c = 0; c < 2; c++ ) {
+			float kept = voice.samples [ i * 2 + c ];
+
+			voice.samples [ i * 2 + c ] = voice.samples [ j * 2 + c ];
+			voice.samples [ j * 2 + c ] = kept;
+		}
+	}
+
+	for ( int32_t i = 0; swap && i < frames; i++ ) {
+		float kept = voice.samples [ i * 2 ];
+
+		voice.samples [ i * 2 ] = voice.samples [ i * 2 + 1 ];
+		voice.samples [ i * 2 + 1 ] = kept;
+	}
+}
+
 void comp::mix_layer ( const composition& in, const layer& each, double from, double to, media::sound& out, int32_t depth ) {
 	double rate = static_cast < double > ( footage_rate );
 	int32_t frames = media::sound_frames ( out );
 	bool treated = false;
+	int32_t flip = -1;
 
-	for ( const effect& made : each.effects )
+	for ( int32_t k = 0; k < each.effects.count ( ); k++ ) {
+		const effect& made = each.effects [ k ];
+
 		treated = treated || ( made.on && fx::sound_find ( made.kind.get ( ) ) );
+		flip = flip < 0 && made.on && made.kind.is ( "backwards" ) ? k : flip;
+	}
 
 	if ( !treated ) {
 		mix_voice ( in, each, from, to, out, depth );
@@ -125,33 +204,32 @@ void comp::mix_layer ( const composition& in, const layer& each, double from, do
 	voice.channels = 2;
 	voice.samples.clear ( );
 	voice.samples.resize ( ( lead + frames ) * 2 );
-	mix_voice ( in, each, start, to, voice, depth );
 
-	for ( const effect& made : each.effects ) {
-		fx::sound_apply apply = made.on ? fx::sound_find ( made.kind.get ( ) ) : nullptr;
-		const fx::kind* known = fx::catalog_find ( made.kind.get ( ) );
-		fx::sound_memory* memory = apply && known ? new ( base::allocate ( sizeof ( fx::sound_memory ) ) ) fx::sound_memory ( ) : nullptr;
+	if ( flip < 0 ) {
+		mix_voice ( in, each, start, to, voice, depth );
+		mix_effects ( each, 0, each.effects.count ( ), voice, start );
+	} else {
+		double mirror = each.in_point + each.out_point;
+		const fx::kind* known = fx::catalog_find ( "backwards" );
+		float values [ fx::param_room ] [ 4 ] = { };
 
-		for ( int32_t at = 0; memory && at < lead + frames; at += 1024 ) {
-			float values [ fx::param_room ] [ 4 ] = { };
-			double moment = start + static_cast < double > ( at ) / rate;
+		if ( known )
+			mix_values ( each.effects [ flip ], *known, from, values );
 
-			for ( int32_t i = 0; i < known->param_count; i++ ) {
-				values [ i ] [ 0 ] = known->params [ i ].start [ 0 ];
+		mix_voice ( in, each, mirror - to, mirror - start, voice, depth );
+		mix_effects ( each, 0, flip, voice, mirror - to );
+		mix_reverse ( voice, values [ 0 ] [ 0 ] >= 0.5f );
+		mix_effects ( each, flip + 1, each.effects.count ( ), voice, start );
+	}
 
-				for ( const property& held : made.properties )
-					if ( held.name.is ( known->params [ i ].name ) )
-						property_at ( held, moment, values [ i ] );
+	if ( mix_toned ( each ) ) {
+		for ( int32_t i = 0; i < lead + frames; i++ ) {
+			double moment = start + static_cast < double > ( i ) / rate;
 
-				values [ i ] [ 0 ] = base::clamp ( values [ i ] [ 0 ], known->params [ i ].low, known->params [ i ].high );
+			if ( moment < each.in_point || moment >= each.out_point ) {
+				voice.samples [ i * 2 ] = 0.0f;
+				voice.samples [ i * 2 + 1 ] = 0.0f;
 			}
-
-			apply ( *memory, voice.samples.data ( ) + at * 2, base::least ( 1024, lead + frames - at ), footage_rate, values, moment );
-		}
-
-		if ( memory ) {
-			memory->~sound_memory ( );
-			base::release ( memory );
 		}
 	}
 

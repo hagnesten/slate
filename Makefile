@@ -206,6 +206,7 @@ SOURCES = \
 	src/fx/depths/depths.cpp \
 	src/fx/flips/flips.cpp \
 	src/fx/keys/keys.cpp \
+	src/fx/sound_tools/sound_tools.cpp \
 	src/fx/stylings/stylings.cpp \
 	src/fx/swarms/swarms.cpp \
 	src/fx/time_blurs/time_blurs.cpp \
@@ -476,6 +477,7 @@ SOURCES = \
 	src/proof/generate_proof/generate_proof.cpp \
 	src/proof/depth_proof/depth_proof.cpp \
 	src/proof/key_proof/key_proof.cpp \
+	src/proof/sound_tool_proof/sound_tool_proof.cpp \
 	src/proof/style_proof/style_proof.cpp \
 	src/proof/time_proof/time_proof.cpp \
 	src/proof/world_proof/world_proof.cpp \
@@ -851,6 +853,7 @@ HEADERS = \
 	src/fx/depths/depths.h \
 	src/fx/flips/flips.h \
 	src/fx/keys/keys.h \
+	src/fx/sound_tools/sound_tools.h \
 	src/fx/stylings/stylings.h \
 	src/fx/swarms/swarms.h \
 	src/fx/time_blurs/time_blurs.h \
@@ -1150,6 +1153,7 @@ HEADERS = \
 	src/proof/generate_proof/generate_proof.h \
 	src/proof/depth_proof/depth_proof.h \
 	src/proof/key_proof/key_proof.h \
+	src/proof/sound_tool_proof/sound_tool_proof.h \
 	src/proof/style_proof/style_proof.h \
 	src/proof/time_proof/time_proof.h \
 	src/proof/world_proof/world_proof.h \

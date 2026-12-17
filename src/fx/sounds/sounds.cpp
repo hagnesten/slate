@@ -1,5 +1,6 @@
 #include "fx/sounds/sounds.h"
 #include "fx/voices/voices.h"
+#include "fx/sound_tools/sound_tools.h"
 #include "base/fourier/fourier.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -22,6 +23,10 @@ fx::sound_apply fx::sound_find ( const char* name ) {
 			return each.apply;
 
 	for ( const sound_entry& each : voice_entries )
+		if ( base::equal ( each.name, name ) )
+			return each.apply;
+
+	for ( const sound_entry& each : sound_tool_entries )
 		if ( base::equal ( each.name, name ) )
 			return each.apply;
 

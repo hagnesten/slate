@@ -193,6 +193,7 @@
     <ClCompile Include="src\fx\depths\depths.cpp" />
     <ClCompile Include="src\fx\flips\flips.cpp" />
     <ClCompile Include="src\fx\keys\keys.cpp" />
+    <ClCompile Include="src\fx\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\fx\stylings\stylings.cpp" />
     <ClCompile Include="src\fx\swarms\swarms.cpp" />
     <ClCompile Include="src\fx\time_blurs\time_blurs.cpp" />
@@ -463,6 +464,7 @@
     <ClCompile Include="src\proof\generate_proof\generate_proof.cpp" />
     <ClCompile Include="src\proof\depth_proof\depth_proof.cpp" />
     <ClCompile Include="src\proof\key_proof\key_proof.cpp" />
+    <ClCompile Include="src\proof\sound_tool_proof\sound_tool_proof.cpp" />
     <ClCompile Include="src\proof\style_proof\style_proof.cpp" />
     <ClCompile Include="src\proof\time_proof\time_proof.cpp" />
     <ClCompile Include="src\proof\world_proof\world_proof.cpp" />
@@ -838,6 +840,7 @@
     <ClInclude Include="src\fx\depths\depths.h" />
     <ClInclude Include="src\fx\flips\flips.h" />
     <ClInclude Include="src\fx\keys\keys.h" />
+    <ClInclude Include="src\fx\sound_tools\sound_tools.h" />
     <ClInclude Include="src\fx\stylings\stylings.h" />
     <ClInclude Include="src\fx\swarms\swarms.h" />
     <ClInclude Include="src\fx\time_blurs\time_blurs.h" />
@@ -1137,6 +1140,7 @@
     <ClInclude Include="src\proof\generate_proof\generate_proof.h" />
     <ClInclude Include="src\proof\depth_proof\depth_proof.h" />
     <ClInclude Include="src\proof\key_proof\key_proof.h" />
+    <ClInclude Include="src\proof\sound_tool_proof\sound_tool_proof.h" />
     <ClInclude Include="src\proof\style_proof\style_proof.h" />
     <ClInclude Include="src\proof\time_proof\time_proof.h" />
     <ClInclude Include="src\proof\world_proof\world_proof.h" />

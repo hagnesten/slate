@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 739 actions.
+There are 743 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 739 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (418)
+- [Effect](#effect) (422)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9751,6 +9751,69 @@ Takes no arguments.
 | `display` | number | no | 0 a color for each ID, 1 the ID as a gray level |
 | `highlight_id` | number | no | ID shown at full strength while the rest are dimmed; -1 for none |
 | `opacity` | number | no | How much the IDs cover the layer, in percent |
+
+### `fx_backwards`
+
+**Backwards**. Plays the layer's sound in reverse, from the end of the layer to its start, with the left and right channels swapped if wanted.
+
+- MCP tool: `slate_fx_backwards`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `swap_channels` | number | no | 1 swaps left and right |
+
+### `fx_bass_treble`
+
+**Bass and treble**. Raises or lowers the low end below 250 hertz and the high end above 4 kilohertz.
+
+- MCP tool: `slate_fx_bass_treble`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `bass` | number | no | Low end, -100 to 100; 100 adds 15 decibels |
+| `treble` | number | no | High end, -100 to 100; 100 adds 15 decibels |
+
+### `fx_stereo_mixer`
+
+**Stereo mixer**. Sets the level and the place between the speakers of the left and right channels on their own, and can invert the phase.
+
+- MCP tool: `slate_fx_stereo_mixer`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `left_level` | number | no | Level of the left channel, in percent |
+| `right_level` | number | no | Level of the right channel, in percent |
+| `left_pan` | number | no | Where the left channel sits, -100 left to 100 right |
+| `right_pan` | number | no | Where the right channel sits, -100 left to 100 right |
+| `invert_phase` | number | no | 1 turns both channels upside down |
+
+### `fx_tone`
+
+**Tone**. Makes sound from up to five tones of one wave shape, on any layer, such as a solid, for beeps, hums and test tones.
+
+- MCP tool: `slate_fx_tone`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `waveform` | number | no | 0 sine, 1 triangle, 2 saw, 3 square |
+| `frequency_1` | number | no | First tone in hertz; 0 turns it off |
+| `frequency_2` | number | no | Second tone in hertz; 0 turns it off |
+| `frequency_3` | number | no | Third tone in hertz; 0 turns it off |
+| `frequency_4` | number | no | Fourth tone in hertz; 0 turns it off |
+| `frequency_5` | number | no | Fifth tone in hertz; 0 turns it off |
+| `level` | number | no | Loudness of all tones together, in percent of full scale |
 
 ### `preset_save`
 

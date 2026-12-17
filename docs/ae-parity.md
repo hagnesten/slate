@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 261 | 3 | 4 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 265 | 1 | 2 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -248,16 +248,16 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Backwards | none | Missing |
-| Bass & Treble | `bass_boost` | Partial: no treble |
+| Backwards | `backwards` (Backwards): plays the layer's sound from its out point to its in point, with effects above it heard forward and below it heard on the reversed sound, and an option to swap channels | Done |
+| Bass & Treble | `bass_treble` (Bass and treble): low shelf below 250 hertz and high shelf above 4 kilohertz, each up to 15 decibels up or down | Done |
 | Delay | `echo` | Done |
 | Flange & Chorus | `flanger`, `chorus` | Done |
 | High-Low Pass | `high_cut`, `low_cut` | Done |
 | Modulator | `ring_modulator`, `tremolo` | Done |
 | Parametric EQ | `equalizer` | Done |
 | Reverb | `reverb` | Done |
-| Stereo Mixer | `stereo_width`, `auto_pan` | Partial: no per-side level |
-| Tone | none | Missing |
+| Stereo Mixer | `stereo_mixer` (Stereo mixer): level and pan of the left and right channels on their own, and phase inversion | Done |
+| Tone | `tone` (Tone): up to five tones of a sine, triangle, saw or square wave on any layer, such as a solid, heard only while the layer is on | Done |
 
 ### Blur & Sharpen
 

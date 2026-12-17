@@ -532,6 +532,9 @@
     <Filter Include="src\fx\keys">
       <UniqueIdentifier>{0C96347F-0D81-416C-BB40-752017E6DD70}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\sound_tools">
+      <UniqueIdentifier>{8109F6E2-BB95-46FD-AC27-86623FA68C2F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\stylings">
       <UniqueIdentifier>{9C14941B-EEE7-4380-A421-D52EEB52BFDD}</UniqueIdentifier>
     </Filter>
@@ -1485,6 +1488,9 @@
     </Filter>
     <Filter Include="src\proof\key_proof">
       <UniqueIdentifier>{AF02A129-2F75-4492-B831-EC5A9F584AE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\sound_tool_proof">
+      <UniqueIdentifier>{44CF584E-4EDA-42BD-885F-D28D83EF37D2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\style_proof">
       <UniqueIdentifier>{F5550B55-DB35-45DC-B01F-469DA891AA1B}</UniqueIdentifier>
@@ -2655,6 +2661,9 @@
     <ClCompile Include="src\fx\keys\keys.cpp">
       <Filter>src\fx\keys</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\sound_tools\sound_tools.cpp">
+      <Filter>src\fx\sound_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\stylings\stylings.cpp">
       <Filter>src\fx\stylings</Filter>
     </ClCompile>
@@ -3464,6 +3473,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\key_proof\key_proof.cpp">
       <Filter>src\proof\key_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\sound_tool_proof\sound_tool_proof.cpp">
+      <Filter>src\proof\sound_tool_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\style_proof\style_proof.cpp">
       <Filter>src\proof\style_proof</Filter>
@@ -4584,6 +4596,9 @@
     <ClInclude Include="src\fx\keys\keys.h">
       <Filter>src\fx\keys</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\sound_tools\sound_tools.h">
+      <Filter>src\fx\sound_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\stylings\stylings.h">
       <Filter>src\fx\stylings</Filter>
     </ClInclude>
@@ -5480,6 +5495,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\key_proof\key_proof.h">
       <Filter>src\proof\key_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\sound_tool_proof\sound_tool_proof.h">
+      <Filter>src\proof\sound_tool_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\style_proof\style_proof.h">
       <Filter>src\proof\style_proof</Filter>
