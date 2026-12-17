@@ -16,6 +16,8 @@ namespace draw {
 
 	void blend_source ( blend_mode mode, base::writer& out );
 
+	void blend_body ( blend_mode mode, base::writer& out );
+
 	void* gpu_blend_kernel ( blend_mode mode );
 
 	void gpu_blend_forget ( );

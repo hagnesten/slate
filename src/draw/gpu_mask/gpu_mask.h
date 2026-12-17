@@ -9,8 +9,12 @@ namespace draw {
 		void* cover = nullptr;
 		void* apply = nullptr;
 		void* fill = nullptr;
+		void* fills [ blend_count ] = { };
+		bool fills_failed [ blend_count ] = { };
 		bool failed = false;
 		int32_t applied = 0;
+		int32_t blended = 0;
+		canvas edges;
 	};
 
 	extern gpu_mask_state gpu_mask_now;
@@ -20,6 +24,10 @@ namespace draw {
 	extern const char* const mask_apply_shade;
 
 	extern const char* const fill_shade;
+
+	extern const char* const fill_cover_shade;
+
+	void* gpu_fill_kernel ( blend_mode mode );
 
 	void gpu_edges ( const outline& shape, canvas& edges, int32_t& count, float* box );
 

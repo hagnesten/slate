@@ -69,7 +69,10 @@ void draw::blend_source ( blend_mode mode, base::writer& out ) {
 	out.add ( "alpha = ow * p0.x;" );
 	out.add ( "ua = under.w;" );
 	out.add ( "live = (1 - step(ow, 0)) * (1 - step(alpha, 0));" );
+	blend_body ( mode, out );
+}
 
+void draw::blend_body ( blend_mode mode, base::writer& out ) {
 	if ( mode == blend_mode::STENCIL_ALPHA || mode == blend_mode::STENCIL_LUMA || mode == blend_mode::SILHOUETTE_ALPHA || mode == blend_mode::SILHOUETTE_LUMA ) {
 		bool by_alpha = mode == blend_mode::STENCIL_ALPHA || mode == blend_mode::SILHOUETTE_ALPHA;
 		bool stencil = mode == blend_mode::STENCIL_ALPHA || mode == blend_mode::STENCIL_LUMA;

@@ -6,6 +6,8 @@
 namespace draw {
 	struct gpu_kernels_state {
 		void* over = nullptr;
+		void* wash = nullptr;
+		bool wash_failed = false;
 		bool built = false;
 	};
 
@@ -26,6 +28,8 @@ namespace draw {
 		host::gpu_buffer buffer;
 		bool on_card = false;
 		bool card_newer = false;
+		bool blank = false;
+		float blank_value [ 4 ] = { };
 		int32_t uploads = 0;
 		int32_t fetches = 0;
 	};
@@ -35,6 +39,10 @@ namespace draw {
 	extern gpu_hold_state gpu_hold_now;
 
 	void gpu_keep ( const canvas& picture );
+
+	bool gpu_keep_blank ( const canvas& picture, const float* value );
+
+	bool gpu_wash ( host::gpu_buffer& target, int32_t width, int32_t height, const float* value );
 
 	void gpu_settle ( canvas& picture );
 

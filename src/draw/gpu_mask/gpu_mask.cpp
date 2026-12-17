@@ -5,6 +5,7 @@
 #include "draw/gpu_blend/gpu_blend.h"
 #include "draw/working/working.h"
 #include "host/gpu/gpu.h"
+#include "base/memory/memory.h"
 #include "base/math/math.h"
 
 draw::gpu_mask_state draw::gpu_mask_now;
@@ -60,11 +61,66 @@ const char* const draw::fill_shade =
 	"cover = min(abs(sum), 1) * p0.z;"
 	"out = p1 * cover + under * (1 - cover);";
 
+const char* const draw::fill_cover_shade =
+	"kspot = pos;"
+	"kinside = step(p2.x, kspot.x) * step(p2.y, kspot.y) * (1 - step(p2.z, kspot.x)) * (1 - step(p2.w, kspot.y));"
+	"kcount = p0.x * kinside;"
+	"ksum = 0;"
+	"repeat i from 0 to kcount - 1 {"
+	"  ke = item(i);"
+	"  krise = ke.w - ke.y;"
+	"  klevel = 1 - step(0.000001, abs(krise));"
+	"  klow = min(ke.y, ke.w); khigh = max(ke.y, ke.w);"
+	"  kt0 = clamp(kspot.y, klow, khigh); kt1 = clamp(kspot.y + 1, klow, khigh);"
+	"  krun = (ke.z - ke.x) / (krise + klevel);"
+	"  ka = ke.x + (kt0 - ke.y) * krun - kspot.x; kb = ke.x + (kt1 - ke.y) * krun - kspot.x;"
+	"  kca = clamp(ka, 0, 1); kcb = clamp(kb, 0, 1);"
+	"  kga = min(ka, 0) + kca - kca * kca * 0.5; kgb = min(kb, 0) + kcb - kcb * kcb * 0.5;"
+	"  kwide = kb - ka;"
+	"  kthin = 1 - step(0.000001, abs(kwide));"
+	"  kmid = clamp((ka + kb) * 0.5, 0, 1);"
+	"  kshare = (1 - kthin) * (kgb - kga) / (kwide + kthin) + kthin * (1 - kmid);"
+	"  kway = step(ke.y, ke.w) * 2 - 1;"
+	"  ksum = ksum + (1 - klevel) * kway * (kt1 - kt0) * kshare;"
+	"}"
+	"w = vec(0.2126, 0.7152, 0.0722, 0);"
+	"straight = vec(p1.x, p1.y, p1.z, 1);"
+	"ow = min(abs(ksum), 1) * p0.z;"
+	"alpha = ow;"
+	"ua = under.w;"
+	"live = (1 - step(ow, 0)) * (1 - step(alpha, 0));";
+
 const char* const draw::mask_apply_shade =
 	"keep = clamp(in0.x, 0, 1);"
 	"out = under * keep;";
 
+void* draw::gpu_fill_kernel ( blend_mode mode ) {
+	int32_t index = static_cast < int32_t > ( mode );
+	base::writer text;
+	base::writer error;
+	base::list < uint8_t > code;
+
+	if ( index < 0 || index >= blend_count || gpu_mask_now.fills_failed [ index ] )
+		return nullptr;
+
+	if ( gpu_mask_now.fills [ index ] )
+		return gpu_mask_now.fills [ index ];
+
+	text.add ( fill_cover_shade );
+	blend_body ( mode, text );
+
+	if ( shader_compile ( text.get ( ), code, error ) )
+		gpu_mask_now.fills [ index ] = gpu_program ( code.data ( ), code.count ( ) );
+
+	gpu_mask_now.fills_failed [ index ] = !gpu_mask_now.fills [ index ];
+
+	return gpu_mask_now.fills [ index ];
+}
+
 void draw::gpu_mask_forget ( ) {
+	for ( void* each : gpu_mask_now.fills )
+		host::gpu_release ( each );
+
 	host::gpu_release ( gpu_mask_now.cover );
 	host::gpu_release ( gpu_mask_now.apply );
 	host::gpu_release ( gpu_mask_now.fill );
@@ -187,13 +243,16 @@ bool draw::gpu_cover_fill ( canvas& target, const outline& shape, const float* e
 
 	working_color ( encoded_rgba, tint );
 
-	if ( mode == blend_mode::NORMAL ) {
-		canvas edges;
+	void* blending = mode == blend_mode::NORMAL ? nullptr : gpu_fill_kernel ( mode );
+
+	if ( mode == blend_mode::NORMAL || blending ) {
+		canvas& edges = gpu_mask_now.edges;
 		float params [ 60 ] = { };
 		float box [ 4 ];
 		int32_t count = 0;
 
 		gpu_edges ( shape, edges, count, box );
+		base::copy ( &params [ 57 ], &seed, 4 );
 		params [ 0 ] = static_cast < float > ( count );
 		params [ 2 ] = base::clamp ( alpha * opacity, 0.0f, 1.0f );
 		params [ 4 ] = tint [ 0 ];
@@ -210,7 +269,14 @@ bool draw::gpu_cover_fill ( canvas& target, const outline& shape, const float* e
 
 		const canvas* inputs [ 3 ] = { &edges, &edges, &edges };
 
-		return gpu_shade ( gpu_mask_now.fill, target, inputs, 3, params, 60 );
+		if ( !blending )
+			return gpu_shade ( gpu_mask_now.fill, target, inputs, 3, params, 60 );
+
+		if ( gpu_shade ( blending, target, inputs, 3, params, 60 ) ) {
+			gpu_mask_now.blended++;
+
+			return true;
+		}
 	}
 
 	float fill [ 4 ] = { tint [ 0 ] * alpha, tint [ 1 ] * alpha, tint [ 2 ] * alpha, alpha };

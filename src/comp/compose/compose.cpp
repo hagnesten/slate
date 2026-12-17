@@ -1548,12 +1548,13 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 
 	draw::canvas_size ( out, compose_size ( in.width, depth ), compose_size ( in.height, depth ) );
 
-	draw::canvas_clear ( out, backdrop ? in.background : clear );
-
 	bool resident = depth == 0 && fx::shading_now.device == fx::render_device::GPU && host::gpu_now.ready;
+	float backing [ 4 ];
 
-	if ( resident )
-		draw::gpu_keep ( out );
+	draw::clear_value ( backdrop ? in.background : clear, backing );
+
+	if ( !resident || !draw::gpu_keep_blank ( out, backing ) )
+		draw::canvas_flood ( out, backing );
 
 	host::stage_begin ( host::stage::BLEND );
 
