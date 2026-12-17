@@ -531,6 +531,32 @@ bool proof::python_runs_typing_and_dataclasses ( ) {
 	return ok;
 }
 
+bool proof::python_runs_contextlib_io_json ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	base::writer streams;
+
+	streams.add ( "import contextlib, io, json\nfrom contextlib import contextmanager, suppress, ExitStack, redirect_stdout, closing, nullcontext\n@contextmanager\ndef tag(name):\n    print(\"<\" + name + \">\")\n    try:\n        yield name.upper()\n    finally:\n        print(\"</\" + name + \">\")\nwith tag(\"b\") as shown:\n    print(\"inside\", shown)\n" );
+	streams.add ( "@contextmanager\ndef guard():\n    try:\n        yield\n    except KeyError as error:\n        print(\"caught\", error)\nwith guard():\n    raise KeyError(\"k\")\nwith suppress(ZeroDivisionError):\n    1 / 0\nprint(\"after suppress\")\nlog = []\nwith ExitStack() as stack:\n    stack.callback(log.append, \"one\")\n    stack.callback(log.append, \"two\")\n" );
+	streams.add ( "    value = stack.enter_context(nullcontext(5))\nprint(log, value)\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    print(\"hidden\", 1, 2)\nprint(repr(buffer.getvalue()))\nclass Thing:\n    def close(self):\n        print(\"closed\")\nwith closing(Thing()):\n    pass\n@tag(\"deco\")\ndef run():\n    print(\"running\")\n" );
+	streams.add ( "run()\ns = io.StringIO(\"line1\\nline2\\nline3\")\nprint(s.readline(), s.read(3), s.tell(), list(s), s.seek(0), s.readlines())\nw = io.StringIO()\nprint(w.write(\"hello\"), w.seek(1), w.write(\"EY\"), w.getvalue(), w.truncate(2), w.getvalue())\nb = io.BytesIO(b\"abc\")\nb.seek(0, 2)\nb.write(b\"de\")\nprint(b.getvalue(), b.tell(), b.seek(1), b.read(2), isinstance(s, io.TextIOBase), isinstance(b, io.BufferedIOBase))\n" );
+	streams.add ( "print(json.dumps({\"a\": [1, 2.5, None, True], \"b\": {\"c\": \"\303\251\\n\"}, 3: \"x\"}), json.dumps([1, 2], indent=2), json.dumps({\"b\": 1, \"a\": 2}, sort_keys=True, separators=(\",\", \":\")))\nprint(json.dumps(\"\360\237\230\200\", ensure_ascii=False), json.dumps(\"\360\237\230\200\"), json.dumps(float(\"nan\")), json.dumps({\"k\": (1, 2)}, indent=\"\\t\"), json.dumps([], indent=4), json.dumps({}))\n" );
+	streams.add ( "print(json.loads('{\"a\": [1, 2.5, null, true, false], \"b\": \"\\\\u00e9\\\\n\", \"c\": -0.5e3}'), json.loads(\"[1, 2]\", object_hook=dict), json.loads('{\"x\": 1}', object_pairs_hook=list), json.loads(\"12345678901234567890\"), json.loads(\"NaN\"))\nfor bad in ['{\"a\" 1}', '[1, 2', '{\"a\": 1,}', '[1,]', 'tru', '\"abc', '{1: 2}', '[1] x', '', '\"\\\\q\"']:\n" );
+	streams.add ( "    try:\n        json.loads(bad)\n    except json.JSONDecodeError as error:\n        print(type(error).__name__, error, error.pos, error.lineno, error.colno)\ntry:\n    json.dumps({\"a\": object()})\nexcept TypeError as error:\n    print(error)\ntry:\n    json.dumps({(1, 2): 3})\nexcept TypeError as error:\n    print(error)\n" );
+	streams.add ( "print(json.dumps({(1, 2): 3}, skipkeys=True), json.dumps(object(), default=lambda o: \"obj\"), json.dumps([1.0, 1e20, -0.0, 3]))\nclass Enc(json.JSONEncoder):\n    def default(self, o):\n        if isinstance(o, set):\n            return sorted(o)\n        return super().default(o)\nprint(json.dumps({\"s\": {3, 1}}, cls=Enc), json.loads('{\"a\": \"1.5\"}', parse_float=str), json.loads(\"1.5\", parse_float=lambda t: \"F\" + t))\n" );
+	streams.add ( "out = io.StringIO()\njson.dump({\"z\": 1}, out)\nprint(out.getvalue(), json.load(io.StringIO('[3]')))" );
+	ok = py_gives ( streams.get ( ), "<b>\ninside B\n</b>\ncaught 'k'\nafter suppress\n['two', 'one'] 5\n'hidden 1 2\\n'\nclosed\n<deco>\nrunning\n</deco>\nline1\n lin 9 ['e2\\n', 'line3'] 0 ['line1\\n', 'line2\\n', 'line3']\n5 1 2 hEYlo 2 hE\nb'abcde' 5 1 b'bc' True True\n{\"a\": [1, 2.5, null, true], \"b\": {\"c\": \"\\u00e9\\n\"}, \"3\": \"x\"} [\n  1,\n  2\n] {\"a\":2,\"b\":1}\n\"\360\237\230\200\" \"\\ud83d\\ude00\" NaN {\n\011\"k\": [\n\011\0111,\n\011\0112\n\011]\n} [] {}\n{'a': [1, 2.5, None, True, False], 'b': '\303\251\\n', 'c': -500.0} [1, 2] [('x', 1)] 12345678901234567890 nan\nJSONDecodeError Expecting ':' delimiter: line 1 column 6 (char 5) 5 1 6\nJSONDecodeError Expecting ',' delimiter: line 1 column 6 (char 5) 5 1 6\nJSONDecodeError Illegal trailing comma before end of object: line 1 column 8 (char 7) 7 1 8\nJSONDecodeError Illegal trailing comma before end of array: line 1 column 3 (char 2) 2 1 3\nJSONDecodeError Expecting value: line 1 column 1 (char 0) 0 1 1\nJSONDecodeError Unterminated string starting at: line 1 column 1 (char 0) 0 1 1\nJSONDecodeError Expecting property name enclosed in double quotes: line 1 column 2 (char 1) 1 1 2\nJSONDecodeError Extra data: line 1 column 5 (char 4) 4 1 5\nJSONDecodeError Expecting value: line 1 column 1 (char 0) 0 1 1\nJSONDecodeError Invalid \\escape: line 1 column 2 (char 1) 1 1 2\nObject of type object is not JSON serializable\nkeys must be str, int, float, bool or None, not tuple\n{} \"obj\" [1.0, 1e+20, -0.0, 3]\n{\"s\": [1, 3]} {'a': '1.5'} F1.5\n{\"z\": 1} [3]\n" ) && ok;
+
+	base::writer decoding;
+
+	decoding.add ( "import json\nfor bad in ['\"a\\x01b\"', '\"\\\\u12x4\"', '\"\\\\ud800\"', '{\"a\":1 \"b\":2}', '[1 2]', ' ', '{\"a\"', '{\"a\":', '-', '01', '1.', '[-]']:\n    try:\n        print(repr(json.loads(bad)))\n    except json.JSONDecodeError as error:\n        print(error)" );
+	ok = py_gives ( decoding.get ( ), "Invalid control character at: line 1 column 3 (char 2)\nInvalid \\uXXXX escape: line 1 column 3 (char 2)\n'\\ud800'\nExpecting ',' delimiter: line 1 column 8 (char 7)\nExpecting ',' delimiter: line 1 column 4 (char 3)\nExpecting value: line 1 column 2 (char 1)\nExpecting ':' delimiter: line 1 column 5 (char 4)\nExpecting value: line 1 column 6 (char 5)\nExpecting value: line 1 column 1 (char 0)\nExtra data: line 1 column 2 (char 1)\nExtra data: line 1 column 2 (char 1)\nExpecting value: line 1 column 2 (char 1)\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

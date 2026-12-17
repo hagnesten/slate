@@ -2208,7 +2208,7 @@ bool script::vm_step ( machine& m ) {
 		}
 		case code_op::MODULE: {
 			const value& name = code.constants [ stream [ now.pc++ ] ];
-			const char* known [ 3 ] = { "slate", "math", "json" };
+			const char* known [ 2 ] = { "slate", "math" };
 			bool found = false;
 
 			for ( const char* each : known )

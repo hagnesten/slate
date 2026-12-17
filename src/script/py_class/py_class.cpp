@@ -492,6 +492,20 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			out.ref->bound = true;
 			out.ref->held = owner;
 			found = true;
+
+			return true;
+		}
+
+		py layout = owner.type == kind::TEXT ? py::STR : owner.type == kind::REAL ? py::FLOAT : owner.type == kind::BYTES ? ( owner.ref->frozen ? py::BYTES_TYPE : py::BYTEARRAY_TYPE ) : owner.type == kind::LIST ? ( owner.ref->frozen ? py::TUPLE : py::LIST ) : owner.type == kind::MAP ? ( value_is_set ( owner ) ? ( owner.ref->frozen ? py::FROZENSET : py::SET ) : py::DICT ) : owner.type == kind::GENERATOR ? py::COUNT : py::INT;
+
+		if ( layout != py::COUNT && name [ 0 ] == '_' && name [ 1 ] == '_' && py_builtin_has ( static_cast < int32_t > ( layout ), name ) ) {
+			base::writer label;
+
+			label.add ( py_names [ static_cast < int32_t > ( layout ) ] ).letter ( '.' ).add ( name );
+			out = py_native ( *m.memory, py::TYPE_DUNDER, label.get ( ) );
+			out.ref->bound = true;
+			out.ref->held = owner;
+			found = true;
 		}
 
 		return true;

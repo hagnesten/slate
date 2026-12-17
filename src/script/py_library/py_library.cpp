@@ -17,10 +17,11 @@
 #include "script/py_modules/py_abc/py_abc.h"
 #include "script/py_modules/py_typing/py_typing.h"
 #include "script/py_modules/py_dataclasses/py_dataclasses.h"
+#include "script/py_modules/py_textio/py_textio.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 30 ] = {
+	const py_module_source known [ 33 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -42,6 +43,9 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "collections.abc", "abc", py_collections_abc_source },
 		{ "typing", "collections,abc", py_typing_source },
 		{ "dataclasses", "copy,typing", py_dataclasses_source },
+		{ "contextlib", "sys,os", py_contextlib_source },
+		{ "io", "", py_io_source },
+		{ "json", "re", py_json_source },
 		{ "operator", "", py_operator_source },
 		{ "string", "", py_string_source },
 		{ "bisect", "", py_bisect_source },

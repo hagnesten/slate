@@ -2677,6 +2677,12 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return true;
 			}
 
+			if ( one.type == kind::ERROR && one.ref->held.ref && one.ref->held.ref->text.get ( ) ) {
+				out = py_native ( *m.memory, py::EXCEPTION, one.ref->held.ref->text.get ( ) );
+
+				return true;
+			}
+
 			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : one.type == kind::BYTES ? ( one.ref->frozen ? py::BYTES_TYPE : py::BYTEARRAY_TYPE ) : py::TYPE;
 			const char* label = found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ];
 
@@ -2855,8 +2861,36 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			if ( !vm_is_missing ( end ) && end.type == kind::TEXT )
 				line.add ( end.ref->text.get ( ), end.ref->text.size );
-			else
+			else if ( vm_is_missing ( end ) || end.type == kind::NONE )
 				line.letter ( '\n' );
+
+			value target = py_keyword ( given, "file" );
+
+			if ( vm_is_missing ( target ) || target.type == kind::NONE ) {
+				value system = map_get ( *m.globals, "__module_sys" );
+
+				target = system.type == kind::CLASS ? map_get ( *system.ref, "stdout" ) : make_none ( );
+			}
+
+			if ( target.type == kind::INSTANCE && !( target.ref->held.ref && target.ref->held.ref->text.is ( "_Stream" ) ) ) {
+				value write;
+				value text = make_text ( *m.memory, line.size ( ) ? line.get ( ) : "", line.size ( ) );
+				value ignored;
+				bool found = false;
+
+				if ( !py_attribute ( m, target, "write", write, found ) )
+					return false;
+
+				if ( !found ) {
+					base::writer message;
+
+					message.add ( "'" ).add ( type_name_in ( target, style::PYTHON ) ).add ( "' object has no attribute 'write'" );
+
+					return vm_raise ( m, "AttributeError", message.get ( ) );
+				}
+
+				return py_call_value ( m, write, &text, 1, ignored );
+			}
 
 			if ( m.output )
 				m.output->add ( line.size ( ) ? line.get ( ) : "", line.size ( ) );
