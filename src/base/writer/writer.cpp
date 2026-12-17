@@ -415,6 +415,163 @@ void base::write_exact ( writer& out, double value, int32_t& point ) {
 	point = count - fraction;
 }
 
+void base::write_radix ( writer& out, double value, int32_t radix ) {
+	const char* marks = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+	if ( value != value ) {
+		out.add ( "NaN" );
+
+		return;
+	}
+
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	if ( value > 1.7976931348623157e308 ) {
+		out.add ( "Infinity" );
+
+		return;
+	}
+
+	double integer = value >= 4503599627370496.0 ? value : static_cast < double > ( static_cast < uint64_t > ( value ) );
+	double fraction = value - integer;
+	uint64_t bits = 0;
+	uint64_t one = 1;
+	double next = 0.0;
+	double smallest = 0.0;
+
+	copy ( &bits, &value, sizeof ( bits ) );
+	bits++;
+	copy ( &next, &bits, sizeof ( next ) );
+	copy ( &smallest, &one, sizeof ( smallest ) );
+
+	double delta = 0.5 * ( next - value );
+
+	if ( delta < smallest )
+		delta = smallest;
+
+	list < char > tail;
+
+	if ( fraction >= delta ) {
+		tail.push ( '.' );
+
+		do {
+			fraction *= radix;
+			delta *= radix;
+
+			int32_t digit = static_cast < int32_t > ( fraction );
+
+			tail.push ( marks [ digit ] );
+			fraction -= digit;
+
+			if ( ( fraction > 0.5 || ( fraction == 0.5 && ( digit & 1 ) ) ) && fraction + delta > 1.0 ) {
+				for ( ;; ) {
+					char last = tail.back ( );
+
+					tail.pop ( );
+
+					if ( last == '.' ) {
+						integer += 1.0;
+
+						break;
+					}
+
+					int32_t raised = ( last > '9' ? last - 'a' + 10 : last - '0' ) + 1;
+
+					if ( raised < radix ) {
+						tail.push ( marks [ raised ] );
+
+						break;
+					}
+				}
+
+				break;
+			}
+		} while ( fraction >= delta );
+	}
+
+	list < char > head;
+
+	while ( integer / radix >= 9007199254740992.0 ) {
+		integer /= radix;
+		head.push ( '0' );
+	}
+
+	do {
+		uint64_t whole = static_cast < uint64_t > ( integer );
+		double remainder = static_cast < double > ( whole % static_cast < uint64_t > ( radix ) ) + ( integer - static_cast < double > ( whole ) );
+
+		head.push ( marks [ static_cast < int32_t > ( remainder ) ] );
+		integer = ( integer - remainder ) / radix;
+	} while ( integer > 0.0 );
+
+	for ( int32_t i = head.count ( ) - 1; i >= 0; i-- )
+		out.letter ( head [ i ] );
+
+	if ( tail.count ( ) > 0 )
+		out.add ( tail.data ( ), tail.count ( ) );
+}
+
+void base::write_fixed_exact ( writer& out, double value, int32_t places ) {
+	if ( value != value ) {
+		out.add ( "NaN" );
+
+		return;
+	}
+
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	if ( value > 1.7976931348623157e308 ) {
+		out.add ( "Infinity" );
+
+		return;
+	}
+
+	writer digits;
+	int32_t point = 0;
+
+	write_exact ( digits, value, point );
+
+	const char* text = digits.get ( );
+	int32_t count = digits.size ( );
+	int32_t keep = point + places;
+	list < char > kept;
+
+	for ( int32_t i = 0; i < keep; i++ )
+		kept.push ( i < count ? text [ i ] : '0' );
+
+	if ( keep < count && text [ keep ] >= '5' ) {
+		int32_t i = keep - 1;
+
+		while ( i >= 0 && kept [ i ] == '9' ) {
+			kept [ i ] = '0';
+			i--;
+		}
+
+		if ( i >= 0 ) {
+			kept [ i ]++;
+		} else {
+			kept.insert ( 0, '1' );
+			point++;
+		}
+	}
+
+	int32_t start = 0;
+
+	while ( start < point - 1 && kept [ start ] == '0' )
+		start++;
+
+	out.add ( kept.data ( ) + start, point - start );
+
+	if ( places > 0 )
+		out.letter ( '.' ).add ( kept.data ( ) + point, places );
+}
+
 double base::round_decimal ( double value, int64_t places, bool even ) {
 	if ( value != value || value > 1.7976931348623157e308 || value < -1.7976931348623157e308 )
 		return value;

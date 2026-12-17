@@ -4027,13 +4027,13 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( digits < 0 || digits > 100 )
 				return vm_raise ( m, "RangeError", "toFixed() digits argument must be between 0 and 100" );
 
-			if ( number != number ) {
-				out = make_text ( *m.memory, "NaN" );
+			if ( number != number || number >= 1.0e21 || number <= -1.0e21 ) {
+				out = js_text ( m, make_real ( number ) );
 
 				return true;
 			}
 
-			made.fixed ( base::round_decimal ( number, digits, false ), static_cast < int32_t > ( digits ) );
+			base::write_fixed_exact ( made, number, static_cast < int32_t > ( digits ) );
 			out = make_text ( *m.memory, made.get ( ), made.size ( ) );
 			return true;
 		}
@@ -4043,8 +4043,17 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( radix < 2 || radix > 36 )
 				return vm_raise ( m, "RangeError", "toString() radix must be between 2 and 36" );
 
-			if ( radix == 10 || first.type != kind::INT ) {
+			if ( radix == 10 ) {
 				out = js_text ( m, first );
+
+				return true;
+			}
+
+			if ( first.type != kind::INT ) {
+				base::writer made;
+
+				base::write_radix ( made, js_number ( first ), static_cast < int32_t > ( radix ) );
+				out = make_text ( *m.memory, made.get ( ), made.size ( ) );
 
 				return true;
 			}

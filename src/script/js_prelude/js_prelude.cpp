@@ -135,18 +135,6 @@ Number.parseFloat = parseFloat;
 Number.parseInt = parseInt;
 Number.prototype = {};
 Number.prototype.valueOf = function () { return this; };
-Number.prototype.toLocaleString = function () {
-  if (!isFinite(this)) return this !== this ? "NaN" : this > 0 ? "\u221e" : "-\u221e";
-  const negative = this < 0;
-  const fixed = Math.abs(this).toFixed(3).replace(/\.?0+$/, "");
-  const [whole, fraction] = fixed.split(".");
-  let grouped = "";
-  for (let i = 0; i < whole.length; i++) {
-    if (i > 0 && (whole.length - i) % 3 === 0) grouped += ",";
-    grouped += whole[i];
-  }
-  return (negative && fixed !== "0" ? "-" : "") + grouped + (fraction === undefined ? "" : "." + fraction);
-};
 
 function BigInt(value) {
   if (new.target !== undefined) throw new TypeError("BigInt is not a constructor");
@@ -155,17 +143,6 @@ function BigInt(value) {
 BigInt.prototype = {};
 BigInt.prototype.toString = function (radix) { return __big_text__(this, radix); };
 BigInt.prototype.valueOf = function () { return this; };
-BigInt.prototype.toLocaleString = function () {
-  const text = __big_text__(this, 10);
-  const negative = text.startsWith("-");
-  const digits = negative ? text.slice(1) : text;
-  let grouped = "";
-  for (let i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 === 0) grouped += ",";
-    grouped += digits[i];
-  }
-  return (negative ? "-" : "") + grouped;
-};
 BigInt.asUintN = function (bits, value) {
   const size = 2n ** BigInt(bits);
   const rest = value % size;
@@ -1559,4 +1536,416 @@ function atob(text) {
   if (made === null) throw new DOMException("The string to be decoded is not correctly encoded.", "InvalidCharacterError");
   return made;
 }
+
+const __char = String.fromCharCode;
+const __nbsp = __char(0xa0);
+const __narrow = __char(0x202f);
+const __en_months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const __en_days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const __locales = {
+  en: { group: ",", decimal: ".", before: true, gap: "", and: "and", or: "or", comma: true, date: "mdy", sep: "/", pad: false, h12: true, months: __en_months, days: __en_days },
+  "en-GB": { group: ",", decimal: ".", before: true, gap: "", and: "and", or: "or", comma: false, date: "dmy", sep: "/", pad: true, h12: false, months: __en_months, days: __en_days },
+  "en-IN": { group: ",", decimal: ".", before: true, gap: "", and: "and", or: "or", comma: true, date: "dmy", sep: "/", pad: false, h12: true, months: __en_months, days: __en_days, lakh: true },
+  de: { group: ".", decimal: ",", before: false, gap: __nbsp, and: "und", or: "oder", comma: false, date: "dmy", sep: ".", pad: false, h12: false, months: ["Januar", "Februar", "M" + __char(0xe4) + "rz", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], days: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"] },
+  fr: { group: __narrow, decimal: ",", before: false, gap: __nbsp, and: "et", or: "ou", comma: false, date: "dmy", sep: "/", pad: true, h12: false, months: ["janvier", "f" + __char(0xe9) + "vrier", "mars", "avril", "mai", "juin", "juillet", "ao" + __char(0xfb) + "t", "septembre", "octobre", "novembre", "d" + __char(0xe9) + "cembre"], days: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"] },
+  es: { group: ".", decimal: ",", before: false, gap: __nbsp, and: "y", or: "o", comma: false, date: "dmy", sep: "/", pad: false, h12: false, months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], days: ["domingo", "lunes", "martes", "mi" + __char(0xe9) + "rcoles", "jueves", "viernes", "s" + __char(0xe1) + "bado"] },
+  it: { group: ".", decimal: ",", before: false, gap: __nbsp, and: "e", or: "o", comma: false, date: "dmy", sep: "/", pad: false, h12: false, months: __en_months, days: __en_days },
+  pt: { group: ".", decimal: ",", before: true, gap: __nbsp, and: "e", or: "ou", comma: false, date: "dmy", sep: "/", pad: true, h12: false, months: __en_months, days: __en_days },
+  nl: { group: ".", decimal: ",", before: true, gap: __nbsp, and: "en", or: "of", comma: false, date: "dmy", sep: "-", pad: false, h12: false, months: __en_months, days: __en_days },
+  sv: { group: __nbsp, decimal: ",", before: false, gap: __nbsp, and: "och", or: "eller", comma: false, date: "ymd", sep: "-", pad: true, h12: false, months: __en_months, days: __en_days },
+  ja: { group: ",", decimal: ".", before: true, gap: "", and: "and", or: "or", comma: true, date: "ymd", sep: "/", pad: false, h12: false, months: __en_months, days: __en_days },
+  zh: { group: ",", decimal: ".", before: true, gap: "", and: "and", or: "or", comma: true, date: "ymd", sep: "/", pad: false, h12: false, months: __en_months, days: __en_days }
+};
+
+function __canonical_locale(given) {
+  const pieces = String(given).split(/[-_]/);
+  if (pieces[0] === "" || !/^[a-zA-Z]{2,8}$/.test(pieces[0])) throw new RangeError("Incorrect locale information provided");
+  return pieces.map((piece, index) => {
+    if (index === 0) return piece.toLowerCase();
+    if (/^[a-zA-Z]{2}$/.test(piece)) return piece.toUpperCase();
+    if (/^[a-zA-Z]{4}$/.test(piece)) return piece[0].toUpperCase() + piece.slice(1).toLowerCase();
+    return piece.toLowerCase();
+  }).join("-");
+}
+
+function __locale_name(locales) {
+  const asked = Array.isArray(locales) ? locales[0] : locales;
+  if (asked === undefined) return "en-US";
+  const name = __canonical_locale(asked);
+  if (__locales[name] !== undefined) return name;
+  const language = name.split("-")[0].toLowerCase();
+  if (__locales[language] !== undefined) return name;
+  return "en-US";
+}
+
+function __locale_data(name) {
+  if (__locales[name] !== undefined) return __locales[name];
+  const language = name.split("-")[0].toLowerCase();
+  return __locales[language] !== undefined ? __locales[language] : __locales.en;
+}
+
+function __group_digits(whole, data) {
+  if (data.lakh && whole.length > 3) {
+    const tail = whole.slice(-3);
+    let head = whole.slice(0, -3);
+    const parts = [];
+    while (head.length > 2) {
+      parts.unshift(head.slice(-2));
+      head = head.slice(0, -2);
+    }
+    if (head.length > 0) parts.unshift(head);
+    return parts.join(data.group) + data.group + tail;
+  }
+  let out = "";
+  for (let i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 === 0) out += data.group;
+    out += whole[i];
+  }
+  return out;
+}
+
+const __currency_signs = { USD: "$", EUR: __char(0x20ac), GBP: __char(0xa3), JPY: __char(0xa5), CNY: "CN" + __char(0xa5), INR: __char(0x20b9), CAD: "CA$", AUD: "A$", CHF: "CHF", SEK: "SEK", KRW: __char(0x20a9), BRL: "R$", MXN: "MX$" };
+const __currency_names = { USD: ["US dollar", "US dollars"], EUR: ["euro", "euros"], GBP: ["British pound", "British pounds"], JPY: ["Japanese yen", "Japanese yen"] };
+const __local_currency_signs = { ja: { JPY: __char(0xffe5) }, zh: { CNY: __char(0xa5) }, sv: { SEK: "kr" }, "en-IN": { INR: __char(0x20b9) }, "en-CA": { CAD: "$" }, "en-AU": { AUD: "$" } };
+const __unit_marks = { kilometer: [" km"], meter: [" m"], centimeter: [" cm"], millimeter: [" mm"], mile: [" mi"], foot: [" ft"], inch: [" in"], kilogram: [" kg"], gram: [" g"], pound: [" lb"], liter: [" L"], milliliter: [" mL"], second: [" sec"], millisecond: [" ms"], minute: [" min"], hour: [" hr"], day: [" day", " days"], week: [" wk", " wks"], month: [" mth", " mths"], year: [" yr", " yrs"], byte: [" byte"], kilobyte: [" kB"], megabyte: [" MB"], gigabyte: [" GB"], terabyte: [" TB"], percent: ["%"], degree: [" deg"], celsius: [__char(0xb0) + "C"], fahrenheit: [__char(0xb0) + "F"], "kilometer-per-hour": [" km/h"], "mile-per-hour": [" mph"], "meter-per-second": [" m/s"] };
+function __unit_text(unit, size, display) {
+  if (display === "long") {
+    const words = unit.split("-per-");
+    const first = Math.abs(size) === 1 ? words[0] : words[0] + "s";
+    return " " + (words.length > 1 ? first + " per " + words[1] : first);
+  }
+  if (display === "narrow") {
+    const mark = __unit_marks[unit];
+    return mark === undefined ? " " + unit : mark[0].trim();
+  }
+  const mark = __unit_marks[unit];
+  if (mark === undefined) return " " + unit;
+  return Math.abs(size) !== 1 && mark.length > 1 ? mark[1] : mark[0];
+}
+
+class __NumberFormat {
+  constructor(locales, options) {
+    const given = options === undefined ? {} : options;
+    this.__locale = __locale_name(locales);
+    this.__data = __locale_data(this.__locale);
+    this.__style = given.style === undefined ? "decimal" : given.style;
+    this.__currency = given.currency === undefined ? undefined : String(given.currency).toUpperCase();
+    if (this.__style === "currency" && this.__currency === undefined) throw new TypeError("Currency code is required with currency style.");
+    this.__display = given.currencyDisplay === undefined ? "symbol" : given.currencyDisplay;
+    this.__notation = given.notation === undefined ? "standard" : given.notation;
+    this.__grouping = given.useGrouping === undefined ? true : given.useGrouping !== false;
+    this.__sign = given.signDisplay === undefined ? "auto" : given.signDisplay;
+    this.__unit = given.unit;
+    this.__unit_display = given.unitDisplay === undefined ? "short" : given.unitDisplay;
+    if (this.__style === "unit" && this.__unit === undefined) throw new TypeError("Unit is required with unit style.");
+    const money = this.__style === "currency" ? (this.__currency === "JPY" || this.__currency === "KRW" ? 0 : 2) : -1;
+    this.__least = given.minimumFractionDigits !== undefined ? given.minimumFractionDigits : money >= 0 ? money : 0;
+    this.__most = given.maximumFractionDigits !== undefined ? Math.max(given.maximumFractionDigits, this.__least) : money >= 0 ? Math.max(money, this.__least) : this.__style === "percent" ? Math.max(0, this.__least) : Math.max(3, this.__least);
+    this.__integers = given.minimumIntegerDigits === undefined ? 1 : given.minimumIntegerDigits;
+    this.__significant = given.maximumSignificantDigits;
+  }
+  __digits(size, big) {
+    if (big !== undefined) {
+      let whole = big;
+      while (whole.length < this.__integers) whole = "0" + whole;
+      return this.__least > 0 ? whole + "." + "0".repeat(this.__least) : whole;
+    }
+    if (this.__significant !== undefined && size !== 0) {
+      const text = Math.abs(size).toPrecision(this.__significant);
+      return Number(text).toString().includes("e") ? text : String(Number(text));
+    }
+    const fixed = Math.abs(size).toFixed(this.__most);
+    let [whole, fraction] = fixed.split(".");
+    fraction = fraction === undefined ? "" : fraction;
+    while (fraction.length > this.__least && fraction.endsWith("0")) fraction = fraction.slice(0, -1);
+    while (whole.length < this.__integers) whole = "0" + whole;
+    return fraction.length > 0 ? whole + "." + fraction : whole;
+  }
+  formatToParts(number) {
+    const data = this.__data;
+    const parts = [];
+    let size = Number(number);
+    let big = undefined;
+    if (typeof number === "bigint" && this.__style !== "percent" && this.__notation !== "compact") big = (number < 0n ? -number : number).toString();
+    else if (Math.abs(size) >= 1e21 && isFinite(size) && this.__notation !== "compact") big = BigInt(Math.abs(size) * (this.__style === "percent" ? 100 : 1)).toString();
+    if (this.__style === "percent") size *= 100;
+    const negative = size < 0 || Object.is(size, -0);
+    let suffix = "";
+    if (this.__notation === "compact" && isFinite(size) && Math.abs(size) >= 1000) {
+      const steps = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+      for (const [limit, letter] of steps) {
+        if (Math.abs(size) >= limit) {
+          size = size / limit;
+          suffix = letter;
+          break;
+        }
+      }
+      const scaled = Math.abs(size);
+      size = (size < 0 ? -1 : 1) * Number(scaled >= 100 ? scaled.toFixed(0) : scaled.toPrecision(2));
+    }
+    const zero = isFinite(size) && /^[0.]*$/.test(this.__digits(size, big));
+    const quiet = this.__sign === "never" || (zero && (this.__sign === "exceptZero" || this.__sign === "negative"));
+    const showSign = quiet ? "" : negative ? "-" : this.__sign === "always" || (this.__sign === "exceptZero" && !zero) ? "+" : "";
+    if (showSign !== "") parts.push({ type: showSign === "-" ? "minusSign" : "plusSign", value: showSign });
+    const symbol = this.__style === "currency" ? (this.__display === "code" ? this.__currency : this.__display === "name" ? "" : this.__sign_for()) : "";
+    if (symbol !== "" && data.before) {
+      parts.push({ type: "currency", value: symbol });
+      if (this.__display === "code") parts.push({ type: "literal", value: __nbsp });
+    }
+    if (!isFinite(size)) {
+      parts.push(size !== size ? { type: "nan", value: "NaN" } : { type: "infinity", value: __char(0x221e) });
+    } else {
+      const text = this.__digits(size, big);
+      const [whole, fraction] = text.split(".");
+      const grouped = this.__grouping && whole.length > (this.__locale.startsWith("es") ? 4 : 3) ? __group_digits(whole, data) : whole;
+      const chunks = grouped.split(data.group);
+      for (let i = 0; i < chunks.length; i++) {
+        if (i > 0) parts.push({ type: "group", value: data.group });
+        parts.push({ type: "integer", value: chunks[i] });
+      }
+      if (fraction !== undefined) {
+        parts.push({ type: "decimal", value: data.decimal });
+        parts.push({ type: "fraction", value: fraction });
+      }
+    }
+    if (suffix !== "") parts.push({ type: "compact", value: suffix });
+    if (this.__style === "percent") {
+      if (data.gap !== "") parts.push({ type: "literal", value: data.gap });
+      parts.push({ type: "percentSign", value: "%" });
+    }
+    if (this.__style === "unit") {
+      const mark = __unit_text(this.__unit, size, this.__unit_display);
+      if (mark.startsWith(" ")) parts.push({ type: "literal", value: " " }, { type: "unit", value: mark.slice(1) });
+      else parts.push({ type: "unit", value: mark });
+    }
+    if (symbol !== "" && !data.before) parts.push({ type: "literal", value: data.gap }, { type: "currency", value: symbol });
+    if (this.__style === "currency" && this.__display === "name") {
+      const names = __currency_names[this.__currency] ?? [this.__currency, this.__currency];
+      parts.push({ type: "literal", value: " " }, { type: "currency", value: Math.abs(size) === 1 ? names[0] : names[1] });
+    }
+    return parts;
+  }
+  __sign_for() {
+    const local = __local_currency_signs[this.__locale] ?? __local_currency_signs[this.__locale.split("-")[0]];
+    if (local !== undefined && local[this.__currency] !== undefined) return local[this.__currency];
+    return __currency_signs[this.__currency] ?? this.__currency;
+  }
+  format(number) { return this.formatToParts(number).map((part) => part.value).join(""); }
+  formatRange(start, end) { return this.format(start) + __char(0x2013) + this.format(end); }
+  resolvedOptions() {
+    return { locale: this.__locale, numberingSystem: "latn", style: this.__style, currency: this.__currency, minimumIntegerDigits: this.__integers, minimumFractionDigits: this.__least, maximumFractionDigits: this.__most, useGrouping: this.__grouping ? "auto" : false, notation: this.__notation, signDisplay: this.__sign };
+  }
+}
+
+class __DateTimeFormat {
+  constructor(locales, options) {
+    this.__locale = __locale_name(locales);
+    this.__data = __locale_data(this.__locale);
+    const given = options === undefined ? {} : options;
+    const any = ["weekday", "year", "month", "day", "hour", "minute", "second", "dateStyle", "timeStyle"].some((key) => given[key] !== undefined);
+    this.__options = any ? { ...given } : { ...given, year: "numeric", month: "numeric", day: "numeric" };
+    this.__utc = given.timeZone !== undefined && String(given.timeZone).toUpperCase() === "UTC";
+  }
+  __fields(date) {
+    const when = date === undefined ? new Date() : date instanceof Date ? date : new Date(date);
+    if (isNaN(when.getTime())) throw new RangeError("Invalid time value");
+    const utc = this.__utc;
+    return { year: utc ? when.getUTCFullYear() : when.getFullYear(), month: utc ? when.getUTCMonth() : when.getMonth(), day: utc ? when.getUTCDate() : when.getDate(), weekday: utc ? when.getUTCDay() : when.getDay(), hour: utc ? when.getUTCHours() : when.getHours(), minute: utc ? when.getUTCMinutes() : when.getMinutes(), second: utc ? when.getUTCSeconds() : when.getSeconds() };
+  }
+  formatToParts(date) {
+    const f = this.__fields(date);
+    const data = this.__data;
+    const o = { ...this.__options };
+    if (o.dateStyle !== undefined) {
+      if (o.dateStyle === "full") Object.assign(o, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      else if (o.dateStyle === "long") Object.assign(o, { year: "numeric", month: "long", day: "numeric" });
+      else if (o.dateStyle === "medium") Object.assign(o, { year: "numeric", month: "short", day: "numeric" });
+      else Object.assign(o, { year: "2-digit", month: "numeric", day: "numeric" });
+    }
+    if (o.timeStyle !== undefined) Object.assign(o, o.timeStyle === "short" ? { hour: "numeric", minute: "2-digit" } : { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    const pad = (n) => (n < 10 ? "0" + n : String(n));
+    const parts = [];
+    const add = (type, value) => parts.push({ type, value });
+    const named = o.month === "long" || o.month === "short" || o.month === "narrow";
+    const monthText = o.month === "long" ? data.months[f.month] : o.month === "short" ? data.months[f.month].slice(0, 3) : o.month === "narrow" ? data.months[f.month][0] : o.month === "2-digit" || data.pad ? pad(f.month + 1) : String(f.month + 1);
+    const dayText = o.day === "2-digit" || (data.pad && !named) ? pad(f.day) : String(f.day);
+    const yearText = o.year === "2-digit" ? pad(f.year % 100) : String(f.year);
+    if (o.weekday !== undefined) {
+      const day = data.days[f.weekday];
+      add("weekday", o.weekday === "long" ? day : o.weekday === "short" ? day.slice(0, 3) : day[0]);
+      if (o.year !== undefined || o.month !== undefined || o.day !== undefined) add("literal", ", ");
+    }
+    if (named) {
+      const english = data === __locales.en || data.months === __en_months && data.date === "mdy";
+      if (english) {
+        if (o.month !== undefined) add("month", monthText);
+        if (o.day !== undefined) { add("literal", " "); add("day", dayText); }
+        if (o.year !== undefined) { add("literal", o.day !== undefined ? ", " : " "); add("year", yearText); }
+      } else {
+        if (o.day !== undefined) { add("day", dayText); add("literal", data.sep === "." ? ". " : " "); }
+        if (o.month !== undefined) add("month", monthText);
+        if (o.year !== undefined) { add("literal", " "); add("year", yearText); }
+      }
+    } else if (o.year !== undefined || o.month !== undefined || o.day !== undefined) {
+      const order = data.date.split("");
+      const pieces = { y: ["year", yearText, o.year], m: ["month", monthText, o.month], d: ["day", dayText, o.day] };
+      let first = true;
+      for (const letter of order) {
+        const [type, value, wanted] = pieces[letter];
+        if (wanted === undefined) continue;
+        if (!first) add("literal", data.sep);
+        add(type, value);
+        first = false;
+      }
+    }
+    if (o.hour !== undefined || o.minute !== undefined || o.second !== undefined) {
+      if (parts.length > 0) add("literal", ", ");
+      const h12 = o.hour12 !== undefined ? o.hour12 : data.h12;
+      const hour = h12 ? (f.hour % 12 === 0 ? 12 : f.hour % 12) : f.hour;
+      if (o.hour !== undefined) add("hour", o.hour === "2-digit" || (!h12 && o.minute !== undefined) ? pad(hour) : String(hour));
+      if (o.minute !== undefined) { add("literal", ":"); add("minute", pad(f.minute)); }
+      if (o.second !== undefined) { add("literal", ":"); add("second", pad(f.second)); }
+      if (h12 && o.hour !== undefined) { add("literal", __narrow); add("dayPeriod", f.hour < 12 ? "AM" : "PM"); }
+    }
+    return parts;
+  }
+  format(date) { return this.formatToParts(date).map((part) => part.value).join(""); }
+  resolvedOptions() { return { locale: this.__locale, calendar: "gregory", numberingSystem: "latn", timeZone: this.__utc ? "UTC" : "local", ...this.__options }; }
+}
+
+class __Collator {
+  constructor(locales, options) {
+    const given = options === undefined ? {} : options;
+    this.__locale = __locale_name(locales);
+    this.__numeric = given.numeric === true;
+    this.__sensitivity = given.sensitivity === undefined ? "variant" : given.sensitivity;
+    this.compare = (a, b) => this.__compare(String(a), String(b));
+  }
+  __segments(a, b) {
+    if (!this.__numeric) return __collate__(a, b);
+    const left = a.match(/\d+|\D+/g) ?? [];
+    const right = b.match(/\d+|\D+/g) ?? [];
+    for (let i = 0; i < Math.min(left.length, right.length); i++) {
+      const x = left[i];
+      const y = right[i];
+      if (/^\d/.test(x) && /^\d/.test(y)) {
+        const difference = Number(x) - Number(y);
+        if (difference !== 0) return difference < 0 ? -1 : 1;
+      } else {
+        const order = __collate__(x, y);
+        if (order !== 0) return order;
+      }
+    }
+    return left.length === right.length ? 0 : left.length < right.length ? -1 : 1;
+  }
+  __compare(a, b) {
+    const bare = (text) => text.normalize("NFD").replace(/\p{M}/gu, "");
+    const order = this.__segments(bare(a).toLowerCase(), bare(b).toLowerCase());
+    if (order !== 0 || this.__sensitivity === "base") return order;
+    if (this.__sensitivity === "case") return this.__segments(bare(a), bare(b));
+    const accent = this.__segments(a.toLowerCase(), b.toLowerCase());
+    if (accent !== 0 || this.__sensitivity === "accent") return accent;
+    return this.__segments(a, b);
+  }
+  resolvedOptions() { return { locale: this.__locale, usage: "sort", sensitivity: this.__sensitivity, numeric: this.__numeric }; }
+}
+
+class __PluralRules {
+  constructor(locales, options) {
+    this.__locale = __locale_name(locales);
+    this.__type = options !== undefined && options.type === "ordinal" ? "ordinal" : "cardinal";
+  }
+  select(number) {
+    const n = Math.abs(Number(number));
+    const language = this.__locale.split("-")[0];
+    if (language === "ja" || language === "zh") return "other";
+    if (this.__type === "ordinal") {
+      if (language !== "en") return "other";
+      const tens = n % 100;
+      if (tens >= 11 && tens <= 13) return "other";
+      return n % 10 === 1 ? "one" : n % 10 === 2 ? "two" : n % 10 === 3 ? "few" : "other";
+    }
+    if (language === "fr") return n < 2 ? "one" : "other";
+    return n === 1 ? "one" : "other";
+  }
+  resolvedOptions() { return { locale: this.__locale, type: this.__type }; }
+}
+
+class __ListFormat {
+  constructor(locales, options) {
+    this.__locale = __locale_name(locales);
+    this.__data = __locale_data(this.__locale);
+    const given = options === undefined ? {} : options;
+    this.__type = given.type === undefined ? "conjunction" : given.type;
+    this.__style = given.style === undefined ? "long" : given.style;
+  }
+  format(items) {
+    const list = Array.from(items, (item) => String(item));
+    if (list.length === 0) return "";
+    if (list.length === 1) return list[0];
+    if (this.__type === "unit") return list.join(this.__style === "narrow" ? " " : ", ");
+    const word = this.__type === "disjunction" ? this.__data.or : this.__style === "long" ? this.__data.and : "&";
+    if (list.length === 2) return list[0] + " " + word + " " + list[1];
+    return list.slice(0, -1).join(", ") + (this.__data.comma && this.__type === "conjunction" ? ", " : this.__data.comma ? ", " : " ") + word + " " + list[list.length - 1];
+  }
+}
+
+class __RelativeTimeFormat {
+  constructor(locales, options) {
+    this.__locale = __locale_name(locales);
+    this.__numeric = options !== undefined && options.numeric === "auto" ? "auto" : "always";
+  }
+  format(value, unit) {
+    const name = String(unit).replace(/s$/, "");
+    const units = ["second", "minute", "hour", "day", "week", "month", "quarter", "year"];
+    if (!units.includes(name)) throw new RangeError("Invalid unit argument for format() '" + unit + "'");
+    const n = Number(value);
+    if (this.__numeric === "auto") {
+      if (n === 0) return name === "day" ? "today" : name === "second" ? "now" : "this " + name;
+      if (n === 1) return name === "day" ? "tomorrow" : "next " + name;
+      if (n === -1) return name === "day" ? "yesterday" : "last " + name;
+    }
+    const size = Math.abs(n);
+    const label = size === 1 ? name : name + "s";
+    const shown = new __NumberFormat(this.__locale).format(size);
+    return n < 0 || Object.is(n, -0) ? shown + " " + label + " ago" : "in " + shown + " " + label;
+  }
+}
+
+const Intl = {
+  NumberFormat: function (locales, options) { return new __NumberFormat(locales, options); },
+  DateTimeFormat: function (locales, options) { return new __DateTimeFormat(locales, options); },
+  Collator: function (locales, options) { return new __Collator(locales, options); },
+  PluralRules: function (locales, options) { return new __PluralRules(locales, options); },
+  ListFormat: function (locales, options) { return new __ListFormat(locales, options); },
+  RelativeTimeFormat: function (locales, options) { return new __RelativeTimeFormat(locales, options); },
+  getCanonicalLocales(locales) {
+    const names = (Array.isArray(locales) ? locales : locales === undefined ? [] : [locales]).map(__canonical_locale);
+    return names.filter((name, index) => names.indexOf(name) === index);
+  },
+  supportedValuesOf(key) {
+    if (key === "currency") return Object.keys(__currency_signs).sort();
+    if (key === "unit") return Object.keys(__unit_marks).sort();
+    if (key === "timeZone") return ["UTC"];
+    if (key === "calendar") return ["gregory"];
+    if (key === "numberingSystem") return ["latn"];
+    if (key === "collation") return ["default"];
+    throw new RangeError("Invalid key : " + key);
+  }
+};
+
+Number.prototype.toLocaleString = function (locales, options) { return new __NumberFormat(locales, options).format(Number(this)); };
+BigInt.prototype.toLocaleString = function (locales, options) { return new __NumberFormat(locales, options).format(this); };
+Date.prototype.toLocaleDateString = function (locales, options) {
+  if (isNaN(this.getTime())) return "Invalid Date";
+  return new __DateTimeFormat(locales, options === undefined ? { year: "numeric", month: "numeric", day: "numeric" } : options).format(this);
+};
+Date.prototype.toLocaleTimeString = function (locales, options) {
+  if (isNaN(this.getTime())) return "Invalid Date";
+  return new __DateTimeFormat(locales, options === undefined ? { hour: "numeric", minute: "2-digit", second: "2-digit" } : options).format(this);
+};
+Date.prototype.toLocaleString = function (locales, options) {
+  if (isNaN(this.getTime())) return "Invalid Date";
+  return new __DateTimeFormat(locales, options === undefined ? { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" } : options).format(this);
+};
 )js";

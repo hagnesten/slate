@@ -161,6 +161,36 @@ bool proof::javascript_counts_utf16_units ( ) {
 	return ok;
 }
 
+bool proof::javascript_formats_with_intl ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer numbers;
+	base::writer dates;
+	base::writer digits;
+
+	numbers.add ( "const n = 1234567.891;\nconsole.log(new Intl.NumberFormat().format(n), new Intl.NumberFormat('de-DE').format(n), new Intl.NumberFormat('en-IN').format(n), n.toLocaleString('en-US', { maximumFractionDigits: 1 }));\n" );
+	numbers.add ( "console.log(new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(-1234.5), new Intl.NumberFormat('en-US', { style: 'percent' }).format(0.256), new Intl.NumberFormat('en-US', { notation: 'compact' }).format(2500000), (12).toLocaleString('en-US', { minimumIntegerDigits: 3 }), new Intl.NumberFormat('en-US', { signDisplay: 'always' }).format(5), (-0).toLocaleString(), (1e21).toLocaleString());\n" );
+	numbers.add ( "const codes = (text) => [...text].map((c) => c.charCodeAt(0).toString(16)).join(' ');\nconsole.log(codes(new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(1.5)), codes(new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }).format(5)), codes(new Intl.NumberFormat('fr-FR').format(1234.5)));\n" );
+	numbers.add ( "console.log(new Intl.NumberFormat('en-US', { style: 'unit', unit: 'kilometer-per-hour' }).format(50), new Intl.NumberFormat('en-US', { style: 'unit', unit: 'liter', unitDisplay: 'long' }).format(2), 12345678901234567890n.toLocaleString('en-US'), new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).formatToParts(-1.5).map((p) => p.type).join());" );
+	ok = js_gives ( numbers.get ( ), "1,234,567.891 1.234.567,891 12,34,567.891 1,234,567.9\n-$1,234.50 26% 2.5M 012 +5 -0 1,000,000,000,000,000,000,000\n31 2c 35 30 a0 20ac ffe5 35 31 202f 32 33 34 2c 35\n50 km/h 2 liters 12,345,678,901,234,567,890 minusSign,currency,integer,decimal,fraction\n" ) && ok;
+	dates.add ( "const d = new Date(Date.UTC(2026, 11, 17, 15, 4, 5));\nconst utc = { timeZone: 'UTC' };\n" );
+	dates.add ( "console.log(new Intl.DateTimeFormat('en-US', utc).format(d), new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' }).format(d), new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(d), new Intl.DateTimeFormat('de-DE', utc).format(d), new Intl.DateTimeFormat('en-GB', utc).format(d));\n" );
+	dates.add ( "console.log(new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d), new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(d).replace(String.fromCharCode(0x202f), '_'));\n" );
+	dates.add ( "console.log(['b10', 'a2', 'a10', 'A1'].sort(new Intl.Collator('en', { numeric: true }).compare), new Intl.Collator('en', { sensitivity: 'base' }).compare('r\\xe9sum\\xe9', 'Resume'), new Intl.Collator('en', { sensitivity: 'accent' }).compare('a', 'A'));\n" );
+	dates.add ( "console.log(new Intl.PluralRules('en-US').select(1), [1, 2, 3, 4, 11, 21, 22, 23].map((x) => new Intl.PluralRules('en-US', { type: 'ordinal' }).select(x)).join());\n" );
+	dates.add ( "console.log(new Intl.ListFormat('en').format(['a', 'b', 'c']), new Intl.ListFormat('en', { type: 'disjunction' }).format(['a', 'b']), new Intl.ListFormat('de').format(['a', 'b', 'c']));\n" );
+	dates.add ( "console.log(new Intl.RelativeTimeFormat('en').format(3, 'day'), new Intl.RelativeTimeFormat('en').format(-1, 'hour'), new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(-1, 'day'), Intl.getCanonicalLocales(['EN-us', 'zh-hant-tw']));" );
+	ok = js_gives ( dates.get ( ), "12/17/2026 Thursday, December 17, 2026 Dec 17, 2026 17.12.2026 17/12/2026\n17. Dezember 2026 3:04_PM\n[ 'A1', 'a2', 'a10', 'b10' ] 0 0\none one,two,few,other,other,one,two,few\na, b, and c a or b a, b und c\nin 3 days 1 hour ago yesterday [ 'en-US', 'zh-Hant-TW' ]\n" ) && ok;
+	digits.add ( "console.log((1e20).toFixed(2), (1.23e21).toFixed(2), (0.1).toFixed(20), (1.005).toFixed(2), (2.5).toFixed(0), (-0.5).toFixed(0), (-1e-7).toFixed(2), (12345678901234567890).toFixed(0));\n" );
+	digits.add ( "console.log(Math.floor(255.5).toString(16), (0.5).toString(2), (255.5).toString(16), (-255.5).toString(16), (0.1).toString(2), (1e21).toString(16));" );
+	ok = js_gives ( digits.get ( ), "100000000000000000000.00 1.23e+21 0.10000000000000000555 1.00 3 -1 -0.00 12345678901234567168\nff 0.1 ff.8 -ff.8 0.0001100110011001100110011001100110011001100110011001101 3635c9adc5dea00000\n" ) && ok;
+	ok = js_fails_with ( "new Intl.NumberFormat('en', { style: 'currency' });", "TypeError: Currency code is required with currency style." ) && ok;
+	ok = js_fails_with ( "Intl.getCanonicalLocales('');", "RangeError: Incorrect locale information provided" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_the_standard_library ( ) {
 	comp::project_reset ( );
 

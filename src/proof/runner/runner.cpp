@@ -250,6 +250,7 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_runs_symbols_and_private_members", javascript_runs_symbols_and_private_members },
 	{ "javascript_runs_the_standard_library", javascript_runs_the_standard_library },
 	{ "javascript_counts_utf16_units", javascript_counts_utf16_units },
+	{ "javascript_formats_with_intl", javascript_formats_with_intl },
 	{ "scripting_examples_match", scripting_examples_match },
 	{ "code_editor_edits_text", code_editor_edits_text },
 	{ "jit_matches_the_interpreter", jit_matches_the_interpreter },
