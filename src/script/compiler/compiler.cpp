@@ -1036,6 +1036,26 @@ bool script::compile_mentions ( compiler& c, int32_t at, const char* name ) {
 	return false;
 }
 
+void script::compile_close_loops ( compiler& c, int32_t at, int32_t down_to, bool including ) {
+	if ( c.out->dialect != style::JAVASCRIPT )
+		return;
+
+	for ( int32_t i = compiler_state ( c ).loops.count ( ) - 1; i >= down_to; i-- ) {
+		int32_t slot = compiler_state ( c ).loops [ i ].closer;
+
+		if ( ( i == down_to && !including ) || slot < 0 )
+			continue;
+
+		compile_name_get ( c, at, "__close_iterator__" );
+		compiler_emit ( c, code_op::GET_LOCAL, at );
+		code_arg ( compiler_proto ( c ), slot );
+		compiler_emit ( c, code_op::CALL, at );
+		code_arg ( compiler_proto ( c ), 1 );
+		code_arg ( compiler_proto ( c ), 0 );
+		compiler_emit ( c, code_op::POP, at );
+	}
+}
+
 void script::compiler_loop_open ( compiler& c, bool choice ) {
 	function_state& state = compiler_state ( c );
 	loop_mark& mark = state.loops.emplace ( );
@@ -1103,6 +1123,9 @@ void script::compile_loop_exit ( compiler& c, int32_t at, bool leave ) {
 	}
 
 	int32_t level = compile_finals ( c, at, compiler_state ( c ).loops [ found ].tries );
+
+	compile_close_loops ( c, at, found, leave );
+
 	function_state& state = compiler_state ( c );
 
 	for ( int32_t i = state.loops [ found ].tries; i < level; i++ )
@@ -1323,6 +1346,10 @@ void script::compile_for_in ( compiler& c, int32_t at ) {
 	int32_t leave = compiler_here ( c ) - 1;
 
 	compiler_loop_open ( c, false );
+
+	if ( c.out->dialect == style::JAVASCRIPT )
+		compiler_state ( c ).loops.back ( ).closer = items;
+
 	scope_begin ( c );
 
 	if ( made.kids.count ( ) > 2 ) {
@@ -1594,6 +1621,17 @@ void script::compile_store ( compiler& c, int32_t target ) {
 		if ( c.out->dialect != style::JAVASCRIPT ) {
 			compiler_emit ( c, code_op::UNPACK, target );
 			code_arg ( compiler_proto ( c ), goal.kids.count ( ) );
+		} else {
+			bool rest = !goal.kids.empty ( ) && compiler_node ( c, goal.kids.back ( ) ).kind == node_kind::SPREAD;
+
+			compile_name_get ( c, target, "__take__" );
+			compiler_emit ( c, code_op::SWAP, target );
+			compiler_emit ( c, code_op::CONSTANT, target );
+			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( goal.kids.count ( ) - ( rest ? 1 : 0 ) ) ) );
+			compiler_emit ( c, rest ? code_op::TRUE_VALUE : code_op::FALSE_VALUE, target );
+			compiler_emit ( c, code_op::CALL, target );
+			code_arg ( compiler_proto ( c ), 3 );
+			code_arg ( compiler_proto ( c ), 0 );
 		}
 
 		int32_t held = compile_temp ( c, target, name.get ( ) );
@@ -1709,11 +1747,11 @@ void script::compile_try ( compiler& c, int32_t at ) {
 		const node& one = compiler_node ( c, kid );
 		int32_t skip = -1;
 
-		if ( !one.text.empty ( ) ) {
+		if ( !one.text.empty ( ) || ( c.out->dialect == style::JAVASCRIPT && compiler_proto ( c ).generator ) ) {
 			compiler_emit ( c, code_op::GET_LOCAL, kid );
 			code_arg ( compiler_proto ( c ), error );
 			compiler_emit ( c, code_op::MATCH, kid );
-			code_arg ( compiler_proto ( c ), compiler_text ( c, one.text.get ( ) ) );
+			code_arg ( compiler_proto ( c ), compiler_text ( c, one.text.empty ( ) ? "\x01any" : one.text.get ( ) ) );
 			skip = compiler_jump ( c, code_op::JUMP_FALSE, kid );
 		}
 
@@ -2039,6 +2077,7 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 				compile_nothing ( c, at );
 
 			compile_finals ( c, at, 0 );
+			compile_close_loops ( c, at, 0, true );
 			compiler_emit ( c, code_op::RETURN, at );
 			break;
 		case node_kind::INCLUDE:

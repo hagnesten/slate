@@ -21,6 +21,8 @@ namespace script {
 
 	int32_t py_generator_enter ( machine& m, object* state, const value& sent );
 
+	void py_generator_unwind ( machine& m, int32_t base, int32_t depth );
+
 	bool py_generator_yield ( machine& m );
 
 	bool py_generator_drain ( machine& m, const value& generator, base::list < value >& out );

@@ -81,7 +81,7 @@ bool script::vm_raise ( machine& m, const char* type, const char* message ) {
 	m.error.clear ( );
 	m.error.add ( head.get ( ) );
 	m.thrown = make_error ( *m.memory, type, message );
-	m.thrown.ref->items.push ( make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
+	map_put ( *m.memory, *m.thrown.ref, "\x01#where", make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
 	m.failed = true;
 
 	return false;
@@ -115,6 +115,17 @@ bool script::vm_throw ( machine& m, const value& error ) {
 
 		m.thrown = error;
 		m.failed = true;
+
+		return false;
+	}
+
+	if ( error.type == kind::ERROR && m.dialect == style::JAVASCRIPT ) {
+		vm_raise ( m, error.ref->held.ref->text.get ( ), error.ref->text.get ( ) );
+
+		if ( map_find_text ( *error.ref, "\x01#where" ) < 0 )
+			map_put ( *m.memory, *error.ref, "\x01#where", map_get ( *m.thrown.ref, "\x01#where" ) );
+
+		m.thrown = error;
 
 		return false;
 	}
@@ -1778,6 +1789,11 @@ bool script::vm_step ( machine& m ) {
 			bool found = false;
 
 			bool custom = py_is_exception ( error );
+
+			if ( wanted.ref->text.is ( "\x01any" ) ) {
+				vm_top ( m, 0 ) = make_bool ( !( error.type == kind::ERROR && error.ref->held.ref->text.is ( "\x01return" ) ) );
+				break;
+			}
 
 			if ( error.type == kind::ERROR || custom ) {
 				const char* have = custom ? nullptr : error.ref->held.ref->text.get ( );

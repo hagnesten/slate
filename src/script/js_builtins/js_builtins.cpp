@@ -7,7 +7,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -301,7 +301,7 @@ script::value script::js_shared_prototype ( machine& m, const value& owner ) {
 }
 
 bool script::js_listed ( const value& owner, const char* list, const value& key ) {
-	if ( ( owner.type != kind::MAP && owner.type != kind::FUNCTION ) || key.type != kind::TEXT )
+	if ( ( owner.type != kind::MAP && owner.type != kind::FUNCTION && owner.type != kind::ERROR ) || key.type != kind::TEXT )
 		return false;
 
 	int32_t at = map_find_text ( *owner.ref, list );
@@ -553,6 +553,285 @@ bool script::js_object_call ( machine& m, js which, value* args, int32_t count, 
 	}
 }
 
+int32_t script::js_hex_digit ( char one ) {
+	if ( one >= '0' && one <= '9' )
+		return one - '0';
+
+	if ( one >= 'a' && one <= 'f' )
+		return one - 'a' + 10;
+
+	if ( one >= 'A' && one <= 'F' )
+		return one - 'A' + 10;
+
+	return -1;
+}
+
+bool script::js_in_set ( char one, const char* set ) {
+	for ( int32_t i = 0; set [ i ]; i++ )
+		if ( set [ i ] == one )
+			return true;
+
+	return false;
+}
+
+bool script::js_utf8_valid ( const char* text, int32_t size ) {
+	for ( int32_t i = 0; i < size; ) {
+		uint8_t lead = static_cast < uint8_t > ( text [ i ] );
+		int32_t more = lead < 0x80 ? 0 : ( lead & 0xe0 ) == 0xc0 ? 1 : ( lead & 0xf0 ) == 0xe0 ? 2 : ( lead & 0xf8 ) == 0xf0 ? 3 : -1;
+
+		if ( more < 0 || i + more >= size + ( more == 0 ? 1 : 0 ) )
+			return false;
+
+		for ( int32_t k = 1; k <= more; k++ )
+			if ( ( static_cast < uint8_t > ( text [ i + k ] ) & 0xc0 ) != 0x80 )
+				return false;
+
+		if ( lead == 0xed && more == 2 && static_cast < uint8_t > ( text [ i + 1 ] ) >= 0xa0 )
+			return false;
+
+		i += more + 1;
+	}
+
+	return true;
+}
+
+bool script::js_codec_call ( machine& m, js which, value* args, int32_t count, value& out ) {
+	value text = js_text ( m, count > 0 ? args [ 0 ] : make_undefined ( ) );
+	int32_t mode = count > 1 ? js_int32 ( args [ 1 ] ) : 0;
+	const char* from = text.ref->text.get ( ) ? text.ref->text.get ( ) : "";
+	int32_t size = text.ref->text.size;
+	const char* digits = "0123456789ABCDEF";
+	base::writer made;
+
+	out = make_none ( );
+
+	if ( which == js::BASE64 ) {
+		const char* table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+		base::list < uint8_t > bytes;
+
+		if ( mode == 0 ) {
+			for ( int32_t i = 0; i < size; ) {
+				uint32_t code = 0;
+				int32_t used = base::next_code ( from + i, code );
+
+				if ( code > 255 || used <= 0 )
+					return true;
+
+				bytes.push ( static_cast < uint8_t > ( code ) );
+				i += used;
+			}
+
+			for ( int32_t i = 0; i < bytes.count ( ); i += 3 ) {
+				uint32_t group = static_cast < uint32_t > ( bytes [ i ] ) << 16;
+				int32_t have = bytes.count ( ) - i;
+
+				group |= have > 1 ? static_cast < uint32_t > ( bytes [ i + 1 ] ) << 8 : 0;
+				group |= have > 2 ? static_cast < uint32_t > ( bytes [ i + 2 ] ) : 0;
+				made.letter ( table [ ( group >> 18 ) & 63 ] ).letter ( table [ ( group >> 12 ) & 63 ] );
+				made.letter ( have > 1 ? table [ ( group >> 6 ) & 63 ] : '=' ).letter ( have > 2 ? table [ group & 63 ] : '=' );
+			}
+
+			out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+
+			return true;
+		}
+
+		base::writer clean;
+
+		for ( int32_t i = 0; i < size; i++ )
+			if ( !js_in_set ( from [ i ], " \t\n\f\r" ) )
+				clean.letter ( from [ i ] );
+
+		const char* code = clean.size ( ) ? clean.get ( ) : "";
+		int32_t length = clean.size ( );
+
+		if ( length % 4 == 0 && length > 0 && code [ length - 1 ] == '=' )
+			length -= length > 1 && code [ length - 2 ] == '=' ? 2 : 1;
+
+		if ( length % 4 == 1 )
+			return true;
+
+		uint32_t gathered = 0;
+		int32_t bits = 0;
+
+		for ( int32_t i = 0; i < length; i++ ) {
+			int32_t place = -1;
+
+			for ( int32_t k = 0; k < 64 && place < 0; k++ )
+				if ( table [ k ] == code [ i ] )
+					place = k;
+
+			if ( place < 0 )
+				return true;
+
+			gathered = ( gathered << 6 ) | static_cast < uint32_t > ( place );
+			bits += 6;
+
+			if ( bits >= 8 ) {
+				bits -= 8;
+
+				char letters [ 4 ];
+
+				made.add ( letters, base::put_code ( ( gathered >> bits ) & 0xffu, letters ) );
+			}
+		}
+
+		out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+
+		return true;
+	}
+
+	if ( mode == 0 || mode == 1 ) {
+		const char* keep = mode == 0 ? "-_.!~*'()" : "-_.!~*'();/?:@&=+$,#";
+
+		if ( !js_utf8_valid ( from, size ) )
+			return vm_raise ( m, "URIError", "URI malformed" );
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			char one = from [ i ];
+			bool plain = ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' ) || ( one >= '0' && one <= '9' ) || ( one != 0 && js_in_set ( one, keep ) );
+			uint8_t byte = static_cast < uint8_t > ( one );
+
+			if ( plain )
+				made.letter ( one );
+			else
+				made.letter ( '%' ).letter ( digits [ byte >> 4 ] ).letter ( digits [ byte & 15 ] );
+		}
+	} else if ( mode == 2 || mode == 3 ) {
+		for ( int32_t i = 0; i < size; i++ ) {
+			if ( from [ i ] != '%' ) {
+				made.letter ( from [ i ] );
+				continue;
+			}
+
+			int32_t high = i + 1 < size ? js_hex_digit ( from [ i + 1 ] ) : -1;
+			int32_t low = i + 2 < size ? js_hex_digit ( from [ i + 2 ] ) : -1;
+
+			if ( high < 0 || low < 0 )
+				return vm_raise ( m, "URIError", "URI malformed" );
+
+			char byte = static_cast < char > ( high * 16 + low );
+
+			if ( mode == 3 && static_cast < uint8_t > ( byte ) < 0x80 && js_in_set ( byte, ";/?:@&=+$,#" ) )
+				made.add ( from + i, 3 );
+			else
+				made.letter ( byte );
+
+			i += 2;
+		}
+
+		if ( !js_utf8_valid ( made.size ( ) ? made.get ( ) : "", made.size ( ) ) )
+			return vm_raise ( m, "URIError", "URI malformed" );
+	} else if ( mode == 4 ) {
+		for ( int32_t i = 0; i < size; ) {
+			uint32_t code = 0;
+			int32_t used = base::next_code ( from + i, code );
+			char one = static_cast < char > ( code );
+
+			i += used > 0 ? used : 1;
+
+			if ( code < 128 && ( ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' ) || ( one >= '0' && one <= '9' ) || ( one != 0 && js_in_set ( one, "@*_+-./" ) ) ) ) {
+				made.letter ( one );
+			} else if ( code < 256 ) {
+				made.letter ( '%' ).letter ( digits [ code >> 4 ] ).letter ( digits [ code & 15 ] );
+			} else {
+				uint32_t units [ 2 ] = { code, 0 };
+				int32_t pieces = 1;
+
+				if ( code >= 0x10000u ) {
+					units [ 0 ] = 0xd800u + ( ( code - 0x10000u ) >> 10 );
+					units [ 1 ] = 0xdc00u + ( ( code - 0x10000u ) & 0x3ffu );
+					pieces = 2;
+				}
+
+				for ( int32_t k = 0; k < pieces; k++ )
+					made.add ( "%u" ).letter ( digits [ ( units [ k ] >> 12 ) & 15 ] ).letter ( digits [ ( units [ k ] >> 8 ) & 15 ] ).letter ( digits [ ( units [ k ] >> 4 ) & 15 ] ).letter ( digits [ units [ k ] & 15 ] );
+			}
+		}
+	} else {
+		uint32_t waiting = 0;
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			uint32_t code = static_cast < uint8_t > ( from [ i ] );
+			int32_t span = 0;
+
+			if ( from [ i ] == '%' && i + 5 < size && from [ i + 1 ] == 'u' ) {
+				span = 6;
+
+				for ( int32_t k = 2; k < 6 && span > 0; k++ )
+					span = js_hex_digit ( from [ i + k ] ) >= 0 ? span : 0;
+			} else if ( from [ i ] == '%' && i + 2 < size ) {
+				span = js_hex_digit ( from [ i + 1 ] ) >= 0 && js_hex_digit ( from [ i + 2 ] ) >= 0 ? 3 : 0;
+			}
+
+			if ( span > 0 ) {
+				code = 0;
+
+				for ( int32_t k = span == 6 ? 2 : 1; k < span; k++ )
+					code = code * 16 + static_cast < uint32_t > ( js_hex_digit ( from [ i + k ] ) );
+
+				i += span - 1;
+			} else if ( code >= 0x80 ) {
+				made.letter ( from [ i ] );
+				continue;
+			}
+
+			if ( code >= 0xd800u && code <= 0xdbffu ) {
+				waiting = code;
+				continue;
+			}
+
+			if ( waiting && code >= 0xdc00u && code <= 0xdfffu )
+				code = 0x10000u + ( ( waiting - 0xd800u ) << 10 ) + ( code - 0xdc00u );
+
+			waiting = 0;
+
+			char letters [ 4 ];
+
+			made.add ( letters, base::put_code ( code, letters ) );
+		}
+	}
+
+	out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+
+	return true;
+}
+
+bool script::js_generator_step ( machine& m, js which, const value& generator, const value& given, value& item, bool& done ) {
+	bool ran = true;
+
+	item = make_undefined ( );
+	done = true;
+
+	if ( which == js::GENERATOR_THROW ) {
+		ran = py_generator_throw ( m, generator, given, item, done );
+	} else if ( which == js::GENERATOR_RETURN && generator.ref->role == py_generator_paused ) {
+		value signal = make_error ( *m.memory, "\x01return", "" );
+
+		map_put ( *m.memory, *signal.ref, "value", given );
+		ran = py_generator_throw ( m, generator, signal, item, done );
+	} else if ( which == js::GENERATOR_RETURN ) {
+		generator.ref->role = py_generator_done;
+		item = given;
+	} else {
+		ran = py_generator_resume ( m, generator, given, item, done );
+	}
+
+	if ( ran )
+		return true;
+
+	if ( !( m.thrown.type == kind::ERROR && m.thrown.ref->held.ref->text.is ( "\x01return" ) ) )
+		return false;
+
+	item = map_get ( *m.thrown.ref, "value" );
+	m.failed = false;
+	m.error.clear ( );
+	done = true;
+	generator.ref->role = py_generator_done;
+
+	return true;
+}
+
 bool script::js_symbol ( const value& one ) {
 	return one.type == kind::TEXT && one.ref->text.size > 0 && one.ref->text.get ( ) [ 0 ] == '\x01';
 }
@@ -602,7 +881,8 @@ script::value script::js_global_value ( machine& m, const char* name ) {
 
 bool script::js_unhandled ( machine& m, const value& reason ) {
 	base::writer shown;
-	const char* where = reason.type == kind::ERROR && reason.ref->items.count ( ) > 0 && reason.ref->items [ 0 ].type == kind::TEXT && reason.ref->items [ 0 ].ref->text.get ( ) ? reason.ref->items [ 0 ].ref->text.get ( ) : "";
+	int32_t stored = reason.type == kind::ERROR ? map_find_text ( *reason.ref, "\x01#where" ) : -1;
+	const char* where = stored >= 0 && reason.ref->items [ stored ].type == kind::TEXT && reason.ref->items [ stored ].ref->text.get ( ) ? reason.ref->items [ stored ].ref->text.get ( ) : "";
 	int32_t cut = base::find ( where, "\n" );
 
 	if ( cut < 0 )
@@ -806,6 +1086,11 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 				break;
 			}
 
+			if ( name && ( base::equal ( name, "WeakMap" ) || base::equal ( name, "WeakSet" ) ) && map_find_text ( *one.ref, "\x01#items" ) >= 0 ) {
+				out.add ( name ).add ( " { <items unknown> }" );
+				break;
+			}
+
 			if ( name && base::equal ( name, "AsyncGenerator" ) && map_find_text ( *one.ref, "__gen" ) >= 0 ) {
 				out.add ( "Object [AsyncGenerator] {}" );
 				break;
@@ -1006,7 +1291,9 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 
 			break;
 		}
-		case kind::ERROR:
+		case kind::ERROR: {
+			int32_t extra = 0;
+
 			if ( level > 0 )
 				out.letter ( '[' );
 
@@ -1015,7 +1302,24 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 			if ( level > 0 )
 				out.letter ( ']' );
 
+			for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
+				const value& key = one.ref->keys [ i ];
+
+				if ( key.type != kind::TEXT || js_symbol ( key ) )
+					continue;
+
+				bool hidden = js_listed ( one, "\x01#hidden", key );
+
+				out.add ( extra == 0 ? " { " : ", " ).add ( hidden ? "[" : "" ).add ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "" ).add ( hidden ? "]: " : ": " );
+				js_inspect_at ( m, one.ref->items [ i ], out, level + 1, current );
+				extra++;
+			}
+
+			if ( extra > 0 )
+				out.add ( " }" );
+
 			break;
+		}
 		default:
 			js_string ( m, one, out );
 			break;
@@ -1578,6 +1882,15 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
+	if ( owner.type == kind::GENERATOR && key.type == kind::TEXT && ( key.ref->text.is ( "next" ) || key.ref->text.is ( "return" ) || key.ref->text.is ( "throw" ) ) ) {
+		value maker = js_global_value ( m, key.ref->text.is ( "next" ) ? "__generator_next" : key.ref->text.is ( "return" ) ? "__generator_return" : "__generator_throw" );
+
+		if ( maker.type == kind::FUNCTION )
+			out = js_bind ( m, maker, owner );
+
+		return true;
+	}
+
 	if ( ( owner.type == kind::LIST || owner.type == kind::TEXT || owner.type == kind::GENERATOR ) && key.type == kind::TEXT && key.ref->text.is ( "\x01Symbol.iterator" ) && !js_symbol ( owner ) ) {
 		value maker = js_global_value ( m, owner.type == kind::GENERATOR ? "__self_iterator" : "__list_iterator" );
 
@@ -1623,10 +1936,19 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		return true;
 	}
 
+	if ( owner.type == kind::NATIVE && owner.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) && key.type == kind::TEXT && key.ref->text.is ( "captureStackTrace" ) ) {
+		out = js_global_value ( m, "__capture_stack" );
+
+		return true;
+	}
+
 	if ( owner.type == kind::ERROR ) {
 		value name = js_key ( m, key );
+		int32_t at = map_find ( *owner.ref, name );
 
-		if ( name.ref->text.is ( "message" ) )
+		if ( at >= 0 && !js_private ( name ) )
+			out = owner.ref->items [ at ];
+		else if ( name.ref->text.is ( "message" ) )
 			out = make_text ( *m.memory, owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" );
 		else if ( name.ref->text.is ( "name" ) )
 			out = owner.ref->held;
@@ -1754,6 +2076,21 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 			owner.ref->items.push ( make_undefined ( ) );
 
 		owner.ref->items [ static_cast < int32_t > ( place ) ] = item;
+
+		return true;
+	}
+
+	if ( owner.type == kind::ERROR ) {
+		value name = js_key ( m, key );
+
+		value said = js_text ( m, item );
+
+		if ( name.ref->text.is ( "message" ) )
+			owner.ref->text = base::text ( said.ref->text.get ( ) ? said.ref->text.get ( ) : "" );
+		else if ( name.ref->text.is ( "name" ) )
+			owner.ref->held = js_text ( m, item );
+		else
+			map_put ( *owner.ref, name, item );
 
 		return true;
 	}
@@ -1990,6 +2327,12 @@ script::js script::js_method_find ( const value& self, const char* name, bool& f
 bool script::js_method ( machine& m, int32_t self, const value& name, int32_t count ) {
 	value owner = m.stack [ self ];
 	const char* member = name.ref->text.get ( );
+
+	if ( owner.type == kind::NATIVE && owner.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) && base::equal ( member, "captureStackTrace" ) ) {
+		m.stack [ self ] = js_global_value ( m, "__capture_stack" );
+
+		return vm_call ( m, count, false, false );
+	}
 
 	if ( owner.type == kind::NATIVE && owner.ref->native == js_base + static_cast < int32_t > ( js::NUMBER ) && base::equal ( member, "isInteger" ) ) {
 		m.stack [ self ] = js_native ( *m.memory, js::NUMBER_IS_INTEGER, member );
@@ -2962,15 +3305,8 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 		if ( count < 1 || args [ 0 ].type != kind::GENERATOR )
 			return vm_raise ( m, "TypeError", "next method called on an object that is not a generator" );
 
-		if ( which == js::GENERATOR_THROW ) {
-			if ( !py_generator_throw ( m, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) )
-				return false;
-		} else if ( which == js::GENERATOR_RETURN ) {
-			args [ 0 ].ref->role = py_generator_done;
-			item = count > 1 ? args [ 1 ] : make_undefined ( );
-		} else if ( !py_generator_resume ( m, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) ) {
+		if ( !js_generator_step ( m, which, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) )
 			return false;
-		}
 
 		out = make_map ( *m.memory );
 		map_put ( *m.memory, *out.ref, "value", item );
@@ -2999,6 +3335,19 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= js::INVOKE && which <= js::CODE_POINT )
 		return js_object_call ( m, which, args, count, out );
+
+	if ( which == js::URI_CODE || which == js::BASE64 )
+		return js_codec_call ( m, which, args, count, out );
+
+	if ( which == js::CLOSE_ITERATOR ) {
+		value item;
+		bool done = true;
+
+		if ( first.type == kind::GENERATOR && first.ref->role == py_generator_paused )
+			return js_generator_step ( m, js::GENERATOR_RETURN, first, make_undefined ( ), item, done );
+
+		return true;
+	}
 
 	if ( which == js::NEW_TARGET ) {
 		out = make_undefined ( );
@@ -3158,10 +3507,17 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			value message = count > 0 && first.type != kind::UNDEFINED ? js_text ( m, first ) : make_text ( *m.memory, "" );
 
 			base::writer where;
+			value options = count > 1 ? args [ 1 ] : make_undefined ( );
 
 			vm_locate ( m, where );
 			out = make_error ( *m.memory, text, message.ref->text.get ( ) ? message.ref->text.get ( ) : "" );
-			out.ref->items.push ( make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
+			map_put ( *m.memory, *out.ref, "\x01#where", make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
+
+			if ( options.type == kind::MAP && map_find_text ( *options.ref, "cause" ) >= 0 ) {
+				map_put ( *m.memory, *out.ref, "cause", options.ref->items [ map_find_text ( *options.ref, "cause" ) ] );
+				js_list_add ( m, out, "\x01#hidden", make_text ( *m.memory, "cause" ) );
+			}
+
 			return true;
 		}
 		case js::KEYS_OF:
@@ -3194,7 +3550,7 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 				return true;
 			}
 
-			if ( first.type != kind::MAP && first.type != kind::FUNCTION ) {
+			if ( first.type != kind::MAP && first.type != kind::FUNCTION && first.type != kind::ERROR ) {
 				if ( nullish ( first ) )
 					return vm_raise ( m, "TypeError", "Cannot convert undefined or null to object" );
 

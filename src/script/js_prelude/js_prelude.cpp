@@ -518,14 +518,39 @@ function __list_iterator() {
 }
 
 function __self_iterator() { return this; }
+function __generator_next(value) { return this.next(value); }
+function __generator_return(value) { return this.return(value); }
+function __generator_throw(error) { return this.throw(error); }
 
 function* __iterate_object(iterator) {
-  while (true) {
-    const step = iterator.next();
-    if (step === null || typeof step !== "object") throw new TypeError("Iterator result " + String(step) + " is not an object");
-    if (step.done) return step.value;
-    yield step.value;
+  let open = false;
+  try {
+    while (true) {
+      const step = iterator.next();
+      if (step === null || typeof step !== "object") throw new TypeError("Iterator result " + String(step) + " is not an object");
+      if (step.done) return step.value;
+      open = true;
+      yield step.value;
+      open = false;
+    }
+  } finally {
+    if (open && typeof iterator.return === "function") iterator.return();
   }
+}
+
+function __take__(source, count, rest) {
+  if (Array.isArray(source)) return source;
+  if (source === null || source === undefined || typeof source[Symbol.iterator] !== "function") throw new TypeError(String(source) + " is not iterable");
+  if (typeof source === "string") return [...source];
+  const iterator = source[Symbol.iterator]();
+  const out = [];
+  while (rest || out.length < count) {
+    const step = iterator.next();
+    if (step.done) return out;
+    out.push(step.value);
+  }
+  if (typeof iterator.return === "function") iterator.return();
+  return out;
 }
 
 function __class_init__(made, ...blocks) {
@@ -853,16 +878,58 @@ const app = {
 const __jobs = [];
 const __unhandled = [];
 
+const __timers = [];
+let __timer_count = 0;
+let __timer_now = 0;
+
+function __timer_add(callback, delay, given, repeat, immediate) {
+  if (typeof callback !== "function") throw new TypeError("The \"callback\" argument must be of type function. Received " + (callback === null ? "null" : typeof callback));
+  const wait = immediate ? 0 : Math.max(1, Math.trunc(Number(delay)) || 1);
+  __timer_count++;
+  __timers.push({ id: __timer_count, due: __timer_now + wait, order: __timer_count, callback, given, repeat, wait });
+  return __timer_count;
+}
+
+function setTimeout(callback, delay, ...given) { return __timer_add(callback, delay, given, false, false); }
+function setInterval(callback, delay, ...given) { return __timer_add(callback, delay, given, true, false); }
+function setImmediate(callback, ...given) { return __timer_add(callback, 0, given, false, true); }
+function clearTimeout(id) {
+  const at = __timers.findIndex((timer) => timer.id === id);
+  if (at >= 0) __timers.splice(at, 1);
+}
+function clearInterval(id) { clearTimeout(id); }
+function clearImmediate(id) { clearTimeout(id); }
+
 function __drain() {
   let ran = 0;
-  while (__jobs.length > 0 && ran < 1000000) {
-    const job = __jobs.shift();
-    job();
+  while (ran < 1000000) {
+    while (__jobs.length > 0 && ran < 1000000) {
+      const job = __jobs.shift();
+      job();
+      ran++;
+    }
+    const left = __unhandled.filter((p) => !p.__handled);
+    __unhandled.length = 0;
+    if (left.length > 0) return { __unhandled: left[0].__value };
+    if (__timers.length === 0) break;
+    let next = 0;
+    for (let i = 1; i < __timers.length; i++) {
+      const one = __timers[i];
+      const best = __timers[next];
+      if (one.due < best.due || (one.due === best.due && one.order < best.order)) next = i;
+    }
+    const timer = __timers[next];
+    __timer_now = Math.max(__timer_now, timer.due);
+    if (timer.repeat) {
+      __timer_count++;
+      timer.due = __timer_now + timer.wait;
+      timer.order = __timer_count;
+    } else {
+      __timers.splice(next, 1);
+    }
+    timer.callback(...timer.given);
     ran++;
   }
-  const left = __unhandled.filter((p) => !p.__handled);
-  __unhandled.length = 0;
-  if (left.length > 0) return { __unhandled: left[0].__value };
   return ran;
 }
 
@@ -1145,4 +1212,122 @@ class AsyncGenerator {
 }
 
 function __async_generator(gen) { return new AsyncGenerator(gen); }
+
+function __capture_stack(target) {
+  if (target !== null && typeof target === "object") target.stack = String(target);
+}
+
+class DOMException extends Error {
+  constructor(message, name) {
+    super(message === undefined ? "" : String(message));
+    this.name = name === undefined ? "Error" : String(name);
+  }
+}
+
+class WeakMap {
+  #items = new Map();
+  constructor(entries) {
+    if (entries !== undefined && entries !== null) for (const [key, value] of entries) this.set(key, value);
+  }
+  #check(key) {
+    if (key === null || (typeof key !== "object" && typeof key !== "function" && typeof key !== "symbol")) throw new TypeError("Invalid value used as weak map key");
+  }
+  get(key) { return this.#items.get(key); }
+  set(key, value) {
+    this.#check(key);
+    this.#items.set(key, value);
+    return this;
+  }
+  has(key) { return this.#items.has(key); }
+  delete(key) { return this.#items.delete(key); }
+}
+
+class WeakSet {
+  #items = new Set();
+  constructor(items) {
+    if (items !== undefined && items !== null) for (const item of items) this.add(item);
+  }
+  add(item) {
+    if (item === null || (typeof item !== "object" && typeof item !== "function" && typeof item !== "symbol")) throw new TypeError("Invalid value used in weak set");
+    this.#items.add(item);
+    return this;
+  }
+  has(item) { return this.#items.has(item); }
+  delete(item) { return this.#items.delete(item); }
+}
+
+class WeakRef {
+  #target;
+  constructor(target) {
+    if (target === null || (typeof target !== "object" && typeof target !== "function" && typeof target !== "symbol")) throw new TypeError("WeakRef: invalid target");
+    this.#target = target;
+  }
+  deref() { return this.#target; }
+}
+
+class FinalizationRegistry {
+  #cleanup;
+  constructor(cleanup) {
+    if (typeof cleanup !== "function") throw new TypeError("FinalizationRegistry: cleanup must be callable");
+    this.#cleanup = cleanup;
+  }
+  register(target, held, token) {}
+  unregister(token) { return false; }
+}
+
+function structuredClone(value) {
+  const seen = new Map();
+  const copy = (item) => {
+    if (typeof item === "function" || typeof item === "symbol") throw new DOMException(String(item) + " could not be cloned.", "DataCloneError");
+    if (item === null || typeof item !== "object") return item;
+    if (seen.has(item)) return seen.get(item);
+    if (Array.isArray(item)) {
+      const out = [];
+      seen.set(item, out);
+      for (const each of item) out.push(copy(each));
+      return out;
+    }
+    if (item instanceof Date) return new Date(item.getTime());
+    if (item instanceof Map) {
+      const out = new Map();
+      seen.set(item, out);
+      for (const [key, each] of item) out.set(copy(key), copy(each));
+      return out;
+    }
+    if (item instanceof Set) {
+      const out = new Set();
+      seen.set(item, out);
+      for (const each of item) out.add(copy(each));
+      return out;
+    }
+    if (item instanceof Error) {
+      const out = new Error(item.message);
+      out.name = item.name;
+      return out;
+    }
+    if (typeof item.source === "string" && typeof item.flags === "string" && typeof item.test === "function") return new RegExp(item.source, item.flags);
+    const out = {};
+    seen.set(item, out);
+    for (const key of Object.keys(item)) out[key] = copy(item[key]);
+    return out;
+  };
+  return copy(value);
+}
+
+function encodeURIComponent(text) { return __uri__(String(text), 0); }
+function encodeURI(text) { return __uri__(String(text), 1); }
+function decodeURIComponent(text) { return __uri__(String(text), 2); }
+function decodeURI(text) { return __uri__(String(text), 3); }
+function escape(text) { return __uri__(String(text), 4); }
+function unescape(text) { return __uri__(String(text), 5); }
+function btoa(text) {
+  const made = __base64__(String(text), 0);
+  if (made === null) throw new DOMException("Invalid character", "InvalidCharacterError");
+  return made;
+}
+function atob(text) {
+  const made = __base64__(String(text), 1);
+  if (made === null) throw new DOMException("The string to be decoded is not correctly encoded.", "InvalidCharacterError");
+  return made;
+}
 )js";

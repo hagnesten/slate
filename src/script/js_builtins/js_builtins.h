@@ -140,6 +140,9 @@ namespace script {
 		LOCKED,
 		FROM_CODES,
 		CODE_POINT,
+		URI_CODE,
+		BASE64,
+		CLOSE_ITERATOR,
 		COUNT
 	};
 
@@ -186,6 +189,16 @@ namespace script {
 	bool js_enumerable ( const value& owner, const value& key );
 
 	bool js_object_call ( machine& m, js which, value* args, int32_t count, value& out );
+
+	bool js_codec_call ( machine& m, js which, value* args, int32_t count, value& out );
+
+	bool js_utf8_valid ( const char* text, int32_t size );
+
+	bool js_in_set ( char one, const char* set );
+
+	int32_t js_hex_digit ( char one );
+
+	bool js_generator_step ( machine& m, js which, const value& generator, const value& given, value& item, bool& done );
 
 	bool js_symbol ( const value& one );
 

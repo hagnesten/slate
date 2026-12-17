@@ -19,6 +19,7 @@ namespace script {
 		bool choice = false;
 		bool labeled_block = false;
 		base::text label;
+		int32_t closer = -1;
 	};
 
 	struct final_mark {
@@ -122,6 +123,8 @@ namespace script {
 	void compile_for_await ( compiler& c, int32_t at );
 
 	void compiler_loop_open ( compiler& c, bool choice );
+
+	void compile_close_loops ( compiler& c, int32_t at, int32_t down_to, bool including );
 
 	void compile_label ( compiler& c, int32_t at );
 

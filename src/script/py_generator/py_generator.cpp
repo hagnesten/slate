@@ -39,9 +39,11 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 	if ( m.frames.count ( ) >= call_limit )
 		return vm_raise ( m, "RecursionError", "maximum recursion depth exceeded" );
 
-	py_generator_enter ( m, state, sent );
+	int32_t base = py_generator_enter ( m, state, sent );
+	int32_t depth = m.frames.count ( );
 
 	if ( !vm_run ( m ) ) {
+		py_generator_unwind ( m, base, depth );
 		state->role = py_generator_done;
 
 		return false;
@@ -92,6 +94,18 @@ int32_t script::py_generator_enter ( machine& m, object* state, const value& sen
 	return base;
 }
 
+void script::py_generator_unwind ( machine& m, int32_t base, int32_t depth ) {
+	while ( !m.handlers.empty ( ) && m.handlers.back ( ).frames >= depth )
+		m.handlers.pop ( );
+
+	while ( m.frames.count ( ) >= depth ) {
+		vm_close ( m, m.frames.back ( ).base );
+		m.frames.pop ( );
+	}
+
+	m.stack.resize ( base > 0 ? base - 1 : 0 );
+}
+
 bool script::py_generator_throw ( machine& m, const value& generator, const value& error, value& out, bool& done ) {
 	object* state = generator.ref;
 
@@ -129,7 +143,9 @@ bool script::py_generator_throw ( machine& m, const value& generator, const valu
 	}
 
 	if ( !vm_run ( m ) ) {
+		py_generator_unwind ( m, base, depth );
 		state->role = py_generator_done;
+		done = true;
 
 		return false;
 	}

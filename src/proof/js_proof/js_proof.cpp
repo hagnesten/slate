@@ -135,6 +135,25 @@ bool proof::javascript_runs_the_standard_library ( ) {
 	ok = js_gives ( texts.get ( ), "c 98 Hi \xe2\x98\x83 a\\tb1 abc1 ll -1 1 -1\n1234.57 0.00012 1.2e+5 1.23e+4 0e+0 1.5e+0 -1.5e-4 11111111 1,234,567.891 5\ntrue 9007199254740991 false false false 42 0  false string\n" ) && ok;
 	ok = js_gives ( objects.get ( ), "hi ann true true [ 'shown' ] 42 10 {\"shown\":5} { shown: 5 } [ 'secret', 'shown', 'twice' ]\n{ value: 42, writable: false, enumerable: false, configurable: false } { value: 1, writable: true, enumerable: true, configurable: true }\n{ a: 1, list: [ 1, 2 ] } true { a: 5 } true true true false true { k: 1 } {\"odd\":[1,3],\"even\":[2]}\n[object Array] [object Null] true [ 2, 3 ] true\nTypeError Cannot add property 1, object is not extensible\n" ) && ok;
 	ok = js_gives ( functions.get ( ), "Hey Bo! 5 function true { a: [ 10, 20 ] } {\"b\":{\"c\":2}} {\"b\":\"x\"}\n" ) && ok;
+	base::writer errors;
+	base::writer closing;
+	base::writer services;
+
+	errors.add ( "const e = new Error('boom', { cause: 'root' });\ne.code = 42;\ntry { throw e; } catch (c) { console.log(c === e, c.code, c.cause, c.message, e); }\nconst t = new TypeError('bad');\nt.message = 'changed';\n" );
+	errors.add ( "console.log(String(t), Object.keys(e), typeof Error.captureStackTrace);\nfunction* h() { try { yield 1; } catch (x) { console.log('never'); } finally { yield 'from finally'; } }\nconst it = h();\nit.next();\nconsole.log(it.return(5), it.next());" );
+	closing.add ( "function* g(tag) { try { yield 1; yield 2; } finally { console.log('cleanup', tag); } }\nfor (const v of g('break')) { if (v === 1) break; }\nouter: for (const a of g('outer')) { for (const b of g('inner')) { continue outer; } }\n" );
+	closing.add ( "function find() { for (const v of g('return')) { if (v === 2) return v; } }\nconsole.log('found', find());\nconst custom = { [Symbol.iterator]() { let n = 0; return { next: () => ({ value: n++, done: false }), return() { console.log('custom closed'); return { done: true }; } }; } };\n" );
+	closing.add ( "for (const v of custom) { if (v > 1) break; }\nconst [first] = g('destructure');\nconsole.log('first', first, typeof g('x').return);" );
+	services.add ( "const wm = new WeakMap();\nconst key = {};\nwm.set(key, 'v');\nconsole.log(wm.get(key), wm.has({}), wm, new WeakSet([key]).has(key), new WeakRef(key).deref() === key);\n" );
+	services.add ( "const original = { a: [1, { b: 2 }], d: new Date(0), m: new Map([['k', 1]]) };\noriginal.self = original;\nconst cloned = structuredClone(original);\nconsole.log(cloned.a[1].b, cloned.a !== original.a, cloned.self === cloned, cloned.d.getTime(), cloned.m.get('k'));\n" );
+	services.add ( "console.log(encodeURIComponent('a b&c/\xc3\xa9'), encodeURI('http://x.com/a b?q=1#h'), decodeURIComponent('a%20b%26%C3%A9'), decodeURI('%3Fa%20b'), escape('a b+\xc3\xa9'), unescape('%u00e9%20x'), btoa('hello'), atob(' aGk '));\n" );
+	services.add ( "console.log('sync');\nsetTimeout(() => console.log('timeout 10'), 10);\nconst iv = setInterval(() => console.log('interval'), 3);\nsetTimeout(() => { clearInterval(iv); console.log('cleared'); }, 8);\nsetTimeout((a, b) => console.log('args', a, b), 1, 'x', 'y');\nPromise.resolve().then(() => console.log('micro'));" );
+	ok = js_gives ( errors.get ( ), "true 42 root boom Error: boom { [cause]: 'root', code: 42 }\nTypeError: changed [ 'code' ] function\n{ value: 'from finally', done: false } { value: 5, done: true }\n" ) && ok;
+	ok = js_gives ( closing.get ( ), "cleanup break\ncleanup inner\ncleanup inner\ncleanup outer\ncleanup return\nfound 2\ncustom closed\ncleanup destructure\nfirst 1 function\n" ) && ok;
+	ok = js_gives ( services.get ( ), "v false WeakMap { <items unknown> } true true\n2 true true 0 1\na%20b%26c%2F%C3%A9 http://x.com/a%20b?q=1#h a b&\xc3\xa9 %3Fa b a%20b+%E9 \xc3\xa9 x aGVsbG8= hi\nsync\nmicro\nargs x y\ninterval\ninterval\ncleared\ntimeout 10\n" ) && ok;
+	ok = js_fails_with ( "decodeURIComponent('%E0%A4%A');", "URIError: URI malformed" ) && ok;
+	ok = js_fails_with ( "structuredClone(() => 1);", "DataCloneError" ) && ok;
+	ok = js_fails_with ( "new WeakMap().set(1, 2);", "TypeError: Invalid value used as weak map key" ) && ok;
 	ok = js_fails_with ( "new Array(-1);", "RangeError: Invalid array length" ) && ok;
 	ok = js_fails_with ( "(1).toPrecision(0);", "RangeError: toPrecision() argument must be between 1 and 100" ) && ok;
 	ok = js_fails_with ( "String.fromCodePoint(-1);", "RangeError: Invalid code point -1" ) && ok;
@@ -200,7 +219,7 @@ bool proof::javascript_runs_async ( ) {
 	ok = js_gives ( combinators.get ( ), "start\nend of script Promise { 4 } Promise { <pending> }\nrejected late\nwith 9\nfinally\ndone\nAggregateError true [ 1, 2 ] All promises were rejected\ncaught nope\ndouble 42\nboxed\nall [1,2,3]\nsettled fulfilled,rejected\nrace first\nsum 5\n" ) && ok;
 	ok = js_gives ( streams.get ( ), "10 | 20 | 30 | first | 10 | 20 | inner end | a | b | 1 | 2 | until 10 | until 20\n{ value: 10, done: false } { value: 'stop', done: true } { value: undefined, done: true }\n10 20 done:end\nf 1\ncaught RangeError stream broke\nrethrown from outside\npqo function [object AsyncGenerator] Object [AsyncGenerator] {}\nmain done\n" ) && ok;
 	ok = js_gives ( errors.get ( ), "NotFound: missing clip.mov true true false clip.mov string\nTypeError bad kind true false NotFound: missing clip.mov [ [Plain [TypeError]: bad kind] ]\ncaught NotFound missing x.wav x.wav\nwrapped true\n" ) && ok;
-	ok = js_fails_with ( "async function broken() {\n  await null;\n  throw new TypeError('lost value');\n}\nbroken();", "case.js:3:3: Uncaught (in promise) TypeError: lost value" ) && ok;
+	ok = js_fails_with ( "async function broken() {\n  await null;\n  throw new TypeError('lost value');\n}\nbroken();", "case.js:3:9: Uncaught (in promise) TypeError: lost value" ) && ok;
 	ok = js_fails_with ( "Promise.reject('plain');", "Uncaught (in promise) 'plain'" ) && ok;
 	ok = js_fails_with ( "function f() { return await 1; }", "SyntaxError: await is only valid in async functions" ) && ok;
 	ok = js_fails_with ( "function f() { for await (const x of []) {} }", "SyntaxError: for await is only valid in async functions" ) && ok;
