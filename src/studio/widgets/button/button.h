@@ -7,7 +7,8 @@ namespace studio {
 	enum class button_kind : int32_t {
 		PLAIN,
 		PRIMARY,
-		QUIET
+		QUIET,
+		IDLE
 	};
 
 	float button_width ( const char* text, draw::icon mark = draw::icon::NONE );

@@ -93,7 +93,7 @@ void workbench::tracker_buttons ( draw::rect& area, const char* const* labels, i
 
 		studio::stage_mark ( cell_id, cell );
 
-		if ( studio::button ( cell_id, cell, labels [ i ], usable [ i ] ? studio::button_kind::PLAIN : studio::button_kind::QUIET ) && usable [ i ] )
+		if ( studio::button ( cell_id, cell, labels [ i ], usable [ i ] ? studio::button_kind::PLAIN : studio::button_kind::IDLE ) && usable [ i ] )
 			pressed = i;
 	}
 }

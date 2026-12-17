@@ -178,7 +178,18 @@ int32_t studio::run ( const host::arguments& given ) {
 			field_set ( finder_now.text, find );
 		}
 
-		return capture_frame ( capture, static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) ), static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) ) ) ? 0 : 1;
+		capture_plan plan;
+		const char* spot = argument_after ( given, "--click" ) ? argument_after ( given, "--click" ) : argument_after ( given, "--pointer" );
+
+		plan.path = capture;
+		plan.width = static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) );
+		plan.height = static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) );
+		plan.pointing = spot && capture_spot ( spot, plan.x, plan.y );
+		plan.click = plan.pointing && argument_after ( given, "--click" );
+		plan.frames = static_cast < int32_t > ( argument_number ( given, "--frames", 0.0 ) );
+		plan.step = argument_number ( given, "--step", 1.0 / 60.0 );
+
+		return capture_run ( plan ) ? 0 : 1;
 	}
 
 	theme_set ( !argument_has ( given, "--light" ) );

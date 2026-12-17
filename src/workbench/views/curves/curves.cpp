@@ -183,6 +183,9 @@ void workbench::curves_view ( draw::rect area ) {
 	draw::rect reset = draw::inset ( foot, studio::px ( 8.0f ) );
 	draw::rect button = studio::cut_right ( reset, studio::button_width ( "Reset", draw::icon::NONE ) );
 
+	reset.x += studio::px ( 4.0f );
+	reset.w -= studio::px ( 4.0f );
+
 	studio::label ( reset, "Click to add, drag out to remove", draw::type_role::SMALL, studio::ink ( studio::tone::INK_FAINT ) );
 
 	if ( curve && studio::button ( studio::stage_id ( "curve_reset", id ), button, "Reset", studio::button_kind::PLAIN ) ) {
