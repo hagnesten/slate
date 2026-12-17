@@ -29,6 +29,7 @@ namespace host {
 	constexpr long call_read_at = 17;
 	constexpr long call_write_at = 18;
 	constexpr long call_stat = 262;
+	constexpr long call_random = 318;
 	constexpr long open_folder = 0200000;
 
 	long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 );
@@ -72,6 +73,7 @@ namespace host {
 	constexpr long call_file_flags = 72;
 	constexpr long call_read_link = 267;
 	constexpr long call_new_session = 112;
+	constexpr long call_random = 318;
 	constexpr long open_folder = 0200000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
@@ -120,6 +122,7 @@ namespace host {
 	constexpr long call_file_flags = 25;
 	constexpr long call_read_link = 78;
 	constexpr long call_new_session = 157;
+	constexpr long call_random = 278;
 	constexpr long open_folder = 040000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {

@@ -6,7 +6,9 @@
 #include "base/math/math.h"
 #include "base/memory/memory.h"
 #include "base/ring/ring.h"
+#include "base/sha/sha.h"
 #include "host/threads/threads.h"
+#include "host/files/files.h"
 
 void proof::share_check_inner ( void* context, int32_t first, int32_t last ) {
 	share_check& check = *static_cast < share_check* > ( context );
@@ -176,6 +178,156 @@ bool proof::math_matches_known_values ( ) {
 		return false;
 
 	return base::floor ( -1.5f ) == -2.0f && base::ceil ( 1.25f ) == 2.0f && base::round ( 2.5f ) == 3.0f && base::clamp ( 9, 0, 4 ) == 4;
+}
+
+bool proof::sha_all_match ( const uint8_t* data, int64_t size, const char* const* expected ) {
+	uint8_t digest [ 64 ];
+	int32_t sizes [ 5 ] = { 20, 28, 32, 48, 64 };
+	bool ok = true;
+
+	for ( int32_t kind = 0; kind < 5; kind++ ) {
+		base::writer text;
+
+		if ( kind == 0 )
+			base::sha1 ( data, size, digest );
+		else if ( kind < 3 )
+			base::sha256 ( data, size, digest, kind == 1 );
+		else
+			base::sha512 ( data, size, digest, kind == 3 );
+
+		for ( int32_t i = 0; i < sizes [ kind ]; i++ )
+			text.hex ( digest [ i ], 2 );
+
+		if ( !base::equal_loose ( text.get ( ), expected [ kind ] ) ) {
+			base::writer said;
+
+			said.add ( "sha digest " ).number ( kind ).add ( " of " ).number ( size ).add ( " bytes: " ).add ( text.get ( ) ).add ( "\n" );
+			host::print ( said.get ( ) );
+			ok = false;
+		}
+	}
+
+	return ok;
+}
+
+bool proof::sha_matches_known_digests ( ) {
+	const char* abc [ 5 ] = { "a9993e364706816aba3e25717850c26c9cd0d89d", "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7", "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f" };
+	const char* empty [ 5 ] = { "da39a3ee5e6b4b0d3255bfef95601890afd80709", "d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b", "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e" };
+	const char* long_line [ 5 ] = { "84983e441c3bd26ebaae4aa1f95129e5e54670f1", "75388b16512776cc5dba5da1fd890150b0c6455cb4f58b1952522525", "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1", "3391fdddfc8dc7393707a65b1b4709397cf8b1d162af05abfe8f450de5f36bc6b0455a8520bc4e6f5fe95b1fe3c8452b", "204a8fc6dda82f0a0ced7beb8e08a41657c16ef468b228a8279be331a703c33596fd15c13b1b07f9aa1d3bea57789ca031ad85c7a71dd70354ec631238ca3445" };
+	const char* million [ 5 ] = { "34aa973cd4c4daa4f61eeb2bdbad27316534016f", "20794655980c91d8bbb4c1ea97618a4bf03f42581948b2ee4ee7ad67", "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", "9d0e1809716474cb086e834e310a4a1ced149e9c00f248527972cec5704c2a5b07b8b3dc38ecc4ebae97ddd87f3d8985", "e718483d0ce769644e2e42c7bc15b4638e1f98b13b2044285632a803afa973ebde0ff244877ea60a4cb0432ce577c31beb009c5c2c49aa2e4eadb217ad8cc09b" };
+	const char* ramp [ 5 ] = { "ac2a264c8ec1f4232a40854e8239bc3a697ab1d2", "591b51555cc8c83f6951d9ec73d834d6d17865fecdb543605471a562", "f3a25aa93aa2fbba28d79260535bbd6a5eb0fc1c24a8b0f04e12b484c1dfe363", "6bee04118003cf5630ccb22cdb53f78dc079231c7d09209955dfc34234cbab03d41da198e30bf1e77ef8b289ddd794ec", "f1721f49518ee462a3d81def26d81037cd474b4254b85ad7c8f1509594d0177bbb996ee9625813852bacac108c2a72c83a8587050fec1dcda64730d6470953e6" };
+	const char* line = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
+	base::list < uint8_t > many;
+	base::list < uint8_t > steps;
+	bool ok = true;
+
+	for ( int32_t i = 0; i < 1000000; i++ )
+		many.push ( 'a' );
+
+	for ( int32_t i = 0; i < 768; i++ )
+		steps.push ( static_cast < uint8_t > ( i & 255 ) );
+
+	ok = sha_all_match ( reinterpret_cast < const uint8_t* > ( "abc" ), 3, abc ) && ok;
+	ok = sha_all_match ( reinterpret_cast < const uint8_t* > ( "" ), 0, empty ) && ok;
+	ok = sha_all_match ( reinterpret_cast < const uint8_t* > ( line ), base::length ( line ), long_line ) && ok;
+	ok = sha_all_match ( many.data ( ), many.count ( ), million ) && ok;
+	ok = sha_all_match ( steps.data ( ), steps.count ( ), ramp ) && ok;
+
+	return ok;
+}
+
+void proof::big_root ( const base::limbs& number, uint32_t degree, base::limbs& out ) {
+	base::limbs one;
+	base::limbs guess;
+	bool negative = false;
+
+	base::big_from_whole ( 1, negative, one );
+	base::big_shift_left ( one, base::big_bit_length ( number ) / degree + 1, guess );
+
+	for ( ;; ) {
+		base::limbs power = guess;
+		base::limbs quotient;
+		base::limbs rest;
+		base::limbs scaled;
+		base::limbs sum;
+		base::limbs next;
+		base::limbs factor;
+
+		for ( uint32_t k = 2; k < degree; k++ ) {
+			base::limbs grown;
+
+			base::big_multiply ( power, guess, grown );
+			power = grown;
+		}
+
+		base::big_divide ( number, power, quotient, rest );
+		base::big_from_whole ( static_cast < int64_t > ( degree - 1 ), negative, factor );
+		base::big_multiply ( guess, factor, scaled );
+		base::big_add ( scaled, quotient, sum );
+		base::big_divide_small ( sum, degree, next );
+
+		if ( base::big_compare ( next, guess ) >= 0 )
+			break;
+
+		guess = next;
+	}
+
+	out = guess;
+}
+
+uint64_t proof::low_bits ( const base::limbs& number ) {
+	uint64_t low = number.count ( ) > 0 ? number [ 0 ] : 0u;
+	uint64_t high = number.count ( ) > 1 ? number [ 1 ] : 0u;
+
+	return low | high << 32;
+}
+
+bool proof::sha_constants_come_from_primes ( ) {
+	int32_t primes [ 80 ];
+	int32_t found = 0;
+	bool ok = true;
+
+	for ( int32_t k = 2; found < 80; k++ ) {
+		bool prime = true;
+
+		for ( int32_t i = 0; i < found && primes [ i ] * primes [ i ] <= k; i++ )
+			prime = prime && k % primes [ i ] != 0;
+
+		if ( prime )
+			primes [ found++ ] = k;
+	}
+
+	for ( int32_t i = 0; i < 80; i++ ) {
+		base::limbs prime;
+		base::limbs wide;
+		base::limbs narrow;
+		base::limbs root;
+		bool negative = false;
+
+		base::big_from_whole ( primes [ i ], negative, prime );
+		base::big_shift_left ( prime, 192, wide );
+		big_root ( wide, 3, root );
+		ok = ok && low_bits ( root ) == base::sha512_steps [ i ];
+
+		if ( i < 64 ) {
+			base::big_shift_left ( prime, 96, narrow );
+			big_root ( narrow, 3, root );
+			ok = ok && static_cast < uint32_t > ( low_bits ( root ) ) == base::sha256_steps [ i ];
+		}
+
+		if ( i < 16 ) {
+			base::big_shift_left ( prime, 128, wide );
+			big_root ( wide, 2, root );
+
+			uint64_t start = low_bits ( root );
+
+			ok = ok && start == ( i < 8 ? base::sha512_start [ i ] : base::sha384_start [ i - 8 ] );
+			ok = ok && static_cast < uint32_t > ( start >> 32 ) == ( i < 8 ? base::sha256_start [ i ] : static_cast < uint32_t > ( base::sha384_start [ i - 8 ] >> 32 ) );
+			ok = ok && ( i < 8 || static_cast < uint32_t > ( start ) == base::sha224_start [ i - 8 ] );
+		}
+	}
+
+	return ok;
 }
 
 bool proof::memory_returns_every_block ( ) {

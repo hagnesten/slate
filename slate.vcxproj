@@ -89,6 +89,7 @@
     <ClCompile Include="src\base\bits\bits.cpp" />
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\digest\digest.cpp" />
+    <ClCompile Include="src\base\sha\sha.cpp" />
     <ClCompile Include="src\base\fourier\fourier.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -220,6 +221,7 @@
     <ClCompile Include="src\host\alsa\alsa.cpp" />
     <ClCompile Include="src\host\clipboard\clipboard.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
+    <ClCompile Include="src\host\entropy\entropy.cpp" />
     <ClCompile Include="src\host\cocoa\cocoa.cpp" />
     <ClCompile Include="src\host\coreaudio\coreaudio.cpp" />
     <ClCompile Include="src\host\darwin\darwin.cpp" />
@@ -480,12 +482,15 @@
     <ClCompile Include="src\script\py_text\py_text.cpp" />
     <ClCompile Include="src\script\py_extras\py_extras.cpp" />
     <ClCompile Include="src\script\py_numbers\py_numbers.cpp" />
+    <ClCompile Include="src\script\py_twister\py_twister.cpp" />
+    <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
     <ClCompile Include="src\script\py_modules\py_itertools\py_itertools.cpp" />
     <ClCompile Include="src\script\py_modules\py_functools\py_functools.cpp" />
     <ClCompile Include="src\script\py_modules\py_collections\py_collections.cpp" />
     <ClCompile Include="src\script\py_modules\py_operator\py_operator.cpp" />
     <ClCompile Include="src\script\py_modules\py_algorithms\py_algorithms.cpp" />
+    <ClCompile Include="src\script\py_modules\py_random\py_random.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -644,6 +649,7 @@
     <ClInclude Include="src\base\bits\bits.h" />
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\digest\digest.h" />
+    <ClInclude Include="src\base\sha\sha.h" />
     <ClInclude Include="src\base\fourier\fourier.h" />
     <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
@@ -777,6 +783,7 @@
     <ClInclude Include="src\host\alsa\alsa.h" />
     <ClInclude Include="src\host\clipboard\clipboard.h" />
     <ClInclude Include="src\host\clock\clock.h" />
+    <ClInclude Include="src\host\entropy\entropy.h" />
     <ClInclude Include="src\host\cocoa\cocoa.h" />
     <ClInclude Include="src\host\coreaudio\coreaudio.h" />
     <ClInclude Include="src\host\d3d11\d3d11.h" />
@@ -1076,12 +1083,15 @@
     <ClInclude Include="src\script\py_text\py_text.h" />
     <ClInclude Include="src\script\py_extras\py_extras.h" />
     <ClInclude Include="src\script\py_numbers\py_numbers.h" />
+    <ClInclude Include="src\script\py_twister\py_twister.h" />
+    <ClInclude Include="src\script\py_number_methods\py_number_methods.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
     <ClInclude Include="src\script\py_modules\py_itertools\py_itertools.h" />
     <ClInclude Include="src\script\py_modules\py_functools\py_functools.h" />
     <ClInclude Include="src\script\py_modules\py_collections\py_collections.h" />
     <ClInclude Include="src\script\py_modules\py_operator\py_operator.h" />
     <ClInclude Include="src\script\py_modules\py_algorithms\py_algorithms.h" />
+    <ClInclude Include="src\script\py_modules\py_random\py_random.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

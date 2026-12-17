@@ -6,6 +6,8 @@
 #include "script/py_text/py_text.h"
 #include "script/py_extras/py_extras.h"
 #include "script/py_numbers/py_numbers.h"
+#include "script/py_number_methods/py_number_methods.h"
+#include "script/py_twister/py_twister.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
@@ -13,7 +15,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -23,7 +25,39 @@ script::value script::py_native ( heap& memory, py which, const char* text ) {
 	made.ref->native = py_base + static_cast < int32_t > ( which );
 	made.ref->text = base::text ( text );
 
+	if ( py_type_code ( which ) && text && base::find ( text, "." ) < 0 )
+		made.ref->role = value_role_type;
+
 	return made;
+}
+
+bool script::py_type_code ( py which ) {
+	switch ( which ) {
+		case py::STR:
+		case py::INT:
+		case py::FLOAT:
+		case py::BOOL:
+		case py::LIST:
+		case py::DICT:
+		case py::TUPLE:
+		case py::RANGE:
+		case py::REVERSED:
+		case py::ENUMERATE:
+		case py::ZIP:
+		case py::MAP:
+		case py::FILTER:
+		case py::EXCEPTION:
+		case py::TYPE:
+		case py::SET:
+		case py::FROZENSET:
+		case py::SLICE:
+		case py::STATICMETHOD:
+		case py::CLASSMETHOD:
+		case py::PROPERTY:
+			return true;
+		default:
+			return false;
+	}
 }
 
 script::value script::py_global ( machine& m, const char* name ) {
@@ -114,6 +148,12 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 	} else if ( self.type == kind::MAP ) {
 		first = static_cast < int32_t > ( py::DICT_KEYS );
 		last = static_cast < int32_t > ( py::DICT_FROMKEYS );
+	} else if ( self.type == kind::INT || self.type == kind::BIG || self.type == kind::BOOL ) {
+		first = static_cast < int32_t > ( py::NUM_BIT_LENGTH );
+		last = static_cast < int32_t > ( py::NUM_CONJUGATE );
+	} else if ( self.type == kind::REAL ) {
+		first = static_cast < int32_t > ( py::NUM_AS_INTEGER_RATIO );
+		last = static_cast < int32_t > ( py::NUM_FROMHEX );
 	}
 
 	for ( int32_t i = first; i >= 0 && i <= last; i++ ) {
@@ -2442,6 +2482,23 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 
 			return true;
 		case py::TYPE: {
+			if ( given.label && base::equal ( given.label, "NoneType" ) ) {
+				if ( given.count > 0 )
+					return vm_raise ( m, "TypeError", "NoneType takes no arguments" );
+
+				out = make_none ( );
+
+				return true;
+			}
+
+			if ( given.label && !base::equal ( given.label, "type" ) ) {
+				base::writer text;
+
+				text.add ( "cannot create '" ).add ( given.label ).add ( "' instances" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
 			if ( !py_need ( m, "type", given, 1, 1 ) )
 				return false;
 
@@ -2454,8 +2511,14 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 			}
 
 			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
+			const char* label = found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ];
 
-			out = py_native ( *m.memory, found, found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ] );
+			if ( one.type == kind::NATIVE )
+				label = one.ref->role == value_role_type ? "type" : !one.ref->bound && one.ref->text.get ( ) && base::find ( one.ref->text.get ( ), "." ) > 0 ? "method_descriptor" : "builtin_function_or_method";
+			else if ( one.type == kind::FUNCTION && one.ref->bound )
+				label = "method";
+
+			out = py_native ( *m.memory, found, label );
 
 			return true;
 		}
@@ -2532,6 +2595,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	given.items = args;
 	given.count = count;
 	given.unbound = text && base::find ( text, "." ) >= 0;
+	given.label = text;
 
 	if ( m.named_native && count > 0 && args [ count - 1 ].type == kind::MAP ) {
 		given.named = &args [ count - 1 ];
@@ -2552,8 +2616,14 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::MATH_SQRT && which <= py::MATH_FMA )
 		return py_math ( m, which, given, out );
 
+	if ( which >= py::NUM_BIT_LENGTH && which <= py::NUM_FROMHEX )
+		return py_number_method ( m, which, given, out );
+
 	if ( which >= py::ASCII && which <= py::FILE_EXISTS )
 		return py_extra_call ( m, which, given, out );
+
+	if ( which >= py::MT_SEED && which <= py::MT_ENTROPY )
+		return py_twister_call ( m, which, given, out );
 
 	if ( which >= py::TYPE && which <= py::NEXT_ITEM )
 		return py_object_call ( m, which, given, out );
@@ -3257,6 +3327,18 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 					found = found || ( one.type == kind::MAP && !value_is_set ( one ) );
 				else if ( wanted == py::SET || wanted == py::FROZENSET )
 					found = found || ( value_is_set ( one ) && one.ref->frozen == ( wanted == py::FROZENSET ) );
+				else if ( wanted == py::TYPE ) {
+					const char* label = each.ref->text.get ( ) ? each.ref->text.get ( ) : "";
+
+					if ( base::equal ( label, "type" ) )
+						found = found || one.type == kind::CLASS || ( one.type == kind::NATIVE && one.ref->role == value_role_type );
+					else if ( base::equal ( label, "builtin_function_or_method" ) )
+						found = found || ( one.type == kind::NATIVE && one.ref->role != value_role_type );
+					else if ( base::equal ( label, "function" ) || base::equal ( label, "method" ) )
+						found = found || ( one.type == kind::FUNCTION && one.ref->bound == base::equal ( label, "method" ) );
+					else
+						found = found || ( one.type != kind::INSTANCE && base::equal ( type_name_in ( one, style::PYTHON ), label ) );
+				}
 			}
 
 			out = make_bool ( found );

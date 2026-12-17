@@ -251,7 +251,24 @@ bool script::same ( const value& a, const value& b ) {
 		return true;
 	}
 
-	return a.ref == b.ref;
+	return a.ref == b.ref || same_native ( a, b );
+}
+
+bool script::same_native ( const value& a, const value& b ) {
+	if ( a.type != kind::NATIVE || b.type != kind::NATIVE || !a.ref || !b.ref || a.ref->bound || b.ref->bound || a.ref->native != b.ref->native )
+		return false;
+
+	return base::equal ( a.ref->text.get ( ) ? a.ref->text.get ( ) : "", b.ref->text.get ( ) ? b.ref->text.get ( ) : "" );
+}
+
+void script::write_address ( const object* at, base::writer& out ) {
+	uint64_t place = reinterpret_cast < uint64_t > ( at );
+	int32_t digits = 1;
+
+	while ( digits < 16 && ( place >> ( digits * 4 ) ) != 0 )
+		digits++;
+
+	out.add ( "0x" ).hex ( place, digits );
 }
 
 const char* script::type_name ( const value& one ) {
@@ -385,10 +402,66 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 
 			break;
 		case kind::INSTANCE:
-			out.add ( how == style::PYTHON ? "<__main__." : "<" ).add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" ).add ( " object>" );
+			out.add ( how == style::PYTHON ? "<__main__." : "<" ).add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" );
+
+			if ( how == style::PYTHON ) {
+				out.add ( " object at " );
+				write_address ( one.ref, out );
+				out.add ( ">" );
+			} else {
+				out.add ( " object>" );
+			}
+
 			break;
 		case kind::GENERATOR:
-			out.add ( "<generator object " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( ">" );
+			out.add ( "<generator object " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" );
+
+			if ( how == style::PYTHON ) {
+				out.add ( " at " );
+				write_address ( one.ref, out );
+			}
+
+			out.add ( ">" );
+			break;
+		case kind::NATIVE:
+			if ( how != style::PYTHON ) {
+				out.add ( "<function>" );
+				break;
+			}
+
+			if ( one.ref->role == value_role_type ) {
+				out.add ( "<class '" ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "'>" );
+			} else if ( one.ref->bound ) {
+				out.add ( "<built-in method " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( " of " ).add ( type_name_in ( one.ref->held, style::PYTHON ) ).add ( " object at " );
+				write_address ( one.ref->held.ref ? one.ref->held.ref : one.ref, out );
+				out.add ( ">" );
+			} else {
+				const char* name = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+				int32_t dot = base::find ( name, "." );
+
+				if ( dot > 0 )
+					out.add ( "<method '" ).add ( name + dot + 1 ).add ( "' of '" ).add ( name, dot ).add ( "' objects>" );
+				else
+					out.add ( "<built-in function " ).add ( name ).add ( ">" );
+			}
+
+			break;
+		case kind::FUNCTION:
+			if ( how != style::PYTHON ) {
+				out.add ( "<function>" );
+				break;
+			}
+
+			if ( one.ref->bound && one.ref->held.type == kind::INSTANCE ) {
+				out.add ( "<bound method " ).add ( one.ref->held.ref->held.ref && one.ref->held.ref->held.ref->text.get ( ) ? one.ref->held.ref->held.ref->text.get ( ) : "object" ).letter ( '.' ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( " of " );
+				write_value_in ( one.ref->held, out, true, how );
+				out.add ( ">" );
+				break;
+			}
+
+			out.add ( "<function " ).add ( one.ref->text.get ( ) && one.ref->text.get ( ) [ 0 ] ? one.ref->text.get ( ) : "<lambda>" ).add ( " at " );
+			write_address ( one.ref, out );
+			out.add ( ">" );
 			break;
 		default:
 			out.add ( "<function>" );

@@ -1,5 +1,6 @@
 #include "script/py_class/py_class.h"
 #include "script/py_builtins/py_builtins.h"
+#include "script/py_number_methods/py_number_methods.h"
 #include "base/strings/strings.h"
 
 bool script::py_class_make ( machine& m, const value* args, int32_t count, value& out ) {
@@ -424,7 +425,14 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		return true;
 	}
 
-	if ( owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR ) {
+	if ( owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL ) {
+		py_number_attribute ( owner, name, out, found );
+
+		if ( found )
+			return true;
+	}
+
+	if ( owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL ) {
 		bool known = false;
 		py which = py_method_find ( owner, name, known );
 
@@ -448,6 +456,10 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			sample = make_list ( *m.memory );
 		else if ( kind_of == py::DICT )
 			sample = make_map ( *m.memory );
+		else if ( kind_of == py::INT || kind_of == py::BOOL )
+			sample = make_int ( 0 );
+		else if ( kind_of == py::FLOAT )
+			sample = make_real ( 0.0 );
 
 		if ( kind_of == py::TUPLE )
 			sample.ref->frozen = true;

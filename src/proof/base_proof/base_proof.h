@@ -1,6 +1,7 @@
 #pragma once
 
 #include "base/types/types.h"
+#include "base/bigint/bigint.h"
 
 namespace proof {
 	struct share_check {
@@ -27,6 +28,16 @@ namespace proof {
 	bool strings_parse_and_convert ( );
 
 	bool math_matches_known_values ( );
+
+	bool sha_all_match ( const uint8_t* data, int64_t size, const char* const* expected );
+
+	bool sha_matches_known_digests ( );
+
+	void big_root ( const base::limbs& number, uint32_t degree, base::limbs& out );
+
+	uint64_t low_bits ( const base::limbs& number );
+
+	bool sha_constants_come_from_primes ( );
 
 	bool memory_returns_every_block ( );
 }

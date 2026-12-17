@@ -198,6 +198,10 @@ namespace script {
 		FILE_READ,
 		FILE_WRITE,
 		FILE_EXISTS,
+		MT_SEED,
+		MT_BITS,
+		MT_RANDOM,
+		MT_ENTROPY,
 		NEXT_ITEM,
 		SET,
 		FROZENSET,
@@ -221,6 +225,13 @@ namespace script {
 		GEN_SEND,
 		GEN_THROW,
 		GEN_CLOSE,
+		NUM_BIT_LENGTH,
+		NUM_BIT_COUNT,
+		NUM_AS_INTEGER_RATIO,
+		NUM_IS_INTEGER,
+		NUM_CONJUGATE,
+		NUM_HEX,
+		NUM_FROMHEX,
 		COUNT
 	};
 
@@ -231,11 +242,14 @@ namespace script {
 		int32_t count = 0;
 		value* named = nullptr;
 		bool unbound = false;
+		const char* label = nullptr;
 	};
 
 	extern const char* const py_names [ static_cast < int32_t > ( py::COUNT ) ];
 
 	value py_native ( heap& memory, py which, const char* text );
+
+	bool py_type_code ( py which );
 
 	value py_global ( machine& m, const char* name );
 

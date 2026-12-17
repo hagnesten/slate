@@ -102,6 +102,7 @@ SOURCES = \
 	src/base/bits/bits.cpp \
 	src/base/bytes/bytes.cpp \
 	src/base/digest/digest.cpp \
+	src/base/sha/sha.cpp \
 	src/base/fourier/fourier.cpp \
 	src/base/json/json.cpp \
 	src/base/math/math.cpp \
@@ -233,6 +234,7 @@ SOURCES = \
 	src/host/alsa/alsa.cpp \
 	src/host/clipboard/clipboard.cpp \
 	src/host/clock/clock.cpp \
+	src/host/entropy/entropy.cpp \
 	src/host/cocoa/cocoa.cpp \
 	src/host/coreaudio/coreaudio.cpp \
 	src/host/darwin/darwin.cpp \
@@ -493,12 +495,15 @@ SOURCES = \
 	src/script/py_text/py_text.cpp \
 	src/script/py_extras/py_extras.cpp \
 	src/script/py_numbers/py_numbers.cpp \
+	src/script/py_twister/py_twister.cpp \
+	src/script/py_number_methods/py_number_methods.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
 	src/script/py_modules/py_itertools/py_itertools.cpp \
 	src/script/py_modules/py_functools/py_functools.cpp \
 	src/script/py_modules/py_collections/py_collections.cpp \
 	src/script/py_modules/py_operator/py_operator.cpp \
 	src/script/py_modules/py_algorithms/py_algorithms.cpp \
+	src/script/py_modules/py_random/py_random.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -657,6 +662,7 @@ HEADERS = \
 	src/base/bits/bits.h \
 	src/base/bytes/bytes.h \
 	src/base/digest/digest.h \
+	src/base/sha/sha.h \
 	src/base/fourier/fourier.h \
 	src/base/json/json.h \
 	src/base/list/list.h \
@@ -790,6 +796,7 @@ HEADERS = \
 	src/host/alsa/alsa.h \
 	src/host/clipboard/clipboard.h \
 	src/host/clock/clock.h \
+	src/host/entropy/entropy.h \
 	src/host/cocoa/cocoa.h \
 	src/host/coreaudio/coreaudio.h \
 	src/host/d3d11/d3d11.h \
@@ -1089,12 +1096,15 @@ HEADERS = \
 	src/script/py_text/py_text.h \
 	src/script/py_extras/py_extras.h \
 	src/script/py_numbers/py_numbers.h \
+	src/script/py_twister/py_twister.h \
+	src/script/py_number_methods/py_number_methods.h \
 	src/script/py_modules/py_base/py_base.h \
 	src/script/py_modules/py_itertools/py_itertools.h \
 	src/script/py_modules/py_functools/py_functools.h \
 	src/script/py_modules/py_collections/py_collections.h \
 	src/script/py_modules/py_operator/py_operator.h \
 	src/script/py_modules/py_algorithms/py_algorithms.h \
+	src/script/py_modules/py_random/py_random.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

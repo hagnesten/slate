@@ -205,6 +205,9 @@
     <Filter Include="src\base\digest">
       <UniqueIdentifier>{A239B516-A524-4579-BF29-492C0838A7C1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\sha">
+      <UniqueIdentifier>{FEAB158A-2E15-4895-8F6E-84C2D2082C8F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\fourier">
       <UniqueIdentifier>{0B2DC387-B18E-4B81-9D32-F476FF2D753D}</UniqueIdentifier>
     </Filter>
@@ -615,6 +618,9 @@
     </Filter>
     <Filter Include="src\host\clock">
       <UniqueIdentifier>{75329119-AA30-4173-9CF6-57162D0D709F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\host\entropy">
+      <UniqueIdentifier>{90CD8EA4-FF7C-4D93-B458-357EEAB31B35}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\host\cocoa">
       <UniqueIdentifier>{531CD785-33C6-4055-8B32-CF55DF9E1718}</UniqueIdentifier>
@@ -1576,6 +1582,12 @@
     <Filter Include="src\script\py_numbers">
       <UniqueIdentifier>{5E2B9D47-3C81-4A6F-B0D2-7F4E1C8A9B35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_twister">
+      <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_number_methods">
+      <UniqueIdentifier>{23E91650-7B08-404F-802E-2AD4C1DA1E7C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_base">
       <UniqueIdentifier>{9D2B5F17-3E8A-4C69-A7D4-2F1E6B8C0A53}</UniqueIdentifier>
     </Filter>
@@ -1593,6 +1605,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_algorithms">
       <UniqueIdentifier>{48B1E6C3-7D2A-4F90-9B35-E6A0C3D8F217}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_random">
+      <UniqueIdentifier>{9A16EC7A-22B3-40AA-9EA2-FCAC610457CE}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -2079,6 +2094,9 @@
     <ClCompile Include="src\base\digest\digest.cpp">
       <Filter>src\base\digest</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\sha\sha.cpp">
+      <Filter>src\base\sha</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\fourier\fourier.cpp">
       <Filter>src\base\fourier</Filter>
     </ClCompile>
@@ -2471,6 +2489,9 @@
     </ClCompile>
     <ClCompile Include="src\host\clock\clock.cpp">
       <Filter>src\host\clock</Filter>
+    </ClCompile>
+    <ClCompile Include="src\host\entropy\entropy.cpp">
+      <Filter>src\host\entropy</Filter>
     </ClCompile>
     <ClCompile Include="src\host\cocoa\cocoa.cpp">
       <Filter>src\host\cocoa</Filter>
@@ -3252,6 +3273,12 @@
     <ClCompile Include="src\script\py_numbers\py_numbers.cpp">
       <Filter>src\script\py_numbers</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_twister\py_twister.cpp">
+      <Filter>src\script\py_twister</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp">
+      <Filter>src\script\py_number_methods</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp">
       <Filter>src\script\py_modules\py_base</Filter>
     </ClCompile>
@@ -3269,6 +3296,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_algorithms\py_algorithms.cpp">
       <Filter>src\script\py_modules\py_algorithms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_random\py_random.cpp">
+      <Filter>src\script\py_modules\py_random</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -3738,6 +3768,9 @@
     <ClInclude Include="src\base\digest\digest.h">
       <Filter>src\base\digest</Filter>
     </ClInclude>
+    <ClInclude Include="src\base\sha\sha.h">
+      <Filter>src\base\sha</Filter>
+    </ClInclude>
     <ClInclude Include="src\base\fourier\fourier.h">
       <Filter>src\base\fourier</Filter>
     </ClInclude>
@@ -4136,6 +4169,9 @@
     </ClInclude>
     <ClInclude Include="src\host\clock\clock.h">
       <Filter>src\host\clock</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\entropy\entropy.h">
+      <Filter>src\host\entropy</Filter>
     </ClInclude>
     <ClInclude Include="src\host\cocoa\cocoa.h">
       <Filter>src\host\cocoa</Filter>
@@ -5034,6 +5070,12 @@
     <ClInclude Include="src\script\py_numbers\py_numbers.h">
       <Filter>src\script\py_numbers</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_twister\py_twister.h">
+      <Filter>src\script\py_twister</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_number_methods\py_number_methods.h">
+      <Filter>src\script\py_number_methods</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_modules\py_base\py_base.h">
       <Filter>src\script\py_modules\py_base</Filter>
     </ClInclude>
@@ -5051,6 +5093,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_algorithms\py_algorithms.h">
       <Filter>src\script\py_modules\py_algorithms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_random\py_random.h">
+      <Filter>src\script\py_modules\py_random</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

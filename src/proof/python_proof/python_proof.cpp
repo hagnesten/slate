@@ -199,6 +199,35 @@ bool proof::python_runs_math ( ) {
 	return ok;
 }
 
+bool proof::python_runs_random ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer code;
+
+	code.add ( "import random\nrandom.seed(42)\nprint(random.random(), random.random(), random.randint(1, 100), random.getrandbits(100), random.getrandbits(32), random.getrandbits(7))\nprint(random.choice('abcdef'), random.randrange(10), random.randrange(5, 50, 5), random.randrange(10, 0, -3), random.uniform(1, 2))\nx = list(range(10))\n" );
+	code.add ( "random.shuffle(x)\nprint(x, random.sample(range(100), 5), random.sample('abcdefgh', 3), random.sample(range(1000), 8))\nprint(random.choices('abc', k=5), random.choices('abc', weights=[1, 2, 3], k=4), random.choices([1, 2], cum_weights=[1, 5], k=3))\nprint([round(v, 10) for v in (random.gauss(), random.gauss(10, 2), random.normalvariate(), random.normalvariate(5, 0.5), random.triangular(), random.triangular(0, 10, 2), random.expovariate(2), random.lognormvariate(0, 1))])\n" );
+	code.add ( "print([round(v, 10) for v in (random.gammavariate(2.5, 1), random.gammavariate(0.5, 2), random.gammavariate(1, 3), random.betavariate(2, 3), random.vonmisesvariate(1, 4), random.paretovariate(3), random.weibullvariate(1, 1.5))])\nprint(random.binomialvariate(1, 0.3), random.binomialvariate(20, 0.2), random.binomialvariate(100, 0.4), random.binomialvariate(50, 0.9), random.binomialvariate(30, 0))\n" );
+	code.add ( "random.seed(\"hello\")\nprint(random.random(), random.randint(0, 10 ** 30))\nrandom.seed(1.5)\na = random.random()\nrandom.seed(2 ** 100 + 7)\nb = random.random()\nrandom.seed(-5)\nc = random.random()\nrandom.seed(\"hello\", version=1)\nprint(a, b, c, random.random())\nr = random.Random(7)\ns = r.getstate()\nfirst = [r.random() for _ in range(3)]\n" );
+	code.add ( "r.setstate(s)\nprint(first == [r.random() for _ in range(3)], len(s[1]), s[0], s[2], random.Random(123).sample(['red', 'blue'], counts=[4, 2], k=5))\nprint(type(random.SystemRandom().random()).__name__, 1 <= random.SystemRandom().randint(1, 6) <= 6, random.Random().random() != random.Random().random())\n" );
+	code.add ( "print((5).bit_length(), (-255).bit_length(), (2 ** 100).bit_length(), True.bit_length(), (255).bit_count(), (-7).bit_count(), int.bit_length(255))\nprint((10).as_integer_ratio(), (-2.5).as_integer_ratio(), (0.1).as_integer_ratio(), (3.0).is_integer(), (3.5).is_integer(), True.real, (5).imag, (2.5).imag, (7).denominator)\n" );
+	code.add ( "print((1.5).hex(), (0.1).hex(), (-0.0).hex(), (5e-324).hex(), float.fromhex('0x1.8p1'), float.fromhex('-0X1P-1074'), float.fromhex(' 0x10 '), float.fromhex('0x1.00000000000008p0'), float.fromhex('0x1.00000000000018p0'))\nprint(type(5) is int, type('a') is str, type(None) is type(None), isinstance(None, type(None)), type(len), type(int), type(len) is type(print), int, len, str.upper)\n" );
+	code.add ( "def f():\n    pass\nprint(type(f).__name__, isinstance(f, type(f)), type(lambda: 1) is type(f), repr(type(None)), type(None)(), type(f) is type(type)(f))" );
+	ok = py_gives ( code.get ( ), "0.6394267984578837 0.025010755222666936 36 882565121070403957190206503824 440213415 86\nf 8 10 1 1.0317826794817835\n[5, 7, 2, 9, 0, 6, 4, 8, 3, 1] [28, 57, 75, 35, 0] ['c', 'f', 'd'] [348, 284, 159, 220, 980, 781, 344, 104]\n['a', 'a', 'c', 'b', 'c'] ['c', 'c', 'c', 'b'] [2, 2, 2]\n[0.8473614233, 7.9955943515, 0.3678030123, 4.6715520984, 0.1997398019, 2.1656698378, 0.0532369173, 0.3515155003]\n[1.8947081942, 0.1230513497, 8.27745838, 0.6575674571, 1.1307892717, 1.4057207963, 0.8718502637]\n0 3 37 43 0\n0.3537754404730722 122613929955893299734890635727\n0.551763726942059 0.41604161323913513 0.6229016948897019 0.8180391270568783\nTrue 625 3 None ['red', 'red', 'blue', 'red', 'blue']\nfloat True True\n3 8 101 1 8 3 8\n(10, 1) (-5, 2) (3602879701896397, 36028797018963968) True False 1 0 0.0 1\n0x1.8000000000000p+0 0x1.999999999999ap-4 -0x0.0p+0 0x0.0000000000001p-1022 3.0 -5e-324 16.0 1.0 1.0000000000000004\nTrue True True True <class 'builtin_function_or_method'> <class 'type'> True <class 'int'> <built-in function len> <method 'upper' of 'str' objects>\nfunction True True <class 'NoneType'> None True\n" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.choice([])", "IndexError: Cannot choose from an empty sequence" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.randrange(5, 5)", "ValueError: empty range in randrange(5, 5)" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.randint(5, 1)", "ValueError: empty range in randint(5, 1)" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.sample(range(3), 5)", "ValueError: Sample larger than population or is negative" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.seed([1])", "TypeError: The only supported seed types are:" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.choices('ab', 3)", "TypeError: The number of choices must be a keyword argument: k=3" ) && ok;
+	ok = py_fails_with ( "import random\nrandom.sample({1, 2}, 1)", "TypeError: Population must be a sequence.  For dicts or sets, use sorted(d)." ) && ok;
+	ok = py_fails_with ( "float.fromhex('0x1p99999')", "OverflowError: hexadecimal value too large to represent as a float" ) && ok;
+	ok = py_fails_with ( "(5).bit_length(1)", "TypeError: int.bit_length() takes no arguments (1 given)" ) && ok;
+	ok = py_fails_with ( "type(len)()", "TypeError: cannot create 'builtin_function_or_method' instances" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

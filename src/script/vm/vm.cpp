@@ -581,7 +581,7 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 	}
 
 	if ( how == op::IS || how == op::IS_NOT ) {
-		bool identical = a.type == b.type && ( a.ref ? a.ref == b.ref : same ( a, b ) );
+		bool identical = a.type == b.type && ( a.ref ? a.ref == b.ref || same_native ( a, b ) : same ( a, b ) );
 
 		out = make_bool ( identical == ( how == op::IS ) );
 
@@ -973,7 +973,7 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		return true;
 	}
 
-	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE || owner.type == kind::FUNCTION || owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR ) ) {
+	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE || owner.type == kind::FUNCTION || owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL ) ) {
 		bool found = false;
 
 		if ( !py_attribute ( m, owner, member, out, found ) )

@@ -73,6 +73,12 @@ namespace script {
 
 	constexpr int32_t value_role_module = 10;
 
+	constexpr int32_t value_role_type = 11;
+
+	bool same_native ( const value& a, const value& b );
+
+	void write_address ( const object* at, base::writer& out );
+
 	bool value_is_set ( const value& one );
 
 	void write_set_open ( const value& one, base::writer& out );
