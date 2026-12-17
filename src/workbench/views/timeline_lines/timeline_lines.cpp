@@ -10,6 +10,7 @@
 #include "actions/registry/registry.h"
 #include "comp/property/property.h"
 #include "comp/project/project.h"
+#include "anim/expressions/run/run.h"
 #include "fx/catalog/catalog.h"
 #include "draw/strokes/strokes.h"
 #include "draw/icons/icons.h"
@@ -357,10 +358,13 @@ void workbench::timeline_property_title ( const char* name, base::writer& out ) 
 		out.letter ( c == 0 ? base::upper ( name [ c ] ) : name [ c ] == '_' ? ' ' : name [ c ] );
 }
 
-void workbench::timeline_value_text ( const comp::property& which, double time, int32_t part, base::writer& out ) {
+void workbench::timeline_value_text ( const comp::composition& in, const comp::layer& on, const comp::property& which, double time, int32_t part, base::writer& out ) {
 	float value [ 4 ] = { };
 
-	comp::property_at ( which, time, value );
+	if ( which.expression.empty ( ) )
+		comp::property_at ( which, time, value );
+	else
+		anim::property_value ( in, on, which, time, value );
 
 	float shown = value [ base::clamp ( part, 0, 3 ) ];
 
@@ -476,6 +480,61 @@ void workbench::timeline_value_scrub ( comp::composition& in, const timeline_lin
 	actions::registry_call ( "property_set", args, result, error );
 }
 
+void workbench::timeline_express_path ( const timeline_line& line, const comp::property& which, base::writer& out ) {
+	if ( line.group == timeline_group_effect )
+		out.add ( "fx" ).number ( line.item + 1 ).add ( "." );
+	else if ( line.group == timeline_group_mask )
+		out.add ( "mask" ).number ( line.item + 1 ).add ( "." );
+
+	out.add ( which.name.get ( ) );
+}
+
+void workbench::timeline_express_reference ( const comp::layer& on, const timeline_line& line, const comp::property& which, base::writer& out ) {
+	if ( line.group == timeline_group_effect || line.group == timeline_group_mask )
+		return;
+
+	out.add ( "thisComp.layer(\"" ).add ( on.name.get ( ) ).add ( "\")." );
+
+	if ( line.group == timeline_group_transform )
+		out.add ( "transform." );
+
+	out.add ( which.name.get ( ) );
+}
+
+bool workbench::timeline_express_link ( comp::composition& in, uint64_t layer, const char* property, const char* reference ) {
+	base::json args;
+	base::json result;
+	base::writer error;
+	base::writer name;
+
+	name.add ( "id:" ).number ( static_cast < int64_t > ( layer ) );
+	base::json_put ( args, "comp", in.name.get ( ) );
+	base::json_put ( args, "layer", name.get ( ) );
+	base::json_put ( args, "property", property );
+	base::json_put ( args, "expression", reference );
+
+	return actions::registry_call ( "expression_set", args, result, error );
+}
+
+void workbench::timeline_express_finish ( comp::composition& in ) {
+	if ( !timeline_now.express_from || !studio::stage_now.mouse.released )
+		return;
+
+	uint64_t from = timeline_now.express_from;
+	base::text property = timeline_now.express_property;
+
+	timeline_now.express_from = 0;
+
+	for ( const timeline_property_spot& spot : timeline_now.properties_before ) {
+		if ( spot.reference.empty ( ) || ( spot.layer == from && spot.property.is ( property.get ( ) ) ) || !draw::inside ( spot.area, studio::stage_now.mouse.x, studio::stage_now.mouse.y ) )
+			continue;
+
+		timeline_express_link ( in, from, property.get ( ), spot.reference.get ( ) );
+
+		return;
+	}
+}
+
 void workbench::timeline_property_row ( comp::composition& in, const timeline_line& line, draw::rect names, draw::rect lane, float pixels_per_second ) {
 	draw::surface& target = *studio::stage_now.target;
 	comp::layer& on = in.layers [ line.layer ];
@@ -500,6 +559,31 @@ void workbench::timeline_property_row ( comp::composition& in, const timeline_li
 		timeline_stopwatch ( in, line, *which );
 
 		return;
+	}
+
+	timeline_property_spot& spot = timeline_now.properties.emplace ( );
+	base::writer path;
+	base::writer reference;
+
+	timeline_express_path ( line, *which, path );
+	timeline_express_reference ( on, line, *which, reference );
+	spot.layer = on.id;
+	spot.property = base::text ( path.get ( ) );
+	spot.reference = base::text ( reference.get ( ) );
+	spot.area = names;
+
+	if ( !which->expression.empty ( ) ) {
+		draw::rect whip = studio::cut_left ( cells, studio::px ( 20.0f ) );
+		uint64_t whip_id = studio::stage_id ( "express_whip", id );
+		float icon = studio::px ( 14.0f );
+
+		draw::icon_draw ( target, draw::icon::WHIP, whip.x + base::floor ( ( whip.w - icon ) * 0.5f ), whip.y + base::floor ( ( whip.h - icon ) * 0.5f ), icon, studio::ink ( studio::stage_now.held == whip_id ? studio::tone::ACCENT : studio::tone::INK_SOFT ) );
+
+		if ( studio::stage_drag ( whip_id, whip ) ) {
+			timeline_now.express_from = on.id;
+			timeline_now.express_property = base::text ( path.get ( ) );
+			draw::line ( target, whip.x + whip.w * 0.5f, whip.y + whip.h * 0.5f, studio::stage_now.mouse.x, studio::stage_now.mouse.y, studio::px ( 1.5f ), studio::ink ( studio::tone::ACCENT ) );
+		}
 	}
 
 	int32_t parts = which->size == 4 ? 0 : which->size;
@@ -551,7 +635,7 @@ void workbench::timeline_property_row ( comp::composition& in, const timeline_li
 		base::writer text;
 		bool held = studio::stage_now.held == scrub;
 
-		timeline_value_text ( *which, in.time, part, text );
+		timeline_value_text ( in, on, *which, in.time, part, text );
 
 		if ( studio::stage_drag ( scrub, cell ) ) {
 			float moved = studio::stage_now.mouse.x - timeline_now.scrub_x;

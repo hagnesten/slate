@@ -12,6 +12,13 @@ namespace workbench {
 		draw::rect area;
 	};
 
+	struct timeline_property_spot {
+		uint64_t layer = 0;
+		base::text property;
+		base::text reference;
+		draw::rect area;
+	};
+
 	struct timeline_state {
 		float down = 0.0f;
 		float across = 0.0f;
@@ -24,6 +31,10 @@ namespace workbench {
 		base::list < timeline_spot > rows;
 		base::list < timeline_spot > rows_before;
 		uint64_t whip_from = 0;
+		base::list < timeline_property_spot > properties;
+		base::list < timeline_property_spot > properties_before;
+		uint64_t express_from = 0;
+		base::text express_property;
 		base::list < timeline_line > lines;
 		base::text only;
 	};

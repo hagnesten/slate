@@ -59,11 +59,19 @@ namespace workbench {
 
 	void timeline_property_title ( const char* name, base::writer& out );
 
-	void timeline_value_text ( const comp::property& which, double time, int32_t part, base::writer& out );
+	void timeline_value_text ( const comp::composition& in, const comp::layer& on, const comp::property& which, double time, int32_t part, base::writer& out );
 
 	void timeline_group_row ( comp::composition& in, const timeline_line& line, draw::rect names, draw::rect lane );
 
 	void timeline_property_row ( comp::composition& in, const timeline_line& line, draw::rect names, draw::rect lane, float pixels_per_second );
+
+	void timeline_express_path ( const timeline_line& line, const comp::property& which, base::writer& out );
+
+	void timeline_express_reference ( const comp::layer& on, const timeline_line& line, const comp::property& which, base::writer& out );
+
+	bool timeline_express_link ( comp::composition& in, uint64_t layer, const char* property, const char* reference );
+
+	void timeline_express_finish ( comp::composition& in );
 
 	void timeline_stopwatch ( comp::composition& in, const timeline_line& line, const comp::property& which );
 

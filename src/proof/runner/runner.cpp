@@ -338,6 +338,7 @@ const proof::entry proof::entries [ ] = {
 	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },
 	{ "expressions_format_text", expressions_format_text },
 	{ "expression_errors_are_listed", expression_errors_are_listed },
+	{ "expression_pick_whip_links", expression_pick_whip_links },
 	{ "expressions_link_layers", expressions_link_layers },
 	{ "expressions_loop_and_wiggle", expressions_loop_and_wiggle },
 	{ "expressions_drive_the_frame", expressions_drive_the_frame },

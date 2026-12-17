@@ -21,6 +21,8 @@ namespace proof {
 
 	bool expression_errors_are_listed ( );
 
+	bool expression_pick_whip_links ( );
+
 	bool expressions_link_layers ( );
 
 	bool expressions_loop_and_wiggle ( );

@@ -366,6 +366,8 @@ void workbench::timeline_view ( draw::rect area ) {
 
 	timeline_now.rows_before.swap ( timeline_now.rows );
 	timeline_now.rows.clear ( );
+	timeline_now.properties_before.swap ( timeline_now.properties );
+	timeline_now.properties.clear ( );
 
 	if ( open )
 		timeline_lines_build ( *open, timeline_now.lines );
@@ -492,8 +494,10 @@ void workbench::timeline_view ( draw::rect area ) {
 		studio::audit_now.loose = false;
 	}
 
-	if ( open )
+	if ( open ) {
 		timeline_whip_finish ( *open );
+		timeline_express_finish ( *open );
+	}
 
 	target.clip = kept;
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );

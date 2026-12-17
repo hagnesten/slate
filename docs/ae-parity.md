@@ -10,11 +10,11 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | --- | --- | --- | --- |
 | Effects (rows by After Effects category; the VR row stands for 13 effects) | 189 | 25 | 54 |
 | Panels and interface | 14 | 8 | 3 |
-| Timeline | 17 | 6 | 2 |
+| Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
 | Layers, keyframes, masks, text, 3D | 21 | 13 | 4 |
 | Tracking, roto, paint | 6 | 3 | 2 |
-| Expressions and scripting | 4 | 5 | 3 |
+| Expressions and scripting | 4 | 6 | 2 |
 | Plugins | 5 | 0 | 0 |
 | Project, import, render, preferences | 16 | 9 | 9 |
 
@@ -59,7 +59,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Switches column: shy, collapse/continuous rasterize, quality, effects, frame blending, motion blur, adjustment, 3D | All eight in the switches column, each a `layer_set` flag (3D through `layer_3d`) | Done |
 | Modes column: blend mode, preserve transparency, track matte | Modes column with blend mode, preserve transparency and track matte (alpha, alpha inverted, luma, luma inverted on the layer above); F4 swaps it with the switches | Done |
 | Parent pick-whip and parent column | Parent column with a pick-whip dragged onto another row, or clicked to step through layers | Done |
-| Expression pick-whip | none | Missing |
+| Expression pick-whip | A whip on every property row that has an expression; dragged onto another property row it writes `thisComp.layer("Name").transform.opacity` (or that property's path) as the expression, through `expression_set` so it is checked first and undoable; the row shows the expression's result (`expression_pick_whip_links`). [Picture](media/expression_whip.png), [light](media/expression_whip_light.png) | Done |
 | Work area bar and markers | Work area, markers | Done |
 | Comp markers and layer markers with comments and duration | Comp markers | Partial: no layer markers, durations or comments in the UI |
 | Current time indicator, scrubbable timecode | Playhead, timecode dragged sideways to scrub | Partial: timecode not typeable |
@@ -169,7 +169,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 | Expression language (JavaScript engine, ES2018+) | Expression engine with AE vocabulary | Partial: subset of JavaScript |
 | Expression methods (wiggle, loopIn/Out, valueAtTime, linear/ease, toComp, sampleImage, etc.) | Most | Partial |
 | Expression controls | Eight controls | Done |
-| Expression pick-whip, error bar, language menu | none | Missing |
+| Expression pick-whip, error bar, language menu | Pick-whip on timeline rows; a warning line above the viewer's transport names the failing expression, its layer and property, and how many more fail (`expression_errors`) | Partial: no language menu |
 | Scripting language (ExtendScript / JavaScript) with object model | Slate's own JavaScript engine (ES2020 classes, destructuring, spread, optional chaining, template literals, regular expressions, exceptions with V8's messages) with AE's `app.project` object model: compositions, solids, text and shape layers, layer names and order, transform properties, `setValue`, `setValueAtTime`, `valueAtTime`, `$.writeln`, undo groups | Partial: footage, effects, masks and text documents in the object model still to come |
 | Script UI panels (ScriptUI), dockable script panels | none | Missing |
 | Run script file, scripts menu, startup scripts | A dockable Scripts panel with an editor per language (syntax colors, line numbers, undo, indenting, clipboard), Open, Save, Run and Ctrl+Enter, output with clickable error lines; `--script` runs command files and programs in all three languages; `run_script` and `scripts_run` over MCP | Partial: no startup scripts or drop on the window yet |

@@ -2,6 +2,7 @@
 #include "anim/expressions/run/run.h"
 #include "anim/expressions/faults/faults.h"
 #include "actions/property_actions/property_actions.h"
+#include "workbench/views/timeline_lines/timeline_lines.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "actions/script/script.h"
@@ -246,6 +247,46 @@ bool proof::expression_errors_are_listed ( ) {
 	anim::fault_reset ( );
 
 	return noted && listed && cleared;
+}
+
+bool proof::expression_pick_whip_links ( ) {
+	base::writer out;
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=W width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Driver\nproperty_set property=opacity value=40\nlayer_add_solid name=Follower\nexpression_set layer=Follower property=opacity expression=\"100\"", out );
+
+	comp::composition* w = comp::project_find ( "W" );
+	comp::layer* driver = w ? comp::composition_find ( *w, "Driver" ) : nullptr;
+	comp::layer* follower = w ? comp::composition_find ( *w, "Follower" ) : nullptr;
+	const comp::property* source = driver ? anim::run_property ( *driver, "opacity" ) : nullptr;
+
+	if ( !source || !follower )
+		return false;
+
+	workbench::timeline_line line;
+	base::writer reference;
+	uint64_t id = follower->id;
+
+	line.group = workbench::timeline_group_transform;
+	workbench::timeline_express_reference ( *driver, line, *source, reference );
+
+	bool written = base::equal ( reference.get ( ), "thisComp.layer(\"Driver\").transform.opacity" );
+	bool linked = workbench::timeline_express_link ( *w, id, "opacity", reference.get ( ) );
+	bool refused = !workbench::timeline_express_link ( *w, id, "opacity", "thisComp.layer(\"Nobody\").transform.opacity" );
+
+	follower = comp::composition_find ( *w, "Follower" );
+
+	const comp::property* driven = follower ? anim::run_property ( *follower, "opacity" ) : nullptr;
+	float value [ 4 ] = { };
+
+	if ( driven )
+		anim::property_value ( *w, *follower, *driven, 0.5, value );
+
+	bool followed = driven && driven->expression.is ( reference.get ( ) ) && value [ 0 ] == 40.0f;
+
+	comp::project_reset ( );
+
+	return written && linked && refused && followed;
 }
 
 bool proof::expressions_link_layers ( ) {
