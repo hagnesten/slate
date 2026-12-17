@@ -106,6 +106,17 @@ extern "C" {
 	__declspec ( dllimport ) int32_t QueryPerformanceCounter ( int64_t* ticks );
 	__declspec ( dllimport ) int32_t QueryPerformanceFrequency ( int64_t* rate );
 	__declspec ( dllimport ) void GetSystemTimeAsFileTime ( uint64_t* time );
+	__declspec ( dllimport ) void GetSystemTimePreciseAsFileTime ( uint64_t* time );
+	__declspec ( dllimport ) int32_t FileTimeToSystemTime ( const uint64_t* time, uint16_t* out );
+	__declspec ( dllimport ) int32_t SystemTimeToFileTime ( const uint16_t* time, uint64_t* out );
+	__declspec ( dllimport ) int32_t SystemTimeToTzSpecificLocalTime ( const void* zone, const uint16_t* universal, uint16_t* local );
+	__declspec ( dllimport ) uint32_t GetCurrentDirectoryW ( uint32_t room, wchar_t* out );
+	__declspec ( dllimport ) int32_t SetCurrentDirectoryW ( const wchar_t* path );
+	__declspec ( dllimport ) int32_t MoveFileExW ( const wchar_t* from, const wchar_t* to, uint32_t flags );
+	__declspec ( dllimport ) int32_t RemoveDirectoryW ( const wchar_t* path );
+	__declspec ( dllimport ) uint32_t GetCurrentProcessId ( );
+	__declspec ( dllimport ) wchar_t* GetEnvironmentStringsW ( );
+	__declspec ( dllimport ) int32_t FreeEnvironmentStringsW ( wchar_t* block );
 	__declspec ( dllimport ) uint32_t GetTimeZoneInformation ( win32::zone_information* zone );
 	__declspec ( dllimport ) void Sleep ( uint32_t milliseconds );
 	__declspec ( dllimport ) __declspec ( noreturn ) void ExitProcess ( uint32_t code );

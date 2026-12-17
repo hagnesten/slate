@@ -224,6 +224,7 @@
     <ClCompile Include="src\host\clipboard\clipboard.cpp" />
     <ClCompile Include="src\host\clock\clock.cpp" />
     <ClCompile Include="src\host\entropy\entropy.cpp" />
+    <ClCompile Include="src\host\places\places.cpp" />
     <ClCompile Include="src\host\cocoa\cocoa.cpp" />
     <ClCompile Include="src\host\coreaudio\coreaudio.cpp" />
     <ClCompile Include="src\host\darwin\darwin.cpp" />
@@ -489,6 +490,7 @@
     <ClCompile Include="src\script\py_digest\py_digest.cpp" />
     <ClCompile Include="src\script\py_struct\py_struct.cpp" />
     <ClCompile Include="src\script\py_binascii\py_binascii.cpp" />
+    <ClCompile Include="src\script\py_system\py_system.cpp" />
     <ClCompile Include="src\script\py_twister\py_twister.cpp" />
     <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
@@ -500,6 +502,7 @@
     <ClCompile Include="src\script\py_modules\py_random\py_random.cpp" />
     <ClCompile Include="src\script\py_modules\py_hashing\py_hashing.cpp" />
     <ClCompile Include="src\script\py_modules\py_binary\py_binary.cpp" />
+    <ClCompile Include="src\script\py_modules\py_platform\py_platform.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -795,6 +798,7 @@
     <ClInclude Include="src\host\clipboard\clipboard.h" />
     <ClInclude Include="src\host\clock\clock.h" />
     <ClInclude Include="src\host\entropy\entropy.h" />
+    <ClInclude Include="src\host\places\places.h" />
     <ClInclude Include="src\host\cocoa\cocoa.h" />
     <ClInclude Include="src\host\coreaudio\coreaudio.h" />
     <ClInclude Include="src\host\d3d11\d3d11.h" />
@@ -1099,6 +1103,7 @@
     <ClInclude Include="src\script\py_digest\py_digest.h" />
     <ClInclude Include="src\script\py_struct\py_struct.h" />
     <ClInclude Include="src\script\py_binascii\py_binascii.h" />
+    <ClInclude Include="src\script\py_system\py_system.h" />
     <ClInclude Include="src\script\py_twister\py_twister.h" />
     <ClInclude Include="src\script\py_number_methods\py_number_methods.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
@@ -1110,6 +1115,7 @@
     <ClInclude Include="src\script\py_modules\py_random\py_random.h" />
     <ClInclude Include="src\script\py_modules\py_hashing\py_hashing.h" />
     <ClInclude Include="src\script\py_modules\py_binary\py_binary.h" />
+    <ClInclude Include="src\script\py_modules\py_platform\py_platform.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

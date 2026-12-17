@@ -237,6 +237,7 @@ SOURCES = \
 	src/host/clipboard/clipboard.cpp \
 	src/host/clock/clock.cpp \
 	src/host/entropy/entropy.cpp \
+	src/host/places/places.cpp \
 	src/host/cocoa/cocoa.cpp \
 	src/host/coreaudio/coreaudio.cpp \
 	src/host/darwin/darwin.cpp \
@@ -502,6 +503,7 @@ SOURCES = \
 	src/script/py_digest/py_digest.cpp \
 	src/script/py_struct/py_struct.cpp \
 	src/script/py_binascii/py_binascii.cpp \
+	src/script/py_system/py_system.cpp \
 	src/script/py_twister/py_twister.cpp \
 	src/script/py_number_methods/py_number_methods.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
@@ -513,6 +515,7 @@ SOURCES = \
 	src/script/py_modules/py_random/py_random.cpp \
 	src/script/py_modules/py_hashing/py_hashing.cpp \
 	src/script/py_modules/py_binary/py_binary.cpp \
+	src/script/py_modules/py_platform/py_platform.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -808,6 +811,7 @@ HEADERS = \
 	src/host/clipboard/clipboard.h \
 	src/host/clock/clock.h \
 	src/host/entropy/entropy.h \
+	src/host/places/places.h \
 	src/host/cocoa/cocoa.h \
 	src/host/coreaudio/coreaudio.h \
 	src/host/d3d11/d3d11.h \
@@ -1112,6 +1116,7 @@ HEADERS = \
 	src/script/py_digest/py_digest.h \
 	src/script/py_struct/py_struct.h \
 	src/script/py_binascii/py_binascii.h \
+	src/script/py_system/py_system.h \
 	src/script/py_twister/py_twister.h \
 	src/script/py_number_methods/py_number_methods.h \
 	src/script/py_modules/py_base/py_base.h \
@@ -1123,6 +1128,7 @@ HEADERS = \
 	src/script/py_modules/py_random/py_random.h \
 	src/script/py_modules/py_hashing/py_hashing.h \
 	src/script/py_modules/py_binary/py_binary.h \
+	src/script/py_modules/py_platform/py_platform.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

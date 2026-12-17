@@ -31,6 +31,8 @@ namespace proof {
 
 	bool python_packs_and_encodes ( );
 
+	bool python_reaches_the_system ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

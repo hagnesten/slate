@@ -208,6 +208,7 @@ namespace script {
 		HASH_PBKDF2,
 		STRUCT_CALL,
 		BINASCII_CALL,
+		SYSTEM_CALL,
 		NEXT_ITEM,
 		SET,
 		FROZENSET,

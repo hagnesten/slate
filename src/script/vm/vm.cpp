@@ -839,6 +839,24 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 		return true;
 	}
 
+	if ( python && key.type == kind::INSTANCE && key.ref->held.ref && key.ref->held.ref->text.is ( "slice" ) && ( from.type == kind::LIST || from.type == kind::TEXT || from.type == kind::BYTES ) ) {
+		value parts [ 4 ] = { from, make_none ( ), make_none ( ), make_none ( ) };
+		const char* names [ 3 ] = { "start", "stop", "step" };
+		py_args given;
+
+		for ( int32_t i = 0; i < 3; i++ ) {
+			int32_t at = map_find_text ( *key.ref, names [ i ] );
+
+			if ( at >= 0 )
+				parts [ i + 1 ] = key.ref->items [ at ];
+		}
+
+		given.items = parts;
+		given.count = 4;
+
+		return py_slice_value ( m, given, out );
+	}
+
 	if ( python && from.type == kind::BYTES )
 		return py_bytes_index ( m, from, key, out );
 

@@ -122,6 +122,36 @@ class __TextFile:
 class UnsupportedOperation(OSError):
     pass
 
+class slice:
+    def __init__(self, *args):
+        if not 1 <= len(args) <= 3:
+            raise TypeError("slice expected at least 1 argument, got 0" if not args else "slice expected at most 3 arguments, got " + str(len(args)))
+        if len(args) == 1:
+            self.start, self.stop, self.step = None, args[0], None
+        else:
+            self.start, self.stop, self.step = (tuple(args) + (None,))[:3]
+    def indices(self, length):
+        if length < 0:
+            raise ValueError("length should not be negative")
+        step = 1 if self.step is None else self.step
+        if step == 0:
+            raise ValueError("slice step cannot be zero")
+        lower, upper = (-1, length - 1) if step < 0 else (0, length)
+        def clamp(value, default):
+            if value is None:
+                return default
+            if value < 0:
+                value += length
+                return lower if value < lower else value
+            return upper if value > upper else value
+        return clamp(self.start, upper if step < 0 else lower), clamp(self.stop, lower if step < 0 else upper), step
+    def __repr__(self):
+        return "slice(" + repr(self.start) + ", " + repr(self.stop) + ", " + repr(self.step) + ")"
+    def __eq__(self, other):
+        return isinstance(other, slice) and (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+    def __hash__(self):
+        return hash((self.start, self.stop, self.step))
+
 def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None):
     if "b" in mode and encoding is not None:
         raise ValueError("binary mode doesn't take an encoding argument")

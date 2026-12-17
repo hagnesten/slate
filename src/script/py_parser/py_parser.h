@@ -21,6 +21,8 @@ namespace script {
 
 	int32_t py_strings ( parser& from );
 
+	int32_t py_slice_item ( parser& from, int32_t* parts, bool& sliced );
+
 	bool py_slice_target ( parser& from, int32_t target );
 
 	bool py_comprehension_next ( parser& from );

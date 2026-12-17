@@ -9,6 +9,8 @@ namespace host {
 
 #if defined ( __APPLE__ )
 
+	constexpr bool apple_system = true;
+
 	constexpr long call_read = 0;
 	constexpr long call_write = 1;
 	constexpr long call_close = 3;
@@ -30,6 +32,13 @@ namespace host {
 	constexpr long call_write_at = 18;
 	constexpr long call_stat = 262;
 	constexpr long call_random = 318;
+	constexpr long call_current_folder = 79;
+	constexpr long call_change_folder = 80;
+	constexpr long call_rename_at = 264;
+	constexpr long call_process_id = 39;
+	constexpr int32_t stat_mode_at = 24;
+	constexpr int32_t stat_links_at = 16;
+	constexpr bool stat_links_wide = true;
 	constexpr long open_folder = 0200000;
 
 	long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 );
@@ -39,6 +48,8 @@ namespace host {
 	long darwin_read_folder ( long file, uint8_t* out, long room );
 
 #elif defined ( __x86_64__ )
+
+	constexpr bool apple_system = false;
 
 	constexpr long call_read = 0;
 	constexpr long call_write = 1;
@@ -74,6 +85,13 @@ namespace host {
 	constexpr long call_read_link = 267;
 	constexpr long call_new_session = 112;
 	constexpr long call_random = 318;
+	constexpr long call_current_folder = 79;
+	constexpr long call_change_folder = 80;
+	constexpr long call_rename_at = 264;
+	constexpr long call_process_id = 39;
+	constexpr int32_t stat_mode_at = 24;
+	constexpr int32_t stat_links_at = 16;
+	constexpr bool stat_links_wide = true;
 	constexpr long open_folder = 0200000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {
@@ -88,6 +106,8 @@ namespace host {
 	}
 
 #elif defined ( __aarch64__ )
+
+	constexpr bool apple_system = false;
 
 	constexpr long call_mkdir_at = 34;
 	constexpr long call_unlink_at = 35;
@@ -123,6 +143,13 @@ namespace host {
 	constexpr long call_read_link = 78;
 	constexpr long call_new_session = 157;
 	constexpr long call_random = 278;
+	constexpr long call_current_folder = 17;
+	constexpr long call_change_folder = 49;
+	constexpr long call_rename_at = 38;
+	constexpr long call_process_id = 172;
+	constexpr int32_t stat_mode_at = 16;
+	constexpr int32_t stat_links_at = 20;
+	constexpr bool stat_links_wide = false;
 	constexpr long open_folder = 040000;
 
 	inline long system_call ( long number, long a = 0, long b = 0, long c = 0, long d = 0, long e = 0, long f = 0 ) {

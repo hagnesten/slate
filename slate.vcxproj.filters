@@ -628,6 +628,9 @@
     <Filter Include="src\host\entropy">
       <UniqueIdentifier>{90CD8EA4-FF7C-4D93-B458-357EEAB31B35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\host\places">
+      <UniqueIdentifier>{ED091B72-7548-4EF6-AFDD-A1812124FF4B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\host\cocoa">
       <UniqueIdentifier>{531CD785-33C6-4055-8B32-CF55DF9E1718}</UniqueIdentifier>
     </Filter>
@@ -1603,6 +1606,9 @@
     <Filter Include="src\script\py_binascii">
       <UniqueIdentifier>{15966EB2-4509-49D6-8A06-EE55E50AD0D3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_system">
+      <UniqueIdentifier>{9674E0D2-CDA1-436D-9057-445C70CC8172}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_twister">
       <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
     </Filter>
@@ -1635,6 +1641,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_binary">
       <UniqueIdentifier>{4CE388E4-6026-4B92-85F0-5F8452C0ED51}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_platform">
+      <UniqueIdentifier>{5802FEC5-54D2-4698-9C73-AAEE7B9190DF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -2526,6 +2535,9 @@
     <ClCompile Include="src\host\entropy\entropy.cpp">
       <Filter>src\host\entropy</Filter>
     </ClCompile>
+    <ClCompile Include="src\host\places\places.cpp">
+      <Filter>src\host\places</Filter>
+    </ClCompile>
     <ClCompile Include="src\host\cocoa\cocoa.cpp">
       <Filter>src\host\cocoa</Filter>
     </ClCompile>
@@ -3321,6 +3333,9 @@
     <ClCompile Include="src\script\py_binascii\py_binascii.cpp">
       <Filter>src\script\py_binascii</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_system\py_system.cpp">
+      <Filter>src\script\py_system</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_twister\py_twister.cpp">
       <Filter>src\script\py_twister</Filter>
     </ClCompile>
@@ -3353,6 +3368,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_binary\py_binary.cpp">
       <Filter>src\script\py_modules\py_binary</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_platform\py_platform.cpp">
+      <Filter>src\script\py_modules\py_platform</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -4232,6 +4250,9 @@
     </ClInclude>
     <ClInclude Include="src\host\entropy\entropy.h">
       <Filter>src\host\entropy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\host\places\places.h">
+      <Filter>src\host\places</Filter>
     </ClInclude>
     <ClInclude Include="src\host\cocoa\cocoa.h">
       <Filter>src\host\cocoa</Filter>
@@ -5145,6 +5166,9 @@
     <ClInclude Include="src\script\py_binascii\py_binascii.h">
       <Filter>src\script\py_binascii</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_system\py_system.h">
+      <Filter>src\script\py_system</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_twister\py_twister.h">
       <Filter>src\script\py_twister</Filter>
     </ClInclude>
@@ -5177,6 +5201,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_binary\py_binary.h">
       <Filter>src\script\py_modules\py_binary</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_platform\py_platform.h">
+      <Filter>src\script\py_modules\py_platform</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

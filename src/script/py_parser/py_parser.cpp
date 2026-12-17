@@ -758,13 +758,16 @@ int32_t script::py_atom ( parser& from ) {
 	return py_fail ( from, "invalid syntax" );
 }
 
-int32_t script::py_slice ( parser& from, int32_t target ) {
-	int32_t parts [ 3 ] = { -1, -1, -1 };
+int32_t script::py_slice_item ( parser& from, int32_t* parts, bool& sliced ) {
 	int32_t count = 0;
-	bool sliced = false;
+
+	sliced = false;
+	parts [ 0 ] = -1;
+	parts [ 1 ] = -1;
+	parts [ 2 ] = -1;
 
 	for ( ;; ) {
-		if ( parser_is ( from, ":" ) || parser_is ( from, "]" ) )
+		if ( parser_is ( from, ":" ) || parser_is ( from, "]" ) || parser_is ( from, "," ) )
 			parts [ count ] = parser_node ( from, node_kind::NONE_VALUE );
 		else
 			parts [ count ] = py_test ( from );
@@ -777,6 +780,49 @@ int32_t script::py_slice ( parser& from, int32_t target ) {
 		}
 
 		break;
+	}
+
+	for ( int32_t i = 0; i < 3; i++ )
+		if ( parts [ i ] < 0 )
+			parts [ i ] = parser_node ( from, node_kind::NONE_VALUE );
+
+	return count;
+}
+
+int32_t script::py_slice ( parser& from, int32_t target ) {
+	int32_t parts [ 3 ] = { -1, -1, -1 };
+	bool sliced = false;
+
+	py_slice_item ( from, parts, sliced );
+
+	if ( parser_is ( from, "," ) ) {
+		int32_t tuple = parser_node ( from, node_kind::TUPLE );
+
+		for ( bool first = true; first || parser_take ( from, "," ); first = false ) {
+			if ( !first && parser_is ( from, "]" ) )
+				break;
+
+			if ( !first )
+				py_slice_item ( from, parts, sliced );
+
+			if ( sliced ) {
+				int32_t call = py_call ( from, "slice", parts [ 0 ], parts [ 1 ] );
+
+				tree_kid ( *from.out, call, parts [ 2 ] );
+				tree_kid ( *from.out, tuple, call );
+			} else {
+				tree_kid ( *from.out, tuple, parts [ 0 ] );
+			}
+		}
+
+		py_expect ( from, "]" );
+
+		int32_t made = parser_node ( from, node_kind::INDEX );
+
+		tree_kid ( *from.out, made, target );
+		tree_kid ( *from.out, made, tuple );
+
+		return made;
 	}
 
 	py_expect ( from, "]" );
@@ -793,7 +839,7 @@ int32_t script::py_slice ( parser& from, int32_t target ) {
 	int32_t call = py_call ( from, "__slice__", target, parts [ 0 ] );
 
 	for ( int32_t i = 1; i < 3; i++ )
-		tree_kid ( *from.out, call, parts [ i ] >= 0 ? parts [ i ] : parser_node ( from, node_kind::NONE_VALUE ) );
+		tree_kid ( *from.out, call, parts [ i ] );
 
 	return call;
 }
