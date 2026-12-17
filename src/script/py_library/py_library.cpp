@@ -12,10 +12,11 @@
 #include "script/py_modules/py_binary/py_binary.h"
 #include "script/py_modules/py_platform/py_platform.h"
 #include "script/py_modules/py_dates/py_dates.h"
+#include "script/py_modules/py_re/py_re.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 24 ] = {
+	const py_module_source known [ 25 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -39,7 +40,8 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "heapq", "", py_heapq_source },
 		{ "copy", "", py_copy_source },
 		{ "textwrap", "", py_textwrap_source },
-		{ "statistics", "", py_statistics_source }
+		{ "statistics", "", py_statistics_source },
+		{ "re", "", py_re_source_text }
 	};
 
 	for ( const py_module_source& each : known ) {

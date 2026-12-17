@@ -76,6 +76,8 @@ namespace script {
 
 	constexpr int32_t value_role_type = 11;
 
+	constexpr int32_t value_role_constant = 16;
+
 	bool same_native ( const value& a, const value& b );
 
 	void write_address ( const object* at, base::writer& out );
@@ -139,6 +141,8 @@ namespace script {
 	int32_t map_find ( const object& map, const value& key );
 
 	int32_t map_find_text ( const object& map, const char* key );
+
+	const char* class_module ( const value& one );
 
 	value map_get ( const object& map, const char* key );
 

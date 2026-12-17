@@ -152,10 +152,159 @@ bool base::regex_class_has ( const regex_class& in, uint32_t code, bool ignore_c
 	bool found = false;
 
 	for ( int32_t t = 0; t < 3 && !found; t++ )
-		for ( int32_t i = 0; i + 1 < in.ranges.count ( ) && !found; i += 2 )
-			found = tries [ t ] >= in.ranges [ i ] && tries [ t ] <= in.ranges [ i + 1 ];
+		found = regex_ranges_have ( in, tries [ t ] );
 
 	return found != in.negated;
+}
+
+bool base::regex_ranges_have ( const regex_class& in, uint32_t code ) {
+	if ( !in.sorted ) {
+		for ( int32_t i = 0; i + 1 < in.ranges.count ( ); i += 2 )
+			if ( code >= in.ranges [ i ] && code <= in.ranges [ i + 1 ] )
+				return true;
+
+		return false;
+	}
+
+	int32_t low = 0;
+	int32_t high = in.ranges.count ( ) / 2 - 1;
+
+	while ( low <= high ) {
+		int32_t middle = ( low + high ) / 2;
+
+		if ( code < in.ranges [ middle * 2 ] )
+			high = middle - 1;
+		else if ( code > in.ranges [ middle * 2 + 1 ] )
+			low = middle + 1;
+		else
+			return true;
+	}
+
+	return false;
+}
+
+void base::regex_class_tidy ( regex_class& in ) {
+	int32_t pairs = in.ranges.count ( ) / 2;
+
+	for ( int32_t i = 1; i < pairs; i++ ) {
+		for ( int32_t k = i; k > 0 && in.ranges [ k * 2 - 2 ] > in.ranges [ k * 2 ]; k-- ) {
+			uint32_t low = in.ranges [ k * 2 ];
+			uint32_t high = in.ranges [ k * 2 + 1 ];
+
+			in.ranges [ k * 2 ] = in.ranges [ k * 2 - 2 ];
+			in.ranges [ k * 2 + 1 ] = in.ranges [ k * 2 - 1 ];
+			in.ranges [ k * 2 - 2 ] = low;
+			in.ranges [ k * 2 - 1 ] = high;
+		}
+	}
+
+	list < uint32_t > merged;
+
+	for ( int32_t i = 0; i < pairs; i++ ) {
+		uint32_t low = in.ranges [ i * 2 ];
+		uint32_t high = in.ranges [ i * 2 + 1 ];
+		int32_t last = merged.count ( ) - 1;
+
+		if ( last > 0 && low <= merged [ last ] + 1 ) {
+			if ( high > merged [ last ] )
+				merged [ last ] = high;
+
+			continue;
+		}
+
+		merged.push ( low );
+		merged.push ( high );
+	}
+
+	in.ranges = merged;
+	in.sorted = true;
+}
+
+uint32_t base::regex_lower ( uint32_t code, bool ascii ) {
+	if ( ascii )
+		return code >= 'A' && code <= 'Z' ? code + 32 : code;
+
+	return unicode_case ( code, false );
+}
+
+uint32_t base::regex_upper ( uint32_t code, bool ascii ) {
+	if ( ascii )
+		return code >= 'a' && code <= 'z' ? code - 32 : code;
+
+	return unicode_case ( code, true );
+}
+
+bool base::regex_same_code ( const regex_run& r, uint32_t a, uint32_t b, int32_t mode ) {
+	if ( a == b )
+		return true;
+
+	if ( !r.re->python )
+		return r.re->ignore_case && regex_fold ( a ) == regex_fold ( b );
+
+	if ( ( mode & regex_mode_fold ) == 0 )
+		return false;
+
+	bool ascii = r.re->raw || ( mode & regex_mode_ascii ) != 0;
+	uint32_t low_a = regex_lower ( a, ascii );
+	uint32_t low_b = regex_lower ( b, ascii );
+
+	return low_a == low_b || regex_upper ( low_a, ascii ) == regex_upper ( low_b, ascii );
+}
+
+bool base::regex_class_match ( const regex_run& r, const regex_class& in, uint32_t code, int32_t mode ) {
+	if ( !r.re->python )
+		return regex_class_has ( in, code, r.re->ignore_case );
+
+	if ( ( mode & regex_mode_fold ) == 0 )
+		return regex_ranges_have ( in, code ) != in.negated;
+
+	bool ascii = r.re->raw || ( mode & regex_mode_ascii ) != 0;
+	uint32_t lower = regex_lower ( code, ascii );
+	uint32_t tries [ 4 ] = { code, lower, regex_upper ( code, ascii ), regex_upper ( lower, ascii ) };
+	bool found = false;
+
+	for ( int32_t t = 0; t < 4 && !found; t++ )
+		found = regex_ranges_have ( in, tries [ t ] );
+
+	return found != in.negated;
+}
+
+bool base::regex_word_char ( const regex_run& r, uint32_t code, int32_t mode ) {
+	if ( !r.re->python || r.re->raw || ( mode & regex_mode_ascii ) || r.re->word < 0 )
+		return regex_is_word ( code );
+
+	return code == '_' || regex_ranges_have ( r.re->classes [ r.re->word ], code );
+}
+
+bool base::regex_line_break ( const regex_run& r, uint32_t code ) {
+	if ( r.re->python )
+		return code == '\n';
+
+	return code == '\n' || code == '\r' || code == 0x2028 || code == 0x2029;
+}
+
+bool base::regex_step_back ( const regex_run& r, int32_t sp, int32_t count, int32_t& out ) {
+	if ( r.re->raw ) {
+		out = sp - count;
+
+		return out >= 0;
+	}
+
+	int32_t at = sp;
+
+	for ( int32_t i = 0; i < count; i++ ) {
+		if ( at <= 0 )
+			return false;
+
+		at--;
+
+		while ( at > 0 && ( static_cast < uint8_t > ( r.text [ at ] ) & 0xC0 ) == 0x80 )
+			at--;
+	}
+
+	out = at;
+
+	return true;
 }
 
 bool base::regex_fail ( regex_parser& p, const char* message ) {
@@ -710,7 +859,6 @@ int32_t base::regex_parse_alternate ( regex_parser& p ) {
 
 bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer& error ) {
 	const regex_node& made = p.nodes [ node ];
-	int32_t register_base = 2 * ( p.groups + 1 );
 
 	if ( out.code.count ( ) > 400000 ) {
 		error.add ( "Regular expression too large" );
@@ -727,12 +875,49 @@ bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer&
 		case regex_node_kind::BEGIN:
 		case regex_node_kind::END:
 		case regex_node_kind::WORD_EDGE:
-		case regex_node_kind::NOT_WORD_EDGE: {
+		case regex_node_kind::NOT_WORD_EDGE:
+		case regex_node_kind::BEGIN_TEXT:
+		case regex_node_kind::END_TEXT: {
 			regex_op& op = out.code.emplace ( );
 			regex_op_kind kinds [ 7 ] = { regex_op_kind::CHAR, regex_op_kind::ANY, regex_op_kind::CLASS, regex_op_kind::BEGIN, regex_op_kind::END, regex_op_kind::WORD_EDGE, regex_op_kind::NOT_WORD_EDGE };
 
-			op.kind = kinds [ static_cast < int32_t > ( made.kind ) - 1 ];
+			op.kind = made.kind == regex_node_kind::BEGIN_TEXT ? regex_op_kind::BEGIN_TEXT : made.kind == regex_node_kind::END_TEXT ? regex_op_kind::END_TEXT : kinds [ static_cast < int32_t > ( made.kind ) - 1 ];
 			op.a = made.kind == regex_node_kind::CLASS ? made.index : static_cast < int32_t > ( made.code );
+			op.mode = made.mode;
+
+			return true;
+		}
+		case regex_node_kind::ATOMIC: {
+			int32_t at = out.code.count ( );
+
+			out.code.emplace ( ).kind = regex_op_kind::ATOMIC;
+
+			if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+				return false;
+
+			out.code.emplace ( ).kind = regex_op_kind::LOOK_END;
+			out.code [ at ].b = out.code.count ( );
+
+			return true;
+		}
+		case regex_node_kind::CONDITION: {
+			int32_t at = out.code.count ( );
+
+			out.code.emplace ( ).kind = regex_op_kind::CONDITION;
+			out.code [ at ].a = made.index;
+
+			if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+				return false;
+
+			int32_t jump = out.code.count ( );
+
+			out.code.emplace ( ).kind = regex_op_kind::JUMP;
+			out.code [ at ].b = out.code.count ( );
+
+			if ( made.kids.count ( ) > 1 && !regex_emit ( out, p, made.kids [ 1 ], error ) )
+				return false;
+
+			out.code [ jump ].a = out.code.count ( );
 
 			return true;
 		}
@@ -789,58 +974,19 @@ bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer&
 			return true;
 		}
 		case regex_node_kind::REPEAT: {
-			if ( made.least > regex_repeat_limit || made.most > regex_repeat_limit ) {
-				error.add ( "Quantifier is too large" );
+			int32_t atomic = -1;
 
+			if ( made.possessive ) {
+				atomic = out.code.count ( );
+				out.code.emplace ( ).kind = regex_op_kind::ATOMIC;
+			}
+
+			if ( !regex_emit_repeat ( out, p, made, error ) )
 				return false;
-			}
 
-			for ( int32_t i = 0; i < made.least; i++ )
-				if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
-					return false;
-
-			if ( made.most < 0 ) {
-				int32_t slot = register_base + out.registers++;
-				int32_t loop = out.code.count ( );
-
-				out.code.emplace ( ).kind = regex_op_kind::SPLIT;
-
-				regex_op& mark = out.code.emplace ( );
-
-				mark.kind = regex_op_kind::PROGRESS;
-				mark.a = slot;
-
-				if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
-					return false;
-
-				regex_op& check = out.code.emplace ( );
-
-				check.kind = regex_op_kind::CHECK;
-				check.a = slot;
-
-				regex_op& back = out.code.emplace ( );
-
-				back.kind = regex_op_kind::JUMP;
-				back.a = loop;
-				out.code [ loop ].a = made.greedy ? loop + 1 : out.code.count ( );
-				out.code [ loop ].b = made.greedy ? out.code.count ( ) : loop + 1;
-
-				return true;
-			}
-
-			list < int32_t > splits;
-
-			for ( int32_t i = made.least; i < made.most; i++ ) {
-				splits.push ( out.code.count ( ) );
-				out.code.emplace ( ).kind = regex_op_kind::SPLIT;
-
-				if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
-					return false;
-			}
-
-			for ( int32_t at : splits ) {
-				out.code [ at ].a = made.greedy ? at + 1 : out.code.count ( );
-				out.code [ at ].b = made.greedy ? out.code.count ( ) : at + 1;
+			if ( atomic >= 0 ) {
+				out.code.emplace ( ).kind = regex_op_kind::LOOK_END;
+				out.code [ atomic ].b = out.code.count ( );
 			}
 
 			return true;
@@ -865,6 +1011,8 @@ bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer&
 
 			regex_op& op = out.code.emplace ( );
 
+			op.mode = made.mode;
+
 			if ( index > p.groups ) {
 				op.kind = regex_op_kind::CHAR;
 				op.a = index;
@@ -882,6 +1030,7 @@ bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer&
 			look.kind = regex_op_kind::LOOK;
 			look.behind = made.behind;
 			look.negate = made.negate;
+			look.c = p.python && made.behind ? made.least : -1;
 
 			if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
 				return false;
@@ -891,6 +1040,108 @@ bool base::regex_emit ( regex& out, const regex_parser& p, int32_t node, writer&
 
 			return true;
 		}
+	}
+
+	return true;
+}
+
+bool base::regex_emit_repeat ( regex& out, const regex_parser& p, const regex_node& made, writer& error ) {
+	int32_t register_base = 2 * ( p.groups + 1 );
+
+	if ( p.python && ( made.least > regex_unrolled_limit || made.most > regex_unrolled_limit ) ) {
+		int32_t count = register_base + out.registers++;
+		int32_t mark = register_base + out.registers++;
+		regex_op& zero = out.code.emplace ( );
+
+		zero.kind = regex_op_kind::COUNT_ZERO;
+		zero.a = count;
+
+		int32_t loop = out.code.count ( );
+		regex_op& head = out.code.emplace ( );
+
+		head.kind = regex_op_kind::COUNT_LOOP;
+		head.a = count;
+		head.c = made.least;
+		head.d = made.most;
+		head.negate = !made.greedy;
+
+		regex_op& start = out.code.emplace ( );
+
+		start.kind = regex_op_kind::PROGRESS;
+		start.a = mark;
+
+		if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+			return false;
+
+		regex_op& check = out.code.emplace ( );
+
+		check.kind = regex_op_kind::COUNT_CHECK;
+		check.a = mark;
+		check.c = count;
+		check.d = made.least;
+
+		regex_op& next = out.code.emplace ( );
+
+		next.kind = regex_op_kind::COUNT_NEXT;
+		next.a = count;
+		next.b = loop;
+		out.code [ loop ].b = out.code.count ( );
+
+		return true;
+	}
+
+	if ( made.least > regex_repeat_limit || made.most > regex_repeat_limit ) {
+		error.add ( "Quantifier is too large" );
+
+		return false;
+	}
+
+	for ( int32_t i = 0; i < made.least; i++ )
+		if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+			return false;
+
+	if ( made.most < 0 ) {
+		int32_t slot = register_base + out.registers++;
+		int32_t loop = out.code.count ( );
+
+		out.code.emplace ( ).kind = regex_op_kind::SPLIT;
+
+		regex_op& mark = out.code.emplace ( );
+
+		mark.kind = regex_op_kind::PROGRESS;
+		mark.a = slot;
+
+		if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+			return false;
+
+		regex_op& check = out.code.emplace ( );
+
+		check.kind = regex_op_kind::CHECK;
+		check.a = slot;
+
+		regex_op& back = out.code.emplace ( );
+
+		back.kind = regex_op_kind::JUMP;
+		back.a = loop;
+		out.code [ loop ].a = made.greedy ? loop + 1 : out.code.count ( );
+		out.code [ loop ].b = made.greedy ? out.code.count ( ) : loop + 1;
+
+		return true;
+	}
+
+	list < int32_t > splits;
+
+	for ( int32_t i = made.least; i < made.most; i++ ) {
+		splits.push ( out.code.count ( ) );
+		out.code.emplace ( ).kind = regex_op_kind::SPLIT;
+
+		if ( !regex_emit ( out, p, made.kids [ 0 ], error ) )
+			return false;
+	}
+
+	for ( int32_t at : splits ) {
+		out.code [ at ].a = made.greedy ? at + 1 : out.code.count ( );
+		out.code [ at ].b = made.greedy ? out.code.count ( ) : at + 1;
 	}
 
 	return true;
@@ -952,10 +1203,10 @@ uint32_t base::regex_code_at ( const regex_run& r, int32_t sp, int32_t& size ) {
 	if ( sp >= r.size )
 		return 0;
 
-	if ( r.text [ sp ] == 0 ) {
+	if ( r.text [ sp ] == 0 || r.re->raw ) {
 		size = 1;
 
-		return 0;
+		return static_cast < uint8_t > ( r.text [ sp ] );
 	}
 
 	size = next_code ( r.text + sp, code );
@@ -972,13 +1223,13 @@ uint32_t base::regex_code_before ( const regex_run& r, int32_t sp ) {
 	int32_t start = sp - 1;
 	int32_t size = 0;
 
-	while ( start > 0 && sp - start < 4 && ( static_cast < uint8_t > ( r.text [ start ] ) & 0xC0 ) == 0x80 )
+	while ( !r.re->raw && start > 0 && sp - start < 4 && ( static_cast < uint8_t > ( r.text [ start ] ) & 0xC0 ) == 0x80 )
 		start--;
 
 	return regex_code_at ( r, start, size );
 }
 
-bool base::regex_backref ( const regex_run& r, int32_t from, int32_t to, int32_t& sp ) {
+bool base::regex_backref ( const regex_run& r, int32_t from, int32_t to, int32_t& sp, int32_t mode ) {
 	int32_t at = sp;
 
 	while ( from < to ) {
@@ -987,7 +1238,7 @@ bool base::regex_backref ( const regex_run& r, int32_t from, int32_t to, int32_t
 		uint32_t want = regex_code_at ( r, from, want_size );
 		uint32_t have = regex_code_at ( r, at, have_size );
 
-		if ( have_size == 0 || !( want == have || ( r.re->ignore_case && regex_fold ( want ) == regex_fold ( have ) ) ) )
+		if ( have_size == 0 || !regex_same_code ( r, want, have, mode ) )
 			return false;
 
 		from += want_size;
@@ -1019,7 +1270,7 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				uint32_t code = regex_code_at ( r, sp, size );
 				uint32_t want = static_cast < uint32_t > ( op.a );
 
-				if ( size == 0 || !( code == want || ( re.ignore_case && regex_fold ( code ) == regex_fold ( want ) ) ) ) {
+				if ( size == 0 || !regex_same_code ( r, code, want, op.mode ) ) {
 					failed = true;
 				} else {
 					sp += size;
@@ -1032,7 +1283,7 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				int32_t size = 0;
 				uint32_t code = regex_code_at ( r, sp, size );
 
-				if ( size == 0 || ( !re.dot_all && ( code == '\n' || code == '\r' || code == 0x2028 || code == 0x2029 ) ) ) {
+				if ( size == 0 || ( !re.dot_all && ( op.mode & regex_mode_dot_all ) == 0 && regex_line_break ( r, code ) ) ) {
 					failed = true;
 				} else {
 					sp += size;
@@ -1045,7 +1296,7 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				int32_t size = 0;
 				uint32_t code = regex_code_at ( r, sp, size );
 
-				if ( size == 0 || !regex_class_has ( re.classes [ op.a ], code, re.ignore_case ) ) {
+				if ( size == 0 || !regex_class_match ( r, re.classes [ op.a ], code, op.mode ) ) {
 					failed = true;
 				} else {
 					sp += size;
@@ -1055,9 +1306,9 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				break;
 			}
 			case regex_op_kind::BEGIN: {
-				uint32_t before = sp > 0 ? regex_code_before ( r, sp ) : 0;
+				bool lines = re.multiline || ( op.mode & regex_mode_lines ) != 0;
 
-				if ( sp == 0 || ( re.multiline && ( before == '\n' || before == '\r' || before == 0x2028 || before == 0x2029 ) ) )
+				if ( sp == 0 || ( lines && regex_line_break ( r, regex_code_before ( r, sp ) ) ) )
 					pc++;
 				else
 					failed = true;
@@ -1067,19 +1318,29 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 			case regex_op_kind::END: {
 				int32_t size = 0;
 				uint32_t after = regex_code_at ( r, sp, size );
+				bool lines = re.multiline || ( op.mode & regex_mode_lines ) != 0;
+				bool last_break = re.python && sp == r.size - 1 && r.text [ sp ] == '\n';
 
-				if ( sp >= r.size || ( re.multiline && ( after == '\n' || after == '\r' || after == 0x2028 || after == 0x2029 ) ) )
+				if ( sp >= r.size || last_break || ( lines && regex_line_break ( r, after ) ) )
 					pc++;
 				else
 					failed = true;
 
 				break;
 			}
+			case regex_op_kind::BEGIN_TEXT:
+			case regex_op_kind::END_TEXT:
+				if ( op.kind == regex_op_kind::BEGIN_TEXT ? sp == 0 : sp >= r.size )
+					pc++;
+				else
+					failed = true;
+
+				break;
 			case regex_op_kind::WORD_EDGE:
 			case regex_op_kind::NOT_WORD_EDGE: {
 				int32_t size = 0;
-				bool before = sp > 0 && regex_is_word ( regex_code_before ( r, sp ) );
-				bool after = sp < r.size && regex_is_word ( regex_code_at ( r, sp, size ) );
+				bool before = sp > 0 && regex_word_char ( r, regex_code_before ( r, sp ), op.mode );
+				bool after = sp < r.size && regex_word_char ( r, regex_code_at ( r, sp, size ), op.mode );
 				bool edge = before != after;
 
 				if ( edge == ( op.kind == regex_op_kind::WORD_EDGE ) )
@@ -1090,22 +1351,54 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				break;
 			}
 			case regex_op_kind::SAVE:
-			case regex_op_kind::PROGRESS: {
-				regex_frame& undo = stack.emplace ( );
+			case regex_op_kind::PROGRESS:
+				if ( op.kind == regex_op_kind::SAVE && re.last >= 0 && op.a > 1 && ( op.a & 1 ) )
+					regex_keep ( stack, slots, re.last, op.a / 2 );
 
-				undo.pc = -1;
-				undo.slot = op.a;
-				undo.old = slots [ op.a ];
-				slots [ op.a ] = sp;
+				regex_keep ( stack, slots, op.a, sp );
 				pc++;
 				break;
-			}
 			case regex_op_kind::CHECK:
 				if ( slots [ op.a ] == sp )
 					failed = true;
 				else
 					pc++;
 
+				break;
+			case regex_op_kind::COUNT_ZERO:
+				regex_keep ( stack, slots, op.a, 0 );
+				pc++;
+				break;
+			case regex_op_kind::COUNT_LOOP: {
+				int32_t done = slots [ op.a ];
+
+				if ( done < op.c ) {
+					pc++;
+				} else if ( op.d >= 0 && done >= op.d ) {
+					pc = op.b;
+				} else {
+					regex_frame& branch = stack.emplace ( );
+
+					branch.pc = op.negate ? pc + 1 : op.b;
+					branch.sp = sp;
+					pc = op.negate ? op.b : pc + 1;
+				}
+
+				break;
+			}
+			case regex_op_kind::COUNT_CHECK:
+				if ( slots [ op.a ] == sp && slots [ op.c ] >= op.d )
+					failed = true;
+				else
+					pc++;
+
+				break;
+			case regex_op_kind::COUNT_NEXT:
+				regex_keep ( stack, slots, op.a, slots [ op.a ] + 1 );
+				pc = op.b;
+				break;
+			case regex_op_kind::CONDITION:
+				pc = slots [ op.a * 2 ] >= 0 && slots [ op.a * 2 + 1 ] >= 0 ? pc + 1 : op.b;
 				break;
 			case regex_op_kind::SPLIT: {
 				regex_frame& branch = stack.emplace ( );
@@ -1122,22 +1415,31 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				int32_t from = slots [ op.a * 2 ];
 				int32_t to = slots [ op.a * 2 + 1 ];
 
-				if ( from < 0 || to < 0 || regex_backref ( r, from, to, sp ) )
+				if ( ( from < 0 || to < 0 ) && re.python )
+					failed = true;
+				else if ( from < 0 || to < 0 || regex_backref ( r, from, to, sp, op.mode ) )
 					pc++;
 				else
 					failed = true;
 
 				break;
 			}
-			case regex_op_kind::LOOK: {
+			case regex_op_kind::LOOK:
+			case regex_op_kind::ATOMIC: {
 				list < int32_t > trial = slots;
 				bool found = false;
+				int32_t reached = sp;
 
-				if ( !op.behind ) {
+				if ( op.kind == regex_op_kind::ATOMIC || !op.behind ) {
 					found = regex_match_at ( r, pc + 1, sp, trial, -1 );
+					reached = r.reached;
+				} else if ( op.c >= 0 ) {
+					int32_t start = 0;
+
+					found = regex_step_back ( r, sp, op.c, start ) && regex_match_at ( r, pc + 1, start, trial, sp );
 				} else {
 					for ( int32_t start = sp; start >= 0 && !found && !r.exhausted; start-- ) {
-						if ( start < sp && ( static_cast < uint8_t > ( r.text [ start ] ) & 0xC0 ) == 0x80 )
+						if ( !re.raw && start < sp && ( static_cast < uint8_t > ( r.text [ start ] ) & 0xC0 ) == 0x80 )
 							continue;
 
 						trial = slots;
@@ -1149,19 +1451,13 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 					return false;
 
 				if ( found != op.negate ) {
-					if ( !op.negate ) {
-						for ( int32_t i = 0; i < slots.count ( ); i++ ) {
-							if ( trial [ i ] == slots [ i ] )
-								continue;
+					if ( !op.negate )
+						for ( int32_t i = 0; i < slots.count ( ); i++ )
+							if ( trial [ i ] != slots [ i ] )
+								regex_keep ( stack, slots, i, trial [ i ] );
 
-							regex_frame& undo = stack.emplace ( );
-
-							undo.pc = -1;
-							undo.slot = i;
-							undo.old = slots [ i ];
-							slots [ i ] = trial [ i ];
-						}
-					}
+					if ( op.kind == regex_op_kind::ATOMIC )
+						sp = reached;
 
 					pc = op.b;
 				} else {
@@ -1171,14 +1467,22 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 				break;
 			}
 			case regex_op_kind::LOOK_END:
-				if ( target >= 0 && sp != target )
+				if ( target >= 0 && sp != target ) {
+					failed = true;
+				} else {
+					r.reached = sp;
+
+					return true;
+				}
+
+				break;
+			case regex_op_kind::MATCH:
+				if ( ( r.must_end >= 0 && sp != r.must_end ) || ( r.refuse_empty >= 0 && sp == r.refuse_empty ) )
 					failed = true;
 				else
 					return true;
 
 				break;
-			case regex_op_kind::MATCH:
-				return true;
 		}
 
 		if ( !failed )
@@ -1206,23 +1510,37 @@ bool base::regex_match_at ( regex_run& r, int32_t pc, int32_t sp, list < int32_t
 	}
 }
 
-bool base::regex_exec ( const regex& re, const char* text, int32_t size, int32_t start, list < int32_t >& slots, bool& exhausted ) {
+void base::regex_keep ( list < regex_frame >& stack, list < int32_t >& slots, int32_t slot, int32_t value ) {
+	regex_frame& undo = stack.emplace ( );
+
+	undo.pc = -1;
+	undo.slot = slot;
+	undo.old = slots [ slot ];
+	slots [ slot ] = value;
+}
+
+bool base::regex_search ( const regex& re, const char* text, int32_t size, int32_t start, const regex_options& how, list < int32_t >& slots, int32_t& last, bool& exhausted ) {
 	regex_run r;
 	int32_t count = 2 * ( re.groups + 1 ) + re.registers;
+	int32_t first = start < 0 ? 0 : start;
 
 	r.re = &re;
 	r.text = text ? text : "";
 	r.size = size;
 	r.budget = regex_step_limit;
+	r.must_end = how.full ? size : -1;
+	r.refuse_empty = how.must_advance ? first : -1;
 	exhausted = false;
+	last = -1;
 
-	for ( int32_t at = start < 0 ? 0 : start; at <= size; ) {
+	for ( int32_t at = first; at <= size; ) {
 		slots.clear ( );
 
 		for ( int32_t i = 0; i < count; i++ )
 			slots.push ( -1 );
 
 		if ( regex_match_at ( r, 0, at, slots, -1 ) ) {
+			last = re.last >= 0 ? slots [ re.last ] : -1;
 			slots.resize ( 2 * ( re.groups + 1 ) );
 
 			return true;
@@ -1234,14 +1552,21 @@ bool base::regex_exec ( const regex& re, const char* text, int32_t size, int32_t
 			return false;
 		}
 
-		if ( re.sticky || at >= size )
+		if ( how.anchored || re.sticky || at >= size )
 			break;
 
 		at++;
 
-		while ( at < size && ( static_cast < uint8_t > ( r.text [ at ] ) & 0xC0 ) == 0x80 )
+		while ( !re.raw && at < size && ( static_cast < uint8_t > ( r.text [ at ] ) & 0xC0 ) == 0x80 )
 			at++;
 	}
 
 	return false;
+}
+
+bool base::regex_exec ( const regex& re, const char* text, int32_t size, int32_t start, list < int32_t >& slots, bool& exhausted ) {
+	regex_options how;
+	int32_t last = -1;
+
+	return regex_search ( re, text, size, start, how, slots, last, exhausted );
 }

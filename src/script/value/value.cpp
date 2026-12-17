@@ -338,6 +338,9 @@ const char* script::type_name_in ( const value& one, style how ) {
 	if ( how == style::PYTHON && one.type == kind::BYTES && !one.ref->frozen )
 		return "bytearray";
 
+	if ( how == style::PYTHON && one.type == kind::NATIVE && one.ref->role == value_role_constant )
+		return "NotImplementedType";
+
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );
 
@@ -455,12 +458,19 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 		case kind::CLASS:
 			if ( one.ref->role == value_role_module )
 				out.add ( "<module '" ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "' (built-in)>" );
+			else if ( how == style::PYTHON )
+				out.add ( "<class '" ).add ( class_module ( one ) ).letter ( '.' ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "'>" );
 			else
-				out.add ( how == style::PYTHON ? "<class '__main__." : "<class " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( how == style::PYTHON ? "'>" : ">" );
+				out.add ( "<class " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( ">" );
 
 			break;
 		case kind::INSTANCE:
-			out.add ( how == style::PYTHON ? "<__main__." : "<" ).add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" );
+			if ( how == style::PYTHON )
+				out.add ( "<" ).add ( one.ref->held.ref ? class_module ( one.ref->held ) : "__main__" ).letter ( '.' );
+			else
+				out.add ( "<" );
+
+			out.add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" );
 
 			if ( how == style::PYTHON ) {
 				out.add ( " object at " );
@@ -492,6 +502,8 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 
 			if ( one.ref->role == value_role_type ) {
 				out.add ( "<class '" ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "'>" );
+			} else if ( one.ref->role == value_role_constant ) {
+				out.add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" );
 			} else if ( one.ref->bound ) {
 				out.add ( "<built-in method " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( " of " ).add ( type_name_in ( one.ref->held, style::PYTHON ) ).add ( " object at " );
 				write_address ( one.ref->held.ref ? one.ref->held.ref : one.ref, out );
@@ -536,6 +548,15 @@ int32_t script::map_find ( const object& map, const value& key ) {
 			return i;
 
 	return -1;
+}
+
+const char* script::class_module ( const value& one ) {
+	int32_t at = one.ref ? map_find_text ( *one.ref, "__module__" ) : -1;
+
+	if ( at < 0 || one.ref->items [ at ].type != kind::TEXT || !one.ref->items [ at ].ref->text.get ( ) )
+		return "__main__";
+
+	return one.ref->items [ at ].ref->text.get ( );
 }
 
 int32_t script::map_find_text ( const object& map, const char* key ) {

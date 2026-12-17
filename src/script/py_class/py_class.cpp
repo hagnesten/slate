@@ -776,10 +776,14 @@ bool script::py_dunder ( machine& m, const value& self, const char* name, const 
 	return py_call_value ( m, item, given, count + 1, out );
 }
 
+bool script::py_is_not_implemented ( const value& one ) {
+	return one.type == kind::NATIVE && one.ref && one.ref->native == py_base + static_cast < int32_t > ( py::NOT_IMPLEMENTED );
+}
+
 bool script::py_binary_dunder ( machine& m, op how, const value& a, const value& b, value& out, bool& handled ) {
-	const op hows [ 13 ] = { op::ADD, op::SUBTRACT, op::MULTIPLY, op::DIVIDE, op::FLOOR_DIVIDE, op::REMAINDER, op::POWER, op::EQUAL, op::NOT_EQUAL, op::LESS, op::LESS_EQUAL, op::GREATER, op::GREATER_EQUAL };
-	const char* lefts [ 13 ] = { "__add__", "__sub__", "__mul__", "__truediv__", "__floordiv__", "__mod__", "__pow__", "__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__" };
-	const char* rights [ 13 ] = { "__radd__", "__rsub__", "__rmul__", "__rtruediv__", "__rfloordiv__", "__rmod__", "__rpow__", "__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__" };
+	const op hows [ 18 ] = { op::ADD, op::SUBTRACT, op::MULTIPLY, op::DIVIDE, op::FLOOR_DIVIDE, op::REMAINDER, op::POWER, op::EQUAL, op::NOT_EQUAL, op::LESS, op::LESS_EQUAL, op::GREATER, op::GREATER_EQUAL, op::BIT_AND, op::BIT_OR, op::BIT_XOR, op::SHIFT_LEFT, op::SHIFT_RIGHT };
+	const char* lefts [ 18 ] = { "__add__", "__sub__", "__mul__", "__truediv__", "__floordiv__", "__mod__", "__pow__", "__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__", "__and__", "__or__", "__xor__", "__lshift__", "__rshift__" };
+	const char* rights [ 18 ] = { "__radd__", "__rsub__", "__rmul__", "__rtruediv__", "__rfloordiv__", "__rmod__", "__rpow__", "__eq__", "__ne__", "__gt__", "__ge__", "__lt__", "__le__", "__rand__", "__ror__", "__rxor__", "__rlshift__", "__rrshift__" };
 	bool found = false;
 
 	handled = false;
@@ -807,21 +811,27 @@ bool script::py_binary_dunder ( machine& m, op how, const value& a, const value&
 		return true;
 	}
 
-	for ( int32_t i = 0; i < 13; i++ ) {
+	for ( int32_t i = 0; i < 18; i++ ) {
 		if ( hows [ i ] != how )
 			continue;
 
 		if ( !py_dunder ( m, a, lefts [ i ], &b, 1, out, found ) )
 			return false;
 
+		found = found && !py_is_not_implemented ( out );
+
 		if ( !found && !py_dunder ( m, b, rights [ i ], &a, 1, out, found ) )
 			return false;
+
+		found = found && !py_is_not_implemented ( out );
 
 		if ( !found && how == op::NOT_EQUAL ) {
 			value equal;
 
 			if ( !py_dunder ( m, a, "__eq__", &b, 1, equal, found ) )
 				return false;
+
+			found = found && !py_is_not_implemented ( equal );
 
 			if ( found )
 				out = make_bool ( !truthy ( equal ) );

@@ -35,6 +35,8 @@ namespace proof {
 
 	bool python_runs_datetime ( );
 
+	bool python_runs_re ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

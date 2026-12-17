@@ -3,8 +3,17 @@
 #include "script/code/code.h"
 #include "script/ast/ast.h"
 #include "script/jit/jit_types/jit_types.h"
+#include "base/regex/regex.h"
 
 namespace script {
+	struct regex_cache {
+		base::text source;
+		bool bytes = false;
+		int64_t flags = 0;
+		int32_t final_flags = 0;
+		base::regex compiled;
+	};
+
 	struct frame {
 		int32_t proto = 0;
 		object* closure = nullptr;
@@ -43,6 +52,7 @@ namespace script {
 		value last;
 		bool jit = false;
 		base::list < jit_code > jitted;
+		base::list < regex_cache > regexes;
 	};
 
 	constexpr int32_t call_limit = 400;

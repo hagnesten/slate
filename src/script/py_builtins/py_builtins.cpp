@@ -13,6 +13,7 @@
 #include "script/py_struct/py_struct.h"
 #include "script/py_binascii/py_binascii.h"
 #include "script/py_system/py_system.h"
+#include "script/py_regex_calls/py_regex_calls.h"
 #include "script/py_codecs/py_codecs.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
@@ -21,7 +22,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -33,6 +34,9 @@ script::value script::py_native ( heap& memory, py which, const char* text ) {
 
 	if ( py_type_code ( which ) && text && base::find ( text, "." ) < 0 )
 		made.ref->role = value_role_type;
+
+	if ( which == py::NOT_IMPLEMENTED )
+		made.ref->role = value_role_constant;
 
 	return made;
 }
@@ -1196,6 +1200,24 @@ bool script::py_percent ( machine& m, const value& pattern, const value& given, 
 				return false;
 
 			continue;
+		}
+
+		if ( item.type == kind::INSTANCE ) {
+			bool real = base::find ( "eEfFgG", base::text ( &conversion, 1 ).get ( ) ) >= 0;
+			const char* hooks [ 2 ] = { real ? "__float__" : "__index__", real ? "__index__" : "__int__" };
+
+			for ( int32_t h = 0; h < ( conversion == 'x' || conversion == 'X' || conversion == 'o' || conversion == 'c' ? 1 : 2 ); h++ ) {
+				bool found = false;
+				value turned;
+
+				if ( !py_dunder ( m, item, hooks [ h ], nullptr, 0, turned, found ) )
+					return false;
+
+				if ( found && ( turned.type == kind::INT || turned.type == kind::BIG || turned.type == kind::REAL || turned.type == kind::BOOL ) ) {
+					item = turned;
+					break;
+				}
+			}
 		}
 
 		bool number = item.type == kind::INT || item.type == kind::REAL || item.type == kind::BOOL;
@@ -2435,6 +2457,10 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				out.ref->items = given.named->ref->items;
 			}
 
+			for ( const value& each : out.ref->items )
+				if ( each.type == kind::CLASS && each.ref->role != value_role_module && map_find_text ( *each.ref, "__module__" ) < 0 )
+					map_put ( *m.memory, *each.ref, "__module__", make_text ( *m.memory, out.ref->text.get ( ) ) );
+
 			return true;
 		case py::ISSUBCLASS: {
 			if ( !py_need ( m, "issubclass", given, 2, 2 ) )
@@ -2593,7 +2619,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 			const char* label = found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ];
 
 			if ( one.type == kind::NATIVE )
-				label = one.ref->role == value_role_type ? "type" : !one.ref->bound && one.ref->text.get ( ) && base::find ( one.ref->text.get ( ), "." ) > 0 ? "method_descriptor" : "builtin_function_or_method";
+				label = one.ref->role == value_role_type ? "type" : one.ref->role == value_role_constant ? "NotImplementedType" : !one.ref->bound && one.ref->text.get ( ) && base::find ( one.ref->text.get ( ), "." ) > 0 ? "method_descriptor" : "builtin_function_or_method";
 			else if ( one.type == kind::FUNCTION && one.ref->bound )
 				label = "method";
 
@@ -2709,6 +2735,12 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which == py::SYSTEM_CALL )
 		return py_system_call ( m, given, out );
+
+	if ( which == py::REGEX_CALL )
+		return py_regex_call ( m, given, out );
+
+	if ( which == py::NOT_IMPLEMENTED )
+		return vm_raise ( m, "TypeError", "'NotImplementedType' object is not callable" );
 
 	if ( which == py::HASH_DIGEST || which == py::HASH_PBKDF2 )
 		return py_digest_call ( m, which, given, out );
@@ -2972,6 +3004,33 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				return true;
 			}
 
+			if ( one.type == kind::INSTANCE ) {
+				const char* hooks [ 3 ] = { "__int__", "__index__", "__trunc__" };
+
+				for ( const char* hook : hooks ) {
+					bool found = false;
+
+					if ( !py_dunder ( m, one, hook, nullptr, 0, out, found ) )
+						return false;
+
+					if ( !found )
+						continue;
+
+					if ( out.type == kind::INT || out.type == kind::BIG || out.type == kind::BOOL ) {
+						if ( out.type == kind::BOOL )
+							out = make_int ( out.flag ? 1 : 0 );
+
+						return true;
+					}
+
+					base::writer message;
+
+					message.add ( hook ).add ( " returned non-int (type " ).add ( type_name_in ( out, style::PYTHON ) ).add ( ")" );
+
+					return vm_raise ( m, "TypeError", message.get ( ) );
+				}
+			}
+
 			base::writer message;
 
 			message.add ( "int() argument must be a string, a bytes-like object or a real number, not '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "'" );
@@ -3028,6 +3087,35 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				out = make_real ( real );
 
 				return true;
+			}
+
+			if ( one.type == kind::INSTANCE ) {
+				const char* hooks [ 2 ] = { "__float__", "__index__" };
+
+				for ( const char* hook : hooks ) {
+					bool found = false;
+
+					if ( !py_dunder ( m, one, hook, nullptr, 0, out, found ) )
+						return false;
+
+					if ( !found )
+						continue;
+
+					if ( out.type == kind::REAL )
+						return true;
+
+					if ( out.type == kind::INT || out.type == kind::BOOL ) {
+						out = make_real ( as_real ( out ) );
+
+						return true;
+					}
+
+					base::writer message;
+
+					message.add ( hook ).add ( " returned non-" ).add ( hook [ 2 ] == 'f' ? "float" : "int" ).add ( " (type " ).add ( type_name_in ( out, style::PYTHON ) ).add ( ")" );
+
+					return vm_raise ( m, "TypeError", message.get ( ) );
+				}
 			}
 
 			if ( !numeric ( one ) ) {

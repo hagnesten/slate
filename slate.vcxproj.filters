@@ -1609,6 +1609,12 @@
     <Filter Include="src\script\py_system">
       <UniqueIdentifier>{9674E0D2-CDA1-436D-9057-445C70CC8172}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_regex">
+      <UniqueIdentifier>{40514E25-8D1F-46E8-B0AF-BD5016395EEF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_regex_calls">
+      <UniqueIdentifier>{7F7252DA-AE89-4213-92F3-5C9849485E20}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_twister">
       <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
     </Filter>
@@ -1647,6 +1653,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_dates">
       <UniqueIdentifier>{601D12BD-F303-4F23-9545-163D4AD982A6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_re">
+      <UniqueIdentifier>{3861759B-0C16-4784-A9CA-BC7559D28DB6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -3339,6 +3348,12 @@
     <ClCompile Include="src\script\py_system\py_system.cpp">
       <Filter>src\script\py_system</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_regex\py_regex.cpp">
+      <Filter>src\script\py_regex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_regex_calls\py_regex_calls.cpp">
+      <Filter>src\script\py_regex_calls</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_twister\py_twister.cpp">
       <Filter>src\script\py_twister</Filter>
     </ClCompile>
@@ -3377,6 +3392,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_dates\py_dates.cpp">
       <Filter>src\script\py_modules\py_dates</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_re\py_re.cpp">
+      <Filter>src\script\py_modules\py_re</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5175,6 +5193,12 @@
     <ClInclude Include="src\script\py_system\py_system.h">
       <Filter>src\script\py_system</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_regex\py_regex.h">
+      <Filter>src\script\py_regex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_regex_calls\py_regex_calls.h">
+      <Filter>src\script\py_regex_calls</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_twister\py_twister.h">
       <Filter>src\script\py_twister</Filter>
     </ClInclude>
@@ -5213,6 +5237,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_dates\py_dates.h">
       <Filter>src\script\py_modules\py_dates</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_re\py_re.h">
+      <Filter>src\script\py_modules\py_re</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

@@ -504,6 +504,8 @@ SOURCES = \
 	src/script/py_struct/py_struct.cpp \
 	src/script/py_binascii/py_binascii.cpp \
 	src/script/py_system/py_system.cpp \
+	src/script/py_regex/py_regex.cpp \
+	src/script/py_regex_calls/py_regex_calls.cpp \
 	src/script/py_twister/py_twister.cpp \
 	src/script/py_number_methods/py_number_methods.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
@@ -517,6 +519,7 @@ SOURCES = \
 	src/script/py_modules/py_binary/py_binary.cpp \
 	src/script/py_modules/py_platform/py_platform.cpp \
 	src/script/py_modules/py_dates/py_dates.cpp \
+	src/script/py_modules/py_re/py_re.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1118,6 +1121,8 @@ HEADERS = \
 	src/script/py_struct/py_struct.h \
 	src/script/py_binascii/py_binascii.h \
 	src/script/py_system/py_system.h \
+	src/script/py_regex/py_regex.h \
+	src/script/py_regex_calls/py_regex_calls.h \
 	src/script/py_twister/py_twister.h \
 	src/script/py_number_methods/py_number_methods.h \
 	src/script/py_modules/py_base/py_base.h \
@@ -1131,6 +1136,7 @@ HEADERS = \
 	src/script/py_modules/py_binary/py_binary.h \
 	src/script/py_modules/py_platform/py_platform.h \
 	src/script/py_modules/py_dates/py_dates.h \
+	src/script/py_modules/py_re/py_re.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

@@ -55,6 +55,8 @@ namespace script {
 
 	bool py_dunder ( machine& m, const value& self, const char* name, const value* args, int32_t count, value& out, bool& found );
 
+	bool py_is_not_implemented ( const value& one );
+
 	bool py_binary_dunder ( machine& m, op how, const value& a, const value& b, value& out, bool& handled );
 
 	bool py_has_objects ( const value& one, int32_t depth );
