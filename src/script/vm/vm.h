@@ -51,6 +51,7 @@ namespace script {
 		value thrown;
 		value last;
 		bool jit = false;
+		bool skip_meta = false;
 		base::list < jit_code > jitted;
 		base::list < regex_cache > regexes;
 	};

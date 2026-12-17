@@ -624,6 +624,12 @@ int32_t script::py_atom ( parser& from ) {
 	if ( now.kind == token_kind::TEXT || now.kind == token_kind::FORMAT )
 		return py_strings ( from );
 
+	if ( parser_is ( from, "..." ) ) {
+		from.at++;
+
+		return py_text ( from, node_kind::NAME, "Ellipsis" );
+	}
+
 	if ( now.kind == token_kind::INT && !now.text.empty ( ) ) {
 		int32_t digits = py_text ( from, node_kind::TEXT, now.text.get ( ) );
 
@@ -1543,6 +1549,7 @@ int32_t script::py_class ( parser& from, int32_t decorators ) {
 
 	base::text class_name = name.text;
 	int32_t bases = tree_add ( *from.out, node_kind::TUPLE, line, column );
+	int32_t keywords = tree_add ( *from.out, node_kind::MAP, line, column );
 
 	from.at++;
 
@@ -1553,8 +1560,12 @@ int32_t script::py_class ( parser& from, int32_t decorators ) {
 			bool closing = after.kind == token_kind::MARK && ( after.text.is ( ")" ) || after.text.is ( "," ) );
 
 			if ( head.kind == token_kind::NAME && after.kind == token_kind::MARK && after.text.is ( "=" ) ) {
+				int32_t key = tree_add ( *from.out, node_kind::TEXT, line, column );
+
+				from.out->nodes [ key ].text = head.text;
 				from.at += 2;
-				py_test ( from );
+				tree_kid ( *from.out, keywords, key );
+				tree_kid ( *from.out, keywords, py_test ( from ) );
 			} else if ( py_is_word ( from, "object" ) && closing ) {
 				from.at++;
 			} else {
@@ -1637,6 +1648,7 @@ int32_t script::py_class ( parser& from, int32_t decorators ) {
 	tree_kid ( *from.out, call, maker );
 	tree_kid ( *from.out, call, label );
 	tree_kid ( *from.out, call, bases );
+	tree_kid ( *from.out, call, keywords );
 	tree_kid ( *from.out, call, run );
 
 	if ( decorators >= 0 ) {

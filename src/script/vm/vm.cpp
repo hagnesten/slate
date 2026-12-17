@@ -13,6 +13,7 @@
 #include "script/py_extras/py_extras.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "script/py_builtin_base/py_builtin_base.h"
+#include "script/py_meta/py_meta.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -571,7 +572,7 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_binary ( m, how, a, b, out );
 
-	if ( python && ( a.type == kind::INSTANCE || b.type == kind::INSTANCE ) ) {
+	if ( python && ( a.type == kind::INSTANCE || b.type == kind::INSTANCE || py_meta_ready ( a ) || py_meta_ready ( b ) ) ) {
 		bool handled = false;
 
 		if ( !py_binary_dunder ( m, how, a, b, out, handled ) )
@@ -654,6 +655,15 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 
 		if ( handled )
 			return true;
+	}
+
+	bool a_type = ( a.type == kind::NATIVE && a.ref->role == value_role_type ) || ( a.type == kind::CLASS && a.ref->role != value_role_module );
+	bool b_type = ( b.type == kind::NATIVE && b.ref->role == value_role_type ) || ( b.type == kind::CLASS && b.ref->role != value_role_module );
+
+	if ( python && how == op::BIT_OR && ( a_type || b_type ) && ( a_type || a.type == kind::NONE ) && ( b_type || b.type == kind::NONE ) ) {
+		value given [ 2 ] = { a, b };
+
+		return py_call_value ( m, map_get ( *m.globals, "__union__" ), given, 2, out );
 	}
 
 	if ( python && how == op::BIT_OR && a.type == kind::MAP && b.type == kind::MAP && !value_is_set ( a ) && !value_is_set ( b ) ) {
@@ -890,6 +900,35 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_get ( m, from, key, out );
+
+	if ( python && from.type == kind::CLASS && from.ref->role != value_role_module ) {
+		value hook;
+		bool found = false;
+
+		if ( py_class_find ( from, "__class_getitem__", hook ) && hook.type == kind::FUNCTION ) {
+			value given [ 2 ] = { from, key };
+
+			return py_call_value ( m, hook, given, 2, out );
+		}
+
+		if ( !py_dunder ( m, from, "__getitem__", &key, 1, out, found ) )
+			return false;
+
+		if ( found )
+			return true;
+
+		base::writer text;
+
+		text.add ( "type '" ).add ( from.ref->text.get ( ) ? from.ref->text.get ( ) : "" ).add ( "' is not subscriptable" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	if ( python && from.type == kind::NATIVE && from.ref->role == value_role_type ) {
+		value given [ 2 ] = { from, key };
+
+		return py_call_value ( m, map_get ( *m.globals, "__generic_alias__" ), given, 2, out );
+	}
 
 	if ( python && from.type == kind::INSTANCE ) {
 		bool found = false;
@@ -1933,7 +1972,7 @@ bool script::vm_step ( machine& m ) {
 			int32_t items = stream [ now.pc++ ];
 			int32_t place = stream [ now.pc++ ];
 			int32_t leave = stream [ now.pc++ ];
-			if ( m.stack [ now.base + items ].type == kind::INSTANCE && m.dialect == style::PYTHON ) {
+			if ( ( m.stack [ now.base + items ].type == kind::INSTANCE || py_meta_ready ( m.stack [ now.base + items ] ) ) && m.dialect == style::PYTHON ) {
 				value self = m.stack [ now.base + items ];
 				value got;
 				bool found = false;
@@ -2215,7 +2254,7 @@ bool script::vm_step ( machine& m ) {
 		case code_op::UNPACK: {
 			int32_t wanted = stream [ now.pc++ ];
 
-			if ( vm_top ( m, 0 ).type == kind::INSTANCE && m.dialect == style::PYTHON ) {
+			if ( ( vm_top ( m, 0 ).type == kind::INSTANCE || py_meta_ready ( vm_top ( m, 0 ) ) ) && m.dialect == style::PYTHON ) {
 				value self = vm_top ( m, 0 );
 				value got;
 				bool found = false;

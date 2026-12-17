@@ -443,6 +443,26 @@ bool proof::python_subclasses_builtins ( ) {
 	return ok;
 }
 
+bool proof::python_runs_metaclasses ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer meta;
+
+	meta.add ( "class Registry(type):\n    classes = []\n    def __new__(mcs, name, bases, namespace, **kwargs):\n        cls = super().__new__(mcs, name, bases, namespace)\n        mcs.classes.append(name)\n        cls.tag = kwargs.get(\"tag\", \"none\")\n        return cls\n    def __init__(cls, name, bases, namespace, **kwargs):\n" );
+	meta.add ( "        super().__init__(name, bases, namespace)\n        cls.ready = True\n    def __repr__(cls):\n        return \"<Registered \" + cls.__name__ + \">\"\n    def __len__(cls):\n        return len(cls.__name__)\n    def __iter__(cls):\n        return iter([1, 2, 3])\n    def __getitem__(cls, key):\n        return key * 2\n" );
+	meta.add ( "    def __contains__(cls, item):\n        return item == \"yes\"\n    def describe(cls):\n        return \"class \" + cls.__name__\n    @property\n    def upper_name(cls):\n        return cls.__name__.upper()\nclass Base(metaclass=Registry, tag=\"base\"):\n    pass\nclass Child(Base):\n    pass\nprint(Registry.classes, Base.tag, Child.tag, Base.ready, Base, repr(Child), len(Base), list(Child), Child[21], \"yes\" in Base, \"no\" in Base)\n" );
+	meta.add ( "print(type(Base).__name__, isinstance(Base, Registry), isinstance(Base, type), Base.describe(), Child.upper_name, type(Child()) is Child)\nclass Counted(type):\n    def __call__(cls, *args, **kwargs):\n        cls.made = getattr(cls, \"made\", 0) + 1\n        return super().__call__(*args, **kwargs)\nclass Widget(metaclass=Counted):\n" );
+	meta.add ( "    def __init__(self, size):\n        self.size = size\nw = Widget(3)\nWidget(4)\nprint(w.size, Widget.made, type(w).__name__)\nclass Plugin:\n    found = []\n    def __init_subclass__(cls, kind=\"plain\", **kwargs):\n        super().__init_subclass__(**kwargs)\n        Plugin.found.append((cls.__name__, kind))\n" );
+	meta.add ( "class Audio(Plugin, kind=\"audio\"):\n    pass\nclass Video(Plugin):\n    pass\nprint(Plugin.found)\nclass Field:\n    def __set_name__(self, owner, name):\n        self.name = name\n        self.owner = owner.__name__\nclass Model:\n    title = Field()\n    size = Field()\nprint(Model.title.name, Model.size.name, Model.title.owner)\n" );
+	meta.add ( "class Box:\n    def __class_getitem__(cls, item):\n        return \"Box of \" + repr(item)\nprint(Box[int], list[int], dict[str, list[int]], tuple[int, ...], type(list[int]).__name__, list[int](range(2)))\nprint(int | None, int | str, (int | str) == (str | int), isinstance(3, int | str), isinstance(None, int | None), isinstance(\"a\", int | float))\n" );
+	meta.add ( "Made = Registry(\"Made\", (), {\"x\": 1})\nprint(Made, Made.x, Made.tag, Registry.classes[-1])\nprint(..., Ellipsis is ..., type(...).__name__)\ntry:\n    class Bad(metaclass=Registry, unknown=1):\n        pass\n    print(\"Bad ok\", Bad.tag)\nexcept TypeError as error:\n    print(error)\ntry:\n    class Strict:\n        pass\n" );
+	meta.add ( "    class Kid(Strict, flag=1):\n        pass\nexcept TypeError as error:\n    print(error)\ndef deco_meta(name, bases, namespace):\n    namespace[\"made_by\"] = \"function\"\n    return type(name, bases, namespace)\nclass FromFunction(metaclass=deco_meta):\n    pass\nprint(FromFunction.made_by)" );
+	ok = py_gives ( meta.get ( ), "['Base', 'Child'] base none True <Registered Base> <Registered Child> 4 [1, 2, 3] 42 True False\nRegistry True True class Base CHILD True\n3 2 Widget\n[('Audio', 'audio'), ('Video', 'plain')]\ntitle size Model\nBox of <class 'int'> list[int] dict[str, list[int]] tuple[int, ...] GenericAlias [0, 1]\nint | None int | str True True True False\n<Registered Made> 1 none Made\nEllipsis True ellipsis\nBad ok none\nKid.__init_subclass__() takes no keyword arguments\nfunction\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

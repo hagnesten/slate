@@ -339,7 +339,7 @@ const char* script::type_name_in ( const value& one, style how ) {
 		return "bytearray";
 
 	if ( how == style::PYTHON && one.type == kind::NATIVE && one.ref->role == value_role_constant )
-		return "NotImplementedType";
+		return one.ref->text.is ( "Ellipsis" ) ? "ellipsis" : "NotImplementedType";
 
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );

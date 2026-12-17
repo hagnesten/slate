@@ -516,6 +516,7 @@
     <ClCompile Include="src\script\py_builtins\py_builtins.cpp" />
     <ClCompile Include="src\script\py_class\py_class.cpp" />
     <ClCompile Include="src\script\py_builtin_base\py_builtin_base.cpp" />
+    <ClCompile Include="src\script\py_meta\py_meta.cpp" />
     <ClCompile Include="src\script\py_generator\py_generator.cpp" />
     <ClCompile Include="src\script\py_lexer\py_lexer.cpp" />
     <ClCompile Include="src\script\py_parser\py_parser.cpp" />
@@ -1135,6 +1136,7 @@
     <ClInclude Include="src\script\py_builtins\py_builtins.h" />
     <ClInclude Include="src\script\py_class\py_class.h" />
     <ClInclude Include="src\script\py_builtin_base\py_builtin_base.h" />
+    <ClInclude Include="src\script\py_meta\py_meta.h" />
     <ClInclude Include="src\script\py_generator\py_generator.h" />
     <ClInclude Include="src\script\py_lexer\py_lexer.h" />
     <ClInclude Include="src\script\py_parser\py_parser.h" />

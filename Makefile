@@ -529,6 +529,7 @@ SOURCES = \
 	src/script/py_builtins/py_builtins.cpp \
 	src/script/py_class/py_class.cpp \
 	src/script/py_builtin_base/py_builtin_base.cpp \
+	src/script/py_meta/py_meta.cpp \
 	src/script/py_generator/py_generator.cpp \
 	src/script/py_lexer/py_lexer.cpp \
 	src/script/py_parser/py_parser.cpp \
@@ -1148,6 +1149,7 @@ HEADERS = \
 	src/script/py_builtins/py_builtins.h \
 	src/script/py_class/py_class.h \
 	src/script/py_builtin_base/py_builtin_base.h \
+	src/script/py_meta/py_meta.h \
 	src/script/py_generator/py_generator.h \
 	src/script/py_lexer/py_lexer.h \
 	src/script/py_parser/py_parser.h \

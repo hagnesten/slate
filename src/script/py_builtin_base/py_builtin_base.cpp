@@ -1,5 +1,6 @@
 #include "script/py_builtin_base/py_builtin_base.h"
 #include "script/py_class/py_class.h"
+#include "script/py_meta/py_meta.h"
 #include "script/py_extras/py_extras.h"
 #include "base/strings/strings.h"
 
@@ -221,6 +222,9 @@ bool script::py_type_new ( machine& m, py_args& given, value& out ) {
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
+	if ( py_is_metaclass ( given.items [ 0 ] ) )
+		return py_type_new_class ( m, given.items [ 0 ], given.items + 1, given.count - 1 + ( given.named ? 1 : 0 ), given.named != nullptr, out );
+
 	return py_payload_new ( m, given.items [ 0 ], given.items + 1, given.count - 1 + ( given.named ? 1 : 0 ), given.named != nullptr, out );
 }
 
@@ -357,6 +361,12 @@ bool script::py_type_dunder ( machine& m, py_args& given, value& out ) {
 
 	value self = given.items [ 0 ];
 	value payload = self;
+
+	if ( base::equal ( name, "__call__" ) && self.type == kind::CLASS ) {
+		m.skip_meta = true;
+
+		return py_call_named ( m, self, given.items + 1, given.count - 1 + ( given.named ? 1 : 0 ), given.named != nullptr, out );
+	}
 
 	if ( kind_of >= 0 ) {
 		py_payload ( self, payload );

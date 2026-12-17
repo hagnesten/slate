@@ -152,6 +152,73 @@ class slice:
     def __hash__(self):
         return hash((self.start, self.stop, self.step))
 
+def __type_repr(item):
+    if item is None or item is type(None):
+        return "None"
+    if item is Ellipsis:
+        return "..."
+    if isinstance(item, type):
+        module = getattr(item, "__module__", "builtins")
+        return item.__name__ if module in ("builtins", None) else module + "." + item.__qualname__
+    return repr(item)
+
+def __make_alias_types():
+    class GenericAlias:
+        def __init__(self, origin, args):
+            self.__origin__ = origin
+            self.__args__ = args if isinstance(args, tuple) else (args,)
+        def __repr__(self):
+            if not self.__args__:
+                return __type_repr(self.__origin__) + "[()]"
+            return __type_repr(self.__origin__) + "[" + ", ".join(__type_repr(each) for each in self.__args__) + "]"
+        def __call__(self, *args, **kwargs):
+            return self.__origin__(*args, **kwargs)
+        def __eq__(self, other):
+            if not isinstance(other, GenericAlias):
+                return NotImplemented
+            return self.__origin__ == other.__origin__ and self.__args__ == other.__args__
+        def __hash__(self):
+            return hash((self.__origin__, self.__args__))
+        def __or__(self, other):
+            return __union__(self, other)
+        def __ror__(self, other):
+            return __union__(other, self)
+        def __mro_entries__(self, bases):
+            return (self.__origin__,)
+    class UnionType:
+        def __init__(self, args):
+            self.__args__ = args
+        def __repr__(self):
+            return " | ".join(__type_repr(each) for each in self.__args__)
+        def __eq__(self, other):
+            if not isinstance(other, UnionType):
+                return NotImplemented
+            return set(self.__args__) == set(other.__args__)
+        def __hash__(self):
+            return hash(frozenset(self.__args__))
+        def __or__(self, other):
+            return __union__(self, other)
+        def __ror__(self, other):
+            return __union__(other, self)
+    GenericAlias.__module__ = "types"
+    UnionType.__module__ = "types"
+    return GenericAlias, UnionType
+
+__GenericAlias, __UnionType = __make_alias_types()
+
+def __generic_alias__(origin, args):
+    return __GenericAlias(origin, args)
+
+def __union__(left, right):
+    parts = []
+    for side in (left, right):
+        pieces = side.__args__ if isinstance(side, __UnionType) else (side,)
+        for piece in pieces:
+            piece = type(None) if piece is None else piece
+            if piece not in parts:
+                parts.append(piece)
+    return __UnionType(tuple(parts))
+
 def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None):
     if "b" in mode and encoding is not None:
         raise ValueError("binary mode doesn't take an encoding argument")

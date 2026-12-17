@@ -15,6 +15,7 @@
 #include "script/py_system/py_system.h"
 #include "script/py_regex_calls/py_regex_calls.h"
 #include "script/py_builtin_base/py_builtin_base.h"
+#include "script/py_meta/py_meta.h"
 #include "script/py_codecs/py_codecs.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
@@ -23,7 +24,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "next", "__new__", "__dunder__", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "Ellipsis", "next", "__new__", "__dunder__", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -36,7 +37,7 @@ script::value script::py_native ( heap& memory, py which, const char* text ) {
 	if ( py_type_code ( which ) && text && base::find ( text, "." ) < 0 )
 		made.ref->role = value_role_type;
 
-	if ( which == py::NOT_IMPLEMENTED )
+	if ( which == py::NOT_IMPLEMENTED || which == py::ELLIPSIS )
 		made.ref->role = value_role_constant;
 
 	return made;
@@ -386,7 +387,7 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 		return py_generator_drain ( m, source, out );
 	}
 
-	if ( from.type == kind::INSTANCE ) {
+	if ( from.type == kind::INSTANCE || py_meta_ready ( from ) ) {
 		value got;
 		bool found = false;
 
@@ -2451,7 +2452,7 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 bool script::py_object_call ( machine& m, py which, py_args& given, value& out ) {
 	switch ( which ) {
 		case py::PYCLASS:
-			return py_class_make ( m, given.items, given.count, out );
+			return py_class_build ( m, given.items, given.count, out );
 		case py::PYSUPER:
 			return py_super_make ( m, given.items, given.count, out );
 		case py::PYUNBOUND:
@@ -2643,12 +2644,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 					return vm_raise ( m, "TypeError", text.get ( ) );
 				}
 
-				value parts [ 3 ] = { given.items [ 0 ], given.items [ 1 ], make_map ( *m.memory ) };
-
-				parts [ 2 ].ref->keys = given.items [ 2 ].ref->keys;
-				parts [ 2 ].ref->items = given.items [ 2 ].ref->items;
-
-				return py_class_make ( m, parts, 3, out );
+				return py_type_new_class ( m, make_none ( ), given.items, 3, false, out );
 			}
 
 			if ( given.count != 1 )
@@ -2662,11 +2658,17 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return true;
 			}
 
+			if ( py_meta_ready ( one ) ) {
+				out = py_meta_of ( one );
+
+				return true;
+			}
+
 			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : one.type == kind::BYTES ? ( one.ref->frozen ? py::BYTES_TYPE : py::BYTEARRAY_TYPE ) : py::TYPE;
 			const char* label = found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ];
 
 			if ( one.type == kind::NATIVE )
-				label = one.ref->role == value_role_type ? "type" : one.ref->role == value_role_constant ? "NotImplementedType" : !one.ref->bound && one.ref->text.get ( ) && base::find ( one.ref->text.get ( ), "." ) > 0 ? "method_descriptor" : "builtin_function_or_method";
+				label = one.ref->role == value_role_type ? "type" : one.ref->role == value_role_constant ? ( one.ref->text.is ( "Ellipsis" ) ? "ellipsis" : "NotImplementedType" ) : !one.ref->bound && one.ref->text.get ( ) && base::find ( one.ref->text.get ( ), "." ) > 0 ? "method_descriptor" : "builtin_function_or_method";
 			else if ( one.type == kind::FUNCTION && one.ref->bound )
 				label = "method";
 
@@ -2795,8 +2797,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which == py::REGEX_CALL )
 		return py_regex_call ( m, given, out );
 
-	if ( which == py::NOT_IMPLEMENTED )
-		return vm_raise ( m, "TypeError", "'NotImplementedType' object is not callable" );
+	if ( which == py::NOT_IMPLEMENTED || which == py::ELLIPSIS )
+		return vm_raise ( m, "TypeError", which == py::ELLIPSIS ? "'ellipsis' object is not callable" : "'NotImplementedType' object is not callable" );
 
 	if ( which == py::HASH_DIGEST || which == py::HASH_PBKDF2 )
 		return py_digest_call ( m, which, given, out );
@@ -2851,7 +2853,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			const value& one = given.items [ 0 ];
 
-			if ( one.type == kind::INSTANCE ) {
+			if ( one.type == kind::INSTANCE || py_meta_ready ( one ) ) {
 				bool found = false;
 
 				if ( !py_dunder ( m, one, "__len__", nullptr, 0, out, found ) )
@@ -3625,6 +3627,20 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			else
 				kinds.push ( given.items [ 1 ] );
 
+			for ( int32_t i = 0; i < kinds.count ( ); i++ ) {
+				value parts = kinds [ i ].type == kind::INSTANCE && kinds [ i ].ref->held.ref && kinds [ i ].ref->held.ref->text.is ( "UnionType" ) ? map_get ( *kinds [ i ].ref, "__args__" ) : make_none ( );
+
+				if ( parts.type != kind::LIST )
+					continue;
+
+				kinds.remove_at ( i );
+
+				for ( const value& each : parts.ref->items )
+					kinds.push ( each );
+
+				i--;
+			}
+
 			bool found = false;
 			const value& one = given.items [ 0 ];
 
@@ -3635,7 +3651,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				}
 
 				if ( each.type == kind::CLASS ) {
-					found = found || ( one.type == kind::INSTANCE && one.ref->role == py_role_plain && py_is_subclass ( one.ref->held, each ) );
+					found = found || ( one.type == kind::INSTANCE && one.ref->role == py_role_plain && py_is_subclass ( one.ref->held, each ) ) || ( py_meta_ready ( one ) && py_is_subclass ( py_meta_of ( one ), each ) );
 					continue;
 				}
 

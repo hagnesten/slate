@@ -41,6 +41,8 @@ namespace proof {
 
 	bool python_subclasses_builtins ( );
 
+	bool python_runs_metaclasses ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

@@ -1684,6 +1684,9 @@
     <Filter Include="src\script\py_builtin_base">
       <UniqueIdentifier>{FA5B65E9-21F3-476A-8959-AD554161B4A9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_meta">
+      <UniqueIdentifier>{E937777E-ECD6-43FB-A142-DF664B5DC54B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_generator">
       <UniqueIdentifier>{93468FE0-DF4A-4F00-80C2-3BD84BC965CF}</UniqueIdentifier>
     </Filter>
@@ -3428,6 +3431,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_builtin_base\py_builtin_base.cpp">
       <Filter>src\script\py_builtin_base</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_meta\py_meta.cpp">
+      <Filter>src\script\py_meta</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_generator\py_generator.cpp">
       <Filter>src\script\py_generator</Filter>
@@ -5279,6 +5285,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_builtin_base\py_builtin_base.h">
       <Filter>src\script\py_builtin_base</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_meta\py_meta.h">
+      <Filter>src\script\py_meta</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_generator\py_generator.h">
       <Filter>src\script\py_generator</Filter>
