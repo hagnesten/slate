@@ -67,6 +67,19 @@ int32_t script::js_text_node ( js_parser& p, const char* text ) {
 	return made;
 }
 
+bool script::js_private_name ( js_parser& p, base::text& out ) {
+	if ( !js_mark ( p, "#" ) || parser_peek ( p.at, 1 ).kind != token_kind::NAME )
+		return false;
+
+	base::writer made;
+
+	made.letter ( '\x01' ).letter ( '#' ).add ( parser_peek ( p.at, 1 ).text.get ( ) );
+	out = base::text ( made.get ( ), made.size ( ) );
+	p.at.at += 2;
+
+	return true;
+}
+
 int32_t script::js_call_named ( js_parser& p, const char* name ) {
 	int32_t call = js_node ( p, node_kind::CALL );
 
@@ -531,8 +544,6 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 		p.at.out->nodes [ declare ].text = scope.parent;
 		tree_kid ( *p.at.out, declare, parent );
 		p.pending_lets.push ( declare );
-	} else if ( scope.derived ) {
-		return js_fail ( p, "class expressions with extends are not supported yet; declare the class first" );
 	}
 
 	if ( !js_expect ( p, "{" ) )
@@ -544,6 +555,7 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 	int32_t statics = js_node ( p, node_kind::MAP );
 	int32_t builder = -1;
 	base::list < int32_t > fields;
+	base::list < int32_t > blocks;
 
 	while ( !p.at.failed && !js_mark ( p, "}" ) ) {
 		if ( js_take ( p, ";" ) )
@@ -552,7 +564,7 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 		bool is_static = false;
 		int32_t kind = 0;
 
-		if ( js_word ( p, "static" ) && !( parser_peek ( p.at, 1 ).kind == token_kind::MARK && parser_peek ( p.at, 1 ).text.is ( "(" ) ) ) {
+		if ( js_word ( p, "static" ) && !( parser_peek ( p.at, 1 ).kind == token_kind::MARK && ( parser_peek ( p.at, 1 ).text.is ( "(" ) || parser_peek ( p.at, 1 ).text.is ( "=" ) ) ) ) {
 			is_static = true;
 			p.at.at++;
 		}
@@ -572,8 +584,21 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 		int32_t key = -1;
 		bool producing = js_take ( p, "*" );
 		const token& head = parser_peek ( p.at, 0 );
+		base::text secret;
 
-		if ( head.kind == token_kind::NAME || head.kind == token_kind::TEXT ) {
+		if ( is_static && kind == 0 && !waiting && !producing && js_mark ( p, "{" ) ) {
+			int32_t block = js_node ( p, node_kind::FUNCTION );
+
+			p.at.out->nodes [ block ].whole = 1;
+			p.at.out->nodes [ block ].text = base::text ( "static" );
+			js_function_body ( p, block );
+			blocks.push ( block );
+			continue;
+		}
+
+		if ( js_private_name ( p, secret ) ) {
+			key = js_text_node ( p, secret.get ( ) );
+		} else if ( head.kind == token_kind::NAME || head.kind == token_kind::TEXT ) {
 			key = js_text_node ( p, head.text.get ( ) ? head.text.get ( ) : "" );
 			p.at.at++;
 		} else if ( js_take ( p, "[" ) ) {
@@ -686,13 +711,55 @@ int32_t script::js_class ( js_parser& p, bool statement ) {
 	tree_kid ( *p.at.out, call, methods );
 	tree_kid ( *p.at.out, call, statics );
 
-	if ( !statement )
-		return call;
+	if ( !statement ) {
+		if ( !blocks.empty ( ) ) {
+			int32_t started = js_call_named ( p, "__class_init__" );
+
+			tree_kid ( *p.at.out, started, call );
+
+			for ( int32_t one : blocks )
+				tree_kid ( *p.at.out, started, one );
+
+			call = started;
+		}
+
+		if ( !scope.derived )
+			return call;
+
+		int32_t arrow = tree_add ( *p.at.out, node_kind::FUNCTION, line, column );
+		int32_t body = tree_add ( *p.at.out, node_kind::BLOCK, line, column );
+		int32_t hold = tree_add ( *p.at.out, node_kind::LET, line, column );
+		int32_t back = tree_add ( *p.at.out, node_kind::RETURN, line, column );
+		int32_t invoke = tree_add ( *p.at.out, node_kind::CALL, line, column );
+
+		p.at.out->nodes [ hold ].text = scope.parent;
+		tree_kid ( *p.at.out, hold, parent );
+		tree_kid ( *p.at.out, back, call );
+		tree_kid ( *p.at.out, body, hold );
+		tree_kid ( *p.at.out, body, back );
+		tree_kid ( *p.at.out, arrow, body );
+		tree_kid ( *p.at.out, invoke, arrow );
+
+		return invoke;
+	}
 
 	int32_t declare = tree_add ( *p.at.out, node_kind::LET, line, column );
 
 	p.at.out->nodes [ declare ].text = name;
 	tree_kid ( *p.at.out, declare, call );
+
+	if ( !blocks.empty ( ) ) {
+		int32_t started = js_call_named ( p, "__class_init__" );
+		int32_t statement_node = js_node ( p, node_kind::EXPRESSION );
+
+		tree_kid ( *p.at.out, started, js_name ( p, name.get ( ) ) );
+
+		for ( int32_t one : blocks )
+			tree_kid ( *p.at.out, started, one );
+
+		tree_kid ( *p.at.out, statement_node, started );
+		p.trailing.push ( statement_node );
+	}
 
 	return declare;
 }
@@ -984,6 +1051,15 @@ int32_t script::js_primary ( js_parser& p ) {
 	if ( js_mark ( p, "{" ) )
 		return js_object ( p );
 
+	base::text secret;
+
+	if ( js_private_name ( p, secret ) ) {
+		if ( !js_word ( p, "in" ) )
+			return js_fail ( p, "Private field must be declared in an enclosing class" );
+
+		return js_text_node ( p, secret.get ( ) );
+	}
+
 	if ( js_take ( p, "(" ) ) {
 		int32_t inner = js_expression ( p );
 
@@ -1057,14 +1133,19 @@ int32_t script::js_member ( js_parser& p, bool allow_call ) {
 	while ( !p.at.failed ) {
 		if ( js_take ( p, "." ) ) {
 			const token& name = parser_peek ( p.at, 0 );
+			base::text secret;
+			bool hidden = js_private_name ( p, secret );
 
-			if ( name.kind != token_kind::NAME )
+			if ( !hidden && name.kind != token_kind::NAME )
 				return js_fail ( p, "Unexpected token after '.'" );
 
 			int32_t member = js_node ( p, node_kind::MEMBER );
 
-			p.at.out->nodes [ member ].text = name.text;
-			p.at.at++;
+			p.at.out->nodes [ member ].text = hidden ? secret : name.text;
+
+			if ( !hidden )
+				p.at.at++;
+
 			tree_kid ( *p.at.out, member, made );
 			made = member;
 		} else if ( js_mark ( p, "?." ) ) {
@@ -1844,6 +1925,10 @@ void script::js_statement ( js_parser& p, int32_t block ) {
 	if ( made >= 0 )
 		tree_kid ( *p.at.out, block, made );
 
+	for ( int32_t one : p.trailing )
+		tree_kid ( *p.at.out, block, one );
+
+	p.trailing.clear ( );
 	p.at.depth--;
 }
 

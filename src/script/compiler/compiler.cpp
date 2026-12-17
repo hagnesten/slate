@@ -647,6 +647,36 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 
 				if ( skip >= 0 )
 					compiler_patch ( c, skip );
+			} else if ( target.kind == node_kind::INDEX && c.out->dialect == style::JAVASCRIPT ) {
+				compile_expression ( c, target.kids [ 0 ] );
+
+				int32_t skip = target.whole == 1 ? compile_chain_skip ( c, at, code_op::JUMP_NULLISH ) : -1;
+				int32_t missing = -1;
+
+				compiler_emit ( c, code_op::DUP, at );
+				code_arg ( compiler_proto ( c ), 1 );
+				compile_expression ( c, target.kids [ 1 ] );
+				compiler_emit ( c, code_op::INDEX, callee );
+
+				if ( made.whole == 1 ) {
+					int32_t present = compiler_jump ( c, code_op::JUMP_PRESENT_KEEP, at );
+
+					compiler_emit ( c, code_op::POP, at );
+					compile_nothing ( c, at );
+					missing = compile_chain_skip ( c, at, code_op::JUMP );
+					compiler_patch ( c, present );
+				}
+
+				compiler_emit ( c, code_op::SWAP, at );
+				compile_spread_list ( c, at, 1 );
+				compiler_emit ( c, code_op::APPLY, at );
+				code_arg ( compiler_proto ( c ), 1 );
+
+				if ( missing >= 0 )
+					compiler_patch ( c, missing );
+
+				if ( skip >= 0 )
+					compiler_patch ( c, skip );
 			} else {
 				compile_expression ( c, callee );
 

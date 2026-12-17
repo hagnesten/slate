@@ -107,6 +107,37 @@ bool proof::javascript_runs_generators ( ) {
 	return ok;
 }
 
+bool proof::javascript_runs_symbols_and_private_members ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer symbols;
+	base::writer iterators;
+	base::writer classes;
+
+	symbols.add ( "const tag = Symbol('tag');\nconst other = Symbol('tag');\nconsole.log(typeof tag, tag === other, tag.description, String(tag), tag.toString(), Symbol().description, String(Symbol()));\n" );
+	symbols.add ( "const o = { visible: 1, [tag]: 'hidden' };\nconsole.log(o[tag], Object.keys(o), JSON.stringify(o), o, tag in o, { ...o }[tag]);\n" );
+	symbols.add ( "console.log(Symbol.for('app') === Symbol.for('app'), Symbol.keyFor(Symbol.for('app')), Symbol.keyFor(tag), Symbol.iterator.toString());\ntry { console.log('x' + tag); } catch (e) { console.log(e.name, e.message); }" );
+	iterators.add ( "class Range {\n  constructor(from, to) { this.from = from; this.to = to; }\n  *[Symbol.iterator]() { for (let i = this.from; i <= this.to; i++) yield i; }\n}\nconsole.log([...new Range(1, 4)], Array.from(new Range(2, 3)));\n" );
+	iterators.add ( "const countdown = { [Symbol.iterator]() { let n = 3; return { next: () => n > 0 ? { value: n--, done: false } : { value: undefined, done: true } }; } };\nfor (const n of countdown) console.log('count', n);\nconsole.log([...countdown].join());\n" );
+	iterators.add ( "const forever = { [Symbol.iterator]() { let n = 0; return { next() { return { value: n++, done: false }; } }; } };\nfor (const n of forever) { if (n > 2) break; console.log('forever', n); }\n" );
+	iterators.add ( "const it = [10, 20][Symbol.iterator]();\nconsole.log(it.next(), it.next(), it.next(), it);\nconst m = new Map([['a', 1], ['b', 2]]);\nconsole.log(m.keys().next().value, [...m.values()], m.entries(), new Set([1, 2]).values());\n" );
+	iterators.add ( "class Even { static [Symbol.hasInstance](n) { return n % 2 === 0; } }\nconst money = { [Symbol.toPrimitive](hint) { return hint === 'string' ? '$5' : 5; } };\nconsole.log(2 instanceof Even, 3 instanceof Even, `${money}`, money + 1, money * 2);\n" );
+	iterators.add ( "const caller = { name: 'caller', run() { return this.name; } };\nconst key = 'run';\nconsole.log(caller[key](), caller['run']?.(), caller['missing']?.());\nasync function main() { for await (const v of new Range(1, 2)) console.log('await', v); }\nmain();" );
+	classes.add ( "class Counter {\n  #count = 0;\n  static #made = 0;\n  static total = 0;\n  constructor() { Counter.#made++; }\n  #bump(by) { this.#count += by; return this; }\n  add(by) { return this.#bump(by); }\n  get value() { return this.#count; }\n" );
+	classes.add ( "  static get made() { return Counter.#made; }\n  static has(x) { return #count in x; }\n  static { Counter.total = 100; this.ready = true; }\n}\nconst c = new Counter().add(2).add(3);\nnew Counter();\n" );
+	classes.add ( "console.log(c.value, Counter.made, Counter.total, Counter.ready, Counter.has(c), Counter.has({}), c, JSON.stringify(c), Object.keys(c));\n" );
+	classes.add ( "class Base { hello() { return 'base ' + this.name; } }\nconst Named = class extends Base { constructor() { super(); this.name = 'named'; } hello() { return super.hello() + '!'; } };\nconst Made = class { static { this.flag = 'set'; } };\nconsole.log(new Named().hello(), new Named() instanceof Base, Made.flag);" );
+	ok = js_gives ( symbols.get ( ), "symbol false tag Symbol(tag) Symbol(tag) undefined Symbol()\nhidden [ 'visible' ] {\"visible\":1} { visible: 1, [Symbol(tag)]: 'hidden' } true hidden\ntrue app undefined Symbol(Symbol.iterator)\nTypeError Cannot convert a Symbol value to a string\n" ) && ok;
+	ok = js_gives ( iterators.get ( ), "[ 1, 2, 3, 4 ] [ 2, 3 ]\ncount 3\ncount 2\ncount 1\n3,2,1\nforever 0\nforever 1\nforever 2\n{ value: 10, done: false } { value: 20, done: false } { value: undefined, done: true } Object [Array Iterator] {}\na [ 1, 2 ] [Map Entries] { [ 'a', 1 ], [ 'b', 2 ] } [Set Iterator] { 1, 2 }\ntrue false $5 6 10\ncaller caller undefined\nawait 1\nawait 2\n" ) && ok;
+	ok = js_gives ( classes.get ( ), "5 2 100 true true false Counter {} {} []\nbase named! true set\n" ) && ok;
+	ok = js_fails_with ( "new Symbol('x');", "TypeError: Symbol is not a constructor" ) && ok;
+	ok = js_fails_with ( "for (const x of { next() { return { done: true }; } }) {}", "TypeError: object is not iterable" ) && ok;
+	ok = js_fails_with ( "console.log(#secret);", "SyntaxError: Private field must be declared in an enclosing class" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_async ( ) {
 	comp::project_reset ( );
 

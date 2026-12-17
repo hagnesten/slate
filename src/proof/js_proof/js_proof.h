@@ -20,4 +20,6 @@ namespace proof {
 	bool javascript_runs_generators ( );
 
 	bool javascript_runs_async ( );
+
+	bool javascript_runs_symbols_and_private_members ( );
 }

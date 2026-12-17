@@ -113,6 +113,7 @@ namespace script {
 		GENERATOR_RETURN,
 		GENERATOR_THROW,
 		NEW_TARGET,
+		SYMBOL_MAKE,
 		COUNT
 	};
 
@@ -149,6 +150,18 @@ namespace script {
 	void js_error_write ( machine& m, const value& one, base::writer& out );
 
 	bool js_unhandled ( machine& m, const value& reason );
+
+	bool js_symbol ( const value& one );
+
+	bool js_private ( const value& one );
+
+	void js_symbol_write ( const value& one, base::writer& out );
+
+	value js_bind ( machine& m, const value& function, const value& self );
+
+	value js_global_value ( machine& m, const char* name );
+
+	bool js_iterator_of ( machine& m, value& from );
 
 	void js_inspect_group ( const value& one, base::list < base::text >& parts, int32_t indent );
 

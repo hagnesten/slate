@@ -1163,8 +1163,14 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		return py_instantiate ( m, base, count, named );
 
 	if ( callee.type == kind::FUNCTION && callee.ref->bound ) {
-		m.stack.insert ( base, callee.ref->held );
-		count++;
+		if ( m.dialect == style::JAVASCRIPT && receiver ) {
+			m.stack [ base ] = callee.ref->held;
+		} else {
+			m.stack.insert ( base, callee.ref->held );
+			count++;
+		}
+
+		receiver = receiver || m.dialect == style::JAVASCRIPT;
 	}
 
 	if ( callee.type != kind::FUNCTION ) {
@@ -1698,7 +1704,7 @@ bool script::vm_step ( machine& m ) {
 				value source = m.stack [ now.base + items ];
 				int32_t slot = now.base + items;
 
-				if ( !js_iterable ( m, source ) )
+				if ( !js_iterator_of ( m, source ) )
 					return false;
 
 				if ( source.type == kind::MAP )
@@ -1960,6 +1966,9 @@ bool script::vm_step ( machine& m ) {
 			if ( from.type == kind::MAP ) {
 				for ( int32_t i = 0; i < from.ref->keys.count ( ); i++ ) {
 					value item;
+
+					if ( m.dialect == style::JAVASCRIPT && js_private ( from.ref->keys [ i ] ) )
+						continue;
 
 					if ( !js_get ( m, from, from.ref->keys [ i ], item ) )
 						return false;

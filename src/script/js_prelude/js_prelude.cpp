@@ -189,6 +189,65 @@ class Project {
   }
 }
 
+let __symbol_count = 0;
+const __symbol_registry = {};
+
+function Symbol(description) {
+  if (new.target !== undefined) throw new TypeError("Symbol is not a constructor");
+  __symbol_count++;
+  return description === undefined ? __symbol_make__(String(__symbol_count) + "\x03") : __symbol_make__(String(__symbol_count), String(description));
+}
+Symbol.iterator = __symbol_make__("Symbol.iterator");
+Symbol.asyncIterator = __symbol_make__("Symbol.asyncIterator");
+Symbol.hasInstance = __symbol_make__("Symbol.hasInstance");
+Symbol.toPrimitive = __symbol_make__("Symbol.toPrimitive");
+Symbol.toStringTag = __symbol_make__("Symbol.toStringTag");
+Symbol.for = function (key) {
+  const name = String(key);
+  if (!__symbol_registry.hasOwnProperty(name)) __symbol_registry[name] = __symbol_make__("for:" + name, name);
+  return __symbol_registry[name];
+};
+Symbol.keyFor = function (symbol) {
+  if (typeof symbol !== "symbol") throw new TypeError(String(symbol) + " is not a symbol");
+  for (const name of Object.keys(__symbol_registry)) if (__symbol_registry[name] === symbol) return name;
+  return undefined;
+};
+
+class __Iterator {
+  constructor(items, kind) {
+    this.__items = items;
+    this.__at = 0;
+    this.__kind = kind;
+  }
+  next() {
+    if (this.__at < this.__items.length) return { value: this.__items[this.__at++], done: false };
+    this.__at = this.__items.length;
+    return { value: undefined, done: true };
+  }
+  [Symbol.iterator]() { return this; }
+  toString() { return "[object " + this.__kind + "]"; }
+}
+
+function __list_iterator() {
+  return typeof this === "string" ? new __Iterator([...this], "String Iterator") : new __Iterator(this, "Array Iterator");
+}
+
+function __self_iterator() { return this; }
+
+function* __iterate_object(iterator) {
+  while (true) {
+    const step = iterator.next();
+    if (step === null || typeof step !== "object") throw new TypeError("Iterator result " + String(step) + " is not an object");
+    if (step.done) return step.value;
+    yield step.value;
+  }
+}
+
+function __class_init__(made, ...blocks) {
+  for (const block of blocks) block.call(made);
+  return made;
+}
+
 class Map {
   constructor(entries) {
     this.__keys = [];
@@ -234,10 +293,10 @@ class Map {
   forEach(callback, self) {
     for (let i = 0; i < this.__keys.length; i++) callback.call(self, this.__values[i], this.__keys[i], this);
   }
-  keys() { return this.__keys.slice(); }
-  values() { return this.__values.slice(); }
-  entries() { return this.__keys.map((key, i) => [key, this.__values[i]]); }
-  __iterate() { return this.entries(); }
+  keys() { return new __Iterator(this.__keys.slice(), "Map Iterator"); }
+  values() { return new __Iterator(this.__values.slice(), "Map Iterator"); }
+  entries() { return new __Iterator(this.__keys.map((key, i) => [key, this.__values[i]]), "Map Entries"); }
+  [Symbol.iterator]() { return this.entries(); }
 }
 
 class Set {
@@ -270,10 +329,10 @@ class Set {
   forEach(callback, self) {
     for (const item of this.__items.slice()) callback.call(self, item, item, this);
   }
-  keys() { return this.__items.slice(); }
-  values() { return this.__items.slice(); }
-  entries() { return this.__items.map((item) => [item, item]); }
-  __iterate() { return this.__items.slice(); }
+  keys() { return new __Iterator(this.__items.slice(), "Set Iterator"); }
+  values() { return new __Iterator(this.__items.slice(), "Set Iterator"); }
+  entries() { return new __Iterator(this.__items.map((item) => [item, item]), "Set Entries"); }
+  [Symbol.iterator]() { return this.values(); }
 }
 
 const __time = {
@@ -641,11 +700,9 @@ function __async_from_sync(iterator) {
 
 function __async_iterator(source) {
   if (source === null || source === undefined) throw new TypeError(String(source) + " is not async iterable");
-  if (typeof source.__asyncIterate === "function") return source.__asyncIterate();
-  if (typeof source === "object" && typeof source.next === "function") return __async_from_sync(source);
-  const items = [...source];
-  let at = 0;
-  return __async_from_sync({ next: () => at < items.length ? { value: items[at++], done: false } : { value: undefined, done: true } });
+  if (typeof source[Symbol.asyncIterator] === "function") return source[Symbol.asyncIterator]();
+  if (typeof source[Symbol.iterator] === "function") return __async_from_sync(source[Symbol.iterator]());
+  throw new TypeError(String(source) + " is not async iterable");
 }
 
 class AsyncGenerator {
@@ -659,7 +716,7 @@ class AsyncGenerator {
   next(value) { return this.__ask("next", value); }
   return(value) { return this.__ask("return", value); }
   throw(error) { return this.__ask("throw", error); }
-  __asyncIterate() { return this; }
+  [Symbol.asyncIterator]() { return this; }
   toString() { return "[object AsyncGenerator]"; }
   __ask(how, value) {
     return new Promise((resolve, reject) => {

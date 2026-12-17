@@ -15,6 +15,7 @@ namespace script {
 		base::list < int32_t > pending_lets;
 		base::list < int32_t > prologue_owners;
 		base::list < int32_t > prologue_items;
+		base::list < int32_t > trailing;
 	};
 
 	bool js_word ( js_parser& p, const char* word );
@@ -36,6 +37,8 @@ namespace script {
 	int32_t js_text_node ( js_parser& p, const char* text );
 
 	int32_t js_call_named ( js_parser& p, const char* name );
+
+	bool js_private_name ( js_parser& p, base::text& out );
 
 	void js_end ( js_parser& p );
 
