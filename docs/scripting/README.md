@@ -102,6 +102,7 @@ The ARM64 code writer (`src/script/jit/jit_arm`, `src/script/jit/jit_arm_compile
 - The whole program is read and checked before anything runs. A syntax error stops the script with nothing changed and names the file, line and column.
 - Everything a run changes is one undo step, named "Run script". A run that stops on an error keeps what it did so far, and one undo removes all of it.
 - Errors while running name the file, line and column, followed by the chain of calls that led there.
-- A script that runs more than 200,000,000 steps, nests calls more than 400 deep or uses more than 1 GB is stopped with an error, so a stuck loop cannot hang Slate.
+- A script that runs more than 200,000,000 steps, nests calls more than 400 deep or keeps more than 1 GB in use at once is stopped with an error, so a stuck loop cannot hang Slate.
+- Values a script can no longer reach are freed while it runs, so a long loop that makes temporary text, lists and objects stays in steady memory.
 - Scripts never prompt and never open windows.
 - MCP and `run_script` return what the script printed (`output`) and the value of its last statement (`last`).

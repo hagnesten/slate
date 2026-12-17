@@ -64,7 +64,12 @@ namespace script {
 		base::list < regex_cache > regexes;
 		int32_t runs = 0;
 		bool waiting = false;
+		bool collect_inside = false;
+		int64_t collect_at = 0;
+		int64_t collections = 0;
 	};
+
+	constexpr int64_t collect_least = 64ll * 1024ll * 1024ll;
 
 	constexpr int32_t call_limit = 400;
 
@@ -133,6 +138,8 @@ namespace script {
 	bool vm_new ( machine& m, int32_t count );
 
 	bool vm_step ( machine& m );
+
+	void vm_collect ( machine& m );
 
 	bool vm_run ( machine& m );
 

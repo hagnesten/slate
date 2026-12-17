@@ -14,6 +14,7 @@
 #include "script/jit/jit_run/jit_run.h"
 #include "script/py_builtin_base/py_builtin_base.h"
 #include "script/py_meta/py_meta.h"
+#include "script/collect/collect.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -2679,6 +2680,17 @@ bool script::vm_step ( machine& m ) {
 	return true;
 }
 
+void script::vm_collect ( machine& m ) {
+	base::list < value > roots;
+
+	for ( const handled_entry& each : m.handled )
+		roots.push ( each.error );
+
+	collect_garbage ( m, roots );
+	m.collections++;
+	m.collect_at = base::most ( collect_least, m.memory->bytes * 2 );
+}
+
 bool script::vm_run ( machine& m ) {
 	int32_t floor = m.frames.count ( ) - 1;
 	bool fine = true;
@@ -2686,6 +2698,9 @@ bool script::vm_run ( machine& m ) {
 	m.runs++;
 
 	while ( !m.frames.empty ( ) && m.frames.count ( ) > floor ) {
+		if ( m.collect_inside && m.runs == 1 && m.memory->bytes > base::most ( collect_least, m.collect_at ) )
+			vm_collect ( m );
+
 		if ( m.jit )
 			jit_fast ( m );
 

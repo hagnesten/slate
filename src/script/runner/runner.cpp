@@ -151,12 +151,16 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	m.output = &report.output;
 	m.step_limit = steps > 0 ? steps : default_steps;
 	m.jit = jit_now.on && jit_available ( );
+	m.collect_inside = true;
+
 	if ( comp::history_now.holding == 0 )
 		comp::history_mark ( "Run script" );
 
 	comp::history_now.holding++;
 
 	bool ran = vm_start ( m, code, memory, globals );
+
+	m.collect_inside = false;
 
 	if ( ran && code.dialect == style::JAVASCRIPT && !m.waiting ) {
 		value last = m.last;

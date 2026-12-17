@@ -181,6 +181,6 @@ edit.ssc:12:9: index 5 is outside the list of 3
 | --- | --- |
 | Steps a run may take | 200,000,000 (`--steps`, `run_script steps:`) |
 | Nested calls | 400 |
-| Memory | 1 GB |
+| Memory in use at once | 1 GB (values the script can no longer reach are freed while it runs) |
 | Local variables in one function | 250 |
 | Nested includes | 16 |
