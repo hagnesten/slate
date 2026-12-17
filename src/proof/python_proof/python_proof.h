@@ -11,6 +11,8 @@ namespace proof {
 
 	bool python_runs_generators ( );
 
+	bool python_runs_loop_else_and_unpacking ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

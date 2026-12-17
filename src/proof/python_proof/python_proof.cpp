@@ -81,7 +81,41 @@ bool proof::python_runs_classes ( ) {
 	ok = py_gives ( animals, "Rex makes a sound (woof) animal ['sit'] True True False Dog\nDog Rex Animal('Rex') [Animal('Rex')] Animal('Cat') Dog Rex! {'pet': Animal('Rex')}\n" ) && ok;
 	ok = py_gives ( "class Counter:\n    count = 0\n    def __init__(self):\n        Counter.count += 1\n        self.value = 0\n    def add(self, n=1):\n        self.value += n\n        return self\n    @staticmethod\n    def zero():\n        return 0\n    @classmethod\n    def made(cls):\n        return cls.count\n    @property\n    def double(self):\n        return self.value * 2\n\na = Counter()\nb = Counter()\na.add().add(5)\nprint(a.value, a.double, Counter.made(), a.made(), Counter.zero(), b.value, Counter.count, a.count)\nb.count = 10\nprint(Counter.count, b.count, hasattr(a, 'value'), hasattr(a, 'nope'), getattr(a, 'nope', 'fallback'))\nsetattr(a, 'value', 99)\nadd = a.add\nadd(1)\nprint(a.value)", "6 12 2 2 0 0 2 2\n2 10 True False fallback\n100\n" ) && ok;
 	ok = py_gives ( "class V:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return V(self.x + other.x, self.y + other.y)\n    def __mul__(self, k):\n        return V(self.x * k, self.y * k)\n    def __rmul__(self, k):\n        return self * k\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n    def __lt__(self, other):\n        return (self.x, self.y) < (other.x, other.y)\n    def __len__(self):\n        return 2\n    def __getitem__(self, i):\n        return [self.x, self.y][i]\n    def __iter__(self):\n        return [self.x, self.y]\n    def __contains__(self, item):\n        return item == self.x or item == self.y\n    def __repr__(self):\n        return f'V({self.x}, {self.y})'\n\nprint(V(1, 2) + V(3, 4), V(1, 2) * 3, 2 * V(1, 1), V(1, 2) == V(1, 2), V(1, 2) != V(2, 2), sorted([V(2, 1), V(1, 5)]), len(V(0, 0)), V(7, 8)[1], list(V(3, 4)), 4 in V(3, 4), 5 in V(3, 4))\nx, y = V(5, 6)\nfor part in V(9, 10):\n    print(part, end=' ')\nprint(x, y)", "V(4, 6) V(3, 6) V(2, 2) True True [V(1, 5), V(2, 1)] 2 8 [3, 4] True False\n9 10 5 6\n" ) && ok;
+	base::writer bases;
+	base::writer body;
+	base::writer steps;
+
+	bases.add ( "class A:\n    def who(self):\n        return 'A'\n    def hello(self):\n        return 'A.hello'\nclass B(A):\n    def who(self):\n        return 'B>' + super().who()\n" );
+	bases.add ( "class C(A):\n    def who(self):\n        return 'C>' + super().who()\n    def hello(self):\n        return 'C.hello'\nclass D(B, C):\n    def who(self):\n        return 'D>' + super().who()\n" );
+	bases.add ( "d = D()\nprint(d.who(), d.hello(), isinstance(d, C), isinstance(d, A), issubclass(D, C), issubclass(C, B), issubclass(D, (int, A)))" );
+	ok = py_gives ( bases.get ( ), "D>B>C>A C.hello True True True False True\n" ) && ok;
+	body.add ( "def register(cls):\n    cls.tag = 'registered'\n    return cls\n@register\nclass Thing:\n    count = 0\n    doubled = count * 2 + 1\n    names = [n for n in ('a', 'b')]\n    if doubled > 0:\n        flag = True\n    else:\n        flag = False\n    for i in range(2):\n        pass\n" );
+	body.add ( "    def __init__(self, size=3):\n        self._size = size\n    @property\n    def size(self):\n        return self._size\n    @size.setter\n    def size(self, value):\n        if value < 0:\n            raise ValueError('negative')\n        self._size = value\n" );
+	body.add ( "print(Thing.tag, Thing.doubled, Thing.names, Thing.flag, Thing.i)\nt = Thing()\nt.size = 10\nprint(t.size, Thing(4).size)\ntry:\n    t.size = -1\nexcept ValueError as e:\n    print('caught', e)\n" );
+	body.add ( "name = 'global'\nclass Scope:\n    name = 'class'\n    def show(self):\n        return name\nprint(Scope().show(), Scope.name)\nclass Base:\n    def greet(self, greeting='hi'):\n        return greeting + ' ' + type(self).__name__\nclass Kid(Base):\n    pass\nprint(Kid().greet(), Kid().greet('yo'), Base.greet(Kid()))" );
+	ok = py_gives ( body.get ( ), "registered 1 ['a', 'b'] True 1\n10 4\ncaught negative\nglobal class\nhi Kid yo Kid hi Kid\n" ) && ok;
+	steps.add ( "class Countdown:\n    def __init__(self, start):\n        self.now = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.now <= 0:\n            raise StopIteration\n        self.now -= 1\n        return self.now + 1\n" );
+	steps.add ( "print(list(Countdown(3)), [x * 2 for x in Countdown(2)], sum(Countdown(4)))\nfor v in Countdown(2):\n    print('v', v)\nit = Countdown(1)\nprint(next(it), next(it, 'done'))\na, b = Countdown(2)\nprint(a, b)" );
+	ok = py_gives ( steps.get ( ), "[3, 2, 1] [4, 2] 10\nv 2\nv 1\n1 done\n2 1\n" ) && ok;
 	ok = py_gives ( "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\nclass Stack:\n    def __init__(self):\n        self.top = None\n        self.size = 0\n    def push(self, value):\n        self.top = Node(value, self.top)\n        self.size += 1\n    def pop(self):\n        node = self.top\n        self.top = node.next\n        self.size -= 1\n        return node.value\n\ns = Stack()\nfor i in range(4):\n    s.push(i * i)\nprint(s.pop(), s.pop(), s.size, s.top.value, Node(1) == Node(1), s == s)\n\nclass Base(object):\n    def hello(self):\n        return 'base ' + self.name()\n    def name(self):\n        return 'b'\nclass Child(Base):\n    def name(self):\n        return 'c'\nprint(Child().hello(), Base().hello())", "9 4 2 1 False True\nbase c base b\n" ) && ok;
+
+	return ok;
+}
+
+bool proof::python_runs_loop_else_and_unpacking ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer loops;
+	base::writer kept;
+
+	loops.add ( "for i in range(3):\n    if i == 5:\n        break\nelse:\n    print('no break')\nfor i in range(3):\n    if i == 1:\n        break\nelse:\n    print('never')\nn = 0\nwhile n < 3:\n    n += 1\nelse:\n    print('while done', n)\n" );
+	loops.add ( "while True:\n    break\nelse:\n    print('never')\nfor x in []:\n    pass\nelse:\n    print('empty else')\nfor outer in range(2):\n    for inner in range(2):\n        if inner == 5:\n            break\n    else:\n        print('inner else', outer)\n" );
+	loops.add ( "a = [1, 2]\nb = (3, 4)\nprint([*a, *b, 5], (*a, 0), {*a, *b} == {1, 2, 3, 4}, [*'hi'], {**{'x': 1}, 'y': 2, **{'x': 3}}, [*range(3)], (*a,), {**{1: 'a'}, 2: 'b'})" );
+	ok = py_gives ( loops.get ( ), "no break\nwhile done 3\nempty else\ninner else 0\ninner else 1\n[1, 2, 3, 4, 5] (1, 2, 0) True ['h', 'i'] {'x': 3, 'y': 2} [0, 1, 2] (1, 2) {1: 'a', 2: 'b'}\n" ) && ok;
+	kept.add ( "def append(item, into=[]):\n    into.append(item)\n    return into\nprint(append(1), append(2), append(3, []))\nfs = [lambda x=i: x for i in range(3)]\nprint([f() for f in fs])\n" );
+	kept.add ( "k = 10\ndef show(v=k):\n    return v\nk = 20\nprint(show())\nclass Box:\n    def put(self, item, into=None, *, tag='t'):\n        return (item, into, tag)\nprint(Box().put(1), Box().put(2, 3, tag='u'))" );
+	ok = py_gives ( kept.get ( ), "[1, 2] [1, 2] [3]\n[0, 1, 2]\n10\n(1, None, 't') (2, 3, 'u')\n" ) && ok;
 
 	return ok;
 }
@@ -268,7 +302,9 @@ bool proof::python_reports_errors ( ) {
 	ok = py_fails_with ( "class A:\n    @property\n    def x(self):\n        return 1\nA().x = 2", "AttributeError: property 'x' of 'A' object has no setter" ) && ok;
 	ok = py_fails_with ( "class A:\n    def f(self):\n        return self.g()\nA().f()", "case.py:3:22: AttributeError: 'A' object has no attribute 'g'\n  called from (script) at case.py:4" ) && ok;
 	ok = py_fails_with ( "class A:\n    def f(self):\n        raise ValueError('inside')\n    def g(self):\n        self.f()\nA().g()", "case.py:3:9: ValueError: inside\n  called from A.g at case.py:5\n  called from (script) at case.py:6" ) && ok;
-	ok = py_fails_with ( "class A:\n    print('hi')", "SyntaxError: only assignments and methods are supported in a class body yet" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nclass B(A):\n    pass\nclass C(A, B):\n    pass", "TypeError: Cannot create a consistent method resolution order (MRO) for bases A, B" ) && ok;
+	ok = py_fails_with ( "class A:\n    pass\nclass B(A, A):\n    pass", "TypeError: duplicate base class A" ) && ok;
+	ok = py_fails_with ( "class Once:\n    def __iter__(self):\n        return self\nfor x in Once():\n    pass", "TypeError: iter() returned non-iterator of type 'Once'" ) && ok;
 	ok = py_fails_with ( "class E(Exception):\n    pass\nraise E('boom')", "case.py:3:1: E: boom" ) && ok;
 	ok = py_fails_with ( "yield 5", "SyntaxError: 'yield' outside function" ) && ok;
 	ok = py_fails_with ( "def g():\n    yield 1\nx = g()\nnext(x)\nnext(x)", "case.py:5:5: StopIteration" ) && ok;

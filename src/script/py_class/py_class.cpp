@@ -6,20 +6,51 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	if ( count != 3 || args [ 0 ].type != kind::TEXT || args [ 2 ].type != kind::MAP )
 		return vm_raise ( m, "TypeError", "the class could not be built" );
 
-	const value& parent = args [ 1 ];
+	base::list < value > bases;
+	value first = make_none ( );
 	int32_t root = -1;
 
-	if ( parent.type == kind::NATIVE && parent.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) ) {
-		for ( int32_t i = 0; i < error_type_count; i++ )
-			if ( parent.ref->text.is ( error_types [ i ] ) )
-				root = i;
+	if ( args [ 1 ].type == kind::LIST ) {
+		for ( const value& one : args [ 1 ].ref->items )
+			bases.push ( one );
+	} else if ( args [ 1 ].type != kind::NONE ) {
+		bases.push ( args [ 1 ] );
+	}
 
-		if ( root < 0 )
-			root = 1;
-	} else if ( parent.type != kind::NONE && parent.type != kind::CLASS ) {
-		return vm_raise ( m, "TypeError", "a class can only be based on another class" );
-	} else if ( parent.type == kind::CLASS ) {
-		root = parent.ref->native;
+	for ( int32_t i = 0; i < bases.count ( ); i++ ) {
+		const value& parent = bases [ i ];
+
+		for ( int32_t k = 0; k < i; k++ ) {
+			if ( bases [ k ].ref == parent.ref ) {
+				base::writer text;
+
+				text.add ( "duplicate base class " ).add ( parent.ref->text.get ( ) ? parent.ref->text.get ( ) : "" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+		}
+
+		if ( parent.type == kind::NATIVE && parent.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) ) {
+			int32_t found = 1;
+
+			for ( int32_t k = 0; k < error_type_count; k++ )
+				if ( parent.ref->text.is ( error_types [ k ] ) )
+					found = k;
+
+			if ( root < 0 )
+				root = found;
+
+			continue;
+		}
+
+		if ( parent.type != kind::CLASS )
+			return vm_raise ( m, "TypeError", "a class can only be based on another class" );
+
+		if ( root < 0 && parent.ref->native >= 0 )
+			root = parent.ref->native;
+
+		if ( first.type != kind::CLASS )
+			first = parent;
 	}
 
 	out.type = kind::CLASS;
@@ -27,10 +58,122 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	out.ref->text = args [ 0 ].ref->text;
 	out.ref->keys = args [ 2 ].ref->keys;
 	out.ref->items = args [ 2 ].ref->items;
-	out.ref->held = parent.type == kind::CLASS ? parent : make_none ( );
+	out.ref->held = first;
 	out.ref->native = root;
 
-	return true;
+	return py_class_linearize ( m, out.ref, bases );
+}
+
+bool script::py_class_linearize ( machine& m, object* made, const base::list < value >& bases ) {
+	base::list < base::list < object* > > pending;
+	base::list < object* > heads;
+
+	for ( const value& one : bases ) {
+		if ( one.type != kind::CLASS )
+			continue;
+
+		base::list < object* > order;
+
+		if ( one.ref->ups.empty ( ) ) {
+			value walk = one;
+
+			for ( int32_t depth = 0; depth < 200 && walk.type == kind::CLASS; depth++ ) {
+				order.push ( walk.ref );
+				walk = walk.ref->held;
+			}
+		} else {
+			order = one.ref->ups;
+		}
+
+		pending.push ( order );
+		heads.push ( one.ref );
+	}
+
+	pending.push ( heads );
+	made->ups.clear ( );
+	made->ups.push ( made );
+
+	for ( ;; ) {
+		object* chosen = nullptr;
+		bool left = false;
+
+		for ( int32_t i = 0; i < pending.count ( ) && !chosen; i++ ) {
+			if ( pending [ i ].empty ( ) )
+				continue;
+
+			object* head = pending [ i ] [ 0 ];
+			bool blocked = false;
+
+			left = true;
+
+			for ( int32_t k = 0; k < pending.count ( ) && !blocked; k++ )
+				for ( int32_t j = 1; j < pending [ k ].count ( ) && !blocked; j++ )
+					blocked = pending [ k ] [ j ] == head;
+
+			if ( !blocked )
+				chosen = head;
+		}
+
+		if ( !left )
+			return true;
+
+		if ( !chosen ) {
+			base::writer text;
+			base::list < object* > named;
+
+			text.add ( "Cannot create a consistent method resolution order (MRO) for bases " );
+
+			for ( int32_t i = 0; i < pending.count ( ); i++ ) {
+				if ( pending [ i ].empty ( ) )
+					continue;
+
+				bool seen = false;
+
+				for ( object* one : named )
+					seen = seen || one == pending [ i ] [ 0 ];
+
+				if ( seen )
+					continue;
+
+				if ( !named.empty ( ) )
+					text.add ( ", " );
+
+				text.add ( pending [ i ] [ 0 ]->text.get ( ) ? pending [ i ] [ 0 ]->text.get ( ) : "" );
+				named.push ( pending [ i ] [ 0 ] );
+			}
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		made->ups.push ( chosen );
+
+		for ( int32_t i = 0; i < pending.count ( ); i++ )
+			if ( !pending [ i ].empty ( ) && pending [ i ] [ 0 ] == chosen )
+				pending [ i ].remove_at ( 0 );
+	}
+}
+
+bool script::py_class_find_after ( const value& cls, const value& after, const char* name, value& out ) {
+	if ( cls.type != kind::CLASS || cls.ref->ups.empty ( ) )
+		return after.type == kind::CLASS && py_class_find ( after.ref->held, name, out );
+
+	bool passed = false;
+
+	for ( object* one : cls.ref->ups ) {
+		if ( passed ) {
+			int32_t at = map_find_text ( *one, name );
+
+			if ( at >= 0 ) {
+				out = one->items [ at ];
+
+				return true;
+			}
+		}
+
+		passed = passed || one == after.ref;
+	}
+
+	return false;
 }
 
 bool script::py_is_exception ( const value& one ) {
@@ -109,12 +252,55 @@ bool script::py_role_make ( machine& m, const value& function, int32_t role, val
 	out.ref->proto = function.ref->proto;
 	out.ref->ups = function.ref->ups;
 	out.ref->text = function.ref->text;
+	out.ref->keys = function.ref->keys;
+	out.ref->items = function.ref->items;
 	out.ref->role = role;
 
 	return true;
 }
 
+bool script::py_property_with ( machine& m, const value& property, const char* part, const value& function, value& out ) {
+	if ( function.type != kind::FUNCTION ) {
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( function, style::PYTHON ) ).add ( "' object is not callable" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	const value& getter = base::equal ( part, "getter" ) ? function : property;
+
+	out.type = kind::FUNCTION;
+	out.ref = heap_new ( *m.memory, kind::FUNCTION );
+	out.ref->proto = getter.ref->proto;
+	out.ref->ups = getter.ref->ups;
+	out.ref->text = getter.ref->text;
+	out.ref->role = py_role_property;
+	out.ref->held = base::equal ( part, "setter" ) ? function : property.ref->held;
+	out.ref->keys = getter.ref->keys;
+	out.ref->items = getter.ref->items;
+
+	if ( base::equal ( part, "deleter" ) )
+		map_put ( *m.memory, *out.ref, "\x01#deleter", function );
+
+	return true;
+}
+
 bool script::py_class_find ( const value& start, const char* name, value& out ) {
+	if ( start.type == kind::CLASS && !start.ref->ups.empty ( ) ) {
+		for ( object* one : start.ref->ups ) {
+			int32_t at = map_find_text ( *one, name );
+
+			if ( at >= 0 ) {
+				out = one->items [ at ];
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	value walk = start;
 
 	for ( int32_t depth = 0; depth < 200 && walk.type == kind::CLASS; depth++ ) {
@@ -133,6 +319,14 @@ bool script::py_class_find ( const value& start, const char* name, value& out ) 
 }
 
 bool script::py_is_subclass ( const value& cls, const value& wanted ) {
+	if ( cls.type == kind::CLASS && !cls.ref->ups.empty ( ) ) {
+		for ( object* one : cls.ref->ups )
+			if ( one == wanted.ref )
+				return true;
+
+		return false;
+	}
+
 	value walk = cls;
 
 	for ( int32_t depth = 0; depth < 200 && walk.type == kind::CLASS; depth++ ) {
@@ -145,6 +339,65 @@ bool script::py_is_subclass ( const value& cls, const value& wanted ) {
 	return false;
 }
 
+bool script::py_stop_iteration ( const value& one ) {
+	if ( one.type == kind::ERROR )
+		return one.ref->held.type == kind::TEXT && error_matches ( one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "", "StopIteration" );
+
+	return py_is_exception ( one ) && py_exception_matches ( one, "StopIteration" );
+}
+
+bool script::py_iter_check ( machine& m, const value& iterator ) {
+	value step;
+
+	if ( iterator.type != kind::INSTANCE || iterator.ref->role == py_role_super || py_class_find ( iterator.ref->held, "__next__", step ) )
+		return true;
+
+	base::writer text;
+
+	text.add ( "iter() returned non-iterator of type '" ).add ( type_name_in ( iterator, style::PYTHON ) ).add ( "'" );
+
+	return vm_raise ( m, "TypeError", text.get ( ) );
+}
+
+bool script::py_iter_step ( machine& m, const value& iterator, value& item, bool& done ) {
+	int32_t depth = m.frames.count ( );
+	int32_t height = m.stack.count ( );
+	int32_t guards = m.handlers.count ( );
+	bool found = false;
+
+	done = false;
+
+	if ( py_dunder ( m, iterator, "__next__", nullptr, 0, item, found ) ) {
+		if ( found )
+			return true;
+
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( iterator, style::PYTHON ) ).add ( "' object is not an iterator" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	if ( m.fatal || !py_stop_iteration ( m.thrown ) )
+		return false;
+
+	while ( m.handlers.count ( ) > guards )
+		m.handlers.pop ( );
+
+	while ( m.frames.count ( ) > depth ) {
+		vm_close ( m, m.frames.back ( ).base );
+		m.frames.pop ( );
+	}
+
+	m.stack.resize ( height );
+	m.failed = false;
+	m.error.clear ( );
+	m.thrown = make_none ( );
+	done = true;
+
+	return true;
+}
+
 script::value script::py_bind ( machine& m, const value& function, const value& self ) {
 	value made;
 
@@ -153,6 +406,8 @@ script::value script::py_bind ( machine& m, const value& function, const value& 
 	made.ref->proto = function.ref->proto;
 	made.ref->ups = function.ref->ups;
 	made.ref->text = function.ref->text;
+	made.ref->keys = function.ref->keys;
+	made.ref->items = function.ref->items;
 	made.ref->bound = true;
 	made.ref->held = self;
 
@@ -193,7 +448,6 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 
 	bool proxy = owner.ref->role == py_role_super;
 	value self = proxy ? owner.ref->items [ 0 ] : owner;
-	value start = proxy ? owner.ref->held.ref->held : owner.ref->held;
 	value item;
 
 	if ( !proxy && base::equal ( name, "__class__" ) ) {
@@ -214,7 +468,7 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		}
 	}
 
-	if ( !py_class_find ( start, name, item ) )
+	if ( !( proxy ? py_class_find_after ( self.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.ref->held, name, item ) ) )
 		return true;
 
 	found = true;
@@ -258,6 +512,13 @@ bool script::py_attribute_set ( machine& m, const value& owner, const char* name
 	value existing;
 
 	if ( py_class_find ( owner.ref->held, name, existing ) && existing.type == kind::FUNCTION && existing.ref->role == py_role_property ) {
+		if ( existing.ref->held.type == kind::FUNCTION ) {
+			value given [ 2 ] = { owner, item };
+			value ignored;
+
+			return py_call_value ( m, existing.ref->held, given, 2, ignored );
+		}
+
 		base::writer text;
 
 		text.add ( "property '" ).add ( name ).add ( "' of '" ).add ( type_name_in ( owner, style::PYTHON ) ).add ( "' object has no setter" );
@@ -286,9 +547,9 @@ bool script::py_method ( machine& m, int32_t self, const char* name, int32_t cou
 
 	bool proxy = owner.type == kind::INSTANCE && owner.ref->role == py_role_super;
 	value target = proxy ? owner.ref->items [ 0 ] : owner;
-	value start = owner.type == kind::CLASS ? owner : proxy ? owner.ref->held.ref->held : owner.ref->held;
+	bool known = proxy ? py_class_find_after ( target.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.type == kind::CLASS ? owner : owner.ref->held, name, item );
 
-	if ( !py_class_find ( start, name, item ) ) {
+	if ( !known ) {
 		base::writer text;
 
 		if ( proxy && py_is_exception ( target ) && ( base::equal ( name, "__init__" ) || base::equal ( name, "__str__" ) ) ) {

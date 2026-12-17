@@ -15,6 +15,18 @@ namespace script {
 
 	bool py_class_make ( machine& m, const value* args, int32_t count, value& out );
 
+	bool py_class_linearize ( machine& m, object* made, const base::list < value >& bases );
+
+	bool py_class_find_after ( const value& cls, const value& after, const char* name, value& out );
+
+	bool py_stop_iteration ( const value& one );
+
+	bool py_property_with ( machine& m, const value& property, const char* part, const value& function, value& out );
+
+	bool py_iter_check ( machine& m, const value& iterator );
+
+	bool py_iter_step ( machine& m, const value& iterator, value& item, bool& done );
+
 	bool py_is_exception ( const value& one );
 
 	bool py_exception_matches ( const value& error, const char* wanted );

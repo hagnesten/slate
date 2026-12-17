@@ -1525,6 +1525,17 @@ bool script::vm_step ( machine& m ) {
 			if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS ) )
 				return py_method ( m, self, name.ref->text.get ( ), count, named );
 
+			if ( m.dialect == style::PYTHON && owner.type == kind::FUNCTION && owner.ref->role == py_role_property && count == 1 && ( name.ref->text.is ( "setter" ) || name.ref->text.is ( "getter" ) || name.ref->text.is ( "deleter" ) ) ) {
+				value made;
+
+				if ( !py_property_with ( m, owner, name.ref->text.get ( ), m.stack [ self + 1 ], made ) )
+					return false;
+
+				m.stack.resize ( self );
+				m.stack.push ( made );
+				break;
+			}
+
 			if ( m.dialect == style::PYTHON ) {
 				bool found = false;
 				py which = py_method_find ( owner, name.ref->text.get ( ), found );
@@ -1696,19 +1707,41 @@ bool script::vm_step ( machine& m ) {
 				value got;
 				bool found = false;
 				int32_t slot = now.base + items;
+				int32_t mark = now.base + place;
+
+				if ( m.stack [ mark ].type == kind::INT && m.stack [ mark ].whole == -1 ) {
+					bool done = false;
+
+					if ( !py_iter_step ( m, self, got, done ) )
+						return false;
+
+					if ( done )
+						m.frames.back ( ).pc = leave;
+					else
+						m.stack.push ( got );
+
+					break;
+				}
 
 				if ( !py_dunder ( m, self, "__iter__", nullptr, 0, got, found ) )
 					return false;
 
-				if ( !found || got.type == kind::INSTANCE ) {
+				if ( !found ) {
 					base::writer text;
 
-					text.add ( "'" ).add ( type_name_in ( found ? got : self, m.dialect ) ).add ( found ? "' iterators with __next__ are not supported yet; return a list from __iter__" : "' object is not iterable" );
+					text.add ( "'" ).add ( type_name_in ( self, m.dialect ) ).add ( "' object is not iterable" );
 
 					return vm_raise ( m, "TypeError", text.get ( ) );
 				}
 
+				if ( !py_iter_check ( m, got ) )
+					return false;
+
 				m.stack [ slot ] = got;
+
+				if ( got.type == kind::INSTANCE )
+					m.stack [ mark ] = make_int ( -1 );
+
 				m.frames.back ( ).pc -= 4;
 				break;
 			}
@@ -1846,6 +1879,28 @@ bool script::vm_step ( machine& m ) {
 
 			break;
 		}
+		case code_op::KEEP_DEFAULTS: {
+			value kept = vm_pop ( m );
+			value function = vm_top ( m, 0 );
+
+			if ( function.type == kind::FUNCTION )
+				map_put ( *m.memory, *function.ref, "\x01#defaults", kept );
+
+			break;
+		}
+		case code_op::DEFAULT_KEPT: {
+			int32_t slot = stream [ now.pc++ ];
+			int32_t index = stream [ now.pc++ ];
+
+			if ( vm_is_missing ( m.stack [ now.base + slot ] ) && now.closure ) {
+				value kept = map_get ( *now.closure, "\x01#defaults" );
+
+				if ( kept.type == kind::LIST && index < kept.ref->items.count ( ) )
+					m.stack [ now.base + slot ] = kept.ref->items [ index ];
+			}
+
+			break;
+		}
 		case code_op::MODULE: {
 			const value& name = code.constants [ stream [ now.pc++ ] ];
 			const char* known [ 3 ] = { "slate", "math", "json" };
@@ -1888,8 +1943,16 @@ bool script::vm_step ( machine& m ) {
 				if ( !py_dunder ( m, self, "__iter__", nullptr, 0, got, found ) )
 					return false;
 
-				if ( found && got.type != kind::INSTANCE )
+				if ( found && got.type != kind::INSTANCE ) {
 					vm_top ( m, 0 ) = got;
+				} else if ( found ) {
+					value drained = make_list ( *m.memory );
+
+					if ( !py_iterate ( m, self, drained.ref->items ) )
+						return false;
+
+					vm_top ( m, 0 ) = drained;
+				}
 			}
 
 			if ( vm_top ( m, 0 ).type == kind::GENERATOR ) {
@@ -2006,7 +2069,9 @@ bool script::vm_step ( machine& m ) {
 					if ( m.dialect == style::JAVASCRIPT && ( js_private ( from.ref->keys [ i ] ) || js_listed ( from, "\x01#hidden", from.ref->keys [ i ] ) ) )
 						continue;
 
-					if ( !js_get ( m, from, from.ref->keys [ i ], item ) )
+					if ( m.dialect == style::PYTHON )
+						item = from.ref->items [ i ];
+					else if ( !js_get ( m, from, from.ref->keys [ i ], item ) )
 						return false;
 
 					map_put ( *into.ref, from.ref->keys [ i ], item );

@@ -97,7 +97,7 @@ int32_t script::up_find ( compiler& c, int32_t state, const char* name ) {
 		return -1;
 
 	function_state& outer = c.states [ here.parent ];
-	int32_t slot = local_find ( outer, name );
+	int32_t slot = outer.class_scope ? -1 : local_find ( outer, name );
 	int32_t from_local = 1;
 	int32_t index = slot;
 
@@ -383,7 +383,19 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 		case node_kind::LIST:
 		case node_kind::TUPLE:
 			if ( compile_spreads ( c, at ) ) {
+				bool frozen = made.kind == node_kind::TUPLE && c.out->dialect == style::PYTHON;
+
+				if ( frozen )
+					compile_name_get ( c, at, "tuple" );
+
 				compile_spread_list ( c, at, 0 );
+
+				if ( frozen ) {
+					compiler_emit ( c, code_op::CALL, at );
+					code_arg ( compiler_proto ( c ), 1 );
+					code_arg ( compiler_proto ( c ), 0 );
+				}
+
 				break;
 			}
 
@@ -399,6 +411,31 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 		case node_kind::MAP:
 			if ( c.out->dialect == style::JAVASCRIPT ) {
 				compile_object ( c, at );
+				break;
+			}
+
+			if ( compile_spreads ( c, at ) ) {
+				compiler_emit ( c, code_op::MAP, at );
+				code_arg ( compiler_proto ( c ), 0 );
+
+				for ( int32_t i = 0; i + 1 < made.kids.count ( ); i += 2 ) {
+					int32_t key = made.kids [ i ];
+					const node& head = compiler_node ( c, key );
+
+					if ( head.kind == node_kind::SPREAD ) {
+						compile_expression ( c, head.kids [ 0 ] );
+						compiler_emit ( c, code_op::MERGE, key );
+						continue;
+					}
+
+					compiler_emit ( c, code_op::DUP, key );
+					code_arg ( compiler_proto ( c ), 1 );
+					compile_expression ( c, key );
+					compile_expression ( c, made.kids [ i + 1 ] );
+					compiler_emit ( c, code_op::SET_INDEX, key );
+					compiler_emit ( c, code_op::POP, key );
+				}
+
 				break;
 			}
 
@@ -743,7 +780,14 @@ void script::compile_spread_list ( compiler& c, int32_t at, int32_t first ) {
 		int32_t kid = made.kids [ i ];
 		const node& one = compiler_node ( c, kid );
 
-		if ( one.kind == node_kind::SPREAD ) {
+		if ( one.kind == node_kind::SPREAD && c.out->dialect == style::PYTHON ) {
+			compile_name_get ( c, kid, "list" );
+			compile_expression ( c, one.kids [ 0 ] );
+			compiler_emit ( c, code_op::CALL, kid );
+			code_arg ( compiler_proto ( c ), 1 );
+			code_arg ( compiler_proto ( c ), 0 );
+			compiler_emit ( c, code_op::EXTEND, kid );
+		} else if ( one.kind == node_kind::SPREAD ) {
 			compile_expression ( c, one.kids [ 0 ] );
 			compiler_emit ( c, code_op::EXTEND, kid );
 		} else {
@@ -864,6 +908,7 @@ void script::compile_function ( compiler& c, int32_t at ) {
 	state.proto = index;
 	state.parent = c.states.count ( ) - 2;
 	state.depth = 1;
+	state.class_scope = ( made.whole & 32 ) != 0 && c.out->dialect == style::PYTHON;
 
 	if ( takes_this ) {
 		c.out->protos [ index ].param_names.push ( base::text ( "this" ) );
@@ -906,11 +951,20 @@ void script::compile_function ( compiler& c, int32_t at ) {
 
 	c.out->protos [ index ].required = c.out->dialect == style::PYTHON ? required : 0;
 
+	int32_t kept = 0;
+
 	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
 		const node& param = compiler_node ( c, made.kids [ i ] );
 
 		if ( param.kids.empty ( ) )
 			continue;
+
+		if ( c.out->dialect == style::PYTHON ) {
+			compiler_emit ( c, code_op::DEFAULT_KEPT, made.kids [ i ] );
+			code_arg ( compiler_proto ( c ), i + shift );
+			code_arg ( compiler_proto ( c ), kept++ );
+			continue;
+		}
 
 		compiler_emit ( c, code_op::DEFAULT, made.kids [ i ] );
 		code_arg ( compiler_proto ( c ), i + shift );
@@ -952,6 +1006,20 @@ void script::compile_function ( compiler& c, int32_t at ) {
 	c.states.pop ( );
 	compiler_emit ( c, code_op::CLOSURE, at );
 	code_arg ( compiler_proto ( c ), index );
+
+	if ( kept == 0 )
+		return;
+
+	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
+		const node& param = compiler_node ( c, made.kids [ i ] );
+
+		if ( !param.kids.empty ( ) )
+			compile_expression ( c, param.kids [ 0 ] );
+	}
+
+	compiler_emit ( c, code_op::LIST, at );
+	code_arg ( compiler_proto ( c ), kept );
+	compiler_emit ( c, code_op::KEEP_DEFAULTS, at );
 }
 
 void script::compile_block ( compiler& c, int32_t at ) {
@@ -1389,6 +1457,9 @@ void script::compile_for_in ( compiler& c, int32_t at ) {
 	loop_mark done = compiler_state ( c ).loops.back ( );
 
 	compiler_state ( c ).loops.pop ( );
+
+	if ( c.out->dialect == style::PYTHON && made.kids.count ( ) > 3 )
+		compile_block ( c, made.kids [ 3 ] );
 
 	for ( int32_t jump : done.breaks )
 		compiler_patch ( c, jump );
@@ -2061,6 +2132,9 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			loop_mark done = compiler_state ( c ).loops.back ( );
 
 			compiler_state ( c ).loops.pop ( );
+
+			if ( c.out->dialect == style::PYTHON && made.kids.count ( ) > 2 )
+				compile_block ( c, made.kids [ 2 ] );
 
 			for ( int32_t jump : done.breaks )
 				compiler_patch ( c, jump );

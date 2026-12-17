@@ -55,7 +55,9 @@ namespace script {
 		DELETE_INDEX,
 		DEFINE,
 		GET_GLOBAL_SOFT,
-		YIELD
+		YIELD,
+		KEEP_DEFAULTS,
+		DEFAULT_KEPT
 	};
 
 	struct proto {

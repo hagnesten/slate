@@ -38,6 +38,7 @@ namespace script {
 		base::list < int32_t > errors;
 		base::list < final_mark > finals;
 		bool top = false;
+		bool class_scope = false;
 		base::text pending_label;
 		base::list < base::list < int32_t > > chains;
 	};

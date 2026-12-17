@@ -21,6 +21,10 @@ namespace script {
 
 	int32_t py_strings ( parser& from );
 
+	int32_t py_display_item ( parser& from );
+
+	void py_dict_item ( parser& from, int32_t made );
+
 	int32_t py_display ( parser& from, const char* close, node_kind kind );
 
 	int32_t py_comprehension ( parser& from, int32_t element, int32_t value, const char* close );

@@ -9,7 +9,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -311,6 +311,26 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 
 		if ( found && got.type != kind::INSTANCE )
 			return py_iterate ( m, got, out );
+
+		if ( found && !py_iter_check ( m, got ) )
+			return false;
+
+		if ( found ) {
+			for ( int32_t guard = 0; guard < 50000000; guard++ ) {
+				value item;
+				bool done = false;
+
+				if ( !py_iter_step ( m, got, item, done ) )
+					return false;
+
+				if ( done )
+					return true;
+
+				out.push ( item );
+			}
+
+			return vm_raise ( m, "MemoryError", "" );
+		}
 	}
 
 	base::writer text;
@@ -1503,9 +1523,93 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 			return py_class_make ( m, given.items, given.count, out );
 		case py::PYSUPER:
 			return py_super_make ( m, given.items, given.count, out );
+		case py::PYUNBOUND:
+			out = make_none ( );
+			out.flag = true;
+			return true;
+		case py::ISSUBCLASS: {
+			if ( !py_need ( m, "issubclass", given, 2, 2 ) )
+				return false;
+
+			const value& one = given.items [ 0 ];
+			base::list < value > kinds;
+			bool found = false;
+
+			if ( one.type != kind::CLASS && !( one.type == kind::NATIVE && one.ref->native >= py_base ) )
+				return vm_raise ( m, "TypeError", "issubclass() arg 1 must be a class" );
+
+			if ( given.items [ 1 ].type == kind::LIST )
+				kinds = given.items [ 1 ].ref->items;
+			else
+				kinds.push ( given.items [ 1 ] );
+
+			for ( const value& each : kinds ) {
+				if ( each.type == kind::CLASS ) {
+					found = found || ( one.type == kind::CLASS && py_is_subclass ( one, each ) );
+					continue;
+				}
+
+				if ( each.type != kind::NATIVE || each.ref->native < py_base )
+					return vm_raise ( m, "TypeError", "issubclass() arg 2 must be a class, a tuple of classes, or a union" );
+
+				if ( one.type == kind::NATIVE ) {
+					found = found || ( one.ref->native == each.ref->native && ( one.ref->native != py_base + static_cast < int32_t > ( py::EXCEPTION ) || error_matches ( one.ref->text.get ( ), each.ref->text.get ( ) ) ) );
+					continue;
+				}
+
+				if ( each.ref->native != py_base + static_cast < int32_t > ( py::EXCEPTION ) || one.ref->native < 0 )
+					continue;
+
+				for ( object* step : one.ref->ups )
+					found = found || step->text.is ( each.ref->text.get ( ) );
+
+				found = found || error_matches ( error_types [ one.ref->native ], each.ref->text.get ( ) );
+			}
+
+			out = make_bool ( found );
+
+			return true;
+		}
+		case py::PYNAMESPACE: {
+			out = make_map ( *m.memory );
+
+			if ( given.count < 1 || given.items [ 0 ].type != kind::LIST )
+				return true;
+
+			const value& names = given.items [ 0 ];
+
+			for ( int32_t i = 0; i < names.ref->items.count ( ) && i + 1 < given.count; i++ )
+				if ( !vm_is_missing ( given.items [ i + 1 ] ) )
+					map_put ( *out.ref, names.ref->items [ i ], given.items [ i + 1 ] );
+
+			return true;
+		}
 		case py::NEXT_ITEM: {
 			if ( !py_need ( m, "next", given, 1, 2 ) )
 				return false;
+
+			if ( given.items [ 0 ].type == kind::INSTANCE ) {
+				value source = given.items [ 0 ];
+				value fallback = given.count > 1 ? given.items [ 1 ] : make_none ( );
+				bool found = false;
+				bool done = false;
+
+				if ( given.count < 2 ) {
+					if ( !py_dunder ( m, source, "__next__", nullptr, 0, out, found ) )
+						return false;
+
+					if ( found )
+						return true;
+				} else {
+					if ( !py_iter_step ( m, source, out, done ) )
+						return false;
+
+					if ( done )
+						out = fallback;
+
+					return true;
+				}
+			}
 
 			if ( given.items [ 0 ].type != kind::GENERATOR ) {
 				base::writer text;
@@ -1537,10 +1641,16 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 		case py::STATICMETHOD:
 		case py::CLASSMETHOD:
 		case py::PROPERTY:
-			if ( !py_need ( m, py_names [ static_cast < int32_t > ( which ) ], given, 1, 1 ) )
+			if ( !py_need ( m, py_names [ static_cast < int32_t > ( which ) ], given, 1, which == py::PROPERTY ? 4 : 1 ) )
 				return false;
 
-			return py_role_make ( m, given.items [ 0 ], which == py::STATICMETHOD ? py_role_static : which == py::CLASSMETHOD ? py_role_class : py_role_property, out );
+			if ( !py_role_make ( m, given.items [ 0 ], which == py::STATICMETHOD ? py_role_static : which == py::CLASSMETHOD ? py_role_class : py_role_property, out ) )
+				return false;
+
+			if ( which == py::PROPERTY && given.count > 1 && given.items [ 1 ].type == kind::FUNCTION )
+				out.ref->held = given.items [ 1 ];
+
+			return true;
 		case py::TYPE: {
 			if ( !py_need ( m, "type", given, 1, 1 ) )
 				return false;
