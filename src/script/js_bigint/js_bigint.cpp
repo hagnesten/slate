@@ -21,6 +21,31 @@ script::value script::js_big_make ( heap& memory, bool negative, const limbs& di
 	return made;
 }
 
+script::value script::js_big_from_bits ( heap& memory, uint64_t bits, bool is_signed ) {
+	bool negative = is_signed && ( bits >> 63 ) != 0;
+	uint64_t size = negative ? 0ull - bits : bits;
+	limbs digits;
+
+	digits.push ( static_cast < uint32_t > ( size & 0xffffffffull ) );
+	digits.push ( static_cast < uint32_t > ( size >> 32 ) );
+
+	return js_big_make ( memory, negative, digits );
+}
+
+uint64_t script::js_big_bits ( const value& one ) {
+	if ( one.type == kind::INT )
+		return static_cast < uint64_t > ( one.whole );
+
+	if ( one.type != kind::BIG )
+		return 0;
+
+	uint64_t low = one.ref->digits.count ( ) > 0 ? one.ref->digits [ 0 ] : 0;
+	uint64_t high = one.ref->digits.count ( ) > 1 ? one.ref->digits [ 1 ] : 0;
+	uint64_t size = ( high << 32 ) | low;
+
+	return one.flag ? 0ull - size : size;
+}
+
 script::value script::js_big_value ( heap& memory, const value& one ) {
 	if ( one.type == kind::BIG )
 		return one;

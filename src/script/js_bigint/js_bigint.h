@@ -16,4 +16,8 @@ namespace script {
 	bool js_big_order ( const value& a, const value& b, int32_t& order );
 
 	void js_big_text ( const value& one, int32_t radix, base::writer& out );
+
+	value js_big_from_bits ( heap& memory, uint64_t bits, bool is_signed );
+
+	uint64_t js_big_bits ( const value& one );
 }

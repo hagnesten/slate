@@ -5,13 +5,14 @@
 #include "script/js_units/js_units.h"
 #include "script/js_typed/js_typed.h"
 #include "script/js_bigint/js_bigint.h"
+#include "script/js_proxy/js_proxy.h"
 #include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/unicode/unicode.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__", "__to_big__", "__big_text__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__", "__to_big__", "__big_text__", "__proxy_make__", "__proxy_parts__", "__proxy_revoke__", "__construct__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -1037,6 +1038,17 @@ void script::js_inspect_group ( const value& one, base::list < base::text >& par
 }
 
 void script::js_inspect_at ( machine& m, const value& one, base::writer& out, int32_t level, int32_t& current ) {
+	if ( js_is_proxy ( one ) ) {
+		value target = js_proxy_target ( one );
+
+		if ( target.type == kind::NONE )
+			out.add ( "<Revoked Proxy>" );
+		else
+			js_inspect_at ( m, target, out, level, current );
+
+		return;
+	}
+
 	if ( one.type == kind::BIG ) {
 		js_big_text ( one, 10, out );
 		out.letter ( 'n' );
@@ -1434,6 +1446,15 @@ void script::js_json ( machine& m, const value& one, base::writer& out, const ch
 		return;
 	}
 
+	if ( js_is_proxy ( one ) ) {
+		value plain = one;
+
+		if ( !m.failed && js_proxy_plain ( m, plain ) )
+			js_json ( m, plain, out, gap, level );
+
+		return;
+	}
+
 	if ( one.type == kind::MAP && !m.failed ) {
 		value method;
 		bool present = false;
@@ -1637,7 +1658,7 @@ bool script::js_unary ( machine& m, op how, const value& one, value& out ) {
 				name = "bigint";
 			else if ( one.type == kind::TEXT )
 				name = "string";
-			else if ( one.type == kind::FUNCTION || ( one.type == kind::NATIVE && one.ref->native != -3 ) )
+			else if ( one.type == kind::FUNCTION || ( one.type == kind::NATIVE && one.ref->native != -3 ) || js_proxy_callable ( one ) )
 				name = "function";
 
 			out = make_text ( *m.memory, name );
@@ -1659,6 +1680,18 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 			out = make_bool ( js_strict_equal ( a, b ) == ( how == op::STRICT_EQUAL ) );
 			return true;
 		case op::INSTANCE_OF: {
+			if ( js_is_proxy ( a ) || js_is_proxy ( b ) ) {
+				value said;
+				value other = js_is_proxy ( b ) ? a : b;
+
+				if ( !js_proxy_run ( m, js_is_proxy ( b ) ? "hasInstance" : "instanceOf", js_is_proxy ( b ) ? b : a, &other, 1, said ) )
+					return false;
+
+				out = make_bool ( js_truthy ( said ) );
+
+				return true;
+			}
+
 			if ( b.type == kind::FUNCTION || b.type == kind::MAP ) {
 				value checker;
 				bool present = false;
@@ -1725,6 +1758,18 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 			return true;
 		}
 		case op::HAS: {
+			if ( js_is_proxy ( b ) ) {
+				value key = js_key ( m, a );
+				value said;
+
+				if ( !js_proxy_run ( m, "has", b, &key, 1, said ) )
+					return false;
+
+				out = make_bool ( js_truthy ( said ) );
+
+				return true;
+			}
+
 			if ( !js_is_object ( b ) ) {
 				base::writer text;
 
@@ -2002,6 +2047,12 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
+	if ( js_is_proxy ( owner ) ) {
+		value given [ 2 ] = { js_key ( m, key ), owner };
+
+		return js_proxy_run ( m, "get", owner, given, 2, out );
+	}
+
 	if ( owner.type == kind::GENERATOR && key.type == kind::TEXT && ( key.ref->text.is ( "next" ) || key.ref->text.is ( "return" ) || key.ref->text.is ( "throw" ) ) ) {
 		value maker = js_global_value ( m, key.ref->text.is ( "next" ) ? "__generator_next" : key.ref->text.is ( "return" ) ? "__generator_return" : "__generator_throw" );
 
@@ -2107,7 +2158,7 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 	if ( !js_lookup ( m, owner, key, found, present ) )
 		return false;
 
-	if ( !present && owner.type != kind::MAP && owner.type != kind::FUNCTION && key.type == kind::TEXT ) {
+	if ( !present && owner.type != kind::MAP && key.type == kind::TEXT && !( owner.type == kind::FUNCTION && ( key.ref->text.is ( "prototype" ) || key.ref->text.is ( "name" ) || key.ref->text.is ( "length" ) ) ) ) {
 		value shared = js_shared_prototype ( m, owner );
 
 		if ( shared.type == kind::MAP && !js_lookup ( m, shared, key, found, present ) )
@@ -2157,6 +2208,13 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 		text.add ( "')" );
 
 		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	if ( js_is_proxy ( owner ) ) {
+		value given [ 3 ] = { js_key ( m, key ), item, owner };
+		value ignored;
+
+		return js_proxy_run ( m, "set", owner, given, 3, ignored );
 	}
 
 	if ( owner.type == kind::LIST && owner.ref->lock >= 3 )
@@ -2357,22 +2415,30 @@ bool script::js_iterator_of ( machine& m, value& from ) {
 	if ( from.type != kind::MAP || js_is_regexp ( from ) )
 		return true;
 
-	value method;
-	bool present = false;
-
-	if ( !js_lookup ( m, from, make_text ( *m.memory, "\x01Symbol.iterator" ), method, present ) )
-		return false;
-
-	if ( !present || ( method.type != kind::FUNCTION && method.type != kind::NATIVE ) )
-		return true;
-
 	value made;
-	value self = from;
 
-	if ( !js_invoke ( m, method, &self, nullptr, 0, made ) )
-		return false;
+	if ( js_is_proxy ( from ) ) {
+		value proxy = from;
 
-	if ( made.type == kind::MAP ) {
+		if ( !js_proxy_run ( m, "iterate", proxy, nullptr, 0, made ) )
+			return false;
+	} else {
+		value method;
+		bool present = false;
+
+		if ( !js_lookup ( m, from, make_text ( *m.memory, "\x01Symbol.iterator" ), method, present ) )
+			return false;
+
+		if ( !present || ( method.type != kind::FUNCTION && method.type != kind::NATIVE ) )
+			return true;
+
+		value self = from;
+
+		if ( !js_invoke ( m, method, &self, nullptr, 0, made ) )
+			return false;
+	}
+
+	if ( made.type == kind::MAP && !js_is_proxy ( made ) ) {
 		value next;
 		bool stepping = false;
 
@@ -2467,6 +2533,25 @@ script::js script::js_method_find ( const value& self, const char* name, bool& f
 bool script::js_method ( machine& m, int32_t self, const value& name, int32_t count ) {
 	value owner = m.stack [ self ];
 	const char* member = name.ref->text.get ( );
+
+	if ( js_is_proxy ( owner ) ) {
+		value found;
+
+		if ( !js_get ( m, owner, name, found ) )
+			return false;
+
+		if ( found.type != kind::FUNCTION && found.type != kind::NATIVE && !js_proxy_callable ( found ) ) {
+			base::writer text;
+
+			text.add ( member ).add ( " is not a function" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		m.stack.insert ( self, found );
+
+		return vm_call ( m, count + 1, false, true );
+	}
 
 	if ( owner.type == kind::NATIVE && owner.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) && base::equal ( member, "captureStackTrace" ) ) {
 		m.stack [ self ] = js_global_value ( m, "__capture_stack" );
@@ -3547,6 +3632,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which == js::TO_BIG )
 		return js_big_from ( m, first, out );
 
+	if ( which >= js::PROXY_MAKE && which <= js::CONSTRUCT )
+		return js_proxy_call ( m, which, args, count, out );
+
 	if ( which == js::BIG_TEXT ) {
 		base::writer made;
 		int32_t radix = count > 1 && args [ 1 ].type != kind::UNDEFINED ? js_int32 ( args [ 1 ] ) : 10;
@@ -3768,6 +3856,12 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 		case js::OBJECT_KEYS:
 		case js::OBJECT_VALUES:
 		case js::OBJECT_ENTRIES: {
+			if ( js_is_proxy ( first ) ) {
+				value shape = make_int ( which == js::OBJECT_VALUES ? 1 : which == js::OBJECT_ENTRIES ? 2 : 0 );
+
+				return js_proxy_run ( m, "keys", first, &shape, 1, out );
+			}
+
 			out = make_list ( *m.memory );
 
 			if ( first.type == kind::LIST || first.type == kind::TEXT ) {
@@ -3831,16 +3925,21 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 		}
 		case js::OBJECT_ASSIGN:
 			for ( int32_t i = 1; i < count; i++ ) {
-				if ( args [ i ].type != kind::MAP )
+				value source = args [ i ];
+
+				if ( !js_proxy_plain ( m, source ) )
+					return false;
+
+				if ( source.type != kind::MAP )
 					continue;
 
-				for ( int32_t k = 0; k < args [ i ].ref->keys.count ( ); k++ ) {
+				for ( int32_t k = 0; k < source.ref->keys.count ( ); k++ ) {
 					value item;
 
-					if ( js_private ( args [ i ].ref->keys [ k ] ) || js_listed ( args [ i ], "\x01#hidden", args [ i ].ref->keys [ k ] ) )
+					if ( js_private ( source.ref->keys [ k ] ) || js_listed ( source, "\x01#hidden", source.ref->keys [ k ] ) )
 						continue;
 
-					if ( !js_get ( m, args [ i ], args [ i ].ref->keys [ k ], item ) || !js_set ( m, first, args [ i ].ref->keys [ k ], item ) )
+					if ( !js_get ( m, source, source.ref->keys [ k ], item ) || !js_set ( m, first, source.ref->keys [ k ], item ) )
 						return false;
 				}
 			}
@@ -3853,9 +3952,19 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			out = first;
 			return true;
-		case js::ARRAY_IS_ARRAY:
-			out = make_bool ( first.type == kind::LIST );
+		case js::ARRAY_IS_ARRAY: {
+			value walk = first;
+
+			for ( int32_t depth = 0; depth < 1000 && js_is_proxy ( walk ); depth++ ) {
+				walk = js_proxy_target ( walk );
+
+				if ( walk.type == kind::NONE )
+					return vm_raise ( m, "TypeError", "Cannot perform 'IsArray' on a proxy that has been revoked" );
+			}
+
+			out = make_bool ( walk.type == kind::LIST );
 			return true;
+		}
 		case js::ARRAY_FROM: {
 			out = make_list ( *m.memory );
 

@@ -1,13 +1,14 @@
 #include "script/js_typed/js_typed.h"
 #include "script/js_builtins/js_builtins.h"
+#include "script/js_bigint/js_bigint.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/memory/memory.h"
 
 int32_t script::js_typed_size ( int32_t kind ) {
-	const int32_t sizes [ 9 ] = { 1, 1, 1, 2, 2, 4, 4, 4, 8 };
+	const int32_t sizes [ 11 ] = { 1, 1, 1, 2, 2, 4, 4, 4, 8, 8, 8 };
 
-	return kind >= 0 && kind < 9 ? sizes [ kind ] : 1;
+	return kind >= 0 && kind < 11 ? sizes [ kind ] : 1;
 }
 
 bool script::js_is_view ( const value& one ) {
@@ -61,7 +62,7 @@ bool script::js_view_fields ( const value& view, value& buffer, int64_t& offset,
 	return js_is_buffer ( buffer );
 }
 
-script::value script::js_bytes_read ( const char* bytes, int32_t kind, bool little ) {
+script::value script::js_bytes_read ( heap& memory, const char* bytes, int32_t kind, bool little ) {
 	int32_t size = js_typed_size ( kind );
 	uint64_t bits = 0;
 
@@ -70,6 +71,9 @@ script::value script::js_bytes_read ( const char* bytes, int32_t kind, bool litt
 
 		bits = ( bits << 8 ) | one;
 	}
+
+	if ( kind == js_big_int64 || kind == js_big_uint64 )
+		return js_big_from_bits ( memory, bits, kind == js_big_int64 );
 
 	if ( kind == 7 ) {
 		uint32_t narrow = static_cast < uint32_t > ( bits );
@@ -130,11 +134,49 @@ void script::js_bytes_write ( char* bytes, int32_t kind, double number, bool lit
 		bits = static_cast < uint64_t > ( wrapped );
 	}
 
+	js_bytes_write_bits ( bytes, size, bits, little );
+}
+
+void script::js_bytes_write_bits ( char* bytes, int32_t size, uint64_t bits, bool little ) {
 	for ( int32_t i = 0; i < size; i++ ) {
 		int32_t shift = 8 * ( little ? i : size - 1 - i );
 
 		bytes [ i ] = static_cast < char > ( ( bits >> shift ) & 0xffu );
 	}
+}
+
+bool script::js_typed_store ( machine& m, char* bytes, int32_t kind, const value& item, bool little ) {
+	bool bigint = item.type == kind::BIG || ( item.type == kind::INT && item.flag );
+
+	if ( kind != js_big_int64 && kind != js_big_uint64 ) {
+		if ( bigint )
+			return vm_raise ( m, "TypeError", "Cannot convert a BigInt value to a number" );
+
+		js_bytes_write ( bytes, kind, js_number ( item ), little );
+
+		return true;
+	}
+
+	value big = item;
+
+	if ( !bigint ) {
+		if ( item.type != kind::TEXT && item.type != kind::BOOL ) {
+			base::writer text;
+
+			text.add ( "Cannot convert " );
+			js_string ( m, item, text );
+			text.add ( " to a BigInt" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		if ( !js_big_from ( m, item, big ) )
+			return false;
+	}
+
+	js_bytes_write_bits ( bytes, 8, js_big_bits ( big ), little );
+
+	return true;
 }
 
 bool script::js_view_index ( const value& key, int64_t& index ) {
@@ -186,7 +228,7 @@ bool script::js_view_get ( machine& m, const value& view, int64_t index, value& 
 	if ( at + js_typed_size ( kind ) > buffer.ref->text.size )
 		return true;
 
-	out = js_bytes_read ( buffer.ref->text.chars + at, kind, true );
+	out = js_bytes_read ( *m.memory, buffer.ref->text.chars + at, kind, true );
 
 	return true;
 }
@@ -205,9 +247,7 @@ bool script::js_view_set ( machine& m, const value& view, int64_t index, const v
 	if ( at + js_typed_size ( kind ) > buffer.ref->text.size )
 		return true;
 
-	js_bytes_write ( buffer.ref->text.chars + at, kind, js_number ( item ), true );
-
-	return true;
+	return js_typed_store ( m, buffer.ref->text.chars + at, kind, item, true );
 }
 
 bool script::js_typed_call ( machine& m, js which, value* args, int32_t count, value& out ) {
@@ -286,12 +326,13 @@ bool script::js_typed_call ( machine& m, js which, value* args, int32_t count, v
 
 			char* bytes = buffer.ref->text.chars + offset + at;
 
-			if ( which == js::TYPED_READ )
-				out = js_bytes_read ( bytes, wanted, js_truthy ( fourth ) );
-			else
-				js_bytes_write ( bytes, wanted, js_number ( fourth ), js_truthy ( fifth ) );
+			if ( which == js::TYPED_READ ) {
+				out = js_bytes_read ( *m.memory, bytes, wanted, js_truthy ( fourth ) );
 
-			return true;
+				return true;
+			}
+
+			return js_typed_store ( m, bytes, wanted, fourth, js_truthy ( fifth ) );
 		}
 		case js::TEXT_BUFFER: {
 			value text = js_text ( m, first );

@@ -1111,19 +1111,33 @@ int32_t script::js_member ( js_parser& p, bool allow_call ) {
 		tree_kid ( *p.at.out, created, js_member ( p, false ) );
 
 		if ( js_mark ( p, "(" ) ) {
+			bool spread = false;
+
 			p.at.at++;
 
 			while ( !p.at.failed && !js_mark ( p, ")" ) ) {
-				if ( js_mark ( p, "..." ) )
-					return js_fail ( p, "spread in new is not supported yet" );
+				if ( js_take ( p, "..." ) ) {
+					int32_t piece = js_node ( p, node_kind::SPREAD );
 
-				tree_kid ( *p.at.out, created, js_assignment ( p ) );
+					tree_kid ( *p.at.out, piece, js_assignment ( p ) );
+					tree_kid ( *p.at.out, created, piece );
+					spread = true;
+				} else {
+					tree_kid ( *p.at.out, created, js_assignment ( p ) );
+				}
 
 				if ( !js_take ( p, "," ) )
 					break;
 			}
 
 			js_expect ( p, ")" );
+
+			if ( spread ) {
+				int32_t maker = js_name ( p, "__construct__" );
+
+				p.at.out->nodes [ created ].kind = node_kind::CALL;
+				p.at.out->nodes [ created ].kids.insert ( 0, maker );
+			}
 		}
 
 		made = created;

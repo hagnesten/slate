@@ -3,6 +3,7 @@
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_units/js_units.h"
+#include "script/js_proxy/js_proxy.h"
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
@@ -1185,6 +1186,19 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		receiver = receiver || m.dialect == style::JAVASCRIPT;
 	}
 
+	if ( m.dialect == style::JAVASCRIPT && js_is_proxy ( callee ) ) {
+		if ( !js_proxy_callable ( callee ) ) {
+			base::writer text;
+
+			js_string ( m, callee, text );
+			text.add ( " is not a function" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		return js_proxy_enter ( m, base, count, receiver, false );
+	}
+
 	if ( callee.type != kind::FUNCTION ) {
 		base::writer text;
 
@@ -1277,6 +1291,9 @@ bool script::vm_new ( machine& m, int32_t count ) {
 
 	if ( callee.type == kind::NATIVE && callee.ref->native >= js_base )
 		return vm_call ( m, count, false, false );
+
+	if ( js_proxy_callable ( callee ) )
+		return js_proxy_enter ( m, base, count, false, true );
 
 	if ( callee.type != kind::FUNCTION ) {
 		base::writer text;
@@ -1979,6 +1996,9 @@ bool script::vm_step ( machine& m ) {
 			value from = vm_pop ( m );
 			value into = vm_top ( m, 0 );
 
+			if ( m.dialect == style::JAVASCRIPT && !js_proxy_plain ( m, from ) )
+				return false;
+
 			if ( from.type == kind::MAP ) {
 				for ( int32_t i = 0; i < from.ref->keys.count ( ); i++ ) {
 					value item;
@@ -2035,6 +2055,17 @@ bool script::vm_step ( machine& m ) {
 			value owner = vm_top ( m, 0 );
 			bool removed = true;
 
+			if ( m.dialect == style::JAVASCRIPT && js_is_proxy ( owner ) ) {
+				value key = name;
+				value said;
+
+				if ( !js_proxy_run ( m, "deleteProperty", owner, &key, 1, said ) )
+					return false;
+
+				vm_top ( m, 0 ) = make_bool ( js_truthy ( said ) );
+				break;
+			}
+
 			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
 				int32_t at = map_find ( *owner.ref, name );
 
@@ -2053,6 +2084,17 @@ bool script::vm_step ( machine& m ) {
 			value key = vm_pop ( m );
 			value owner = vm_top ( m, 0 );
 			bool removed = true;
+
+			if ( m.dialect == style::JAVASCRIPT && js_is_proxy ( owner ) ) {
+				value name = js_key ( m, key );
+				value said;
+
+				if ( !js_proxy_run ( m, "deleteProperty", owner, &name, 1, said ) )
+					return false;
+
+				vm_top ( m, 0 ) = make_bool ( js_truthy ( said ) );
+				break;
+			}
 
 			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
 				int32_t at = map_find ( *owner.ref, js_key ( m, key ) );

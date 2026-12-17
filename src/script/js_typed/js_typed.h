@@ -21,9 +21,17 @@ namespace script {
 
 	bool js_view_fields ( const value& view, value& buffer, int64_t& offset, int64_t& length, int32_t& kind );
 
-	value js_bytes_read ( const char* bytes, int32_t kind, bool little );
+	constexpr int32_t js_big_int64 = 9;
+
+	constexpr int32_t js_big_uint64 = 10;
+
+	value js_bytes_read ( heap& memory, const char* bytes, int32_t kind, bool little );
 
 	void js_bytes_write ( char* bytes, int32_t kind, double number, bool little );
+
+	void js_bytes_write_bits ( char* bytes, int32_t size, uint64_t bits, bool little );
+
+	bool js_typed_store ( machine& m, char* bytes, int32_t kind, const value& item, bool little );
 
 	bool js_view_index ( const value& key, int64_t& index );
 

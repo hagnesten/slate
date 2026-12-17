@@ -28,4 +28,6 @@ namespace proof {
 	bool javascript_counts_utf16_units ( );
 
 	bool javascript_formats_with_intl ( );
+
+	bool javascript_runs_proxies ( );
 }

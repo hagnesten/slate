@@ -156,6 +156,10 @@ namespace script {
 		BYTES_TEXT,
 		TO_BIG,
 		BIG_TEXT,
+		PROXY_MAKE,
+		PROXY_PARTS,
+		PROXY_REVOKE,
+		CONSTRUCT,
 		COUNT
 	};
 

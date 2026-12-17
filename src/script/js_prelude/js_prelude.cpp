@@ -276,7 +276,10 @@ Array.prototype.reduceRight = function (combine, ...start) {
 Array.prototype.toString = function () { return this.join(","); };
 Array.prototype.toLocaleString = function () { return this.map((item) => item === null || item === undefined ? "" : item.toLocaleString()).join(","); };
 for (const name of ["push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat"]) {
-  Array.prototype[name] = function (...given) { return __invoke__(Array.isArray(this) ? this : Array.from(this), name, given); };
+  Array.prototype[name] = function (...given) {
+    if (__proxy_parts__(this) !== undefined) return __proxy_array_call(this, name, given);
+    return __invoke__(Array.isArray(this) ? this : Array.from(this), name, given);
+  };
 }
 for (const name of ["toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "match", "matchAll", "search"]) {
   String.prototype[name] = function (...given) { return __invoke__(String(this), name, given); };
@@ -1235,8 +1238,8 @@ class ArrayBuffer {
   static isView(value) { return __view_info__(value) !== null; }
 }
 
-const __typed_names = ["Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array", "Float32Array", "Float64Array"];
-const __typed_sizes = [1, 1, 1, 2, 2, 4, 4, 4, 8];
+const __typed_names = ["Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array", "Float32Array", "Float64Array", "BigInt64Array", "BigUint64Array"];
+const __typed_sizes = [1, 1, 1, 2, 2, 4, 4, 4, 8, 8, 8];
 
 function __typed_new__(kind, first, second, third, target) {
   const size = __typed_sizes[kind];
@@ -1362,7 +1365,9 @@ class Int32Array extends __TypedArray { constructor(a, b, c) { return __typed_ne
 class Uint32Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(6, a, b, c, new.target ?? Uint32Array); } }
 class Float32Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(7, a, b, c, new.target ?? Float32Array); } }
 class Float64Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(8, a, b, c, new.target ?? Float64Array); } }
-const __typed_classes = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array];
+class BigInt64Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(9, a, b, c, new.target ?? BigInt64Array); } }
+class BigUint64Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(10, a, b, c, new.target ?? BigUint64Array); } }
+const __typed_classes = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array];
 for (let i = 0; i < __typed_classes.length; i++) {
   __typed_classes[i].BYTES_PER_ELEMENT = __typed_sizes[i];
   __typed_classes[i].from = function (items, pick) { return new this(pick === undefined ? Array.from(items) : Array.from(items, pick)); };
@@ -1389,6 +1394,8 @@ class DataView {
   getUint32(at, little) { return __typed_read__(this, at, 6, !!little); }
   getFloat32(at, little) { return __typed_read__(this, at, 7, !!little); }
   getFloat64(at, little) { return __typed_read__(this, at, 8, !!little); }
+  getBigInt64(at, little) { return __typed_read__(this, at, 9, !!little); }
+  getBigUint64(at, little) { return __typed_read__(this, at, 10, !!little); }
   setInt8(at, value) { __typed_write__(this, at, 0, value, false); }
   setUint8(at, value) { __typed_write__(this, at, 1, value, false); }
   setInt16(at, value, little) { __typed_write__(this, at, 3, value, !!little); }
@@ -1397,6 +1404,8 @@ class DataView {
   setUint32(at, value, little) { __typed_write__(this, at, 6, value, !!little); }
   setFloat32(at, value, little) { __typed_write__(this, at, 7, value, !!little); }
   setFloat64(at, value, little) { __typed_write__(this, at, 8, value, !!little); }
+  setBigInt64(at, value, little) { __typed_write__(this, at, 9, value, !!little); }
+  setBigUint64(at, value, little) { __typed_write__(this, at, 10, value, !!little); }
 }
 
 class TextEncoder {
@@ -1948,4 +1957,308 @@ Date.prototype.toLocaleString = function (locales, options) {
   if (isNaN(this.getTime())) return "Invalid Date";
   return new __DateTimeFormat(locales, options === undefined ? { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" } : options).format(this);
 };
+
+function __is_object(value) { return (typeof value === "object" && value !== null) || typeof value === "function"; }
+function __property_key(key) { return typeof key === "symbol" ? key : String(key); }
+function __reflect_check(target, verb) {
+  if (!__is_object(target)) throw new TypeError("Reflect." + verb + " called on non-object");
+}
+function __prototype_walk(walk, wanted) {
+  for (let depth = 0; depth < 1000 && walk !== null && walk !== undefined; depth++) {
+    if (walk === wanted) return true;
+    if (walk === Object.prototype) return false;
+    walk = Object.getPrototypeOf(walk);
+  }
+  return false;
+}
+
+function Proxy(target, handler) {
+  if (new.target === undefined) throw new TypeError("Constructor Proxy requires 'new'");
+  if (!__is_object(target) || !__is_object(handler)) throw new TypeError("Cannot create proxy with a non-object as target or handler");
+  return __proxy_make__(target, handler);
+}
+Proxy.revocable = function (target, handler) {
+  const proxy = new Proxy(target, handler);
+  return { proxy, revoke() { __proxy_revoke__(proxy); } };
+};
+
+const __boolean_traps = ["has", "set", "deleteProperty", "defineProperty", "isExtensible", "preventExtensions", "setPrototypeOf"];
+const __array_mutators = ["push", "pop", "shift", "unshift", "splice", "reverse", "sort", "fill", "copyWithin"];
+
+function __proxy_run(proxy, verb, a, b, c) {
+  const checked = verb === "keys" || verb === "plain" ? "ownKeys" : verb === "iterate" || verb === "hasInstance" ? "get" : verb === "instanceOf" ? "getPrototypeOf" : verb;
+  const [target, handler] = __proxy_parts__(proxy, checked);
+  if (verb === "keys") {
+    const out = [];
+    for (const key of __proxy_run(proxy, "ownKeys")) {
+      if (typeof key !== "string") continue;
+      const found = __proxy_run(proxy, "getOwnPropertyDescriptor", key);
+      if (found === undefined || !found.enumerable) continue;
+      out.push(a === 0 ? key : a === 1 ? proxy[key] : [key, proxy[key]]);
+    }
+    return out;
+  }
+  if (verb === "plain") {
+    if (Array.isArray(target)) {
+      const out = [];
+      for (let i = 0; i < proxy.length; i++) out.push(proxy[i]);
+      return out;
+    }
+    const out = {};
+    for (const [key, value] of __proxy_run(proxy, "keys", 2)) out[key] = value;
+    return out;
+  }
+  if (verb === "iterate") {
+    const method = proxy[Symbol.iterator];
+    if (typeof method !== "function") return proxy;
+    if (!Array.isArray(target)) return method.call(proxy);
+    const out = [];
+    for (let i = 0; i < proxy.length; i++) out.push(proxy[i]);
+    return out;
+  }
+  if (verb === "instanceOf") {
+    if (typeof a !== "function") throw new TypeError("Right-hand side of 'instanceof' is not callable");
+    return __prototype_walk(__proxy_run(proxy, "getPrototypeOf"), a.prototype);
+  }
+  if (verb === "hasInstance") {
+    if (typeof proxy !== "function") throw new TypeError("Right-hand side of 'instanceof' is not callable");
+    return __is_object(a) && __prototype_walk(Object.getPrototypeOf(a), proxy.prototype);
+  }
+  const trap = handler[verb];
+  if (trap !== undefined && trap !== null) {
+    if (typeof trap !== "function") throw new TypeError(String(trap) + " returned for property '" + verb + "' of object '#<Object>' is not a function");
+    const result = trap.call(handler, target, a, b, c);
+    if (verb === "get") {
+      const own = Object.getOwnPropertyDescriptor(target, a);
+      if (own !== undefined && own.configurable === false && own.writable === false && !Object.is(own.value, result)) throw new TypeError("'get' on proxy: property '" + String(a) + "' is a read-only and non-configurable data property on the proxy target but the proxy did not return its actual value (expected '" + String(own.value) + "' but got '" + String(result) + "')");
+      return result;
+    }
+    if (verb === "has" && !result) {
+      const own = Object.getOwnPropertyDescriptor(target, a);
+      if (own !== undefined && own.configurable === false) throw new TypeError("'has' on proxy: trap returned falsish for property '" + String(a) + "' which exists in the proxy target as non-configurable");
+    }
+    if (__boolean_traps.includes(verb)) return !!result;
+    if (verb === "ownKeys") {
+      if (!__is_object(result)) throw new TypeError("CreateListFromArrayLike called on non-object");
+      const keys = Array.from(result);
+      for (const key of keys) if (typeof key !== "string" && typeof key !== "symbol") throw new TypeError(String(key) + " is not a valid property name");
+      return keys;
+    }
+    if (verb === "construct" && !__is_object(result)) throw new TypeError("proxy [[Construct]] must return an object");
+    if (verb === "getPrototypeOf" && result !== null && !__is_object(result)) throw new TypeError("'getPrototypeOf' on proxy: trap returned neither object nor null");
+    if (verb === "getOwnPropertyDescriptor") {
+      if (result === undefined) return undefined;
+      if (!__is_object(result)) throw new TypeError("'getOwnPropertyDescriptor' on proxy: trap returned neither object nor undefined for property '" + String(a) + "'");
+      if ("get" in result || "set" in result) return { get: result.get, set: result.set, enumerable: !!result.enumerable, configurable: !!result.configurable };
+      return { value: result.value, writable: !!result.writable, enumerable: !!result.enumerable, configurable: !!result.configurable };
+    }
+    return result;
+  }
+  switch (verb) {
+    case "get": return Reflect.get(target, a, b);
+    case "set": return Reflect.set(target, a, b, c);
+    case "has": return a in target;
+    case "deleteProperty": return delete target[a];
+    case "ownKeys": return Reflect.ownKeys(target);
+    case "apply": return Reflect.apply(target, a, b);
+    case "construct": return Reflect.construct(target, a, b === proxy ? target : b);
+    case "getPrototypeOf": return Object.getPrototypeOf(target);
+    case "setPrototypeOf": return Reflect.setPrototypeOf(target, a);
+    case "getOwnPropertyDescriptor": return Object.getOwnPropertyDescriptor(target, a);
+    case "defineProperty": return Reflect.defineProperty(target, a, b);
+    case "isExtensible": return Object.isExtensible(target);
+    case "preventExtensions": return Reflect.preventExtensions(target);
+  }
+  return undefined;
+}
+
+function __proxy_array_call(proxy, name, given) {
+  const copy = Array.from(proxy);
+  const result = __invoke__(copy, name, given);
+  if (!__array_mutators.includes(name)) return result;
+  for (let i = 0; i < copy.length; i++) proxy[i] = copy[i];
+  proxy.length = copy.length;
+  return result === copy ? proxy : result;
+}
+
+const Reflect = {
+  get(target, key, receiver) {
+    __reflect_check(target, "get");
+    const name = __property_key(key);
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "get", name, receiver === undefined ? target : receiver);
+    if (receiver === undefined || receiver === target) return target[name];
+    let walk = target;
+    for (let depth = 0; depth < 1000 && __is_object(walk) && !Array.isArray(walk) && typeof walk !== "function"; depth++) {
+      if (__proxy_parts__(walk) !== undefined) return __proxy_run(walk, "get", name, receiver);
+      const found = __own__(walk, name);
+      if (found !== undefined) return "get" in found || "set" in found ? (found.get === undefined ? undefined : found.get.call(receiver)) : found.value;
+      walk = __proto_of__(walk);
+    }
+    return target[name];
+  },
+  set(target, key, value, receiver) {
+    __reflect_check(target, "set");
+    const name = __property_key(key);
+    const self = receiver === undefined ? target : receiver;
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "set", name, value, self);
+    let walk = target;
+    for (let depth = 0; depth < 1000 && __is_object(walk) && !Array.isArray(walk) && typeof walk !== "function"; depth++) {
+      if (__proxy_parts__(walk) !== undefined) return __proxy_run(walk, "set", name, value, self);
+      const found = __own__(walk, name);
+      if (found !== undefined) {
+        if ("get" in found || "set" in found) {
+          if (found.set === undefined) return false;
+          found.set.call(self, value);
+          return true;
+        }
+        if (found.writable === false) return false;
+        break;
+      }
+      walk = __proto_of__(walk);
+    }
+    const into = __proxy_parts__(self) !== undefined ? target : self;
+    if (!__is_object(into) || Object.isFrozen(into)) return false;
+    if (!Object.isExtensible(into) && __own__(into, name) === undefined) return false;
+    into[name] = value;
+    return true;
+  },
+  has(target, key) {
+    __reflect_check(target, "has");
+    return __property_key(key) in target;
+  },
+  deleteProperty(target, key) {
+    __reflect_check(target, "deleteProperty");
+    return delete target[__property_key(key)];
+  },
+  ownKeys(target) {
+    __reflect_check(target, "ownKeys");
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "ownKeys");
+    return [...__own__(target, false), ...__own__(target, true)];
+  },
+  apply(target, self, args) {
+    if (typeof target !== "function") throw new TypeError("Function.prototype.apply was called on " + (__is_object(target) ? "#<Object>" : String(target)) + ", which is " + (target === null ? "null" : typeof target) + " and not a function");
+    if (!__is_object(args)) throw new TypeError("CreateListFromArrayLike called on non-object");
+    const list = Array.from(args);
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "apply", self, list);
+    return __invoke__(target, "apply", [self, list]);
+  },
+  construct(target, args, newTarget) {
+    if (typeof target !== "function") throw new TypeError(String(target) + " is not a constructor");
+    if (!__is_object(args)) throw new TypeError("CreateListFromArrayLike called on non-object");
+    const list = Array.from(args);
+    const wanted = newTarget === undefined ? target : newTarget;
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "construct", list, wanted);
+    const made = new target(...list);
+    if (wanted !== target && __is_object(made)) Object.setPrototypeOf(made, wanted.prototype);
+    return made;
+  },
+  getPrototypeOf(target) {
+    __reflect_check(target, "getPrototypeOf");
+    return Object.getPrototypeOf(target);
+  },
+  setPrototypeOf(target, proto) {
+    __reflect_check(target, "setPrototypeOf");
+    if (proto !== null && !__is_object(proto)) throw new TypeError("Object prototype may only be an Object or null: " + String(proto));
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "setPrototypeOf", proto);
+    if (!Object.isExtensible(target)) return Object.getPrototypeOf(target) === proto;
+    Object.setPrototypeOf(target, proto);
+    return true;
+  },
+  defineProperty(target, key, descriptor) {
+    __reflect_check(target, "defineProperty");
+    if (!__is_object(descriptor)) throw new TypeError("Property description must be an object: " + String(descriptor));
+    const name = __property_key(key);
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "defineProperty", name, descriptor);
+    try {
+      Object.defineProperty(target, name, descriptor);
+      return true;
+    } catch (error) {
+      if (error instanceof TypeError) return false;
+      throw error;
+    }
+  },
+  getOwnPropertyDescriptor(target, key) {
+    __reflect_check(target, "getOwnPropertyDescriptor");
+    return Object.getOwnPropertyDescriptor(target, __property_key(key));
+  },
+  isExtensible(target) {
+    __reflect_check(target, "isExtensible");
+    return Object.isExtensible(target);
+  },
+  preventExtensions(target) {
+    __reflect_check(target, "preventExtensions");
+    if (__proxy_parts__(target) !== undefined) return __proxy_run(target, "preventExtensions");
+    Object.preventExtensions(target);
+    return true;
+  }
+};
+
+const __plain_get_prototype_of = Object.getPrototypeOf;
+const __plain_set_prototype_of = Object.setPrototypeOf;
+const __plain_define_property = Object.defineProperty;
+const __plain_own_descriptor = Object.getOwnPropertyDescriptor;
+const __plain_is_extensible = Object.isExtensible;
+const __plain_prevent_extensions = Object.preventExtensions;
+Object.getPrototypeOf = function (target) { return __proxy_parts__(target) !== undefined ? __proxy_run(target, "getPrototypeOf") : __plain_get_prototype_of(target); };
+Object.setPrototypeOf = function (target, proto) {
+  if (__proxy_parts__(target) === undefined) return __plain_set_prototype_of(target, proto);
+  if (!__proxy_run(target, "setPrototypeOf", proto)) throw new TypeError("'setPrototypeOf' on proxy: trap returned falsish for property 'undefined'");
+  return target;
+};
+Object.defineProperty = function (target, key, descriptor) {
+  if (__proxy_parts__(target) === undefined) return __plain_define_property(target, key, descriptor);
+  if (!__is_object(descriptor)) throw new TypeError("Property description must be an object: " + String(descriptor));
+  const name = __property_key(key);
+  if (!__proxy_run(target, "defineProperty", name, descriptor)) throw new TypeError("'defineProperty' on proxy: trap returned falsish for property '" + String(name) + "'");
+  return target;
+};
+Object.getOwnPropertyDescriptor = function (target, key) { return __proxy_parts__(target) !== undefined ? __proxy_run(target, "getOwnPropertyDescriptor", __property_key(key)) : __plain_own_descriptor(target, key); };
+Object.getOwnPropertyNames = function (target) { return __proxy_parts__(target) !== undefined ? __proxy_run(target, "ownKeys").filter((key) => typeof key === "string") : __own__(target, false); };
+Object.getOwnPropertySymbols = function (target) { return __proxy_parts__(target) !== undefined ? __proxy_run(target, "ownKeys").filter((key) => typeof key === "symbol") : __own__(target, true); };
+Object.getOwnPropertyDescriptors = function (target) {
+  const out = {};
+  for (const key of Reflect.ownKeys(target)) {
+    const found = Object.getOwnPropertyDescriptor(target, key);
+    if (found !== undefined) out[key] = found;
+  }
+  return out;
+};
+Object.hasOwn = function (target, key) { return Object.getOwnPropertyDescriptor(target, key) !== undefined; };
+Object.prototype.hasOwnProperty = function (key) { return Object.getOwnPropertyDescriptor(this, key) !== undefined; };
+Object.prototype.propertyIsEnumerable = function (key) {
+  const found = Object.getOwnPropertyDescriptor(this, key);
+  return found !== undefined && found.enumerable;
+};
+Object.isExtensible = function (target) { return __proxy_parts__(target) !== undefined ? __proxy_run(target, "isExtensible") : __plain_is_extensible(target); };
+Object.preventExtensions = function (target) {
+  if (__proxy_parts__(target) === undefined) return __plain_prevent_extensions(target);
+  if (!__proxy_run(target, "preventExtensions")) throw new TypeError("'preventExtensions' on proxy: trap returned falsish");
+  return target;
+};
+for (const [name, level] of [["freeze", 3], ["seal", 2]]) {
+  const plain = Object[name];
+  Object[name] = function (target) {
+    if (__proxy_parts__(target) === undefined) return plain(target);
+    Object.preventExtensions(target);
+    for (const key of Reflect.ownKeys(target)) {
+      const found = Object.getOwnPropertyDescriptor(target, key);
+      if (found !== undefined) Object.defineProperty(target, key, level === 3 && "value" in found ? { configurable: false, writable: false } : { configurable: false });
+    }
+    return target;
+  };
+}
+for (const [name, level] of [["isFrozen", 3], ["isSealed", 2]]) {
+  const plain = Object[name];
+  Object[name] = function (target) {
+    if (__proxy_parts__(target) === undefined) return plain(target);
+    if (Object.isExtensible(target)) return false;
+    for (const key of Reflect.ownKeys(target)) {
+      const found = Object.getOwnPropertyDescriptor(target, key);
+      if (found !== undefined && (found.configurable || (level === 3 && found.writable))) return false;
+    }
+    return true;
+  };
+}
+Function.prototype.call = function (self, ...given) { return __proxy_parts__(this) !== undefined ? __proxy_run(this, "apply", self, given) : __invoke__(this, "call", [self, ...given]); };
+Function.prototype.apply = function (self, given) { return __proxy_parts__(this) !== undefined ? __proxy_run(this, "apply", self, given === undefined || given === null ? [] : Array.from(given)) : __invoke__(this, "apply", [self, given]); };
 )js";

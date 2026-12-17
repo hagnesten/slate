@@ -142,6 +142,14 @@ bool proof::javascript_counts_utf16_units ( ) {
 	typed.add ( "const sorted = new Float64Array([3, 1, 2]).sort();\nconsole.log(sorted, sorted.map((x) => x * 10), sorted.reduce((a, b) => a + b), sorted.join('-'), Uint8Array.from([1, 2]), Uint8Array.of(9));\n" );
 	typed.add ( "const encoded = new TextEncoder().encode('h\\xe9!');\nconsole.log(encoded, new TextDecoder().decode(encoded), new TextDecoder().decode(new Uint8Array([0xff, 0x41])));" );
 	ok = js_gives ( typed.get ( ), "Uint8Array(4) [ 1, 2, 44, 255 ] 4 44 255 undefined true true false\nUint8ClampedArray(4) [ 255, 0, 2, 2 ] Int16Array(3) [ -25536, -1, 7 ] 2 0.10000000149011612 0.1\nUint8Array(8) [ 18, 52, 0, 0, 0, 0, 192, 63 ] 4660 13330 1.5 8 ArrayBuffer { [Uint8Contents]: <12 34 00 00 00 00 c0 3f>, byteLength: 8 }\n1069547520 4 Uint8Array(2) [ 18, 52 ] [ 3, 4 ] [ 10, 12 ]\nFloat64Array(3) [ 1, 2, 3 ] Float64Array(3) [ 10, 20, 30 ] 6 1-2-3 Uint8Array(2) [ 1, 2 ] Uint8Array(1) [ 9 ]\nUint8Array(4) [ 104, 195, 169, 33 ] h\xc3\xa9! \xef\xbf\xbd" "A\n" ) && ok;
+	base::writer wide;
+
+	wide.add ( "const a = new BigInt64Array([1n, -2n, 2n ** 63n - 1n]);\nconsole.log(a, a[1], a.length, a.byteLength, BigInt64Array.BYTES_PER_ELEMENT);\nconst u = new BigUint64Array(2);\nu[0] = -1n;\nu[1] = 2n ** 64n + 5n;\nconsole.log(u, u[0] === 2n ** 64n - 1n);\n" );
+	wide.add ( "const view = new DataView(new ArrayBuffer(16));\nview.setBigInt64(0, -3n);\nview.setBigUint64(8, 0x0102030405060708n, true);\nconsole.log(view.getBigInt64(0), view.getBigUint64(0), view.getUint8(8), view.getBigUint64(8, true), new BigInt64Array(view.buffer, 0, 1)[0]);\n" );
+	wide.add ( "console.log(BigInt64Array.from([5n, 6n]).map((x) => x * 2n), new BigInt64Array([3n, 1n, 2n]).sort(), [...new BigUint64Array([7n])], new BigInt64Array(['12', true])[0]);" );
+	ok = js_gives ( wide.get ( ), "BigInt64Array(3) [ 1n, -2n, 9223372036854775807n ] -2n 3 24 8\nBigUint64Array(2) [ 18446744073709551615n, 5n ] true\n-3n 18446744073709551613n 8 72623859790382856n -144115188075855873n\nBigInt64Array(2) [ 10n, 12n ] BigInt64Array(3) [ 1n, 2n, 3n ] [ 7n ] 12n\n" ) && ok;
+	ok = js_fails_with ( "new BigInt64Array([1]);", "TypeError: Cannot convert 1 to a BigInt" ) && ok;
+	ok = js_fails_with ( "new Int8Array(1)[0] = 1n;", "TypeError: Cannot convert a BigInt value to a number" ) && ok;
 	base::writer big;
 
 	big.add ( "const a = 12345678901234567890n;\nconsole.log(a, typeof a, a * a, a + 1n, a - a, 7n / 2n, -7n / 2n, -7n % 2n, 2n ** 100n, 0x1fn, 1_000n);\nlet i = 5n;\ni++;\ni += 2n;\n" );
@@ -187,6 +195,42 @@ bool proof::javascript_formats_with_intl ( ) {
 	ok = js_gives ( digits.get ( ), "100000000000000000000.00 1.23e+21 0.10000000000000000555 1.00 3 -1 -0.00 12345678901234567168\nff 0.1 ff.8 -ff.8 0.0001100110011001100110011001100110011001100110011001101 3635c9adc5dea00000\n" ) && ok;
 	ok = js_fails_with ( "new Intl.NumberFormat('en', { style: 'currency' });", "TypeError: Currency code is required with currency style." ) && ok;
 	ok = js_fails_with ( "Intl.getCanonicalLocales('');", "RangeError: Incorrect locale information provided" ) && ok;
+
+	return ok;
+}
+
+bool proof::javascript_runs_proxies ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer traps;
+	base::writer calls;
+	base::writer shapes;
+	base::writer reflect;
+
+	traps.add ( "const log = [];\nconst target = { a: 1, b: 2 };\nconst p = new Proxy(target, {\n  get(t, k, r) { log.push('get ' + String(k)); return k in t ? t[k] : 'none'; },\n  set(t, k, v) { log.push('set ' + k); t[k] = v * 2; return true; },\n" );
+	traps.add ( "  has(t, k) { log.push('has ' + k); return k.startsWith('a'); },\n  deleteProperty(t, k) { log.push('delete ' + k); delete t[k]; return true; },\n});\nconsole.log(p.a, p.zz, 'a' in p, 'b' in p);\np.c = 5;\nconsole.log(target.c, delete p.a, target.a, log.join(','));\n" );
+	traps.add ( "const validator = new Proxy({}, { set(t, k, v) { if (typeof v !== 'number') throw new TypeError(k + ' must be a number'); t[k] = v; return true; } });\nvalidator.age = 30;\ntry { validator.age = 'old'; } catch (e) { console.log(e.message, validator.age); }" );
+	ok = js_gives ( traps.get ( ), "1 none true false\n10 true undefined get a,get zz,has a,has b,set c,delete a\nage must be a number 30\n" ) && ok;
+	calls.add ( "function sum(a, b) { return a + b; }\nconst traced = new Proxy(sum, { apply(t, self, args) { return t(...args) * 10; } });\nclass Point { constructor(x) { this.x = x; } }\nconst P = new Proxy(Point, { construct(t, args) { return new t(args[0] + 1); } });\n" );
+	calls.add ( "console.log(traced(1, 2), traced.call(null, 3, 4), traced.apply(null, [5, 6]), typeof traced, typeof new Proxy({}, {}), new P(1).x, new P(1) instanceof Point, Reflect.apply(sum, null, [2, 3]));\n" );
+	calls.add ( "const parts = [2020, 1, 3];\nconst call = sum.call;\nconsole.log(new Date(Date.UTC(...parts)).toISOString(), new Point(...[4]).x, new Map(...[[['k', 'v']]]).get('k'), typeof call, call.call(sum, null, 4, 5), sum.bind(null, 1)(2));" );
+	ok = js_gives ( calls.get ( ), "30 70 110 function object 2 true 5\n2020-02-03T00:00:00.000Z 4 v function 9 3\n" ) && ok;
+	shapes.add ( "const hidden = new Proxy({ a: 1, _secret: 2, b: 3 }, { ownKeys(t) { return Reflect.ownKeys(t).filter((k) => !k.startsWith('_')); } });\nconsole.log(Object.keys(hidden), JSON.stringify(hidden), { ...hidden }, Object.entries(hidden), hidden);\nfor (const k in hidden) console.log('key', k);\n" );
+	shapes.add ( "const arr = new Proxy([1, 2, 3], { get(t, k) { return typeof k === 'string' && /^\\d+$/.test(k) ? t[k] * 10 : t[k]; } });\nconsole.log(arr[0], arr.length, [...arr], Array.isArray(arr), arr.map((x) => x + 1), arr instanceof Array, Array.from(arr));\n" );
+	shapes.add ( "const describe = new Proxy({}, { getOwnPropertyDescriptor(t, k) { return { value: k.toUpperCase(), enumerable: true, configurable: true }; }, ownKeys() { return ['m', 'n']; } });\nconsole.log(Object.keys(describe), Object.getOwnPropertyDescriptor(describe, 'm'));\n" );
+	shapes.add ( "const { proxy, revoke } = Proxy.revocable({ q: 1 }, {});\nconsole.log(proxy.q, proxy);\nrevoke();\nconsole.log(proxy);" );
+	ok = js_gives ( shapes.get ( ), "[ 'a', 'b' ] {\"a\":1,\"b\":3} { a: 1, b: 3 } [ [ 'a', 1 ], [ 'b', 3 ] ] { a: 1, _secret: 2, b: 3 }\nkey a\nkey b\n10 3 [ 10, 20, 30 ] true [ 11, 21, 31 ] true [ 10, 20, 30 ]\n[ 'm', 'n' ] { value: 'M', writable: false, enumerable: true, configurable: true }\n1 { q: 1 }\n<Revoked Proxy>\n" ) && ok;
+	reflect.add ( "console.log(Reflect.has({ a: 1 }, 'a'), Reflect.ownKeys({ a: 1, [Symbol('s')]: 2 }), Reflect.get({ get z() { return this.w; }, w: 1 }, 'z', { w: 9 }), Reflect.getPrototypeOf([]) === Array.prototype);\n" );
+	reflect.add ( "const o = {};\nconsole.log(Reflect.set(o, 'k', 5), o.k, Reflect.defineProperty(o, 'fixed', { value: 1 }), Reflect.set(o, 'fixed', 2), o.fixed, Reflect.deleteProperty(o, 'k'), o, Reflect.isExtensible(o), Reflect.preventExtensions(o), Reflect.isExtensible(o));\n" );
+	reflect.add ( "class Base { constructor(n) { this.n = n; } }\nclass Other {}\nconst made = Reflect.construct(Base, [7], Other);\nconsole.log(made.n, made instanceof Other, made instanceof Base);" );
+	ok = js_gives ( reflect.get ( ), "true [ 'a', Symbol(s) ] 9 true\ntrue 5 true false 1 true {} true true false\n7 true false\n" ) && ok;
+	ok = js_fails_with ( "const { proxy, revoke } = Proxy.revocable({}, {});\nrevoke();\nproxy.q;", "TypeError: Cannot perform 'get' on a proxy that has been revoked" ) && ok;
+	ok = js_fails_with ( "new Proxy(1, {});", "TypeError: Cannot create proxy with a non-object as target or handler" ) && ok;
+	ok = js_fails_with ( "Proxy({}, {});", "TypeError: Constructor Proxy requires 'new'" ) && ok;
+	ok = js_fails_with ( "new Proxy(Object.freeze({ k: 1 }), { get() { return 2; } }).k;", "TypeError: 'get' on proxy: property 'k' is a read-only and non-configurable data property on the proxy target but the proxy did not return its actual value (expected '1' but got '2')" ) && ok;
+	ok = js_fails_with ( "Reflect.get(1, 'x');", "TypeError: Reflect.get called on non-object" ) && ok;
+	ok = js_fails_with ( "Object.keys(new Proxy({}, { ownKeys() { return [1]; } }));", "TypeError: 1 is not a valid property name" ) && ok;
 
 	return ok;
 }
