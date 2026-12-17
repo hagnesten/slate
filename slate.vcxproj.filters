@@ -1561,6 +1561,18 @@
     <Filter Include="src\script\js_proxy">
       <UniqueIdentifier>{8E3B1F64-2C9A-4D57-B0E8-6A1F4C7D2B93}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_library">
+      <UniqueIdentifier>{3F6A2D81-9B4E-4C17-A5D2-7E8B1C0F4A62}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules">
+      <UniqueIdentifier>{B2D84E17-6C3A-4F95-8E21-0A7D5C9B3F48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_async">
+      <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_asyncio">
+      <UniqueIdentifier>{C7A3F592-4D1E-4E8B-B6F0-3A9D2C5E7B14}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\js_typed">
       <UniqueIdentifier>{3E8B1F42-7C6D-4A95-8F0E-2B9D4C1A6E73}</UniqueIdentifier>
     </Filter>
@@ -3200,6 +3212,15 @@
     </ClCompile>
     <ClCompile Include="src\script\js_proxy\js_proxy.cpp">
       <Filter>src\script\js_proxy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_library\py_library.cpp">
+      <Filter>src\script\py_library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
+      <Filter>src\script\py_modules\py_async</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp">
+      <Filter>src\script\py_modules\py_asyncio</Filter>
     </ClCompile>
     <ClCompile Include="src\script\js_typed\js_typed.cpp">
       <Filter>src\script\js_typed</Filter>
@@ -4946,6 +4967,15 @@
     </ClInclude>
     <ClInclude Include="src\script\js_proxy\js_proxy.h">
       <Filter>src\script\js_proxy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_library\py_library.h">
+      <Filter>src\script\py_library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_async\py_async.h">
+      <Filter>src\script\py_modules\py_async</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h">
+      <Filter>src\script\py_modules\py_asyncio</Filter>
     </ClInclude>
     <ClInclude Include="src\script\js_typed\js_typed.h">
       <Filter>src\script\js_typed</Filter>

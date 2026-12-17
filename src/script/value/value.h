@@ -71,6 +71,8 @@ namespace script {
 
 	constexpr int32_t value_role_set = 9;
 
+	constexpr int32_t value_role_module = 10;
+
 	bool value_is_set ( const value& one );
 
 	void write_set_open ( const value& one, base::writer& out );

@@ -476,6 +476,9 @@
     <ClCompile Include="src\script\js_regex\js_regex.cpp" />
     <ClCompile Include="src\script\js_bigint\js_bigint.cpp" />
     <ClCompile Include="src\script\js_proxy\js_proxy.cpp" />
+    <ClCompile Include="src\script\py_library\py_library.cpp" />
+    <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
+    <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
     <ClCompile Include="src\script\js_units\js_units.cpp" />
     <ClCompile Include="src\script\py_bigint\py_bigint.cpp" />
@@ -1060,6 +1063,9 @@
     <ClInclude Include="src\script\js_regex\js_regex.h" />
     <ClInclude Include="src\script\js_bigint\js_bigint.h" />
     <ClInclude Include="src\script\js_proxy\js_proxy.h" />
+    <ClInclude Include="src\script\py_library\py_library.h" />
+    <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
+    <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />
     <ClInclude Include="src\script\js_units\js_units.h" />
     <ClInclude Include="src\script\py_bigint\py_bigint.h" />

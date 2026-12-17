@@ -378,7 +378,11 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 
 			break;
 		case kind::CLASS:
-			out.add ( how == style::PYTHON ? "<class '__main__." : "<class " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( how == style::PYTHON ? "'>" : ">" );
+			if ( one.ref->role == value_role_module )
+				out.add ( "<module '" ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( "' (built-in)>" );
+			else
+				out.add ( how == style::PYTHON ? "<class '__main__." : "<class " ).add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "" ).add ( how == style::PYTHON ? "'>" : ">" );
+
 			break;
 		case kind::INSTANCE:
 			out.add ( how == style::PYTHON ? "<__main__." : "<" ).add ( one.ref->held.ref && one.ref->held.ref->text.get ( ) ? one.ref->held.ref->text.get ( ) : "object" ).add ( " object>" );

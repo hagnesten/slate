@@ -107,6 +107,7 @@ namespace script {
 		PYUNBOUND,
 		PYNAMESPACE,
 		ISSUBCLASS,
+		PYMODULE,
 		NEXT_ITEM,
 		SET,
 		FROZENSET,

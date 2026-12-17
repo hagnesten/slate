@@ -102,6 +102,31 @@ bool proof::python_runs_classes ( ) {
 	return ok;
 }
 
+bool proof::python_runs_async ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer tasks;
+	base::writer streams;
+
+	tasks.add ( "import asyncio\n\nasync def worker(name, delay, log):\n    log.append(f'{name} start')\n    await asyncio.sleep(delay)\n    log.append(f'{name} done')\n    return name.upper()\n\n" );
+	tasks.add ( "async def main():\n    log = []\n    results = await asyncio.gather(worker('a', 2, log), worker('b', 1, log), worker('c', 0, log))\n    print(results)\n    print(log)\n    task = asyncio.create_task(worker('d', 5, log))\n    try:\n        await asyncio.wait_for(task, 1)\n    except asyncio.TimeoutError:\n        print('timed out', task.cancelled())\n" );
+	tasks.add ( "    lock = asyncio.Lock()\n    order = []\n    async def guarded(n):\n        async with lock:\n            order.append(n)\n            await asyncio.sleep(0.1)\n            order.append(-n)\n    await asyncio.gather(guarded(1), guarded(2))\n    print(order)\n" );
+	tasks.add ( "    queue = asyncio.Queue()\n    async def producer():\n        for i in range(3):\n            await queue.put(i)\n            await asyncio.sleep(0.5)\n        await queue.put(None)\n    async def consumer():\n        got = []\n        while True:\n            item = await queue.get()\n            if item is None:\n                return got\n            got.append(item * 10)\n    _, got = await asyncio.gather(producer(), consumer())\n    print(got)\n    return 'finished'\n\nprint(asyncio.run(main()))" );
+	ok = py_gives ( tasks.get ( ), "['A', 'B', 'C']\n['a start', 'b start', 'c start', 'c done', 'b done', 'a done']\ntimed out True\n[1, -1, 2, -2]\n[0, 10, 20]\nfinished\n" ) && ok;
+	streams.add ( "import asyncio\n\nasync def countdown(n):\n    while n > 0:\n        yield n\n        await asyncio.sleep(0)\n        n -= 1\n\n" );
+	streams.add ( "async def use_generators():\n    print([x async for x in countdown(3)])\n    total = 0\n    async for value in countdown(4):\n        total += value\n    else:\n        print('loop finished', total)\n    print({x: x * x async for x in countdown(2)})\n    squares = [await asyncio.sleep(0, n * n) for n in range(3)]\n    print(squares)\n\nasyncio.run(use_generators())\n\n" );
+	streams.add ( "class Resource:\n    async def __aenter__(self):\n        print('open')\n        return self\n    async def __aexit__(self, kind, error, trace):\n        print('close', kind.__name__ if kind else None)\n        return True\n\nasync def guarded():\n    async with Resource() as r:\n        raise ValueError('inside')\n    print('swallowed')\n\nasyncio.run(guarded())\n\n" );
+	streams.add ( "async def fails():\n    await asyncio.sleep(1)\n    raise KeyError('missing')\n\nasync def catcher():\n    try:\n        await fails()\n    except KeyError as e:\n        print('caught', e)\n    results = await asyncio.gather(fails(), asyncio.sleep(2, 'ok'), return_exceptions=True)\n    print([type(r).__name__ for r in results])\n\nasyncio.run(catcher())" );
+	ok = py_gives ( streams.get ( ), "[3, 2, 1]\nloop finished 10\n{2: 4, 1: 1}\n[0, 1, 4]\nopen\nclose ValueError\nswallowed\ncaught 'missing'\n['KeyError', 'str']\n" ) && ok;
+	ok = py_fails_with ( "def f():\n    await g()", "SyntaxError: 'await' outside async function" ) && ok;
+	ok = py_fails_with ( "import asyncio\nasyncio.run(5)", "ValueError: a coroutine was expected, got 5" ) && ok;
+	ok = py_fails_with ( "import asyncio\nasync def f():\n    await 5\nasyncio.run(f())", "TypeError: object int can't be used in 'await' expression" ) && ok;
+	ok = py_fails_with ( "import itertools_missing", "ModuleNotFoundError: No module named 'itertools_missing'" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_loop_else_and_unpacking ( ) {
 	comp::project_reset ( );
 

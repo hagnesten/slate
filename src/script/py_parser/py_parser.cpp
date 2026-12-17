@@ -250,9 +250,15 @@ int32_t script::py_comprehension ( parser& from, int32_t element, int32_t value,
 	if ( value >= 0 )
 		tree_kid ( *from.out, made, value );
 
-	while ( !from.failed && ( py_is_word ( from, "for" ) || py_is_word ( from, "if" ) ) ) {
-		if ( py_is_word ( from, "for" ) ) {
+	while ( !from.failed && ( py_comprehension_next ( from ) || py_is_word ( from, "if" ) ) ) {
+		if ( py_comprehension_next ( from ) ) {
 			int32_t clause = parser_node ( from, node_kind::FOR_IN );
+
+			if ( py_is_word ( from, "async" ) ) {
+				from.at++;
+				from.out->nodes [ clause ].whole = 1;
+				from.out->nodes [ made ].text = base::text ( "async" );
+			}
 
 			from.at++;
 
@@ -280,12 +286,158 @@ int32_t script::py_comprehension ( parser& from, int32_t element, int32_t value,
 	return made;
 }
 
+bool script::py_comprehension_next ( parser& from ) {
+	return py_is_word ( from, "for" ) || ( py_is_word ( from, "async" ) && parser_peek ( from, 1 ).text.is ( "for" ) );
+}
+
+bool script::py_comprehension_waits ( parser& from, int32_t made ) {
+	int32_t guarded = -1;
+
+	if ( made < 0 || from.out->nodes [ made ].kind != node_kind::COMPREHENSION )
+		return false;
+
+	if ( from.out->nodes [ made ].text.is ( "async" ) )
+		return true;
+
+	for ( int32_t kid : from.out->nodes [ made ].kids )
+		if ( py_find_yield ( *from.out, kid, false, guarded ) )
+			return true;
+
+	return false;
+}
+
+int32_t script::py_comprehension_finish ( parser& from, int32_t made, const char* kind ) {
+	if ( made < 0 || from.out->nodes [ made ].kind != node_kind::COMPREHENSION || !from.out->nodes [ made ].text.is ( "async" ) )
+		return made;
+
+	return py_async_comprehension ( from, made, kind );
+}
+
+int32_t script::py_async_comprehension ( parser& from, int32_t made, const char* kind ) {
+	int32_t line = from.out->nodes [ made ].line;
+	int32_t column = from.out->nodes [ made ].column;
+	bool pairs = from.out->nodes [ made ].whole == 2;
+	int32_t start = pairs ? 2 : 1;
+	int32_t first = -1;
+	base::list < int32_t > clauses = from.out->nodes [ made ].kids;
+
+	if ( !base::equal ( kind, "generator" ) && from.async_depth == 0 )
+		return py_fail ( from, "asynchronous comprehension outside of an asynchronous function" );
+
+	for ( int32_t i = start; i < clauses.count ( ) && first < 0; i++ )
+		if ( from.out->nodes [ clauses [ i ] ].kind == node_kind::FOR_IN )
+			first = clauses [ i ];
+
+	if ( first < 0 )
+		return made;
+
+	int32_t source = from.out->nodes [ first ].kids [ 0 ];
+	int32_t element = clauses [ 0 ];
+
+	if ( pairs ) {
+		element = tree_add ( *from.out, node_kind::TUPLE, line, column );
+		tree_kid ( *from.out, element, clauses [ 0 ] );
+		tree_kid ( *from.out, element, clauses [ 1 ] );
+	}
+
+	int32_t inner = tree_add ( *from.out, node_kind::BLOCK, line, column );
+	int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
+	int32_t produce = tree_add ( *from.out, node_kind::YIELD, line, column );
+
+	tree_kid ( *from.out, produce, py_call ( from, "__async_yield__", element, -1 ) );
+	tree_kid ( *from.out, statement, produce );
+	tree_kid ( *from.out, inner, statement );
+
+	for ( int32_t i = clauses.count ( ) - 1; i >= start; i-- ) {
+		int32_t clause = clauses [ i ];
+		int32_t block = tree_add ( *from.out, node_kind::BLOCK, line, column );
+
+		if ( from.out->nodes [ clause ].kind == node_kind::IF ) {
+			int32_t check = tree_add ( *from.out, node_kind::IF, line, column );
+
+			tree_kid ( *from.out, check, from.out->nodes [ clause ].kids [ 0 ] );
+			tree_kid ( *from.out, check, inner );
+			tree_kid ( *from.out, block, check );
+			inner = block;
+			continue;
+		}
+
+		int32_t iterable = from.out->nodes [ clause ].kids [ 0 ];
+		int32_t target = from.out->nodes [ clause ].kids [ 1 ];
+
+		if ( clause == first ) {
+			iterable = tree_add ( *from.out, node_kind::NAME, line, column );
+			from.out->nodes [ iterable ].text = base::text ( "(source)" );
+		}
+
+		if ( from.out->nodes [ clause ].whole == 1 ) {
+			tree_kid ( *from.out, block, py_async_loop ( from, target, iterable, inner, -1 ) );
+		} else {
+			int32_t loop = tree_add ( *from.out, node_kind::FOR_IN, line, column );
+
+			tree_kid ( *from.out, loop, iterable );
+			tree_kid ( *from.out, loop, inner );
+			tree_kid ( *from.out, loop, target );
+			tree_kid ( *from.out, block, loop );
+		}
+
+		inner = block;
+	}
+
+	base::list < base::text > names;
+	base::list < base::text > outside;
+	int32_t full = tree_add ( *from.out, node_kind::BLOCK, line, column );
+	int32_t function = tree_add ( *from.out, node_kind::FUNCTION, line, column );
+	int32_t param = tree_add ( *from.out, node_kind::NAME, line, column );
+
+	py_collect ( *from.out, inner, names, outside );
+
+	for ( const base::text& each : names ) {
+		if ( each.is ( "(source)" ) )
+			continue;
+
+		int32_t declare = tree_add ( *from.out, node_kind::LET, line, column );
+
+		from.out->nodes [ declare ].text = each;
+		tree_kid ( *from.out, full, declare );
+	}
+
+	int32_t kids = from.out->nodes [ inner ].kids.count ( );
+
+	for ( int32_t i = 0; i < kids; i++ )
+		tree_kid ( *from.out, full, from.out->nodes [ inner ].kids [ i ] );
+
+	from.out->nodes [ param ].text = base::text ( "(source)" );
+	from.out->nodes [ function ].text = base::text ( "<genexpr>" );
+	from.out->nodes [ function ].whole = 4;
+	tree_kid ( *from.out, function, param );
+	tree_kid ( *from.out, function, full );
+
+	int32_t made_generator = py_call ( from, "__asyncgen__", function, -1 );
+	int32_t started = tree_add ( *from.out, node_kind::CALL, line, column );
+
+	tree_kid ( *from.out, started, made_generator );
+	tree_kid ( *from.out, started, source );
+
+	if ( base::equal ( kind, "generator" ) )
+		return started;
+
+	int32_t label = tree_add ( *from.out, node_kind::TEXT, line, column );
+
+	from.out->nodes [ label ].text = base::text ( kind );
+
+	return py_await_node ( from, py_call ( from, "__async_collect__", started, label ) );
+}
+
 int32_t script::py_yield_value ( parser& from ) {
 	int32_t made = parser_node ( from, node_kind::YIELD );
 
 	from.at++;
 
 	if ( py_is_word ( from, "from" ) ) {
+		if ( from.async_depth > 0 )
+			return py_fail ( from, "'yield from' inside async function" );
+
 		from.at++;
 		from.out->nodes [ made ].whole = 1;
 		tree_kid ( *from.out, made, py_test ( from ) );
@@ -293,13 +445,29 @@ int32_t script::py_yield_value ( parser& from ) {
 		return made;
 	}
 
+	int32_t value = -1;
+
 	if ( !py_end_of_line ( from ) && !parser_is ( from, ")" ) && !parser_is ( from, "]" ) && !parser_is ( from, "}" ) && !parser_is ( from, "," ) )
-		tree_kid ( *from.out, made, py_tests ( from ) );
+		value = py_tests ( from );
+
+	if ( from.async_depth > 0 ) {
+		from.async_yielded = true;
+		value = py_call ( from, "__async_yield__", value >= 0 ? value : parser_node ( from, node_kind::NONE_VALUE ), -1 );
+	}
+
+	if ( value >= 0 )
+		tree_kid ( *from.out, made, value );
 
 	return made;
 }
 
 int32_t script::py_generator_expression ( parser& from, int32_t made ) {
+	if ( made < 0 )
+		return made;
+
+	if ( py_comprehension_waits ( from, made ) )
+		return py_async_comprehension ( from, made, "generator" );
+
 	int32_t line = from.out->nodes [ made ].line;
 	int32_t column = from.out->nodes [ made ].column;
 	int32_t first = -1;
@@ -383,10 +551,10 @@ int32_t script::py_display ( parser& from, const char* close, node_kind kind ) {
 
 	int32_t first = py_display_item ( from );
 
-	if ( py_is_word ( from, "for" ) ) {
+	if ( py_comprehension_next ( from ) ) {
 		int32_t built = py_comprehension ( from, first, -1, close );
 
-		return kind == node_kind::TUPLE ? py_generator_expression ( from, built ) : built;
+		return kind == node_kind::TUPLE ? py_generator_expression ( from, built ) : py_comprehension_finish ( from, built, "list" );
 	}
 
 	tree_kid ( *from.out, made, first );
@@ -497,8 +665,14 @@ int32_t script::py_atom ( parser& from ) {
 		int32_t key = py_display_item ( from );
 
 		if ( !parser_is ( from, ":" ) ) {
-			if ( py_is_word ( from, "for" ) )
-				return py_call ( from, "set", py_comprehension ( from, key, -1, "}" ), -1 );
+			if ( py_comprehension_next ( from ) ) {
+				int32_t built = py_comprehension ( from, key, -1, "}" );
+
+				if ( built >= 0 && from.out->nodes [ built ].kind == node_kind::COMPREHENSION && from.out->nodes [ built ].text.is ( "async" ) )
+					return py_async_comprehension ( from, built, "set" );
+
+				return py_call ( from, "set", built, -1 );
+			}
 
 			int32_t members = parser_node ( from, node_kind::LIST );
 
@@ -520,8 +694,8 @@ int32_t script::py_atom ( parser& from ) {
 
 		int32_t item = py_test ( from );
 
-		if ( py_is_word ( from, "for" ) )
-			return py_comprehension ( from, key, item, "}" );
+		if ( py_comprehension_next ( from ) )
+			return py_comprehension_finish ( from, py_comprehension ( from, key, item, "}" ), "dict" );
 
 		tree_kid ( *from.out, made, key );
 		tree_kid ( *from.out, made, item );
@@ -615,7 +789,7 @@ int32_t script::py_postfix ( parser& from ) {
 				} else {
 					int32_t argument = py_test ( from );
 
-					if ( py_is_word ( from, "for" ) )
+					if ( py_comprehension_next ( from ) )
 						argument = py_generator_expression ( from, py_comprehension ( from, argument, -1, nullptr ) );
 
 					tree_kid ( *from.out, call, argument );
@@ -650,7 +824,21 @@ int32_t script::py_postfix ( parser& from ) {
 }
 
 int32_t script::py_power ( parser& from ) {
-	int32_t base = py_postfix ( from );
+	int32_t base = -1;
+
+	if ( py_is_word ( from, "await" ) ) {
+		if ( from.async_depth == 0 )
+			return py_fail ( from, "'await' outside async function" );
+
+		int32_t made = parser_node ( from, node_kind::YIELD );
+
+		from.at++;
+		from.out->nodes [ made ].whole = 1;
+		tree_kid ( *from.out, made, py_call ( from, "__awaitable__", py_postfix ( from ), -1 ) );
+		base = made;
+	} else {
+		base = py_postfix ( from );
+	}
 
 	if ( !parser_is ( from, "**" ) )
 		return base;
@@ -1047,6 +1235,10 @@ bool script::py_find_yield ( const tree& from, int32_t at, bool in_try, int32_t&
 }
 
 int32_t script::py_def ( parser& from, int32_t decorators ) {
+	bool asynchronous = from.async_next;
+
+	from.async_next = false;
+
 	int32_t made = parser_node ( from, node_kind::FUNCTION );
 	int32_t line = parser_peek ( from, 0 ).line;
 	int32_t column = parser_peek ( from, 0 ).column;
@@ -1138,21 +1330,28 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 		py_test ( from );
 
 	bool method = from.class_body;
+	int32_t outer_async = from.async_depth;
+	bool outer_yielded = from.async_yielded;
 
 	from.selves.push ( method && !params.empty ( ) ? params [ 0 ] : base::text ( "" ) );
 	from.class_body = false;
+	from.async_depth = asynchronous ? 1 : 0;
+	from.async_yielded = false;
 
 	int32_t body = py_suite ( from );
+	bool async_generator = asynchronous && from.async_yielded;
 
 	from.selves.pop ( );
 	from.class_body = method;
+	from.async_depth = outer_async;
+	from.async_yielded = outer_yielded;
 
 	if ( from.failed )
 		return -1;
 
 	int32_t guarded = -1;
 
-	if ( py_find_yield ( *from.out, body, false, guarded ) )
+	if ( py_find_yield ( *from.out, body, false, guarded ) || asynchronous )
 		from.out->nodes [ made ].whole |= 4;
 
 	base::list < base::text > names;
@@ -1188,6 +1387,16 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	tree_kid ( *from.out, made, full );
 
 	int32_t value = made;
+
+	if ( async_generator ) {
+		int32_t wrap = tree_add ( *from.out, node_kind::CALL, line, column );
+		int32_t maker = tree_add ( *from.out, node_kind::NAME, line, column );
+
+		from.out->nodes [ maker ].text = base::text ( "__asyncgen__" );
+		tree_kid ( *from.out, wrap, maker );
+		tree_kid ( *from.out, wrap, made );
+		value = wrap;
+	}
 
 	if ( decorators >= 0 ) {
 		for ( int32_t i = from.out->nodes [ decorators ].kids.count ( ) - 1; i >= 0; i-- ) {
@@ -1426,7 +1635,108 @@ int32_t script::py_hidden_method ( parser& from, const char* owner, const char* 
 	return call;
 }
 
-int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial ) {
+int32_t script::py_await_node ( parser& from, int32_t value ) {
+	int32_t made = parser_node ( from, node_kind::YIELD );
+
+	from.out->nodes [ made ].whole = 1;
+	tree_kid ( *from.out, made, py_call ( from, "__awaitable__", value, -1 ) );
+
+	return made;
+}
+
+int32_t script::py_async_loop ( parser& from, int32_t target, int32_t source, int32_t body, int32_t otherwise ) {
+	base::writer walker;
+	base::writer ended;
+	base::writer ready;
+	base::writer item;
+
+	from.with_serial++;
+	walker.add ( "__afor_it_" ).number ( from.with_serial );
+	ended.add ( "__afor_end_" ).number ( from.with_serial );
+	ready.add ( "__afor_ok_" ).number ( from.with_serial );
+	item.add ( "__afor_item_" ).number ( from.with_serial );
+
+	int32_t block = parser_node ( from, node_kind::BLOCK );
+	int32_t loop = parser_node ( from, node_kind::WHILE );
+	int32_t inner = parser_node ( from, node_kind::BLOCK );
+	int32_t pair = parser_node ( from, node_kind::TUPLE );
+	int32_t step = parser_node ( from, node_kind::EXPRESSION );
+	int32_t assign = parser_node ( from, node_kind::ASSIGN );
+	int32_t check = parser_node ( from, node_kind::IF );
+	int32_t negate = parser_node ( from, node_kind::UNARY );
+	int32_t leave = parser_node ( from, node_kind::BLOCK );
+	int32_t store = parser_node ( from, node_kind::EXPRESSION );
+	int32_t place = parser_node ( from, node_kind::ASSIGN );
+
+	tree_kid ( *from.out, block, py_hidden_set ( from, walker.get ( ), py_call ( from, "__aiter_of__", source, -1 ) ) );
+	tree_kid ( *from.out, block, py_hidden_set ( from, ended.get ( ), parser_node ( from, node_kind::FALSE_VALUE ) ) );
+	tree_kid ( *from.out, pair, py_text ( from, node_kind::NAME, ready.get ( ) ) );
+	tree_kid ( *from.out, pair, py_text ( from, node_kind::NAME, item.get ( ) ) );
+	tree_kid ( *from.out, assign, pair );
+	tree_kid ( *from.out, assign, py_await_node ( from, py_call ( from, "__anext_step__", py_text ( from, node_kind::NAME, walker.get ( ) ), -1 ) ) );
+	tree_kid ( *from.out, step, assign );
+	tree_kid ( *from.out, inner, step );
+	from.out->nodes [ negate ].how = op::NOT;
+	tree_kid ( *from.out, negate, py_text ( from, node_kind::NAME, ready.get ( ) ) );
+	tree_kid ( *from.out, leave, py_hidden_set ( from, ended.get ( ), parser_node ( from, node_kind::TRUE_VALUE ) ) );
+	tree_kid ( *from.out, leave, parser_node ( from, node_kind::BREAK ) );
+	tree_kid ( *from.out, check, negate );
+	tree_kid ( *from.out, check, leave );
+	tree_kid ( *from.out, inner, check );
+	tree_kid ( *from.out, place, target );
+	tree_kid ( *from.out, place, py_text ( from, node_kind::NAME, item.get ( ) ) );
+	tree_kid ( *from.out, store, place );
+	tree_kid ( *from.out, inner, store );
+
+	int32_t kids = from.out->nodes [ body ].kids.count ( );
+
+	for ( int32_t i = 0; i < kids; i++ )
+		tree_kid ( *from.out, inner, from.out->nodes [ body ].kids [ i ] );
+
+	tree_kid ( *from.out, loop, parser_node ( from, node_kind::TRUE_VALUE ) );
+	tree_kid ( *from.out, loop, inner );
+	tree_kid ( *from.out, block, loop );
+
+	if ( otherwise >= 0 ) {
+		int32_t after = parser_node ( from, node_kind::IF );
+
+		tree_kid ( *from.out, after, py_text ( from, node_kind::NAME, ended.get ( ) ) );
+		tree_kid ( *from.out, after, otherwise );
+		tree_kid ( *from.out, block, after );
+	}
+
+	return block;
+}
+
+int32_t script::py_async_for ( parser& from ) {
+	if ( from.async_depth == 0 )
+		return py_fail ( from, "'async for' outside async function" );
+
+	from.at++;
+
+	int32_t target = py_target_list ( from );
+
+	if ( !py_is_word ( from, "in" ) )
+		return py_fail ( from, "expected 'in'" );
+
+	from.at++;
+
+	int32_t source = py_tests ( from );
+	int32_t body = py_suite ( from );
+	int32_t otherwise = -1;
+
+	if ( py_is_word ( from, "else" ) ) {
+		from.at++;
+		otherwise = py_suite ( from );
+	}
+
+	if ( from.failed )
+		return -1;
+
+	return py_async_loop ( from, target, source, body, otherwise );
+}
+
+int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial, bool awaited ) {
 	base::writer manager;
 	base::writer failed;
 	base::writer caught;
@@ -1439,7 +1749,10 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 
 	tree_kid ( *from.out, block, py_hidden_set ( from, manager.get ( ), context ) );
 
-	int32_t entered = py_hidden_method ( from, manager.get ( ), "__enter__" );
+	int32_t entered = py_hidden_method ( from, manager.get ( ), awaited ? "__aenter__" : "__enter__" );
+
+	if ( awaited )
+		entered = py_await_node ( from, entered );
 
 	if ( target >= 0 ) {
 		int32_t statement = parser_node ( from, node_kind::EXPRESSION );
@@ -1463,7 +1776,7 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 	int32_t handled = parser_node ( from, node_kind::BLOCK );
 	int32_t check = parser_node ( from, node_kind::IF );
 	int32_t negate = parser_node ( from, node_kind::UNARY );
-	int32_t leave = py_hidden_method ( from, manager.get ( ), "__exit__" );
+	int32_t leave = py_hidden_method ( from, manager.get ( ), awaited ? "__aexit__" : "__exit__" );
 	int32_t rethrow = parser_node ( from, node_kind::BLOCK );
 
 	tree_kid ( *from.out, guard, inner );
@@ -1474,7 +1787,7 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 	tree_kid ( *from.out, leave, py_text ( from, node_kind::NAME, caught.get ( ) ) );
 	tree_kid ( *from.out, leave, parser_node ( from, node_kind::NONE_VALUE ) );
 	from.out->nodes [ negate ].how = op::NOT;
-	tree_kid ( *from.out, negate, leave );
+	tree_kid ( *from.out, negate, awaited ? py_await_node ( from, leave ) : leave );
 	tree_kid ( *from.out, rethrow, parser_node ( from, node_kind::RAISE ) );
 	tree_kid ( *from.out, check, negate );
 	tree_kid ( *from.out, check, rethrow );
@@ -1485,7 +1798,7 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 	int32_t closing = parser_node ( from, node_kind::BLOCK );
 	int32_t clean = parser_node ( from, node_kind::IF );
 	int32_t calm = parser_node ( from, node_kind::UNARY );
-	int32_t quiet_leave = py_hidden_method ( from, manager.get ( ), "__exit__" );
+	int32_t quiet_leave = py_hidden_method ( from, manager.get ( ), awaited ? "__aexit__" : "__exit__" );
 	int32_t quiet_block = parser_node ( from, node_kind::BLOCK );
 	int32_t quiet_statement = parser_node ( from, node_kind::EXPRESSION );
 
@@ -1495,7 +1808,7 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 	for ( int32_t i = 0; i < 3; i++ )
 		tree_kid ( *from.out, quiet_leave, parser_node ( from, node_kind::NONE_VALUE ) );
 
-	tree_kid ( *from.out, quiet_statement, quiet_leave );
+	tree_kid ( *from.out, quiet_statement, awaited ? py_await_node ( from, quiet_leave ) : quiet_leave );
 	tree_kid ( *from.out, quiet_block, quiet_statement );
 	tree_kid ( *from.out, clean, calm );
 	tree_kid ( *from.out, clean, quiet_block );
@@ -1507,9 +1820,12 @@ int32_t script::py_with_wrap ( parser& from, int32_t context, int32_t target, in
 	return block;
 }
 
-int32_t script::py_with ( parser& from ) {
+int32_t script::py_with ( parser& from, bool awaited ) {
 	base::list < int32_t > contexts;
 	base::list < int32_t > targets;
+
+	if ( awaited && from.async_depth == 0 )
+		return py_fail ( from, "'async with' outside async function" );
 
 	from.at++;
 
@@ -1542,7 +1858,7 @@ int32_t script::py_with ( parser& from ) {
 
 	for ( int32_t i = contexts.count ( ) - 1; i >= 0; i-- ) {
 		from.with_serial++;
-		inner = py_with_wrap ( from, contexts [ i ], targets [ i ], inner, from.with_serial );
+		inner = py_with_wrap ( from, contexts [ i ], targets [ i ], inner, from.with_serial, awaited );
 	}
 
 	return inner;
@@ -1570,11 +1886,13 @@ int32_t script::py_try ( parser& from ) {
 			const node& kind = from.out->nodes [ types ];
 			base::writer names;
 
-			if ( kind.kind == node_kind::NAME ) {
+			if ( kind.kind == node_kind::NAME || kind.kind == node_kind::MEMBER ) {
 				names.add ( kind.text.get ( ) );
 			} else if ( kind.kind == node_kind::TUPLE ) {
 				for ( int32_t i = 0; i < kind.kids.count ( ); i++ ) {
-					if ( from.out->nodes [ kind.kids [ i ] ].kind != node_kind::NAME )
+					node_kind each = from.out->nodes [ kind.kids [ i ] ].kind;
+
+					if ( each != node_kind::NAME && each != node_kind::MEMBER )
 						return py_fail ( from, "except needs exception names" );
 
 					names.add ( i > 0 ? "," : "" ).add ( from.out->nodes [ kind.kids [ i ] ].text.get ( ) );
@@ -1868,13 +2186,8 @@ int32_t script::py_simple ( parser& from ) {
 	if ( py_is_word ( from, "import" ) || py_is_word ( from, "from" ) )
 		return py_import ( from );
 
-	if ( py_is_word ( from, "with" ) || py_is_word ( from, "async" ) || py_is_word ( from, "await" ) ) {
-		base::writer message;
-
-		message.add ( "'" ).add ( parser_peek ( from, 0 ).text.get ( ) ).add ( "' is not supported yet" );
-
-		return py_fail ( from, message.get ( ) );
-	}
+	if ( py_is_word ( from, "with" ) || py_is_word ( from, "async" ) )
+		return py_fail ( from, "invalid syntax" );
 
 	int32_t first = py_tests ( from );
 
@@ -2042,6 +2355,11 @@ void script::py_statement ( parser& from, int32_t block ) {
 				from.at++;
 		}
 
+		if ( py_is_word ( from, "async" ) && parser_peek ( from, 1 ).kind == token_kind::NAME && parser_peek ( from, 1 ).text.is ( "def" ) ) {
+			from.at++;
+			from.async_next = true;
+		}
+
 		if ( py_is_word ( from, "class" ) ) {
 			tree_kid ( *from.out, block, py_class ( from, decorators ) );
 		} else if ( !py_is_word ( from, "def" ) ) {
@@ -2051,10 +2369,23 @@ void script::py_statement ( parser& from, int32_t block ) {
 		} else {
 			tree_kid ( *from.out, block, py_def ( from, decorators ) );
 		}
+	} else if ( py_is_word ( from, "async" ) ) {
+		from.at++;
+
+		if ( py_is_word ( from, "def" ) ) {
+			from.async_next = true;
+			tree_kid ( *from.out, block, py_def ( from, -1 ) );
+		} else if ( py_is_word ( from, "with" ) ) {
+			tree_kid ( *from.out, block, py_with ( from, true ) );
+		} else if ( py_is_word ( from, "for" ) ) {
+			tree_kid ( *from.out, block, py_async_for ( from ) );
+		} else {
+			py_fail ( from, "invalid syntax" );
+		}
 	} else if ( py_is_word ( from, "try" ) ) {
 		tree_kid ( *from.out, block, py_try ( from ) );
 	} else if ( py_is_word ( from, "with" ) ) {
-		tree_kid ( *from.out, block, py_with ( from ) );
+		tree_kid ( *from.out, block, py_with ( from, false ) );
 	} else if ( parser_peek ( from, 0 ).kind == token_kind::INDENT ) {
 		py_fail ( from, "unexpected indent" );
 	} else {

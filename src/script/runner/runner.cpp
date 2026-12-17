@@ -6,6 +6,7 @@
 #include "script/js_parser/js_parser.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
+#include "script/py_library/py_library.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "script/jit/jit_memory/jit_memory.h"
 #include "script/compiler/compiler.h"
@@ -101,6 +102,8 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	}
 
 	tree prelude;
+	base::writer library;
+	bool loaded = which == language::JAVASCRIPT;
 
 	if ( which == language::JAVASCRIPT ) {
 		base::writer broken;
@@ -114,7 +117,20 @@ bool script::run_source ( language which, const char* source, const char* file, 
 		}
 	}
 
-	if ( !compile_program ( parsed, code, file, folder.size ( ) ? folder.get ( ) : "", report.error, which == language::JAVASCRIPT ? &prelude : nullptr ) )
+	if ( which == language::PYTHON && py_library_build ( parsed, library ) ) {
+		base::writer broken;
+
+		prelude.file = base::text ( "(lib)" );
+		loaded = true;
+
+		if ( !py_parse ( library.get ( ), prelude, broken ) ) {
+			report.error.add ( "(lib):" ).add ( broken.get ( ) );
+
+			return false;
+		}
+	}
+
+	if ( !compile_program ( parsed, code, file, folder.size ( ) ? folder.get ( ) : "", report.error, loaded ? &prelude : nullptr ) )
 		return false;
 
 	report.parsed = true;

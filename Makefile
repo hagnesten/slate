@@ -489,6 +489,9 @@ SOURCES = \
 	src/script/js_regex/js_regex.cpp \
 	src/script/js_bigint/js_bigint.cpp \
 	src/script/js_proxy/js_proxy.cpp \
+	src/script/py_library/py_library.cpp \
+	src/script/py_modules/py_async/py_async.cpp \
+	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
 	src/script/js_units/js_units.cpp \
 	src/script/py_bigint/py_bigint.cpp \
@@ -1073,6 +1076,9 @@ HEADERS = \
 	src/script/js_regex/js_regex.h \
 	src/script/js_bigint/js_bigint.h \
 	src/script/js_proxy/js_proxy.h \
+	src/script/py_library/py_library.h \
+	src/script/py_modules/py_async/py_async.h \
+	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \
 	src/script/js_units/js_units.h \
 	src/script/py_bigint/py_bigint.h \

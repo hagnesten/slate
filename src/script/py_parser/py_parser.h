@@ -21,6 +21,14 @@ namespace script {
 
 	int32_t py_strings ( parser& from );
 
+	bool py_comprehension_next ( parser& from );
+
+	bool py_comprehension_waits ( parser& from, int32_t made );
+
+	int32_t py_comprehension_finish ( parser& from, int32_t made, const char* kind );
+
+	int32_t py_async_comprehension ( parser& from, int32_t made, const char* kind );
+
 	int32_t py_yield_value ( parser& from );
 
 	int32_t py_generator_expression ( parser& from, int32_t made );
@@ -79,9 +87,15 @@ namespace script {
 
 	int32_t py_hidden_method ( parser& from, const char* owner, const char* method );
 
-	int32_t py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial );
+	int32_t py_await_node ( parser& from, int32_t value );
 
-	int32_t py_with ( parser& from );
+	int32_t py_async_loop ( parser& from, int32_t target, int32_t source, int32_t body, int32_t otherwise );
+
+	int32_t py_async_for ( parser& from );
+
+	int32_t py_with_wrap ( parser& from, int32_t context, int32_t target, int32_t inner, int32_t serial, bool awaited );
+
+	int32_t py_with ( parser& from, bool awaited );
 
 	int32_t py_try ( parser& from );
 

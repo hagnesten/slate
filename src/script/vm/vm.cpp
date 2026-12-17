@@ -12,9 +12,9 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit" };
+const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError" };
 
-const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0 };
+const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24 };
 
 bool script::error_matches ( const char* have, const char* wanted ) {
 	int32_t at = -1;
@@ -988,6 +988,22 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		return true;
 	}
 
+	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && member [ 0 ] != '\x01' ) {
+		int32_t at = map_find_text ( *owner.ref, member );
+
+		if ( at >= 0 ) {
+			out = owner.ref->items [ at ];
+
+			return true;
+		}
+
+		if ( base::equal ( member, "value" ) && owner.ref->held.type == kind::TEXT && owner.ref->held.ref->text.is ( "StopIteration" ) ) {
+			out = make_none ( );
+
+			return true;
+		}
+	}
+
 	if ( m.dialect != style::PYTHON && ( owner.type == kind::LIST || owner.type == kind::TEXT ) && ( base::equal ( member, "count" ) || base::equal ( member, "length" ) ) ) {
 		out = make_int ( owner.type == kind::LIST ? owner.ref->items.count ( ) : owner.ref->text.size );
 
@@ -1933,8 +1949,22 @@ bool script::vm_step ( machine& m ) {
 
 			if ( !found ) {
 				base::writer text;
+				base::writer loader;
+				const char* named = name.ref->text.get ( ) ? name.ref->text.get ( ) : "";
 
-				text.add ( "No module named '" ).add ( name.ref->text.get ( ) ).add ( "'" );
+				loader.add ( "__module_" );
+
+				for ( int32_t i = 0; named [ i ]; i++ )
+					loader.letter ( named [ i ] == '.' ? '_' : named [ i ] );
+
+				int32_t at = map_find_text ( *m.globals, loader.get ( ) );
+
+				if ( at >= 0 ) {
+					m.stack.push ( m.globals->items [ at ] );
+					break;
+				}
+
+				text.add ( "No module named '" ).add ( named ).add ( "'" );
 
 				return vm_raise ( m, "ModuleNotFoundError", text.get ( ) );
 			}

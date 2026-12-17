@@ -340,10 +340,16 @@ bool script::py_generator_call ( machine& m, py which, py_args& given, value& ou
 		if ( self.ref->role == py_generator_fresh && first.type != kind::NONE )
 			return vm_raise ( m, "TypeError", "can't send non-None value to a just-started generator" );
 
-		if ( !py_generator_resume ( m, self, first, out, done ) )
+		if ( !py_generator_send ( m, self, first, out, done ) )
 			return false;
 
-		return done ? vm_raise ( m, "StopIteration", "" ) : true;
+		if ( !done )
+			return true;
+
+		vm_raise ( m, "StopIteration", "" );
+		map_put ( *m.memory, *m.thrown.ref, "value", out );
+
+		return false;
 	}
 
 	if ( which == py::GEN_THROW ) {
@@ -367,9 +373,10 @@ bool script::py_generator_call ( machine& m, py which, py_args& given, value& ou
 			return false;
 
 		if ( done ) {
-			out = make_none ( );
+			vm_raise ( m, "StopIteration", "" );
+			map_put ( *m.memory, *m.thrown.ref, "value", out );
 
-			return vm_raise ( m, "StopIteration", "" );
+			return false;
 		}
 
 		return true;
