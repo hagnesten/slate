@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 733 actions.
+There are 739 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 733 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (412)
+- [Effect](#effect) (418)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9651,6 +9651,106 @@ Takes no arguments.
 | `camera` | text | no | Turn and tilt of the camera around the producer, in degrees |
 | `size` | number | no | Size of a particle in pixels at the producer's distance |
 | `color` | text | no | Particle color |
+
+### `fx_channel_extract`
+
+**3D channel extract**. Shows one channel of a render pass layer as a picture: depth between a black and a white point, object IDs as colors, surface normals worked out from the depth, or coverage.
+
+- MCP tool: `slate_fx_channel_extract`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the pass layer, brighter meaning farther or a higher ID; 0 uses this layer |
+| `channel` | number | no | 0 Z depth, 1 object ID, 2 surface normals, 3 coverage |
+| `black_point` | number | no | Value shown as black, in percent |
+| `white_point` | number | no | Value shown as white, in percent |
+
+### `fx_depth_matte`
+
+**Depth matte**. Keeps what is nearer than a depth read from a pass layer, with a soft edge, or what is farther when inverted.
+
+- MCP tool: `slate_fx_depth_matte`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the depth pass layer, brighter meaning farther; 0 uses this layer |
+| `depth` | number | no | Depth where the cut happens, in percent |
+| `feather` | number | no | Width of the soft edge, in percent of the depth range |
+| `invert` | number | no | 1 keeps what is farther instead |
+
+### `fx_depth_of_field`
+
+**Depth of field**. Blurs the layer by how far each point lies from a focal plane, read from a depth pass layer, with a focal thickness and a bias toward near or far.
+
+- MCP tool: `slate_fx_depth_of_field`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the depth pass layer, brighter meaning farther; 0 uses this layer |
+| `focal_distance` | number | no | Depth in sharp focus, in percent |
+| `maximum_radius` | number | no | Largest blur in pixels |
+| `focal_thickness` | number | no | Depth range kept sharp around the focal distance, in percent |
+| `focal_bias` | number | no | How fast the blur grows away from focus; higher grows sooner, in percent |
+
+### `fx_fog_3d`
+
+**Fog 3D**. Fills the distance with fog by the depth from a pass layer, between a start and an end depth, with an opacity and a density.
+
+- MCP tool: `slate_fx_fog_3d`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the depth pass layer, brighter meaning farther; 0 uses this layer |
+| `fog_color` | text | no | Color of the fog |
+| `fog_start_depth` | number | no | Depth where the fog begins, in percent |
+| `fog_end_depth` | number | no | Depth where the fog is thickest, in percent |
+| `fog_opacity` | number | no | Strength of the fog, in percent |
+| `scattering_density` | number | no | How quickly the fog thickens with depth |
+
+### `fx_id_matte`
+
+**ID matte**. Keeps only the object with one ID, read from an ID pass layer, with a feathered edge, inversion and coverage.
+
+- MCP tool: `slate_fx_id_matte`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the ID pass layer, whose brightness times 255 is the object ID; 0 uses this layer |
+| `id_selection` | number | no | The object ID kept |
+| `feather` | number | no | Softens the matte edge, in pixels |
+| `invert` | number | no | 1 keeps everything but that object |
+| `use_coverage` | number | no | 1 multiplies by the pass layer's alpha for clean edges |
+
+### `fx_identifier`
+
+**Identifier**. Shows the object IDs of a pass layer as distinct colors or gray levels, and can pick one object out.
+
+- MCP tool: `slate_fx_identifier`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `depth_layer` | number | no | Id of the ID pass layer; 0 uses this layer |
+| `display` | number | no | 0 a color for each ID, 1 the ID as a gray level |
+| `highlight_id` | number | no | ID shown at full strength while the rest are dimmed; -1 for none |
+| `opacity` | number | no | How much the IDs cover the layer, in percent |
 
 ### `preset_save`
 

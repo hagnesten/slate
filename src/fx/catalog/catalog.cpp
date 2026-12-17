@@ -82,6 +82,7 @@
 #include "fx/time_blurs/time_blurs.h"
 #include "fx/worlds/worlds.h"
 #include "fx/swarms/swarms.h"
+#include "fx/depths/depths.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -271,6 +272,7 @@ void fx::catalog_fill ( ) {
 	time_blurs_add ( );
 	worlds_add ( );
 	swarms_add ( );
+	depths_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

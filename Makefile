@@ -203,6 +203,7 @@ SOURCES = \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/generators/generators.cpp \
+	src/fx/depths/depths.cpp \
 	src/fx/flips/flips.cpp \
 	src/fx/keys/keys.cpp \
 	src/fx/stylings/stylings.cpp \
@@ -473,6 +474,7 @@ SOURCES = \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/generate_proof/generate_proof.cpp \
+	src/proof/depth_proof/depth_proof.cpp \
 	src/proof/key_proof/key_proof.cpp \
 	src/proof/style_proof/style_proof.cpp \
 	src/proof/time_proof/time_proof.cpp \
@@ -846,6 +848,7 @@ HEADERS = \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/generators/generators.h \
+	src/fx/depths/depths.h \
 	src/fx/flips/flips.h \
 	src/fx/keys/keys.h \
 	src/fx/stylings/stylings.h \
@@ -1145,6 +1148,7 @@ HEADERS = \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/generate_proof/generate_proof.h \
+	src/proof/depth_proof/depth_proof.h \
 	src/proof/key_proof/key_proof.h \
 	src/proof/style_proof/style_proof.h \
 	src/proof/time_proof/time_proof.h \

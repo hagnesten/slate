@@ -190,6 +190,7 @@
     <ClCompile Include="src\fx\finishes\finishes.cpp" />
     <ClCompile Include="src\fx\generate\generate.cpp" />
     <ClCompile Include="src\fx\generators\generators.cpp" />
+    <ClCompile Include="src\fx\depths\depths.cpp" />
     <ClCompile Include="src\fx\flips\flips.cpp" />
     <ClCompile Include="src\fx\keys\keys.cpp" />
     <ClCompile Include="src\fx\stylings\stylings.cpp" />
@@ -460,6 +461,7 @@
     <ClCompile Include="src\proof\font_proof\font_proof.cpp" />
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp" />
     <ClCompile Include="src\proof\generate_proof\generate_proof.cpp" />
+    <ClCompile Include="src\proof\depth_proof\depth_proof.cpp" />
     <ClCompile Include="src\proof\key_proof\key_proof.cpp" />
     <ClCompile Include="src\proof\style_proof\style_proof.cpp" />
     <ClCompile Include="src\proof\time_proof\time_proof.cpp" />
@@ -833,6 +835,7 @@
     <ClInclude Include="src\fx\finishes\finishes.h" />
     <ClInclude Include="src\fx\generate\generate.h" />
     <ClInclude Include="src\fx\generators\generators.h" />
+    <ClInclude Include="src\fx\depths\depths.h" />
     <ClInclude Include="src\fx\flips\flips.h" />
     <ClInclude Include="src\fx\keys\keys.h" />
     <ClInclude Include="src\fx\stylings\stylings.h" />
@@ -1132,6 +1135,7 @@
     <ClInclude Include="src\proof\font_proof\font_proof.h" />
     <ClInclude Include="src\proof\fx_proof\fx_proof.h" />
     <ClInclude Include="src\proof\generate_proof\generate_proof.h" />
+    <ClInclude Include="src\proof\depth_proof\depth_proof.h" />
     <ClInclude Include="src\proof\key_proof\key_proof.h" />
     <ClInclude Include="src\proof\style_proof\style_proof.h" />
     <ClInclude Include="src\proof\time_proof\time_proof.h" />

@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 255 | 4 | 9 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 261 | 3 | 4 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -236,13 +236,13 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| 3D Channel Extract | none | Missing |
-| Depth Matte | none | Missing |
-| Depth of Field | Camera focus | Partial: no depth-pass input |
+| 3D Channel Extract | `channel_extract` (3D channel extract): a render pass layer's depth between black and white points, object IDs as colors, normals worked out from depth, or coverage [Picture](media/fx_channel_extract.png), [light](media/fx_channel_extract_light.png) | Done |
+| Depth Matte | `depth_matte` (Depth matte): keeps what is nearer than a depth read from a pass layer, with feather and invert [Picture](media/fx_depth_matte.png), [light](media/fx_depth_matte_light.png) | Done |
+| Depth of Field | `depth_of_field` (Depth of field): blurs by the distance from a focal plane read from a depth pass layer, with maximum radius, focal thickness and focal bias [Picture](media/fx_depth_of_field.png), [light](media/fx_depth_of_field_light.png) | Done |
 | EXtractoR (multichannel EXR) | none | Missing |
-| Fog 3D | none | Missing |
-| ID Matte | none | Missing |
-| IDentifier | none | Missing |
+| Fog 3D | `fog_3d` (Fog 3D): fog by depth from a pass layer between a start and an end depth, with color, opacity and scattering density [Picture](media/fx_fog_3d.png), [light](media/fx_fog_3d_light.png) | Done |
+| ID Matte | `id_matte` (ID matte): keeps one object ID from an ID pass layer, with feather, invert and coverage [Picture](media/fx_id_matte.png), [light](media/fx_id_matte_light.png) | Done |
+| IDentifier | `identifier` (Identifier): shows a pass layer's object IDs as distinct colors or gray levels and highlights one [Picture](media/fx_identifier.png), [light](media/fx_identifier_light.png) | Done |
 
 ### Audio
 
