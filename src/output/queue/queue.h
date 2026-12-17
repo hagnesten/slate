@@ -6,6 +6,7 @@
 #include "media/video/avc_encode/avc_encoder/avc_encoder.h"
 #include "media/video/mkv/mkv.h"
 #include "media/video/mxf/mxf.h"
+#include "media/sound/clip/clip.h"
 
 namespace output {
 	enum class job_state : int32_t {
@@ -52,11 +53,21 @@ namespace output {
 		base::list < uint8_t > units;
 	};
 
+	struct queue_side {
+		job* which = nullptr;
+		media::picture image;
+		media::sound mixed;
+		bool loud = false;
+		bool running = false;
+	};
+
 	struct queue_state {
 		base::list < job > jobs;
 		uint64_t next_id = 1;
 		draw::canvas frame;
 		media::picture image;
+		media::sound mixed;
+		queue_side side;
 	};
 
 	extern queue_state queue_now;
@@ -86,6 +97,12 @@ namespace output {
 	void queue_halt ( job& which, job_state state, const char* note );
 
 	void queue_fail ( job& which, const char* note );
+
+	void queue_coded ( job& which, const media::picture& image, const media::sound& mixed, bool loud );
+
+	void queue_side_work ( void* context, int32_t first, int32_t last );
+
+	void queue_settle ( );
 
 	bool queue_frame ( job& which );
 

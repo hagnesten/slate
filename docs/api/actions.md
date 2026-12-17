@@ -882,7 +882,7 @@ Takes no arguments.
 | --- | --- | --- | --- |
 | `wait` | true or false | no | Without a window: true returns when rendering has finished (the default); false renders while the interface stays live |
 | `progress` | true or false | no | Without a window: print a progress line after every frame |
-| `timing` | true or false | no | Without a window: true adds the seconds spent per stage (decode, draw, effects, blend, convert, encode, write, sound, other) to the result |
+| `timing` | true or false | no | Without a window: true adds the seconds spent per stage (decode, draw, effects, blend, convert, encode, write, sound, other) to the result; H.264 frames are encoded on another thread while the next frame is drawn, so encode is the time the render waited for it |
 | `here` | true or false | no | true renders in this process even when the window is open |
 | `only` | number | no | Render only the job at this place in the queue, counting from 0 |
 | `parts` | number | no | With only and part: split an H.264 movie job into this many slices of frames |

@@ -479,6 +479,8 @@ bool actions::render_remove ( const base::json& args, base::json& result, base::
 		}
 	}
 
+	output::queue_settle ( );
+
 	for ( int32_t i = output::queue_now.jobs.count ( ) - 1; i >= 0; i-- ) {
 		if ( !everything && output::queue_now.jobs [ i ].id != id )
 			continue;
@@ -810,7 +812,7 @@ void actions::render_actions_add ( ) {
 
 	with_flag ( start, "wait", false, "Without a window: true returns when rendering has finished (the default); false renders while the interface stays live" );
 	with_flag ( start, "progress", false, "Without a window: print a progress line after every frame" );
-	with_flag ( start, "timing", false, "Without a window: true adds the seconds spent per stage (decode, draw, effects, blend, convert, encode, write, sound, other) to the result" );
+	with_flag ( start, "timing", false, "Without a window: true adds the seconds spent per stage (decode, draw, effects, blend, convert, encode, write, sound, other) to the result; H.264 frames are encoded on another thread while the next frame is drawn, so encode is the time the render waited for it" );
 	with_flag ( start, "here", false, "true renders in this process even when the window is open" );
 	with_number ( start, "only", false, "Render only the job at this place in the queue, counting from 0" );
 	with_number ( start, "parts", false, "With only and part: split an H.264 movie job into this many slices of frames" );

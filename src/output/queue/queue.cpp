@@ -12,6 +12,7 @@
 #include "plugins/plugin_export/plugin_export.h"
 #include "host/files/files.h"
 #include "host/stages/stages.h"
+#include "host/threads/threads.h"
 #include "host/gpu/gpu.h"
 #include "draw/gpu_compose/gpu_compose.h"
 #include "fx/shading/shading.h"
@@ -67,6 +68,8 @@ int32_t output::queue_prores ( const char* codec ) {
 }
 
 output::job& output::queue_add ( const comp::composition& from, const char* path, const char* format, double start, double end, int32_t scale, int32_t width, int32_t height, double rate, int32_t fit ) {
+	queue_settle ( );
+
 	job& made = queue_now.jobs.emplace ( );
 
 	made.id = queue_now.next_id++;
@@ -190,6 +193,8 @@ void output::queue_halt ( job& which, job_state state, const char* note ) {
 void output::queue_fail ( job& which, const char* note ) {
 	bool wrote = which.state == job_state::RENDERING && which.done > 0;
 
+	queue_settle ( );
+
 	which.state = job_state::FAILED;
 	which.note = base::text ( note );
 	plugins::export_drop ( which.id );
@@ -208,6 +213,35 @@ void output::queue_fail ( job& which, const char* note ) {
 
 	if ( wrote && which.part < 0 )
 		queue_remove_output ( which );
+}
+
+void output::queue_coded ( job& which, const media::picture& image, const media::sound& mixed, bool loud ) {
+	base::list < media::avc_access > units;
+
+	media::avc_encode_push ( which.coder, image, units );
+	queue_write_units ( which, units );
+
+	if ( !loud )
+		return;
+
+	if ( which.format.is ( "mkv" ) )
+		media::mkv_sound ( which.bundle, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+	else
+		media::mov_sound ( which.reel, mixed.samples.data ( ), media::sound_frames ( mixed ) );
+}
+
+void output::queue_side_work ( void* context, int32_t first, int32_t last ) {
+	queue_side& side = queue_now.side;
+
+	queue_coded ( *side.which, side.image, side.mixed, side.loud );
+}
+
+void output::queue_settle ( ) {
+	if ( !queue_now.side.running )
+		return;
+
+	host::share_side_wait ( );
+	queue_now.side.running = false;
 }
 
 bool output::queue_frame ( job& which ) {
@@ -366,13 +400,32 @@ bool output::queue_frame ( job& which ) {
 		choice.half_color = which.quality < 95;
 
 		if ( coded ) {
-			base::list < media::avc_access > units;
+			queue_side& side = queue_now.side;
+
+			if ( loud ) {
+				host::stage_begin ( host::stage::SOUND );
+				comp::layer_guides_now = false;
+				comp::mix_range ( *source, which.from + static_cast < double > ( first ) / static_cast < double > ( comp::footage_rate ), which.from + static_cast < double > ( last ) / static_cast < double > ( comp::footage_rate ), queue_now.mixed );
+				comp::layer_guides_now = true;
+				host::stage_end ( );
+			}
 
 			host::stage_begin ( host::stage::ENCODE );
-			media::avc_encode_push ( which.coder, image, units );
-			host::stage_end ( );
-			host::stage_begin ( host::stage::WRITE );
-			queue_write_units ( which, units );
+			queue_settle ( );
+			side.image.width = image.width;
+			side.image.height = image.height;
+			side.image.rgba.swap ( image.rgba );
+			side.mixed.rate = queue_now.mixed.rate;
+			side.mixed.channels = queue_now.mixed.channels;
+			side.mixed.samples.swap ( queue_now.mixed.samples );
+			side.which = &which;
+			side.loud = loud;
+
+			if ( host::share_side ( queue_side_work, nullptr ) )
+				side.running = true;
+			else
+				queue_coded ( which, side.image, side.mixed, loud );
+
 			host::stage_end ( );
 		}
 
@@ -406,7 +459,7 @@ bool output::queue_frame ( job& which ) {
 		else if ( !coded )
 			media::avi_frame ( which.movie, file.data ( ), file.count ( ) );
 
-		if ( loud ) {
+		if ( loud && !coded ) {
 			media::sound mixed;
 
 			host::stage_begin ( host::stage::SOUND );
@@ -452,6 +505,8 @@ bool output::queue_frame ( job& which ) {
 
 	if ( which.done < which.total )
 		return true;
+
+	queue_settle ( );
 
 	if ( which.codec.is ( "plugin" ) ) {
 		base::writer note;
@@ -577,6 +632,8 @@ bool output::queue_step ( int32_t frames ) {
 }
 
 void output::queue_reset ( ) {
+	queue_settle ( );
+
 	for ( job& each : queue_now.jobs ) {
 		host::stream_close ( each.film.disk.out );
 		host::stream_close ( each.movie.disk.out );
