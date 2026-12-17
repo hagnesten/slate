@@ -210,6 +210,58 @@ draw::rect workbench::viewer_angles ( draw::rect body, comp::composition& open )
 	return body;
 }
 
+int32_t workbench::viewer_fault_count ( const comp::composition& open, const anim::expression_fault*& first, const comp::layer*& owner ) {
+	int32_t count = 0;
+
+	first = nullptr;
+	owner = nullptr;
+
+	for ( const anim::expression_fault& each : anim::faults_now.faults ) {
+		for ( const comp::layer& layer : open.layers ) {
+			if ( layer.id != each.layer )
+				continue;
+
+			if ( !first ) {
+				first = &each;
+				owner = &layer;
+			}
+
+			count++;
+		}
+	}
+
+	return count;
+}
+
+void workbench::viewer_faults ( draw::rect strip, const comp::composition& open ) {
+	draw::surface& target = *studio::stage_now.target;
+	const anim::expression_fault* first = nullptr;
+	const comp::layer* owner = nullptr;
+	int32_t count = viewer_fault_count ( open, first, owner );
+	base::writer line;
+	base::writer more;
+
+	if ( count == 0 || !first || !owner )
+		return;
+
+	draw::fill ( target, strip, studio::ink ( studio::tone::RAISED ) );
+	studio::divider_across ( strip.x, strip.y, strip.w );
+	line.add ( "Expression error  " ).add ( owner->name.get ( ) ).add ( "  " ).add ( first->property.get ( ) ).add ( "  " ).add ( first->message.get ( ) );
+
+	if ( count > 1 )
+		more.add ( "+" ).number ( count - 1 ).add ( " more" );
+
+	draw::rect words { strip.x + studio::px ( 12.0f ), strip.y, strip.w - studio::px ( 24.0f ), strip.h };
+
+	if ( count > 1 ) {
+		studio::label ( words, more.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
+		words.w -= studio::label_width ( more.get ( ), draw::type_role::BODY ) + studio::px ( 12.0f );
+	}
+
+	studio::label ( words, line.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::WARN ) );
+	studio::stage_mark ( studio::stage_id ( "viewer_faults" ), strip );
+}
+
 void workbench::viewer_view ( draw::rect area ) {
 	draw::surface& target = *studio::stage_now.target;
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
@@ -220,8 +272,17 @@ void workbench::viewer_view ( draw::rect area ) {
 
 	draw::rect body = studio::pane ( area, open ? open->name.get ( ) : "Viewer", open ? note.get ( ) : nullptr, draw::icon::VIEWER );
 	draw::rect bar = studio::cut_bottom ( body, studio::px ( 36.0f ) );
+	const anim::expression_fault* first = nullptr;
+	const comp::layer* owner = nullptr;
+	draw::rect warning { };
+
+	if ( open && viewer_fault_count ( *open, first, owner ) > 0 )
+		warning = studio::cut_bottom ( body, studio::px ( 28.0f ) );
 
 	draw::fill ( target, body, studio::ink ( studio::tone::SUNKEN ) );
+
+	if ( open && warning.h > 0.0f )
+		viewer_faults ( warning, *open );
 
 	if ( open ) {
 		draw::rect strip = studio::cut_top ( body, studio::px ( viewer_options_height ) * static_cast < float > ( viewer_options_rows ( body.w ) ) );

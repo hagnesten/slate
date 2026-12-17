@@ -5,6 +5,7 @@
 #include "comp/composition/composition.h"
 #include "comp/look/look.h"
 #include "comp/handles/handles.h"
+#include "anim/expressions/faults/faults.h"
 
 namespace workbench {
 	enum class viewer_channel : int32_t {
@@ -98,4 +99,8 @@ namespace workbench {
 	draw::rect viewer_angles ( draw::rect body, comp::composition& open );
 
 	void viewer_view ( draw::rect area );
+
+	int32_t viewer_fault_count ( const comp::composition& open, const anim::expression_fault*& first, const comp::layer*& owner );
+
+	void viewer_faults ( draw::rect strip, const comp::composition& open );
 }

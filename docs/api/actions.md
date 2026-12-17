@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 652 actions.
+There are 653 actions.
 
 ## Contents
 
@@ -11,7 +11,7 @@ There are 652 actions.
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
-- [Animation](#animation) (45)
+- [Animation](#animation) (46)
 - [Effect](#effect) (347)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
@@ -2645,6 +2645,15 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `comp` | text | no | Composition name; the open one when left out |
+
+### `expression_errors`
+
+**Expression errors**. Lists the expressions that failed when Slate last drew them, with the layer, the property and the error, so a broken expression is never silent.
+
+- MCP tool: `slate_expression_errors`
+- Undo: not recorded
+
+Takes no arguments.
 
 ### `expression_eval`
 
