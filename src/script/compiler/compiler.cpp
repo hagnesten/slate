@@ -395,7 +395,32 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			break;
 		case node_kind::YIELD:
 			if ( !compiler_proto ( c ).generator ) {
-				compiler_fail ( c, at, "SyntaxError: 'yield' outside function" );
+				compiler_fail ( c, at, made.whole == 2 ? "SyntaxError: await is only valid in async functions and the top level bodies of modules" : "SyntaxError: 'yield' outside function" );
+				break;
+			}
+
+			if ( c.out->dialect == style::JAVASCRIPT && made.whole == 2 && !compiler_proto ( c ).async ) {
+				compiler_fail ( c, at, "SyntaxError: await is only valid in async functions and the top level bodies of modules" );
+				break;
+			}
+
+			if ( c.out->dialect == style::JAVASCRIPT && made.whole != 2 && compiler_proto ( c ).async && !compiler_proto ( c ).async_generator ) {
+				compiler_fail ( c, at, "SyntaxError: 'yield' is not allowed in an async function" );
+				break;
+			}
+
+			if ( compiler_proto ( c ).async_generator && ( made.whole == 1 || made.whole == 2 ) ) {
+				compile_name_get ( c, at, made.whole == 1 ? "__delegate_box" : "__await_box" );
+
+				if ( made.kids.empty ( ) )
+					compile_nothing ( c, at );
+				else
+					compile_expression ( c, made.kids [ 0 ] );
+
+				compiler_emit ( c, code_op::CALL, at );
+				code_arg ( compiler_proto ( c ), 1 );
+				code_arg ( compiler_proto ( c ), 0 );
+				compiler_emit ( c, code_op::YIELD, at );
 				break;
 			}
 
@@ -767,6 +792,8 @@ void script::compile_function ( compiler& c, int32_t at ) {
 
 	c.out->protos [ index ].rest = ( made.whole & 2 ) != 0;
 	c.out->protos [ index ].generator = ( made.whole & 4 ) != 0 && c.out->dialect != style::SSC;
+	c.out->protos [ index ].async = ( made.whole & 8 ) != 0 && c.out->dialect == style::JAVASCRIPT;
+	c.out->protos [ index ].async_generator = ( made.whole & 16 ) != 0 && c.out->dialect == style::JAVASCRIPT;
 
 	for ( int32_t i = 0; i + 1 < made.kids.count ( ); i++ ) {
 		const char* name = compiler_node ( c, made.kids [ i ] ).text.get ( );
@@ -959,8 +986,118 @@ void script::compile_for ( compiler& c, int32_t at ) {
 	scope_end ( c );
 }
 
+void script::compile_for_await ( compiler& c, int32_t at ) {
+	const node& made = compiler_node ( c, at );
+	bool boxed = compiler_proto ( c ).async_generator;
+
+	if ( !compiler_proto ( c ).async ) {
+		compiler_fail ( c, at, "SyntaxError: for await is only valid in async functions and the top level bodies of modules" );
+
+		return;
+	}
+
+	scope_begin ( c );
+	compile_name_get ( c, at, "__async_iterator" );
+	compile_expression ( c, made.kids [ 0 ] );
+	compiler_emit ( c, code_op::CALL, at );
+	code_arg ( compiler_proto ( c ), 1 );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	int32_t source = local_declare ( c, "(async items)", at );
+
+	compiler_emit ( c, code_op::SET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), source );
+	compiler_emit ( c, code_op::POP, at );
+	compile_nothing ( c, at );
+
+	int32_t step = local_declare ( c, "(async step)", at );
+
+	compiler_emit ( c, code_op::SET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), step );
+	compiler_emit ( c, code_op::POP, at );
+
+	int32_t start = compiler_here ( c );
+
+	if ( boxed )
+		compile_name_get ( c, at, "__await_box" );
+
+	compiler_emit ( c, code_op::GET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), source );
+	compiler_emit ( c, code_op::METHOD, at );
+	code_arg ( compiler_proto ( c ), compiler_text ( c, "next" ) );
+	code_arg ( compiler_proto ( c ), 0 );
+	code_arg ( compiler_proto ( c ), 0 );
+
+	if ( boxed ) {
+		compiler_emit ( c, code_op::CALL, at );
+		code_arg ( compiler_proto ( c ), 1 );
+		code_arg ( compiler_proto ( c ), 0 );
+	}
+
+	compiler_emit ( c, code_op::YIELD, at );
+	compiler_emit ( c, code_op::SET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), step );
+	compiler_emit ( c, code_op::POP, at );
+	compiler_emit ( c, code_op::GET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), step );
+	compiler_emit ( c, code_op::MEMBER, at );
+	code_arg ( compiler_proto ( c ), compiler_text ( c, "done" ) );
+
+	int32_t going = compiler_jump ( c, code_op::JUMP_FALSE, at );
+	int32_t leave = compiler_jump ( c, code_op::JUMP, at );
+
+	compiler_patch ( c, going );
+	compiler_emit ( c, code_op::GET_LOCAL, at );
+	code_arg ( compiler_proto ( c ), step );
+	compiler_emit ( c, code_op::MEMBER, at );
+	code_arg ( compiler_proto ( c ), compiler_text ( c, "value" ) );
+
+	loop_mark& mark = compiler_state ( c ).loops.emplace ( );
+
+	mark.slot_base = compiler_state ( c ).locals.count ( );
+	mark.tries = compiler_state ( c ).tries;
+	scope_begin ( c );
+
+	if ( made.kids.count ( ) > 2 ) {
+		if ( ( made.whole & 15 ) == 5 )
+			compile_declare_targets ( c, made.kids [ 2 ] );
+
+		compile_store ( c, made.kids [ 2 ] );
+	} else {
+		int32_t name = local_declare ( c, made.text.get ( ), at );
+
+		compiler_emit ( c, code_op::SET_LOCAL, at );
+		code_arg ( compiler_proto ( c ), name );
+		compiler_emit ( c, code_op::POP, at );
+	}
+
+	compile_block ( c, made.kids [ 1 ] );
+	scope_end ( c );
+
+	compiler_patch_to ( c, compiler_jump ( c, code_op::JUMP, at ), start );
+	compiler_patch ( c, leave );
+
+	loop_mark done = compiler_state ( c ).loops.back ( );
+
+	compiler_state ( c ).loops.pop ( );
+
+	for ( int32_t jump : done.breaks )
+		compiler_patch ( c, jump );
+
+	for ( int32_t jump : done.continues )
+		compiler_patch_to ( c, jump, start );
+
+	scope_end ( c );
+}
+
 void script::compile_for_in ( compiler& c, int32_t at ) {
 	const node& made = compiler_node ( c, at );
+
+	if ( c.out->dialect == style::JAVASCRIPT && ( made.whole & 16 ) != 0 ) {
+		compile_for_await ( c, at );
+
+		return;
+	}
 
 	scope_begin ( c );
 	compile_expression ( c, made.kids [ 0 ] );
@@ -1566,6 +1703,8 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 		case node_kind::LET: {
 			function_state& state = compiler_state ( c );
 			bool global = state.top && state.depth == 0;
+			bool early = !global && c.out->dialect == style::JAVASCRIPT;
+			int32_t slot = early ? local_declare ( c, made.text.get ( ), at ) : -1;
 
 			if ( made.kids.count ( ) > 0 )
 				compile_expression ( c, made.kids [ 0 ] );
@@ -1579,7 +1718,8 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 				if ( made.whole == 1 )
 					c.fixed_globals.push ( made.text );
 			} else {
-				int32_t slot = local_declare ( c, made.text.get ( ), at );
+				if ( !early )
+					slot = local_declare ( c, made.text.get ( ), at );
 
 				compiler_state ( c ).locals [ slot ].fixed = made.whole == 1;
 				compiler_emit ( c, code_op::SET_LOCAL, at );

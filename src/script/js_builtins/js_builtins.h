@@ -111,6 +111,7 @@ namespace script {
 		DATE_ZONE,
 		GENERATOR_NEXT,
 		GENERATOR_RETURN,
+		GENERATOR_THROW,
 		COUNT
 	};
 
@@ -137,6 +138,16 @@ namespace script {
 	void js_inspect ( machine& m, const value& one, base::writer& out, int32_t depth );
 
 	const char* js_class_name ( const value& one );
+
+	const char* js_error_kind ( const value& one );
+
+	value js_error_base ( machine& m, const value& parent );
+
+	value js_inherited ( const value& one, const char* key );
+
+	void js_error_write ( machine& m, const value& one, base::writer& out );
+
+	bool js_unhandled ( machine& m, const value& reason );
 
 	void js_inspect_group ( const value& one, base::list < base::text >& parts, int32_t indent );
 

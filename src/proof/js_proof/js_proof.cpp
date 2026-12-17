@@ -107,6 +107,41 @@ bool proof::javascript_runs_generators ( ) {
 	return ok;
 }
 
+bool proof::javascript_runs_async ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer order;
+	base::writer combinators;
+	base::writer streams;
+	base::writer errors;
+
+	order.add ( "async function async1() { console.log('async1 start'); await async2(); console.log('async1 end'); }\nasync function async2() { console.log('async2'); }\nconsole.log('script start');\nasync1();\nnew Promise((resolve) => { console.log('promise1'); resolve(); }).then(() => console.log('promise2'));\nconsole.log('script end');\n" );
+	order.add ( "async function f() { return Promise.resolve(1); }\nf().then(() => console.log('f'));\nPromise.resolve().then(() => console.log('a')).then(() => console.log('b')).then(() => console.log('c'));\nqueueMicrotask(() => console.log('micro'));" );
+	combinators.add ( "const wait = (value, fail) => new Promise((resolve, reject) => queueMicrotask(() => fail ? reject(new Error(value)) : resolve(value)));\nasync function add(a, b) { const x = await wait(a); const y = await wait(b); return x + y; }\n" );
+	combinators.add ( "async function guarded() {\n  try { await wait('nope', true); return 'unreached'; }\n  catch (e) { return 'caught ' + e.message; }\n  finally { console.log('finally'); }\n}\nconst double = async (n) => (await wait(n)) * 2;\nclass Box { constructor(v) { this.v = v; } async get() { return await wait(this.v); } }\n" );
+	combinators.add ( "console.log('start');\nadd(2, 3).then((v) => console.log('sum', v));\nguarded().then((v) => console.log(v));\ndouble(21).then((v) => console.log('double', v));\nnew Box('boxed').get().then((v) => console.log(v));\n" );
+	combinators.add ( "Promise.all([wait(1), wait(2), 3]).then((v) => console.log('all', JSON.stringify(v)));\nPromise.allSettled([wait('ok'), wait('bad', true)]).then((r) => console.log('settled', r.map((x) => x.status).join(',')));\nPromise.race([wait('first'), new Promise(() => {})]).then((v) => console.log('race', v));\n" );
+	combinators.add ( "Promise.reject(new Error('late')).catch((e) => console.log('rejected', e.message)).finally(() => console.log('done'));\nPromise.any([Promise.reject(1), Promise.reject(2)]).catch((e) => console.log(e.name, e instanceof Error, e.errors, e.message));\nconst w = Promise.withResolvers();\nw.promise.then((v) => console.log('with', v));\nw.resolve(9);\nconsole.log('end of script', Promise.resolve(4), new Promise(() => {}));" );
+	streams.add ( "const pause = (v) => new Promise((resolve) => queueMicrotask(() => resolve(v)));\nasync function* counter(limit) {\n  for (let i = 1; i <= limit; i++) yield await pause(i * 10);\n  return 'end';\n}\nasync function* outer() { yield 'first'; const r = yield* counter(2); yield 'inner ' + r; }\nfunction* plain() { yield 1; yield 2; }\n" );
+	streams.add ( "async function main() {\n  const seen = [];\n  for await (const n of counter(3)) seen.push(n);\n  for await (const s of outer()) seen.push(s);\n  for await (const x of [pause('a'), 'b']) seen.push(x);\n  for await (const y of plain()) seen.push(y);\n  for await (const n of counter(10)) { if (n > 20) break; seen.push('until ' + n); }\n  console.log(seen.join(' | '));\n" );
+	streams.add ( "  const g = counter(5);\n  console.log(await g.next(), await g.return('stop'), await g.next());\n  const many = counter(2);\n  console.log((await Promise.all([many.next(), many.next(), many.next()])).map((r) => r.done ? 'done:' + r.value : r.value).join(' '));\n" );
+	streams.add ( "  async function* failing() { yield 1; throw new RangeError('stream broke'); }\n  try { for await (const f of failing()) console.log('f', f); } catch (e) { console.log('caught', e.name, e.message); }\n  const thrown = counter(3);\n  await thrown.next();\n  try { await thrown.throw(new Error('from outside')); } catch (e) { console.log('rethrown', e.message); }\n" );
+	streams.add ( "  class Feed { async *items() { yield* ['p', 'q']; } }\n  const obj = { async *gen() { yield await pause('o'); } };\n  for await (const it of new Feed().items()) seen.push(it);\n  for await (const o of obj.gen()) seen.push(o);\n  console.log(seen.slice(-3).join(''), typeof counter, String(counter(1)), counter(1));\n  return 'main done';\n}\nmain().then((v) => console.log(v));" );
+	errors.add ( "class NotFound extends Error {\n  constructor(path) { super('missing ' + path); this.name = 'NotFound'; this.path = path; }\n}\nclass Plain extends TypeError {}\nconst a = new NotFound('clip.mov');\nconsole.log(String(a), a instanceof NotFound, a instanceof Error, a instanceof TypeError, a.path, typeof a.stack);\n" );
+	errors.add ( "const b = new Plain('bad kind');\nconsole.log(b.name, b.message, b instanceof TypeError, b instanceof RangeError, a, [b]);\ntry { throw new NotFound('x.wav'); } catch (e) { console.log('caught', e.name, e.message, e.path); }\nconsole.log(new Error('wrapped', { cause: a }).message, new Promise((resolve, reject) => reject(a)).catch(() => 0) instanceof Promise);" );
+	ok = js_gives ( order.get ( ), "script start\nasync1 start\nasync2\npromise1\nscript end\nasync1 end\npromise2\na\nmicro\nb\nf\nc\n" ) && ok;
+	ok = js_gives ( combinators.get ( ), "start\nend of script Promise { 4 } Promise { <pending> }\nrejected late\nwith 9\nfinally\ndone\nAggregateError true [ 1, 2 ] All promises were rejected\ncaught nope\ndouble 42\nboxed\nall [1,2,3]\nsettled fulfilled,rejected\nrace first\nsum 5\n" ) && ok;
+	ok = js_gives ( streams.get ( ), "10 | 20 | 30 | first | 10 | 20 | inner end | a | b | 1 | 2 | until 10 | until 20\n{ value: 10, done: false } { value: 'stop', done: true } { value: undefined, done: true }\n10 20 done:end\nf 1\ncaught RangeError stream broke\nrethrown from outside\npqo function [object AsyncGenerator] Object [AsyncGenerator] {}\nmain done\n" ) && ok;
+	ok = js_gives ( errors.get ( ), "NotFound: missing clip.mov true true false clip.mov string\nTypeError bad kind true false NotFound: missing clip.mov [ [Plain [TypeError]: bad kind] ]\ncaught NotFound missing x.wav x.wav\nwrapped true\n" ) && ok;
+	ok = js_fails_with ( "async function broken() {\n  await null;\n  throw new TypeError('lost value');\n}\nbroken();", "case.js:3:3: Uncaught (in promise) TypeError: lost value" ) && ok;
+	ok = js_fails_with ( "Promise.reject('plain');", "Uncaught (in promise) 'plain'" ) && ok;
+	ok = js_fails_with ( "function f() { return await 1; }", "SyntaxError: await is only valid in async functions" ) && ok;
+	ok = js_fails_with ( "function f() { for await (const x of []) {} }", "SyntaxError: for await is only valid in async functions" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_programs ( ) {
 	comp::project_reset ( );
 
@@ -120,6 +155,7 @@ bool proof::javascript_runs_programs ( ) {
 	ok = js_gives ( "const o = { b: 2, a: 1 };\no.c = 3;\ndelete o.b;\nconsole.log(o, Object.keys(o), Object.values(o), Object.entries(o), 'a' in o, o.z, { ...o, d: 4 }, JSON.stringify(o))", "{ a: 1, c: 3 } [ 'a', 'c' ] [ 1, 3 ] [ [ 'a', 1 ], [ 'c', 3 ] ] true undefined { a: 1, c: 3, d: 4 } {\"a\":1,\"c\":3}\n" ) && ok;
 	ok = js_gives ( "function f(a, b = 2, ...rest) {\n  return [a, b, rest];\n}\nconsole.log(f(1), f(1, 3, 4, 5), f(...[7, 8]), ((x) => x + 1)(1))", "[ 1, 2, [] ] [ 1, 3, [ 4, 5 ] ] [ 7, 8, [] ] 2\n" ) && ok;
 	ok = js_gives ( "function make() {\n  let n = 0;\n  return () => ++n;\n}\nconst up = make();\nup();\nconsole.log(up(), make()())", "2 1\n" ) && ok;
+	ok = js_gives ( "function outer() {\n  const step = (n) => n > 0 ? step(n - 1) : 'done';\n  let again = function () { return again === undefined ? 'lost' : 'kept'; };\n  return () => step(2) + ' ' + again();\n}\nconsole.log(outer()())", "done kept\n" ) && ok;
 	ok = js_gives ( "const [p, [q, r]] = [1, [2, 3]];\nconst { x, y: { z } } = { x: 4, y: { z: 5 } };\nlet m = 1, k = 2;\n[m, k] = [k, m];\nconsole.log(p, q, r, x, z, m, k)", "1 2 3 4 5 2 1\n" ) && ok;
 	ok = js_gives ( "let t = 0;\nfor (let i = 0; i < 10; i++) {\n  if (i === 3) continue;\n  if (i === 8) break;\n  t += i;\n}\nlet w = 0;\ndo { w++; } while (w < 3);\nwhile (t > 20) t -= 7;\nconsole.log(t, w)", "18 3\n" ) && ok;
 	ok = js_gives ( "for (const v of ['a', 'b']) console.log(v);\nfor (const key in { p: 1, q: 2 }) console.log(key);\nfor (const [i, v] of [[0, 'x']]) console.log(i, v);", "a\nb\np\nq\n0 x\n" ) && ok;

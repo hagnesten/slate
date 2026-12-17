@@ -81,6 +81,7 @@ bool script::vm_raise ( machine& m, const char* type, const char* message ) {
 	m.error.clear ( );
 	m.error.add ( head.get ( ) );
 	m.thrown = make_error ( *m.memory, type, message );
+	m.thrown.ref->items.push ( make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
 	m.failed = true;
 
 	return false;
@@ -1211,6 +1212,19 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		value made = py_generator_make ( m, callee, base, code.locals );
 
 		m.stack.resize ( base - 1 );
+
+		if ( code.async ) {
+			int32_t at = map_find ( *m.globals, make_text ( *m.memory, code.async_generator ? "__async_generator" : "__async_run" ) );
+
+			if ( at < 0 )
+				return vm_fatal ( m, "async functions need the JavaScript prelude" );
+
+			m.stack.push ( m.globals->items [ at ] );
+			m.stack.push ( made );
+
+			return vm_call ( m, 1, false, false );
+		}
+
 		m.stack.push ( made );
 
 		return true;

@@ -457,4 +457,289 @@ const app = {
   beginUndoGroup(name) {},
   endUndoGroup() {}
 };
+
+const __jobs = [];
+const __unhandled = [];
+
+function __drain() {
+  let ran = 0;
+  while (__jobs.length > 0 && ran < 1000000) {
+    const job = __jobs.shift();
+    job();
+    ran++;
+  }
+  const left = __unhandled.filter((p) => !p.__handled);
+  __unhandled.length = 0;
+  if (left.length > 0) return { __unhandled: left[0].__value };
+  return ran;
+}
+
+function queueMicrotask(job) {
+  if (typeof job !== "function") throw new TypeError("The callback must be a function");
+  __jobs.push(job);
+}
+
+class AggregateError extends Error {
+  constructor(errors, message) {
+    super(message === undefined ? "" : String(message));
+    this.name = "AggregateError";
+    this.errors = [...errors];
+  }
+}
+
+class Promise {
+  constructor(start) {
+    if (typeof start !== "function") throw new TypeError("Promise resolver is not a function");
+    this.__state = "pending";
+    this.__value = undefined;
+    this.__waiting = [];
+    this.__handled = false;
+    const self = this;
+    let settled = false;
+    const resolve = (value) => { if (!settled) { settled = true; self.__adopt(value); } };
+    const reject = (reason) => { if (!settled) { settled = true; self.__finish("rejected", reason); } };
+    try { start(resolve, reject); } catch (e) { reject(e); }
+  }
+  __adopt(value) {
+    if (value === this) { this.__finish("rejected", new TypeError("Chaining cycle detected for promise")); return; }
+    if (value !== null && (typeof value === "object" || typeof value === "function")) {
+      let then;
+      try { then = value.then; } catch (e) { this.__finish("rejected", e); return; }
+      if (typeof then === "function") {
+        let called = false;
+        __jobs.push(() => {
+          try {
+            then.call(value, (v) => { if (!called) { called = true; this.__adopt(v); } }, (e) => { if (!called) { called = true; this.__finish("rejected", e); } });
+          } catch (e) { if (!called) { called = true; this.__finish("rejected", e); } }
+        });
+        return;
+      }
+    }
+    this.__finish("fulfilled", value);
+  }
+  __finish(state, value) {
+    if (this.__state !== "pending") return;
+    this.__state = state;
+    this.__value = value;
+    const waiting = this.__waiting;
+    this.__waiting = [];
+    if (state === "rejected" && !this.__handled) __unhandled.push(this);
+    for (const each of waiting) this.__schedule(each);
+  }
+  __schedule(each) {
+    __jobs.push(() => {
+      const handler = this.__state === "fulfilled" ? each.done : each.failed;
+      if (typeof handler !== "function") {
+        if (this.__state === "fulfilled") each.resolve(this.__value); else each.reject(this.__value);
+        return;
+      }
+      try { each.resolve(handler(this.__value)); } catch (e) { each.reject(e); }
+    });
+  }
+  then(done, failed) {
+    this.__handled = true;
+    return new Promise((resolve, reject) => {
+      const each = { done, failed, resolve, reject };
+      if (this.__state === "pending") this.__waiting.push(each); else this.__schedule(each);
+    });
+  }
+  catch(failed) { return this.then(undefined, failed); }
+  finally(last) {
+    return this.then(
+      (value) => Promise.resolve(typeof last === "function" ? last() : undefined).then(() => value),
+      (reason) => Promise.resolve(typeof last === "function" ? last() : undefined).then(() => { throw reason; })
+    );
+  }
+  toString() { return "[object Promise]"; }
+  static resolve(value) { return value instanceof Promise ? value : new Promise((resolve) => resolve(value)); }
+  static reject(reason) { return new Promise((resolve, reject) => reject(reason)); }
+  static all(items) {
+    return new Promise((resolve, reject) => {
+      const list = [...items];
+      const results = list.map(() => undefined);
+      let left = list.length;
+      if (left === 0) { resolve(results); return; }
+      list.forEach((item, i) => Promise.resolve(item).then((v) => { results[i] = v; left--; if (left === 0) resolve(results); }, reject));
+    });
+  }
+  static allSettled(items) {
+    return new Promise((resolve, reject) => {
+      const list = [...items];
+      const results = list.map(() => undefined);
+      let left = list.length;
+      if (left === 0) { resolve(results); return; }
+      const settle = (i, entry) => { results[i] = entry; left--; if (left === 0) resolve(results); };
+      list.forEach((item, i) => Promise.resolve(item).then((value) => settle(i, { status: "fulfilled", value }), (reason) => settle(i, { status: "rejected", reason })));
+    });
+  }
+  static race(items) {
+    return new Promise((resolve, reject) => { for (const item of items) Promise.resolve(item).then(resolve, reject); });
+  }
+  static any(items) {
+    return new Promise((resolve, reject) => {
+      const list = [...items];
+      const reasons = list.map(() => undefined);
+      let left = list.length;
+      if (left === 0) { reject(new AggregateError([], "All promises were rejected")); return; }
+      list.forEach((item, i) => Promise.resolve(item).then(resolve, (e) => { reasons[i] = e; left--; if (left === 0) reject(new AggregateError(reasons, "All promises were rejected")); }));
+    });
+  }
+  static withResolvers() {
+    const out = {};
+    out.promise = new Promise((resolve, reject) => { out.resolve = resolve; out.reject = reject; });
+    return out;
+  }
+}
+
+function __async_run(gen) {
+  return new Promise((resolve, reject) => {
+    const step = (thrown, input) => {
+      let next;
+      try { next = thrown ? gen.throw(input) : gen.next(input); } catch (e) { reject(e); return; }
+      if (next.done) { resolve(next.value); return; }
+      Promise.resolve(next.value).then((v) => step(false, v), (e) => step(true, e));
+    };
+    step(false, undefined);
+  });
+}
+
+class __Await { constructor(value) { this.value = value; } }
+function __await_box(value) { return new __Await(value); }
+class __Delegate { constructor(source) { this.source = source; } }
+function __delegate_box(source) { return new __Delegate(source); }
+
+function __async_from_sync(iterator) {
+  return {
+    next(value) {
+      try {
+        const step = iterator.next(value);
+        return Promise.resolve(step.value).then((v) => ({ value: v, done: step.done === true }));
+      } catch (e) { return Promise.reject(e); }
+    },
+    return(value) {
+      try {
+        if (typeof iterator.return !== "function") return Promise.resolve({ value, done: true });
+        const step = iterator.return(value);
+        return Promise.resolve(step.value).then((v) => ({ value: v, done: true }));
+      } catch (e) { return Promise.reject(e); }
+    }
+  };
+}
+
+function __async_iterator(source) {
+  if (source === null || source === undefined) throw new TypeError(String(source) + " is not async iterable");
+  if (typeof source.__asyncIterate === "function") return source.__asyncIterate();
+  if (typeof source === "object" && typeof source.next === "function") return __async_from_sync(source);
+  const items = [...source];
+  let at = 0;
+  return __async_from_sync({ next: () => at < items.length ? { value: items[at++], done: false } : { value: undefined, done: true } });
+}
+
+class AsyncGenerator {
+  constructor(gen) {
+    this.__gen = gen;
+    this.__queue = [];
+    this.__busy = false;
+    this.__over = false;
+    this.__inner = null;
+  }
+  next(value) { return this.__ask("next", value); }
+  return(value) { return this.__ask("return", value); }
+  throw(error) { return this.__ask("throw", error); }
+  __asyncIterate() { return this; }
+  toString() { return "[object AsyncGenerator]"; }
+  __ask(how, value) {
+    return new Promise((resolve, reject) => {
+      this.__queue.push({ how, value, resolve, reject });
+      if (!this.__busy) this.__pump();
+    });
+  }
+  __pump() {
+    while (!this.__busy && this.__queue.length > 0) {
+      const ask = this.__queue[0];
+      if (!this.__over) {
+        this.__busy = true;
+        if (this.__inner) this.__forward(ask.how, ask.value); else this.__run(ask.how, ask.value);
+        return;
+      }
+      if (ask.how === "return") {
+        this.__busy = true;
+        Promise.resolve(ask.value).then((v) => this.__answer(true, { value: v, done: true }), (e) => this.__answer(false, e));
+        return;
+      }
+      this.__queue.shift();
+      if (ask.how === "throw") ask.reject(ask.value); else ask.resolve({ value: undefined, done: true });
+    }
+  }
+  __run(how, value) {
+    let step;
+    try {
+      step = how === "next" ? this.__gen.next(value) : how === "throw" ? this.__gen.throw(value) : this.__gen.return(value);
+    } catch (e) {
+      this.__over = true;
+      this.__answer(false, e);
+      return;
+    }
+    if (step.done) {
+      this.__over = true;
+      Promise.resolve(step.value).then((v) => this.__answer(true, { value: v, done: true }), (e) => this.__answer(false, e));
+      return;
+    }
+    const got = step.value;
+    if (got instanceof __Await) {
+      Promise.resolve(got.value).then((v) => this.__run("next", v), (e) => this.__run("throw", e));
+      return;
+    }
+    if (got instanceof __Delegate) {
+      try { this.__inner = __async_iterator(got.source); } catch (e) { this.__run("throw", e); return; }
+      this.__forward("next", undefined);
+      return;
+    }
+    Promise.resolve(got).then((v) => this.__answer(true, { value: v, done: false }), (e) => this.__run("throw", e));
+  }
+  __forward(how, value) {
+    const inner = this.__inner;
+    let asked;
+    try {
+      if (how === "next") {
+        asked = inner.next(value);
+      } else if (how === "throw") {
+        if (typeof inner.throw !== "function") {
+          this.__inner = null;
+          if (typeof inner.return === "function") inner.return();
+          this.__run("throw", new TypeError("The iterator does not provide a 'throw' method"));
+          return;
+        }
+        asked = inner.throw(value);
+      } else {
+        if (typeof inner.return !== "function") {
+          this.__inner = null;
+          this.__run("return", value);
+          return;
+        }
+        asked = inner.return(value);
+      }
+    } catch (e) {
+      this.__inner = null;
+      this.__run("throw", e);
+      return;
+    }
+    Promise.resolve(asked).then((r) => {
+      if (!r.done) { this.__answer(true, { value: r.value, done: false }); return; }
+      this.__inner = null;
+      this.__run(how === "return" ? "return" : "next", r.value);
+    }, (e) => {
+      this.__inner = null;
+      this.__run("throw", e);
+    });
+  }
+  __answer(ok, result) {
+    const ask = this.__queue.shift();
+    this.__busy = false;
+    if (ok) ask.resolve(result); else ask.reject(result);
+    this.__pump();
+  }
+}
+
+function __async_generator(gen) { return new AsyncGenerator(gen); }
 )js";

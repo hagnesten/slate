@@ -115,6 +115,8 @@ namespace script {
 
 	void compile_for_in ( compiler& c, int32_t at );
 
+	void compile_for_await ( compiler& c, int32_t at );
+
 	void compile_switch ( compiler& c, int32_t at );
 
 	void compile_include ( compiler& c, int32_t at );

@@ -79,6 +79,8 @@ namespace script {
 
 	int32_t js_assignment ( js_parser& p );
 
+	int32_t js_async ( js_parser& p, int32_t made );
+
 	int32_t js_expression ( js_parser& p );
 
 	int32_t js_increment ( js_parser& p, int32_t target, op how, bool postfix );

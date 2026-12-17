@@ -47,16 +47,17 @@ The whole run is one undo step whether or not the script calls `beginUndoGroup`.
 | Area | Supported |
 | --- | --- |
 | Values | numbers (doubles, with whole numbers kept exact), strings, booleans, `null`, `undefined`, arrays, objects, functions, classes, `Map` and `Set` (`get`, `set`, `has`, `delete`, `clear`, `size`, `forEach`, `keys`, `values`, `entries`, `for...of`, spread and `Array.from`; keys compare like `===` with `NaN` equal to itself), `Date` (`Date.now`, `Date.UTC`, `Date.parse` and `new Date(...)` for ISO dates and times with `Z` or an offset, every `get`/`set`/`getUTC`/`setUTC` method, `getTimezoneOffset`, `toISOString`, `toJSON`, `toUTCString`, `toString`, `toDateString`, `toTimeString` and US-style `toLocale...String`; subtracting and comparing dates; the local zone comes from Windows, and is UTC on Linux) |
-| Generators | `function*` declarations and expressions, `*name()` methods in classes and object literals, `yield`, `yield value`, `yield* iterable`, `next()` (also handing a value back to the paused `yield`) and `return()` giving `{ value, done }` with the function's return value at the end; generators work in `for...of`, spread, `Array.from`, `new Set` and `new Map`, and endless ones stop at `break`. `yield` inside `try` is not there yet |
+| Generators | `function*` declarations and expressions, `*name()` methods in classes and object literals, `yield`, `yield value`, `yield* iterable`, `next()` (also handing a value back to the paused `yield`), `throw()` (raising the error at the paused `yield`, where a `try` in the generator can catch it) and `return()` giving `{ value, done }` with the function's return value at the end; `yield` works inside `try`, `catch` and `finally`; generators work in `for...of`, spread, `Array.from`, `new Set` and `new Map`, and endless ones stop at `break` |
+| Async | `async` functions, arrow functions, class and object methods; `await` on promises, other thenables and plain values; `Promise` with `then`, `catch`, `finally`, `Promise.resolve`, `reject`, `all`, `allSettled`, `race`, `any` (rejecting with `AggregateError`) and `withResolvers`; `queueMicrotask`. Async generators (`async function*`, `async *name()` methods) with `yield`, `await`, `yield*` over async and ordinary iterables, and `next()`, `return()` and `throw()` that may be called again before the last one settles; `for await (... of ...)` over async generators, ordinary generators and arrays of promises. Jobs run after the script in the same order as Node, one microtask queue, so `then` callbacks, `await` and `queueMicrotask` interleave exactly as they do there |
 | Objects to values | `valueOf` and `toString` on your own classes are used by arithmetic, comparisons, `+`, template literals and `String()`; `toJSON` is used by `JSON.stringify` |
 | Destructuring | array and object patterns in `let`, `const`, assignments, `for...of` heads and function and arrow parameters, with defaults (`{ size = 2 }`, `[a = 1]`, used only for `undefined`), renaming (`{ s: t }`), nesting and array rest (`[first, ...rest]`) |
 | Declarations | `let`, `const` (assigning again is an error), `var`, function declarations (usable before the line that defines them), destructuring of arrays and objects in `let`, `const`, assignments and `for ... of` |
 | Operators | `+ - * / % **`, `== != === !==`, `< <= > >=`, `&& || ??`, `&&= ||= ??=` and every other compound assignment, `?.` on members, indexes and calls, bit operators including `>>>`, `typeof`, `void`, `delete`, `in`, `instanceof`, `++` and `--` both ways, `? :`, spread in arrays, objects and calls |
 | Statements | `if/else`, `while`, `do ... while`, `for (;;)`, `for ... of`, `for ... in`, `switch` with fall-through, `break`, `continue`, `return`, `throw`, `try/catch/finally` (the binding in `catch` is optional) |
 | Functions | default parameters, rest parameters, arrow functions with the outer `this`, closures, methods, getters and setters in object literals, `call` and `apply` |
-| Classes | `constructor`, methods, getters and setters, `static` methods and fields, instance fields, `extends`, `super(...)` and `super.method(...)`, `new`, `instanceof` |
+| Classes | `constructor`, methods, getters and setters, `static` methods and fields, instance fields, `extends`, `super(...)` and `super.method(...)`, `new`, `instanceof`; classes can extend `Error` and the other error types, so `class NotFound extends Error` makes errors with your own name, fields and methods that `throw`, `catch`, `instanceof Error` and `String()` treat like built-in ones |
 | Text | template literals with `${...}`, `\n \t \x41 é` escapes |
-| Built-ins | `console.log`, `String`, `Number`, `Boolean`, `parseInt`, `parseFloat`, `isNaN`, `isFinite`, `Error` and `TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`, `EvalError` |
+| Built-ins | `console.log`, `String`, `Number`, `Boolean`, `parseInt`, `parseFloat`, `isNaN`, `isFinite`, `Error` and `TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`, `EvalError`, `AggregateError`, `Promise`, `queueMicrotask` |
 | `Math` | `abs`, `floor`, `ceil`, `round`, `trunc`, `sign`, `sqrt`, `pow`, `min`, `max`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `log`, `exp`, `hypot`, `random`, `PI`, `E` |
 | `JSON` | `stringify` (with an indent as its third argument), `parse` |
 | `Object` | `keys`, `values`, `entries`, `assign`, `freeze`, `hasOwnProperty` |
@@ -79,12 +80,20 @@ edit.js:2:20: RangeError: deep
 
 Some of the messages: `TypeError: Cannot read properties of null (reading 'x')`, `ReferenceError: name is not defined`, `TypeError: 5 is not a function`, `TypeError: Assignment to constant variable.`, `RangeError: Maximum call stack size exceeded`. Throwing a value that is not an error shows it as `Uncaught value`. A syntax error stops the script before anything runs, for example `edit.js:1:13: SyntaxError: Unexpected token`.
 
+A promise that is rejected and still has no handler once every job has run fails the script the way Node does, with the place the error was thrown:
+
+```
+edit.js:3:3: Uncaught (in promise) TypeError: lost value
+```
+
+Handling it later in the same run, for example in a `then` added by another job, is fine. `await` and `for await` outside an `async` function are syntax errors.
+
 ## Not yet
 
 These are part of the plan and not done:
 
-- `async` and `await`, `yield` inside `try`, labels, the comma operator, tagged templates
-- `WeakMap`, `Symbol` (so `[Symbol.iterator]` on your own classes), `Promise`, typed arrays, `Intl` and locale-aware formatting
+- labels, the comma operator, tagged templates
+- `WeakMap`, `Symbol` (so `[Symbol.iterator]` on your own classes), typed arrays, `Intl` and locale-aware formatting
 - object rest in patterns (`{ a, ...others }`)
 - `let` in a `for (;;)` loop is one binding for the whole loop rather than a new one for each pass
 - the rest of AE's object model: footage and folder items, effects (`property("Effects")`), masks, text documents, markers and render queue

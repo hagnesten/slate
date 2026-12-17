@@ -7,7 +7,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -181,6 +181,8 @@ void script::js_string ( machine& m, const value& one, base::writer& out ) {
 		default:
 			if ( js_is_regexp ( one ) )
 				js_regexp_write ( one, out );
+			else if ( js_error_kind ( one ) )
+				js_error_write ( m, one, out );
 			else
 				out.add ( one.type == kind::GENERATOR ? "[object Generator]" : "[object Object]" );
 
@@ -226,6 +228,103 @@ const char* script::js_class_name ( const value& one ) {
 	const char* name = maker.ref && maker.ref->text.get ( ) ? maker.ref->text.get ( ) : nullptr;
 
 	return name && name [ 0 ] && !base::equal ( name, "Object" ) && !base::equal ( name, "function" ) ? name : nullptr;
+}
+
+const char* script::js_error_kind ( const value& one ) {
+	value walk = one.type == kind::MAP ? one.ref->held : make_none ( );
+
+	for ( int32_t depth = 0; depth < 1000 && walk.type == kind::MAP; depth++ ) {
+		if ( walk.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) )
+			return walk.ref->text.get ( ) ? walk.ref->text.get ( ) : "Error";
+
+		walk = walk.ref->held;
+	}
+
+	return nullptr;
+}
+
+script::value script::js_error_base ( machine& m, const value& parent ) {
+	value made = make_map ( *m.memory );
+	const char* name = parent.ref->text.get ( ) ? parent.ref->text.get ( ) : "Error";
+
+	made.ref->native = js_base + static_cast < int32_t > ( js::ERROR );
+	made.ref->text = base::text ( name );
+	map_put ( *m.memory, *made.ref, "name", make_text ( *m.memory, name ) );
+	map_put ( *m.memory, *made.ref, "message", make_text ( *m.memory, "" ) );
+
+	return made;
+}
+
+script::value script::js_inherited ( const value& one, const char* key ) {
+	value walk = one;
+
+	for ( int32_t depth = 0; depth < 1000 && walk.type == kind::MAP; depth++ ) {
+		int32_t at = map_find_text ( *walk.ref, key );
+
+		if ( at >= 0 )
+			return walk.ref->items [ at ].type == kind::ACCESSOR ? make_undefined ( ) : walk.ref->items [ at ];
+
+		walk = walk.ref->held;
+	}
+
+	return make_undefined ( );
+}
+
+bool script::js_unhandled ( machine& m, const value& reason ) {
+	base::writer shown;
+	const char* where = reason.type == kind::ERROR && reason.ref->items.count ( ) > 0 && reason.ref->items [ 0 ].type == kind::TEXT && reason.ref->items [ 0 ].ref->text.get ( ) ? reason.ref->items [ 0 ].ref->text.get ( ) : "";
+	int32_t cut = base::find ( where, "\n" );
+
+	if ( cut < 0 )
+		cut = base::length ( where );
+
+	if ( reason.type == kind::TEXT )
+		js_quote ( reason.ref->text.get ( ) ? reason.ref->text.get ( ) : "", shown );
+	else
+		js_string ( m, reason, shown );
+
+	m.error.clear ( );
+	m.error.add ( where, cut ).add ( "Uncaught (in promise) " ).add ( shown.size ( ) ? shown.get ( ) : "" );
+
+	for ( int32_t at = cut; where [ at ]; ) {
+		int32_t next = base::find ( where + at + 1, "\n" );
+		int32_t size = next < 0 ? base::length ( where + at ) : next + 1;
+		base::text line ( where + at, size );
+
+		if ( base::find ( line.get ( ) ? line.get ( ) : "", " at (ae):" ) < 0 )
+			m.error.add ( where + at, size );
+
+		at += size;
+	}
+
+	m.thrown = reason;
+	m.failed = true;
+
+	return false;
+}
+
+void script::js_error_write ( machine& m, const value& one, base::writer& out ) {
+	value name = js_inherited ( one, "name" );
+	value message = js_inherited ( one, "message" );
+	base::writer name_text;
+	base::writer message_text;
+
+	if ( name.type == kind::UNDEFINED )
+		name_text.add ( "Error" );
+	else if ( name.type != kind::MAP && name.type != kind::LIST )
+		js_string ( m, name, name_text );
+
+	if ( message.type != kind::UNDEFINED && message.type != kind::MAP && message.type != kind::LIST )
+		js_string ( m, message, message_text );
+
+	if ( name_text.size ( ) > 0 )
+		out.add ( name_text.get ( ), name_text.size ( ) );
+
+	if ( name_text.size ( ) > 0 && message_text.size ( ) > 0 )
+		out.add ( ": " );
+
+	if ( message_text.size ( ) > 0 )
+		out.add ( message_text.get ( ), message_text.size ( ) );
 }
 
 void script::js_inspect_group ( const value& one, base::list < base::text >& parts, int32_t indent ) {
@@ -329,6 +428,54 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 
 			bool list = one.type == kind::LIST;
 			const char* name = list ? nullptr : js_class_name ( one );
+
+			if ( !list && js_error_kind ( one ) ) {
+				value called = js_inherited ( one, "name" );
+
+				if ( level > 0 )
+					out.letter ( '[' );
+
+				if ( name && called.type == kind::TEXT && !called.ref->text.is ( name ) ) {
+					value message = js_text ( m, js_inherited ( one, "message" ) );
+
+					out.add ( name ).add ( " [" ).add ( called.ref->text.get ( ) ? called.ref->text.get ( ) : "" ).add ( "]" );
+
+					if ( message.ref->text.size > 0 )
+						out.add ( ": " ).add ( message.ref->text.get ( ) );
+				} else {
+					js_error_write ( m, one, out );
+				}
+
+				if ( level > 0 )
+					out.letter ( ']' );
+
+				break;
+			}
+
+			if ( name && base::equal ( name, "AsyncGenerator" ) && map_find_text ( *one.ref, "__gen" ) >= 0 ) {
+				out.add ( "Object [AsyncGenerator] {}" );
+				break;
+			}
+
+			if ( name && base::equal ( name, "Promise" ) && map_find_text ( *one.ref, "__state" ) >= 0 && map_find_text ( *one.ref, "__value" ) >= 0 ) {
+				const value& state = one.ref->items [ map_find_text ( *one.ref, "__state" ) ];
+				bool pending = state.type == kind::TEXT && state.ref->text.is ( "pending" );
+				bool rejected = state.type == kind::TEXT && state.ref->text.is ( "rejected" );
+
+				out.add ( "Promise { " );
+
+				if ( pending ) {
+					out.add ( "<pending>" );
+				} else {
+					if ( rejected )
+						out.add ( "<rejected> " );
+
+					js_inspect_at ( m, one.ref->items [ map_find_text ( *one.ref, "__value" ) ], out, level + 1, current );
+				}
+
+				out.add ( " }" );
+				break;
+			}
 
 			if ( name && base::equal ( name, "Date" ) && map_find_text ( *one.ref, "__t" ) >= 0 ) {
 				value moment = one.ref->items [ map_find_text ( *one.ref, "__t" ) ];
@@ -732,8 +879,12 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 
 			if ( b.type == kind::NATIVE ) {
 				bool error = b.ref->native == js_base + static_cast < int32_t > ( js::ERROR );
+				const char* derived = js_error_kind ( a );
 
-				out = make_bool ( error && a.type == kind::ERROR && ( b.ref->text.is ( "Error" ) || error_matches ( a.ref->held.ref->text.get ( ), b.ref->text.get ( ) ) ) );
+				if ( error && derived )
+					out = make_bool ( b.ref->text.is ( "Error" ) || error_matches ( derived, b.ref->text.get ( ) ) );
+				else
+					out = make_bool ( error && a.type == kind::ERROR && ( b.ref->text.is ( "Error" ) || error_matches ( a.ref->held.ref->text.get ( ), b.ref->text.get ( ) ) ) );
 
 				return true;
 			}
@@ -1060,6 +1211,13 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		return false;
 
 	if ( !present ) {
+		if ( owner.type == kind::MAP && js_error_kind ( owner ) && js_key ( m, key ).ref->text.is ( "stack" ) ) {
+			base::writer made;
+
+			js_error_write ( m, owner, made );
+			out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+		}
+
 		if ( owner.type == kind::FUNCTION ) {
 			value name = js_key ( m, key );
 
@@ -1268,10 +1426,10 @@ script::js script::js_method_find ( const value& self, const char* name, bool& f
 
 	found = false;
 
-	if ( self.type == kind::GENERATOR && ( base::equal ( name, "next" ) || base::equal ( name, "return" ) ) ) {
+	if ( self.type == kind::GENERATOR && ( base::equal ( name, "next" ) || base::equal ( name, "return" ) || base::equal ( name, "throw" ) ) ) {
 		found = true;
 
-		return base::equal ( name, "next" ) ? js::GENERATOR_NEXT : js::GENERATOR_RETURN;
+		return base::equal ( name, "next" ) ? js::GENERATOR_NEXT : base::equal ( name, "return" ) ? js::GENERATOR_RETURN : js::GENERATOR_THROW;
 	}
 
 	if ( js_is_regexp ( self ) && ( base::equal ( name, "test" ) || base::equal ( name, "exec" ) ) ) {
@@ -2115,14 +2273,17 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= js::REGEXP && which <= js::TEXT_SEARCH )
 		return js_regexp_call ( m, which, args, count, out );
 
-	if ( which == js::GENERATOR_NEXT || which == js::GENERATOR_RETURN ) {
+	if ( which == js::GENERATOR_NEXT || which == js::GENERATOR_RETURN || which == js::GENERATOR_THROW ) {
 		value item = make_undefined ( );
 		bool done = true;
 
 		if ( count < 1 || args [ 0 ].type != kind::GENERATOR )
 			return vm_raise ( m, "TypeError", "next method called on an object that is not a generator" );
 
-		if ( which == js::GENERATOR_RETURN ) {
+		if ( which == js::GENERATOR_THROW ) {
+			if ( !py_generator_throw ( m, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) )
+				return false;
+		} else if ( which == js::GENERATOR_RETURN ) {
 			args [ 0 ].ref->role = py_generator_done;
 			item = count > 1 ? args [ 1 ] : make_undefined ( );
 		} else if ( !py_generator_resume ( m, args [ 0 ], count > 1 ? args [ 1 ] : make_undefined ( ), item, done ) ) {
@@ -2273,7 +2434,11 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 		case js::ERROR: {
 			value message = count > 0 && first.type != kind::UNDEFINED ? js_text ( m, first ) : make_text ( *m.memory, "" );
 
+			base::writer where;
+
+			vm_locate ( m, where );
 			out = make_error ( *m.memory, text, message.ref->text.get ( ) ? message.ref->text.get ( ) : "" );
+			out.ref->items.push ( make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
 			return true;
 		}
 		case js::KEYS_OF:
@@ -2446,6 +2611,8 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			if ( parent.type == kind::FUNCTION )
 				prototype.ref->held = js_prototype ( m, parent );
+			else if ( parent.type == kind::NATIVE && parent.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) )
+				prototype.ref->held = js_error_base ( m, parent );
 			else if ( parent.type != kind::UNDEFINED && parent.type != kind::NONE )
 				return vm_raise ( m, "TypeError", "Class extends value is not a constructor or null" );
 
@@ -2453,10 +2620,21 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			return true;
 		}
 		case js::SUPER: {
+			value self = count > 1 ? args [ 1 ] : make_undefined ( );
+
+			if ( first.type == kind::NATIVE && first.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) && self.type == kind::MAP ) {
+				if ( count > 2 && args [ 2 ].type != kind::UNDEFINED )
+					map_put ( *m.memory, *self.ref, "message", js_text ( m, args [ 2 ] ) );
+
+				if ( count > 3 && args [ 3 ].type == kind::MAP && map_find_text ( *args [ 3 ].ref, "cause" ) >= 0 )
+					map_put ( *m.memory, *self.ref, "cause", args [ 3 ].ref->items [ map_find_text ( *args [ 3 ].ref, "cause" ) ] );
+
+				out = make_undefined ( );
+				return true;
+			}
+
 			if ( first.type != kind::FUNCTION )
 				return vm_raise ( m, "SyntaxError", "'super' keyword unexpected here" );
-
-			value self = count > 1 ? args [ 1 ] : make_undefined ( );
 
 			return js_invoke ( m, first, &self, args + 2, count > 2 ? count - 2 : 0, out );
 		}

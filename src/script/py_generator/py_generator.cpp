@@ -39,6 +39,24 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 	if ( m.frames.count ( ) >= call_limit )
 		return vm_raise ( m, "RecursionError", "maximum recursion depth exceeded" );
 
+	py_generator_enter ( m, state, sent );
+
+	if ( !vm_run ( m ) ) {
+		state->role = py_generator_done;
+
+		return false;
+	}
+
+	out = vm_pop ( m );
+	done = state->role == py_generator_done;
+
+	if ( done && m.dialect != style::JAVASCRIPT )
+		out = make_none ( );
+
+	return true;
+}
+
+int32_t script::py_generator_enter ( machine& m, object* state, const value& sent ) {
 	bool resumed = state->role == py_generator_paused;
 
 	m.stack.push ( state->held );
@@ -71,6 +89,45 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 
 	state->keys.clear ( );
 
+	return base;
+}
+
+bool script::py_generator_throw ( machine& m, const value& generator, const value& error, value& out, bool& done ) {
+	object* state = generator.ref;
+
+	done = false;
+
+	if ( state->role == py_generator_running )
+		return vm_raise ( m, "TypeError", "Generator is already running" );
+
+	if ( state->role != py_generator_paused ) {
+		state->role = py_generator_done;
+		done = true;
+
+		return vm_throw ( m, error );
+	}
+
+	if ( m.frames.count ( ) >= call_limit )
+		return vm_raise ( m, "RecursionError", "maximum recursion depth exceeded" );
+
+	int32_t base = py_generator_enter ( m, state, m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( ) );
+	int32_t depth = m.frames.count ( );
+
+	vm_throw ( m, error );
+
+	if ( m.handlers.empty ( ) || m.handlers.back ( ).frames < depth || !vm_recover ( m ) ) {
+		while ( !m.handlers.empty ( ) && m.handlers.back ( ).frames >= depth )
+			m.handlers.pop ( );
+
+		vm_close ( m, base );
+		m.frames.pop ( );
+		m.stack.resize ( base > 0 ? base - 1 : 0 );
+		state->role = py_generator_done;
+		done = true;
+
+		return false;
+	}
+
 	if ( !vm_run ( m ) ) {
 		state->role = py_generator_done;
 
@@ -79,9 +136,6 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 
 	out = vm_pop ( m );
 	done = state->role == py_generator_done;
-
-	if ( done && m.dialect != style::JAVASCRIPT )
-		out = make_none ( );
 
 	return true;
 }

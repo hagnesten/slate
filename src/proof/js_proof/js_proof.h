@@ -18,4 +18,6 @@ namespace proof {
 	bool javascript_keeps_dates ( );
 
 	bool javascript_runs_generators ( );
+
+	bool javascript_runs_async ( );
 }

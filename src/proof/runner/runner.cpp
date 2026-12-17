@@ -246,6 +246,7 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_runs_maps_sets_and_patterns", javascript_runs_maps_sets_and_patterns },
 	{ "javascript_keeps_dates", javascript_keeps_dates },
 	{ "javascript_runs_generators", javascript_runs_generators },
+	{ "javascript_runs_async", javascript_runs_async },
 	{ "scripting_examples_match", scripting_examples_match },
 	{ "code_editor_edits_text", code_editor_edits_text },
 	{ "jit_matches_the_interpreter", jit_matches_the_interpreter },

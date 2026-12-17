@@ -133,6 +133,20 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	bool ran = vm_start ( m, code, memory, globals );
 
+	if ( ran && code.dialect == style::JAVASCRIPT ) {
+		value last = m.last;
+		value drained;
+		int32_t at = map_find ( *globals, make_text ( memory, "__drain" ) );
+
+		if ( at >= 0 )
+			ran = py_call_value ( m, globals->items [ at ], nullptr, 0, drained );
+
+		if ( ran && drained.type == kind::MAP && map_find_text ( *drained.ref, "__unhandled" ) >= 0 )
+			ran = js_unhandled ( m, drained.ref->items [ map_find_text ( *drained.ref, "__unhandled" ) ] );
+
+		m.last = last;
+	}
+
 	comp::history_now.holding--;
 	report.steps = m.steps;
 
