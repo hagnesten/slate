@@ -15,8 +15,8 @@ The order of work toward version 1.0. Each step ends with the self-test passing 
 | 8 | Tracking, stabilizing, roto brush, object removal, puppet, optical flow | Done |
 | 9 | Templates, captions, data-driven tools | Done |
 | 10 | Remaining codecs and formats, node view, watch mode, scripting, plugin SDK | Done |
-| 11 | Stability: safe GPU export with a processor fallback and a soak test, no render hang over MCP, frame-exact cuts | In progress |
-| 12 | Expressions and scripting: full JavaScript in expressions, every expression method, error bar, pick-whip, debugger, startup scripts, ARM64 JIT | Not started |
+| 11 | Stability: safe GPU export with a processor fallback and a soak test, no render hang over MCP, frame-exact cuts | Done: one background render process uses the graphics card at a time, a failing card finishes the frame on the processor, MCP replies stay alone on standard output, and a 30-minute soak exported 273 GPU movies with hardware decoding, all identical, none failed |
+| 12 | Expressions and scripting: full JavaScript in expressions, every expression method, error bar, pick-whip, debugger, startup scripts, ARM64 JIT | In progress |
 | 13 | Panels, timeline and viewer: free docking, project folders and columns, typeable timecode, layer markers, property search, separate dimensions, second viewer | Not started |
 | 14 | Layers, text and 3D: layer styles, text on a path, paragraph styles, per-character 3D, environment light, ray-traced renderer, puppet depth | Not started |
 | 15 | Tracking: face tracking with Slate's own model, roto propagation and freeze, object selection, every fill method | Not started |
