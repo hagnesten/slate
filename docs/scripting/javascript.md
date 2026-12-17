@@ -2,7 +2,7 @@
 
 Slate runs JavaScript (`.js`, `.jsx`) with its own engine, built into the program; V8, Node and ExtendScript are not used or needed. Scripts reach Slate two ways, and can mix them:
 
-- `app.project`, an object model shaped like After Effects' scripting API, so most AE scripts that build compositions, layers and keyframes run as they are
+- `app.project`, an object model shaped like After Effects' scripting API, so AE scripts that build compositions, import footage, add layers, effects, masks, text, keyframes, expressions and markers, read and write files and fill the render queue run as they are
 - `slate`, where every action in [the API reference](../api/actions.md) is a function that takes one object of arguments and returns an object
 
 ```js
@@ -27,20 +27,59 @@ Run it with `Slate --script titles.js`, or over MCP with `slate_run_script` and 
 
 | Object | What it has |
 | --- | --- |
-| `app` | `project`, `version`, `beginUndoGroup(name)`, `endUndoGroup()` |
-| `app.project` | `items`, `numItems`, `item(index)` (from 1), `activeItem` (the open composition or `null`) |
-| `app.project.items` | `addComp(name, width, height, pixelAspect, duration, frameRate)`, `length` |
-| `CompItem` | `name`, `width`, `height`, `duration`, `frameRate`, `time`, `numLayers`, `layers`, `layer(index or name)` (`null` when missing), `openInViewer()` |
-| `comp.layers` | `addSolid(color, name, width, height)` with color as `[r, g, b]` from 0 to 1, `addText(text)`, `addShape()`, `length` |
-| `Layer` | `name` (setting it renames the layer), `index`, `containingComp`, `transform`, `position`, `scale`, `rotation`, `opacity`, `anchorPoint`, `property(name)`, `remove()` |
-| `layer.transform` | `position`, `scale`, `rotation`, `opacity`, `anchorPoint`, `property(name)` |
-| `Property` | `value`, `valueAtTime(time)`, `setValue(value)`, `setValueAtTime(time, value)`, `setValuesAtTimes(times, values)`, `numKeys` |
+| `app` | `project`, `version`, `language`, `newProject()`, `open(file)`, `beginUndoGroup(name)`, `endUndoGroup()`, `purge()` |
+| `app.project` | `items` (also `items[index]` from 1), `numItems`, `item(index)`, `activeItem` (the open composition or `null`), `rootFolder`, `renderQueue`, `file`, `importFile(importOptions or file)`, `save(file)`, `close()`, `bitsPerChannel` |
+| `app.project.items` | `addComp(name, width, height, pixelAspect, duration, frameRate)`, `length`, `[index]` |
+| `CompItem` | `id`, `name`, `width`, `height`, `duration`, `frameRate`, `frameDuration`, `time`, `bgColor`, `workAreaStart`, `workAreaDuration`, `hideShyLayers`, `motionBlur`, `frameBlending`, `numLayers`, `layers`, `layer(index, name, or otherLayer and offset)` (`null` when missing), `markerProperty`, `openInViewer()`, `duplicate()`, `remove()`; every setting can be written |
+| `FootageItem` | `id`, `name`, `file`, `mainSource` (`file`, `isStill`, `nativeFrameRate`), `width`, `height`, `duration`, `frameRate`, `frameDuration`, `hasVideo`, `hasAudio`, `footageMissing`, `missingFootagePath`, `usedIn` |
+| `FolderItem` | `app.project.rootFolder`, with `items`, `numItems` and `item(index)` |
+| `ImportOptions` | `new ImportOptions(file)`, `file`, `importAs`, `canImportAs(type)` |
+| `comp.layers` | `add(footageOrComp)`, `addSolid(color, name, width, height)` with color as `[r, g, b]` from 0 to 1, `addText(textOrDocument)`, `addBoxText([width, height], text)`, `addShape()`, `addNull()`, `addCamera(name)`, `addLight(name)`, `byName(name)`, `precompose([index], name)`, `length`, `[index]` |
+| `Layer` | `id`, `name` (setting it renames the layer), `index`, `containingComp`, `source`, `parent` (settable, or `setParentWithJump(layer)`), `enabled`, `solo`, `shy`, `locked`, `label`, `inPoint`, `outPoint`, `startTime`, `threeDLayer`, `motionBlur`, `blendingMode` (with `BlendingMode`), `guideLayer`, `audioEnabled`, `effectsActive`, `preserveTransparency`, `collapseTransformation`, `nullLayer`, `adjustmentLayer`, `hasVideo`, `hasAudio`, `quality`; `transform`, `position`, `scale`, `rotation`, `opacity`, `anchorPoint`, `Effects`, `effect(name or index)`, `Masks`, `mask(name or index)`, `text`, `sourceText`, `property(name)`, `moveToBeginning()`, `moveToEnd()`, `moveBefore(layer)`, `moveAfter(layer)`, `duplicate()`, `remove()` |
+| `layer.transform` | `position`, `scale`, `rotation`, `xRotation`, `yRotation`, `zRotation`, `opacity`, `anchorPoint`, `property(name)` |
+| `Property` | `value`, `valueAtTime(time)`, `setValue(value)`, `setValueAtTime(time, value)`, `setValuesAtTimes(times, values)`, `numKeys`, `addKey(time)`, `removeKey(index)`, `keyTime(index)`, `keyValue(index)`, `nearestKeyIndex(time)`, `keyInInterpolationType(index)`, `keyOutInterpolationType(index)`, `setInterpolationTypeAtKey(index, in, out)` (with `KeyframeInterpolationType`), `expression` (read and write), `expressionEnabled`, `expressionError`, `propertyValueType`, `isTimeVarying`, `parentProperty`, `name`, `matchName` |
+| `layer.Effects` | `addProperty(name)` (AE match names such as `"ADBE Gaussian Blur 2"`, AE or Slate titles, or Slate names such as `gaussian_blur`), `canAddProperty(name)`, `property(name or index)`, `numProperties` |
+| `Effect` | `name`, `matchName` (Slate's effect name), `enabled`, `active`, `propertyIndex`, `numProperties`, `property(name or index)` giving a `Property` for each setting (AE names such as `"Blurriness"` are understood), `moveTo(index)`, `remove()` |
+| `layer.Masks` | `addProperty("Mask")`, `property(name or index)`, `numProperties` |
+| `MaskProperty` | `name`, `maskMode` (with `MaskMode`), `inverted`, `maskShape`, `maskFeather`, `maskOpacity`, `maskExpansion`, `property(name)` (`"ADBE Mask Shape"` and the others), `remove()` |
+| `Shape` | `vertices`, `inTangents`, `outTangents`, `closed`; `maskShape.value` reads one and `maskShape.setValue(shape)` writes it, turning a rectangle or ellipse mask into a path; `setValueAtTime(time, shape)` keys the path |
+| `TextDocument` | `text`, `fontSize`, `font`, `fillColor`, `strokeColor`, `strokeWidth`, `applyFill`, `applyStroke`, `justification` (with `ParagraphJustification`), `tracking`, `leading`, `fauxBold`, `underline`, `boxText`, `boxTextSize`; `layer.sourceText.value` gives one and `setValue(document)` writes it back |
+| `comp.markerProperty` | `numKeys`, `keyTime(index)`, `keyValue(index)` giving a `MarkerValue`, `setValueAtTime(time, new MarkerValue(comment))`, `removeKey(index)`, `nearestKeyIndex(time)` |
+| `app.project.renderQueue` | `items` with `add(comp)`, `numItems`, `item(index)`, `render()` (renders the queue and returns when it is done), `rendering`, `stopRendering()`, `pauseRendering(paused)` |
+| `RenderQueueItem` | `comp`, `status` (with `RQItemStatus`), `numOutputModules`, `outputModule(1)` with `file` (setting it picks where and, from the ending, how the job writes) and `format`, `remove()` |
+| `File` and `Folder` | `new File(path)` or `File(path)`: `name`, `fsName`, `path`, `parent`, `exists`, `length`, `open(mode)` with `"r"`, `"w"`, `"a"` and `"e"`, `read(chars)`, `readln()`, `write(...)`, `writeln(...)`, `eof`, `close()`, `copy(target)`, `remove()`; `new Folder(path)`: `exists`, `create()`, `getFiles(mask)` with a wildcard such as `"*.png"` or a test function |
 | `$` | `$.writeln(text)` prints a line, like ExtendScript's console |
 | `alert(text)` | prints the text; scripts never open windows |
 
-`property(name)` takes AE's display names (`"Position"`, `"Anchor Point"`) and match names (`"ADBE Position"`, `"ADBE Transform Group"`), in any case. Positions read back with three numbers, since every Slate layer can move in depth.
+```js
+const comp = app.project.items.addComp("Titles", 1920, 1080, 1, 6, 30);
+const glow = comp.layers.addSolid([0.95, 0.75, 0.2], "Glow", 900, 900);
+glow.Effects.addProperty("ADBE Gaussian Blur 2").property("Blurriness").setValue(60);
+const shape = new Shape();
+shape.vertices = [[450, 60], [840, 450], [450, 840], [60, 450]];
+glow.Masks.addProperty("Mask").maskShape.setValue(shape);
+const title = comp.layers.addText("Slate");
+const doc = title.sourceText.value;
+doc.fontSize = 220;
+doc.fauxBold = true;
+title.sourceText.setValue(doc);
+comp.markerProperty.setValueAtTime(1, new MarkerValue("Title in"));
+const job = app.project.renderQueue.items.add(comp);
+job.outputModule(1).file = new File("C:/renders/titles.mp4");
+```
 
-The whole run is one undo step whether or not the script calls `beginUndoGroup`. The object model is itself a JavaScript file built into Slate; an error inside it names the file `(ae)`.
+[Picture](../media/scripting_ae_model.png), [light](../media/scripting_ae_model_light.png): the script above, run from the Scripts panel.
+
+`property(name)` takes AE's display names (`"Position"`, `"Anchor Point"`, `"Effects"`, `"Masks"`, `"Source Text"`) and match names (`"ADBE Position"`, `"ADBE Transform Group"`, `"ADBE Effect Parade"`, `"ADBE Mask Parade"`), in any case. Positions read back with three numbers, since every Slate layer can move in depth. Layers are found by their id, so renaming or moving a layer keeps the objects a script holds working.
+
+Where Slate's model differs from After Effects:
+
+- Markers belong to compositions: `comp.markerProperty` holds them and `layer.marker` throws.
+- The project has no folders: `rootFolder` holds every item and `items.addFolder` throws.
+- `renderQueue.items.add(comp)` makes a job right away when Slate knows where to write (an output folder from `render_preset`, or a saved project); otherwise the item waits with `RQItemStatus.NEEDS_OUTPUT` until its output module's `file` is set, and `render()` refuses to start while one waits. Setting `file` moves the job to the end of the queue.
+- Files are read and written as UTF-8 text.
+
+The whole run is one undo step whether or not the script calls `beginUndoGroup`. The object model is itself a JavaScript file built into Slate (`src/script/js_ae`); an error inside it names the file `(ae)`.
 
 ## What works
 
@@ -146,4 +185,5 @@ The language menu is the `fx` button left of the inspector's expression editor: 
 
 These are part of the plan and not done:
 
-- the rest of AE's object model: footage and folder items, effects (`property("Effects")`), masks, text documents, markers and render queue
+- ScriptUI windows and dockable script panels (`new Window(...)`); scripts print with `console.log`, `$.writeln` or `alert` instead
+- project folders, which Slate's bin does not have yet

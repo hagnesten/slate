@@ -1,5 +1,7 @@
 #include "proof/js_proof/js_proof.h"
+#include "proof/matte_proof/matte_proof.h"
 #include "script/runner/runner.h"
+#include "output/queue/queue.h"
 #include "comp/project/project.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
@@ -442,4 +444,54 @@ bool proof::javascript_drives_the_ae_model ( ) {
 	comp::project_reset ( );
 
 	return ran && one_step;
+}
+
+bool proof::javascript_drives_the_whole_ae_model ( ) {
+	base::writer folder;
+	base::writer source;
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+	temp_path ( "slate_ae_model", folder );
+	source.add ( "const dir = '" );
+
+	for ( const char* at = folder.get ( ); *at; at++ )
+		source.letter ( *at == '\\' ? '/' : *at );
+
+	source.add ( "';\nconst folder = new Folder(dir);\nfolder.create();\nconst note = new File(folder.fsName + '/note.txt');\nnote.open('w');\nnote.writeln('first');\nnote.write('second');\nnote.close();\nnote.open('r');\nconst lines = [note.readln(), note.readln(), note.eof];\nnote.close();\n" );
+	source.add ( "console.log(folder.exists, note.exists, File(note.fsName).length, note.name, lines, folder.getFiles('*.txt').map((f) => f.name), note instanceof File);\n" );
+	source.add ( "const comp = app.project.items.addComp('Main', 320, 180, 1, 2, 30);\nconst back = comp.layers.addSolid([0, 0.5, 1], 'Back', 320, 180);\nslate.render_frame({ comp: 'Main', path: folder.fsName + '/dot.png' });\nconst picture = app.project.importFile(new ImportOptions(new File(folder.fsName + '/dot.png')));\n" );
+	source.add ( "console.log(picture.name, picture.width, picture.height, picture.typeName, picture instanceof FootageItem, picture.mainSource.isStill, app.project.numItems, app.project.items[1].name, app.project.item(2).file.name);\n" );
+	source.add ( "const placed = comp.layers.add(picture);\nplaced.name = 'Placed';\nconsole.log(placed.index, placed.source.name, comp.layer('Placed').hasVideo, comp.numLayers);\n" );
+	source.add ( "const blur = back.property('Effects').addProperty('ADBE Gaussian Blur 2');\nblur.property('Blurriness').setValue(12);\nconst slider = back.Effects.addProperty('Slider Control');\nslider.property('Slider').setValueAtTime(0, 0);\nslider.property('Slider').setValueAtTime(1, 10);\nslider.enabled = false;\n" );
+	source.add ( "console.log(back.Effects.numProperties, blur.name, blur.matchName, blur.property('Blurriness').value, slider.property(1).valueAtTime(0.5), slider.enabled, back.effect('Slider Control').propertyIndex);\n" );
+	source.add ( "const box = back.Masks.addProperty('Mask');\nbox.name = 'Box';\nbox.maskMode = MaskMode.SUBTRACT;\nbox.inverted = true;\nbox.maskFeather.setValue(6);\nconst shape = new Shape();\nshape.vertices = [[10, 10], [110, 10], [60, 90]];\nbox.maskShape.setValue(shape);\nconst read = back.mask('Box').maskShape.value;\n" );
+	source.add ( "console.log(back.Masks.numProperties, box.name, box.maskMode === MaskMode.SUBTRACT, box.inverted, box.maskFeather.value, read.vertices.length, read.vertices[2], read.closed);\n" );
+	source.add ( "const title = comp.layers.addText('Hello');\nconst doc = title.sourceText.value;\ndoc.text = 'Hi there';\ndoc.fontSize = 48;\ndoc.fillColor = [1, 0, 0];\ndoc.justification = ParagraphJustification.LEFT_JUSTIFY;\ndoc.fauxBold = true;\ntitle.property('Source Text').setValue(doc);\nconst again = title.text.sourceText.value;\n" );
+	source.add ( "console.log(title.name, again.text, again.fontSize, again.fillColor, again.justification === ParagraphJustification.LEFT_JUSTIFY, again.fauxBold, again instanceof TextDocument);\n" );
+	source.add ( "const fade = title.transform.opacity;\nfade.setValueAtTime(0, 0);\nfade.setValueAtTime(1, 100);\nfade.setInterpolationTypeAtKey(2, KeyframeInterpolationType.HOLD);\ntitle.position.expression = '[160, 90 + time * 10]';\n" );
+	source.add ( "console.log(fade.numKeys, fade.keyTime(2), fade.keyValue(2), fade.keyOutInterpolationType(2) === KeyframeInterpolationType.HOLD, fade.nearestKeyIndex(0.9), title.position.expressionEnabled, title.position.valueAtTime(1), title.position.expressionError === '');\n" );
+	source.add ( "title.enabled = false;\ntitle.shy = true;\ntitle.label = 3;\ntitle.inPoint = 0.5;\ntitle.outPoint = 1.5;\ntitle.blendingMode = BlendingMode.SCREEN;\ntitle.threeDLayer = true;\ntitle.parent = back;\n" );
+	source.add ( "console.log(title.enabled, title.shy, title.label, title.inPoint, title.outPoint, title.blendingMode, title.threeDLayer, title.parent.name);\n" );
+	source.add ( "title.moveToEnd();\nconst copy = back.duplicate();\nconsole.log(comp.layers.length, comp.layer(comp.numLayers).name, copy.name, copy.index, comp.layers[1].name, copy.Effects.numProperties);\ncopy.remove();\nconsole.log(comp.numLayers);\n" );
+	source.add ( "comp.name = 'Final';\ncomp.duration = 3;\ncomp.frameRate = 25;\ncomp.bgColor = [0.5, 0, 0];\ncomp.workAreaStart = 0.5;\ncomp.workAreaDuration = 1;\ncomp.time = 0.4;\n" );
+	source.add ( "console.log(comp.name, comp.duration, comp.frameRate, comp.frameDuration, comp.bgColor.map((v) => v.toFixed(2)), comp.workAreaStart, comp.workAreaDuration, comp.time, comp.layer(1).containingComp.name);\n" );
+	source.add ( "comp.markerProperty.setValueAtTime(1, new MarkerValue('Beat'));\ncomp.markerProperty.setValueAtTime(2, new MarkerValue('Drop'));\nconsole.log(comp.markerProperty.numKeys, comp.markerProperty.keyTime(2), comp.markerProperty.keyValue(1).comment, comp.markerProperty.nearestKeyIndex(1.8));\ncomp.markerProperty.removeKey(1);\nconsole.log(comp.markerProperty.numKeys);\n" );
+	source.add ( "const job = app.project.renderQueue.items.add(comp);\njob.outputModule(1).file = new File(folder.fsName + '/out.gif');\nconsole.log(app.project.renderQueue.numItems, job.status === RQItemStatus.QUEUED, job.outputModule(1).file.name, job.comp.name);\n" );
+	source.add ( "app.project.renderQueue.render();\nconsole.log(job.status === RQItemStatus.DONE, new File(folder.fsName + '/out.gif').exists);\nconsole.log([note, new File(folder.fsName + '/dot.png'), new File(folder.fsName + '/out.gif')].map((f) => f.remove()));" );
+
+	const char* expected = "true true 12 note.txt [ 'first', 'second', true ] [ 'note.txt' ] true\ndot.png 320 180 Footage true true 2 Main dot.png\n1 dot.png true 2\n2 Gaussian blur gaussian_blur 12 5 false 2\n1 Box true true 6 3 [ 60, 90 ] true\nHello Hi there 48 [ 1, 0, 0 ] true true true\n2 1 100 true 2 true [ 160, 100, 0 ] true\nfalse true 3 0.5 1.5 screen true Back\n4 Hello Back 2 2 Placed 2\n3\nFinal 3 25 0.04 [ '0.50', '0.00', '0.00' ] 0.5 1 0.4 Final\n2 2 Beat 2\n1\n1 true out.gif Final\ntrue true\n[ true, true, true ]\n";
+	bool ran = js_gives ( source.get ( ), expected );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	bool foldered = js_fails_with ( "app.project.items.addFolder('Bin')", "no folders yet" );
+	bool marked = js_fails_with ( "const c = app.project.items.addComp('C', 64, 64, 1, 1, 10);\nc.layers.addSolid([1, 1, 1], 'S').marker", "markers on compositions" );
+	bool waiting = js_fails_with ( "const c = app.project.items.addComp('D', 64, 64, 1, 1, 10);\nconst item = app.project.renderQueue.items.add(c);\nconsole.log(item.status === RQItemStatus.NEEDS_OUTPUT ? 'needs' : 'set');\napp.project.renderQueue.render()", "has no output file yet" );
+
+	comp::project_reset ( );
+	output::queue_reset ( );
+
+	return ran && foldered && marked && waiting;
 }

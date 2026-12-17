@@ -281,6 +281,7 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_runs_programs", javascript_runs_programs },
 	{ "javascript_reports_errors", javascript_reports_errors },
 	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },
+	{ "javascript_drives_the_whole_ae_model", javascript_drives_the_whole_ae_model },
 	{ "javascript_runs_regular_expressions", javascript_runs_regular_expressions },
 	{ "javascript_runs_maps_sets_and_patterns", javascript_runs_maps_sets_and_patterns },
 	{ "javascript_keeps_dates", javascript_keeps_dates },
