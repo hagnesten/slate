@@ -135,14 +135,24 @@ void workbench::dock_grips ( studio::workspace_plan& plan, draw::rect whole, dra
 			studio::motion_snap ( studio::stage_motion ( studio::stage_id ( "bottom", id ), 0.0f ), base::round ( whole.h * plan.bottom_share / 4.0f ) * 4.0f );
 		}
 
-		if ( !hot )
+		float lit = studio::stage_fade ( studio::stage_id ( "lit", grip_ids [ i ] ), hot );
+
+		if ( lit <= 0.0f )
 			continue;
 
 		if ( i == 2 )
-			draw::fill ( target, draw::rect { low.x, low.y - 1.0f, low.w, 2.0f }, studio::ink ( studio::tone::ACCENT ) );
+			draw::fill ( target, draw::rect { low.x, low.y - 1.0f, low.w, 2.0f }, studio::ink ( studio::tone::ACCENT, lit ) );
 		else
-			draw::fill ( target, draw::rect { grips [ i ].x + reach - 1.0f, grips [ i ].y, 2.0f, grips [ i ].h }, studio::ink ( studio::tone::ACCENT ) );
+			draw::fill ( target, draw::rect { grips [ i ].x + reach - 1.0f, grips [ i ].y, 2.0f, grips [ i ].h }, studio::ink ( studio::tone::ACCENT, lit ) );
 	}
+}
+
+void workbench::dock_aim_rest ( int32_t keep ) {
+	uint64_t id = studio::stage_id ( "aim", studio::stage_id ( "dock_move" ) );
+
+	for ( int32_t i = 0; i < studio::dock_slot_count; i++ )
+		if ( i != keep )
+			studio::motion_snap ( studio::stage_motion ( studio::stage_id ( static_cast < int64_t > ( i ), id ), 0.0f ), 0.0f );
 }
 
 void workbench::dock_moves ( studio::workspace active, const draw::rect* slots ) {
@@ -166,6 +176,7 @@ void workbench::dock_moves ( studio::workspace active, const draw::rect* slots )
 	}
 
 	if ( holding < 0 ) {
+		dock_aim_rest ( -1 );
 		dock_now = dock_state ( );
 
 		return;
@@ -189,14 +200,18 @@ void workbench::dock_moves ( studio::workspace active, const draw::rect* slots )
 
 	studio::view_kind carried = studio::workspace_slot ( plan, static_cast < studio::dock_slot > ( holding ) );
 
+	dock_aim_rest ( dock_now.aiming );
+
 	if ( dock_now.aiming >= 0 ) {
 		draw::rect aim = slots [ dock_now.aiming ];
 		base::writer words;
 
-		draw::fill ( target, aim, studio::ink ( studio::tone::ACCENT, 0.12f ) );
-		draw::outline_round ( target, aim, studio::px ( studio::radius_control ), 2.0f, studio::ink ( studio::tone::ACCENT ) );
+		float lit = studio::stage_arrive ( studio::stage_id ( static_cast < int64_t > ( dock_now.aiming ), studio::stage_id ( "aim", id ) ), studio::motion_quick );
+
+		draw::fill ( target, aim, studio::ink ( studio::tone::ACCENT, 0.12f * lit ) );
+		draw::outline_round ( target, aim, studio::px ( studio::radius_control ), 2.0f, studio::ink ( studio::tone::ACCENT, lit ) );
 		words.add ( "Put " ).add ( studio::view_title ( carried ) ).add ( " here" );
-		studio::label ( studio::center_in ( aim, aim.w, studio::px ( studio::row_default ) ), words.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK ), studio::align::CENTER );
+		studio::label ( studio::center_in ( aim, aim.w, studio::px ( studio::row_default ) ), words.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK, lit ), studio::align::CENTER );
 	}
 
 	if ( !mouse.released )

@@ -28,6 +28,8 @@ namespace workbench {
 
 	void dock_grips ( studio::workspace_plan& plan, draw::rect whole, draw::rect west, draw::rect east, draw::rect low, float most_side );
 
+	void dock_aim_rest ( int32_t keep );
+
 	void dock_moves ( studio::workspace active, const draw::rect* slots );
 
 	void dock_draw ( studio::workspace active, draw::rect area );
