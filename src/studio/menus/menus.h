@@ -8,6 +8,7 @@ namespace studio {
 
 	struct menus_state {
 		int32_t open = -1;
+		int32_t shown = -1;
 		draw::rect anchor;
 		const char* names [ menu_room ] = { };
 		int32_t count = 0;
@@ -26,6 +27,8 @@ namespace studio {
 	float menus_width ( );
 
 	void menus_bar ( draw::rect& room );
+
+	void menus_list ( draw::rect window, const char* name, float seen, bool live );
 
 	void menus_draw ( draw::rect window );
 }

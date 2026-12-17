@@ -5,6 +5,7 @@
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
 #include "studio/widgets/tool/tool.h"
+#include "studio/tips/tips.h"
 #include "studio/widgets/label/label.h"
 #include "actions/registry/registry.h"
 #include "draw/blend/blend.h"
@@ -18,6 +19,8 @@
 const char* const workbench::timeline_matte_names [ timeline_matte_count ] = { "No matte", "Alpha", "Alpha inv", "Luma", "Luma inv" };
 
 const char* const workbench::timeline_matte_modes [ timeline_matte_count ] = { "", "alpha", "alpha_inverted", "luma", "luma_inverted" };
+
+const char* const workbench::timeline_switch_hints [ timeline_switch_count ] = { "Shy", "Collapse transformations", "Quality", "Effects", "Frame blending", "Motion blur", "Adjustment layer", "3D layer" };
 
 bool workbench::timeline_layer_flag ( const comp::layer& each, const char* key, bool value ) {
 	base::json args;
@@ -123,7 +126,7 @@ void workbench::timeline_columns_header ( comp::composition& in, draw::rect area
 			bool master = ( i == 0 && in.hide_shy ) || ( i == 4 && !in.blend_on ) || ( i == 5 && !in.blur_on );
 
 			if ( i == 0 || i == 4 || i == 5 ) {
-				if ( studio::tool ( studio::stage_id ( static_cast < int64_t > ( i ), studio::stage_id ( "timeline_master" ) ), cell, marks [ i ], studio::ink ( master ? studio::tone::ACCENT : studio::tone::INK_FAINT ) ) ) {
+				if ( studio::tool ( studio::stage_id ( static_cast < int64_t > ( i ), studio::stage_id ( "timeline_master" ) ), cell, marks [ i ], studio::ink ( master ? studio::tone::ACCENT : studio::tone::INK_FAINT ), i == 0 ? "Hide shy layers" : i == 4 ? "Frame blending for the composition" : "Motion blur for the composition" ) ) {
 					base::json args;
 					base::json result;
 					base::writer error;
@@ -137,6 +140,7 @@ void workbench::timeline_columns_header ( comp::composition& in, draw::rect area
 				continue;
 			}
 
+			studio::tip ( studio::stage_id ( static_cast < int64_t > ( i ), studio::stage_id ( "timeline_master" ) ), cell, timeline_switch_hints [ i ] );
 			draw::icon_draw ( *studio::stage_now.target, marks [ i ], cell.x + base::floor ( ( cell.w - studio::px ( 14.0f ) ) * 0.5f ), cell.y + base::floor ( ( cell.h - studio::px ( 14.0f ) ) * 0.5f ), studio::px ( 14.0f ), studio::ink ( studio::tone::INK_FAINT ) );
 		}
 	} else {
@@ -166,7 +170,7 @@ void workbench::timeline_switches ( comp::composition& in, comp::layer& each, dr
 		draw::icon mark = i == 2 ? ( on ? draw::icon::QUALITY_BEST : draw::icon::QUALITY_DRAFT ) : marks [ i ];
 		bool lit = i == 2 ? true : on;
 
-		if ( studio::tool ( studio::stage_id ( static_cast < int64_t > ( i ), id ), cell, mark, studio::ink ( lit ? studio::tone::INK_SOFT : studio::tone::INK_FAINT, lit ? 1.0f : 0.35f ) ) ) {
+		if ( studio::tool ( studio::stage_id ( static_cast < int64_t > ( i ), id ), cell, mark, studio::ink ( lit ? studio::tone::INK_SOFT : studio::tone::INK_FAINT, lit ? 1.0f : 0.35f ), timeline_switch_hints [ i ] ) ) {
 			timeline_switch_flip ( in, each, i );
 
 			return;

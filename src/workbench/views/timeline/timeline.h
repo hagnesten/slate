@@ -23,6 +23,8 @@ namespace workbench {
 		float down = 0.0f;
 		float across = 0.0f;
 		float zoom = 1.0f;
+		float zoom_under = 0.0f;
+		float zoom_seconds = 0.0f;
 		double start = -1.0;
 		draw::rect shown;
 		base::list < uint64_t > open;
@@ -37,6 +39,9 @@ namespace workbench {
 		base::text express_property;
 		base::list < timeline_line > lines;
 		base::text only;
+		base::list < float > places;
+		base::list < uint64_t > placed;
+		base::list < uint64_t > placed_before;
 	};
 
 	constexpr float timeline_names_width = 304.0f;
@@ -60,6 +65,8 @@ namespace workbench {
 	void timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect columns, draw::rect parent, draw::rect lane, float pixels_per_second );
 
 	float timeline_left_width ( );
+
+	float timeline_line_place ( const comp::composition& in, const timeline_line& line, float rest );
 
 	void timeline_view ( draw::rect area );
 }

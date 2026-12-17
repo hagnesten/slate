@@ -477,6 +477,7 @@ SOURCES = \
 	src/proof/speech_proof/speech_proof.cpp \
 	src/proof/stream_proof/stream_proof.cpp \
 	src/proof/studio_proof/studio_proof.cpp \
+	src/proof/motion_proof/motion_proof.cpp \
 	src/proof/svg_proof/svg_proof.cpp \
 	src/proof/text_proof/text_proof.cpp \
 	src/proof/viewer_proof/viewer_proof.cpp \
@@ -566,6 +567,8 @@ SOURCES = \
 	src/studio/layout/layout.cpp \
 	src/studio/menus/menus.cpp \
 	src/studio/motion/motion.cpp \
+	src/studio/veil/veil.cpp \
+	src/studio/tips/tips.cpp \
 	src/studio/panel_actions/panel_actions.cpp \
 	src/studio/preview_actions/preview_actions.cpp \
 	src/studio/record/record.cpp \
@@ -1104,6 +1107,7 @@ HEADERS = \
 	src/proof/speech_proof/speech_proof.h \
 	src/proof/stream_proof/stream_proof.h \
 	src/proof/studio_proof/studio_proof.h \
+	src/proof/motion_proof/motion_proof.h \
 	src/proof/svg_proof/svg_proof.h \
 	src/proof/text_proof/text_proof.h \
 	src/proof/viewer_proof/viewer_proof.h \
@@ -1200,6 +1204,8 @@ HEADERS = \
 	src/studio/layout/layout.h \
 	src/studio/menus/menus.h \
 	src/studio/motion/motion.h \
+	src/studio/veil/veil.h \
+	src/studio/tips/tips.h \
 	src/studio/panel_actions/panel_actions.h \
 	src/studio/preview_actions/preview_actions.h \
 	src/studio/record/record.h \

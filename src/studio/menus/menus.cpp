@@ -4,6 +4,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -72,20 +73,48 @@ void studio::menus_bar ( draw::rect& room ) {
 		else if ( menus_now.open >= 0 && !open && stage_over ( face ) && stage_now.held == 0 )
 			menus_now.open = i;
 
-		if ( menus_now.open == i && !open )
-			motion_snap ( stage_motion ( stage_id ( menus_now.names [ i ], stage_id ( "menus_list" ) ), 0.0f ), 0.0f );
-
 		if ( menus_now.open == i )
 			menus_now.anchor = face;
 	}
 }
 
 void studio::menus_draw ( draw::rect window ) {
-	if ( menus_now.open < 0 || !stage_now.target )
+	if ( !stage_now.target )
 		return;
 
+	bool live = menus_now.open >= 0;
+	motion_value& drop = stage_motion ( stage_id ( "menus_drop" ), 0.0f );
+
+	if ( live )
+		menus_now.shown = menus_now.open;
+
+	motion_aim ( drop, live ? 1.0f : 0.0f, motion_quick );
+
+	float seen = motion_read ( drop );
+
+	if ( menus_now.shown < 0 || menus_now.shown >= menus_now.count || ( !live && seen <= 0.0f ) ) {
+		menus_now.shown = -1;
+
+		if ( !live )
+			menus_now.group = nullptr;
+
+		return;
+	}
+
+	pointer real = stage_now.mouse;
+
+	if ( !live ) {
+		stage_now.mouse.inside = false;
+		stage_now.mouse.pressed = false;
+		stage_now.mouse.released = false;
+	}
+
+	menus_list ( window, menus_now.names [ menus_now.shown ], seen, live );
+	stage_now.mouse = real;
+}
+
+void studio::menus_list ( draw::rect window, const char* name, float seen, bool live ) {
 	draw::surface& target = *stage_now.target;
-	const char* name = menus_now.names [ menus_now.open ];
 	uint64_t id = stage_id ( name, stage_id ( "menus_list" ) );
 	float tall = px ( 28.0f );
 	float pad = px ( 4.0f );
@@ -112,11 +141,7 @@ void studio::menus_draw ( draw::rect window ) {
 		rows++;
 	}
 
-	motion_value& drop = stage_motion ( id, 0.0f );
-
-	motion_aim ( drop, 1.0f, motion_quick );
-
-	float slide = base::round ( ( 1.0f - motion_read ( drop ) ) * px ( 4.0f ) );
+	float slide = live ? base::round ( ( 1.0f - seen ) * px ( 4.0f ) ) : 0.0f;
 	float top = menus_now.anchor.y + menus_now.anchor.h + px ( 4.0f );
 	int32_t fit = base::most ( static_cast < int32_t > ( ( window.y + window.h - top - px ( 8.0f ) - pad * 2.0f ) / tall ), 1 );
 	int32_t columns = base::most ( ( rows + fit - 1 ) / fit, 1 );
@@ -129,6 +154,7 @@ void studio::menus_draw ( draw::rect window ) {
 	draw::rect side { 0.0f, 0.0f, 0.0f, 0.0f };
 	int32_t index = 0;
 
+	veil_begin ( panel, seen );
 	draw::fill_round ( target, panel, px ( radius_panel ), ink ( tone::PANEL ) );
 	draw::outline_round ( target, panel, px ( radius_panel ), 1.0f, ink ( tone::LINE ) );
 
@@ -165,6 +191,8 @@ void studio::menus_draw ( draw::rect window ) {
 			picked = &each;
 	}
 
+	veil_end ( seen );
+
 	if ( menus_now.group && side_rows > 0 ) {
 		float side_tall = tall * static_cast < float > ( side_rows ) + pad * 2.0f;
 		float side_x = panel.x + panel.w + px ( 4.0f ) + side_wide > window.x + window.w ? panel.x - side_wide - px ( 4.0f ) : panel.x + panel.w + px ( 4.0f );
@@ -175,6 +203,7 @@ void studio::menus_draw ( draw::rect window ) {
 
 		draw::rect side_inner = draw::inset ( side, pad );
 
+		veil_begin ( side, seen );
 		draw::fill_round ( target, side, px ( radius_panel ), ink ( tone::PANEL ) );
 		draw::outline_round ( target, side, px ( radius_panel ), 1.0f, ink ( tone::LINE ) );
 
@@ -191,15 +220,18 @@ void studio::menus_draw ( draw::rect window ) {
 			if ( stage_pressed ( row_id, row ) )
 				picked = &each;
 		}
+
+		veil_end ( seen );
 	}
+
+	if ( !live )
+		return;
 
 	if ( picked ) {
 		base::json none;
 
 		none.kind = base::json_kind::OBJECT;
 		menus_now.open = -1;
-		menus_now.group = nullptr;
-		motion_snap ( drop, 0.0f );
 
 		if ( command_needs_input ( *picked ) )
 			finder_ask ( *picked );
@@ -209,9 +241,6 @@ void studio::menus_draw ( draw::rect window ) {
 		return;
 	}
 
-	if ( stage_key ( host::key::ESCAPE ) || ( stage_now.mouse.pressed && !stage_over ( panel ) && !stage_over ( side ) && !stage_over ( menus_now.anchor ) ) ) {
+	if ( stage_key ( host::key::ESCAPE ) || ( stage_now.mouse.pressed && !stage_over ( panel ) && !stage_over ( side ) && !stage_over ( menus_now.anchor ) ) )
 		menus_now.open = -1;
-		menus_now.group = nullptr;
-		motion_snap ( drop, 0.0f );
-	}
 }

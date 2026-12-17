@@ -70,19 +70,44 @@ bool workbench::viewer_tool_choose ( const char* name ) {
 	return false;
 }
 
-float workbench::viewer_tools_bar ( draw::rect row ) {
-	float x = row.x + studio::px ( 8.0f );
+int32_t workbench::viewer_tools_rows ( float width ) {
+	float left = studio::px ( 8.0f );
+	float x = left;
+	int32_t rows = 1;
+
+	for ( const viewer_tool_button& each : viewer_tool_buttons ) {
+		float wide = studio::button_width ( each.label );
+
+		if ( x + wide > width - studio::px ( 8.0f ) && x > left ) {
+			x = left;
+			rows++;
+		}
+
+		x += wide + studio::px ( 4.0f );
+	}
+
+	return rows;
+}
+
+void workbench::viewer_tools_bar ( draw::rect area ) {
+	float left = area.x + studio::px ( 8.0f );
+	float x = left;
+	float y = area.y;
+	float row = studio::px ( viewer_tools_height );
 	float tall = studio::px ( 24.0f );
 	uint64_t id = studio::stage_id ( "viewer_tools" );
 
 	for ( const viewer_tool_button& each : viewer_tool_buttons ) {
 		float wide = studio::button_width ( each.label );
-		draw::rect box { x, row.y + ( row.h - tall ) * 0.5f, wide, tall };
 		uint64_t button_id = studio::stage_id ( each.name, id );
 		bool lit = viewer_tool_lit ( each );
 
-		if ( box.x + box.w > row.x + row.w )
-			break;
+		if ( x + wide > area.x + area.w - studio::px ( 8.0f ) && x > left ) {
+			x = left;
+			y += row;
+		}
+
+		draw::rect box { x, y + base::floor ( ( row - tall ) * 0.5f ), wide, tall };
 
 		studio::stage_mark ( button_id, box );
 
@@ -91,8 +116,6 @@ float workbench::viewer_tools_bar ( draw::rect row ) {
 
 		x += wide + studio::px ( 4.0f );
 	}
-
-	return x - row.x;
 }
 
 void workbench::viewer_tools_add ( const char* action, base::json& args, const char* layer, float x, float y ) {

@@ -37,7 +37,7 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	draw::surface& target = *studio::stage_now.target;
 	uint64_t id = studio::stage_id ( path, studio::stage_id ( static_cast < int64_t > ( on.id ), studio::stage_id ( "inspector_property" ) ) );
 	draw::rect cells = row;
-	draw::rect key = studio::cut_left ( cells, studio::px ( 36.0f ) );
+	draw::rect key = studio::cut_left ( cells, studio::px ( 40.0f ) );
 	bool keyed_here = comp::property_key_at ( which, in.time ) >= 0;
 	int32_t shown = which.size == 3 && !on.deep ? 2 : which.size;
 	float wide = studio::px ( 64.0f );
@@ -57,9 +57,9 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 	for ( int32_t i = 1; !label && which.name.get ( ) [ i ]; i++ )
 		title.letter ( which.name.get ( ) [ i ] == '_' ? ' ' : which.name.get ( ) [ i ] );
 	key.x += studio::px ( 4.0f );
-	key.w -= studio::px ( 4.0f );
+	key.w -= studio::px ( 8.0f );
 
-	if ( studio::tool ( studio::stage_id ( "key", id ), key, draw::icon::KEY, studio::ink ( keyed_here ? studio::tone::ACCENT : which.keys.empty ( ) ? studio::tone::INK_FAINT : studio::tone::INK_SOFT ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "key", id ), key, draw::icon::KEY, studio::ink ( keyed_here ? studio::tone::ACCENT : which.keys.empty ( ) ? studio::tone::INK_FAINT : studio::tone::INK_SOFT ), keyed_here ? "Remove keyframe" : "Add keyframe" ) ) {
 		base::json args;
 		base::json result;
 		base::writer error;
@@ -561,16 +561,26 @@ int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall,
 	if ( studio::button ( id, box, value, inspector_now.picking == id ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
 		inspector_now.picking = inspector_now.picking == id ? 0 : id;
 
-	if ( inspector_now.picking != id )
+	bool open = inspector_now.picking == id;
+	float share = studio::stage_fade ( studio::stage_id ( "open", id ), open, studio::motion_normal );
+
+	if ( !open && share <= 0.0f )
 		return -1;
 
 	int32_t across = 3;
 	float gap = studio::px ( 4.0f );
 	float cell_wide = base::floor ( ( words.w - gap * static_cast < float > ( across - 1 ) ) / static_cast < float > ( across ) );
 	float cell_tall = tall - studio::px ( 4.0f );
+	float whole = ( cell_tall + gap ) * static_cast < float > ( ( count + across - 1 ) / across ) + gap;
+	draw::surface& target = *studio::stage_now.target;
+	draw::rect kept = target.clip;
+	draw::rect room = studio::cut_top ( column, base::round ( whole * share ) );
+	draw::rect grid { room.x, room.y, room.w, whole };
+
+	target.clip = draw::overlap ( kept, room );
 
 	for ( int32_t i = 0; i < count; i += across ) {
-		draw::rect line = studio::cut_top ( column, cell_tall + gap );
+		draw::rect line = studio::cut_top ( grid, cell_tall + gap );
 
 		for ( int32_t k = 0; k < across && i + k < count; k++ ) {
 			draw::rect cell { words.x + ( cell_wide + gap ) * static_cast < float > ( k ), line.y, cell_wide, cell_tall };
@@ -587,7 +597,10 @@ int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall,
 		}
 	}
 
-	studio::cut_top ( column, gap );
+	target.clip = kept;
+
+	if ( !open )
+		return -1;
 
 	if ( picked >= 0 )
 		inspector_now.picking = 0;

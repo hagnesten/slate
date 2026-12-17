@@ -555,7 +555,7 @@ void workbench::timeline_property_row ( comp::composition& in, const timeline_li
 
 	draw::rect watch = studio::cut_left ( cells, studio::px ( 20.0f ) );
 
-	if ( studio::tool ( studio::stage_id ( "watch", id ), watch, draw::icon::STOPWATCH, studio::ink ( keyed ? studio::tone::ACCENT : studio::tone::INK_FAINT ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "watch", id ), watch, draw::icon::STOPWATCH, studio::ink ( keyed ? studio::tone::ACCENT : studio::tone::INK_FAINT ), keyed ? "Stop animating" : "Animate" ) ) {
 		timeline_stopwatch ( in, line, *which );
 
 		return;
@@ -597,16 +597,16 @@ void workbench::timeline_property_row ( comp::composition& in, const timeline_li
 		draw::rect back = studio::cut_left ( navigator, studio::px ( 18.0f ) );
 		draw::rect mark = studio::cut_left ( navigator, studio::px ( 18.0f ) );
 
-		if ( studio::tool ( studio::stage_id ( "key_back", id ), back, draw::icon::KEY_PREV, studio::ink ( studio::tone::INK_SOFT ) ) )
+		if ( studio::tool ( studio::stage_id ( "key_back", id ), back, draw::icon::KEY_PREV, studio::ink ( studio::tone::INK_SOFT ), "Previous keyframe" ) )
 			timeline_key_step ( in, *which, -1 );
 
-		if ( studio::tool ( studio::stage_id ( "key_here", id ), mark, draw::icon::KEY, studio::ink ( here ? studio::tone::ACCENT : studio::tone::INK_FAINT ) ) ) {
+		if ( studio::tool ( studio::stage_id ( "key_here", id ), mark, draw::icon::KEY, studio::ink ( here ? studio::tone::ACCENT : studio::tone::INK_FAINT ), here ? "Remove keyframe" : "Add keyframe" ) ) {
 			timeline_key_toggle ( in, line, *which );
 
 			return;
 		}
 
-		if ( studio::tool ( studio::stage_id ( "key_ahead", id ), navigator, draw::icon::KEY_NEXT, studio::ink ( studio::tone::INK_SOFT ) ) )
+		if ( studio::tool ( studio::stage_id ( "key_ahead", id ), navigator, draw::icon::KEY_NEXT, studio::ink ( studio::tone::INK_SOFT ), "Next keyframe" ) )
 			timeline_key_step ( in, *which, 1 );
 	}
 

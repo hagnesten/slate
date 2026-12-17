@@ -3,6 +3,7 @@
 #include "proof/media_proof/media_proof.h"
 #include "proof/studio_proof/studio_proof.h"
 #include "proof/workbench_proof/workbench_proof.h"
+#include "proof/motion_proof/motion_proof.h"
 #include "proof/comp_proof/comp_proof.h"
 #include "proof/beat_proof/beat_proof.h"
 #include "proof/draw_proof/draw_proof.h"
@@ -121,6 +122,10 @@ const proof::entry proof::entries [ ] = {
 	{ "views_edit_the_project", views_edit_the_project },
 	{ "lists_scroll_with_wheel_and_bar", lists_scroll_with_wheel_and_bar },
 	{ "state_changes_land_on_rest", state_changes_land_on_rest },
+	{ "overlays_fade_and_land", overlays_fade_and_land },
+	{ "timeline_rows_reflow_and_land", timeline_rows_reflow_and_land },
+	{ "inspector_pickers_reveal_and_land", inspector_pickers_reveal_and_land },
+	{ "tips_wait_then_fade", tips_wait_then_fade },
 	{ "json_round_trips", json_round_trips },
 	{ "json_rejects_bad_text", json_rejects_bad_text },
 	{ "keyframes_interpolate", keyframes_interpolate },

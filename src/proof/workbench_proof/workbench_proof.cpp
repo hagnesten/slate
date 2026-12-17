@@ -140,9 +140,11 @@ bool proof::timeline_twirls_and_switches_by_hand ( ) {
 	float name_w = studio::px ( workbench::timeline_names_width );
 	float columns_w = studio::px ( workbench::timeline_columns_width );
 	float cell = studio::px ( workbench::timeline_switch_width );
+	studio::motion_level level = studio::motion_shared.level;
 
 	comp::project_reset ( );
 	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
 	workbench::timeline_now = workbench::timeline_state { };
 	studio::frame_now.active = studio::workspace::EDIT;
 	draw::surface_size ( page, 1920, 1080 );
@@ -250,6 +252,7 @@ bool proof::timeline_twirls_and_switches_by_hand ( ) {
 
 	workbench::timeline_now = workbench::timeline_state { };
 	studio::stage_forget ( );
+	studio::motion_shared.level = level;
 	studio::frame_now = kept;
 	comp::project_reset ( );
 
@@ -439,9 +442,11 @@ bool proof::inspector_pickers_set_blend_and_matte ( ) {
 	studio::frame_state kept = studio::frame_now;
 	draw::surface page;
 	base::writer out;
+	studio::motion_level level = studio::motion_shared.level;
 
 	comp::project_reset ( );
 	studio::stage_forget ( );
+	studio::motion_shared.level = studio::motion_level::OFF;
 	studio::frame_now.active = studio::workspace::EDIT;
 	workbench::inspector_now = workbench::inspector_state { };
 	draw::surface_size ( page, 1920, 1080 );
@@ -515,6 +520,7 @@ bool proof::inspector_pickers_set_blend_and_matte ( ) {
 	bool luma = top && top->matte_mode.is ( "luma" );
 
 	studio::stage_forget ( );
+	studio::motion_shared.level = level;
 	studio::frame_now = kept;
 	workbench::inspector_now.picking = 0;
 	comp::project_reset ( );

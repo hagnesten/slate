@@ -195,7 +195,7 @@ void workbench::bin_view ( draw::rect area ) {
 	const char* working = media::spaces [ comp::project_now.working ].title;
 	bool roomy = buttons.w >= studio::button_width ( working, draw::icon::COLOR ) + studio::button_width ( "New composition", draw::icon::PLUS ) + studio::px ( 8.0f );
 	draw::rect space = studio::cut_right ( buttons, roomy ? studio::button_width ( working, draw::icon::COLOR ) : buttons.h );
-	bool pressed = roomy ? studio::button ( studio::stage_id ( "working", id ), space, working, studio::button_kind::PLAIN, draw::icon::COLOR ) : studio::tool ( studio::stage_id ( "working", id ), space, draw::icon::COLOR, studio::ink ( studio::tone::INK_SOFT ) );
+	bool pressed = roomy ? studio::button ( studio::stage_id ( "working", id ), space, working, studio::button_kind::PLAIN, draw::icon::COLOR ) : studio::tool ( studio::stage_id ( "working", id ), space, draw::icon::COLOR, studio::ink ( studio::tone::INK_SOFT ), working );
 
 	studio::cut_right ( buttons, studio::px ( 8.0f ) );
 

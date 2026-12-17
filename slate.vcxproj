@@ -464,6 +464,7 @@
     <ClCompile Include="src\proof\speech_proof\speech_proof.cpp" />
     <ClCompile Include="src\proof\stream_proof\stream_proof.cpp" />
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp" />
+    <ClCompile Include="src\proof\motion_proof\motion_proof.cpp" />
     <ClCompile Include="src\proof\svg_proof\svg_proof.cpp" />
     <ClCompile Include="src\proof\text_proof\text_proof.cpp" />
     <ClCompile Include="src\proof\viewer_proof\viewer_proof.cpp" />
@@ -553,6 +554,8 @@
     <ClCompile Include="src\studio\layout\layout.cpp" />
     <ClCompile Include="src\studio\menus\menus.cpp" />
     <ClCompile Include="src\studio\motion\motion.cpp" />
+    <ClCompile Include="src\studio\veil\veil.cpp" />
+    <ClCompile Include="src\studio\tips\tips.cpp" />
     <ClCompile Include="src\studio\panel_actions\panel_actions.cpp" />
     <ClCompile Include="src\studio\preview_actions\preview_actions.cpp" />
     <ClCompile Include="src\studio\record\record.cpp" />
@@ -1091,6 +1094,7 @@
     <ClInclude Include="src\proof\speech_proof\speech_proof.h" />
     <ClInclude Include="src\proof\stream_proof\stream_proof.h" />
     <ClInclude Include="src\proof\studio_proof\studio_proof.h" />
+    <ClInclude Include="src\proof\motion_proof\motion_proof.h" />
     <ClInclude Include="src\proof\svg_proof\svg_proof.h" />
     <ClInclude Include="src\proof\text_proof\text_proof.h" />
     <ClInclude Include="src\proof\viewer_proof\viewer_proof.h" />
@@ -1187,6 +1191,8 @@
     <ClInclude Include="src\studio\layout\layout.h" />
     <ClInclude Include="src\studio\menus\menus.h" />
     <ClInclude Include="src\studio\motion\motion.h" />
+    <ClInclude Include="src\studio\veil\veil.h" />
+    <ClInclude Include="src\studio\tips\tips.h" />
     <ClInclude Include="src\studio\panel_actions\panel_actions.h" />
     <ClInclude Include="src\studio\preview_actions\preview_actions.h" />
     <ClInclude Include="src\studio\record\record.h" />

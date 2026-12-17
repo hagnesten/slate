@@ -31,5 +31,9 @@ namespace studio {
 
 	void finder_accept ( const actions::action* chosen );
 
+	void finder_mark ( draw::rect rows, float tall, int32_t chosen );
+
+	void finder_list ( draw::rect window, float fade, bool live );
+
 	void finder_draw ( draw::rect window );
 }

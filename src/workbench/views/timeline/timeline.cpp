@@ -26,16 +26,24 @@ workbench::timeline_state workbench::timeline_now;
 void workbench::timeline_zoom ( draw::rect view, float fit ) {
 	const studio::pointer& mouse = studio::stage_now.mouse;
 
-	if ( !mouse.wheel_ctrl || mouse.wheel == 0.0f || !studio::stage_over ( view ) )
+	studio::motion_value& ease = studio::stage_motion ( studio::stage_id ( "timeline_zoom" ), timeline_now.zoom );
+
+	if ( !ease.moving && ease.now != timeline_now.zoom )
+		studio::motion_snap ( ease, timeline_now.zoom );
+
+	if ( mouse.wheel_ctrl && mouse.wheel != 0.0f && studio::stage_over ( view ) ) {
+		timeline_now.zoom_under = mouse.x - view.x;
+		timeline_now.zoom_seconds = ( timeline_now.zoom_under + timeline_now.across ) / ( fit * timeline_now.zoom );
+		studio::motion_aim ( ease, base::clamp ( ease.to * base::power ( 1.25f, mouse.wheel ), 1.0f, timeline_zoom_most ), studio::motion_quick );
+	}
+
+	float next = studio::motion_read ( ease );
+
+	if ( next == timeline_now.zoom )
 		return;
 
-	float before = timeline_now.zoom;
-	float after = base::clamp ( before * base::power ( 1.25f, mouse.wheel ), 1.0f, timeline_zoom_most );
-	float under = mouse.x - view.x;
-	float seconds = ( under + timeline_now.across ) / ( fit * before );
-
-	timeline_now.zoom = after;
-	timeline_now.across = base::most ( base::round ( seconds * fit * after - under ), 0.0f );
+	timeline_now.zoom = next;
+	timeline_now.across = base::most ( base::round ( timeline_now.zoom_seconds * fit * next - timeline_now.zoom_under ), 0.0f );
 }
 
 void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32_t rate ) {
@@ -63,6 +71,10 @@ void workbench::timeline_ruler ( draw::rect area, float pixels_per_second, int32
 			base::writer mark;
 
 			timecode_write ( mark, static_cast < int64_t > ( static_cast < float > ( i / 4 ) * step ) * rate, rate );
+
+			if ( x + studio::px ( 8.0f ) + studio::label_width ( mark.get ( ), draw::type_role::NUMBERS ) > area.x + area.w )
+				continue;
+
 			studio::label ( draw::rect { x + studio::px ( 4.0f ), area.y, studio::px ( 88.0f ), area.h - studio::px ( 4.0f ) }, mark.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK_FAINT ) );
 		}
 	}
@@ -184,6 +196,25 @@ float workbench::timeline_left_width ( ) {
 	return studio::px ( timeline_names_width + timeline_columns_width + timeline_parent_width );
 }
 
+float workbench::timeline_line_place ( const comp::composition& in, const timeline_line& line, float rest ) {
+	const comp::layer& on = in.layers [ line.layer ];
+	uint64_t id = studio::stage_id ( static_cast < int64_t > ( line.property + 1 ), studio::stage_id ( static_cast < int64_t > ( line.kind ), studio::stage_id ( "timeline_place", timeline_line_key ( on, line.group, line.item ) ) ) );
+	studio::motion_value& slot = studio::stage_motion ( id, rest );
+	bool known = false;
+
+	for ( uint64_t each : timeline_now.placed_before )
+		known = known || each == id;
+
+	timeline_now.placed.push ( id );
+
+	if ( !known )
+		studio::motion_snap ( slot, rest );
+
+	studio::motion_aim ( slot, rest, studio::motion_normal );
+
+	return studio::motion_read ( slot );
+}
+
 void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect names, draw::rect columns, draw::rect parent, draw::rect lane, float pixels_per_second ) {
 	draw::surface& target = *studio::stage_now.target;
 	comp::layer& each = in.layers [ index ];
@@ -217,25 +248,25 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 	draw::fill ( target, whole, studio::ink ( studio::tone::RAISED, picked ) );
 	draw::fill ( target, draw::rect { names.x, names.y, studio::px ( 2.0f ), names.h }, studio::ink ( studio::tone::ACCENT, picked ) );
 
-	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, each.shown ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, each.shown ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ), each.shown ? "Hide layer" : "Show layer" ) ) {
 		timeline_layer_flag ( each, "shown", !each.shown );
 
 		return;
 	}
 
-	if ( sounding && studio::tool ( studio::stage_id ( "sound", id ), sound, draw::icon::AUDIO, studio::ink ( each.muted ? studio::tone::INK_FAINT : studio::tone::INK_SOFT, each.muted ? 0.5f : 1.0f ) ) ) {
+	if ( sounding && studio::tool ( studio::stage_id ( "sound", id ), sound, draw::icon::AUDIO, studio::ink ( each.muted ? studio::tone::INK_FAINT : studio::tone::INK_SOFT, each.muted ? 0.5f : 1.0f ), each.muted ? "Unmute" : "Mute" ) ) {
 		timeline_layer_flag ( each, "muted", !each.muted );
 
 		return;
 	}
 
-	if ( studio::tool ( studio::stage_id ( "solo", id ), solo, draw::icon::SOLO, studio::ink ( each.solo ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.solo ? 1.0f : 0.5f ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "solo", id ), solo, draw::icon::SOLO, studio::ink ( each.solo ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.solo ? 1.0f : 0.5f ), "Solo" ) ) {
 		timeline_layer_flag ( each, "solo", !each.solo );
 
 		return;
 	}
 
-	if ( studio::tool ( studio::stage_id ( "lock", id ), lock, draw::icon::LOCK, studio::ink ( each.locked ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.locked ? 1.0f : 0.4f ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "lock", id ), lock, draw::icon::LOCK, studio::ink ( each.locked ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.locked ? 1.0f : 0.4f ), each.locked ? "Unlock" : "Lock" ) ) {
 		timeline_layer_flag ( each, "locked", !each.locked );
 
 		return;
@@ -273,7 +304,7 @@ void workbench::timeline_row ( comp::composition& in, int32_t index, draw::rect 
 
 	draw::rect guide = studio::cut_right ( cells, studio::px ( 32.0f ) );
 
-	if ( studio::tool ( studio::stage_id ( "guide", id ), guide, draw::icon::GUIDE, studio::ink ( each.guide ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.guide ? 1.0f : glow * 0.8f ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "guide", id ), guide, draw::icon::GUIDE, studio::ink ( each.guide ? studio::tone::ACCENT : studio::tone::INK_FAINT, each.guide ? 1.0f : glow * 0.8f ), "Guide layer" ) ) {
 		base::json args;
 		base::json result;
 		base::writer error;
@@ -470,18 +501,36 @@ void workbench::timeline_view ( draw::rect area ) {
 		graph_view ( *open, names, draw::rect { body.x - across, body.y, wide, body.h }, pixels_per_second );
 
 	int32_t first = static_cast < int32_t > ( down / tall );
+	draw::rect listed = target.clip;
+	float floor_y = names.y + lanes_seen.h;
+
+	timeline_now.places.clear ( );
+	timeline_now.placed_before.swap ( timeline_now.placed );
+	timeline_now.placed.clear ( );
 
 	for ( int32_t i = first; listing && i < timeline_now.lines.count ( ); i++ ) {
-		float y = base::round ( names.y + tall * static_cast < float > ( i ) - down );
+		float rest = tall * static_cast < float > ( i );
+		float y = base::round ( names.y + rest - down );
+
+		if ( timeline_now.lines [ i ].layer < open->layers.count ( ) )
+			y = base::round ( names.y + timeline_line_place ( *open, timeline_now.lines [ i ], rest ) - down );
+
+		timeline_now.places.push ( y );
+
+		if ( y >= floor_y && names.y + rest - down >= floor_y )
+			break;
+	}
+
+	for ( int32_t i = first; listing && i < timeline_now.lines.count ( ) && i - first < timeline_now.places.count ( ); i++ ) {
+		float y = timeline_now.places [ i - first ];
+		float below = i - first + 1 < timeline_now.places.count ( ) ? timeline_now.places [ i - first + 1 ] : floor_y;
 		timeline_line line = timeline_now.lines [ i ];
 		draw::rect lane { lined.x, y, wide, tall };
 
-		if ( y >= names.y + lanes_seen.h )
-			break;
-
-		if ( line.layer >= open->layers.count ( ) )
+		if ( y >= floor_y || below <= y || line.layer >= open->layers.count ( ) )
 			continue;
 
+		target.clip = below < y + tall ? draw::overlap ( listed, draw::rect { names.x, y, names.w + lanes_seen.w, below - y } ) : listed;
 		studio::audit_now.loose = y < names.y || y + tall > names.y + lanes_seen.h;
 
 		if ( line.kind == timeline_line_kind::LAYER )

@@ -10,6 +10,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
+#include "studio/tips/tips.h"
 #include "studio/motion/motion.h"
 #include "workbench/views/viewer_display/viewer_display.h"
 #include "workbench/views/viewer_overlay/viewer_overlay.h"
@@ -107,6 +108,9 @@ void workbench::viewer_transport ( draw::rect bar ) {
 		float half = studio::px ( 5.0f );
 
 		const char* const commands [ 5 ] = { "play_start", "play_back", "play_toggle", "comp_step", "play_end" };
+		const char* const hints [ 5 ] = { "Go to the start", "Step back", playback_now.playing ? "Pause" : "Play", "Step forward", "Go to the end" };
+
+		studio::tip ( studio::stage_id ( i, id ), key, hints [ i ] );
 
 		if ( studio::button ( studio::stage_id ( i, id ), key, "", studio::button_kind::QUIET ) ) {
 			base::json none;
@@ -290,7 +294,7 @@ void workbench::viewer_view ( draw::rect area ) {
 		viewer_options ( strip, *open );
 		studio::divider_across ( strip.x, strip.y + strip.h - 1.0f, strip.w );
 
-		draw::rect tools_row = studio::cut_top ( body, studio::px ( 32.0f ) );
+		draw::rect tools_row = studio::cut_top ( body, studio::px ( viewer_tools_height ) * static_cast < float > ( viewer_tools_rows ( body.w ) ) );
 
 		viewer_tools_bar ( tools_row );
 		studio::divider_across ( tools_row.x, tools_row.y + tools_row.h - 1.0f, tools_row.w );

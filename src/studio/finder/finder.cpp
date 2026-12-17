@@ -4,6 +4,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -18,7 +19,7 @@ void studio::finder_open ( ) {
 	finder_now.first = 0;
 	field_set ( finder_now.text, "" );
 	stage_now.focus = stage_id ( "finder_field" );
-	motion_snap ( stage_motion ( stage_id ( "finder_rise" ), 0.0f ), 0.0f );
+	motion_snap ( stage_motion ( stage_id ( "finder_mark" ), 0.0f ), 0.0f );
 }
 
 void studio::finder_close ( ) {
@@ -97,10 +98,47 @@ void studio::finder_accept ( const actions::action* chosen ) {
 	command_run ( chosen->name, none );
 }
 
+void studio::finder_mark ( draw::rect rows, float tall, int32_t chosen ) {
+	float goal = tall * static_cast < float > ( chosen );
+	motion_value& slide = stage_motion ( stage_id ( "finder_mark" ), goal );
+
+	motion_aim ( slide, goal, motion_quick );
+	draw::fill_round ( *stage_now.target, draw::rect { rows.x, rows.y + base::round ( motion_read ( slide ) ), rows.w, tall }, px ( radius_control ), ink ( tone::RAISED ) );
+}
+
 void studio::finder_draw ( draw::rect window ) {
-	if ( !finder_now.open || !stage_now.target )
+	if ( !stage_now.target )
 		return;
 
+	bool live = finder_now.open;
+	motion_value& rise = stage_motion ( stage_id ( "finder_rise" ), 0.0f );
+
+	motion_aim ( rise, live ? 1.0f : 0.0f, live ? motion_normal : motion_quick );
+
+	float seen = motion_read ( rise );
+
+	if ( !live && seen <= 0.0f )
+		return;
+
+	pointer real = stage_now.mouse;
+	base::list < host::window_key > keys;
+
+	if ( !live ) {
+		stage_now.mouse.inside = false;
+		stage_now.mouse.pressed = false;
+		stage_now.mouse.released = false;
+		keys.swap ( stage_now.keys );
+	}
+
+	finder_list ( window, seen, live );
+
+	if ( !live ) {
+		stage_now.mouse = real;
+		keys.swap ( stage_now.keys );
+	}
+}
+
+void studio::finder_list ( draw::rect window, float fade, bool live ) {
 	draw::surface& target = *stage_now.target;
 	const actions::action* typed = finder_typed ( );
 	const actions::action* shown [ finder_rows ] = { };
@@ -112,11 +150,7 @@ void studio::finder_draw ( draw::rect window ) {
 	int32_t count = 0;
 	float tall = px ( 28.0f );
 	float pad = px ( 8.0f );
-	motion_value& rise = stage_motion ( stage_id ( "finder_rise" ), 0.0f );
-
-	motion_aim ( rise, 1.0f, motion_normal );
-
-	float lift = base::round ( ( 1.0f - motion_read ( rise ) ) * px ( 8.0f ) );
+	float lift = live ? base::round ( ( 1.0f - fade ) * px ( 8.0f ) ) : 0.0f;
 
 	actions::registry_fill ( );
 
@@ -160,7 +194,8 @@ void studio::finder_draw ( draw::rect window ) {
 	bool entered = stage_key ( host::key::ENTER );
 	const actions::action* picked = nullptr;
 
-	draw::fill ( target, window, draw::color { 0.0f, 0.0f, 0.0f, 0.35f * motion_read ( rise ) } );
+	draw::fill ( target, window, draw::color { 0.0f, 0.0f, 0.0f, 0.35f * fade } );
+	veil_begin ( panel, fade );
 	draw::fill_round ( target, panel, px ( radius_panel ), ink ( tone::PANEL ) );
 	draw::outline_round ( target, panel, px ( radius_panel ), 1.0f, ink ( tone::LINE ) );
 
@@ -181,12 +216,15 @@ void studio::finder_draw ( draw::rect window ) {
 		if ( places.empty ( ) )
 			label ( draw::rect { inner.x + px ( 8.0f ), inner.y, inner.w - px ( 16.0f ), tall }, "No matching files", draw::type_role::BODY, ink ( tone::INK_FAINT ) );
 
+		if ( !places.empty ( ) )
+			finder_mark ( inner, tall, finder_now.chosen );
+
 		for ( int32_t i = 0; i < places.count ( ); i++ ) {
 			draw::rect row = cut_top ( inner, tall );
 			uint64_t id = stage_id ( i, stage_id ( "finder_place" ) );
 			bool active = i == finder_now.chosen;
 
-			draw::fill_round ( target, row, px ( radius_control ), ink ( active ? tone::RAISED : tone::HOVER, active ? 1.0f : stage_glow ( id, row ) ) );
+			draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, active ? 0.0f : stage_glow ( id, row ) ) );
 			draw::icon_draw ( target, places [ i ].folder ? draw::icon::BIN : draw::icon::VIEWER, row.x + px ( 8.0f ), row.y + ( row.h - px ( 16.0f ) ) * 0.5f, px ( 16.0f ), ink ( places [ i ].folder ? tone::ACCENT : tone::INK_SOFT ) );
 			label ( draw::rect { row.x + px ( 32.0f ), row.y, row.w - px ( 40.0f ), row.h }, places [ i ].name.get ( ), draw::type_role::BODY, ink ( tone::INK ) );
 
@@ -232,6 +270,9 @@ void studio::finder_draw ( draw::rect window ) {
 		label ( draw::rect { inner.x + px ( 8.0f ), inner.y, inner.w - px ( 16.0f ), tall }, "Nothing matches", draw::type_role::BODY, ink ( tone::INK_FAINT ) );
 	}
 
+	if ( count > 0 && !typed )
+		finder_mark ( inner, tall, finder_now.chosen - finder_now.first );
+
 	for ( int32_t i = 0; i < count && !typed; i++ ) {
 		draw::rect row = cut_top ( inner, tall );
 		draw::rect words { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h };
@@ -241,13 +282,15 @@ void studio::finder_draw ( draw::rect window ) {
 		const char* keys = shown [ i ]->keys ? shown [ i ]->keys : shown [ i ]->menu;
 		float keys_wide = label_width ( keys, draw::type_role::BODY );
 
-		draw::fill_round ( target, row, px ( radius_control ), ink ( active ? tone::RAISED : tone::HOVER, active ? 1.0f : glow ) );
+		draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, active ? 0.0f : glow ) );
 		label ( draw::rect { words.x, words.y, words.w - keys_wide - px ( 12.0f ), words.h }, shown [ i ]->title, draw::type_role::BODY, ink ( tone::INK ) );
 		label ( words, keys, draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
 
 		if ( stage_pressed ( id, row ) )
 			picked = shown [ i ];
 	}
+
+	veil_end ( fade );
 
 	if ( entered && !typed && count > 0 )
 		picked = shown [ finder_now.chosen - finder_now.first ];

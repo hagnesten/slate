@@ -35,7 +35,11 @@ namespace workbench {
 
 	bool viewer_tool_choose ( const char* name );
 
-	float viewer_tools_bar ( draw::rect row );
+	constexpr float viewer_tools_height = 32.0f;
+
+	int32_t viewer_tools_rows ( float width );
+
+	void viewer_tools_bar ( draw::rect area );
 
 	void viewer_tools_add ( const char* action, base::json& args, const char* layer, float x, float y );
 

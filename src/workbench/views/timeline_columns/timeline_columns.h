@@ -22,6 +22,8 @@ namespace workbench {
 
 	extern const char* const timeline_matte_modes [ timeline_matte_count ];
 
+	extern const char* const timeline_switch_hints [ timeline_switch_count ];
+
 	bool timeline_layer_flag ( const comp::layer& each, const char* key, bool value );
 
 	bool timeline_layer_text ( const comp::layer& each, const char* key, const char* value );

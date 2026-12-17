@@ -1498,6 +1498,9 @@
     <Filter Include="src\proof\studio_proof">
       <UniqueIdentifier>{FC111ABF-163B-4ADB-8B39-FF29E6C31189}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\motion_proof">
+      <UniqueIdentifier>{8F0866CE-D69D-4F63-8A3A-761711BADF1B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\svg_proof">
       <UniqueIdentifier>{B569D495-9A21-4575-8B05-5FDDA78048AE}</UniqueIdentifier>
     </Filter>
@@ -1797,6 +1800,12 @@
     </Filter>
     <Filter Include="src\studio\motion">
       <UniqueIdentifier>{75144136-BDFF-47D1-A1FA-8CF06FF16D57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\veil">
+      <UniqueIdentifier>{4476500D-5A0B-46E0-BCF2-7B58DCF55592}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\tips">
+      <UniqueIdentifier>{D682D643-ECB5-43C1-AA05-41944B8CEFA7}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\panel_actions">
       <UniqueIdentifier>{207E6CB1-721A-4C62-99D0-1B6B1179170A}</UniqueIdentifier>
@@ -3318,6 +3327,9 @@
     <ClCompile Include="src\proof\studio_proof\studio_proof.cpp">
       <Filter>src\proof\studio_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\motion_proof\motion_proof.cpp">
+      <Filter>src\proof\motion_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\svg_proof\svg_proof.cpp">
       <Filter>src\proof\svg_proof</Filter>
     </ClCompile>
@@ -3584,6 +3596,12 @@
     </ClCompile>
     <ClCompile Include="src\studio\motion\motion.cpp">
       <Filter>src\studio\motion</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\veil\veil.cpp">
+      <Filter>src\studio\veil</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\tips\tips.cpp">
+      <Filter>src\studio\tips</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\panel_actions\panel_actions.cpp">
       <Filter>src\studio\panel_actions</Filter>
@@ -5193,6 +5211,9 @@
     <ClInclude Include="src\proof\studio_proof\studio_proof.h">
       <Filter>src\proof\studio_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\motion_proof\motion_proof.h">
+      <Filter>src\proof\motion_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\svg_proof\svg_proof.h">
       <Filter>src\proof\svg_proof</Filter>
     </ClInclude>
@@ -5480,6 +5501,12 @@
     </ClInclude>
     <ClInclude Include="src\studio\motion\motion.h">
       <Filter>src\studio\motion</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\veil\veil.h">
+      <Filter>src\studio\veil</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\tips\tips.h">
+      <Filter>src\studio\tips</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\panel_actions\panel_actions.h">
       <Filter>src\studio\panel_actions</Filter>
