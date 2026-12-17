@@ -158,6 +158,9 @@
     <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
     <ClCompile Include="src\fx\blend_picks\blend_picks.cpp" />
+    <ClCompile Include="src\fx\blobs\blobs.cpp" />
+    <ClCompile Include="src\fx\bends\bends.cpp" />
+    <ClCompile Include="src\fx\benders\benders.cpp" />
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp" />
     <ClCompile Include="src\fx\brushes\brushes.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
@@ -195,6 +198,7 @@
     <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\map_shaders\map_shaders.cpp" />
     <ClCompile Include="src\fx\maps\maps.cpp" />
+    <ClCompile Include="src\fx\mask_warps\mask_warps.cpp" />
     <ClCompile Include="src\fx\matte_shaders\matte_shaders.cpp" />
     <ClCompile Include="src\fx\paint_shaders\paint_shaders.cpp" />
     <ClCompile Include="src\fx\pattern_shaders\pattern_shaders.cpp" />
@@ -205,6 +209,7 @@
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
     <ClCompile Include="src\fx\shading\shading.cpp" />
+    <ClCompile Include="src\fx\shutters\shutters.cpp" />
     <ClCompile Include="src\fx\simulate\simulate.cpp" />
     <ClCompile Include="src\fx\simulate_shaders\simulate_shaders.cpp" />
     <ClCompile Include="src\fx\sounds\sounds.cpp" />
@@ -219,6 +224,7 @@
     <ClCompile Include="src\fx\tools\tools.cpp" />
     <ClCompile Include="src\fx\transitions\transitions.cpp" />
     <ClCompile Include="src\fx\union_shaders\union_shaders.cpp" />
+    <ClCompile Include="src\fx\upscales\upscales.cpp" />
     <ClCompile Include="src\fx\utility\utility.cpp" />
     <ClCompile Include="src\fx\voices\voices.cpp" />
     <ClCompile Include="src\fx\warp_shaders\warp_shaders.cpp" />
@@ -760,6 +766,9 @@
     <ClInclude Include="src\fx\blur_shaders\blur_shaders.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
     <ClInclude Include="src\fx\blend_picks\blend_picks.h" />
+    <ClInclude Include="src\fx\blobs\blobs.h" />
+    <ClInclude Include="src\fx\bends\bends.h" />
+    <ClInclude Include="src\fx\benders\benders.h" />
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h" />
     <ClInclude Include="src\fx\brushes\brushes.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
@@ -797,6 +806,7 @@
     <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\map_shaders\map_shaders.h" />
     <ClInclude Include="src\fx\maps\maps.h" />
+    <ClInclude Include="src\fx\mask_warps\mask_warps.h" />
     <ClInclude Include="src\fx\matte_shaders\matte_shaders.h" />
     <ClInclude Include="src\fx\paint_shaders\paint_shaders.h" />
     <ClInclude Include="src\fx\pattern_shaders\pattern_shaders.h" />
@@ -807,6 +817,7 @@
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
     <ClInclude Include="src\fx\shading\shading.h" />
+    <ClInclude Include="src\fx\shutters\shutters.h" />
     <ClInclude Include="src\fx\simulate\simulate.h" />
     <ClInclude Include="src\fx\simulate_shaders\simulate_shaders.h" />
     <ClInclude Include="src\fx\sounds\sounds.h" />
@@ -821,6 +832,7 @@
     <ClInclude Include="src\fx\tools\tools.h" />
     <ClInclude Include="src\fx\transitions\transitions.h" />
     <ClInclude Include="src\fx\union_shaders\union_shaders.h" />
+    <ClInclude Include="src\fx\upscales\upscales.h" />
     <ClInclude Include="src\fx\utility\utility.h" />
     <ClInclude Include="src\fx\voices\voices.h" />
     <ClInclude Include="src\fx\warp_shaders\warp_shaders.h" />

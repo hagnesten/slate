@@ -65,6 +65,12 @@
 #include "fx/conversions/conversions.h"
 #include "fx/color_tools/color_tools.h"
 #include "fx/directed_blurs/directed_blurs.h"
+#include "fx/bends/bends.h"
+#include "fx/benders/benders.h"
+#include "fx/blobs/blobs.h"
+#include "fx/upscales/upscales.h"
+#include "fx/mask_warps/mask_warps.h"
+#include "fx/shutters/shutters.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -237,6 +243,12 @@ void fx::catalog_fill ( ) {
 	conversions_add ( );
 	color_tools_add ( );
 	directed_blurs_add ( );
+	bends_add ( );
+	benders_add ( );
+	blobs_add ( );
+	upscales_add ( );
+	mask_warps_add ( );
+	shutters_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

@@ -2,6 +2,7 @@
 #include "proof/fx_proof/fx_proof.h"
 #include "fx/tools/tools.h"
 #include "fx/directed_blurs/directed_blurs.h"
+#include "fx/shutters/shutters.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -336,6 +337,139 @@ bool proof::blur_tool_effects_do_their_jobs ( ) {
 	parity_report ( "blur tool effects", names, results, 6 );
 
 	return crossed && kept_rows && smeared && tracked && changed && still;
+}
+
+bool proof::parity_pulse ( const void* from, int32_t setting, double time, float* out ) {
+	out [ 0 ] = time >= 0.3 ? 100.0f : 0.0f;
+
+	return true;
+}
+
+bool proof::parity_mask ( const void* from, int32_t index, double time, draw::outline& out ) {
+	draw::outline_clear ( out );
+
+	if ( index == 1 )
+		draw::outline_rect ( out, 8.0f, 8.0f, 16.0f, 16.0f, 0.0f );
+	else if ( index == 2 )
+		draw::outline_rect ( out, 4.0f, 4.0f, 24.0f, 24.0f, 0.0f );
+	else if ( index == 3 ) {
+		draw::outline_point ( out, 0.0f, 24.0f );
+		draw::outline_point ( out, 64.0f, 24.0f );
+		draw::outline_end ( out, true );
+	} else
+		return false;
+
+	return true;
+}
+
+bool proof::parity_changed ( const char* name, const draw::canvas& plain, const char* const* names, const float* numbers, int32_t count, const fx::context& when, float tolerance ) {
+	draw::canvas work = plain;
+
+	parity_run ( name, work, names, numbers, count, when );
+
+	return !parity_same ( work, plain, tolerance );
+}
+
+bool proof::distort_tool_effects_do_their_jobs ( ) {
+	fx::context when;
+	draw::canvas plain;
+	draw::canvas work;
+	const char* const bend_name [ 1 ] = { "bend" };
+	const float flat [ 1 ] = { 0.0f };
+	const char* const twist_names [ 2 ] = { "style", "bend" };
+	const float twist_flat [ 2 ] = { 14.0f, 0.0f };
+
+	fx_picture ( plain );
+
+	bool warped = parity_changed ( "warp", plain, nullptr, nullptr, 0, when, 0.01f ) && !parity_changed ( "warp", plain, bend_name, flat, 1, when, 0.0001f ) && !parity_changed ( "warp", plain, twist_names, twist_flat, 2, when, 0.0001f );
+	const char* const fov_names [ 2 ] = { "field_of_view", "reverse" };
+	const float add_numbers [ 2 ] = { 90.0f, 0.0f };
+	const float remove_numbers [ 2 ] = { 90.0f, 1.0f };
+
+	work = plain;
+	parity_run ( "optics_compensation", work, fov_names, add_numbers, 2, when );
+
+	bool bent = !parity_same ( work, plain, 0.01f );
+
+	parity_run ( "optics_compensation", work, fov_names, remove_numbers, 2, when );
+
+	bool undone = base::absolute ( parity_at ( work, 32, 24, 0 ) - parity_at ( plain, 32, 24, 0 ) ) < 0.03f && base::absolute ( parity_at ( work, 32, 24, 3 ) - 1.0f ) < 0.01f;
+	const char* const pin_names [ 2 ] = { "top_right", "bottom_right" };
+	const float pin_numbers [ 2 ] = { 50.0f, 50.0f };
+	bool pinned_plain = !parity_changed ( "power_pin", plain, nullptr, nullptr, 0, when, 0.0001f );
+
+	work = plain;
+	parity_run ( "power_pin", work, pin_names, pin_numbers, 2, when );
+
+	bool pinned = parity_at ( work, 40, 24, 3 ) == 0.0f && parity_at ( work, 16, 24, 3 ) > 0.99f;
+	fx::context pulsing;
+	const char* const bump_names [ 1 ] = { "bump_map" };
+	const float bump_numbers [ 1 ] = { 1.0f };
+
+	pulsing.fetch_setting = parity_pulse;
+	pulsing.time = 0.5;
+	work = plain;
+	parity_run ( "ripple_pulse", work, bump_names, bump_numbers, 1, pulsing );
+
+	bool pulsed = parity_at ( work, 38, 24, 0 ) > 0.9f && base::absolute ( parity_at ( work, 32, 24, 0 ) - draw::to_linear ( 0.5f ) ) < 0.01f && !parity_changed ( "ripple_pulse", plain, nullptr, nullptr, 0, when, 0.0001f );
+	const char* const grid_names [ 3 ] = { "horizontal_scale", "vertical_scale", "tile_size" };
+	const float grid_plain [ 3 ] = { 100.0f, 100.0f, 16.0f };
+	const float grid_small [ 3 ] = { 50.0f, 50.0f, 16.0f };
+
+	work = plain;
+	parity_run ( "griddler", work, grid_names, grid_small, 3, when );
+
+	bool gridded = !parity_changed ( "griddler", plain, grid_names, grid_plain, 3, when, 0.0001f ) && parity_at ( work, 16, 16, 3 ) == 0.0f && parity_at ( work, 24, 24, 3 ) > 0.99f;
+	const char* const amount_name [ 1 ] = { "amount" };
+	bool bends = parity_changed ( "bend_it", plain, nullptr, nullptr, 0, when, 0.01f ) && !parity_changed ( "bend_it", plain, bend_name, flat, 1, when, 0.0001f );
+	bool tubes = parity_changed ( "bender", plain, nullptr, nullptr, 0, when, 0.01f ) && !parity_changed ( "bender", plain, amount_name, flat, 1, when, 0.0001f );
+
+	work = plain;
+	parity_run ( "blobbylize", work, nullptr, nullptr, 0, when );
+
+	bool blobbed = parity_at ( work, 32, 24, 3 ) > 0.9f && parity_at ( work, 2, 2, 3 ) == 0.0f;
+	const char* const up_names [ 2 ] = { "scale", "detail" };
+	const float up_plain [ 2 ] = { 100.0f, 0.0f };
+	const float up_double [ 2 ] = { 200.0f, 0.0f };
+
+	work = plain;
+	parity_run ( "detail_upscale", work, up_names, up_double, 2, when );
+
+	bool grown = !parity_changed ( "detail_upscale", plain, up_names, up_plain, 2, when, 0.0001f ) && base::absolute ( parity_at ( work, 40, 24, 0 ) - parity_at ( plain, 36, 24, 0 ) ) < 0.03f && parity_at ( work, 8, 24, 3 ) > 0.99f && parity_at ( plain, 8, 24, 3 ) == 0.0f;
+	fx::context masked;
+	const char* const mask_name [ 1 ] = { "mask" };
+	const float line_mask [ 1 ] = { 3.0f };
+
+	masked.fetch_mask = parity_mask;
+	work = plain;
+	parity_run ( "liquify", work, mask_name, line_mask, 1, masked );
+
+	bool liquid = !parity_changed ( "liquify", plain, nullptr, nullptr, 0, when, 0.0f ) && !parity_same ( work, plain, 0.01f ) && base::absolute ( parity_at ( work, 32, 2, 3 ) - parity_at ( plain, 32, 2, 3 ) ) < 0.0001f;
+	const char* const percent_name [ 1 ] = { "percent" };
+	bool reshaped = parity_changed ( "reshape", plain, nullptr, nullptr, 0, masked, 0.01f ) && !parity_changed ( "reshape", plain, percent_name, flat, 1, masked, 0.0001f );
+	fx::context moving;
+	float values [ fx::param_room ] [ 4 ];
+	base::list < float > lines;
+	draw::canvas frame;
+
+	moving.fetch = parity_moving;
+	moving.time = 0.5;
+	moving.rate = 24.0;
+	parity_pattern ( frame, 128, 64, 0.0f );
+	parity_defaults ( "rolling_shutter", values );
+	values [ 2 ] [ 0 ] = 0.0f;
+	fx::shutter_table ( frame, values, moving, lines );
+
+	bool repaired = lines.count ( ) == 64 * 4 && base::absolute ( lines [ 0 ] + 2.0f ) < 0.5f && base::absolute ( lines [ 63 * 4 ] - 2.0f ) < 0.5f && !parity_changed ( "rolling_shutter", plain, nullptr, nullptr, 0, when, 0.0f );
+	const char* const corner_name [ 1 ] = { "top_left" };
+	const float corner_number [ 1 ] = { 20.0f };
+	bool beziered = !parity_changed ( "bezier_warp", plain, nullptr, nullptr, 0, when, 0.001f ) && parity_changed ( "bezier_warp", plain, corner_name, corner_number, 1, when, 0.01f );
+	const char* const names [ 14 ] = { "warped", "bent", "undone", "pinned", "pulsed", "gridded", "bends", "tubes", "blobbed", "grown", "liquid", "reshaped", "repaired", "beziered" };
+	const bool results [ 14 ] = { warped, bent, undone, pinned && pinned_plain, pulsed, gridded, bends, tubes, blobbed, grown, liquid, reshaped, repaired, beziered };
+
+	parity_report ( "distort tool effects", names, results, 14 );
+
+	return warped && bent && undone && pinned && pinned_plain && pulsed && gridded && bends && tubes && blobbed && grown && liquid && reshaped && repaired && beziered;
 }
 
 bool proof::conversion_effects_do_their_jobs ( ) {

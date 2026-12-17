@@ -171,6 +171,9 @@ SOURCES = \
 	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
 	src/fx/blend_picks/blend_picks.cpp \
+	src/fx/blobs/blobs.cpp \
+	src/fx/bends/bends.cpp \
+	src/fx/benders/benders.cpp \
 	src/fx/brush_shaders/brush_shaders.cpp \
 	src/fx/brushes/brushes.cpp \
 	src/fx/catalog/catalog.cpp \
@@ -208,6 +211,7 @@ SOURCES = \
 	src/fx/looks/looks.cpp \
 	src/fx/map_shaders/map_shaders.cpp \
 	src/fx/maps/maps.cpp \
+	src/fx/mask_warps/mask_warps.cpp \
 	src/fx/matte_shaders/matte_shaders.cpp \
 	src/fx/paint_shaders/paint_shaders.cpp \
 	src/fx/pattern_shaders/pattern_shaders.cpp \
@@ -218,6 +222,7 @@ SOURCES = \
 	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
 	src/fx/shading/shading.cpp \
+	src/fx/shutters/shutters.cpp \
 	src/fx/simulate/simulate.cpp \
 	src/fx/simulate_shaders/simulate_shaders.cpp \
 	src/fx/sounds/sounds.cpp \
@@ -232,6 +237,7 @@ SOURCES = \
 	src/fx/tools/tools.cpp \
 	src/fx/transitions/transitions.cpp \
 	src/fx/union_shaders/union_shaders.cpp \
+	src/fx/upscales/upscales.cpp \
 	src/fx/utility/utility.cpp \
 	src/fx/voices/voices.cpp \
 	src/fx/warp_shaders/warp_shaders.cpp \
@@ -773,6 +779,9 @@ HEADERS = \
 	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
 	src/fx/blend_picks/blend_picks.h \
+	src/fx/blobs/blobs.h \
+	src/fx/bends/bends.h \
+	src/fx/benders/benders.h \
 	src/fx/brush_shaders/brush_shaders.h \
 	src/fx/brushes/brushes.h \
 	src/fx/catalog/catalog.h \
@@ -810,6 +819,7 @@ HEADERS = \
 	src/fx/looks/looks.h \
 	src/fx/map_shaders/map_shaders.h \
 	src/fx/maps/maps.h \
+	src/fx/mask_warps/mask_warps.h \
 	src/fx/matte_shaders/matte_shaders.h \
 	src/fx/paint_shaders/paint_shaders.h \
 	src/fx/pattern_shaders/pattern_shaders.h \
@@ -820,6 +830,7 @@ HEADERS = \
 	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
 	src/fx/shading/shading.h \
+	src/fx/shutters/shutters.h \
 	src/fx/simulate/simulate.h \
 	src/fx/simulate_shaders/simulate_shaders.h \
 	src/fx/sounds/sounds.h \
@@ -834,6 +845,7 @@ HEADERS = \
 	src/fx/tools/tools.h \
 	src/fx/transitions/transitions.h \
 	src/fx/union_shaders/union_shaders.h \
+	src/fx/upscales/upscales.h \
 	src/fx/utility/utility.h \
 	src/fx/voices/voices.h \
 	src/fx/warp_shaders/warp_shaders.h \

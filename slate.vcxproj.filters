@@ -427,6 +427,15 @@
     <Filter Include="src\fx\blend_picks">
       <UniqueIdentifier>{91DA39AF-9198-4A83-80A4-0B95ABB4D078}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\blobs">
+      <UniqueIdentifier>{64906DEC-DCF6-4F0D-9203-018C5F310043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\bends">
+      <UniqueIdentifier>{FF8DDD4F-ADB0-4041-8CBA-7D2F4E2AC7DD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\benders">
+      <UniqueIdentifier>{2C58F1D4-3A9C-4A6E-9C67-EDEB8410916F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\brush_shaders">
       <UniqueIdentifier>{11AD4AE8-C5B5-454A-A434-8A596D264185}</UniqueIdentifier>
     </Filter>
@@ -538,6 +547,9 @@
     <Filter Include="src\fx\maps">
       <UniqueIdentifier>{9F8EAB3A-192E-4A70-88AE-0E4FD0F6F90C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\mask_warps">
+      <UniqueIdentifier>{CD8BA054-FB9E-497A-8003-88451760526F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\matte_shaders">
       <UniqueIdentifier>{21727DF8-38CB-4455-BB76-6B80C6E7EFD2}</UniqueIdentifier>
     </Filter>
@@ -567,6 +579,9 @@
     </Filter>
     <Filter Include="src\fx\shading">
       <UniqueIdentifier>{DF37C335-698A-4FE0-BA0B-03C0115E530D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\shutters">
+      <UniqueIdentifier>{B133DEF3-841E-4EF3-AF46-557C0DFD7D06}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\simulate">
       <UniqueIdentifier>{D4634F54-4B94-469C-BC42-6A7FAAA190C3}</UniqueIdentifier>
@@ -609,6 +624,9 @@
     </Filter>
     <Filter Include="src\fx\union_shaders">
       <UniqueIdentifier>{F2257D06-46E3-4822-A456-187F19B5A243}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\upscales">
+      <UniqueIdentifier>{05F4DA2E-AED6-4E88-A93C-4E5684F3CB0B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\utility">
       <UniqueIdentifier>{E5FF141A-C97E-4901-BBA3-16FA6263C66D}</UniqueIdentifier>
@@ -2421,6 +2439,15 @@
     <ClCompile Include="src\fx\blend_picks\blend_picks.cpp">
       <Filter>src\fx\blend_picks</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\blobs\blobs.cpp">
+      <Filter>src\fx\blobs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\bends\bends.cpp">
+      <Filter>src\fx\bends</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\benders\benders.cpp">
+      <Filter>src\fx\benders</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp">
       <Filter>src\fx\brush_shaders</Filter>
     </ClCompile>
@@ -2532,6 +2559,9 @@
     <ClCompile Include="src\fx\maps\maps.cpp">
       <Filter>src\fx\maps</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\mask_warps\mask_warps.cpp">
+      <Filter>src\fx\mask_warps</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\matte_shaders\matte_shaders.cpp">
       <Filter>src\fx\matte_shaders</Filter>
     </ClCompile>
@@ -2561,6 +2591,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\shading\shading.cpp">
       <Filter>src\fx\shading</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\shutters\shutters.cpp">
+      <Filter>src\fx\shutters</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\simulate\simulate.cpp">
       <Filter>src\fx\simulate</Filter>
@@ -2603,6 +2636,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\union_shaders\union_shaders.cpp">
       <Filter>src\fx\union_shaders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\upscales\upscales.cpp">
+      <Filter>src\fx\upscales</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\utility\utility.cpp">
       <Filter>src\fx\utility</Filter>
@@ -4221,6 +4257,15 @@
     <ClInclude Include="src\fx\blend_picks\blend_picks.h">
       <Filter>src\fx\blend_picks</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\blobs\blobs.h">
+      <Filter>src\fx\blobs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\bends\bends.h">
+      <Filter>src\fx\bends</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\benders\benders.h">
+      <Filter>src\fx\benders</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h">
       <Filter>src\fx\brush_shaders</Filter>
     </ClInclude>
@@ -4332,6 +4377,9 @@
     <ClInclude Include="src\fx\maps\maps.h">
       <Filter>src\fx\maps</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\mask_warps\mask_warps.h">
+      <Filter>src\fx\mask_warps</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\matte_shaders\matte_shaders.h">
       <Filter>src\fx\matte_shaders</Filter>
     </ClInclude>
@@ -4361,6 +4409,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\shading\shading.h">
       <Filter>src\fx\shading</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\shutters\shutters.h">
+      <Filter>src\fx\shutters</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\simulate\simulate.h">
       <Filter>src\fx\simulate</Filter>
@@ -4403,6 +4454,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\union_shaders\union_shaders.h">
       <Filter>src\fx\union_shaders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\upscales\upscales.h">
+      <Filter>src\fx\upscales</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\utility\utility.h">
       <Filter>src\fx\utility</Filter>

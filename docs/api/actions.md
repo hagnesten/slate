@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 663 actions.
+There are 676 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 663 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (46)
-- [Effect](#effect) (357)
+- [Effect](#effect) (370)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -8455,6 +8455,232 @@ Takes no arguments.
 | `blur_duration` | number | no | How much of one frame's movement was smeared into the picture, in frames |
 | `strength` | number | no | How hard each pass sharpens back, in percent |
 | `iterations` | number | no | Number of sharpening passes |
+| `search_range` | number | no | Largest movement between frames that is looked for, in pixels |
+
+### `fx_bezier_warp`
+
+**Bezier warp**. Reshapes the picture inside four curved edges, each a Bezier curve with its own two handles, for page curls, bulges and bent screens.
+
+- MCP tool: `slate_fx_bezier_warp`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `top_left` | text | no | Top left corner, in percent of width and height |
+| `top_right` | text | no | Top right corner, in percent of width and height |
+| `bottom_right` | text | no | Bottom right corner, in percent of width and height |
+| `bottom_left` | text | no | Bottom left corner, in percent of width and height |
+| `top_tangents` | text | no | Handles of the top edge, near the left corner then the right, as x, y, x, y in percent |
+| `right_tangents` | text | no | Handles of the right edge, near the top corner then the bottom, as x, y, x, y in percent |
+| `bottom_tangents` | text | no | Handles of the bottom edge, near the right corner then the left, as x, y, x, y in percent |
+| `left_tangents` | text | no | Handles of the left edge, near the bottom corner then the top, as x, y, x, y in percent |
+
+### `fx_warp`
+
+**Warp**. Bends the layer into one of fifteen shapes, from arcs and flags to a fisheye or a twist, with extra horizontal and vertical perspective.
+
+- MCP tool: `slate_fx_warp`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `style` | number | no | 0 arc, 1 arc lower, 2 arc upper, 3 arch, 4 bulge, 5 shell lower, 6 shell upper, 7 flag, 8 wave, 9 fish, 10 rise, 11 fisheye, 12 inflate, 13 squeeze, 14 twist |
+| `axis` | number | no | 0 bends along the width, 1 along the height |
+| `bend` | number | no | How strong the shape is, in percent; negative bends the other way |
+| `horizontal_distortion` | number | no | Makes one side taller than the other, in percent |
+| `vertical_distortion` | number | no | Makes the top wider than the bottom or the other way, in percent |
+
+### `fx_optics_compensation`
+
+**Optics compensation**. Adds the barrel bend of a wide lens with a given field of view, or with reverse on takes that bend back out of footage shot through one.
+
+- MCP tool: `slate_fx_optics_compensation`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `field_of_view` | number | no | Field of view of the lens, in degrees; larger bends more |
+| `reverse` | number | no | 1 removes the lens bend instead of adding it |
+| `orientation` | number | no | Which size the field of view spans: 0 width, 1 height, 2 diagonal |
+| `view_center` | text | no | Center of the lens, in percent of width and height |
+
+### `fx_power_pin`
+
+**Power pin**. Pins the four corners of the picture anywhere, with a perspective amount that eases from flat to full depth and an expansion that brings in what lies past the edges.
+
+- MCP tool: `slate_fx_power_pin`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `top_left` | text | no | Where the top left corner goes, in percent of width and height |
+| `top_right` | text | no | Where the top right corner goes, in percent of width and height |
+| `bottom_left` | text | no | Where the bottom left corner goes, in percent of width and height |
+| `bottom_right` | text | no | Where the bottom right corner goes, in percent of width and height |
+| `perspective` | number | no | How much depth the pinned picture keeps, in percent; 0 stretches it flat |
+| `expansion` | number | no | How far past each edge the pinned area reaches, in percent of the size |
+
+### `fx_ripple_pulse`
+
+**Ripple pulse**. Sends a ring outward from a point every time the pulse level changes, pushing the picture as it passes; key the level to set off pulses.
+
+- MCP tool: `slate_fx_ripple_pulse`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `center` | text | no | Where the rings start, in percent of width and height |
+| `pulse_level` | number | no | Key this; each change sends out a ring as strong as the change, in percent |
+| `time_span` | number | no | Seconds a ring takes to cross the frame |
+| `amplitude` | number | no | How far a full ring pushes the picture, in pixels |
+| `bump_map` | number | no | 1 draws the rings as a gray height map instead |
+
+### `fx_griddler`
+
+**Griddler**. Cuts the picture into square tiles and scales and turns what each tile shows around its own center.
+
+- MCP tool: `slate_fx_griddler`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `horizontal_scale` | number | no | Width of each tile's picture, in percent |
+| `vertical_scale` | number | no | Height of each tile's picture, in percent |
+| `tile_size` | number | no | Size of a tile in pixels |
+| `rotation` | number | no | Turn of each tile's picture, in degrees |
+| `cut_tiles` | number | no | 1 keeps each tile's picture inside its square |
+
+### `fx_bend_it`
+
+**Bend it**. Bends the stretch of picture between a start and an end point into an arc, like a bent stick, with what lies past the end carried along.
+
+- MCP tool: `slate_fx_bend_it`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `bend` | number | no | How far the stretch curls, in degrees |
+| `start` | text | no | Where the bend begins, in percent of width and height |
+| `end` | text | no | Where the bend ends, in percent of width and height |
+| `prestart` | number | no | What happens before the start: 0 hidden, 1 left as it is, 2 bent the other way |
+
+### `fx_bender`
+
+**Bender**. Bends the layer sideways from a base point toward a top point, like a flexing tube, in four curve styles.
+
+- MCP tool: `slate_fx_bender`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `amount` | number | no | How far the top swings sideways, in percent of the length |
+| `style` | number | no | 0 bend, 1 marilyn, 2 sharp, 3 boxer |
+| `adjust_to_distance` | number | no | 1 measures the swing against the base to top distance, 0 against the frame height |
+| `top` | text | no | Top of the bend, in percent of width and height |
+| `base` | text | no | Base that stays put, in percent of width and height |
+
+### `fx_blobbylize`
+
+**Blobbylize**. Turns the layer into lit, glossy blobs shaped by a softened map, cutting away its thin parts and bending the picture through the bulges.
+
+- MCP tool: `slate_fx_blobbylize`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `blob_layer` | number | no | Id of the layer that shapes the blobs; 0 uses this layer |
+| `property` | number | no | Value that makes the blobs: 0 alpha, 1 luminance |
+| `softness` | number | no | How rounded the blobs are, in pixels |
+| `cut_away` | number | no | How much of the thin edge is cut away, in percent |
+| `light_direction` | number | no | Direction the light comes from, in degrees |
+| `light_intensity` | number | no | Strength of the light, in percent |
+| `shine` | number | no | Strength of the glossy highlight, in percent |
+| `refraction` | number | no | How far the bulges bend the picture, in pixels for a steep slope |
+
+### `fx_detail_upscale`
+
+**Detail-preserving upscale**. Enlarges the picture with a sharp cubic filter and restores fine detail, so a small source holds up at a larger size.
+
+- MCP tool: `slate_fx_detail_upscale`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `scale` | number | no | Enlargement in percent |
+| `detail` | number | no | How much fine detail is brought back, in percent |
+| `reduce_noise` | number | no | Smooths the source before it is enlarged, in percent |
+| `center` | text | no | Point the picture grows from, in percent of width and height |
+
+### `fx_liquify`
+
+**Liquify**. Paints a distortion along one of the layer's masks as a brush stroke: push, turbulence, twirl either way, pucker, bloat, shift or reflect.
+
+- MCP tool: `slate_fx_liquify`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `tool` | number | no | 0 warp, 1 turbulence, 2 twirl clockwise, 3 twirl counterclockwise, 4 pucker, 5 bloat, 6 shift pixels, 7 reflection |
+| `mask` | number | no | Mask whose path is the brush stroke, counting from 1 |
+| `brush_size` | number | no | Radius of the brush in pixels |
+| `brush_pressure` | number | no | How hard each dab of the brush works, in percent |
+| `distortion` | number | no | Overall strength, in percent; key it to grow the distortion in |
+| `turbulent_jitter` | number | no | How far the turbulence tool scatters, in percent |
+| `seed` | number | no | Picks a different turbulence |
+
+### `fx_reshape`
+
+**Reshape**. Moves what lies inside one mask into the shape of another, easing the rest of the picture along, with an optional boundary mask that holds everything outside it still.
+
+- MCP tool: `slate_fx_reshape`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `source_mask` | number | no | Mask around the area to move, counting from 1 |
+| `destination_mask` | number | no | Mask with the shape it moves into, counting from 1 |
+| `boundary_mask` | number | no | Mask outside which nothing moves; 0 for none |
+| `percent` | number | no | How far along the change is, in percent |
+| `elasticity` | number | no | How far outside the shape the movement eases out, in pixels |
+
+### `fx_rolling_shutter`
+
+**Rolling shutter repair**. Straightens the lean and wobble of a rolling-shutter camera by measuring the motion against the neighboring frames and moving each line back to where it was when the frame began.
+
+- MCP tool: `slate_fx_rolling_shutter`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `rate` | number | no | Share of the frame time the camera takes to read from first to last line, in percent |
+| `scan_direction` | number | no | 0 top to bottom, 1 bottom to top, 2 left to right, 3 right to left |
+| `method` | number | no | 0 one motion for the whole frame, 1 a motion for each band of lines |
 | `search_range` | number | no | Largest movement between frames that is looked for, in pixels |
 
 ### `preset_save`

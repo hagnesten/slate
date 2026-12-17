@@ -890,6 +890,39 @@ bool comp::layer_fetch_source ( const void* from, double time, draw::canvas& out
 	return true;
 }
 
+bool comp::layer_fetch_setting ( const void* from, int32_t setting, double time, float* out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	if ( !fetching || !fetching->which || fetching->upto < 0 || fetching->upto >= fetching->which->effects.count ( ) )
+		return false;
+
+	const effect& made = fetching->which->effects [ fetching->upto ];
+	const fx::kind* known = fx::catalog_find ( made.kind.get ( ) );
+
+	if ( !known || setting < 0 || setting >= known->param_count )
+		return false;
+
+	const fx::param& wanted = known->params [ setting ];
+
+	for ( int32_t c = 0; c < 4; c++ )
+		out [ c ] = wanted.start [ c ];
+
+	for ( const property& each : made.properties )
+		if ( each.name.is ( wanted.name ) )
+			property_at ( each, time, out );
+
+	if ( wanted.size == 1 )
+		out [ 0 ] = base::clamp ( out [ 0 ], wanted.low, wanted.high );
+
+	for ( int32_t c = 0; wanted.pixels && c < wanted.size; c++ )
+		out [ c ] *= compose_draft ( fetching->depth );
+
+	if ( wanted.tint )
+		draw::working_param ( out );
+
+	return true;
+}
+
 void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
@@ -1060,6 +1093,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_mask = layer_fetch_mask;
 		start.fetch_sound = layer_fetch_sound;
 		start.fetch_source = layer_fetch_source;
+		start.fetch_setting = layer_fetch_setting;
 		start.from = &fetching;
 		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
 	}

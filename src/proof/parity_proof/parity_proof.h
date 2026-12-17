@@ -33,4 +33,12 @@ namespace proof {
 	bool parity_moving ( const void* from, double time, draw::canvas& out );
 
 	bool blur_tool_effects_do_their_jobs ( );
+
+	bool parity_pulse ( const void* from, int32_t setting, double time, float* out );
+
+	bool parity_mask ( const void* from, int32_t index, double time, draw::outline& out );
+
+	bool parity_changed ( const char* name, const draw::canvas& plain, const char* const* names, const float* numbers, int32_t count, const fx::context& when, float tolerance );
+
+	bool distort_tool_effects_do_their_jobs ( );
 }

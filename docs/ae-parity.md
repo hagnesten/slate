@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 199 | 22 | 47 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 213 | 17 | 38 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -343,40 +343,40 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Bezier Warp | none | Missing |
+| Bezier Warp | `bezier_warp` (Bezier warp): four corners and eight tangent handles make four curved edges, and the picture is mapped inside them | Done |
 | Bulge | `bulge` | Done |
-| CC Bend It | none | Missing |
-| CC Bender | none | Missing |
-| CC Blobbylize | none | Missing |
+| CC Bend It | `bend_it` (Bend it): bends the stretch between a start and an end point into an arc, with what lies before the start hidden, left or bent | Done |
+| CC Bender | `bender` (Bender): swings the layer sideways from a base toward a top point in bend, marilyn, sharp or boxer curves, measured against the distance or the frame | Done |
+| CC Blobbylize | `blobbylize` (Blobbylize): blobs shaped by any layer's softened alpha or luminance, with cut away, light direction and intensity, shine and refraction | Done |
 | CC Flo Motion | `flow` (Flow): two points that pull or push the picture with their own strength and a shared reach [Picture](media/fx_flow.png), [light](media/fx_flow_light.png) | Done |
-| CC Griddler | `tiles_shuffle` | Partial |
+| CC Griddler | `griddler` (Griddler): square tiles whose pictures are scaled across and down and turned about their own centers, cut to the tile or not | Done |
 | CC Lens | `lens_distortion` | Done |
 | CC Page Turn | `page_turn` | Done |
-| CC Power Pin | `corner_pin` | Partial: no expansion or perspective guides |
-| CC Ripple Pulse | `ripple` | Partial |
+| CC Power Pin | `power_pin` (Power pin): four pins with a perspective amount from flat to full depth and an expansion past the edges | Done |
+| CC Ripple Pulse | `ripple_pulse` (Ripple pulse): each change of the keyed pulse level sends a ring out from the center over the time span, pushing the picture by the amplitude, or drawn as a bump map | Done |
 | CC Slant | `shear` | Done |
-| CC Smear | none | Missing |
+| CC Smear | `smear` (Smear): drags the picture from one point to another inside a soft round area, the same from, to, reach and radius controls | Done |
 | CC Split, CC Split 2 | `split` (Split): splits the picture open between two points with a tapered opening [Picture](media/fx_split.png), [light](media/fx_split_light.png) | Done |
 | CC Tiler | `tile` | Done |
 | Corner Pin | `corner_pin` | Done |
-| Detail-preserving Upscale | none | Missing |
+| Detail-preserving Upscale | `detail_upscale` (Detail-preserving upscale): enlarges about a point with a sharp cubic filter, with detail and noise reduction amounts | Done |
 | Displacement Map | `displacement_map` | Done |
-| Liquify | none | Missing |
+| Liquify | `liquify` (Liquify): brushes warp, turbulence, twirl either way, pucker, bloat, shift pixels or reflection along a mask path, with brush size, pressure, a keyable distortion amount and turbulent jitter | Done |
 | Magnify | `magnify` (Magnify): a round loupe with center, radius, magnification and feather [Picture](media/fx_magnify.png), [light](media/fx_magnify_light.png) | Done |
 | Mesh Warp | `mesh_warp` | Done |
 | Mirror | `mirror` | Done |
 | Offset | `offset` | Done |
-| Optics Compensation | `lens_distortion` | Partial: no reverse distortion |
+| Optics Compensation | `optics_compensation` (Optics compensation): adds or, with reverse, removes the bend of a lens with a field of view across the width, height or diagonal, about a view center | Done |
 | Polar Coordinates | `polar` | Done |
-| Reshape | none | Missing |
+| Reshape | `reshape` (Reshape): moves what is inside a source mask into a destination mask's shape with a percent and an elasticity, held still outside a boundary mask | Done |
 | Ripple | `ripple` | Done |
-| Rolling Shutter Repair | none | Missing |
+| Rolling Shutter Repair | `rolling_shutter` (Rolling shutter repair): measures the motion against the neighboring frames for the whole frame or band by band and moves each line back by its read-out delay, for any scan direction and rate | Done |
 | Smear | `smear` (Smear): drags the picture from one point to another inside a soft round area [Picture](media/fx_smear.png), [light](media/fx_smear_light.png) | Done |
 | Spherize | `bulge` | Done |
 | Transform | `transform` | Done |
 | Turbulent Displace | `turbulent_displace` | Done |
 | Twirl | `twirl` | Done |
-| Warp (arc, bulge, flag, wave, fish, rise, squeeze, twist) | `squeeze`, `bulge` | Partial: no warp style list |
+| Warp (arc, bulge, flag, wave, fish, rise, squeeze, twist) | `warp` (Warp): all fifteen styles (arc, arc lower and upper, arch, bulge, shell lower and upper, flag, wave, fish, rise, fisheye, inflate, squeeze, twist) along either axis, with bend and horizontal and vertical distortion | Done |
 | Warp Stabilizer | `stabilize_warp` | Done |
 | Wave Warp | `wave` | Done |
 

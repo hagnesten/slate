@@ -34,6 +34,8 @@ namespace comp {
 
 	bool layer_fetch_source ( const void* from, double time, draw::canvas& out );
 
+	bool layer_fetch_setting ( const void* from, int32_t setting, double time, float* out );
+
 	bool layer_fetch_other ( const void* from, int32_t id, double time, draw::canvas& out );
 
 	bool layer_fetch_mask ( const void* from, int32_t index, double time, draw::outline& out );

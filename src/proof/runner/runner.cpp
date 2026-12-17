@@ -180,6 +180,7 @@ const proof::entry proof::entries [ ] = {
 	{ "conversion_effects_do_their_jobs", conversion_effects_do_their_jobs },
 	{ "color_tool_effects_do_their_jobs", color_tool_effects_do_their_jobs },
 	{ "blur_tool_effects_do_their_jobs", blur_tool_effects_do_their_jobs },
+	{ "distort_tool_effects_do_their_jobs", distort_tool_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },

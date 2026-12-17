@@ -19,6 +19,10 @@ namespace proof {
 
 	bool proof_sound ( const void* from, double start, double end, base::list < float >& out );
 
+	extern float proof_settings [ 8 ] [ 4 ];
+
+	bool proof_setting ( const void* from, int32_t setting, double time, float* out );
+
 	void fx_picture ( draw::canvas& out );
 
 	bool fx_run ( const char* name, draw::canvas& picture, const char* setting = nullptr, float value = 0.0f, double time = 0.5 );

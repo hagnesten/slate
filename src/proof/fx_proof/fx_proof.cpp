@@ -609,6 +609,22 @@ bool proof::proof_sound ( const void* from, double start, double end, base::list
 	return true;
 }
 
+float proof::proof_settings [ 8 ] [ 4 ];
+
+bool proof::proof_setting ( const void* from, int32_t setting, double time, float* out ) {
+	float turn = static_cast < float > ( time * 5.0 );
+
+	if ( setting < 0 || setting >= 8 )
+		return false;
+
+	turn -= 2.0f * base::pi * base::floor ( turn / ( 2.0f * base::pi ) );
+
+	for ( int32_t c = 0; c < 4; c++ )
+		out [ c ] = proof_settings [ setting ] [ c ] * ( 0.6f + 0.4f * base::sine ( turn ) ) + 10.0f * base::sine ( turn );
+
+	return true;
+}
+
 bool proof::proof_moment ( const void* from, double time, draw::canvas& out ) {
 	return proof_layer ( from, 0, time, out );
 }
@@ -715,6 +731,12 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			when.fetch_mask = proof_mask;
 			when.fetch_sound = proof_sound;
 			when.fetch_source = proof_moment;
+			when.fetch_setting = proof_setting;
+
+			for ( int32_t i = 0; i < 8; i++ )
+				for ( int32_t c = 0; c < 4; c++ )
+					proof_settings [ i ] [ c ] = values [ i ] [ c ];
+
 			proof_frames = start;
 			each.apply ( processor, values, when );
 			fine = fx::shade_apply ( each, graphics, values, when );

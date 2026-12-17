@@ -14,6 +14,8 @@ namespace fx {
 
 	using fetch_sound_type = bool ( * ) ( const void* from, double start, double end, base::list < float >& out );
 
+	using fetch_setting_type = bool ( * ) ( const void* from, int32_t setting, double time, float* out );
+
 	struct context {
 		double time = 0.0;
 		uint32_t seed = 0;
@@ -25,6 +27,7 @@ namespace fx {
 		fetch_sound_type fetch_sound = nullptr;
 		const void* from = nullptr;
 		fetch_type fetch_source = nullptr;
+		fetch_setting_type fetch_setting = nullptr;
 	};
 
 	using apply_type = void ( * ) ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );
