@@ -303,7 +303,7 @@ bool host::vulkan_finish ( ) {
 	if ( reinterpret_cast < int32_t ( * ) ( void*, uint32_t, const vk::submit*, uint64_t ) > ( vulkan_call ( vk::call::queue_submit ) ) ( vulkan_now.queue, 1, &work, vulkan_now.fence ) != 0 )
 		return false;
 
-	return reinterpret_cast < int32_t ( * ) ( void*, uint32_t, const uint64_t*, uint32_t, uint64_t ) > ( vulkan_call ( vk::call::wait_fences ) ) ( vulkan_now.device, 1, &vulkan_now.fence, 1, ~0ull ) == 0;
+	return reinterpret_cast < int32_t ( * ) ( void*, uint32_t, const uint64_t*, uint32_t, uint64_t ) > ( vulkan_call ( vk::call::wait_fences ) ) ( vulkan_now.device, 1, &vulkan_now.fence, 1, 10000000000ull ) == 0;
 }
 
 bool host::vulkan_run ( vulkan_kernel* kernel, vulkan_buffer* constants, vulkan_buffer* const* reads, int32_t read_count, vulkan_buffer* target, int32_t groups ) {

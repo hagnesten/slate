@@ -10,6 +10,7 @@ namespace host {
 		bool tried = false;
 		bool ready = false;
 		bool software = false;
+		int32_t failures = 0;
 	};
 
 	struct gpu_buffer {

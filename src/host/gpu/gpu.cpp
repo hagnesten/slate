@@ -354,7 +354,12 @@ bool host::gpu_run ( void* kernel, gpu_buffer& constants, gpu_buffer* reads, int
 	for ( int32_t i = 0; i < read_count; i++ )
 		inputs [ i ] = static_cast < vulkan_buffer* > ( reads [ i ].buffer );
 
-	return vulkan_run ( static_cast < vulkan_kernel* > ( kernel ), static_cast < vulkan_buffer* > ( constants.buffer ), inputs, read_count, static_cast < vulkan_buffer* > ( target.buffer ), groups );
+	if ( vulkan_run ( static_cast < vulkan_kernel* > ( kernel ), static_cast < vulkan_buffer* > ( constants.buffer ), inputs, read_count, static_cast < vulkan_buffer* > ( target.buffer ), groups ) )
+		return true;
+
+	gpu_now.failures++;
+
+	return false;
 #elif defined ( __APPLE__ )
 	metal_buffer* inputs [ 8 ] = { };
 
@@ -415,8 +420,11 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 		gpu_pool_now.staging = nullptr;
 		gpu_pool_now.staging_bytes = 0;
 
-		if ( reinterpret_cast < d3d11::create_buffer_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_buffer ] ) ( gpu_now.device, &desc, nullptr, &staging ) < 0 )
+		if ( reinterpret_cast < d3d11::create_buffer_call > ( gpu_table ( gpu_now.device ) [ d3d11::device_create_buffer ] ) ( gpu_now.device, &desc, nullptr, &staging ) < 0 ) {
+			gpu_now.failures++;
+
 			return false;
+		}
 
 		gpu_pool_now.staging = staging;
 		gpu_pool_now.staging_bytes = from.bytes;
@@ -432,6 +440,8 @@ bool host::gpu_fetch ( const gpu_buffer& from, void* out, int32_t bytes ) {
 		base::copy ( out, seen.data, static_cast < size_t > ( bytes ) );
 		reinterpret_cast < d3d11::unmap_call > ( table [ d3d11::context_unmap ] ) ( gpu_now.context, staging, 0 );
 	}
+	else
+		gpu_now.failures++;
 
 	return fine;
 #elif defined ( __linux__ )

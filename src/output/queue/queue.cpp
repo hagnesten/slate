@@ -12,6 +12,9 @@
 #include "plugins/plugin_export/plugin_export.h"
 #include "host/files/files.h"
 #include "host/stages/stages.h"
+#include "host/gpu/gpu.h"
+#include "draw/gpu_compose/gpu_compose.h"
+#include "fx/shading/shading.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -222,8 +225,20 @@ bool output::queue_frame ( job& which ) {
 
 	double rate = queue_rate ( which, *source );
 
+	int32_t failed = host::gpu_now.failures;
+	double when = which.from + static_cast < double > ( which.done ) / rate;
+
 	comp::layer_guides_now = false;
-	comp::compose_frame ( *source, which.from + static_cast < double > ( which.done ) / rate, frame );
+	comp::compose_frame ( *source, when, frame );
+
+	if ( host::gpu_now.failures != failed && fx::shading_now.device == fx::render_device::GPU ) {
+		draw::gpu_let_go ( frame );
+		fx::shading_now.device = fx::render_device::PROCESSOR;
+		host::gpu_close ( );
+		which.note = base::text ( "The graphics card stopped answering, so the render finished on the processor" );
+		comp::compose_frame ( *source, when, frame );
+	}
+
 	comp::layer_guides_now = true;
 	queue_shape ( which, frame );
 
