@@ -92,10 +92,12 @@ SOURCES = \
 	src/actions/tidy_actions/tidy_actions.cpp \
 	src/actions/time_actions/time_actions.cpp \
 	src/actions/track_actions/track_actions.cpp \
-	src/anim/expressions/lexer/lexer.cpp \
-	src/anim/expressions/parser/parser.cpp \
+	src/anim/expressions/engine/engine.cpp \
+	src/anim/expressions/natives/natives.cpp \
 	src/anim/expressions/faults/faults.cpp \
-	src/anim/expressions/methods/methods.cpp \
+	src/anim/expressions/language/language.cpp \
+	src/anim/expressions/library/library.cpp \
+	src/anim/expressions/rewrite/rewrite.cpp \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
 	src/base/bigint/bigint.cpp \
@@ -441,6 +443,8 @@ SOURCES = \
 	src/proof/alsa_proof/alsa_proof.cpp \
 	src/proof/angle_proof/angle_proof.cpp \
 	src/proof/anim_proof/anim_proof.cpp \
+	src/proof/expression_proof/expression_proof.cpp \
+	src/proof/debugger_proof/debugger_proof.cpp \
 	src/proof/av1_proof/av1_proof.cpp \
 	src/proof/base_proof/base_proof.cpp \
 	src/proof/beat_proof/beat_proof.cpp \
@@ -500,17 +504,22 @@ SOURCES = \
 	src/script/builtins/builtins.cpp \
 	src/script/code/code.cpp \
 	src/script/compiler/compiler.cpp \
+	src/script/collect/collect.cpp \
 	src/script/jit/jit_compile/jit_compile.cpp \
+	src/script/jit/jit_arm_compile/jit_arm_compile.cpp \
 	src/script/jit/jit_emit/jit_emit.cpp \
+	src/script/jit/jit_arm/jit_arm.cpp \
 	src/script/jit/jit_memory/jit_memory.cpp \
 	src/script/jit/jit_run/jit_run.cpp \
 	src/script/js_builtins/js_builtins.cpp \
 	src/script/js_lexer/js_lexer.cpp \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
+	src/script/js_ae/js_ae.cpp \
 	src/script/js_regex/js_regex.cpp \
 	src/script/js_bigint/js_bigint.cpp \
 	src/script/js_proxy/js_proxy.cpp \
+	src/script/js_files/js_files.cpp \
 	src/script/py_library/py_library.cpp \
 	src/script/py_text/py_text.cpp \
 	src/script/py_extras/py_extras.cpp \
@@ -563,6 +572,7 @@ SOURCES = \
 	src/script/py_parser/py_parser.cpp \
 	src/script/py_set/py_set.cpp \
 	src/script/runner/runner.cpp \
+	src/script/debugger/debugger.cpp \
 	src/script/ssc_lexer/ssc_lexer.cpp \
 	src/script/ssc_parser/ssc_parser.cpp \
 	src/script/value/value.cpp \
@@ -587,6 +597,8 @@ SOURCES = \
 	src/studio/record/record.cpp \
 	src/studio/scale/scale.cpp \
 	src/studio/scripts_actions/scripts_actions.cpp \
+	src/studio/script_folders/script_folders.cpp \
+	src/studio/expression_actions/expression_actions.cpp \
 	src/studio/session/session.cpp \
 	src/studio/shortcut_actions/shortcut_actions.cpp \
 	src/studio/stage/stage.cpp \
@@ -598,6 +610,7 @@ SOURCES = \
 	src/studio/widgets/button/button.cpp \
 	src/studio/widgets/code_edit/code_edit.cpp \
 	src/studio/widgets/field/field.cpp \
+	src/studio/widgets/popup/popup.cpp \
 	src/studio/widgets/label/label.cpp \
 	src/studio/widgets/pane/pane.cpp \
 	src/studio/widgets/rail/rail.cpp \
@@ -701,10 +714,12 @@ HEADERS = \
 	src/actions/tidy_actions/tidy_actions.h \
 	src/actions/time_actions/time_actions.h \
 	src/actions/track_actions/track_actions.h \
-	src/anim/expressions/lexer/lexer.h \
-	src/anim/expressions/parser/parser.h \
+	src/anim/expressions/engine/engine.h \
+	src/anim/expressions/natives/natives.h \
 	src/anim/expressions/faults/faults.h \
-	src/anim/expressions/methods/methods.h \
+	src/anim/expressions/language/language.h \
+	src/anim/expressions/library/library.h \
+	src/anim/expressions/rewrite/rewrite.h \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
 	src/base/bigint/bigint.h \
@@ -1078,6 +1093,8 @@ HEADERS = \
 	src/proof/alsa_proof/alsa_proof.h \
 	src/proof/angle_proof/angle_proof.h \
 	src/proof/anim_proof/anim_proof.h \
+	src/proof/expression_proof/expression_proof.h \
+	src/proof/debugger_proof/debugger_proof.h \
 	src/proof/av1_proof/av1_proof.h \
 	src/proof/av1_samples/av1_samples.h \
 	src/proof/base_proof/base_proof.h \
@@ -1149,8 +1166,11 @@ HEADERS = \
 	src/script/builtins/builtins.h \
 	src/script/code/code.h \
 	src/script/compiler/compiler.h \
+	src/script/collect/collect.h \
 	src/script/jit/jit_compile/jit_compile.h \
+	src/script/jit/jit_arm_compile/jit_arm_compile.h \
 	src/script/jit/jit_emit/jit_emit.h \
+	src/script/jit/jit_arm/jit_arm.h \
 	src/script/jit/jit_memory/jit_memory.h \
 	src/script/jit/jit_run/jit_run.h \
 	src/script/jit/jit_types/jit_types.h \
@@ -1158,9 +1178,11 @@ HEADERS = \
 	src/script/js_lexer/js_lexer.h \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
+	src/script/js_ae/js_ae.h \
 	src/script/js_regex/js_regex.h \
 	src/script/js_bigint/js_bigint.h \
 	src/script/js_proxy/js_proxy.h \
+	src/script/js_files/js_files.h \
 	src/script/py_library/py_library.h \
 	src/script/py_text/py_text.h \
 	src/script/py_extras/py_extras.h \
@@ -1213,6 +1235,7 @@ HEADERS = \
 	src/script/py_parser/py_parser.h \
 	src/script/py_set/py_set.h \
 	src/script/runner/runner.h \
+	src/script/debugger/debugger.h \
 	src/script/ssc_lexer/ssc_lexer.h \
 	src/script/ssc_parser/ssc_parser.h \
 	src/script/value/value.h \
@@ -1237,6 +1260,8 @@ HEADERS = \
 	src/studio/record/record.h \
 	src/studio/scale/scale.h \
 	src/studio/scripts_actions/scripts_actions.h \
+	src/studio/script_folders/script_folders.h \
+	src/studio/expression_actions/expression_actions.h \
 	src/studio/session/session.h \
 	src/studio/shortcut_actions/shortcut_actions.h \
 	src/studio/stage/stage.h \
@@ -1248,6 +1273,7 @@ HEADERS = \
 	src/studio/widgets/button/button.h \
 	src/studio/widgets/code_edit/code_edit.h \
 	src/studio/widgets/field/field.h \
+	src/studio/widgets/popup/popup.h \
 	src/studio/widgets/label/label.h \
 	src/studio/widgets/pane/pane.h \
 	src/studio/widgets/rail/rail.h \
