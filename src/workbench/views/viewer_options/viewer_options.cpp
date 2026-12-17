@@ -70,7 +70,7 @@ bool workbench::viewer_option_button ( viewer_strip& strip, uint64_t id, const c
 	if ( !strip.drawing )
 		return false;
 
-	return studio::button ( id, cell, text, lit ? studio::button_kind::PRIMARY : studio::button_kind::QUIET );
+	return studio::button ( id, cell, text, lit ? studio::button_kind::CHOSEN : studio::button_kind::QUIET );
 }
 
 int32_t workbench::viewer_options_rows ( float width ) {
@@ -149,8 +149,12 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 
 		bool lit = now.exposure != 0.0f;
 
-		draw::fill_round ( *studio::stage_now.target, cell, studio::px ( studio::radius_control ), studio::ink ( lit ? studio::tone::ACCENT : studio::tone::RAISED, lit ? 1.0f : 0.6f + 0.4f * studio::stage_glow ( scrub, cell ) ) );
-		studio::label ( cell, exposure.get ( ), draw::type_role::BODY, studio::ink ( lit ? studio::tone::ACCENT_INK : studio::tone::INK ), studio::align::CENTER );
+		draw::fill_round ( *studio::stage_now.target, cell, studio::px ( studio::radius_control ), studio::ink ( studio::tone::RAISED, lit ? 1.0f : 0.6f + 0.4f * studio::stage_glow ( scrub, cell ) ) );
+
+		if ( lit )
+			draw::fill ( *studio::stage_now.target, draw::rect { cell.x + studio::px ( 6.0f ), cell.y + cell.h - studio::px ( 2.0f ), cell.w - studio::px ( 12.0f ), studio::px ( 2.0f ) }, studio::ink ( studio::tone::ACCENT ) );
+
+		studio::label ( cell, exposure.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK ), studio::align::CENTER );
 	}
 
 	int32_t look = static_cast < int32_t > ( now.views [ now.pane ] );

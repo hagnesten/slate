@@ -626,7 +626,7 @@ int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall,
 
 	studio::stage_mark ( id, box );
 
-	if ( studio::button ( id, box, value, inspector_now.picking == id ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( studio::button ( id, box, value, inspector_now.picking == id ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 		inspector_now.picking = inspector_now.picking == id ? 0 : id;
 
 	bool open = inspector_now.picking == id;
@@ -668,7 +668,7 @@ int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall,
 			for ( int32_t c = 0; options [ i + k ] [ c ]; c++ )
 				shown.letter ( c == 0 ? base::upper ( options [ i + k ] [ c ] ) : options [ i + k ] [ c ] == '_' ? ' ' : options [ i + k ] [ c ] );
 
-			if ( studio::button ( studio::stage_id ( i + k, id ), cell, shown.get ( ), i + k == chosen ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+			if ( studio::button ( studio::stage_id ( i + k, id ), cell, shown.get ( ), i + k == chosen ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 				picked = i + k;
 		}
 	}

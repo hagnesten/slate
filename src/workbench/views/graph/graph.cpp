@@ -138,7 +138,7 @@ void workbench::graph_switch ( draw::rect names ) {
 
 	row.x += row.w + studio::px ( 4.0f );
 
-	if ( studio::button ( studio::stage_id ( "graph_speed" ), row, "Speed", graph_now.speed ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( studio::button ( studio::stage_id ( "graph_speed" ), row, "Speed", graph_now.speed ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 		graph_now.speed = true;
 }
 

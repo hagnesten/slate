@@ -145,7 +145,7 @@ void workbench::plugin_view_row ( draw::rect row, int32_t index, const plugins::
 	studio::label ( draw::rect { text_x + text_w - counts_wide, row.y + studio::px ( 4.0f ), counts_wide, half }, counts.get ( ), draw::type_role::SMALL, studio::ink ( studio::tone::INK_FAINT ), studio::align::RIGHT );
 	studio::label ( draw::rect { text_x, row.y + half - studio::px ( 2.0f ), text_w, half }, second, draw::type_role::BODY, studio::ink ( said ) );
 
-	if ( !failed && studio::button ( studio::stage_id ( "toggle", id ), toggle, record.enabled ? "On" : "Off", record.enabled ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+	if ( !failed && studio::button ( studio::stage_id ( "toggle", id ), toggle, record.enabled ? "On" : "Off", record.enabled ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) ) {
 		plugins::plugin_record& changed = plugins::plugins_now.loaded [ index ];
 
 		changed.enabled = !changed.enabled;

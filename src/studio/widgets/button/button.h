@@ -8,7 +8,8 @@ namespace studio {
 		PLAIN,
 		PRIMARY,
 		QUIET,
-		IDLE
+		IDLE,
+		CHOSEN
 	};
 
 	float button_width ( const char* text, draw::icon mark = draw::icon::NONE );

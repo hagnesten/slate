@@ -119,7 +119,7 @@ void workbench::shortcut_view ( draw::rect area ) {
 	studio::stage_mark ( studio::stage_id ( "only", id ), only );
 	studio::field ( studio::stage_id ( "search", id ), field_box, shortcut_view_now.search, "Search actions", draw::icon::SEARCH );
 
-	if ( studio::button ( studio::stage_id ( "only", id ), only, only_label, shortcut_view_now.changed_only ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( studio::button ( studio::stage_id ( "only", id ), only, only_label, shortcut_view_now.changed_only ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 		shortcut_view_now.changed_only = !shortcut_view_now.changed_only;
 
 	studio::divider_across ( body.x, body.y, body.w );
@@ -156,7 +156,7 @@ void workbench::shortcut_view ( draw::rect area ) {
 			x += wide + studio::px ( 6.0f );
 			studio::stage_mark ( button_id, box );
 
-			if ( !studio::button ( button_id, box, labels [ i ], i == 0 && shortcut_view_now.capturing ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+			if ( !studio::button ( button_id, box, labels [ i ], i == 0 && shortcut_view_now.capturing ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 				continue;
 
 			if ( i == 0 ) {

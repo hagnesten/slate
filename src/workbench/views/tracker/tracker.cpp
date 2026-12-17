@@ -233,7 +233,7 @@ void workbench::tracker_body ( comp::composition& open_comp, draw::rect& body ) 
 		studio::label ( draw::rect { row.x + pad + studio::px ( 80.0f ), row.y, pick.x - row.x - pad - studio::px ( 88.0f ), row.h }, where.get ( ), draw::type_role::NUMBERS, studio::ink ( tracker_now.point_set ? studio::tone::INK : studio::tone::INK_FAINT ) );
 		studio::stage_mark ( studio::stage_id ( "pick", id ), pick );
 
-		if ( studio::button ( studio::stage_id ( "pick", id ), pick, pick_label, tracker_now.picking ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( studio::button ( studio::stage_id ( "pick", id ), pick, pick_label, tracker_now.picking ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 			tracker_now.picking = !tracker_now.picking;
 	}
 

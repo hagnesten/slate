@@ -51,16 +51,24 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 
 	bool primary = kind == button_kind::PRIMARY;
 	float lit = stage_fade ( stage_id ( "lit", id ), primary );
+	float picked = stage_fade ( stage_id ( "picked", id ), kind == button_kind::CHOSEN );
 	bool bright = lit > 0.5f;
 
 	if ( kind == button_kind::PLAIN )
 		draw::fill_round ( target, area, radius, ink ( tone::RAISED ) );
+	else if ( picked > 0.0f )
+		draw::fill_round ( target, area, radius, ink ( tone::RAISED, picked ) );
 
 	if ( !primary )
 		draw::fill_round ( target, area, radius, ink ( sunk ? tone::SUNKEN : tone::HOVER, sunk ? 1.0f : glow ) );
 
 	if ( kind == button_kind::PLAIN )
 		draw::outline_round ( target, area, radius, 1.0f, ink ( tone::LINE ) );
+	else if ( picked > 0.0f )
+		draw::outline_round ( target, area, radius, 1.0f, ink ( tone::LINE, picked ) );
+
+	if ( picked > 0.0f )
+		draw::fill ( target, draw::rect { area.x + px ( 6.0f ), area.y + area.h - px ( 2.0f ), area.w - px ( 12.0f ), px ( 2.0f ) }, ink ( tone::ACCENT, picked ) );
 
 	if ( lit > 0.0f )
 		draw::fill_round ( target, area, radius, ink ( tone::ACCENT, lit ) );
@@ -68,7 +76,7 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 	if ( primary )
 		draw::fill_round ( target, area, radius, ink ( sunk ? tone::ACCENT_INK : tone::INK, ( sunk ? 0.16f : glow * 0.12f ) * lit ) );
 
-	button_face ( area, text, mark, bright ? draw::type_role::STRONG : draw::type_role::BODY, ink ( bright ? tone::ACCENT_INK : tone::INK ) );
+	button_face ( area, text, mark, bright || picked > 0.5f ? draw::type_role::STRONG : draw::type_role::BODY, ink ( bright ? tone::ACCENT_INK : tone::INK ) );
 
 	return clicked;
 }

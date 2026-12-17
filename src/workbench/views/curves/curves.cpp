@@ -63,7 +63,7 @@ void workbench::curves_view ( draw::rect area ) {
 
 		studio::stage_mark ( studio::stage_id ( i, studio::stage_id ( "channel", id ) ), box );
 
-		if ( studio::button ( studio::stage_id ( i, studio::stage_id ( "channel", id ) ), box, titles [ i ], i == curves_now.channel ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( studio::button ( studio::stage_id ( i, studio::stage_id ( "channel", id ) ), box, titles [ i ], i == curves_now.channel ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 			curves_now.channel = i;
 	}
 

@@ -131,13 +131,13 @@ void workbench::character_body ( comp::composition& open_comp, comp::layer& chos
 	studio::stage_mark ( studio::stage_id ( "bold", id ), bold );
 	studio::stage_mark ( studio::stage_id ( "underline", id ), under );
 
-	if ( studio::button ( studio::stage_id ( "bold", id ), bold, "Bold", chosen->bold ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+	if ( studio::button ( studio::stage_id ( "bold", id ), bold, "Bold", chosen->bold ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) ) {
 		character_set ( *chosen, "bold", "", !chosen->bold, true );
 
 		return;
 	}
 
-	if ( studio::button ( studio::stage_id ( "underline", id ), under, "Underline", chosen->underline ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+	if ( studio::button ( studio::stage_id ( "underline", id ), under, "Underline", chosen->underline ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) ) {
 		character_set ( *chosen, "underline", "", !chosen->underline, true );
 
 		return;
@@ -154,7 +154,7 @@ void workbench::character_body ( comp::composition& open_comp, comp::layer& chos
 
 		studio::stage_mark ( studio::stage_id ( sides [ i ], id ), box );
 
-		if ( studio::button ( studio::stage_id ( sides [ i ], id ), box, side_titles [ i ], chosen->align.is ( sides [ i ] ) ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+		if ( studio::button ( studio::stage_id ( sides [ i ], id ), box, side_titles [ i ], chosen->align.is ( sides [ i ] ) ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) ) {
 			character_set ( *chosen, "align", sides [ i ], false, false );
 
 			return;
@@ -174,7 +174,7 @@ void workbench::character_body ( comp::composition& open_comp, comp::layer& chos
 
 		studio::stage_mark ( button_id, box );
 
-		if ( studio::button ( button_id, box, justify_titles [ i ], chosen->align.is ( justify [ i ] ) ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) ) {
+		if ( studio::button ( button_id, box, justify_titles [ i ], chosen->align.is ( justify [ i ] ) ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) ) {
 			character_paragraph ( *chosen, "align", 0.0, justify [ i ] );
 
 			return;

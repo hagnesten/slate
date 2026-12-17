@@ -86,7 +86,7 @@ void workbench::viewer_transport ( draw::rect bar ) {
 
 		right = toggle.x - studio::px ( 4.0f );
 
-		if ( !studio::button ( studio::stage_id ( names [ i ], id ), toggle, names [ i ], lit [ i ] ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( !studio::button ( studio::stage_id ( names [ i ], id ), toggle, names [ i ], lit [ i ] ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 			continue;
 
 		if ( i == 3 ) {

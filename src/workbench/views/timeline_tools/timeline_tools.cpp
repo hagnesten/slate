@@ -34,7 +34,7 @@ void workbench::timeline_tools_bar ( draw::rect area ) {
 		draw::rect spot { x, area.y, wide, area.h };
 		bool chosen = timeline_tools_now.tool == static_cast < timeline_tool > ( i );
 
-		if ( studio::button ( studio::stage_id ( i, studio::stage_id ( "timeline_tool" ) ), spot, titles [ i ], chosen ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( studio::button ( studio::stage_id ( i, studio::stage_id ( "timeline_tool" ) ), spot, titles [ i ], chosen ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 			timeline_tools_now.tool = static_cast < timeline_tool > ( i );
 
 		x += wide + studio::px ( 4.0f );

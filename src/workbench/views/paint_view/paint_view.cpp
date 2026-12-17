@@ -185,7 +185,7 @@ void workbench::paint_choices ( draw::rect& area, const char* const* labels, int
 
 		studio::stage_mark ( button_id, box );
 
-		if ( studio::button ( button_id, box, labels [ i ], chosen == i ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+		if ( studio::button ( button_id, box, labels [ i ], chosen == i ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 			chosen = i;
 	}
 }
@@ -214,7 +214,7 @@ void workbench::paint_view ( draw::rect area ) {
 
 	studio::stage_mark ( studio::stage_id ( "toggle", id ), toggle_box );
 
-	if ( studio::button ( studio::stage_id ( "toggle", id ), toggle_box, toggle, painting ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( studio::button ( studio::stage_id ( "toggle", id ), toggle_box, toggle, painting ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 		viewer_now.tool = static_cast < int32_t > ( painting ? viewer_tool::SELECT : viewer_tool::PAINT );
 
 	if ( !target )

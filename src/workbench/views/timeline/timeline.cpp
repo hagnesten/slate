@@ -493,7 +493,7 @@ void workbench::timeline_view ( draw::rect area ) {
 
 	draw::rect swap { clock.x + studio::px ( 120.0f ), clock.y + studio::px ( 2.0f ), studio::px ( 72.0f ), clock.h - studio::px ( 4.0f ) };
 
-	if ( open && !open->layers.empty ( ) && studio::button ( studio::stage_id ( "timeline_graph" ), swap, "Graph", graph_now.on ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
+	if ( open && !open->layers.empty ( ) && studio::button ( studio::stage_id ( "timeline_graph" ), swap, "Graph", graph_now.on ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
 		graph_now.on = !graph_now.on;
 
 	float entered = studio::veil_enter ( studio::stage_id ( "timeline_enter" ), ( open ? open->id * 2 : 0 ) + ( graph_now.on ? 1 : 0 ), draw::rect { names.x, names.y, names.w + lanes_seen.w, lanes_seen.h }, studio::motion_quick );
