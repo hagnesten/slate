@@ -1597,6 +1597,12 @@
     <Filter Include="src\script\py_digest">
       <UniqueIdentifier>{E0717665-B1C6-48B4-A498-DFEF6C786DDF}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_struct">
+      <UniqueIdentifier>{2AB80CE5-4726-4AEE-9D49-302B596DEAEF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_binascii">
+      <UniqueIdentifier>{15966EB2-4509-49D6-8A06-EE55E50AD0D3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_twister">
       <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
     </Filter>
@@ -1626,6 +1632,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_hashing">
       <UniqueIdentifier>{953CB28A-E687-4E46-9E76-4B7C1A28A65E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_binary">
+      <UniqueIdentifier>{4CE388E4-6026-4B92-85F0-5F8452C0ED51}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -3306,6 +3315,12 @@
     <ClCompile Include="src\script\py_digest\py_digest.cpp">
       <Filter>src\script\py_digest</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_struct\py_struct.cpp">
+      <Filter>src\script\py_struct</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_binascii\py_binascii.cpp">
+      <Filter>src\script\py_binascii</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_twister\py_twister.cpp">
       <Filter>src\script\py_twister</Filter>
     </ClCompile>
@@ -3335,6 +3350,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_hashing\py_hashing.cpp">
       <Filter>src\script\py_modules\py_hashing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_binary\py_binary.cpp">
+      <Filter>src\script\py_modules\py_binary</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5121,6 +5139,12 @@
     <ClInclude Include="src\script\py_digest\py_digest.h">
       <Filter>src\script\py_digest</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_struct\py_struct.h">
+      <Filter>src\script\py_struct</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_binascii\py_binascii.h">
+      <Filter>src\script\py_binascii</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_twister\py_twister.h">
       <Filter>src\script\py_twister</Filter>
     </ClInclude>
@@ -5150,6 +5174,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_hashing\py_hashing.h">
       <Filter>src\script\py_modules\py_hashing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_binary\py_binary.h">
+      <Filter>src\script\py_modules\py_binary</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

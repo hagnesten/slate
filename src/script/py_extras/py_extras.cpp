@@ -1,6 +1,7 @@
 #include "script/py_extras/py_extras.h"
 #include "script/py_class/py_class.h"
 #include "script/py_text/py_text.h"
+#include "script/py_bytes/py_bytes.h"
 #include "script/js_bigint/js_bigint.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
@@ -442,6 +443,42 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 				return vm_raise ( m, "TypeError", "bad slice" );
 
 			value seq = given.items [ 0 ];
+
+			if ( seq.type == kind::BYTES && !seq.ref->frozen ) {
+				value work = make_list ( *m.memory );
+				value args [ 5 ];
+				py_args inner;
+				base::list < char > data;
+
+				if ( setting && ( given.items [ 4 ].type == kind::TEXT || given.items [ 4 ].type == kind::INT ) )
+					return vm_raise ( m, "TypeError", "can assign only bytes, buffers, or iterables of ints in range(0, 256)" );
+
+				for ( int32_t i = 0; i < seq.ref->text.size; i++ )
+					work.ref->items.push ( make_int ( static_cast < uint8_t > ( seq.ref->text.chars [ i ] ) ) );
+
+				for ( int32_t i = 0; i < given.count; i++ )
+					args [ i ] = given.items [ i ];
+
+				args [ 0 ] = work;
+				inner.items = args;
+				inner.count = given.count;
+
+				if ( !py_extra_call ( m, which, inner, out ) )
+					return false;
+
+				for ( const value& each : work.ref->items ) {
+					char byte = 0;
+
+					if ( !py_byte_value ( m, each, byte ) )
+						return false;
+
+					data.push ( byte );
+				}
+
+				seq.ref->text.set ( data.data ( ), data.count ( ) );
+
+				return true;
+			}
 
 			if ( seq.type != kind::LIST || seq.ref->frozen ) {
 				base::writer text;

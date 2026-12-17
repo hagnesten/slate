@@ -242,6 +242,7 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_random", python_runs_random },
 	{ "python_handles_bytes", python_handles_bytes },
 	{ "python_runs_hashlib", python_runs_hashlib },
+	{ "python_packs_and_encodes", python_packs_and_encodes },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },

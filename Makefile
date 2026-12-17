@@ -500,6 +500,8 @@ SOURCES = \
 	src/script/py_codecs/py_codecs.cpp \
 	src/script/py_bytes/py_bytes.cpp \
 	src/script/py_digest/py_digest.cpp \
+	src/script/py_struct/py_struct.cpp \
+	src/script/py_binascii/py_binascii.cpp \
 	src/script/py_twister/py_twister.cpp \
 	src/script/py_number_methods/py_number_methods.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
@@ -510,6 +512,7 @@ SOURCES = \
 	src/script/py_modules/py_algorithms/py_algorithms.cpp \
 	src/script/py_modules/py_random/py_random.cpp \
 	src/script/py_modules/py_hashing/py_hashing.cpp \
+	src/script/py_modules/py_binary/py_binary.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1107,6 +1110,8 @@ HEADERS = \
 	src/script/py_codecs/py_codecs.h \
 	src/script/py_bytes/py_bytes.h \
 	src/script/py_digest/py_digest.h \
+	src/script/py_struct/py_struct.h \
+	src/script/py_binascii/py_binascii.h \
 	src/script/py_twister/py_twister.h \
 	src/script/py_number_methods/py_number_methods.h \
 	src/script/py_modules/py_base/py_base.h \
@@ -1117,6 +1122,7 @@ HEADERS = \
 	src/script/py_modules/py_algorithms/py_algorithms.h \
 	src/script/py_modules/py_random/py_random.h \
 	src/script/py_modules/py_hashing/py_hashing.h \
+	src/script/py_modules/py_binary/py_binary.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

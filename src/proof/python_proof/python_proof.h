@@ -29,6 +29,8 @@ namespace proof {
 
 	bool python_runs_hashlib ( );
 
+	bool python_packs_and_encodes ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

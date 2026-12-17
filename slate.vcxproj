@@ -487,6 +487,8 @@
     <ClCompile Include="src\script\py_codecs\py_codecs.cpp" />
     <ClCompile Include="src\script\py_bytes\py_bytes.cpp" />
     <ClCompile Include="src\script\py_digest\py_digest.cpp" />
+    <ClCompile Include="src\script\py_struct\py_struct.cpp" />
+    <ClCompile Include="src\script\py_binascii\py_binascii.cpp" />
     <ClCompile Include="src\script\py_twister\py_twister.cpp" />
     <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
@@ -497,6 +499,7 @@
     <ClCompile Include="src\script\py_modules\py_algorithms\py_algorithms.cpp" />
     <ClCompile Include="src\script\py_modules\py_random\py_random.cpp" />
     <ClCompile Include="src\script\py_modules\py_hashing\py_hashing.cpp" />
+    <ClCompile Include="src\script\py_modules\py_binary\py_binary.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -1094,6 +1097,8 @@
     <ClInclude Include="src\script\py_codecs\py_codecs.h" />
     <ClInclude Include="src\script\py_bytes\py_bytes.h" />
     <ClInclude Include="src\script\py_digest\py_digest.h" />
+    <ClInclude Include="src\script\py_struct\py_struct.h" />
+    <ClInclude Include="src\script\py_binascii\py_binascii.h" />
     <ClInclude Include="src\script\py_twister\py_twister.h" />
     <ClInclude Include="src\script\py_number_methods\py_number_methods.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
@@ -1104,6 +1109,7 @@
     <ClInclude Include="src\script\py_modules\py_algorithms\py_algorithms.h" />
     <ClInclude Include="src\script\py_modules\py_random\py_random.h" />
     <ClInclude Include="src\script\py_modules\py_hashing\py_hashing.h" />
+    <ClInclude Include="src\script\py_modules\py_binary\py_binary.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />
