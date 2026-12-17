@@ -357,6 +357,7 @@
     <ClCompile Include="src\media\video\avc_encode\avc_encoder\avc_encoder.cpp" />
     <ClCompile Include="src\media\video\avc_encode\avc_quant\avc_quant.cpp" />
     <ClCompile Include="src\media\video\avc_encode\avc_search\avc_search.cpp" />
+    <ClCompile Include="src\media\video\avc_encode\avc_wave\avc_wave.cpp" />
     <ClCompile Include="src\media\video\avi\avi.cpp" />
     <ClCompile Include="src\media\video\dct\dct.cpp" />
     <ClCompile Include="src\media\video\h264_tables\h264_tables.cpp" />
@@ -976,6 +977,7 @@
     <ClInclude Include="src\media\video\avc_encode\avc_encoder\avc_encoder.h" />
     <ClInclude Include="src\media\video\avc_encode\avc_quant\avc_quant.h" />
     <ClInclude Include="src\media\video\avc_encode\avc_search\avc_search.h" />
+    <ClInclude Include="src\media\video\avc_encode\avc_wave\avc_wave.h" />
     <ClInclude Include="src\media\video\avi\avi.h" />
     <ClInclude Include="src\media\video\dct\dct.h" />
     <ClInclude Include="src\media\video\h264_tables\h264_tables.h" />
