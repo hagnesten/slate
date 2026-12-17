@@ -6,7 +6,7 @@ Slate runs programs written in its own languages, all built into the program wit
 | --- | --- | --- |
 | [Slate Script](slate-script.md) | `.ssc` | Runs |
 | [Python 3](python.md) (Slate's own) | `.py` | Runs, classes, generators, `with`, `*args`, `**kwargs`, sets and integers of any size included |
-| [JavaScript](javascript.md) (ES2023, AE's object model, expressions) | `.js`, `.jsx` | Runs, with regular expressions, generators, async, Proxy, BigInt and Intl; also the language of expressions |
+| [JavaScript](javascript.md) (ES2023, AE's object model, ScriptUI, expressions) | `.js`, `.jsx` | Runs, with regular expressions, generators, async, Proxy, BigInt and Intl; ScriptUI windows, dialogs and dockable panels open as tabs in the Script panels view; also the language of expressions |
 
 The same edit written in Slate Script, Python and JavaScript builds a byte-identical project and a pixel-identical render; the self-tests `languages_build_the_same_project` and `scripting_examples_match` check it. [Six examples](examples/README.md) are written in all three languages side by side.
 

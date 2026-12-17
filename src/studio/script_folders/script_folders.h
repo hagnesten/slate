@@ -9,6 +9,7 @@ namespace studio {
 		bool open = false;
 		base::list < base::text > menu;
 		base::list < base::text > startup;
+		base::list < base::text > panels;
 		int32_t ran = 0;
 		int32_t failed = 0;
 		base::writer log;

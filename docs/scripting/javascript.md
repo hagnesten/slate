@@ -81,6 +81,47 @@ Where Slate's model differs from After Effects:
 
 The whole run is one undo step whether or not the script calls `beginUndoGroup`. The object model is itself a JavaScript file built into Slate (`src/script/js_ae`); an error inside it names the file `(ae)`.
 
+## ScriptUI
+
+Scripts build windows with After Effects' ScriptUI. They open as tabs in the Script panels view inside Slate's window, drawn in Slate's own style; nothing opens a window of its own. The view shows itself on the right when a script opens its first window, and Window > Script panels shows it any time.
+
+```js
+const dlg = new Window("dialog", "Rename layers");
+dlg.alignChildren = ["fill", "top"];
+const row = dlg.add("group");
+row.add("statictext", undefined, "Name:");
+const name = row.add("edittext", undefined, "Shot");
+name.characters = 16;
+const options = dlg.add("panel", undefined, "Options");
+const numbers = options.add("checkbox", undefined, "Keep numbers");
+const buttons = dlg.add("group");
+buttons.alignment = "right";
+buttons.add("button", undefined, "OK", { name: "ok" });
+buttons.add("button", undefined, "Cancel", { name: "cancel" });
+
+if (dlg.show() === 1) console.log("rename to", name.text, numbers.value);
+```
+
+[Picture](../media/scriptui_dialog.png), [light](../media/scriptui_dialog_light.png).
+
+| Part | What it has |
+| --- | --- |
+| Windows | `new Window(type, title, bounds, properties)` with `dialog`, `palette` or `window`, or a resource string such as `"dialog { text: 'Hi', ok: Button { text: 'OK' } }"`; `show()`, `close(result)`, `hide()`, `center()`, `update()`, `layout.layout(recalculate)`, `layout.resize()`, `defaultElement`, `cancelElement`, `text`, `properties.resizeable`; `Window.alert`, `Window.confirm` and `Window.prompt` |
+| Elements | `add(type, bounds, text or items, properties)` and `add(resource)` for `panel`, `group`, `button`, `iconbutton`, `statictext`, `edittext` (`characters`, `properties.multiline` and `readonly`), `checkbox`, `radiobutton`, `slider` and `scrollbar` (`value`, `minvalue`, `maxvalue`), `dropdownlist` and `listbox` (`items`, `selection` as an item, an index or text, `add("item", text)`, `remove`, `removeAll`, `find`), `progressbar` (`value`, `maxvalue`); `children`, `parent`, `window`, `remove`, `findElement(name)`; named elements in a resource string are properties of their parent |
+| Every element | `text`, `name`, `enabled`, `visible`, `helpTip`, `bounds`, `size`, `location`, `preferredSize`, `minimumSize`, `maximumSize`, `alignment`, `properties`, `graphics` (`font`, colors, `newPen`, `newBrush`, `measureString`), `show()`, `hide()`, `notify(event)`, `addEventListener`, `removeEventListener`, `dispatchEvent` |
+| Layout | containers lay out their children with `orientation` (`column`, `row`, `stack`), `alignChildren` and each child's `alignment` (`left`, `right`, `top`, `bottom`, `center`, `fill`, one value or a pair), `margins` (a number or `[left, top, right, bottom]`) and `spacing`; windows and panels start in a column with margins 15 and 12, groups in a row with no margins, spacing 10 everywhere. An element with `bounds` keeps its place. Children whose `alignment` fills along the row or column share the space left over |
+| Events | `onClick` (buttons, checkboxes, radio buttons), `onChanging` and `onChange` (text fields, sliders, lists), `onDoubleClick`, `onShow`, `onClose` (returning `false` keeps the window open), `onResize` |
+
+How windows behave:
+
+- A dialog's `show()` waits for the answer: the script stops there while the dialog is open in its tab and goes on when the dialog closes, with `close(result)`'s value, 1 for its OK button (named or labelled OK), 2 for Cancel, the tab's Close button or Escape. Enter presses OK.
+- A palette's or window's `show()` returns at once; the script finishes and its windows stay open, with their `onClick` and the other handlers running when they are used. The script ends when its last window closes.
+- Each click, edit or change that alters the project is one undo step.
+- A dialog shown from inside `onClick`, a timer or a promise cannot wait, because the script's own lines have already finished; `show()` there throws an error that names the reason.
+- Scripts in the `ScriptUI Panels` folder inside the Scripts folder are listed under Window > Script panels. Picking one runs it with `this` set to a `Panel` it builds into, the usual `this instanceof Panel ? this : new Window("palette")` pattern; the panel fills its tab and is laid out again when the tab changes size.
+
+Clicking a control picks it, and the inspector shows its window, kind, name, id, text, value, place and size until a layer is selected. The `scriptui_list`, `scriptui_press`, `scriptui_set`, `scriptui_close`, `scriptui_panel` and `scriptui_view` actions drive the same windows from scripts, the finder and MCP. [Picture of a palette and a docked panel](../media/scriptui_panels.png), [light](../media/scriptui_panels_light.png).
+
 ## What works
 
 | Area | Supported |
@@ -185,5 +226,5 @@ The language menu is the `fx` button left of the inspector's expression editor: 
 
 These are part of the plan and not done:
 
-- ScriptUI windows and dockable script panels (`new Window(...)`); scripts print with `console.log`, `$.writeln` or `alert` instead
 - project folders, which Slate's bin does not have yet
+- ScriptUI's `onDraw` custom drawing and images on buttons

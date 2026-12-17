@@ -62,6 +62,8 @@ namespace script {
 		bool skip_meta = false;
 		base::list < jit_code > jitted;
 		base::list < regex_cache > regexes;
+		int32_t runs = 0;
+		bool waiting = false;
 	};
 
 	constexpr int32_t call_limit = 400;

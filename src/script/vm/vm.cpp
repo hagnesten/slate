@@ -2681,13 +2681,20 @@ bool script::vm_step ( machine& m ) {
 
 bool script::vm_run ( machine& m ) {
 	int32_t floor = m.frames.count ( ) - 1;
+	bool fine = true;
+
+	m.runs++;
 
 	while ( !m.frames.empty ( ) && m.frames.count ( ) > floor ) {
 		if ( m.jit )
 			jit_fast ( m );
 
-		if ( vm_step ( m ) )
+		if ( vm_step ( m ) ) {
+			if ( m.waiting )
+				break;
+
 			continue;
+		}
 
 		if ( !m.failed )
 			continue;
@@ -2695,10 +2702,14 @@ bool script::vm_run ( machine& m ) {
 		if ( !m.handlers.empty ( ) && m.handlers.back ( ).frames > floor && vm_recover ( m ) )
 			continue;
 
-		return false;
+		fine = false;
+
+		break;
 	}
 
-	return !m.failed;
+	m.runs--;
+
+	return fine && !m.failed;
 }
 
 bool script::vm_start ( machine& m, program& code, heap& memory, object* globals ) {

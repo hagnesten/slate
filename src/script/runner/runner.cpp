@@ -7,6 +7,7 @@
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
 #include "script/js_ae/js_ae.h"
+#include "script/js_scriptui/js_scriptui.h"
 #include "script/py_library/py_library.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "script/jit/jit_memory/jit_memory.h"
@@ -15,6 +16,8 @@
 #include "comp/project/project.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
+
+script::run_keeper script::run_keep = nullptr;
 
 bool script::language_find ( const char* name, language& out ) {
 	if ( base::equal_loose ( name, "ssc" ) || base::equal_loose ( name, "slate" ) || base::equal_loose ( name, "slate script" ) ) {
@@ -110,7 +113,7 @@ bool script::run_source ( language which, const char* source, const char* file, 
 		base::writer broken;
 		base::writer whole;
 
-		whole.add ( js_prelude_source ).add ( js_ae_source );
+		whole.add ( js_prelude_source ).add ( js_ae_source ).add ( js_scriptui_source );
 		prelude.file = base::text ( "(ae)" );
 
 		if ( !js_parse ( whole.get ( ), prelude, broken ) ) {
@@ -155,7 +158,7 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	bool ran = vm_start ( m, code, memory, globals );
 
-	if ( ran && code.dialect == style::JAVASCRIPT ) {
+	if ( ran && code.dialect == style::JAVASCRIPT && !m.waiting ) {
 		value last = m.last;
 		value drained;
 		int32_t at = map_find ( *globals, make_text ( memory, "__drain" ) );
@@ -171,6 +174,13 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	comp::history_now.holding--;
 	report.steps = m.steps;
+
+	if ( ran && run_keep && code.dialect == style::JAVASCRIPT && run_keep ( parsed, prelude, code, memory, m, report, file ) ) {
+		report.kept = true;
+		report.ok = true;
+
+		return true;
+	}
 
 	if ( ran ) {
 		if ( code.dialect == style::JAVASCRIPT ) {

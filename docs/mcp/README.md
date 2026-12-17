@@ -145,8 +145,14 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_scripts_debug_stop` | Stops the script being debugged and keeps what it printed. |
 | `slate_scripts_run_file` | Runs a script file from `path`, or from a file dialog, as one undo step, and shows its output in the Scripts panel. |
 | `slate_scripts_startup` | Runs every script in the Startup folder of the Scripts folder, in name order, as Slate does when it starts; `folder` picks another Scripts folder. Returns what ran, failed and printed. |
-| `slate_scripts_folder` | Lists the scripts in the Scripts folder, shown under File > Scripts, and those in its Startup folder. |
+| `slate_scripts_folder` | Lists the scripts in the Scripts folder, shown under File > Scripts, those in its Startup folder and the dockable ones in its ScriptUI Panels folder, shown under Window > Script panels. |
 | `slate_scripts_menu_run` | Runs a script of the Scripts folder by its file `name`, as File > Scripts does. |
+| `slate_scriptui_list` | Lists the ScriptUI windows, dialogs and panels that JavaScript scripts have open, each with its `title`, `type`, whether a dialog is `waiting` for its answer, its `size`, the script `file`, and every control's `id`, `type`, `name`, `text`, `enabled`, `box` (x, y, width, height inside the window) and `value`, `items` and `selection` where it has them. |
+| `slate_scriptui_press` | Clicks the `control` (its name, text or `#id`) in a script `window` (its title or number from 1): buttons run onClick, checkboxes flip, radio buttons turn on and their siblings off. A dialog's OK or Cancel closes it with 1 or 2 and the script goes on from `show()`. Returns what the script printed and the windows after it. |
+| `slate_scriptui_set` | Sets a control's `value` and runs its onChanging and onChange: text for text fields, true or false for checkboxes, a number for sliders and progress bars, an item's index from 0 or its text for lists. |
+| `slate_scriptui_close` | Closes a script `window` and runs its onClose; a dialog's `show()` returns `result`, 2 when left out. |
+| `slate_scriptui_panel` | Runs a script from the ScriptUI Panels folder by file `name` as a dockable panel: its `this` is a `Panel` shown as a tab in the Script panels view. |
+| `slate_scriptui_view` | Shows the Script panels view in the `slot` named (right when left out). |
 | `slate_beat_grid` | Finds the composition's tempo, the time of every beat and bar and how strong each beat is, and keeps the grid on the composition. `markers` none, beats or bars; `clear`. Returns `tempo`, `beat`, `first`, `bar`, `downbeat` (which of the first beats starts a bar), `bars` and `confidence`. |
 | `slate_beat_snap` | Moves a `layer`'s `edge` (in, out or both) to the nearest beat, or eighth or sixteenth with `division` 2 or 4. Needs a beat grid. |
 | `slate_beat_cut` | Splits a `layer` on the beat grid every `every` beats (2 by default), counted from the first bar line, so every piece starts on a beat. Returns the cut times. |

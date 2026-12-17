@@ -34,6 +34,7 @@
 #include "proof/script_proof/script_proof.h"
 #include "proof/python_proof/python_proof.h"
 #include "proof/js_proof/js_proof.h"
+#include "proof/scriptui_proof/scriptui_proof.h"
 #include "proof/examples_proof/examples_proof.h"
 #include "proof/scripts_proof/scripts_proof.h"
 #include "proof/jit_proof/jit_proof.h"
@@ -302,6 +303,8 @@ const proof::entry proof::entries [ ] = {
 	{ "javascript_reports_errors", javascript_reports_errors },
 	{ "javascript_drives_the_ae_model", javascript_drives_the_ae_model },
 	{ "javascript_drives_the_whole_ae_model", javascript_drives_the_whole_ae_model },
+	{ "scriptui_runs_dialogs", scriptui_runs_dialogs },
+	{ "scriptui_runs_palettes_and_panels", scriptui_runs_palettes_and_panels },
 	{ "javascript_runs_regular_expressions", javascript_runs_regular_expressions },
 	{ "javascript_runs_maps_sets_and_patterns", javascript_runs_maps_sets_and_patterns },
 	{ "javascript_keeps_dates", javascript_keeps_dates },

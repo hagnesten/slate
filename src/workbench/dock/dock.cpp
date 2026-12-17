@@ -20,6 +20,7 @@
 #include "workbench/views/effect_controls/effect_controls.h"
 #include "workbench/views/paint_view/paint_view.h"
 #include "workbench/views/shortcut_view/shortcut_view.h"
+#include "workbench/views/script_panel_view/script_panel_view.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
 #include "studio/veil/veil.h"
@@ -86,6 +87,8 @@ void workbench::dock_view ( studio::view_kind kind, draw::rect area ) {
 		paint_view ( area );
 	else if ( kind == studio::view_kind::SHORTCUTS )
 		shortcut_view ( area );
+	else if ( kind == studio::view_kind::SCRIPT_PANELS )
+		script_panel_view ( area );
 	else
 		studio::pane_hint ( studio::pane ( area, studio::view_title ( kind ), nullptr, studio::view_icon ( kind ) ), studio::view_title ( kind ), "Opens with a composition" );
 

@@ -478,6 +478,7 @@
     <ClCompile Include="src\proof\jit_proof\jit_proof.cpp" />
     <ClCompile Include="src\proof\join_proof\join_proof.cpp" />
     <ClCompile Include="src\proof\js_proof\js_proof.cpp" />
+    <ClCompile Include="src\proof\scriptui_proof\scriptui_proof.cpp" />
     <ClCompile Include="src\proof\look_proof\look_proof.cpp" />
     <ClCompile Include="src\proof\matte_proof\matte_proof.cpp" />
     <ClCompile Include="src\proof\media_proof\media_proof.cpp" />
@@ -531,6 +532,7 @@
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
     <ClCompile Include="src\script\js_ae\js_ae.cpp" />
+    <ClCompile Include="src\script\js_scriptui\js_scriptui.cpp" />
     <ClCompile Include="src\script\js_regex\js_regex.cpp" />
     <ClCompile Include="src\script\js_bigint\js_bigint.cpp" />
     <ClCompile Include="src\script\js_proxy\js_proxy.cpp" />
@@ -613,6 +615,8 @@
     <ClCompile Include="src\studio\scale\scale.cpp" />
     <ClCompile Include="src\studio\scripts_actions\scripts_actions.cpp" />
     <ClCompile Include="src\studio\script_folders\script_folders.cpp" />
+    <ClCompile Include="src\studio\script_ui\script_ui.cpp" />
+    <ClCompile Include="src\studio\script_ui_actions\script_ui_actions.cpp" />
     <ClCompile Include="src\studio\expression_actions\expression_actions.cpp" />
     <ClCompile Include="src\studio\session\session.cpp" />
     <ClCompile Include="src\studio\shortcut_actions\shortcut_actions.cpp" />
@@ -652,6 +656,7 @@
     <ClCompile Include="src\workbench\views\node_view\node_view.cpp" />
     <ClCompile Include="src\workbench\views\paint_view\paint_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp" />
+    <ClCompile Include="src\workbench\views\script_panel_view\script_panel_view.cpp" />
     <ClCompile Include="src\workbench\views\plugin_view\plugin_view.cpp" />
     <ClCompile Include="src\workbench\views\queue_view\queue_view.cpp" />
     <ClCompile Include="src\workbench\views\scopes\scopes.cpp" />
@@ -1160,6 +1165,7 @@
     <ClInclude Include="src\proof\jit_proof\jit_proof.h" />
     <ClInclude Include="src\proof\join_proof\join_proof.h" />
     <ClInclude Include="src\proof\js_proof\js_proof.h" />
+    <ClInclude Include="src\proof\scriptui_proof\scriptui_proof.h" />
     <ClInclude Include="src\proof\look_proof\look_proof.h" />
     <ClInclude Include="src\proof\matte_proof\matte_proof.h" />
     <ClInclude Include="src\proof\media_proof\media_proof.h" />
@@ -1222,6 +1228,7 @@
     <ClInclude Include="src\script\js_parser\js_parser.h" />
     <ClInclude Include="src\script\js_prelude\js_prelude.h" />
     <ClInclude Include="src\script\js_ae\js_ae.h" />
+    <ClInclude Include="src\script\js_scriptui\js_scriptui.h" />
     <ClInclude Include="src\script\js_regex\js_regex.h" />
     <ClInclude Include="src\script\js_bigint\js_bigint.h" />
     <ClInclude Include="src\script\js_proxy\js_proxy.h" />
@@ -1304,6 +1311,8 @@
     <ClInclude Include="src\studio\scale\scale.h" />
     <ClInclude Include="src\studio\scripts_actions\scripts_actions.h" />
     <ClInclude Include="src\studio\script_folders\script_folders.h" />
+    <ClInclude Include="src\studio\script_ui\script_ui.h" />
+    <ClInclude Include="src\studio\script_ui_actions\script_ui_actions.h" />
     <ClInclude Include="src\studio\expression_actions\expression_actions.h" />
     <ClInclude Include="src\studio\session\session.h" />
     <ClInclude Include="src\studio\shortcut_actions\shortcut_actions.h" />
@@ -1343,6 +1352,7 @@
     <ClInclude Include="src\workbench\views\node_view\node_view.h" />
     <ClInclude Include="src\workbench\views\paint_view\paint_view.h" />
     <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h" />
+    <ClInclude Include="src\workbench\views\script_panel_view\script_panel_view.h" />
     <ClInclude Include="src\workbench\views\plugin_view\plugin_view.h" />
     <ClInclude Include="src\workbench\views\queue_view\queue_view.h" />
     <ClInclude Include="src\workbench\views\scopes\scopes.h" />

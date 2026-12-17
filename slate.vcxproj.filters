@@ -1534,6 +1534,9 @@
     <Filter Include="src\proof\js_proof">
       <UniqueIdentifier>{EBE08254-20C8-4B76-91F8-4217BE0376FE}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\scriptui_proof">
+      <UniqueIdentifier>{A1D5228B-1B2E-486C-8557-36E4698B6A3E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\look_proof">
       <UniqueIdentifier>{22715E96-01EA-41D0-A618-2F1E29CC18F5}</UniqueIdentifier>
     </Filter>
@@ -1725,6 +1728,9 @@
     </Filter>
     <Filter Include="src\script\js_ae">
       <UniqueIdentifier>{6D29CFB9-11EE-493B-BA84-E912B0A4B454}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_scriptui">
+      <UniqueIdentifier>{75BFE6A8-CF38-4FA7-A910-95890DD2358B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\js_regex">
       <UniqueIdentifier>{431F2CBD-12FD-4048-BDFE-CEBB2798FD03}</UniqueIdentifier>
@@ -1978,6 +1984,12 @@
     <Filter Include="src\studio\script_folders">
       <UniqueIdentifier>{887648A9-2F3D-453B-8B40-1BF295146043}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\script_ui">
+      <UniqueIdentifier>{B33AB56B-EDFC-453F-A040-950BD3AD8FB2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\script_ui_actions">
+      <UniqueIdentifier>{86B7AE9E-13B7-42EF-917E-7D8859BA5006}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\expression_actions">
       <UniqueIdentifier>{19F2C165-9B97-4AD3-AF30-150C5F8D62A0}</UniqueIdentifier>
     </Filter>
@@ -2106,6 +2118,9 @@
     </Filter>
     <Filter Include="src\workbench\views\plugin_panel_view">
       <UniqueIdentifier>{77588287-0CDA-4966-B66D-88321E77C177}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\workbench\views\script_panel_view">
+      <UniqueIdentifier>{A7A24BD3-01A6-4701-8D93-DF60DFF20145}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\workbench\views\plugin_view">
       <UniqueIdentifier>{F54096DA-C6B9-42DC-A7EA-C7470B890006}</UniqueIdentifier>
@@ -3531,6 +3546,9 @@
     <ClCompile Include="src\proof\js_proof\js_proof.cpp">
       <Filter>src\proof\js_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\scriptui_proof\scriptui_proof.cpp">
+      <Filter>src\proof\scriptui_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\look_proof\look_proof.cpp">
       <Filter>src\proof\look_proof</Filter>
     </ClCompile>
@@ -3689,6 +3707,9 @@
     </ClCompile>
     <ClCompile Include="src\script\js_ae\js_ae.cpp">
       <Filter>src\script\js_ae</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_scriptui\js_scriptui.cpp">
+      <Filter>src\script\js_scriptui</Filter>
     </ClCompile>
     <ClCompile Include="src\script\js_regex\js_regex.cpp">
       <Filter>src\script\js_regex</Filter>
@@ -3936,6 +3957,12 @@
     <ClCompile Include="src\studio\script_folders\script_folders.cpp">
       <Filter>src\studio\script_folders</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\script_ui\script_ui.cpp">
+      <Filter>src\studio\script_ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\script_ui_actions\script_ui_actions.cpp">
+      <Filter>src\studio\script_ui_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\expression_actions\expression_actions.cpp">
       <Filter>src\studio\expression_actions</Filter>
     </ClCompile>
@@ -4052,6 +4079,9 @@
     </ClCompile>
     <ClCompile Include="src\workbench\views\plugin_panel_view\plugin_panel_view.cpp">
       <Filter>src\workbench\views\plugin_panel_view</Filter>
+    </ClCompile>
+    <ClCompile Include="src\workbench\views\script_panel_view\script_panel_view.cpp">
+      <Filter>src\workbench\views\script_panel_view</Filter>
     </ClCompile>
     <ClCompile Include="src\workbench\views\plugin_view\plugin_view.cpp">
       <Filter>src\workbench\views\plugin_view</Filter>
@@ -5571,6 +5601,9 @@
     <ClInclude Include="src\proof\js_proof\js_proof.h">
       <Filter>src\proof\js_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\scriptui_proof\scriptui_proof.h">
+      <Filter>src\proof\scriptui_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\look_proof\look_proof.h">
       <Filter>src\proof\look_proof</Filter>
     </ClInclude>
@@ -5756,6 +5789,9 @@
     </ClInclude>
     <ClInclude Include="src\script\js_ae\js_ae.h">
       <Filter>src\script\js_ae</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_scriptui\js_scriptui.h">
+      <Filter>src\script\js_scriptui</Filter>
     </ClInclude>
     <ClInclude Include="src\script\js_regex\js_regex.h">
       <Filter>src\script\js_regex</Filter>
@@ -6003,6 +6039,12 @@
     <ClInclude Include="src\studio\script_folders\script_folders.h">
       <Filter>src\studio\script_folders</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\script_ui\script_ui.h">
+      <Filter>src\studio\script_ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\script_ui_actions\script_ui_actions.h">
+      <Filter>src\studio\script_ui_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\expression_actions\expression_actions.h">
       <Filter>src\studio\expression_actions</Filter>
     </ClInclude>
@@ -6119,6 +6161,9 @@
     </ClInclude>
     <ClInclude Include="src\workbench\views\plugin_panel_view\plugin_panel_view.h">
       <Filter>src\workbench\views\plugin_panel_view</Filter>
+    </ClInclude>
+    <ClInclude Include="src\workbench\views\script_panel_view\script_panel_view.h">
+      <Filter>src\workbench\views\script_panel_view</Filter>
     </ClInclude>
     <ClInclude Include="src\workbench\views\plugin_view\plugin_view.h">
       <Filter>src\workbench\views\plugin_view</Filter>

@@ -7,6 +7,7 @@
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
 #include "script/js_ae/js_ae.h"
+#include "script/js_scriptui/js_scriptui.h"
 #include "script/compiler/compiler.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
@@ -93,7 +94,7 @@ bool script::debug_start ( language which, const char* source, const char* file,
 	if ( which == language::JAVASCRIPT ) {
 		base::writer whole;
 
-		whole.add ( js_prelude_source ).add ( js_ae_source );
+		whole.add ( js_prelude_source ).add ( js_ae_source ).add ( js_scriptui_source );
 		d.prelude.file = base::text ( "(ae)" );
 		loaded = js_parse ( whole.get ( ), d.prelude, problem );
 	} else if ( which == language::PYTHON ) {

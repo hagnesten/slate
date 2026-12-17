@@ -183,6 +183,10 @@ namespace script {
 
 	extern js_host_table js_host_now;
 
+	constexpr int32_t js_ui_first = 1500;
+
+	extern js_host_table js_ui_now;
+
 	value js_native ( heap& memory, js which, const char* text );
 
 	value js_number_value ( double number );

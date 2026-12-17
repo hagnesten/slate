@@ -3,6 +3,7 @@
 #include "studio/scripts_actions/scripts_actions.h"
 #include "studio/expression_actions/expression_actions.h"
 #include "studio/script_folders/script_folders.h"
+#include "studio/script_ui_actions/script_ui_actions.h"
 #include "studio/preview_actions/preview_actions.h"
 #include "studio/viewer_actions/viewer_actions.h"
 #include "studio/info_actions/info_actions.h"
@@ -577,6 +578,7 @@ void studio::view_actions_add ( ) {
 	scripts_actions_add ( );
 	expression_actions_add ( );
 	script_folders_actions_add ( );
+	script_ui_actions_add ( );
 	preview_actions_add ( );
 	viewer_actions_add ( );
 	info_actions_add ( );

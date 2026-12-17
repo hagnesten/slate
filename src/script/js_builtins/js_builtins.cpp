@@ -17,6 +17,8 @@ const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = {
 
 script::js_host_table script::js_host_now;
 
+script::js_host_table script::js_ui_now;
+
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
 
@@ -2727,6 +2729,10 @@ script::value script::js_global ( machine& m, const char* name ) {
 		if ( base::equal ( js_host_now.names [ i ], name ) )
 			return js_native ( *m.memory, static_cast < js > ( js_host_first + i ), name );
 
+	for ( int32_t i = 0; i < js_ui_now.count; i++ )
+		if ( base::equal ( js_ui_now.names [ i ], name ) )
+			return js_native ( *m.memory, static_cast < js > ( js_ui_first + i ), name );
+
 	bool alias = base::starts ( name, "__js_" );
 
 	if ( alias || ( base::starts ( name, "__" ) && base::length ( name ) > 4 ) ) {
@@ -3578,6 +3584,15 @@ bool script::js_math ( machine& m, js which, value* args, int32_t count, value& 
 }
 
 bool script::js_call ( machine& m, int32_t code, const char* text, value* args, int32_t count, value& out ) {
+	if ( code >= js_ui_first ) {
+		out = make_undefined ( );
+
+		if ( !js_ui_now.call )
+			return vm_raise ( m, "TypeError", "script windows are not available here" );
+
+		return js_ui_now.call ( m, code - js_ui_first, args, count, out );
+	}
+
 	if ( code >= js_host_first ) {
 		out = make_undefined ( );
 

@@ -73,14 +73,29 @@ void studio::script_folders_open ( const char* root ) {
 	now.open = !now.root.empty ( );
 	now.menu.clear ( );
 	now.startup.clear ( );
+	now.panels.clear ( );
 	plugins::menu_forget_script ( -2 );
 
 	if ( !now.open )
 		return;
 
+	base::writer docked;
+
 	startup.add ( now.root.get ( ) ).add ( "/Startup" );
+	docked.add ( now.root.get ( ) ).add ( "/ScriptUI Panels" );
 	script_folders_list ( now.root.get ( ), now.menu );
 	script_folders_list ( startup.get ( ), now.startup );
+	script_folders_list ( docked.get ( ), now.panels );
+
+	for ( int32_t i = 0; i < now.panels.count ( ); i++ ) {
+		base::writer name;
+		base::writer problem;
+		base::json arguments;
+
+		name.add ( "scriptui_panel_item_" ).number ( i + 1 );
+		base::json_put ( arguments, "name", now.panels [ i ].get ( ) );
+		plugins::menu_add ( -2, name.get ( ), "Window", "Script panels", now.panels [ i ].get ( ), "scriptui_panel", arguments, problem );
+	}
 
 	for ( int32_t i = 0; i < now.menu.count ( ); i++ ) {
 		base::writer name;
@@ -141,9 +156,11 @@ void studio::script_folders_report ( base::json& result ) {
 	script_folders_state& now = script_folders_now;
 	base::json& menu = base::json_set ( result, "scripts" );
 	base::json& startup = base::json_set ( result, "startup" );
+	base::json& panels = base::json_set ( result, "panels" );
 
 	menu.kind = base::json_kind::ARRAY;
 	startup.kind = base::json_kind::ARRAY;
+	panels.kind = base::json_kind::ARRAY;
 	base::json_put ( result, "folder", now.root.get ( ) ? now.root.get ( ) : "" );
 
 	for ( const base::text& each : now.menu ) {
@@ -155,6 +172,13 @@ void studio::script_folders_report ( base::json& result ) {
 
 	for ( const base::text& each : now.startup ) {
 		base::json& one = base::json_add ( startup );
+
+		one.kind = base::json_kind::STRING;
+		one.string = each;
+	}
+
+	for ( const base::text& each : now.panels ) {
+		base::json& one = base::json_add ( panels );
 
 		one.kind = base::json_kind::STRING;
 		one.string = each;

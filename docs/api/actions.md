@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 757 actions.
+There are 763 actions.
 
 ## Contents
 
@@ -16,7 +16,7 @@ There are 757 actions.
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
-- [Window](#window) (6)
+- [Window](#window) (12)
 - [Script](#script) (4)
 - [](#) (1)
 
@@ -10945,7 +10945,7 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `slot` | text | yes | left, right or bottom |
-| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts, plugins or none |
+| `panel` | text | yes | bin, inspector, timeline, effects, scopes, mixer, templates, character, tracker, queue, curves, nodes, scripts, script_panels, plugins or none |
 | `workspace` | text | no | The workspace to change; the one shown when left out |
 
 ### `panel_size`
@@ -10983,6 +10983,75 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `workspace` | text | no | A workspace name; the one shown when left out |
+
+### `scriptui_list`
+
+**Script windows**. Lists the windows, dialogs and panels JavaScript scripts opened with ScriptUI, with every control's kind, name, text, value and place.
+
+- MCP tool: `slate_scriptui_list`
+- Undo: not recorded
+
+Takes no arguments.
+
+### `scriptui_press`
+
+**Press a script control**. Clicks a button, checkbox or radio button in a script window, the same as clicking it in the Script panels view, and runs its onClick. Pressing a dialog's OK or Cancel closes it and lets the script go on.
+
+- MCP tool: `slate_scriptui_press`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `window` | text | no | The window's title or its number in scriptui_list, from 1; the first window when left out |
+| `control` | text | yes | The control's name, its text, or #id from scriptui_list |
+
+### `scriptui_set`
+
+**Set a script control**. Types into a text field, moves a slider, ticks a checkbox or picks a list item in a script window, and runs its onChanging and onChange, the same as doing it by hand.
+
+- MCP tool: `slate_scriptui_set`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `window` | text | no | The window's title or its number in scriptui_list, from 1; the first window when left out |
+| `control` | text | yes | The control's name, its text, or #id from scriptui_list |
+| `value` | text | yes | Text for text fields, true or false for checkboxes and radio buttons, a number for sliders and progress bars, an item's index from 0 or its text for lists |
+
+### `scriptui_close`
+
+**Close a script window**. Closes a script window, dialog or panel and runs its onClose. A dialog's show() gives the result, 2 when left out, and the script goes on.
+
+- MCP tool: `slate_scriptui_close`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `window` | text | no | The window's title or its number in scriptui_list, from 1; the first window when left out |
+| `result` | number | no | What a dialog's show() returns; 2 (cancel) when left out |
+
+### `scriptui_panel`
+
+**Open a script panel**. Runs a script from the ScriptUI Panels folder inside the Scripts folder as a dockable panel: the script's this is a Panel it builds into, shown as a tab in the Script panels view.
+
+- MCP tool: `slate_scriptui_panel`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | text | yes | The script's file name, such as Renamer.jsx |
+| `folder` | text | no | A Scripts folder to use instead of the one in Slate's user folder |
+
+### `scriptui_view`
+
+**Script panels**. Shows the Script panels view, where ScriptUI windows, dialogs and panels from JavaScript scripts open as tabs.
+
+- MCP tool: `slate_scriptui_view`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `slot` | text | no | left, right or bottom; right when left out |
 
 ## Script
 

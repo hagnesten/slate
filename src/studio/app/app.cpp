@@ -20,6 +20,7 @@
 #include "studio/finder/finder.h"
 #include "studio/stage/stage.h"
 #include "studio/script_folders/script_folders.h"
+#include "studio/script_ui/script_ui.h"
 #include "actions/registry/registry.h"
 #include "proof/runner/runner.h"
 #include "mcp/server/server.h"
@@ -74,6 +75,7 @@ int32_t studio::run ( const host::arguments& given ) {
 int32_t studio::run_main ( const host::arguments& given ) {
 	session_now.launched = host::seconds_now ( );
 	actions::registry_more = view_actions_add;
+	script_ui_start ( );
 
 	if ( argument_has ( given, "--version" ) ) {
 		base::writer line;

@@ -491,6 +491,7 @@ SOURCES = \
 	src/proof/jit_proof/jit_proof.cpp \
 	src/proof/join_proof/join_proof.cpp \
 	src/proof/js_proof/js_proof.cpp \
+	src/proof/scriptui_proof/scriptui_proof.cpp \
 	src/proof/look_proof/look_proof.cpp \
 	src/proof/matte_proof/matte_proof.cpp \
 	src/proof/media_proof/media_proof.cpp \
@@ -544,6 +545,7 @@ SOURCES = \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
 	src/script/js_ae/js_ae.cpp \
+	src/script/js_scriptui/js_scriptui.cpp \
 	src/script/js_regex/js_regex.cpp \
 	src/script/js_bigint/js_bigint.cpp \
 	src/script/js_proxy/js_proxy.cpp \
@@ -626,6 +628,8 @@ SOURCES = \
 	src/studio/scale/scale.cpp \
 	src/studio/scripts_actions/scripts_actions.cpp \
 	src/studio/script_folders/script_folders.cpp \
+	src/studio/script_ui/script_ui.cpp \
+	src/studio/script_ui_actions/script_ui_actions.cpp \
 	src/studio/expression_actions/expression_actions.cpp \
 	src/studio/session/session.cpp \
 	src/studio/shortcut_actions/shortcut_actions.cpp \
@@ -665,6 +669,7 @@ SOURCES = \
 	src/workbench/views/node_view/node_view.cpp \
 	src/workbench/views/paint_view/paint_view.cpp \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.cpp \
+	src/workbench/views/script_panel_view/script_panel_view.cpp \
 	src/workbench/views/plugin_view/plugin_view.cpp \
 	src/workbench/views/queue_view/queue_view.cpp \
 	src/workbench/views/scopes/scopes.cpp \
@@ -1173,6 +1178,7 @@ HEADERS = \
 	src/proof/jit_proof/jit_proof.h \
 	src/proof/join_proof/join_proof.h \
 	src/proof/js_proof/js_proof.h \
+	src/proof/scriptui_proof/scriptui_proof.h \
 	src/proof/look_proof/look_proof.h \
 	src/proof/matte_proof/matte_proof.h \
 	src/proof/media_proof/media_proof.h \
@@ -1235,6 +1241,7 @@ HEADERS = \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
 	src/script/js_ae/js_ae.h \
+	src/script/js_scriptui/js_scriptui.h \
 	src/script/js_regex/js_regex.h \
 	src/script/js_bigint/js_bigint.h \
 	src/script/js_proxy/js_proxy.h \
@@ -1317,6 +1324,8 @@ HEADERS = \
 	src/studio/scale/scale.h \
 	src/studio/scripts_actions/scripts_actions.h \
 	src/studio/script_folders/script_folders.h \
+	src/studio/script_ui/script_ui.h \
+	src/studio/script_ui_actions/script_ui_actions.h \
 	src/studio/expression_actions/expression_actions.h \
 	src/studio/session/session.h \
 	src/studio/shortcut_actions/shortcut_actions.h \
@@ -1356,6 +1365,7 @@ HEADERS = \
 	src/workbench/views/node_view/node_view.h \
 	src/workbench/views/paint_view/paint_view.h \
 	src/workbench/views/plugin_panel_view/plugin_panel_view.h \
+	src/workbench/views/script_panel_view/script_panel_view.h \
 	src/workbench/views/plugin_view/plugin_view.h \
 	src/workbench/views/queue_view/queue_view.h \
 	src/workbench/views/scopes/scopes.h \

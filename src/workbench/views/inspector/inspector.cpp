@@ -1,6 +1,7 @@
 #include "workbench/views/inspector/inspector.h"
 #include "studio/widgets/scroller/scroller.h"
 #include "workbench/views/timeline/timeline.h"
+#include "workbench/views/script_panel_view/script_panel_view.h"
 #include "actions/registry/registry.h"
 #include "anim/expressions/run/run.h"
 #include "anim/expressions/language/language.h"
@@ -749,13 +750,15 @@ void workbench::inspector_view ( draw::rect area ) {
 
 	float seen = studio::veil_enter ( studio::stage_id ( "inspector_enter" ), ( chosen ? chosen->id * 2 + 2 : open ? 1 : 0 ) ^ ( inspector_now.helping ? 0x8000000000000000ull : 0 ), body, studio::motion_quick );
 
+	bool scripted = !inspector_now.helping && script_panel_inspector ( body );
+
 	if ( inspector_now.helping )
 		inspector_help ( open, chosen, body );
-	else if ( chosen )
+	else if ( chosen && !scripted )
 		inspector_layer ( *open, *chosen, body );
-	else if ( open && !open->controls.empty ( ) )
+	else if ( open && !open->controls.empty ( ) && !scripted )
 		inspector_controls ( *open, body );
-	else
+	else if ( !scripted )
 		studio::pane_hint ( body, "Nothing selected", "Select a clip, layer or keyframe" );
 
 	studio::veil_end ( seen );

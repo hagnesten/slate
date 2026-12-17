@@ -14,11 +14,24 @@ namespace script {
 	struct run_report {
 		bool ok = false;
 		bool parsed = false;
+		bool kept = false;
 		base::writer output;
 		base::writer error;
 		base::writer last;
 		int64_t steps = 0;
 	};
+
+	struct tree;
+
+	struct program;
+
+	struct heap;
+
+	struct machine;
+
+	using run_keeper = bool ( * ) ( tree& parsed, tree& prelude, program& code, heap& memory, machine& m, run_report& report, const char* file );
+
+	extern run_keeper run_keep;
 
 	constexpr int64_t default_steps = 200000000;
 
