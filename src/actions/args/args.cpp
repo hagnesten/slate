@@ -154,6 +154,9 @@ void actions::describe_comp ( const comp::composition& from, base::json& out ) {
 	base::json_put ( out, "frame_blend", from.blend_on );
 	base::json_put ( out, "layers", static_cast < double > ( from.layers.count ( ) ) );
 	base::json_put ( out, "open", from.id == comp::project_now.active );
+	base::json_put ( out, "work_from", comp::composition_work_start ( from ) );
+	base::json_put ( out, "work_to", comp::composition_work_end ( from ) );
+	args_put_values ( out, "background", from.background, 3 );
 }
 
 void actions::describe_layer ( const comp::layer& from, int32_t index, base::json& out ) {
@@ -193,8 +196,23 @@ void actions::describe_layer ( const comp::layer& from, int32_t index, base::jso
 	base::json_put ( out, "parent", static_cast < double > ( from.parent ) );
 	base::json_put ( out, "blend", draw::blend_names [ base::clamp ( from.blend, 0, draw::blend_count - 1 ) ] );
 
-	if ( from.kind == comp::layer_kind::TEXT )
+	if ( from.kind == comp::layer_kind::TEXT ) {
 		base::json_put ( out, "text", from.words.get ( ) );
+		base::json_put ( out, "align", from.align.empty ( ) ? "center" : from.align.get ( ) );
+		base::json_put ( out, "bold", from.bold );
+		base::json_put ( out, "underline", from.underline );
+
+		if ( !from.font.empty ( ) )
+			base::json_put ( out, "font", from.font.get ( ) );
+
+		if ( from.box_width > 0.0f ) {
+			base::json_put ( out, "box_width", static_cast < double > ( from.box_width ) );
+			base::json_put ( out, "box_height", static_cast < double > ( from.box_height ) );
+		}
+	}
+
+	if ( from.kind == comp::layer_kind::FOOTAGE || from.kind == comp::layer_kind::AUDIO || from.kind == comp::layer_kind::NESTED )
+		base::json_put ( out, "source", static_cast < double > ( from.source ) );
 
 	if ( from.kind == comp::layer_kind::SHAPE )
 		base::json_put ( out, "shape", from.form.get ( ) );
