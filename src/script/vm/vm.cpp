@@ -590,6 +590,33 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 			return true;
 	}
 
+	if ( python && ( how == op::EQUAL || how == op::NOT_EQUAL ) && a.type == kind::MAP && b.type == kind::MAP && value_is_set ( a ) == value_is_set ( b ) ) {
+		bool objects = false;
+
+		for ( const value& each : a.ref->keys )
+			objects = objects || py_holds_instance ( each );
+
+		if ( objects ) {
+			bool equal = a.ref->keys.count ( ) == b.ref->keys.count ( );
+
+			for ( int32_t i = 0; equal && i < a.ref->keys.count ( ); i++ ) {
+				int32_t at = -1;
+
+				if ( !py_map_find ( m, *b.ref, a.ref->keys [ i ], at ) )
+					return false;
+
+				equal = at >= 0;
+
+				if ( equal && !value_is_set ( a ) && !py_key_equal ( m, a.ref->items [ i ], b.ref->items [ at ], equal ) )
+					return false;
+			}
+
+			out = make_bool ( equal == ( how == op::EQUAL ) );
+
+			return true;
+		}
+	}
+
 	if ( python && how == op::REMAINDER && a.type == kind::TEXT )
 		return py_percent ( m, a, b, out );
 

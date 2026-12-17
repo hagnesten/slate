@@ -2291,7 +2291,10 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_need ( m, name, given, 2, 3 ) )
 				return false;
 
-			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+			int32_t at = -1;
+
+			if ( !py_map_find ( m, *self.ref, given.items [ 1 ], at ) )
+				return false;
 
 			out = at >= 0 ? self.ref->items [ at ] : given.count == 3 ? given.items [ 2 ] : make_none ( );
 
@@ -2334,7 +2337,10 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_need ( m, name, given, 2, 3 ) )
 				return false;
 
-			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+			int32_t at = -1;
+
+			if ( !py_map_find ( m, *self.ref, given.items [ 1 ], at ) )
+				return false;
 
 			if ( at < 0 ) {
 				if ( given.count == 3 ) {
@@ -2360,7 +2366,10 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_need ( m, name, given, 2, 3 ) )
 				return false;
 
-			int32_t at = map_find ( *self.ref, given.items [ 1 ] );
+			int32_t at = -1;
+
+			if ( !py_map_find ( m, *self.ref, given.items [ 1 ], at ) )
+				return false;
 
 			if ( at < 0 ) {
 				out = given.count == 3 ? given.items [ 2 ] : make_none ( );
@@ -3626,7 +3635,10 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			value& owner = given.items [ 0 ];
 
 			if ( owner.type == kind::MAP ) {
-				int32_t at = map_find ( *owner.ref, given.items [ 1 ] );
+				int32_t at = -1;
+
+				if ( !py_map_find ( m, *owner.ref, given.items [ 1 ], at ) )
+					return false;
 
 				if ( at < 0 ) {
 					base::writer message;
