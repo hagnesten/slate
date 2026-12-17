@@ -15,6 +15,10 @@ namespace proof {
 
 	bool moving_previews_adapt_and_slice ( );
 
+	const char* twenty_layers ( );
+
+	bool speed_budget_gpu_preview ( );
+
 	bool speed_budget_composition ( );
 
 	bool speed_budget_scrub ( );

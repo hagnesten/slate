@@ -1237,8 +1237,74 @@ bool proof::renders_repeat_byte_for_byte ( ) {
 	return same && compared >= 10;
 }
 
+void proof::budget_scene ( base::writer& script, int32_t scale, int32_t rate ) {
+	script.add ( "comp_create name=Short width=" ).number ( 1080 * scale ).add ( " height=" ).number ( 1920 * scale ).add ( " duration=2 rate=" ).number ( rate );
+	script.add ( "\ncomp_set background=#101820\nlayer_add_solid name=Sky color=#27496d width=" ).number ( 1080 * scale ).add ( " height=" ).number ( 1920 * scale );
+	script.add ( "\nlayer_add_solid name=Sun color=#ffd27f width=" ).number ( 420 * scale ).add ( " height=" ).number ( 420 * scale );
+	script.add ( "\nkey_add layer=Sun property=position time=0 value=\"" ).number ( 300 * scale ).add ( "," ).number ( 500 * scale ).add ( "\"\nkey_add layer=Sun property=position time=1 value=\"" ).number ( 780 * scale ).add ( "," ).number ( 900 * scale );
+	script.add ( "\"\neffect_add layer=Sun effect=glow threshold=40 radius=" ).number ( 40 * scale ).add ( " intensity=100\nlayer_add_solid name=Card color=#e4572e width=" ).number ( 500 * scale ).add ( " height=" ).number ( 300 * scale );
+	script.add ( "\nkey_add layer=Card property=position time=0 value=\"" ).number ( 540 * scale ).add ( "," ).number ( 1500 * scale ).add ( "\"\nkey_add layer=Card property=position time=1 value=\"" ).number ( 540 * scale ).add ( "," ).number ( 1300 * scale );
+	script.add ( "\"\nkey_add layer=Card property=rotation time=0 value=0\nkey_add layer=Card property=rotation time=1 value=40\nlayer_add_text text=\"Speed budget\" name=Title size=" ).number ( 74 * scale ).add ( " color=#f4efe6 align=center\nproperty_set layer=Title property=position value=\"" ).number ( 540 * scale ).add ( "," ).number ( 360 * scale );
+	script.add ( "\"\neffect_add layer=Title effect=drop_shadow opacity=100 distance=0 softness=" ).number ( 30 * scale ).add ( "\neffect_add layer=Title effect=drop_shadow opacity=90 distance=0 softness=" ).number ( 10 * scale ).add ( "\neffect_add layer=Title effect=drop_shadow opacity=70 distance=" ).number ( 3 * scale ).add ( " softness=" ).number ( 4 * scale ).add ( "\n" );
+}
+
+double proof::budget_render ( ) {
+	int32_t frames = 0;
+	double started = 0.0;
+
+	if ( output::queue_start ( ) != 1 )
+		return 0.0;
+
+	while ( output::queue_step ( 1 ) ) {
+		frames++;
+
+		if ( frames == budget_warm )
+			started = host::seconds_now ( );
+	}
+
+	double spent = host::seconds_now ( ) - started;
+
+	if ( frames <= budget_warm || output::queue_now.jobs.empty ( ) || output::queue_now.jobs [ 0 ].state != output::job_state::DONE )
+		return 0.0;
+
+	return spent / static_cast < double > ( frames - budget_warm ) * 1000.0;
+}
+
+bool proof::speed_budget_export_large ( ) {
+	base::list < uint8_t > file;
+	base::writer path;
+	base::writer script;
+	base::writer out;
+	base::writer said;
+
+	temp_path ( "slate_proof_budget_large.mp4", path );
+	comp::project_reset ( );
+	output::queue_reset ( );
+	budget_scene ( script, 2, 60 );
+	script.add ( "render_device threads=0\nrender_add path=\"" ).add ( path.get ( ) ).add ( "\" quality=85 from=0 to=0.25\n" );
+
+	bool made = actions::script_run ( script.get ( ), out ) == 0;
+	double each = made ? budget_render ( ) : 0.0;
+
+	made = made && each > 0.0 && host::read_file ( path.get ( ), file ) && file.count ( ) > 1000;
+	host::remove_file ( path.get ( ) );
+	output::queue_reset ( );
+	comp::project_reset ( );
+	said.add ( "2160 x 3840 H.264 export at 60 fps: " ).fixed ( each, 1 ).add ( " ms a frame after the first three, " ).fixed ( 1000.0 / base::most ( each, 0.001 ), 1 ).add ( " frames a second against the 6 a second budget" );
+#if defined ( SLATE_RELEASE )
+	said.add ( "\n" );
+	host::print ( said.get ( ) );
+
+	return made && each < export_large_budget;
+#else
+	said.add ( ", held in release builds\n" );
+	host::print ( said.get ( ) );
+
+	return made;
+#endif
+}
+
 bool proof::speed_budget_export ( ) {
-	const char* scene = "comp_create name=Short width=1080 height=1920 duration=1 rate=30\ncomp_set background=#101820\nlayer_add_solid name=Sky color=#27496d width=1080 height=1920\nlayer_add_solid name=Sun color=#ffd27f width=420 height=420\nkey_add layer=Sun property=position time=0 value=\"300,500\"\nkey_add layer=Sun property=position time=1 value=\"780,900\"\neffect_add layer=Sun effect=glow threshold=40 radius=40 intensity=100\nlayer_add_solid name=Card color=#e4572e width=500 height=300\nkey_add layer=Card property=position time=0 value=\"540,1500\"\nkey_add layer=Card property=position time=1 value=\"540,1300\"\nkey_add layer=Card property=rotation time=0 value=0\nkey_add layer=Card property=rotation time=1 value=40\nlayer_add_text text=\"Speed budget\" name=Title size=74 color=#f4efe6 align=center\nproperty_set layer=Title property=position value=\"540,360\"\neffect_add layer=Title effect=drop_shadow opacity=100 distance=0 softness=30\neffect_add layer=Title effect=drop_shadow opacity=90 distance=0 softness=10\neffect_add layer=Title effect=drop_shadow opacity=70 distance=3 softness=4\n";
 	base::list < uint8_t > files [ 2 ];
 	base::writer path;
 	base::writer said;
@@ -1253,16 +1319,16 @@ bool proof::speed_budget_export ( ) {
 
 		comp::project_reset ( );
 		output::queue_reset ( );
-		script.add ( scene ).add ( "render_device threads=" ).number ( pass ).add ( "\nrender_add path=\"" ).add ( path.get ( ) ).add ( "\" quality=85 from=0 to=0.4\n" );
+		budget_scene ( script, 1, 30 );
+		script.add ( "render_device threads=" ).number ( pass ).add ( "\nrender_add path=\"" ).add ( path.get ( ) ).add ( "\" quality=85 from=0 to=1.1\n" );
 		made = actions::script_run ( script.get ( ), out ) == 0;
 
-		double started = host::seconds_now ( );
+		if ( pass == 0 && made ) {
+			each = budget_render ( );
+			made = each > 0.0;
+		}
 
-		made = made && actions::script_run ( "render_start", out ) == 0 && host::read_file ( path.get ( ), files [ pass ] );
-
-		if ( pass == 0 )
-			each = ( host::seconds_now ( ) - started ) / 12.0 * 1000.0;
-
+		made = made && ( pass == 0 || actions::script_run ( "render_start", out ) == 0 ) && host::read_file ( path.get ( ), files [ pass ] );
 		host::remove_file ( path.get ( ) );
 	}
 
@@ -1271,12 +1337,12 @@ bool proof::speed_budget_export ( ) {
 	host::share_now.limit = 0;
 	output::queue_reset ( );
 	comp::project_reset ( );
-	said.add ( "1080 x 1920 H.264 export: " ).fixed ( each, 1 ).add ( " ms a frame against the " ).number ( export_budget ).add ( " ms budget, " ).add ( same ? "one thread writes the same file" : "one thread writes a different file" );
+	said.add ( "1080 x 1920 H.264 export at 30 fps: " ).fixed ( each, 1 ).add ( " ms a frame after the first three against the 33.3 ms of real time, " ).add ( same ? "one thread writes the same file" : "one thread writes a different file" );
 #if defined ( SLATE_RELEASE )
 	said.add ( "\n" );
 	host::print ( said.get ( ) );
 
-	return same && each < static_cast < double > ( export_budget );
+	return same && each < export_budget;
 #else
 	said.add ( ", held in release builds\n" );
 	host::print ( said.get ( ) );

@@ -16,6 +16,8 @@
 #include "base/writer/writer.h"
 #include "base/math/math.h"
 #include "fx/catalog/catalog.h"
+#include "fx/shading/shading.h"
+#include "host/gpu/gpu.h"
 
 bool proof::preview_caches_frames ( ) {
 	base::writer out;
@@ -247,6 +249,70 @@ bool proof::moving_previews_adapt_and_slice ( ) {
 	return same && final_same && steps >= 1 && dropped && climbed;
 }
 
+bool proof::speed_budget_gpu_preview ( ) {
+	base::writer out;
+	base::writer said;
+	draw::canvas frame;
+	int32_t kept_w = workbench::preview_now.view_w;
+	int32_t kept_h = workbench::preview_now.view_h;
+
+	comp::project_reset ( );
+
+	comp::composition* open = actions::script_run ( twenty_layers ( ), out ) == 0 ? comp::project_find ( "Twenty" ) : nullptr;
+
+	if ( !open || open->layers.count ( ) != 20 )
+		return false;
+
+	if ( actions::script_run ( "render_device device=gpu", out ) != 0 || fx::shading_now.device != fx::render_device::GPU ) {
+		fx::shading_forget ( );
+		fx::shading_now = fx::shading_state { };
+		comp::project_reset ( );
+		host::print ( "20-layer 1080p preview on the graphics card: no graphics card here\n" );
+
+		return true;
+	}
+
+	workbench::preview_now.view_w = 1920;
+	workbench::preview_now.view_h = 1080;
+
+	for ( int32_t i = 0; i < 3; i++ )
+		workbench::preview_compose ( *open, static_cast < double > ( i ) / 30.0, frame );
+
+	int32_t failed = host::gpu_now.failures;
+	double started = host::seconds_now ( );
+
+	for ( int32_t i = 0; i < 30; i++ ) {
+		workbench::preview_compose ( *open, static_cast < double > ( i ) / 30.0, frame );
+		workbench::preview_store ( *open, i, frame, 1920, 1080 );
+	}
+
+	double each = ( host::seconds_now ( ) - started ) / 30.0 * 1000.0;
+	bool steady = host::gpu_now.failures == failed;
+
+	workbench::preview_clear ( );
+	workbench::preview_now.view_w = kept_w;
+	workbench::preview_now.view_h = kept_h;
+	comp::project_reset ( );
+	fx::shading_forget ( );
+	fx::shading_now = fx::shading_state { };
+	said.add ( "20-layer 1080p preview on the graphics card: " ).fixed ( each, 1 ).add ( " ms a frame, " ).fixed ( 1000.0 / base::most ( each, 0.001 ), 0 ).add ( " frames a second against the 30 a second budget" );
+#if defined ( SLATE_RELEASE ) && defined ( _WIN32 )
+	said.add ( "\n" );
+	host::print ( said.get ( ) );
+
+	return steady && each < 33.3;
+#else
+	said.add ( ", held in release builds on Windows\n" );
+	host::print ( said.get ( ) );
+
+	return steady;
+#endif
+}
+
+const char* proof::twenty_layers ( ) {
+	return "comp_create name=Twenty width=1920 height=1080 duration=2 rate=30\nlayer_add_solid name=L1 color=#203040 width=1920 height=1080\nlayer_add_solid name=L2 color=#e6c34a width=400 height=300\nproperty_set property=rotation value=12\nlayer_add_shape name=L3 shape=ellipse width=500 color=#40a0ff\nproperty_set property=position value=600,400\nlayer_add_text text=Twenty name=L4 size=160 color=#ffffff\nlayer_add_solid name=L5 color=#ff4060 width=300 height=300\nproperty_set property=opacity value=60\nlayer_add_shape name=L6 shape=rectangle width=700 color=#30c080\nproperty_set property=position value=1300,700\nlayer_add_solid name=L7 color=#8040ff width=200 height=600\nlayer_set blend=screen\nlayer_add_shape name=L8 shape=ellipse width=300 color=#ffffff\nproperty_set property=scale value=150,80\nlayer_add_solid name=L9 color=#00ffff width=500 height=100\nproperty_set property=rotation value=-20\nlayer_add_text text=layers name=L10 size=90 color=#e6c34a\nproperty_set property=position value=960,800\nlayer_add_solid name=L11 color=#ff8800 width=150 height=150\nlayer_add_shape name=L12 shape=ellipse width=220 color=#ff00aa\nproperty_set property=position value=300,300\nlayer_add_solid name=L13 color=#0080ff width=900 height=80\nlayer_set blend=multiply\nlayer_add_shape name=L14 shape=rectangle width=240 color=#ffff00\nproperty_set property=rotation value=45\nlayer_add_solid name=L15 color=#22aa44 width=640 height=360\nproperty_set property=opacity value=40\nlayer_add_text text=60 name=L16 size=200 color=#ffffff\nproperty_set property=position value=1500,300\nlayer_add_solid name=L17 color=#aa2222 width=120 height=700\nlayer_add_shape name=L18 shape=ellipse width=800 color=#334455\nproperty_set property=opacity value=30\nlayer_add_solid name=L19 color=#ffffff width=1920 height=40\nlayer_add_shape name=L20 shape=rectangle width=100 color=#e6c34a\nkey_add property=position time=0 value=100,100\nkey_add property=position time=2 value=1800,900";
+}
+
 bool proof::speed_budget_composition ( ) {
 	base::writer out;
 	base::writer said;
@@ -256,8 +322,7 @@ bool proof::speed_budget_composition ( ) {
 
 	comp::project_reset ( );
 
-	const char* script = "comp_create name=Twenty width=1920 height=1080 duration=2 rate=30\nlayer_add_solid name=L1 color=#203040 width=1920 height=1080\nlayer_add_solid name=L2 color=#e6c34a width=400 height=300\nproperty_set property=rotation value=12\nlayer_add_shape name=L3 shape=ellipse width=500 color=#40a0ff\nproperty_set property=position value=600,400\nlayer_add_text text=Twenty name=L4 size=160 color=#ffffff\nlayer_add_solid name=L5 color=#ff4060 width=300 height=300\nproperty_set property=opacity value=60\nlayer_add_shape name=L6 shape=rectangle width=700 color=#30c080\nproperty_set property=position value=1300,700\nlayer_add_solid name=L7 color=#8040ff width=200 height=600\nlayer_set blend=screen\nlayer_add_shape name=L8 shape=ellipse width=300 color=#ffffff\nproperty_set property=scale value=150,80\nlayer_add_solid name=L9 color=#00ffff width=500 height=100\nproperty_set property=rotation value=-20\nlayer_add_text text=layers name=L10 size=90 color=#e6c34a\nproperty_set property=position value=960,800\nlayer_add_solid name=L11 color=#ff8800 width=150 height=150\nlayer_add_shape name=L12 shape=ellipse width=220 color=#ff00aa\nproperty_set property=position value=300,300\nlayer_add_solid name=L13 color=#0080ff width=900 height=80\nlayer_set blend=multiply\nlayer_add_shape name=L14 shape=rectangle width=240 color=#ffff00\nproperty_set property=rotation value=45\nlayer_add_solid name=L15 color=#22aa44 width=640 height=360\nproperty_set property=opacity value=40\nlayer_add_text text=60 name=L16 size=200 color=#ffffff\nproperty_set property=position value=1500,300\nlayer_add_solid name=L17 color=#aa2222 width=120 height=700\nlayer_add_shape name=L18 shape=ellipse width=800 color=#334455\nproperty_set property=opacity value=30\nlayer_add_solid name=L19 color=#ffffff width=1920 height=40\nlayer_add_shape name=L20 shape=rectangle width=100 color=#e6c34a\nkey_add property=position time=0 value=100,100\nkey_add property=position time=2 value=1800,900\nrender_device device=processor";
-	comp::composition* open = actions::script_run ( script, out ) == 0 ? comp::project_find ( "Twenty" ) : nullptr;
+	comp::composition* open = actions::script_run ( twenty_layers ( ), out ) == 0 && actions::script_run ( "render_device device=processor", out ) == 0 ? comp::project_find ( "Twenty" ) : nullptr;
 
 	if ( !open || open->layers.count ( ) != 20 )
 		return false;

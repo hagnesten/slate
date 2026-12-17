@@ -50,7 +50,17 @@ namespace proof {
 
 	bool renders_repeat_byte_for_byte ( );
 
-	constexpr int32_t export_budget = 450;
+	constexpr double export_budget = 33.3;
+
+	constexpr double export_large_budget = 166.6;
+
+	constexpr int32_t budget_warm = 3;
+
+	void budget_scene ( base::writer& script, int32_t scale, int32_t rate );
+
+	double budget_render ( );
+
+	bool speed_budget_export_large ( );
 
 	bool speed_budget_export ( );
 }
