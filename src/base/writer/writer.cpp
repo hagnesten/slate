@@ -514,7 +514,7 @@ void base::write_radix ( writer& out, double value, int32_t radix ) {
 		out.add ( tail.data ( ), tail.count ( ) );
 }
 
-void base::write_fixed_exact ( writer& out, double value, int32_t places ) {
+void base::write_fixed_exact ( writer& out, double value, int32_t places, bool even ) {
 	if ( value != value ) {
 		out.add ( "NaN" );
 
@@ -545,7 +545,14 @@ void base::write_fixed_exact ( writer& out, double value, int32_t places ) {
 	for ( int32_t i = 0; i < keep; i++ )
 		kept.push ( i < count ? text [ i ] : '0' );
 
-	if ( keep < count && text [ keep ] >= '5' ) {
+	bool tie = keep < count && text [ keep ] == '5';
+
+	for ( int32_t i = keep + 1; i < count && tie; i++ )
+		tie = text [ i ] == '0';
+
+	bool odd = keep > 0 && ( ( kept [ keep - 1 ] - '0' ) % 2 ) == 1;
+
+	if ( keep < count && text [ keep ] >= '5' && !( even && tie && !odd ) ) {
 		int32_t i = keep - 1;
 
 		while ( i >= 0 && kept [ i ] == '9' ) {
@@ -570,6 +577,71 @@ void base::write_fixed_exact ( writer& out, double value, int32_t places ) {
 
 	if ( places > 0 )
 		out.letter ( '.' ).add ( kept.data ( ) + point, places );
+}
+
+void base::write_scientific_exact ( writer& out, double value, int32_t places, bool even, char letter ) {
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	writer digits;
+	int32_t point = 0;
+
+	write_exact ( digits, value, point );
+
+	const char* text = digits.get ( );
+	int32_t count = digits.size ( );
+	int32_t first = 0;
+
+	while ( first < count && text [ first ] == '0' )
+		first++;
+
+	list < char > kept;
+	int32_t exponent = first < count ? point - 1 - first : 0;
+
+	for ( int32_t i = 0; i <= places; i++ )
+		kept.push ( first + i < count ? text [ first + i ] : '0' );
+
+	int32_t next = first + places + 1;
+
+	if ( first < count && next < count && text [ next ] >= '5' ) {
+		bool tie = text [ next ] == '5';
+
+		for ( int32_t i = next + 1; i < count && tie; i++ )
+			tie = text [ i ] == '0';
+
+		bool odd = ( ( kept.back ( ) - '0' ) % 2 ) == 1;
+
+		if ( !( even && tie && !odd ) ) {
+			int32_t i = kept.count ( ) - 1;
+
+			while ( i >= 0 && kept [ i ] == '9' ) {
+				kept [ i ] = '0';
+				i--;
+			}
+
+			if ( i >= 0 ) {
+				kept [ i ]++;
+			} else {
+				kept.insert ( 0, '1' );
+				kept.pop ( );
+				exponent++;
+			}
+		}
+	}
+
+	out.letter ( kept [ 0 ] );
+
+	if ( places > 0 )
+		out.letter ( '.' ).add ( kept.data ( ) + 1, places );
+
+	out.letter ( letter ).letter ( exponent < 0 ? '-' : '+' );
+
+	if ( exponent > -10 && exponent < 10 )
+		out.letter ( '0' );
+
+	out.number ( exponent < 0 ? -exponent : exponent );
 }
 
 double base::round_decimal ( double value, int64_t places, bool even ) {

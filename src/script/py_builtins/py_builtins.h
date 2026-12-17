@@ -65,6 +65,34 @@ namespace script {
 		STR_ISDIGIT,
 		STR_ISALPHA,
 		STR_ZFILL,
+		STR_CENTER,
+		STR_LJUST,
+		STR_RJUST,
+		STR_PARTITION,
+		STR_RPARTITION,
+		STR_SPLITLINES,
+		STR_RSPLIT,
+		STR_RFIND,
+		STR_INDEX,
+		STR_RINDEX,
+		STR_SWAPCASE,
+		STR_CASEFOLD,
+		STR_EXPANDTABS,
+		STR_REMOVEPREFIX,
+		STR_REMOVESUFFIX,
+		STR_ISUPPER,
+		STR_ISLOWER,
+		STR_ISSPACE,
+		STR_ISALNUM,
+		STR_ISNUMERIC,
+		STR_ISDECIMAL,
+		STR_ISIDENTIFIER,
+		STR_ISPRINTABLE,
+		STR_ISTITLE,
+		STR_ISASCII,
+		STR_FORMAT_MAP,
+		STR_TRANSLATE,
+		STR_MAKETRANS,
 		DICT_KEYS,
 		DICT_VALUES,
 		DICT_ITEMS,
@@ -140,6 +168,7 @@ namespace script {
 		value* items = nullptr;
 		int32_t count = 0;
 		value* named = nullptr;
+		bool unbound = false;
 	};
 
 	extern const char* const py_names [ static_cast < int32_t > ( py::COUNT ) ];
@@ -181,6 +210,14 @@ namespace script {
 	bool py_sort ( machine& m, base::list < value >& items, base::list < value >& keys, bool reverse );
 
 	bool py_text_method ( machine& m, py which, py_args& given, value& out );
+
+	bool py_percent ( machine& m, const value& pattern, const value& given, value& out );
+
+	void py_ascii_text ( const char* text, int32_t size, base::writer& out );
+
+	void py_text_span ( const py_args& given, int32_t first, const char* text, int32_t size, int32_t& from, int32_t& to );
+
+	bool py_text_is ( py which, const char* text, int32_t size );
 
 	bool py_list_method ( machine& m, py which, py_args& given, value& out );
 

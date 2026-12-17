@@ -102,6 +102,39 @@ bool proof::python_runs_classes ( ) {
 	return ok;
 }
 
+bool proof::python_handles_text ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer wide;
+	base::writer methods;
+	base::writer formats;
+
+	wide.add ( "s = 'h\\u00e9llo w\\u00f6rld \\U0001F600!'\ne = '\\u00e9'\nprint(len(s), s[1], s[-2], s[1:4], s.find('o'), s.index('w'), s.upper(), s.title(), s[::-1], list(s)[:3])\n" );
+	wide.add ( "print('\\u00c9t\\u00e9'.lower(), 'stra\\u00dfe'.upper(), e.isalpha(), '\\u0663'.isdigit(), ord(s[12]), chr(233), repr(s))\n" );
+	wide.add ( "print(s.count('l'), s.replace('l', 'L', 2), s.split(' '), '-'.join(s[:3]), s.startswith('h\\u00e9'), s.center(20, '*'), s.ljust(18, '.') + '|', s.rjust(18) + '|', f'{s:>20}|', f'{e:*^5}')" );
+	ok = py_gives ( wide.get ( ), "14 \xc3\xa9 \xf0\x9f\x98\x80 \xc3\xa9ll 4 6 H\xc3\x89LLO W\xc3\x96RLD \xf0\x9f\x98\x80! H\xc3\xa9llo W\xc3\xb6rld \xf0\x9f\x98\x80! !\xf0\x9f\x98\x80 dlr\xc3\xb6w oll\xc3\xa9h ['h', '\xc3\xa9', 'l']\n\xc3\xa9t\xc3\xa9 STRASSE True True 128512 \xc3\xa9 'h\xc3\xa9llo w\xc3\xb6rld \xf0\x9f\x98\x80!'\n3 h\xc3\xa9LLo w\xc3\xb6rld \xf0\x9f\x98\x80! ['h\xc3\xa9llo', 'w\xc3\xb6rld', '\xf0\x9f\x98\x80!'] h-\xc3\xa9-l True ***h\xc3\xa9llo w\xc3\xb6rld \xf0\x9f\x98\x80!*** h\xc3\xa9llo w\xc3\xb6rld \xf0\x9f\x98\x80!....|     h\xc3\xa9llo w\xc3\xb6rld \xf0\x9f\x98\x80!|       h\xc3\xa9llo w\xc3\xb6rld \xf0\x9f\x98\x80!| **\xc3\xa9**\n" ) && ok;
+	methods.add ( "print('a,b,,c'.split(','), ' a  b c '.split(), ' a b c '.split(None, 1), ' a b c '.rsplit(None, 1), 'a-b-c'.rsplit('-', 1), 'aaa'.rsplit('aa'))\n" );
+	methods.add ( "print('abc'.find('', 1), 'abc'.rfind(''), 'abc'.find('', 5), 'abc'.count(''), 'ababa'.count('aba'), 'hello'.rfind('l'), 'hello'.find('l', 3), 'hello'.startswith('ll', 2), 'hello'.endswith('ell', 0, 4))\n" );
+	methods.add ( "print('key=value=x'.partition('='), 'key=value=x'.rpartition('='), 'nothing'.partition('='), 'a\\nb\\r\\nc\\rd'.splitlines(), 'a\\nb\\n'.splitlines(True), 'a\\tbc\\td'.expandtabs(4))\n" );
+	methods.add ( "print('Hello World'.swapcase(), 'Stra\\u00dfe'.casefold(), 'TestHook'.removeprefix('Test'), 'file.txt'.removesuffix('.txt'), 'ABC'.isupper(), 'abc1'.islower(), ' \\t'.isspace(), 'abc123'.isalnum(), '\\u00bd'.isnumeric(), '12'.isdecimal(), '_name1'.isidentifier(), '1x'.isidentifier())\n" );
+	methods.add ( "print('Hello World'.istitle(), 'Hello world'.istitle(), 'tab\\there'.isprintable(), 'ok'.isascii(), '\\u00e9'.isascii(), \"they're bill's\".title(), 'hello WORLD'.capitalize(), '3rd place'.title())\n" );
+	methods.add ( "print('hello'.translate(str.maketrans('el', 'ip')), 'abc'.translate({97: 'x', 98: None}), str.upper('abc'), '{name} is {age}'.format_map({'name': 'Ann', 'age': 7}), '  x  '.strip(), 'xxhixx'.strip('x'), '\\u3000wide\\u3000'.strip())" );
+	ok = py_gives ( methods.get ( ), "['a', 'b', '', 'c'] ['a', 'b', 'c'] ['a', 'b c '] [' a b', 'c'] ['a-b', 'c'] ['a', '']\n1 3 -1 4 1 3 3 True True\n('key', '=', 'value=x') ('key=value', '=', 'x') ('nothing', '', '') ['a', 'b', 'c', 'd'] ['a\\n', 'b\\n'] a   bc  d\nhELLO wORLD strasse Hook file True True True True True True True False\nTrue False False True False They'Re Bill'S Hello world 3Rd Place\nhippo xc ABC Ann is 7 x hi wide\n" ) && ok;
+	formats.add ( "print('%5.2f|%-5d|%05d|%x|%#X|%#o|%.3e|%c|%r|%s' % (3.14159, 42, 42, 255, 255, 8, 12345.678, 65, 'q', None))\n" );
+	formats.add ( "print('%(name)s is %(age)03d' % {'name': 'Ann', 'age': 7}, '%-6s|%6s|%.2s' % ('ab', 'cd', 'xyz'), '%+d %+.1f % d' % (5, 2.25, 3), '100%% done' % ())\n" );
+	formats.add ( "print(f'{2.675:.2f} {0.125:.2f} {1e20:.1f} {12345.6789:,.2f} {255:#010x} {-42:=8d} {3.0:g} {0.0001234:g} {123456789.0:g} {1234.5:e}')" );
+	ok = py_gives ( formats.get ( ), " 3.14|42   |00042|ff|0XFF|0o10|1.235e+04|A|'q'|None\nAnn is 007 ab    |    cd|xy +5 +2.2  3 100% done\n2.67 0.12 100000000000000000000.0 12,345.68 0x000000ff -     42 3 0.0001234 1.23457e+08 1.234500e+03\n" ) && ok;
+	ok = py_fails_with ( "'%d' % 'x'", "TypeError: %d format: a real number is required, not str" ) && ok;
+	ok = py_fails_with ( "'%s %s' % ('a',)", "TypeError: not enough arguments for format string" ) && ok;
+	ok = py_fails_with ( "'%s' % ('a', 'b')", "TypeError: not all arguments converted during string formatting" ) && ok;
+	ok = py_fails_with ( "'x'.center(5, 'ab')", "TypeError: The fill character must be exactly one character long" ) && ok;
+	ok = py_fails_with ( "'abc'.index('z')", "ValueError: substring not found" ) && ok;
+	ok = py_fails_with ( "print('\\U00110000')", "SyntaxError: illegal Unicode character" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_async ( ) {
 	comp::project_reset ( );
 

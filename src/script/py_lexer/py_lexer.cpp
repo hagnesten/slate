@@ -77,8 +77,8 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 				continue;
 			}
 
-			if ( next == 'x' || next == 'u' ) {
-				int32_t digits = next == 'x' ? 2 : 4;
+			if ( next == 'x' || next == 'u' || next == 'U' ) {
+				int32_t digits = next == 'x' ? 2 : next == 'u' ? 4 : 8;
 				uint32_t code = 0;
 
 				lexer_step ( from.at );
@@ -95,6 +95,12 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 
 					code = code * 16 + static_cast < uint32_t > ( digit );
 					lexer_step ( from.at );
+				}
+
+				if ( code > 0x10ffff ) {
+					error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: illegal Unicode character" );
+
+					return false;
 				}
 
 				char bytes [ 4 ];

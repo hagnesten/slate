@@ -424,6 +424,34 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		return true;
 	}
 
+	if ( owner.type == kind::NATIVE && owner.ref->native >= py_base ) {
+		py kind_of = static_cast < py > ( owner.ref->native - py_base );
+		value sample = make_none ( );
+
+		if ( kind_of == py::STR )
+			sample = make_text ( *m.memory, "" );
+		else if ( kind_of == py::LIST || kind_of == py::TUPLE )
+			sample = make_list ( *m.memory );
+		else if ( kind_of == py::DICT )
+			sample = make_map ( *m.memory );
+
+		if ( kind_of == py::TUPLE )
+			sample.ref->frozen = true;
+
+		bool known = false;
+		py which = sample.type == kind::NONE ? py::COUNT : py_method_find ( sample, name, known );
+
+		if ( known ) {
+			base::writer label;
+
+			label.add ( owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" ).letter ( '.' ).add ( name );
+			out = py_native ( *m.memory, which, label.get ( ) );
+			found = true;
+
+			return true;
+		}
+	}
+
 	if ( owner.type == kind::CLASS ) {
 		value item;
 

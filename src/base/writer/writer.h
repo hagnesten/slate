@@ -41,9 +41,11 @@ namespace base {
 
 	void write_exact ( writer& out, double value, int32_t& point );
 
-	void write_fixed_exact ( writer& out, double value, int32_t places );
+	void write_fixed_exact ( writer& out, double value, int32_t places, bool even = false );
 
 	void write_radix ( writer& out, double value, int32_t radix );
+
+	void write_scientific_exact ( writer& out, double value, int32_t places, bool even, char letter );
 
 	double round_decimal ( double value, int64_t places, bool even = true );
 

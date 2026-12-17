@@ -3,13 +3,15 @@
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
 #include "script/py_bigint/py_bigint.h"
+#include "script/py_text/py_text.h"
+#include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
 #include "comp/project/project.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -106,7 +108,7 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 		last = static_cast < int32_t > ( py::LIST_COPY );
 	} else if ( self.type == kind::TEXT ) {
 		first = static_cast < int32_t > ( py::STR_UPPER );
-		last = static_cast < int32_t > ( py::STR_ZFILL );
+		last = static_cast < int32_t > ( py::STR_MAKETRANS );
 	} else if ( self.type == kind::MAP ) {
 		first = static_cast < int32_t > ( py::DICT_KEYS );
 		last = static_cast < int32_t > ( py::DICT_COPY );
@@ -302,8 +304,7 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 	}
 
 	if ( from.type == kind::TEXT ) {
-		for ( int32_t i = 0; i < from.ref->text.size; i++ )
-			out.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
+		py_points_of ( *m.memory, from.ref->text.get ( ) ? from.ref->text.get ( ) : "", from.ref->text.size, out );
 
 		return true;
 	}
@@ -483,7 +484,9 @@ script::value script::py_new_text ( machine& m, base::writer& text ) {
 }
 
 bool script::py_format_spec ( machine& m, const value& one, const char* spec, base::writer& out ) {
-	char fill = ' ';
+	const char* fill = " ";
+	int32_t fill_size = 1;
+	int32_t lead = spec [ 0 ] ? py_point_length ( spec, base::length ( spec ), 0 ) : 0;
 	char align = 0;
 	char sign = '-';
 	bool zero = false;
@@ -504,10 +507,11 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
-	if ( spec [ 0 ] && ( spec [ 1 ] == '<' || spec [ 1 ] == '>' || spec [ 1 ] == '^' || spec [ 1 ] == '=' ) ) {
-		fill = spec [ 0 ];
-		align = spec [ 1 ];
-		at = 2;
+	if ( spec [ 0 ] && ( spec [ lead ] == '<' || spec [ lead ] == '>' || spec [ lead ] == '^' || spec [ lead ] == '=' ) ) {
+		fill = spec;
+		fill_size = lead;
+		align = spec [ lead ];
+		at = lead + 1;
 	} else if ( spec [ 0 ] == '<' || spec [ 0 ] == '>' || spec [ 0 ] == '^' || spec [ 0 ] == '=' ) {
 		align = spec [ 0 ];
 		at = 1;
@@ -515,6 +519,14 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 
 	if ( spec [ at ] == '+' || spec [ at ] == '-' || spec [ at ] == ' ' )
 		sign = spec [ at++ ];
+
+	bool alternate = false;
+	const char* prefix = "";
+
+	if ( spec [ at ] == '#' ) {
+		alternate = true;
+		at++;
+	}
 
 	if ( spec [ at ] == '0' ) {
 		zero = true;
@@ -558,10 +570,10 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 
 		py_str ( one, body );
 
-		if ( precision >= 0 && body.size ( ) > precision ) {
+		if ( precision >= 0 && py_points ( body.size ( ) ? body.get ( ) : "", body.size ( ) ) > precision ) {
 			base::writer cut;
 
-			cut.add ( body.get ( ), static_cast < int32_t > ( precision ) );
+			cut.add ( body.get ( ), py_point_byte ( body.get ( ), body.size ( ), precision ) );
 			body.clear ( );
 			body.add ( cut.size ( ) ? cut.get ( ) : "" );
 		}
@@ -615,11 +627,20 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 
 			while ( count > 0 )
 				body.letter ( digits [ --count ] );
+
+			if ( alternate )
+				prefix = type == 'x' ? "0x" : type == 'X' ? "0X" : type == 'o' ? "0o" : "0b";
 		} else if ( type == 'f' || type == 'F' || type == '%' ) {
 			double shown = type == '%' ? real * 100.0 : real;
 			base::writer digits;
 
-			digits.fixed ( py_round_even ( shown, precision < 0 ? 6 : precision ), static_cast < int32_t > ( precision < 0 ? 6 : precision ) );
+			if ( shown != shown || shown > 1.7976931348623157e308 )
+				digits.add ( shown != shown ? ( type == 'F' ? "NAN" : "nan" ) : ( type == 'F' ? "INF" : "inf" ) );
+			else
+				base::write_fixed_exact ( digits, shown, static_cast < int32_t > ( precision < 0 ? 6 : precision ), true );
+
+			if ( alternate && precision == 0 )
+				digits.letter ( '.' );
 
 			const char* text = digits.get ( );
 			int32_t point = base::find ( text, "." );
@@ -636,83 +657,56 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 				body.letter ( '%' );
 		} else if ( type == 'e' || type == 'E' ) {
 			int64_t places = precision < 0 ? 6 : precision;
-			int32_t exponent = 0;
-			double scaled = real;
 
-			while ( scaled >= 10.0 ) {
-				scaled /= 10.0;
-				exponent++;
-			}
-
-			while ( scaled > 0.0 && scaled < 1.0 ) {
-				scaled *= 10.0;
-				exponent--;
-			}
-
-			scaled = py_round_even ( scaled, places );
-
-			if ( scaled >= 10.0 ) {
-				scaled /= 10.0;
-				exponent++;
-			}
-
-			body.fixed ( scaled, static_cast < int32_t > ( places ) ).letter ( type ).letter ( exponent < 0 ? '-' : '+' );
-
-			if ( exponent > -10 && exponent < 10 )
-				body.letter ( '0' );
-
-			body.number ( exponent < 0 ? -exponent : exponent );
+			if ( real != real || real > 1.7976931348623157e308 )
+				body.add ( real != real ? ( type == 'E' ? "NAN" : "nan" ) : ( type == 'E' ? "INF" : "inf" ) );
+			else
+				base::write_scientific_exact ( body, real, static_cast < int32_t > ( places ), true, type );
 		} else if ( type == 'g' || type == 'G' || type == 0 ) {
-			if ( precision < 0 ) {
+			if ( real != real || real > 1.7976931348623157e308 ) {
+				body.add ( real != real ? ( type == 'G' ? "NAN" : "nan" ) : ( type == 'G' ? "INF" : "inf" ) );
+			} else if ( precision < 0 && type == 0 ) {
 				base::write_shortest ( body, real );
-
-				if ( type != 0 && base::ends ( body.get ( ), ".0" ) ) {
-					base::writer cut;
-
-					cut.add ( body.get ( ), body.size ( ) - 2 );
-					body.clear ( );
-					body.add ( cut.get ( ) );
-				}
 			} else {
-				int64_t digits = precision == 0 ? 1 : precision;
-				int32_t exponent = 0;
-				double scaled = real;
+				int64_t digits = precision < 0 ? 6 : precision == 0 ? 1 : precision;
+				base::writer science;
 
-				while ( scaled >= 10.0 ) {
-					scaled /= 10.0;
-					exponent++;
-				}
+				base::write_scientific_exact ( science, real, static_cast < int32_t > ( digits - 1 ), true, type == 'G' ? 'E' : 'e' );
 
-				while ( scaled > 0.0 && scaled < 1.0 ) {
-					scaled *= 10.0;
-					exponent--;
-				}
+				const char* shown = science.get ( );
+				int32_t mark = base::find ( shown, type == 'G' ? "E" : "e" );
+				int64_t exponent = 0;
+
+				base::parse_whole ( shown + mark + 1, exponent );
+
+				base::writer fixed;
+				int32_t keep = 0;
 
 				if ( exponent < -4 || exponent >= digits ) {
-					base::writer pattern;
-
-					pattern.add ( "." ).number ( digits - 1 ).add ( "e" );
-
-					if ( !py_format_spec ( m, make_real ( real ), pattern.get ( ), body ) )
-						return false;
+					fixed.add ( shown, mark );
+					keep = mark;
 				} else {
-					base::writer fixed;
-
-					fixed.fixed ( py_round_even ( real, digits - 1 - exponent ), static_cast < int32_t > ( digits - 1 - exponent < 0 ? 0 : digits - 1 - exponent ) );
-
-					const char* text = fixed.get ( );
-					int32_t size = fixed.size ( );
-
-					if ( base::find ( text, "." ) >= 0 ) {
-						while ( size > 0 && text [ size - 1 ] == '0' )
-							size--;
-
-						if ( size > 0 && text [ size - 1 ] == '.' )
-							size--;
-					}
-
-					body.add ( text, size );
+					base::write_fixed_exact ( fixed, real, static_cast < int32_t > ( digits - 1 - exponent < 0 ? 0 : digits - 1 - exponent ), true );
+					keep = fixed.size ( );
 				}
+
+				const char* text = fixed.get ( );
+
+				if ( !alternate && base::find ( text, "." ) >= 0 ) {
+					while ( keep > 0 && text [ keep - 1 ] == '0' )
+						keep--;
+
+					if ( keep > 0 && text [ keep - 1 ] == '.' )
+						keep--;
+				}
+
+				body.add ( text, keep );
+
+				if ( type == 0 && !( exponent < -4 || exponent >= digits ) && base::find ( body.get ( ), "." ) < 0 )
+					body.add ( ".0" );
+
+				if ( exponent < -4 || exponent >= digits )
+					body.add ( shown + mark );
 			}
 		} else {
 			base::writer text;
@@ -725,8 +719,10 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 		if ( !align )
 			align = zero ? '=' : '>';
 
-		if ( zero )
-			fill = '0';
+		if ( zero ) {
+			fill = "0";
+			fill_size = 1;
+		}
 	} else {
 		py_str ( one, body );
 	}
@@ -740,9 +736,11 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 			head.letter ( '+' );
 		else if ( sign == ' ' )
 			head.letter ( ' ' );
+
+		head.add ( prefix );
 	}
 
-	int64_t size = head.size ( ) + body.size ( );
+	int64_t size = py_points ( head.size ( ) ? head.get ( ) : "", head.size ( ) ) + py_points ( body.size ( ) ? body.get ( ) : "", body.size ( ) );
 	int64_t pad = width > size ? width - size : 0;
 	int64_t left = align == '<' ? 0 : align == '^' ? pad / 2 : pad;
 	int64_t right = pad - left;
@@ -751,7 +749,7 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 		out.add ( head.size ( ) ? head.get ( ) : "" );
 
 		for ( int64_t i = 0; i < pad; i++ )
-			out.letter ( fill );
+			out.add ( fill, fill_size );
 
 		out.add ( body.size ( ) ? body.get ( ) : "" );
 
@@ -759,12 +757,12 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 	}
 
 	for ( int64_t i = 0; i < left; i++ )
-		out.letter ( fill );
+		out.add ( fill, fill_size );
 
 	out.add ( head.size ( ) ? head.get ( ) : "" ).add ( body.size ( ) ? body.get ( ) : "" );
 
 	for ( int64_t i = 0; i < right; i++ )
-		out.letter ( fill );
+		out.add ( fill, fill_size );
 
 	return true;
 }
@@ -869,7 +867,9 @@ bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 			return vm_raise ( m, "TypeError", "slice indices must be integers or None or have an __index__ method" );
 	}
 
-	int64_t size = from.type == kind::LIST ? from.ref->items.count ( ) : from.ref->text.size;
+	const char* bytes = from.type == kind::TEXT && from.ref->text.get ( ) ? from.ref->text.get ( ) : "";
+	bool plain = from.type != kind::TEXT || py_text_plain ( bytes, from.ref->text.size );
+	int64_t size = from.type == kind::LIST ? from.ref->items.count ( ) : plain ? from.ref->text.size : py_points ( bytes, from.ref->text.size );
 	int64_t step = given.items [ 3 ].type == kind::INT ? given.items [ 3 ].whole : 1;
 
 	if ( step == 0 )
@@ -892,11 +892,29 @@ bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 		stop = step > 0 ? size : -1;
 	}
 
-	if ( from.type == kind::TEXT ) {
+	if ( from.type == kind::TEXT && plain ) {
 		base::writer text;
 
 		for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
-			text.letter ( from.ref->text.get ( ) [ i ] );
+			text.letter ( bytes [ i ] );
+
+		out = py_new_text ( m, text );
+
+		return true;
+	}
+
+	if ( from.type == kind::TEXT ) {
+		base::writer text;
+		base::list < int32_t > starts;
+
+		for ( int32_t i = 0; i < from.ref->text.size; i += py_point_length ( bytes, from.ref->text.size, i ) )
+			starts.push ( i );
+
+		for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step ) {
+			int32_t at = starts [ static_cast < int32_t > ( i ) ];
+
+			text.add ( bytes + at, py_point_length ( bytes, from.ref->text.size, at ) );
+		}
 
 		out = py_new_text ( m, text );
 
@@ -908,6 +926,379 @@ bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 
 	for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
 		out.ref->items.push ( from.ref->items [ static_cast < int32_t > ( i ) ] );
+
+	return true;
+}
+
+bool script::py_percent ( machine& m, const value& pattern, const value& given, value& out ) {
+	const char* text = pattern.ref->text.get ( ) ? pattern.ref->text.get ( ) : "";
+	int32_t size = pattern.ref->text.size;
+	bool mapping = given.type == kind::MAP && !value_is_set ( given );
+	base::list < value > args;
+	int32_t next = 0;
+	base::writer made;
+
+	if ( given.type == kind::LIST && given.ref->frozen )
+		args = given.ref->items;
+	else if ( !mapping )
+		args.push ( given );
+
+	for ( int32_t i = 0; i < size; ) {
+		if ( text [ i ] != '%' ) {
+			made.letter ( text [ i++ ] );
+			continue;
+		}
+
+		i++;
+
+		if ( i >= size )
+			return vm_raise ( m, "ValueError", "incomplete format" );
+
+		if ( text [ i ] == '%' ) {
+			made.letter ( '%' );
+			i++;
+			continue;
+		}
+
+		value item;
+		bool have = false;
+
+		if ( text [ i ] == '(' ) {
+			if ( !mapping )
+				return vm_raise ( m, "TypeError", "format requires a mapping" );
+
+			int32_t start = ++i;
+			int32_t depth = 1;
+
+			while ( i < size ) {
+				depth += text [ i ] == '(' ? 1 : text [ i ] == ')' ? -1 : 0;
+
+				if ( depth == 0 )
+					break;
+
+				i++;
+			}
+
+			if ( i >= size )
+				return vm_raise ( m, "ValueError", "incomplete format key" );
+
+			value key = make_text ( *m.memory, text + start, i - start );
+			int32_t at = map_find ( *given.ref, key );
+
+			i++;
+
+			if ( at < 0 ) {
+				base::writer message;
+
+				py_repr ( key, message );
+
+				return vm_raise ( m, "KeyError", message.get ( ) );
+			}
+
+			item = given.ref->items [ at ];
+			have = true;
+		}
+
+		bool left = false;
+		bool zero = false;
+		bool alternate = false;
+		char sign = 0;
+
+		while ( i < size && ( text [ i ] == '-' || text [ i ] == '+' || text [ i ] == ' ' || text [ i ] == '#' || text [ i ] == '0' ) ) {
+			left = left || text [ i ] == '-';
+			zero = zero || text [ i ] == '0';
+			alternate = alternate || text [ i ] == '#';
+			sign = text [ i ] == '+' ? '+' : text [ i ] == ' ' && sign != '+' ? ' ' : sign;
+			i++;
+		}
+
+		int64_t width = -1;
+		int64_t precision = -1;
+
+		if ( i < size && text [ i ] == '*' ) {
+			if ( next >= args.count ( ) || args [ next ].type != kind::INT )
+				return vm_raise ( m, "TypeError", "* wants int" );
+
+			width = args [ next++ ].whole;
+			i++;
+
+			if ( width < 0 ) {
+				left = true;
+				width = -width;
+			}
+		} else {
+			while ( i < size && text [ i ] >= '0' && text [ i ] <= '9' )
+				width = ( width < 0 ? 0 : width ) * 10 + ( text [ i++ ] - '0' );
+		}
+
+		if ( i < size && text [ i ] == '.' ) {
+			i++;
+			precision = 0;
+
+			if ( i < size && text [ i ] == '*' ) {
+				if ( next >= args.count ( ) || args [ next ].type != kind::INT )
+					return vm_raise ( m, "TypeError", "* wants int" );
+
+				precision = args [ next++ ].whole;
+				i++;
+			} else {
+				while ( i < size && text [ i ] >= '0' && text [ i ] <= '9' )
+					precision = precision * 10 + ( text [ i++ ] - '0' );
+			}
+		}
+
+		while ( i < size && ( text [ i ] == 'h' || text [ i ] == 'l' || text [ i ] == 'L' ) )
+			i++;
+
+		if ( i >= size )
+			return vm_raise ( m, "ValueError", "incomplete format" );
+
+		char conversion = text [ i++ ];
+
+		if ( !have ) {
+			if ( next >= args.count ( ) )
+				return vm_raise ( m, "TypeError", "not enough arguments for format string" );
+
+			item = args [ next++ ];
+		}
+
+		base::writer spec;
+
+		if ( conversion == 's' || conversion == 'r' || conversion == 'a' ) {
+			base::writer body;
+
+			if ( !py_show ( m, item, body, conversion != 's' ) )
+				return false;
+
+			if ( conversion == 'a' ) {
+				base::writer escaped;
+
+				py_ascii_text ( body.size ( ) ? body.get ( ) : "", body.size ( ), escaped );
+				body.clear ( );
+				body.add ( escaped.size ( ) ? escaped.get ( ) : "" );
+			}
+
+			value shown = py_new_text ( m, body );
+
+			spec.add ( left ? "<" : ">" );
+
+			if ( width >= 0 )
+				spec.number ( width );
+
+			if ( precision >= 0 )
+				spec.letter ( '.' ).number ( precision );
+
+			if ( !py_format_spec ( m, shown, spec.size ( ) ? spec.get ( ) : "", made ) )
+				return false;
+
+			continue;
+		}
+
+		bool number = item.type == kind::INT || item.type == kind::REAL || item.type == kind::BOOL;
+
+		if ( conversion == 'c' ) {
+			if ( item.type == kind::INT ) {
+				char bytes [ 4 ];
+
+				item = make_text ( *m.memory, bytes, base::put_code ( static_cast < uint32_t > ( item.whole ), bytes ) );
+			} else if ( item.type != kind::TEXT || py_points ( item.ref->text.get ( ) ? item.ref->text.get ( ) : "", item.ref->text.size ) != 1 ) {
+				return vm_raise ( m, "TypeError", "%c requires int or char" );
+			}
+
+			spec.add ( left ? "<" : ">" );
+
+			if ( width >= 0 )
+				spec.number ( width );
+
+			if ( !py_format_spec ( m, item, spec.size ( ) ? spec.get ( ) : "", made ) )
+				return false;
+
+			continue;
+		}
+
+		if ( base::find ( "diuxXoeEfFgG", base::text ( &conversion, 1 ).get ( ) ) < 0 ) {
+			base::writer message;
+
+			message.add ( "unsupported format character '" ).letter ( conversion ).add ( "' (0x" ).hex ( static_cast < uint8_t > ( conversion ), 0 ).add ( ") at index " ).number ( i - 1 );
+
+			return vm_raise ( m, "ValueError", message.get ( ) );
+		}
+
+		if ( !number ) {
+			base::writer message;
+
+			message.add ( "%" ).letter ( conversion ).add ( conversion == 'x' || conversion == 'X' || conversion == 'o' ? " format: an integer is required, not " : " format: a real number is required, not " ).add ( type_name_in ( item, style::PYTHON ) );
+
+			return vm_raise ( m, "TypeError", message.get ( ) );
+		}
+
+		if ( ( conversion == 'x' || conversion == 'X' || conversion == 'o' ) && item.type == kind::REAL ) {
+			base::writer message;
+
+			message.add ( "%" ).letter ( conversion ).add ( " format: an integer is required, not float" );
+
+			return vm_raise ( m, "TypeError", message.get ( ) );
+		}
+
+		if ( conversion == 'd' || conversion == 'i' || conversion == 'u' ) {
+			if ( item.type == kind::REAL )
+				item = make_int ( static_cast < int64_t > ( item.real ) );
+
+			conversion = 'd';
+		}
+
+		if ( left )
+			spec.letter ( '<' );
+
+		if ( sign )
+			spec.letter ( sign );
+
+		if ( alternate )
+			spec.letter ( '#' );
+
+		if ( zero && !left )
+			spec.letter ( '0' );
+
+		if ( width >= 0 )
+			spec.number ( width );
+
+		if ( precision >= 0 && conversion != 'd' && conversion != 'x' && conversion != 'X' && conversion != 'o' )
+			spec.letter ( '.' ).number ( precision );
+
+		spec.letter ( conversion );
+
+		if ( !py_format_spec ( m, item.type == kind::BOOL ? make_int ( item.flag ? 1 : 0 ) : item, spec.get ( ), made ) )
+			return false;
+	}
+
+	if ( !mapping && next < args.count ( ) )
+		return vm_raise ( m, "TypeError", "not all arguments converted during string formatting" );
+
+	out = py_new_text ( m, made );
+
+	return true;
+}
+
+void script::py_ascii_text ( const char* text, int32_t size, base::writer& out ) {
+	const char* digits = "0123456789abcdef";
+
+	for ( int32_t i = 0; i < size; ) {
+		int32_t used = py_point_length ( text, size, i );
+		uint32_t code = py_point_at ( text, size, i );
+
+		if ( code < 0x80 ) {
+			out.letter ( text [ i ] );
+		} else if ( code < 0x100 ) {
+			out.add ( "\\x" ).letter ( digits [ code >> 4 ] ).letter ( digits [ code & 15 ] );
+		} else if ( code < 0x10000 ) {
+			out.add ( "\\u" );
+
+			for ( int32_t shift = 12; shift >= 0; shift -= 4 )
+				out.letter ( digits [ ( code >> shift ) & 15 ] );
+		} else {
+			out.add ( "\\U" );
+
+			for ( int32_t shift = 28; shift >= 0; shift -= 4 )
+				out.letter ( digits [ ( code >> shift ) & 15 ] );
+		}
+
+		i += used;
+	}
+}
+
+void script::py_text_span ( const py_args& given, int32_t first, const char* text, int32_t size, int32_t& from, int32_t& to ) {
+	int64_t points = py_points ( text, size );
+	int64_t start = 0;
+	int64_t end = points;
+
+	if ( given.count > first && given.items [ first ].type == kind::INT )
+		start = given.items [ first ].whole;
+
+	if ( given.count > first + 1 && given.items [ first + 1 ].type == kind::INT )
+		end = given.items [ first + 1 ].whole;
+
+	if ( start < 0 )
+		start = start + points < 0 ? 0 : start + points;
+
+	if ( end < 0 )
+		end = end + points < 0 ? 0 : end + points;
+
+	if ( end > points )
+		end = points;
+
+	from = start > points ? size + 1 : py_point_byte ( text, size, start );
+	to = py_point_byte ( text, size, end );
+}
+
+bool script::py_text_is ( py which, const char* text, int32_t size ) {
+	if ( which == py::STR_ISASCII )
+		return py_text_plain ( text, size );
+
+	if ( size == 0 )
+		return which == py::STR_ISPRINTABLE;
+
+	bool cased = false;
+	bool previous = false;
+
+	for ( int32_t i = 0; i < size; i += py_point_length ( text, size, i ) ) {
+		uint32_t code = py_point_at ( text, size, i );
+		bool lower = code == 0xdf || base::unicode_case ( code, true ) != code;
+		bool upper = !lower && base::unicode_case ( code, false ) != code;
+		bool good = true;
+
+		switch ( which ) {
+			case py::STR_ISALPHA:
+				good = py_category ( code, "L" );
+				break;
+			case py::STR_ISDECIMAL:
+				good = py_category ( code, "Nd" );
+				break;
+			case py::STR_ISDIGIT:
+				good = py_category ( code, "Nd" ) || code == 0xb2 || code == 0xb3 || code == 0xb9 || ( code >= 0x2070 && code <= 0x2079 && code != 0x2071 && code != 0x2072 && code != 0x2073 ) || ( code >= 0x2080 && code <= 0x2089 ) || ( code >= 0x2460 && code <= 0x2468 );
+				break;
+			case py::STR_ISNUMERIC:
+				good = py_category ( code, "N" );
+				break;
+			case py::STR_ISALNUM:
+				good = py_category ( code, "L" ) || py_category ( code, "N" );
+				break;
+			case py::STR_ISSPACE:
+				good = py_space ( code );
+				break;
+			case py::STR_ISPRINTABLE:
+				good = code >= 0x20 && !( code >= 0x7f && code <= 0x9f ) && !( py_space ( code ) && code != ' ' ) && code != 0xad && !( code >= 0x200b && code <= 0x200f ) && !( code >= 0x202a && code <= 0x202e ) && !( code >= 0x2060 && code <= 0x206f ) && code != 0xfeff && !( code >= 0xd800 && code <= 0xf8ff );
+				break;
+			case py::STR_ISIDENTIFIER:
+				good = code == '_' || py_category ( code, "L" ) || ( i > 0 && ( py_category ( code, "Nd" ) || py_category ( code, "M" ) ) );
+				break;
+			case py::STR_ISUPPER:
+				good = !lower;
+				cased = cased || upper;
+				break;
+			case py::STR_ISLOWER:
+				good = !upper;
+				cased = cased || lower;
+				break;
+			case py::STR_ISTITLE:
+				if ( upper && previous )
+					return false;
+
+				if ( lower && !previous )
+					return false;
+
+				cased = cased || upper || lower;
+				previous = upper || lower;
+				break;
+			default:
+				return false;
+		}
+
+		if ( !good )
+			return false;
+	}
+
+	if ( which == py::STR_ISUPPER || which == py::STR_ISLOWER || which == py::STR_ISTITLE )
+		return cased;
 
 	return true;
 }
@@ -927,109 +1318,180 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_need ( m, name, given, 1, 1 ) )
 				return false;
 
-			bool start = true;
-
-			for ( int32_t i = 0; i < size; i++ ) {
-				char one = text [ i ];
-				bool letter = ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' );
-
-				if ( which == py::STR_UPPER )
-					one = base::upper ( one );
-				else if ( which == py::STR_LOWER )
-					one = base::lower ( one );
-				else if ( which == py::STR_TITLE )
-					one = start ? base::upper ( one ) : base::lower ( one );
-				else
-					one = i == 0 ? base::upper ( one ) : base::lower ( one );
-
-				made.letter ( one );
-				start = !letter;
-			}
-
+			py_case ( text, size, which == py::STR_LOWER ? 0 : which == py::STR_UPPER ? 1 : which == py::STR_TITLE ? 2 : 3, made );
 			out = py_new_text ( m, made );
 
 			return true;
 		}
+		case py::STR_SWAPCASE:
+		case py::STR_CASEFOLD:
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			py_case ( text, size, which == py::STR_SWAPCASE ? 4 : 5, made );
+			out = py_new_text ( m, made );
+
+			return true;
 		case py::STR_STRIP:
 		case py::STR_LSTRIP:
 		case py::STR_RSTRIP: {
 			if ( !py_need ( m, name, given, 1, 2 ) )
 				return false;
 
-			const char* chars = given.count == 2 && given.items [ 1 ].type == kind::TEXT ? given.items [ 1 ].ref->text.get ( ) : " \t\n\r\f\v";
+			bool listed = given.count == 2 && given.items [ 1 ].type == kind::TEXT;
+			const char* chars = listed ? ( given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "" ) : "";
+			int32_t chars_size = listed ? given.items [ 1 ].ref->text.size : 0;
 			int32_t first = 0;
 			int32_t last = size;
 
-			if ( which != py::STR_RSTRIP )
-				while ( first < last && base::find ( chars ? chars : "", base::text ( text + first, 1 ).get ( ) ) >= 0 )
-					first++;
+			if ( given.count == 2 && !listed && given.items [ 1 ].type != kind::NONE ) {
+				base::writer message;
 
-			if ( which != py::STR_LSTRIP )
-				while ( last > first && base::find ( chars ? chars : "", base::text ( text + last - 1, 1 ).get ( ) ) >= 0 )
-					last--;
+				message.add ( name ).add ( " arg must be None or str" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			if ( which != py::STR_RSTRIP ) {
+				while ( first < last ) {
+					int32_t used = py_point_length ( text, size, first );
+					bool strip = listed ? py_text_holds ( chars, chars_size, text + first, used ) : py_space ( py_point_at ( text, size, first ) );
+
+					if ( !strip )
+						break;
+
+					first += used;
+				}
+			}
+
+			if ( which != py::STR_LSTRIP ) {
+				while ( last > first ) {
+					int32_t start = last - 1;
+
+					while ( start > first && ( static_cast < uint8_t > ( text [ start ] ) & 0xc0 ) == 0x80 )
+						start--;
+
+					bool strip = listed ? py_text_holds ( chars, chars_size, text + start, last - start ) : py_space ( py_point_at ( text, size, start ) );
+
+					if ( !strip )
+						break;
+
+					last = start;
+				}
+			}
 
 			out = make_text ( *m.memory, text + first, last - first );
 
 			return true;
 		}
-		case py::STR_SPLIT: {
+		case py::STR_SPLIT:
+		case py::STR_RSPLIT: {
 			if ( !py_need ( m, name, given, 1, 3 ) )
 				return false;
 
 			value sep = given.count >= 2 ? given.items [ 1 ] : py_keyword ( given, "sep" );
 			value limit = given.count >= 3 ? given.items [ 2 ] : py_keyword ( given, "maxsplit" );
 			int64_t most = limit.type == kind::INT ? limit.whole : -1;
+			bool backward = which == py::STR_RSPLIT;
+			base::list < value > found;
 
 			out = make_list ( *m.memory );
 
-			if ( sep.type != kind::TEXT ) {
+			if ( sep.type != kind::TEXT && sep.type != kind::NONE ) {
+				base::writer message;
+
+				message.add ( "must be str or None, not " ).add ( type_name_in ( sep, style::PYTHON ) );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			if ( sep.type != kind::TEXT && !backward ) {
 				int32_t i = 0;
 
 				while ( i < size ) {
-					while ( i < size && ( text [ i ] == ' ' || text [ i ] == '\t' || text [ i ] == '\n' || text [ i ] == '\r' ) )
-						i++;
+					while ( i < size && py_space ( py_point_at ( text, size, i ) ) )
+						i += py_point_length ( text, size, i );
 
 					if ( i >= size )
 						break;
 
-					int32_t start = i;
-
-					if ( most >= 0 && out.ref->items.count ( ) >= most ) {
-						int32_t end = size;
-
-						while ( end > start && ( text [ end - 1 ] == ' ' || text [ end - 1 ] == '\t' || text [ end - 1 ] == '\n' ) )
-							end--;
-
-						out.ref->items.push ( make_text ( *m.memory, text + start, end - start ) );
-
+					if ( most >= 0 && found.count ( ) >= most ) {
+						found.push ( make_text ( *m.memory, text + i, size - i ) );
 						break;
 					}
 
-					while ( i < size && !( text [ i ] == ' ' || text [ i ] == '\t' || text [ i ] == '\n' || text [ i ] == '\r' ) )
-						i++;
+					int32_t start = i;
 
-					out.ref->items.push ( make_text ( *m.memory, text + start, i - start ) );
+					while ( i < size && !py_space ( py_point_at ( text, size, i ) ) )
+						i += py_point_length ( text, size, i );
+
+					found.push ( make_text ( *m.memory, text + start, i - start ) );
 				}
+			} else if ( sep.type != kind::TEXT ) {
+				int32_t i = size;
 
-				return true;
+				while ( i > 0 ) {
+					while ( i > 0 && py_space ( py_point_at ( text, size, py_point_back ( text, i ) ) ) )
+						i = py_point_back ( text, i );
+
+					if ( i <= 0 )
+						break;
+
+					if ( most >= 0 && found.count ( ) >= most ) {
+						found.push ( make_text ( *m.memory, text, i ) );
+						break;
+					}
+
+					int32_t end = i;
+
+					while ( i > 0 && !py_space ( py_point_at ( text, size, py_point_back ( text, i ) ) ) )
+						i = py_point_back ( text, i );
+
+					found.push ( make_text ( *m.memory, text + i, end - i ) );
+				}
+			} else {
+				const char* cut = sep.ref->text.get ( ) ? sep.ref->text.get ( ) : "";
+				int32_t cut_size = sep.ref->text.size;
+
+				if ( cut_size == 0 )
+					return vm_raise ( m, "ValueError", "empty separator" );
+
+				if ( !backward ) {
+					int32_t start = 0;
+
+					for ( int32_t i = 0; i + cut_size <= size; ) {
+						if ( ( most < 0 || found.count ( ) < most ) && base::starts ( text + i, cut ) ) {
+							found.push ( make_text ( *m.memory, text + start, i - start ) );
+							i += cut_size;
+							start = i;
+						} else {
+							i++;
+						}
+					}
+
+					found.push ( make_text ( *m.memory, text + start, size - start ) );
+				} else {
+					int32_t end = size;
+
+					for ( int32_t i = size - cut_size; i >= 0; ) {
+						if ( ( most < 0 || found.count ( ) < most ) && base::starts ( text + i, cut ) ) {
+							found.push ( make_text ( *m.memory, text + i + cut_size, end - i - cut_size ) );
+							end = i;
+							i -= cut_size;
+						} else {
+							i--;
+						}
+					}
+
+					found.push ( make_text ( *m.memory, text, end ) );
+				}
 			}
 
-			if ( sep.ref->text.size == 0 )
-				return vm_raise ( m, "ValueError", "empty separator" );
-
-			int32_t start = 0;
-
-			for ( int32_t i = 0; i <= size; i++ ) {
-				bool cut = i < size && base::starts ( text + i, sep.ref->text.get ( ) ) && ( most < 0 || out.ref->items.count ( ) < most );
-
-				if ( i == size || cut ) {
-					out.ref->items.push ( make_text ( *m.memory, text + start, i - start ) );
-
-					if ( cut ) {
-						i += sep.ref->text.size - 1;
-						start = i + 1;
-					}
-				}
+			if ( backward ) {
+				for ( int32_t i = found.count ( ) - 1; i >= 0; i-- )
+					out.ref->items.push ( found [ i ] );
+			} else {
+				out.ref->items = found;
 			}
 
 			return true;
@@ -1092,8 +1554,13 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 		}
 		case py::STR_STARTSWITH:
 		case py::STR_ENDSWITH: {
-			if ( !py_need ( m, name, given, 2, 2 ) )
+			if ( !py_need ( m, name, given, 2, 4 ) )
 				return false;
+
+			int32_t from = 0;
+			int32_t to = size;
+
+			py_text_span ( given, 2, text, size, from, to );
 
 			base::list < value > options;
 
@@ -1114,8 +1581,14 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 				}
 
 				const char* part = each.ref->text.get ( ) ? each.ref->text.get ( ) : "";
+				int32_t part_size = each.ref->text.size;
+				bool fits = part_size <= to - from;
+				int32_t at = which == py::STR_STARTSWITH ? from : to - part_size;
 
-				found = found || ( which == py::STR_STARTSWITH ? base::starts ( text, part ) : base::ends ( text, part ) );
+				for ( int32_t k = 0; k < part_size && fits; k++ )
+					fits = text [ at + k ] == part [ k ];
+
+				found = found || fits;
 			}
 
 			out = make_bool ( found );
@@ -1123,7 +1596,138 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 			return true;
 		}
 		case py::STR_FIND:
+		case py::STR_RFIND:
+		case py::STR_INDEX:
+		case py::STR_RINDEX:
 		case py::STR_COUNT: {
+			if ( !py_need ( m, name, given, 2, 4 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT ) {
+				base::writer message;
+
+				message.add ( "must be str, not " ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			const char* part = given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "";
+			int32_t part_size = given.items [ 1 ].ref->text.size;
+			int32_t from = 0;
+			int32_t to = size;
+			bool backward = which == py::STR_RFIND || which == py::STR_RINDEX;
+			int32_t hit = -1;
+			int64_t count = 0;
+
+			py_text_span ( given, 2, text, size, from, to );
+
+			if ( part_size == 0 ) {
+				if ( which == py::STR_COUNT ) {
+					out = make_int ( from > to ? 0 : py_points ( text + from, to - from ) + 1 );
+
+					return true;
+				}
+
+				hit = from > to ? -1 : backward ? to : from;
+			}
+
+			for ( int32_t i = backward ? to - part_size : from; part_size > 0 && ( backward ? i >= from : i + part_size <= to ); ) {
+				bool same = true;
+
+				for ( int32_t k = 0; k < part_size && same; k++ )
+					same = text [ i + k ] == part [ k ];
+
+				if ( same && which == py::STR_COUNT ) {
+					count++;
+					i += part_size;
+					continue;
+				}
+
+				if ( same ) {
+					hit = i;
+					break;
+				}
+
+				i += backward ? -1 : 1;
+			}
+
+			if ( which == py::STR_COUNT ) {
+				out = make_int ( count );
+
+				return true;
+			}
+
+			if ( hit < 0 && ( which == py::STR_INDEX || which == py::STR_RINDEX ) )
+				return vm_raise ( m, "ValueError", "substring not found" );
+
+			out = make_int ( hit < 0 ? -1 : py_byte_point ( text, size, hit ) );
+
+			return true;
+		}
+		case py::STR_FORMAT:
+			return py_format_method ( m, given, out );
+		case py::STR_ISDIGIT:
+		case py::STR_ISALPHA:
+		case py::STR_ISSPACE:
+		case py::STR_ISALNUM:
+		case py::STR_ISNUMERIC:
+		case py::STR_ISDECIMAL:
+		case py::STR_ISPRINTABLE:
+		case py::STR_ISASCII:
+		case py::STR_ISIDENTIFIER:
+		case py::STR_ISUPPER:
+		case py::STR_ISLOWER:
+		case py::STR_ISTITLE: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			out = make_bool ( py_text_is ( which, text, size ) );
+
+			return true;
+		}
+		case py::STR_CENTER:
+		case py::STR_LJUST:
+		case py::STR_RJUST: {
+			if ( !py_need ( m, name, given, 2, 3 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::INT )
+				return vm_raise ( m, "TypeError", "'str' object cannot be interpreted as an integer" );
+
+			const char* fill = " ";
+			int32_t fill_size = 1;
+
+			if ( given.count == 3 ) {
+				if ( given.items [ 2 ].type != kind::TEXT || py_points ( given.items [ 2 ].ref->text.get ( ) ? given.items [ 2 ].ref->text.get ( ) : "", given.items [ 2 ].ref->text.size ) != 1 )
+					return vm_raise ( m, "TypeError", "The fill character must be exactly one character long" );
+
+				fill = given.items [ 2 ].ref->text.get ( );
+				fill_size = given.items [ 2 ].ref->text.size;
+			}
+
+			int64_t margin = given.items [ 1 ].whole - py_points ( text, size );
+			int64_t left = which == py::STR_LJUST ? 0 : which == py::STR_RJUST ? margin : margin / 2 + ( margin & given.items [ 1 ].whole & 1 );
+
+			if ( margin <= 0 ) {
+				out = self;
+
+				return true;
+			}
+
+			for ( int64_t i = 0; i < left; i++ )
+				made.add ( fill, fill_size );
+
+			made.add ( text, size );
+
+			for ( int64_t i = left; i < margin; i++ )
+				made.add ( fill, fill_size );
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_PARTITION:
+		case py::STR_RPARTITION: {
 			if ( !py_need ( m, name, given, 2, 2 ) )
 				return false;
 
@@ -1137,39 +1741,224 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 
 			const char* part = given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "";
 			int32_t part_size = given.items [ 1 ].ref->text.size;
+			int32_t hit = -1;
 
-			if ( which == py::STR_FIND ) {
-				out = make_int ( base::find ( text, part ) );
+			if ( part_size == 0 )
+				return vm_raise ( m, "ValueError", "empty separator" );
+
+			for ( int32_t i = which == py::STR_PARTITION ? 0 : size - part_size; i >= 0 && i + part_size <= size && hit < 0; i += which == py::STR_PARTITION ? 1 : -1 )
+				if ( base::starts ( text + i, part ) )
+					hit = i;
+
+			out = make_list ( *m.memory );
+			out.ref->frozen = true;
+
+			if ( hit < 0 ) {
+				out.ref->items.push ( which == py::STR_PARTITION ? self : make_text ( *m.memory, "" ) );
+				out.ref->items.push ( make_text ( *m.memory, "" ) );
+				out.ref->items.push ( which == py::STR_PARTITION ? make_text ( *m.memory, "" ) : self );
 
 				return true;
 			}
 
-			int64_t count = 0;
-
-			for ( int32_t i = 0; i <= size - part_size; i++ ) {
-				if ( part_size == 0 || base::starts ( text + i, part ) ) {
-					count++;
-					i += part_size > 0 ? part_size - 1 : 0;
-				}
-			}
-
-			out = make_int ( part_size == 0 ? size + 1 : count );
+			out.ref->items.push ( make_text ( *m.memory, text, hit ) );
+			out.ref->items.push ( given.items [ 1 ] );
+			out.ref->items.push ( make_text ( *m.memory, text + hit + part_size, size - hit - part_size ) );
 
 			return true;
 		}
-		case py::STR_FORMAT:
-			return py_format_method ( m, given, out );
-		case py::STR_ISDIGIT:
-		case py::STR_ISALPHA: {
-			bool all = size > 0;
+		case py::STR_SPLITLINES: {
+			if ( !py_need ( m, name, given, 1, 2 ) )
+				return false;
 
-			for ( int32_t i = 0; i < size; i++ ) {
-				char one = text [ i ];
+			value keep_value = given.count == 2 ? given.items [ 1 ] : py_keyword ( given, "keepends" );
+			bool keep = !vm_is_missing ( keep_value ) && truthy ( keep_value );
+			int32_t start = 0;
 
-				all = all && ( which == py::STR_ISDIGIT ? one >= '0' && one <= '9' : ( one >= 'a' && one <= 'z' ) || ( one >= 'A' && one <= 'Z' ) );
+			out = make_list ( *m.memory );
+
+			for ( int32_t i = 0; i < size; ) {
+				int32_t used = py_point_length ( text, size, i );
+				uint32_t code = py_point_at ( text, size, i );
+
+				if ( !py_line_break ( code ) ) {
+					i += used;
+					continue;
+				}
+
+				int32_t end = i;
+
+				i += used;
+
+				if ( code == '\r' && i < size && text [ i ] == '\n' )
+					i++;
+
+				out.ref->items.push ( make_text ( *m.memory, text + start, ( keep ? i : end ) - start ) );
+				start = i;
 			}
 
-			out = make_bool ( all );
+			if ( start < size )
+				out.ref->items.push ( make_text ( *m.memory, text + start, size - start ) );
+
+			return true;
+		}
+		case py::STR_EXPANDTABS: {
+			if ( !py_need ( m, name, given, 1, 2 ) )
+				return false;
+
+			value width = given.count == 2 ? given.items [ 1 ] : py_keyword ( given, "tabsize" );
+			int64_t tab = width.type == kind::INT ? width.whole : 8;
+			int64_t column = 0;
+
+			for ( int32_t i = 0; i < size; ) {
+				int32_t used = py_point_length ( text, size, i );
+
+				if ( text [ i ] == '\t' ) {
+					int64_t spaces = tab > 0 ? tab - column % tab : 0;
+
+					for ( int64_t k = 0; k < spaces; k++ )
+						made.letter ( ' ' );
+
+					column += spaces;
+				} else {
+					made.add ( text + i, used );
+					column = text [ i ] == '\n' || text [ i ] == '\r' ? 0 : column + 1;
+				}
+
+				i += used;
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_REMOVEPREFIX:
+		case py::STR_REMOVESUFFIX: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT ) {
+				base::writer message;
+
+				message.add ( name ).add ( "() argument must be str, not " ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			int32_t part_size = given.items [ 1 ].ref->text.size;
+			const char* part = given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "";
+			bool front = which == py::STR_REMOVEPREFIX;
+			bool fits = part_size <= size;
+
+			for ( int32_t k = 0; k < part_size && fits; k++ )
+				fits = text [ front ? k : size - part_size + k ] == part [ k ];
+
+			out = fits && part_size > 0 ? make_text ( *m.memory, front ? text + part_size : text, size - part_size ) : self;
+
+			return true;
+		}
+		case py::STR_FORMAT_MAP: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::MAP ) {
+				base::writer message;
+
+				message.add ( "'" ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) ).add ( "' object is not a mapping" );
+
+				return vm_raise ( m, "TypeError", message.get ( ) );
+			}
+
+			py_args mapped;
+
+			mapped.items = given.items;
+			mapped.count = 1;
+			mapped.named = &given.items [ 1 ];
+
+			return py_format_method ( m, mapped, out );
+		}
+		case py::STR_TRANSLATE: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			const value& table = given.items [ 1 ];
+
+			for ( int32_t i = 0; i < size; ) {
+				int32_t used = py_point_length ( text, size, i );
+				int32_t at = table.type == kind::MAP ? map_find ( *table.ref, make_int ( py_point_at ( text, size, i ) ) ) : -1;
+
+				if ( at < 0 ) {
+					made.add ( text + i, used );
+				} else {
+					const value& with = table.ref->items [ at ];
+
+					if ( with.type == kind::INT )
+						py_point_put ( static_cast < uint32_t > ( with.whole ), made );
+					else if ( with.type == kind::TEXT )
+						made.add ( with.ref->text.get ( ) ? with.ref->text.get ( ) : "", with.ref->text.size );
+					else if ( with.type != kind::NONE )
+						return vm_raise ( m, "TypeError", "character mapping must return integer, None or str" );
+				}
+
+				i += used;
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::STR_MAKETRANS: {
+			int32_t first = given.unbound ? 0 : 1;
+			int32_t count = given.count - first;
+
+			if ( count < 1 || count > 3 )
+				return vm_raise ( m, "TypeError", "maketrans() takes at most 3 arguments" );
+
+			const value& x = given.items [ first ];
+
+			out = make_map ( *m.memory );
+
+			if ( count == 1 ) {
+				if ( x.type != kind::MAP )
+					return vm_raise ( m, "TypeError", "if you give only one argument to maketrans it must be a dict" );
+
+				for ( int32_t i = 0; i < x.ref->keys.count ( ); i++ ) {
+					const value& key = x.ref->keys [ i ];
+
+					if ( key.type == kind::TEXT && py_points ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "", key.ref->text.size ) == 1 )
+						map_put ( *out.ref, make_int ( py_point_at ( key.ref->text.get ( ), key.ref->text.size, 0 ) ), x.ref->items [ i ] );
+					else if ( key.type == kind::INT )
+						map_put ( *out.ref, key, x.ref->items [ i ] );
+					else
+						return vm_raise ( m, "ValueError", "string keys in translate table must be of length 1" );
+				}
+
+				return true;
+			}
+
+			const value& y = given.items [ first + 1 ];
+
+			if ( x.type != kind::TEXT || y.type != kind::TEXT )
+				return vm_raise ( m, "TypeError", "maketrans() arguments must be str" );
+
+			const char* from = x.ref->text.get ( ) ? x.ref->text.get ( ) : "";
+			const char* to = y.ref->text.get ( ) ? y.ref->text.get ( ) : "";
+
+			if ( py_points ( from, x.ref->text.size ) != py_points ( to, y.ref->text.size ) )
+				return vm_raise ( m, "ValueError", "the first two maketrans arguments must have equal length" );
+
+			for ( int32_t i = 0, k = 0; i < x.ref->text.size; ) {
+				map_put ( *out.ref, make_int ( py_point_at ( from, x.ref->text.size, i ) ), make_int ( py_point_at ( to, y.ref->text.size, k ) ) );
+				i += py_point_length ( from, x.ref->text.size, i );
+				k += py_point_length ( to, y.ref->text.size, k );
+			}
+
+			if ( count == 3 && given.items [ first + 2 ].type == kind::TEXT ) {
+				const value& z = given.items [ first + 2 ];
+
+				for ( int32_t i = 0; i < z.ref->text.size; i += py_point_length ( z.ref->text.get ( ), z.ref->text.size, i ) )
+					map_put ( *out.ref, make_int ( py_point_at ( z.ref->text.get ( ), z.ref->text.size, i ) ), make_none ( ) );
+			}
 
 			return true;
 		}
@@ -1177,7 +1966,7 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_need ( m, name, given, 2, 2 ) || given.items [ 1 ].type != kind::INT )
 				return m.failed ? false : vm_raise ( m, "TypeError", "zfill() needs an int width" );
 
-			int64_t pad = given.items [ 1 ].whole - size;
+			int64_t pad = given.items [ 1 ].whole - py_points ( text, size );
 			int32_t start = size > 0 && ( text [ 0 ] == '-' || text [ 0 ] == '+' ) ? 1 : 0;
 
 			made.add ( text, start );
@@ -1765,6 +2554,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	given.items = args;
 	given.count = count;
+	given.unbound = text && base::find ( text, "." ) >= 0;
 
 	if ( m.named_native && count > 0 && args [ count - 1 ].type == kind::MAP ) {
 		given.named = &args [ count - 1 ];
@@ -1776,7 +2566,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::LIST_APPEND && which <= py::LIST_COPY )
 		return py_list_method ( m, which, given, out );
 
-	if ( which >= py::STR_UPPER && which <= py::STR_ZFILL )
+	if ( which >= py::STR_UPPER && which <= py::STR_MAKETRANS )
 		return py_text_method ( m, which, given, out );
 
 	if ( which >= py::DICT_KEYS && which <= py::DICT_COPY )
@@ -1835,7 +2625,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			}
 
 			if ( one.type == kind::TEXT )
-				out = make_int ( one.ref->text.size );
+				out = make_int ( py_points ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size ) );
 			else if ( one.type == kind::LIST )
 				out = make_int ( one.ref->items.count ( ) );
 			else if ( one.type == kind::MAP )
@@ -2389,7 +3179,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( size <= 0 || size != given.items [ 0 ].ref->text.size ) {
 				base::writer message;
 
-				message.add ( "ord() expected a character, but string of length " ).number ( given.items [ 0 ].ref->text.size ).add ( " found" );
+				message.add ( "ord() expected a character, but string of length " ).number ( py_points ( given.items [ 0 ].ref->text.get ( ) ? given.items [ 0 ].ref->text.get ( ) : "", given.items [ 0 ].ref->text.size ) ).add ( " found" );
 
 				return vm_raise ( m, "TypeError", message.get ( ) );
 			}

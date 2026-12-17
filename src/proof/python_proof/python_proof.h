@@ -15,6 +15,8 @@ namespace proof {
 
 	bool python_runs_async ( );
 
+	bool python_handles_text ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

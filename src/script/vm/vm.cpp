@@ -4,6 +4,7 @@
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_units/js_units.h"
 #include "script/js_proxy/js_proxy.h"
+#include "script/py_text/py_text.h"
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
@@ -535,6 +536,9 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 			return true;
 	}
 
+	if ( python && how == op::REMAINDER && a.type == kind::TEXT )
+		return py_percent ( m, a, b, out );
+
 	bool wide_int = ( a.type == kind::INT && b.type == kind::REAL && ( a.whole > 9007199254740992ll || a.whole < -9007199254740992ll ) ) || ( b.type == kind::INT && a.type == kind::REAL && ( b.whole > 9007199254740992ll || b.whole < -9007199254740992ll ) );
 	bool ordering = how == op::EQUAL || how == op::NOT_EQUAL || how == op::LESS || how == op::LESS_EQUAL || how == op::GREATER || how == op::GREATER_EQUAL;
 
@@ -840,7 +844,9 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 		return vm_type_error ( m, text.get ( ), "a list or text index must be an int" );
 	}
 
-	int64_t count = from.type == kind::LIST ? from.ref->items.count ( ) : from.ref->text.size;
+	const char* bytes = from.type == kind::TEXT && from.ref->text.get ( ) ? from.ref->text.get ( ) : "";
+	bool points = python && from.type == kind::TEXT && !py_text_plain ( bytes, from.ref->text.size );
+	int64_t count = from.type == kind::LIST ? from.ref->items.count ( ) : points ? py_points ( bytes, from.ref->text.size ) : from.ref->text.size;
 	int64_t place = key.type == kind::BOOL ? ( key.flag ? 1 : 0 ) : key.whole;
 	int64_t at = place < 0 ? place + count : place;
 
@@ -855,10 +861,15 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 		return vm_raise ( m, "IndexError", text.get ( ) );
 	}
 
-	if ( from.type == kind::LIST )
+	if ( from.type == kind::LIST ) {
 		out = from.ref->items [ static_cast < int32_t > ( at ) ];
-	else
-		out = make_text ( *m.memory, from.ref->text.get ( ) + at, 1 );
+	} else if ( points ) {
+		int32_t byte = py_point_byte ( bytes, from.ref->text.size, at );
+
+		out = make_text ( *m.memory, bytes + byte, py_point_length ( bytes, from.ref->text.size, byte ) );
+	} else {
+		out = make_text ( *m.memory, bytes + at, 1 );
+	}
 
 	return true;
 }
@@ -1550,6 +1561,20 @@ bool script::vm_step ( machine& m ) {
 				m.stack.resize ( self );
 				m.stack.push ( made );
 				break;
+			}
+
+			if ( m.dialect == style::PYTHON && owner.type == kind::NATIVE && owner.ref->native >= py_base ) {
+				value member;
+				bool found = false;
+
+				if ( !py_attribute ( m, owner, name.ref->text.get ( ), member, found ) )
+					return false;
+
+				if ( found ) {
+					m.stack [ self ] = member;
+
+					return vm_call ( m, count, named );
+				}
 			}
 
 			if ( m.dialect == style::PYTHON ) {
