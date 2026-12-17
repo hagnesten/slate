@@ -135,6 +135,15 @@ slate --run "comp_create name=Intro width=1280 height=720; layer_add_solid name=
 | `slate_scripts_run` | Runs the Scripts panel's script, the same as its Run button, as one undo step; optional `language` switches tabs first. Returns `output`, `failed`, `steps` and the `error_line` it marked. |
 | `slate_scripts_open` | Opens a script file in the Scripts panel from `path`, or from a file dialog when left out. |
 | `slate_scripts_save` | Saves the Scripts panel's script to the file it came from, or to a new `path` with the same ending as its language. |
+| `slate_scripts_debug` | Runs the Scripts panel's script under the debugger, in any of the three languages: it stops at the `breakpoints` (such as `3,7`, or the panel's red dots), or on the first line when there are none or `mode` is `into`. Returns the paused `line`, the `variables` in scope with their values, the `calls` that led there and the output so far. |
+| `slate_scripts_step` | Moves the paused script on: `mode` `over` (the default), `into` a function it calls, `out` of the current function, or `continue` to the next breakpoint or the end. Returns the same report. |
+| `slate_scripts_break` | Puts a breakpoint on `line` of the panel's script or takes it away (`on`); works before and while debugging. |
+| `slate_scripts_console` | Evaluates `text` in the paused script's scope: it reads the variables in scope and can change them, and the result is printed in the panel's output and returned as `console`. |
+| `slate_scripts_debug_stop` | Stops the script being debugged and keeps what it printed. |
+| `slate_scripts_run_file` | Runs a script file from `path`, or from a file dialog, as one undo step, and shows its output in the Scripts panel. |
+| `slate_scripts_startup` | Runs every script in the Startup folder of the Scripts folder, in name order, as Slate does when it starts; `folder` picks another Scripts folder. Returns what ran, failed and printed. |
+| `slate_scripts_folder` | Lists the scripts in the Scripts folder, shown under File > Scripts, and those in its Startup folder. |
+| `slate_scripts_menu_run` | Runs a script of the Scripts folder by its file `name`, as File > Scripts does. |
 | `slate_beat_grid` | Finds the composition's tempo, the time of every beat and bar and how strong each beat is, and keeps the grid on the composition. `markers` none, beats or bars; `clear`. Returns `tempo`, `beat`, `first`, `bar`, `downbeat` (which of the first beats starts a bar), `bars` and `confidence`. |
 | `slate_beat_snap` | Moves a `layer`'s `edge` (in, out or both) to the nearest beat, or eighth or sixteenth with `division` 2 or 4. Needs a beat grid. |
 | `slate_beat_cut` | Splits a `layer` on the beat grid every `every` beats (2 by default), counted from the first bar line, so every piece starts on a beat. Returns the cut times. |
@@ -295,8 +304,13 @@ Points are written `"x,y x,y x,y"`. A curved point is `x,y,in_x,in_y,out_x,out_y
 | `slate_expression_eval` | Runs an expression against a property without changing anything and returns the value. |
 | `slate_expression_list` | Lists every expression in a composition with its value or error. |
 | `slate_expression_clear` | Removes an expression. |
+| `slate_expression_errors` | Lists the expressions that failed when Slate last drew them, with the layer, the property path (such as `fx1.radius`) and the message. |
+| `slate_expression_error_show` | Goes to an expression error from the viewer's error bar by its number: picks it in the bar, selects its layer and opens its expression in the inspector with the message under it. |
+| `slate_expression_language` | Lists the expression language menu: 25 groups such as Property, Layer Space Transforms and Text Style, each item's text and a working example. |
+| `slate_expression_insert` | Inserts text, or an item of the language menu, at the cursor of the inspector's expression editor, opening it on a property first when one is given. |
+| `slate_expression_language_menu` | Opens the language menu beside the inspector's expression editor, optionally on one group. |
 
-Expressions use the After Effects names: `time`, `value`, `wiggle(2, 30)`, `loopOut("pingpong")`, `linear(time, 0, 2, 0, 100)`, `thisComp.layer("Rig").transform.position`, `effect("Gaussian blur")("radius")`, `Math.sin(...)` and so on. The last line's value is the result. Use `\n` for a new line in a script command.
+Expressions are JavaScript, run by Slate's own engine with the After Effects names on top: `time`, `value`, `wiggle(2, 30)`, `loopOut("pingpong")`, `linear(time, 0, 2, 0, 100)`, `thisComp.layer("Rig").transform.position`, `effect("Gaussian blur")("radius")`, `text.sourceText.style.setFontSize(80)` and so on, plus all of JavaScript: classes, `Map` and `Set`, regular expressions, `Date`, generators and destructuring. Arrays add, subtract, multiply and divide as vectors. The last statement's value is the result. Use `\n` for a new line in a script command. See [the expression reference](../scripting/javascript.md#expressions).
 
 ### Effects
 

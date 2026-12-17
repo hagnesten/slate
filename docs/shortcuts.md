@@ -45,6 +45,9 @@ Every shortcut runs an action, listed with the action's name so it can also be c
 | F1 | What can I do here? | `view_help` |
 | Ctrl+Shift+W | Watch mode | `view_watch` |
 | Ctrl+Enter | Run the panel's script | `scripts_run` |
+| Ctrl+F5 | Debug script | `scripts_debug` |
+| Ctrl+F10 | Step the paused script | `scripts_step` |
+| Ctrl+Shift+F5 | Stop debugging | `scripts_debug_stop` |
 | Ctrl+0 | Render preview | `preview_render` |
 | Shift+F5 | Take snapshot | `viewer_snapshot` |
 | F5 | Show snapshot | `viewer_snapshot_show` |

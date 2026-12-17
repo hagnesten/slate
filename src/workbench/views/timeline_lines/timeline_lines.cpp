@@ -11,6 +11,7 @@
 #include "comp/property/property.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/faults/faults.h"
 #include "fx/catalog/catalog.h"
 #include "draw/strokes/strokes.h"
 #include "draw/icons/icons.h"
@@ -612,8 +613,13 @@ void workbench::timeline_property_row ( comp::composition& in, const timeline_li
 
 	base::writer title;
 
+	bool broken = !which->expression.empty ( ) && anim::fault_find ( on.id, path.get ( ) ) != nullptr;
+
+	if ( broken )
+		title.add ( "! " );
+
 	timeline_property_title ( which->name.get ( ), title );
-	studio::label ( draw::rect { cells.x + studio::px ( 2.0f ), cells.y, cells.w - studio::px ( 4.0f ), cells.h }, title.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ) );
+	studio::label ( draw::rect { cells.x + studio::px ( 2.0f ), cells.y, cells.w - studio::px ( 4.0f ), cells.h }, title.get ( ), draw::type_role::BODY, studio::ink ( broken ? studio::tone::WARN : studio::tone::INK_SOFT ) );
 
 	if ( parts == 0 ) {
 		float value [ 4 ] = { };

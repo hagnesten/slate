@@ -75,7 +75,23 @@ int32_t script::local_declare ( compiler& c, const char* name, int32_t at ) {
 	if ( state.locals.count ( ) > compiler_proto ( c ).locals )
 		compiler_proto ( c ).locals = state.locals.count ( );
 
+	local_span& span = compiler_proto ( c ).spans.emplace ( );
+
+	span.name = base::text ( name );
+	span.slot = state.locals.count ( ) - 1;
+	span.from = compiler_proto ( c ).code.count ( );
+
 	return state.locals.count ( ) - 1;
+}
+
+void script::local_span_close ( proto& owner, int32_t slot ) {
+	for ( int32_t i = owner.spans.count ( ) - 1; i >= 0; i-- ) {
+		if ( owner.spans [ i ].slot == slot && owner.spans [ i ].to < 0 ) {
+			owner.spans [ i ].to = owner.code.count ( );
+
+			return;
+		}
+	}
 }
 
 int32_t script::local_find ( const function_state& state, const char* name ) {
@@ -120,6 +136,7 @@ int32_t script::up_find ( compiler& c, int32_t state, const char* name ) {
 	here.up_names.push ( base::text ( name ) );
 	owner.up_local.push ( from_local );
 	owner.up_index.push ( index );
+	owner.up_names.push ( base::text ( name ) );
 
 	return here.up_names.count ( ) - 1;
 }
@@ -136,6 +153,7 @@ void script::scope_end ( compiler& c ) {
 		if ( state.locals.back ( ).captured )
 			lowest = state.locals.count ( ) - 1;
 
+		local_span_close ( compiler_proto ( c ), state.locals.count ( ) - 1 );
 		state.locals.pop ( );
 	}
 
@@ -2276,6 +2294,29 @@ bool script::compile_program ( tree& source, program& out, const char* file, con
 	compile_tree ( c, source );
 	code_emit ( out.protos [ 0 ], code_op::NONE_VALUE, 0, 0 );
 	code_emit ( out.protos [ 0 ], code_op::RETURN, 0, 0 );
+
+	return !c.failed;
+}
+
+bool script::compile_more ( tree& source, int32_t function, program& out, base::writer& error, int32_t& made ) {
+	compiler c;
+	int32_t loader = out.protos.count ( );
+
+	c.out = &out;
+	c.source = &source;
+	c.error = &error;
+	out.files.push ( source.file );
+	out.protos.emplace ( );
+	out.protos [ loader ].name = base::text ( "(loader)" );
+	out.protos [ loader ].file = out.files.count ( ) - 1;
+
+	function_state& state = c.states.emplace ( );
+
+	state.proto = loader;
+	state.top = true;
+	made = loader + 1;
+	compile_function ( c, function );
+	code_emit ( out.protos [ loader ], code_op::RETURN, 0, 0 );
 
 	return !c.failed;
 }

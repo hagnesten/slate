@@ -160,10 +160,28 @@ namespace script {
 		PROXY_PARTS,
 		PROXY_REVOKE,
 		CONSTRUCT,
+		FILE_READ,
+		FILE_WRITE,
+		FILE_INFO,
+		FILE_LIST,
+		FILE_REMOVE,
+		FOLDER_MAKE,
 		COUNT
 	};
 
 	extern const char* const js_names [ static_cast < int32_t > ( js::COUNT ) ];
+
+	constexpr int32_t js_host_first = 1000;
+
+	using js_host_function = bool ( * ) ( machine& m, int32_t code, value* args, int32_t count, value& out );
+
+	struct js_host_table {
+		const char* const* names = nullptr;
+		int32_t count = 0;
+		js_host_function call = nullptr;
+	};
+
+	extern js_host_table js_host_now;
 
 	value js_native ( heap& memory, js which, const char* text );
 

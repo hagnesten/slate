@@ -6,7 +6,7 @@ Slate runs programs written in its own languages, all built into the program wit
 | --- | --- | --- |
 | [Slate Script](slate-script.md) | `.ssc` | Runs |
 | [Python 3](python.md) (Slate's own) | `.py` | Runs, classes, generators, `with`, `*args`, `**kwargs`, sets and integers of any size included |
-| [JavaScript](javascript.md) (ES2020, AE's object model) | `.js`, `.jsx` | Runs, regular expressions included; generators and async still to come |
+| [JavaScript](javascript.md) (ES2023, AE's object model, expressions) | `.js`, `.jsx` | Runs, with regular expressions, generators, async, Proxy, BigInt and Intl; also the language of expressions |
 
 The same edit written in Slate Script, Python and JavaScript builds a byte-identical project and a pixel-identical render; the self-tests `languages_build_the_same_project` and `scripting_examples_match` check it. [Six examples](examples/README.md) are written in all three languages side by side.
 
@@ -51,16 +51,40 @@ Every effect is an action named `fx_` and the effect's name, which adds it to th
 
 Once added, a setting is an ordinary property named `fx1.radius_x`, `fx2.sample` and so on, so `key_add`, `expression_set` and `effect_set` animate and change it.
 
+## Debugging
+
+![The Scripts panel paused inside a function, with its variables, call stack and console](../media/script_debugger.png)
+
+Click in the gutter left of the line numbers to put a red breakpoint on a line, and press Debug (Ctrl+F5) instead of Run. The script runs until it reaches a breakpoint, or stops on its first line when there are none, and the line it will run next is marked in amber. While it is paused the panel shows:
+
+| Part | What it does |
+| --- | --- |
+| Continue | Runs on to the next breakpoint or the end |
+| Over (Ctrl+F10) | Runs the current line, stepping over the functions it calls, and stops on the next line; at the end of a function it stops back in the caller |
+| Into | Stops on the first line of the function the current line calls |
+| Out | Runs to the end of the current function and stops in its caller |
+| Stop (Ctrl+Shift+F5) | Ends the run and keeps what it printed |
+| Variables | The local variables in scope with their values, the outer variables the function closes over, and the script's own top-level names |
+| Call stack | The functions that led to the current line, innermost first, each with its line |
+| Console | Type an expression and press Enter: it runs in the paused scope, so it can read the variables and change them (`i = 3` changes the loop's next pass), and the result is printed in the output |
+
+Breakpoints can be added and taken away while the script is paused. The debugger works the same for Slate Script, Python and JavaScript, steps into callbacks that run after the main script (JavaScript promise jobs and timers), and holds the whole run as one undo step like Run. The same controls are actions: `scripts_debug` (with `breakpoints` such as `3,7`), `scripts_step` (`mode` over, into, out or continue), `scripts_break`, `scripts_console` and `scripts_debug_stop`; each returns the paused line, the variables, the calls and the output. The self-tests `scripts_debug_and_step` and `scripts_debug_python_and_stop` debug scripts in all three languages through these steps. [Light picture](../media/script_debugger_light.png).
+
+## The Scripts folder and startup scripts
+
+Slate keeps a Scripts folder in its user folder (`%APPDATA%/Slate/Scripts` on Windows, `~/.config/slate/Scripts` on Linux). Every `.ssc`, `.py`, `.js` and `.jsx` file in it appears under File > Scripts and runs when picked; File > Scripts > Run script file runs any file from a dialog. Scripts in its `Startup` folder run in name order each time Slate opens its window, before the first frame, and their output shows in the Scripts panel. `Slate --scripts <folder>` uses another Scripts folder for one session. The actions are `scripts_folder`, `scripts_menu_run`, `scripts_run_file` and `scripts_startup`; the self-test `scripts_folders_run_at_startup` runs a JavaScript and a Python startup script, a menu script and a loose file.
+
 ## JIT and interpreter
 
-On x86-64 (Windows, Linux and Intel Macs) scripts run through a JIT: the first time a function runs, Slate writes machine code for its hot instructions (reading and writing local variables, constants, whole-number adding, subtracting, multiplying and comparing, `if` and loop jumps, `and` and `or`; in JavaScript, adding and comparing) and hands every other instruction to the interpreter, one at a time, before going back into the machine code. The machine code checks the same things the interpreter does before each instruction: the step limit, and that the values are the kinds it handles. When anything is different, for example a number that overflows 64 bits or a JavaScript sum past 2^53, it stops and the interpreter does that instruction instead. So a script prints the same, stops on the same line with the same error and counts the same steps either way.
+On x86-64 (Windows, Linux and Intel Macs) and on ARM64 Linux, scripts run through a JIT: the first time a function runs, Slate writes machine code for its hot instructions (reading and writing local variables, constants, whole-number adding, subtracting, multiplying and comparing, `if` and loop jumps, `and` and `or`; in JavaScript, adding and comparing) and hands every other instruction to the interpreter, one at a time, before going back into the machine code. The machine code checks the same things the interpreter does before each instruction: the step limit, and that the values are the kinds it handles. When anything is different, for example a number that overflows 64 bits or a JavaScript sum past 2^53, it stops and the interpreter does that instruction instead. So a script prints the same, stops on the same line with the same error and counts the same steps either way.
 
 | | Interpreter | JIT |
 | --- | --- | --- |
 | A Python loop adding 3,000,000 numbers in a function, Windows | 313 ms | 82 ms |
 | The same loop, Linux | 292 ms | 84 ms |
+| The same loop, ARM64 Linux build under qemu-user (whole run, debug build) | 5,958 ms | 511 ms |
 
-On ARM64 the interpreter runs everything. `Slate --script edit.py --interpret` turns the JIT off for one run. The self-test `jit_matches_the_interpreter` runs loops, overflows, step-limit stops, errors, chained comparisons and all eighteen example files both ways and requires the same output, errors, last value, step count and project.
+The ARM64 code writer (`src/script/jit/jit_arm`, `src/script/jit/jit_arm_compile`) produces the same instructions in A64 form: loads and stores against the machine and frame, `adds`, `subs` and `mul` with `smulh` for overflow checks, `cset` for comparisons, and a jump table reached with `br`; it flushes the data and instruction caches before the code runs. ARM64 Macs and Windows on ARM still use the interpreter. `Slate --script edit.py --interpret` turns the JIT off for one run. The self-test `jit_matches_the_interpreter` runs loops, overflows, step-limit stops, errors, chained comparisons and all eighteen example files both ways and requires the same output, errors, last value, step count and project, and that the JIT compiled code; it passes on x86-64 Windows and Linux and on the ARM64 Linux build run under qemu-user.
 
 ## What every run guarantees
 

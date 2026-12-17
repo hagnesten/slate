@@ -6,13 +6,16 @@
 #include "script/js_typed/js_typed.h"
 #include "script/js_bigint/js_bigint.h"
 #include "script/js_proxy/js_proxy.h"
+#include "script/js_files/js_files.h"
 #include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/unicode/unicode.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__", "__to_big__", "__big_text__", "__proxy_make__", "__proxy_parts__", "__proxy_revoke__", "__construct__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__", "__to_big__", "__big_text__", "__proxy_make__", "__proxy_parts__", "__proxy_revoke__", "__construct__", "__file_read__", "__file_write__", "__file_info__", "__file_list__", "__file_remove__", "__folder_make__" };
+
+script::js_host_table script::js_host_now;
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -2720,6 +2723,10 @@ script::value script::js_global ( machine& m, const char* name ) {
 		if ( base::equal ( each, name ) )
 			return js_native ( *m.memory, js::ERROR, name );
 
+	for ( int32_t i = 0; i < js_host_now.count; i++ )
+		if ( base::equal ( js_host_now.names [ i ], name ) )
+			return js_native ( *m.memory, static_cast < js > ( js_host_first + i ), name );
+
 	bool alias = base::starts ( name, "__js_" );
 
 	if ( alias || ( base::starts ( name, "__" ) && base::length ( name ) > 4 ) ) {
@@ -3571,6 +3578,15 @@ bool script::js_math ( machine& m, js which, value* args, int32_t count, value& 
 }
 
 bool script::js_call ( machine& m, int32_t code, const char* text, value* args, int32_t count, value& out ) {
+	if ( code >= js_host_first ) {
+		out = make_undefined ( );
+
+		if ( !js_host_now.call )
+			return vm_raise ( m, "TypeError", "this is only available inside expressions" );
+
+		return js_host_now.call ( m, code - js_host_first, args, count, out );
+	}
+
 	js which = static_cast < js > ( code );
 	value first = count > 0 ? args [ 0 ] : make_undefined ( );
 
@@ -3584,6 +3600,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= js::REGEXP && which <= js::TEXT_SEARCH )
 		return js_regexp_call ( m, which, args, count, out );
+
+	if ( which >= js::FILE_READ && which <= js::FOLDER_MAKE )
+		return js_file_call ( m, which, args, count, out );
 
 	if ( which == js::GENERATOR_NEXT || which == js::GENERATOR_RETURN || which == js::GENERATOR_THROW ) {
 		value item = make_undefined ( );

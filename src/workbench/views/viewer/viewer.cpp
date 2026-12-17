@@ -9,9 +9,11 @@
 #include "studio/widgets/pane/pane.h"
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/button/button.h"
+#include "studio/widgets/tool/tool.h"
 #include "studio/stage/stage.h"
 #include "studio/tips/tips.h"
 #include "studio/motion/motion.h"
+#include "workbench/views/inspector/inspector.h"
 #include "workbench/views/viewer_display/viewer_display.h"
 #include "workbench/views/viewer_overlay/viewer_overlay.h"
 #include "workbench/views/viewer_options/viewer_options.h"
@@ -237,33 +239,102 @@ int32_t workbench::viewer_fault_count ( const comp::composition& open, const ani
 	return count;
 }
 
+const anim::expression_fault* workbench::viewer_fault_at ( const comp::composition& open, int32_t index, const comp::layer*& owner ) {
+	int32_t seen = 0;
+
+	owner = nullptr;
+
+	for ( const anim::expression_fault& each : anim::faults_now.faults ) {
+		for ( const comp::layer& layer : open.layers ) {
+			if ( layer.id != each.layer )
+				continue;
+
+			if ( seen++ == index ) {
+				owner = &layer;
+
+				return &each;
+			}
+		}
+	}
+
+	return nullptr;
+}
+
+bool workbench::viewer_fault_reveal ( comp::composition& open, int32_t index ) {
+	const comp::layer* owner = nullptr;
+	const anim::expression_fault* fault = viewer_fault_at ( open, index, owner );
+
+	if ( !fault || !owner )
+		return false;
+
+	viewer_now.fault_index = index;
+	comp::project_now.active = open.id;
+	comp::project_now.selected = owner->id;
+
+	const comp::property* which = comp::layer_property ( *owner, fault->property.get ( ) );
+
+	if ( !which )
+		return true;
+
+	inspector_now.editing = inspector_property_id ( *owner, fault->property.get ( ) );
+	studio::field_set ( inspector_now.draft, which->expression.get ( ) );
+	inspector_now.note = fault->message;
+	studio::stage_now.focus = studio::stage_id ( "expression", inspector_now.editing );
+
+	return true;
+}
+
 void workbench::viewer_faults ( draw::rect strip, const comp::composition& open ) {
 	draw::surface& target = *studio::stage_now.target;
 	const anim::expression_fault* first = nullptr;
 	const comp::layer* owner = nullptr;
 	int32_t count = viewer_fault_count ( open, first, owner );
 	base::writer line;
-	base::writer more;
+	base::writer place;
+	uint64_t id = studio::stage_id ( "viewer_faults" );
 
 	if ( count == 0 || !first || !owner )
 		return;
 
+	int32_t index = base::clamp ( viewer_now.fault_index, 0, count - 1 );
+	const anim::expression_fault* shown = viewer_fault_at ( open, index, owner );
+
+	if ( !shown || !owner )
+		return;
+
 	draw::fill ( target, strip, studio::ink ( studio::tone::RAISED ) );
 	studio::divider_across ( strip.x, strip.y, strip.w );
-	line.add ( "Expression error  " ).add ( owner->name.get ( ) ).add ( "  " ).add ( first->property.get ( ) ).add ( "  " ).add ( first->message.get ( ) );
+	line.add ( "Expression error  " ).add ( owner->name.get ( ) ).add ( "  " ).add ( shown->property.get ( ) ).add ( "  " ).add ( shown->message.get ( ) );
 
-	if ( count > 1 )
-		more.add ( "+" ).number ( count - 1 ).add ( " more" );
+	draw::rect inner { strip.x + studio::px ( 8.0f ), strip.y + studio::px ( 2.0f ), strip.w - studio::px ( 16.0f ), strip.h - studio::px ( 4.0f ) };
+	draw::rect reveal = studio::cut_right ( inner, studio::button_width ( "Show" ) );
 
-	draw::rect words { strip.x + studio::px ( 12.0f ), strip.y, strip.w - studio::px ( 24.0f ), strip.h };
+	if ( studio::button ( studio::stage_id ( "show", id ), reveal, "Show", studio::button_kind::QUIET ) )
+		viewer_fault_reveal ( const_cast < comp::composition& > ( open ), index );
 
 	if ( count > 1 ) {
-		studio::label ( words, more.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
-		words.w -= studio::label_width ( more.get ( ), draw::type_role::BODY ) + studio::px ( 12.0f );
+		studio::cut_right ( inner, studio::px ( 4.0f ) );
+
+		draw::rect ahead = studio::cut_right ( inner, studio::px ( 24.0f ) );
+		draw::rect back = studio::cut_right ( inner, studio::px ( 24.0f ) );
+
+		place.number ( index + 1 ).add ( " of " ).number ( count );
+
+		draw::rect counted = studio::cut_right ( inner, studio::label_width ( place.get ( ), draw::type_role::BODY ) + studio::px ( 12.0f ) );
+
+		studio::label ( counted, place.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
+
+		if ( studio::tool ( studio::stage_id ( "back", id ), back, draw::icon::KEY_PREV, studio::ink ( studio::tone::INK_SOFT ) ) )
+			viewer_now.fault_index = ( index + count - 1 ) % count;
+
+		if ( studio::tool ( studio::stage_id ( "ahead", id ), ahead, draw::icon::KEY_NEXT, studio::ink ( studio::tone::INK_SOFT ) ) )
+			viewer_now.fault_index = ( index + 1 ) % count;
 	}
 
-	studio::label ( words, line.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::WARN ) );
-	studio::stage_mark ( studio::stage_id ( "viewer_faults" ), strip );
+	studio::cut_left ( inner, studio::px ( 4.0f ) );
+	studio::cut_right ( inner, studio::px ( 8.0f ) );
+	studio::label ( inner, line.get ( ), draw::type_role::BODY, studio::ink ( studio::tone::WARN ) );
+	studio::stage_mark ( id, strip );
 }
 
 void workbench::viewer_view ( draw::rect area ) {

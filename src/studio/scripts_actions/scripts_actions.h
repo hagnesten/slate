@@ -16,5 +16,17 @@ namespace studio {
 
 	bool scripts_save_action ( const base::json& args, base::json& result, base::writer& error );
 
+	void scripts_debug_report ( base::json& result );
+
+	bool scripts_debug_action ( const base::json& args, base::json& result, base::writer& error );
+
+	bool scripts_step_action ( const base::json& args, base::json& result, base::writer& error );
+
+	bool scripts_break_action ( const base::json& args, base::json& result, base::writer& error );
+
+	bool scripts_console_action ( const base::json& args, base::json& result, base::writer& error );
+
+	bool scripts_debug_stop_action ( const base::json& args, base::json& result, base::writer& error );
+
 	void scripts_actions_add ( );
 }

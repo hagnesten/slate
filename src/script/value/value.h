@@ -62,11 +62,13 @@ namespace script {
 		int32_t role = 0;
 		int32_t lock = 0;
 		limbs digits;
+		uint32_t seen = 0;
 	};
 
 	struct heap {
 		base::list < object* > all;
 		int64_t bytes = 0;
+		uint32_t epoch = 0;
 	};
 
 	constexpr int64_t heap_limit = 1024ll * 1024ll * 1024ll;

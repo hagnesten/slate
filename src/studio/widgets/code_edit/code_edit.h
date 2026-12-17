@@ -28,6 +28,10 @@ namespace studio {
 		int32_t marked = 0;
 		int32_t language = 0;
 		bool follow = false;
+		bool breakable = false;
+		int32_t paused = 0;
+		int32_t toggled = 0;
+		base::list < int32_t > breaks;
 		base::list < code_step > undo;
 		base::list < code_step > redo;
 	};
@@ -83,6 +87,10 @@ namespace studio {
 	draw::color code_ink ( code_paint which );
 
 	bool code_type ( code_text& into, int32_t page );
+
+	bool code_breaks_at ( const code_text& text, int32_t line );
+
+	void code_break_toggle ( code_text& text, int32_t line );
 
 	bool code_edit ( uint64_t id, draw::rect area, code_text& text );
 }

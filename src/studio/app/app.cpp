@@ -16,6 +16,7 @@
 #include "studio/record/record.h"
 #include "studio/finder/finder.h"
 #include "studio/stage/stage.h"
+#include "studio/script_folders/script_folders.h"
 #include "actions/registry/registry.h"
 #include "proof/runner/runner.h"
 #include "mcp/server/server.h"
@@ -203,6 +204,11 @@ int32_t studio::run ( const host::arguments& given ) {
 	}
 
 	theme_set ( !argument_has ( given, "--light" ) );
+
+	if ( !argument_has ( given, "--smoke-window" ) && !argument_has ( given, "--pace" ) ) {
+		script_folders_open ( argument_after ( given, "--scripts" ) );
+		script_folders_startup ( );
+	}
 
 	watch_now.on = argument_has ( given, "--watch" );
 	session_now.pacing = argument_has ( given, "--pace" );

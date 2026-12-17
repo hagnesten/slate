@@ -11,6 +11,8 @@
 #include "proof/fx_proof/fx_proof.h"
 #include "proof/output_proof/output_proof.h"
 #include "proof/anim_proof/anim_proof.h"
+#include "proof/expression_proof/expression_proof.h"
+#include "proof/debugger_proof/debugger_proof.h"
 #include "proof/watch_proof/watch_proof.h"
 #include "proof/sound_proof/sound_proof.h"
 #include "proof/solve_proof/solve_proof.h"
@@ -385,6 +387,15 @@ const proof::entry proof::entries [ ] = {
 	{ "expressions_loop_and_wiggle", expressions_loop_and_wiggle },
 	{ "expressions_drive_the_frame", expressions_drive_the_frame },
 	{ "expression_actions_check_first", expression_actions_check_first },
+	{ "expressions_run_full_javascript", expressions_run_full_javascript },
+	{ "expressions_collect_their_memory", expressions_collect_their_memory },
+	{ "expression_language_menu_works", expression_language_menu_works },
+	{ "expressions_know_every_method", expressions_know_every_method },
+	{ "expressions_style_text", expressions_style_text },
+	{ "expression_error_bar_steps", expression_error_bar_steps },
+	{ "scripts_debug_and_step", scripts_debug_and_step },
+	{ "scripts_debug_python_and_stop", scripts_debug_python_and_stop },
+	{ "scripts_folders_run_at_startup", scripts_folders_run_at_startup },
 	{ "frames_composite_in_linear_light", frames_composite_in_linear_light },
 	{ "transforms_and_parents_place_layers", transforms_and_parents_place_layers },
 	{ "render_tool_returns_a_picture", render_tool_returns_a_picture },

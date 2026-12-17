@@ -290,6 +290,37 @@ bool comp::layer_outline ( const composition& in, const layer& which, double tim
 }
 
 void comp::text_style ( const composition& in, const layer& which, double time, letters_style& style ) {
+	text_style_plain ( in, which, time, style );
+
+	anim::text_override over;
+	base::text words;
+
+	if ( which.words_expression.empty ( ) || !anim::expression_words ( in, which, time, words, over ) || !over.active )
+		return;
+
+	if ( over.sized )
+		style.size = over.size;
+
+	if ( over.tracked )
+		style.tracking = over.tracking;
+
+	if ( over.spaced )
+		style.leading = over.leading;
+
+	if ( over.bolded )
+		style.bold = over.bold;
+
+	if ( over.lined )
+		style.underline = over.underline;
+
+	if ( !over.font.empty ( ) && !over.font.is ( which.font.get ( ) ? which.font.get ( ) : "" ) )
+		style.font = anim::engine_font ( over.font.get ( ) );
+
+	if ( !over.justify.empty ( ) && letters_align_find ( over.justify.get ( ) ) >= 0 )
+		style.align = letters_align_find ( over.justify.get ( ) );
+}
+
+void comp::text_style_plain ( const composition& in, const layer& which, double time, letters_style& style ) {
 	float size [ 4 ] = { 72.0f, 0.0f, 0.0f, 0.0f };
 	float tracking [ 4 ] = { };
 	float leading [ 4 ] = { 120.0f, 0.0f, 0.0f, 0.0f };
@@ -440,7 +471,7 @@ void comp::layer_bake_inner ( const composition& in, layer& into, double time, i
 }
 
 void comp::text_words ( const composition& in, const layer& which, double time, base::text& out ) {
-	base::text error;
+	anim::text_override over;
 
 	if ( which.words_expression.empty ( ) ) {
 		out = which.words;
@@ -448,14 +479,32 @@ void comp::text_words ( const composition& in, const layer& which, double time, 
 		return;
 	}
 
-	if ( anim::expression_text ( in, which, which.words_expression.get ( ), time, out, error ) ) {
-		anim::fault_clear ( which.id, "text" );
+	anim::expression_words ( in, which, time, out, over );
+}
 
+void comp::text_paint ( const composition& in, const layer& which, double time, float* fill, float* stroke, float* stroke_width ) {
+	anim::text_override over;
+	base::text words;
+
+	if ( which.kind != layer_kind::TEXT || which.words_expression.empty ( ) || !anim::expression_words ( in, which, time, words, over ) || !over.active )
 		return;
+
+	for ( int32_t i = 0; i < 3; i++ ) {
+		if ( over.filled )
+			fill [ i ] = over.fill [ i ];
+
+		if ( over.stroked )
+			stroke [ i ] = over.stroke [ i ];
 	}
 
-	anim::fault_note ( which.id, "text", error.get ( ), time );
-	out = which.words;
+	if ( over.widened )
+		stroke_width [ 0 ] = over.stroke_width;
+
+	if ( over.fill_off )
+		fill [ 3 ] = 0.0f;
+
+	if ( over.stroke_off )
+		stroke_width [ 0 ] = 0.0f;
 }
 
 bool comp::text_pieced ( const layer& which ) {
@@ -510,6 +559,7 @@ void comp::text_letters_draw ( const composition& in, const layer& which, double
 	layer_value ( in, which, "char_opacity", time, faded );
 	layer_value ( in, which, "stroke", time, stroke );
 	layer_value ( in, which, "stroke_width", time, stroke_width );
+	text_paint ( in, which, time, fill, stroke, stroke_width );
 
 	for ( int32_t i = 0; i < ends.count ( ); i++ ) {
 		draw::outline part;
@@ -1022,6 +1072,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		layer_value ( in, which,"fill", time, fill );
 		layer_value ( in, which,"stroke", time, stroke );
 		layer_value ( in, which,"stroke_width", time, stroke_width );
+		text_paint ( in, which, time, fill, stroke, stroke_width );
 
 		if ( stroke_width [ 0 ] > 0.0f && stroke [ 3 ] > 0.0f )
 			draw::outline_stroke ( shape, stroke_width [ 0 ], edge );
@@ -1406,6 +1457,13 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 
 	layer_value ( in, each,"stroke_width", time, stroke_width );
 
+	if ( each.kind == layer_kind::TEXT && !each.words_expression.empty ( ) ) {
+		float paint_fill [ 4 ] = { };
+		float paint_stroke [ 4 ] = { };
+
+		text_paint ( in, each, time, paint_fill, paint_stroke, stroke_width );
+	}
+
 	if ( each.kind == layer_kind::ADJUSTMENT ) {
 		draw::canvas changed;
 
@@ -1469,7 +1527,11 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		if ( !layer_outline ( in, each, time, shape ) )
 			return i;
 
+		float unused_stroke [ 4 ] = { };
+		float unused_width [ 4 ] = { };
+
 		layer_value ( in, each,"fill", time, fill );
+		text_paint ( in, each, time, fill, unused_stroke, unused_width );
 		draw::outline_place ( shape, draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), layer_place ( in, each, time ) ) );
 		if ( fx::shading_now.device == fx::render_device::GPU && draw::gpu_cover_fill ( out, shape, fill, opacity, mode, seed ) )
 			return i;

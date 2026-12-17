@@ -172,16 +172,22 @@
     <Filter Include="src\anim\expressions">
       <UniqueIdentifier>{54B4A6D5-8C63-440C-A138-30539E532520}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\anim\expressions\lexer">
+    <Filter Include="src\anim\expressions\engine">
       <UniqueIdentifier>{C138F27C-73E0-49EF-A7DB-3C91C4F48690}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\anim\expressions\faults">
       <UniqueIdentifier>{7E5B9D24-1A6C-4E83-B2F7-0C9D4A51E826}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\anim\expressions\methods">
+    <Filter Include="src\anim\expressions\language">
+      <UniqueIdentifier>{A6E86C31-94F2-4CFD-9947-69ED831516F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions\library">
+      <UniqueIdentifier>{25FE6312-C1E2-4A29-B5B6-4EC09ACFAE3D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\anim\expressions\rewrite">
       <UniqueIdentifier>{4C2A8E61-3B7D-4F05-9E1A-6D8B2C47F913}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\anim\expressions\parser">
+    <Filter Include="src\anim\expressions\natives">
       <UniqueIdentifier>{1F7249C7-CE0B-48C7-A56B-77624A43EA76}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\anim\expressions\run">
@@ -1372,6 +1378,12 @@
     <Filter Include="src\proof\anim_proof">
       <UniqueIdentifier>{C7550B9E-941A-4C96-ABF6-87F3158D5700}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\expression_proof">
+      <UniqueIdentifier>{B3DDEE75-AD38-44B7-9932-8A8E3B482DA5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\debugger_proof">
+      <UniqueIdentifier>{97D9E91B-A92C-40C3-91A4-775A9CF5CCC1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\av1_proof">
       <UniqueIdentifier>{5FE9D85B-A8E7-4886-8906-32CB9935BB1B}</UniqueIdentifier>
     </Filter>
@@ -1588,14 +1600,23 @@
     <Filter Include="src\script\compiler">
       <UniqueIdentifier>{E2FABA6C-48BE-4CB1-A8B0-F86DCD18D0B7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\collect">
+      <UniqueIdentifier>{5DCDA8EF-6254-4B2C-8BAC-435620546286}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\jit">
       <UniqueIdentifier>{C5593DC1-5F0E-4510-B640-BACE2968D73A}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\jit\jit_compile">
       <UniqueIdentifier>{3F308671-3CBE-479F-A5E4-2C38972B8B80}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\jit\jit_arm_compile">
+      <UniqueIdentifier>{3E1B50D2-0D38-4DF7-B47B-8F32238E0D8B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\jit\jit_emit">
       <UniqueIdentifier>{ADC06B8C-1989-40D4-B7B5-23B5727E5040}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\jit\jit_arm">
+      <UniqueIdentifier>{4317ECCC-A0E6-456D-BA59-3DFFD2F1B5D0}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\jit\jit_memory">
       <UniqueIdentifier>{D9F392FF-5FC4-4157-B6DE-1BFE90795F18}</UniqueIdentifier>
@@ -1618,6 +1639,9 @@
     <Filter Include="src\script\js_prelude">
       <UniqueIdentifier>{F572A0CF-9FED-44DB-B9BD-F18FA81F3671}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\js_ae">
+      <UniqueIdentifier>{6D29CFB9-11EE-493B-BA84-E912B0A4B454}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\js_regex">
       <UniqueIdentifier>{431F2CBD-12FD-4048-BDFE-CEBB2798FD03}</UniqueIdentifier>
     </Filter>
@@ -1626,6 +1650,9 @@
     </Filter>
     <Filter Include="src\script\js_proxy">
       <UniqueIdentifier>{8E3B1F64-2C9A-4D57-B0E8-6A1F4C7D2B93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\js_files">
+      <UniqueIdentifier>{17EFD139-5B19-4644-B3BE-27BB428A577D}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_library">
       <UniqueIdentifier>{3F6A2D81-9B4E-4C17-A5D2-7E8B1C0F4A62}</UniqueIdentifier>
@@ -1786,6 +1813,9 @@
     <Filter Include="src\script\runner">
       <UniqueIdentifier>{ED13999B-CA3A-424A-9687-5F32C713F3BB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\debugger">
+      <UniqueIdentifier>{18DCEA65-ADE8-4532-A05B-C4C27B25DA1E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\ssc_lexer">
       <UniqueIdentifier>{48D15E4B-8CF2-40DC-907C-66736F56ED75}</UniqueIdentifier>
     </Filter>
@@ -1861,6 +1891,12 @@
     <Filter Include="src\studio\scripts_actions">
       <UniqueIdentifier>{3F23687A-88D6-4007-BEE1-9E9466C345A0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\studio\script_folders">
+      <UniqueIdentifier>{887648A9-2F3D-453B-8B40-1BF295146043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\expression_actions">
+      <UniqueIdentifier>{19F2C165-9B97-4AD3-AF30-150C5F8D62A0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\studio\session">
       <UniqueIdentifier>{5AD5A3BD-F53B-4011-9A31-49A6E8403CDD}</UniqueIdentifier>
     </Filter>
@@ -1896,6 +1932,9 @@
     </Filter>
     <Filter Include="src\studio\widgets\field">
       <UniqueIdentifier>{969C3536-2A58-4725-B27F-EE771E441D46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\studio\widgets\popup">
+      <UniqueIdentifier>{4F5E8263-00B5-4E92-8A17-356D672D31DC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\studio\widgets\label">
       <UniqueIdentifier>{12B7C240-E6B3-4E68-8CE3-ED7E6986C2D4}</UniqueIdentifier>
@@ -2211,17 +2250,23 @@
     <ClCompile Include="src\actions\track_actions\track_actions.cpp">
       <Filter>src\actions\track_actions</Filter>
     </ClCompile>
-    <ClCompile Include="src\anim\expressions\lexer\lexer.cpp">
-      <Filter>src\anim\expressions\lexer</Filter>
+    <ClCompile Include="src\anim\expressions\engine\engine.cpp">
+      <Filter>src\anim\expressions\engine</Filter>
     </ClCompile>
-    <ClCompile Include="src\anim\expressions\parser\parser.cpp">
-      <Filter>src\anim\expressions\parser</Filter>
+    <ClCompile Include="src\anim\expressions\natives\natives.cpp">
+      <Filter>src\anim\expressions\natives</Filter>
     </ClCompile>
     <ClCompile Include="src\anim\expressions\faults\faults.cpp">
       <Filter>src\anim\expressions\faults</Filter>
     </ClCompile>
-    <ClCompile Include="src\anim\expressions\methods\methods.cpp">
-      <Filter>src\anim\expressions\methods</Filter>
+    <ClCompile Include="src\anim\expressions\language\language.cpp">
+      <Filter>src\anim\expressions\language</Filter>
+    </ClCompile>
+    <ClCompile Include="src\anim\expressions\library\library.cpp">
+      <Filter>src\anim\expressions\library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\anim\expressions\rewrite\rewrite.cpp">
+      <Filter>src\anim\expressions\rewrite</Filter>
     </ClCompile>
     <ClCompile Include="src\anim\expressions\run\run.cpp">
       <Filter>src\anim\expressions\run</Filter>
@@ -3258,6 +3303,12 @@
     <ClCompile Include="src\proof\anim_proof\anim_proof.cpp">
       <Filter>src\proof\anim_proof</Filter>
     </ClCompile>
+    <ClCompile Include="src\proof\expression_proof\expression_proof.cpp">
+      <Filter>src\proof\expression_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\debugger_proof\debugger_proof.cpp">
+      <Filter>src\proof\debugger_proof</Filter>
+    </ClCompile>
     <ClCompile Include="src\proof\av1_proof\av1_proof.cpp">
       <Filter>src\proof\av1_proof</Filter>
     </ClCompile>
@@ -3435,11 +3486,20 @@
     <ClCompile Include="src\script\compiler\compiler.cpp">
       <Filter>src\script\compiler</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\collect\collect.cpp">
+      <Filter>src\script\collect</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\jit\jit_compile\jit_compile.cpp">
       <Filter>src\script\jit\jit_compile</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\jit\jit_arm_compile\jit_arm_compile.cpp">
+      <Filter>src\script\jit\jit_arm_compile</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\jit\jit_emit\jit_emit.cpp">
       <Filter>src\script\jit\jit_emit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\jit\jit_arm\jit_arm.cpp">
+      <Filter>src\script\jit\jit_arm</Filter>
     </ClCompile>
     <ClCompile Include="src\script\jit\jit_memory\jit_memory.cpp">
       <Filter>src\script\jit\jit_memory</Filter>
@@ -3459,6 +3519,9 @@
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp">
       <Filter>src\script\js_prelude</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\js_ae\js_ae.cpp">
+      <Filter>src\script\js_ae</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\js_regex\js_regex.cpp">
       <Filter>src\script\js_regex</Filter>
     </ClCompile>
@@ -3467,6 +3530,9 @@
     </ClCompile>
     <ClCompile Include="src\script\js_proxy\js_proxy.cpp">
       <Filter>src\script\js_proxy</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_files\js_files.cpp">
+      <Filter>src\script\js_files</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_library\py_library.cpp">
       <Filter>src\script\py_library</Filter>
@@ -3624,6 +3690,9 @@
     <ClCompile Include="src\script\runner\runner.cpp">
       <Filter>src\script\runner</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\debugger\debugger.cpp">
+      <Filter>src\script\debugger</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\ssc_lexer\ssc_lexer.cpp">
       <Filter>src\script\ssc_lexer</Filter>
     </ClCompile>
@@ -3696,6 +3765,12 @@
     <ClCompile Include="src\studio\scripts_actions\scripts_actions.cpp">
       <Filter>src\studio\scripts_actions</Filter>
     </ClCompile>
+    <ClCompile Include="src\studio\script_folders\script_folders.cpp">
+      <Filter>src\studio\script_folders</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\expression_actions\expression_actions.cpp">
+      <Filter>src\studio\expression_actions</Filter>
+    </ClCompile>
     <ClCompile Include="src\studio\session\session.cpp">
       <Filter>src\studio\session</Filter>
     </ClCompile>
@@ -3728,6 +3803,9 @@
     </ClCompile>
     <ClCompile Include="src\studio\widgets\field\field.cpp">
       <Filter>src\studio\widgets\field</Filter>
+    </ClCompile>
+    <ClCompile Include="src\studio\widgets\popup\popup.cpp">
+      <Filter>src\studio\widgets\popup</Filter>
     </ClCompile>
     <ClCompile Include="src\studio\widgets\label\label.cpp">
       <Filter>src\studio\widgets\label</Filter>
@@ -4032,17 +4110,23 @@
     <ClInclude Include="src\actions\track_actions\track_actions.h">
       <Filter>src\actions\track_actions</Filter>
     </ClInclude>
-    <ClInclude Include="src\anim\expressions\lexer\lexer.h">
-      <Filter>src\anim\expressions\lexer</Filter>
+    <ClInclude Include="src\anim\expressions\engine\engine.h">
+      <Filter>src\anim\expressions\engine</Filter>
     </ClInclude>
-    <ClInclude Include="src\anim\expressions\parser\parser.h">
-      <Filter>src\anim\expressions\parser</Filter>
+    <ClInclude Include="src\anim\expressions\natives\natives.h">
+      <Filter>src\anim\expressions\natives</Filter>
     </ClInclude>
     <ClInclude Include="src\anim\expressions\faults\faults.h">
       <Filter>src\anim\expressions\faults</Filter>
     </ClInclude>
-    <ClInclude Include="src\anim\expressions\methods\methods.h">
-      <Filter>src\anim\expressions\methods</Filter>
+    <ClInclude Include="src\anim\expressions\language\language.h">
+      <Filter>src\anim\expressions\language</Filter>
+    </ClInclude>
+    <ClInclude Include="src\anim\expressions\library\library.h">
+      <Filter>src\anim\expressions\library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\anim\expressions\rewrite\rewrite.h">
+      <Filter>src\anim\expressions\rewrite</Filter>
     </ClInclude>
     <ClInclude Include="src\anim\expressions\run\run.h">
       <Filter>src\anim\expressions\run</Filter>
@@ -5163,6 +5247,12 @@
     <ClInclude Include="src\proof\anim_proof\anim_proof.h">
       <Filter>src\proof\anim_proof</Filter>
     </ClInclude>
+    <ClInclude Include="src\proof\expression_proof\expression_proof.h">
+      <Filter>src\proof\expression_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\debugger_proof\debugger_proof.h">
+      <Filter>src\proof\debugger_proof</Filter>
+    </ClInclude>
     <ClInclude Include="src\proof\av1_proof\av1_proof.h">
       <Filter>src\proof\av1_proof</Filter>
     </ClInclude>
@@ -5376,11 +5466,20 @@
     <ClInclude Include="src\script\compiler\compiler.h">
       <Filter>src\script\compiler</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\collect\collect.h">
+      <Filter>src\script\collect</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\jit\jit_compile\jit_compile.h">
       <Filter>src\script\jit\jit_compile</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\jit\jit_arm_compile\jit_arm_compile.h">
+      <Filter>src\script\jit\jit_arm_compile</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\jit\jit_emit\jit_emit.h">
       <Filter>src\script\jit\jit_emit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\jit\jit_arm\jit_arm.h">
+      <Filter>src\script\jit\jit_arm</Filter>
     </ClInclude>
     <ClInclude Include="src\script\jit\jit_memory\jit_memory.h">
       <Filter>src\script\jit\jit_memory</Filter>
@@ -5403,6 +5502,9 @@
     <ClInclude Include="src\script\js_prelude\js_prelude.h">
       <Filter>src\script\js_prelude</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\js_ae\js_ae.h">
+      <Filter>src\script\js_ae</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\js_regex\js_regex.h">
       <Filter>src\script\js_regex</Filter>
     </ClInclude>
@@ -5411,6 +5513,9 @@
     </ClInclude>
     <ClInclude Include="src\script\js_proxy\js_proxy.h">
       <Filter>src\script\js_proxy</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_files\js_files.h">
+      <Filter>src\script\js_files</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_library\py_library.h">
       <Filter>src\script\py_library</Filter>
@@ -5568,6 +5673,9 @@
     <ClInclude Include="src\script\runner\runner.h">
       <Filter>src\script\runner</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\debugger\debugger.h">
+      <Filter>src\script\debugger</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\ssc_lexer\ssc_lexer.h">
       <Filter>src\script\ssc_lexer</Filter>
     </ClInclude>
@@ -5640,6 +5748,12 @@
     <ClInclude Include="src\studio\scripts_actions\scripts_actions.h">
       <Filter>src\studio\scripts_actions</Filter>
     </ClInclude>
+    <ClInclude Include="src\studio\script_folders\script_folders.h">
+      <Filter>src\studio\script_folders</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\expression_actions\expression_actions.h">
+      <Filter>src\studio\expression_actions</Filter>
+    </ClInclude>
     <ClInclude Include="src\studio\session\session.h">
       <Filter>src\studio\session</Filter>
     </ClInclude>
@@ -5672,6 +5786,9 @@
     </ClInclude>
     <ClInclude Include="src\studio\widgets\field\field.h">
       <Filter>src\studio\widgets\field</Filter>
+    </ClInclude>
+    <ClInclude Include="src\studio\widgets\popup\popup.h">
+      <Filter>src\studio\widgets\popup</Filter>
     </ClInclude>
     <ClInclude Include="src\studio\widgets\label\label.h">
       <Filter>src\studio\widgets\label</Filter>

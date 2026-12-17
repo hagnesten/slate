@@ -97,6 +97,51 @@ Handling it later in the same run, for example in a `then` added by another job,
 
 Errors are objects: `throw` and `catch` hand over the same error, the place shown is where it was made, `new Error(message, { cause })` keeps the cause, your own properties such as `error.code` stay on it and print after the message, and `message` and `name` can be changed. `Error.captureStackTrace(object)` is there for code written for Node and fills in `object.stack`. `await` and `for await` outside an `async` function are syntax errors.
 
+## Expressions
+
+Expressions are JavaScript too. They run on the same engine as scripts, with everything above, and the After Effects expression vocabulary on top. Each expression is read and compiled once, then run each time its property is drawn; the value of its last statement is the result.
+
+```js
+// Position: follow the leader with a delay and a little drift
+const lead = thisComp.layer("Lead").transform.position;
+const late = lead.valueAtTime(time - 0.2);
+late + [0, 40] + wiggle(1, 6) - value
+```
+
+| Group | Names |
+| --- | --- |
+| Global | `time`, `value`, `thisComp`, `thisLayer`, `thisProperty`, `thisProject`, `comp(name)`, `footage(name)`, `colorDepth`, `posterizeTime(fps)` |
+| Vector math | `add`, `sub`, `mul`, `div`, `clamp`, `dot`, `cross`, `normalize`, `length(vec)`, `length(a, b)`, `lookAt(from, at)` (a 3D orientation for 3D points) |
+| Random numbers | `seedRandom(offset, timeless)`, `random()`, `random(max)`, `random(min, max)`, `gaussRandom(...)` with the same forms, `noise(valueOrArray)` |
+| Interpolation | `linear`, `ease`, `easeIn`, `easeOut`, each with 3 or 5 values, on numbers and arrays |
+| Color | `rgbToHsl`, `hslToRgb`, `hexToRgb` |
+| Time | `timeToFrames`, `framesToTime`, `timeToTimecode`, `timeToNTSCTimecode` (with drop frame), `timeToFeetAndFrames`, `timeToCurrentFormat`, `degreesToRadians`, `radiansToDegrees` |
+| Composition | `layer(index)`, `layer(name)`, `layer(otherLayer, offset)`, `numLayers`, `marker`, `activeCamera`, `width`, `height`, `duration`, `frameDuration`, `bgColor`, `shutterAngle`, `shutterPhase`, `pixelAspect`, `displayStartTime`, `ntscDropFrame`, `name` |
+| Footage | `width`, `height`, `duration`, `frameDuration`, `pixelAspect`, `ntscDropFrame`, `name` |
+| Layer | `name`, `index`, `parent`, `hasParent`, `inPoint`, `outPoint`, `startTime`, `width`, `height`, `hasVideo`, `hasAudio`, `active`, `enabled`, `audioActive`, `source`, `sourceTime(t)`, `sourceRectAtTime(t, includeExtents)`, `sampleImage(point, radius, postEffect, t)`, `effect(nameOrIndex)`, `mask(nameOrIndex)`, `marker`, `text`, `transform` |
+| Layer properties | `anchorPoint`, `position`, `scale`, `rotation`, `xRotation`, `yRotation`, `zRotation`, `opacity`, `timeRemap`, `audioLevels`; cameras' `zoom`, `focusDistance`, `aperture`; lights' `intensity`, `color`, `coneAngle`, `coneFeather`; Slate's own `size`, `roundness`, `fill`, `stroke`, `strokeWidth`, `fontSize`, `tracking`, `leading`, `volume`, `pan` |
+| Space transforms | `toComp`, `fromComp`, `toWorld`, `fromWorld`, `toCompVec`, `fromCompVec`, `toWorldVec`, `fromWorldVec`, `fromCompToSurface` |
+| Property | `value`, `valueAtTime(t)`, `velocity`, `velocityAtTime(t)`, `speed`, `speedAtTime(t)`, `wiggle(freq, amp, octaves, ampMult, t)` (with an array amount per dimension), `temporalWiggle`, `smooth(width, samples, t)`, `loopIn` and `loopOut` (`cycle`, `pingpong`, `offset`, `continue`, with a number of keyframes), `loopInDuration`, `loopOutDuration`, `key(index)`, `nearestKey(t)`, `numKeys`, `name`, `propertyGroup(countUp)`, `propertyIndex`; a property also reads like its value, so `position[0]` and `position + [10, 0]` work |
+| Effects and masks | `effect("Blur")("Radius")`, `effect(1).param(2)`, `effect(1).name`, `active`; `mask("Mask 1").maskOpacity`, `maskFeather`, `maskExpansion`, `invert`, `maskPath` |
+| Paths | `points(t)`, `inTangents(t)`, `outTangents(t)`, `isClosed()`, `pointOnPath(percentage, t)`, `tangentOnPath`, `normalOnPath`, `createPath(points, inTangents, outTangents, isClosed)` on mask paths and shape layers' paths |
+| Keys and markers | `key(n).value`, `.time`, `.index`; `marker.key(n)` or `marker.key("comment")` with `time`, `duration`, `comment`, `chapter`, `url`, `frameTarget`, `eventCuePoint`, `cuePointName`, `parameters`, `protectedRegion`, and `marker.nearestKey(t)` |
+| Text | `text.sourceText` (it acts as its string: `length`, `toUpperCase()`, `split()`), `text.sourceText.style`, `getStyleAt(index, t)`, `createStyle()` |
+| Text style | `font`, `fontSize`, `fillColor`, `strokeColor`, `strokeWidth`, `isFauxBold`, `isFauxItalic`, `isAllCaps`, `isSmallCaps`, `tracking`, `leading`, `autoLeading`, `baselineShift`, `applyFill`, `applyStroke`, and a `set...` for each plus `setText`; a text expression that ends in a style draws the text with it, so `text.sourceText.style.setFontSize(80).setFillColor([1, 0, 0]).setText("Big")` makes large red words |
+
+The names a layer or property has can be used bare, as in After Effects: `position`, `effect("Slider")`, `wiggle(2, 30)` and `loopOut()` mean `thisLayer.position`, `thisLayer.effect(...)` and `thisProperty.wiggle(...)`. The same groups, with a working example for each item, are listed by the `expression_language` action and shown by the language menu.
+
+How expressions differ from scripts:
+
+- `+`, `-`, `*`, `/` and `%` work on arrays as vectors: `[10, 20] + [1, 2] * 3` is `[13, 26]`; a single number is spread over an array for `*` and `/`.
+- Variables an expression assigns without declaring stay inside that expression, so nothing leaks from one property or frame to the next.
+- A line that starts with `[` or `(` starts a new statement, so `x = 3` followed by `[x, x * 2]` on the next line works without a semicolon.
+- An expression cannot change the project: `slate` and `app` are not there. Promise callbacks and timers do not run.
+- One frame of an expression can run 5,000,000 steps; a stuck loop stops with "the expression runs for too long". A result that is not a number (dividing by zero, text for a number) is an error rather than a silent zero.
+- Errors name the line: `line 2: ReferenceError: speed2 is not defined`. They show in the viewer's error bar, with arrows to step through them and Show to open the expression in the inspector; the property's name turns amber with a `!` in the inspector and the timeline.
+- Memory the expressions make is collected as they run, so long renders and previews do not grow.
+
+The language menu is the `fx` button left of the inspector's expression editor: its groups open into their items, and picking one inserts it at the cursor. [Picture](../media/expression_language_menu.png), [light](../media/expression_language_menu_light.png).
+
 ## Not yet
 
 These are part of the plan and not done:

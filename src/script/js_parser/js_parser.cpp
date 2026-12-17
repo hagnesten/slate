@@ -1195,6 +1195,8 @@ int32_t script::js_member ( js_parser& p, bool allow_call ) {
 				tree_kid ( *p.at.out, member, made );
 				made = member;
 			}
+		} else if ( js_line_break ( p ) ) {
+			break;
 		} else if ( js_take ( p, "[" ) ) {
 			int32_t index = js_node ( p, node_kind::INDEX );
 
@@ -1950,10 +1952,22 @@ void script::js_statement ( js_parser& p, int32_t block ) {
 }
 
 bool script::js_parse ( const char* source, tree& out, base::writer& error ) {
+	return js_parse_with ( source, out, error, false );
+}
+
+bool script::js_line_break ( js_parser& p ) {
+	if ( !p.split_lines || ( !js_mark ( p, "[" ) && !js_mark ( p, "(" ) ) )
+		return false;
+
+	return parser_peek ( p.at, 0 ).line > parser_peek ( p.at, -1 ).line;
+}
+
+bool script::js_parse_with ( const char* source, tree& out, base::writer& error, bool split_lines ) {
 	js_parser p;
 
 	p.at.out = &out;
 	p.at.error = &error;
+	p.split_lines = split_lines;
 
 	if ( !js_tokens ( source, p.at.tokens, error ) )
 		return false;

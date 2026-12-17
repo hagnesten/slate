@@ -16,6 +16,8 @@ namespace workbench {
 		uint64_t editing = 0;
 		studio::field_text draft;
 		base::text note;
+		draw::rect language_anchor;
+		uint64_t language_field = 0;
 	};
 
 	extern inspector_state inspector_now;
@@ -31,6 +33,12 @@ namespace workbench {
 	uint64_t inspector_property_id ( const comp::layer& on, const char* path );
 
 	void inspector_expression ( comp::layer& on, const char* path, draw::rect& column, float tall );
+
+	void inspector_insert ( const char* text );
+
+	void inspector_language_open ( uint64_t field_id, draw::rect anchor );
+
+	void inspector_language ( uint64_t field_id, draw::rect area );
 
 	int32_t inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen );
 

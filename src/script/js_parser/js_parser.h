@@ -16,6 +16,7 @@ namespace script {
 		base::list < int32_t > prologue_owners;
 		base::list < int32_t > prologue_items;
 		base::list < int32_t > trailing;
+		bool split_lines = false;
 	};
 
 	bool js_word ( js_parser& p, const char* word );
@@ -105,4 +106,8 @@ namespace script {
 	void js_statement ( js_parser& p, int32_t block );
 
 	bool js_parse ( const char* source, tree& out, base::writer& error );
+
+	bool js_parse_with ( const char* source, tree& out, base::writer& error, bool split_lines );
+
+	bool js_line_break ( js_parser& p );
 }

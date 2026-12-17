@@ -81,6 +81,8 @@ namespace script {
 
 	int32_t local_declare ( compiler& c, const char* name, int32_t at );
 
+	void local_span_close ( proto& owner, int32_t slot );
+
 	int32_t local_find ( const function_state& state, const char* name );
 
 	int32_t up_find ( compiler& c, int32_t state, const char* name );
@@ -164,4 +166,6 @@ namespace script {
 	void compile_tree ( compiler& c, tree& source );
 
 	bool compile_program ( tree& source, program& out, const char* file, const char* folder, base::writer& error, tree* prelude = nullptr );
+
+	bool compile_more ( tree& source, int32_t function, program& out, base::writer& error, int32_t& made );
 }

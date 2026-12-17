@@ -76,6 +76,10 @@ namespace comp {
 
 	void text_style ( const composition& in, const layer& which, double time, letters_style& style );
 
+	void text_style_plain ( const composition& in, const layer& which, double time, letters_style& style );
+
+	void text_paint ( const composition& in, const layer& which, double time, float* fill, float* stroke, float* stroke_width );
+
 	bool text_pieced ( const layer& which );
 
 	bool layer_inner_expressions ( const layer& which );

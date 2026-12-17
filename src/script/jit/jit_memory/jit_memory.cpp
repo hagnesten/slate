@@ -2,8 +2,12 @@
 #include "host/win32/win32.h"
 #include "host/syscalls/syscalls.h"
 
+#if defined ( __aarch64__ ) && !defined ( __APPLE__ )
+__asm__ ( ".globl slate_jit_flush\nslate_jit_flush:\n\tmrs x3, ctr_el0\n\tmov x5, #4\n\tubfx x6, x3, #16, #4\n\tlsl x6, x5, x6\n\tsub x7, x6, #1\n\tbic x7, x0, x7\n1:\n\tdc cvau, x7\n\tadd x7, x7, x6\n\tcmp x7, x1\n\tb.lo 1b\n\tdsb ish\n\tand x4, x3, #15\n\tlsl x4, x5, x4\n\tsub x7, x4, #1\n\tbic x7, x0, x7\n2:\n\tic ivau, x7\n\tadd x7, x7, x4\n\tcmp x7, x1\n\tb.lo 2b\n\tdsb ish\n\tisb\n\tret\n" );
+#endif
+
 bool script::jit_available ( ) {
-#if defined ( __x86_64__ ) || defined ( _M_X64 )
+#if defined ( __x86_64__ ) || defined ( _M_X64 ) || ( defined ( __aarch64__ ) && !defined ( __APPLE__ ) && !defined ( _WIN32 ) )
 	return true;
 #else
 	return false;
@@ -29,6 +33,8 @@ uint8_t* script::jit_memory_take ( size_t size ) {
 void script::jit_memory_ready ( uint8_t* memory, size_t size ) {
 #if defined ( _WIN32 )
 	FlushInstructionCache ( GetCurrentProcess ( ), memory, size );
+#elif defined ( __aarch64__ ) && !defined ( __APPLE__ )
+	slate_jit_flush ( memory, memory + size );
 #else
 	( void ) memory;
 	( void ) size;

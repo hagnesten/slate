@@ -7,6 +7,7 @@
 #include "studio/watch/watch.h"
 #include "studio/finder/finder.h"
 #include "studio/tips/tips.h"
+#include "studio/widgets/popup/popup.h"
 #include "studio/command/command.h"
 #include "comp/project/project.h"
 #include "studio/widgets/pane/pane.h"
@@ -168,7 +169,7 @@ void studio::frame_draw ( ) {
 	draw::rect strip = cut_bottom ( area, watch_now.on ? px ( 32.0f ) : 0.0f );
 	draw::rect side = cut_left ( area, px ( rail_width ) );
 
-	if ( menus_now.open >= 0 || finder_now.open ) {
+	if ( menus_now.open >= 0 || finder_now.open || popup_now.open ) {
 		stage_now.mouse.inside = false;
 		stage_now.mouse.pressed = false;
 		stage_now.mouse.released = false;
@@ -190,6 +191,7 @@ void studio::frame_draw ( ) {
 
 	stage_now.mouse = real;
 	menus_draw ( window );
+	popup_draw ( window );
 	finder_draw ( window );
 	tips_draw ( window );
 	watch_overlay ( motion_shared.time );

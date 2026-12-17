@@ -49,6 +49,7 @@ namespace workbench {
 		float pan_from_x = 0.0f;
 		float pan_from_y = 0.0f;
 		int32_t layout = 1;
+		int32_t fault_index = 0;
 		int32_t pane = 0;
 		comp::look_kind views [ 4 ] = { comp::look_kind::ACTIVE, comp::look_kind::TOP, comp::look_kind::FRONT, comp::look_kind::RIGHT };
 		draw::canvas sides [ 4 ];
@@ -103,4 +104,8 @@ namespace workbench {
 	int32_t viewer_fault_count ( const comp::composition& open, const anim::expression_fault*& first, const comp::layer*& owner );
 
 	void viewer_faults ( draw::rect strip, const comp::composition& open );
+
+	const anim::expression_fault* viewer_fault_at ( const comp::composition& open, int32_t index, const comp::layer*& owner );
+
+	bool viewer_fault_reveal ( comp::composition& open, int32_t index );
 }

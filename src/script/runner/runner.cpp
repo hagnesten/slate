@@ -6,6 +6,7 @@
 #include "script/js_parser/js_parser.h"
 #include "script/js_builtins/js_builtins.h"
 #include "script/js_prelude/js_prelude.h"
+#include "script/js_ae/js_ae.h"
 #include "script/py_library/py_library.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "script/jit/jit_memory/jit_memory.h"
@@ -107,10 +108,12 @@ bool script::run_source ( language which, const char* source, const char* file, 
 
 	if ( which == language::JAVASCRIPT ) {
 		base::writer broken;
+		base::writer whole;
 
+		whole.add ( js_prelude_source ).add ( js_ae_source );
 		prelude.file = base::text ( "(ae)" );
 
-		if ( !js_parse ( js_prelude_source, prelude, broken ) ) {
+		if ( !js_parse ( whole.get ( ), prelude, broken ) ) {
 			report.error.add ( "(ae):" ).add ( broken.get ( ) );
 
 			return false;

@@ -2,22 +2,32 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
+<<<<<<< Updated upstream
 There are 684 actions.
+=======
+There are 676 actions.
+>>>>>>> Stashed changes
 
 ## Contents
 
-- [File](#file) (22)
+- [File](#file) (30)
 - [Edit](#edit) (22)
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
+<<<<<<< Updated upstream
 - [Animation](#animation) (46)
 - [Effect](#effect) (378)
+=======
+- [Animation](#animation) (50)
+- [Effect](#effect) (357)
+>>>>>>> Stashed changes
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
 - [Window](#window) (6)
 - [Script](#script) (4)
+- [](#) (1)
 
 ## File
 
@@ -274,6 +284,100 @@ Takes no arguments.
 | `rate` | number | no | Frames per second, 1 to 60; 15 when left out |
 | `scale` | number | no | Size in percent of the screen, 5 to 100; 50 when left out |
 | `import` | true or false | no | false only writes the movie without adding it to the project |
+
+### `scripts_debug`
+
+**Debug script**. Runs the Scripts panel's script under the debugger: it stops at breakpoints, or on its first line when there are none, and reports the line, the variables in scope and the calls that led there.
+
+- MCP tool: `slate_scripts_debug`
+- Undo: not recorded
+- Shortcut: Ctrl+F5
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `breakpoints` | text | no | Lines to stop at, such as 3,7; the panel's red dots when left out |
+| `mode` | text | no | continue runs to a breakpoint, into stops on the first line |
+| `language` | text | no | ssc, python or javascript; the panel's language when left out |
+| `text` | text | no | A script to put in the panel first |
+| `path` | text | no | A script file to open first |
+
+### `scripts_step`
+
+**Step the paused script**. Moves a paused script on: over the current line, into the function it calls, out of the current function, or on to the next breakpoint.
+
+- MCP tool: `slate_scripts_step`
+- Undo: not recorded
+- Shortcut: Ctrl+F10
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `mode` | text | no | over, into, out or continue; over when left out |
+
+### `scripts_break`
+
+**Toggle breakpoint**. Puts a breakpoint on a line of the panel's script, or takes it away; works before and during debugging.
+
+- MCP tool: `slate_scripts_break`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `line` | number | yes | Line number, from 1 |
+| `on` | true or false | no | true sets it, false clears it; switches when left out |
+
+### `scripts_console`
+
+**Evaluate in the paused script**. Runs a line in the paused script's scope, reading and changing its variables, and prints the result in the panel's output.
+
+- MCP tool: `slate_scripts_console`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `text` | text | yes | What to evaluate, such as total * 2 |
+
+### `scripts_debug_stop`
+
+**Stop debugging**. Stops the script being debugged and keeps what it printed.
+
+- MCP tool: `slate_scripts_debug_stop`
+- Undo: not recorded
+- Shortcut: Ctrl+Shift+F5
+
+Takes no arguments.
+
+### `scripts_run_file`
+
+**Run script file**. Runs a Slate Script, Python or JavaScript file, from a path or a file dialog, as one undo step, and shows what it printed in the Scripts panel.
+
+- MCP tool: `slate_scripts_run_file`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | no | The script to run; a file dialog when left out |
+
+### `scripts_startup`
+
+**Run startup scripts**. Runs every script in the Startup folder inside the Scripts folder, in name order, the way Slate does when it starts, and shows their output in the Scripts panel.
+
+- MCP tool: `slate_scripts_startup`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `folder` | text | no | A Scripts folder to use instead of the one in Slate's user folder |
+
+### `scripts_folder`
+
+**Scripts folder**. Lists the scripts in the Scripts folder, which appear under File > Scripts, and the ones in its Startup folder, which run when Slate starts.
+
+- MCP tool: `slate_scripts_folder`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `folder` | text | no | A Scripts folder to use instead of the one in Slate's user folder |
 
 ### `footage_proxy`
 
@@ -3282,6 +3386,59 @@ Takes no arguments.
 | `linked` | true or false | no | Mirror the handle you give onto the other side, as a smooth point |
 | `smooth` | true or false | no | Work out smooth handles from the keys before and after |
 | `straight` | true or false | no | Remove both handles so the path has a corner here |
+
+### `expression_language`
+
+**Expression language**. Lists the expression language menu: every group, such as Property or Text Style, with the text each item inserts and a working example.
+
+- MCP tool: `slate_expression_language`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `group` | text | no | Only this group, such as Interpolation or Path Property |
+
+### `expression_insert`
+
+**Insert into expression**. Inserts text, or an item from the expression language menu, at the cursor of the inspector's open expression editor; opens the editor on a property first when one is given.
+
+- MCP tool: `slate_expression_insert`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `text` | text | no | The text to insert |
+| `item` | text | no | An item from expression_language, such as wiggle(freq, amp, octaves = 1, amp_mult = 0.5, t = time) |
+| `group` | text | no | The item's group when the same text is in two groups |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or number; the selected layer when left out |
+| `property` | text | no | Property whose expression editor to open, such as opacity |
+
+### `expression_language_menu`
+
+**Expression language menu**. Opens the expression language menu beside the inspector's expression editor, with every group of functions and properties to insert.
+
+- MCP tool: `slate_expression_language_menu`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `group` | text | no | A group to open, such as Property |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or number; the selected layer when left out |
+| `property` | text | no | Property whose expression editor to open first |
+
+### `expression_error_show`
+
+**Show expression error**. Goes to an expression error from the viewer's error bar: picks it in the bar, selects its layer and opens its expression in the inspector with the message under it.
+
+- MCP tool: `slate_expression_error_show`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `index` | number | no | Which error, from 1; the one the error bar shows when left out |
 
 ### `tracker_set`
 
@@ -9821,4 +9978,17 @@ Takes no arguments.
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `path` | text | no | Where to save; the file it was opened from when left out |
+
+## 
+
+### `scripts_menu_run`
+
+**Run from the Scripts menu**. Runs a script from the Scripts folder by its file name, the same as picking it under File > Scripts.
+
+- MCP tool: `slate_scripts_menu_run`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | text | yes | The script's file name, such as titles.jsx |
 

@@ -81,14 +81,14 @@ bool proof::expression_controls_feed_expressions ( ) {
 bool proof::expressions_parse_and_reject ( ) {
 	const char* good [ 6 ] = { "1 + 2 * 3", "var a = 4; a * 2", "x = [1, 2]\nx[0] + x[1]", "if (time > 1) { 5 } else { 6 }", "for (var i = 0, s = 0; i < 4; i++) { s += i }\ns", "/* note */ 7 // tail" };
 	const char* bad [ 7 ] = { "", "1 +", "(2", "[1, 2", "3 = 4", "a ? 1", "function f( { 1 }" };
-	anim::program code;
+	base::text error;
 
 	for ( int32_t i = 0; i < 6; i++ )
-		if ( !anim::parse_program ( good [ i ], code ) )
+		if ( !anim::expression_check ( good [ i ], error ) )
 			return false;
 
 	for ( int32_t i = 0; i < 7; i++ )
-		if ( anim::parse_program ( bad [ i ], code ) || code.error.empty ( ) )
+		if ( anim::expression_check ( bad [ i ], error ) || error.empty ( ) )
 			return false;
 
 	return true;

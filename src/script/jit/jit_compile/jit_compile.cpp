@@ -1,5 +1,6 @@
 #include "script/jit/jit_compile/jit_compile.h"
 #include "script/jit/jit_memory/jit_memory.h"
+#include "script/jit/jit_arm_compile/jit_arm_compile.h"
 #include "base/memory/memory.h"
 
 int32_t script::jit_offset ( const void* whole, const void* part ) {
@@ -276,6 +277,9 @@ bool script::jit_instruction ( jit_buffer& out, const jit_layout& at, const prot
 }
 
 bool script::jit_compile ( machine& m, int32_t proto_index, jit_code& out ) {
+#if defined ( __aarch64__ )
+	return jit_arm_compile ( m, proto_index, out );
+#endif
 	const proto& code = m.code->protos [ proto_index ];
 	base::list < int32_t > starts;
 	jit_layout at;

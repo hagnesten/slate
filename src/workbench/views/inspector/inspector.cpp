@@ -3,6 +3,9 @@
 #include "workbench/views/timeline/timeline.h"
 #include "actions/registry/registry.h"
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/language/language.h"
+#include "anim/expressions/faults/faults.h"
+#include "studio/widgets/popup/popup.h"
 #include "comp/project/project.h"
 #include "comp/scene/scene.h"
 #include "fx/joins/joins.h"
@@ -47,7 +50,10 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 
 	studio::stage_mark ( studio::stage_id ( path, studio::stage_id ( "spot_property" ) ), row );
 	anim::property_value ( in, on, which, in.time, now );
-	title.add ( which.expression.empty ( ) ? "" : "= " );
+
+	bool broken = !which.expression.empty ( ) && anim::fault_find ( on.id, path ) != nullptr;
+
+	title.add ( which.expression.empty ( ) ? "" : broken ? "! " : "= " );
 
 	if ( label )
 		title.add ( label );
@@ -134,7 +140,7 @@ void workbench::inspector_property ( comp::composition& in, comp::layer& on, com
 		draw::fill_round ( target, box, studio::px ( studio::radius_control ), studio::ink ( studio::tone::HOVER, studio::stage_glow ( studio::stage_id ( "glow", cell_id ), box ) * 0.5f ) );
 	}
 
-	studio::label ( cells, title.get ( ), draw::type_role::BODY, studio::ink ( which.expression.empty ( ) ? studio::tone::INK_SOFT : studio::tone::ACCENT ) );
+	studio::label ( cells, title.get ( ), draw::type_role::BODY, studio::ink ( which.expression.empty ( ) ? studio::tone::INK_SOFT : broken ? studio::tone::WARN : studio::tone::ACCENT ) );
 
 	if ( studio::stage_pressed ( studio::stage_id ( "title", id ), cells ) ) {
 		inspector_now.note = base::text ( );
@@ -164,6 +170,7 @@ void workbench::inspector_expression ( comp::layer& on, const char* path, draw::
 	draw::rect row = studio::cut_top ( column, tall );
 	draw::rect box { row.x + studio::px ( 40.0f ), row.y + studio::px ( 2.0f ), row.w - studio::px ( 52.0f ), row.h - studio::px ( 4.0f ) };
 
+	inspector_language ( field_id, draw::rect { row.x + studio::px ( 12.0f ), box.y, studio::px ( 24.0f ), box.h } );
 	studio::stage_mark ( field_id, box );
 	studio::field ( field_id, box, inspector_now.draft, "Expression, such as wiggle(2, 30)", draw::icon::NONE );
 
@@ -205,6 +212,59 @@ void workbench::inspector_expression ( comp::layer& on, const char* path, draw::
 	} else {
 		inspector_now.note = base::text ( error.get ( ) );
 	}
+}
+
+void workbench::inspector_insert ( const char* text ) {
+	studio::field_text& draft = inspector_now.draft;
+
+	studio::field_get ( draft );
+
+	int32_t at = base::clamp ( draft.caret, 0, draft.chars.count ( ) - 1 );
+	int32_t size = 0;
+
+	for ( ; text && text [ size ]; size++ )
+		draft.chars.insert ( at + size, text [ size ] );
+
+	draft.caret = at + size;
+}
+
+void workbench::inspector_language_open ( uint64_t field_id, draw::rect anchor ) {
+	const char* group = nullptr;
+
+	studio::popup_open ( field_id, anchor );
+
+	for ( int32_t i = 0; i < anim::language_item_count; i++ ) {
+		const anim::language_item& each = anim::language_items [ i ];
+
+		if ( !group || !base::equal ( group, each.group ) ) {
+			group = each.group;
+			studio::popup_group ( group );
+		}
+
+		studio::popup_item ( each.insert );
+	}
+}
+
+void workbench::inspector_language ( uint64_t field_id, draw::rect area ) {
+	int32_t picked = -1;
+	bool open = studio::popup_now.open && studio::popup_now.owner == field_id;
+
+	inspector_now.language_anchor = area;
+	inspector_now.language_field = field_id;
+
+	if ( open ) {
+		studio::popup_now.anchor = area;
+		draw::fill_round ( *studio::stage_now.target, area, studio::px ( studio::radius_control ), studio::ink ( studio::tone::RAISED ) );
+	}
+
+	if ( studio::button ( studio::stage_id ( "language", field_id ), area, "fx", studio::button_kind::QUIET ) && !open )
+		inspector_language_open ( field_id, area );
+
+	if ( !studio::popup_take ( field_id, picked ) || picked < 0 || picked >= anim::language_item_count )
+		return;
+
+	inspector_insert ( anim::language_items [ picked ].insert );
+	studio::stage_now.focus = field_id;
 }
 
 void workbench::inspector_fact ( draw::rect row, const char* name, const char* value ) {

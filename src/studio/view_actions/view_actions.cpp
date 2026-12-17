@@ -1,6 +1,8 @@
 #include "studio/view_actions/view_actions.h"
 #include "studio/panel_actions/panel_actions.h"
 #include "studio/scripts_actions/scripts_actions.h"
+#include "studio/expression_actions/expression_actions.h"
+#include "studio/script_folders/script_folders.h"
 #include "studio/preview_actions/preview_actions.h"
 #include "studio/viewer_actions/viewer_actions.h"
 #include "studio/info_actions/info_actions.h"
@@ -573,6 +575,8 @@ void studio::view_actions_add ( ) {
 	actions::with_text ( actions::registry_add ( "view_workspace", "Go to workspace", "Window", "Shows one of the workspaces: edit, motion, color, audio, text, track or deliver.", view_workspace, false ), "name", true, "Workspace name" );
 	panel_actions_add ( );
 	scripts_actions_add ( );
+	expression_actions_add ( );
+	script_folders_actions_add ( );
 	preview_actions_add ( );
 	viewer_actions_add ( );
 	info_actions_add ( );

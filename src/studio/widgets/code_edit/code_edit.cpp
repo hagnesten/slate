@@ -4,6 +4,7 @@
 #include "studio/theme/theme.h"
 #include "host/clipboard/clipboard.h"
 #include "draw/type/type.h"
+#include "draw/strokes/strokes.h"
 #include "base/strings/strings.h"
 #include "base/text/text.h"
 #include "base/math/math.h"
@@ -535,6 +536,28 @@ bool studio::code_type ( code_text& into, int32_t page ) {
 	return changed;
 }
 
+bool studio::code_breaks_at ( const code_text& text, int32_t line ) {
+	for ( int32_t each : text.breaks )
+		if ( each == line )
+			return true;
+
+	return false;
+}
+
+void studio::code_break_toggle ( code_text& text, int32_t line ) {
+	for ( int32_t i = 0; i < text.breaks.count ( ); i++ ) {
+		if ( text.breaks [ i ] == line ) {
+			text.breaks.remove_at ( i );
+			text.toggled = line;
+
+			return;
+		}
+	}
+
+	text.breaks.push ( line );
+	text.toggled = line;
+}
+
 bool studio::code_edit ( uint64_t id, draw::rect area, code_text& text ) {
 	if ( !stage_now.target )
 		return false;
@@ -545,16 +568,26 @@ bool studio::code_edit ( uint64_t id, draw::rect area, code_text& text ) {
 	float cell = draw::type_measure ( "M", draw::type_role::CODE, scale_now );
 	int32_t lines = code_line_count ( text );
 	int32_t digits = lines < 100 ? 2 : lines < 1000 ? 3 : lines < 10000 ? 4 : 5;
-	float gutter = base::round ( cell * static_cast < float > ( digits ) + px ( 20.0f ) );
+	float dots = text.breakable ? px ( 14.0f ) : 0.0f;
+	float gutter = base::round ( cell * static_cast < float > ( digits ) + px ( 20.0f ) + dots );
 	draw::rect inner { area.x + gutter, area.y + px ( 4.0f ), area.w - gutter - px ( 8.0f ), area.h - px ( 8.0f ) };
+	draw::rect margin { area.x, area.y, gutter - px ( 4.0f ), area.h };
 	int32_t page = base::most ( static_cast < int32_t > ( inner.h / row ) - 1, 1 );
 	bool focused = stage_now.focus == id;
 	bool changed = false;
 	const pointer& mouse = stage_now.mouse;
+	bool in_margin = text.breakable && stage_over ( margin );
 
 	code_get ( text );
 
-	if ( stage_drag ( id, area ) ) {
+	if ( text.breakable && stage_pressed ( stage_id ( "breaks", id ), margin ) ) {
+		int32_t line = static_cast < int32_t > ( base::floor ( ( mouse.y - inner.y + text.scroll ) / row ) );
+
+		if ( line >= 0 && line < lines )
+			code_break_toggle ( text, line + 1 );
+	}
+
+	if ( !in_margin && stage_drag ( id, area ) ) {
 		int32_t line = base::clamp ( static_cast < int32_t > ( base::floor ( ( mouse.y - inner.y + text.scroll ) / row ) ), 0, lines - 1 );
 		int32_t column = static_cast < int32_t > ( base::round ( ( mouse.x - inner.x + text.across ) / cell ) );
 		int32_t at = code_at_column ( text, code_line_place ( text, line ), base::most ( column, 0 ) );
@@ -655,7 +688,9 @@ bool studio::code_edit ( uint64_t id, draw::rect area, code_text& text ) {
 
 		draw::rect strip { area.x, y, area.w, row };
 
-		if ( text.marked == line + 1 )
+		if ( text.paused == line + 1 )
+			draw::fill ( target, strip, ink ( tone::WARN, 0.2f ) );
+		else if ( text.marked == line + 1 )
 			draw::fill ( target, strip, ink ( tone::RECORD, 0.16f ) );
 		else if ( focused && line == caret_line && low == high )
 			draw::fill ( target, strip, ink ( tone::HOVER, 0.6f ) );
@@ -664,6 +699,13 @@ bool studio::code_edit ( uint64_t id, draw::rect area, code_text& text ) {
 
 		number.number ( line + 1 );
 		target.clip = draw::overlap ( kept, area );
+
+		if ( text.breakable && code_breaks_at ( text, line + 1 ) )
+			draw::fill_round ( target, draw::rect { area.x + px ( 5.0f ), y + row * 0.5f - px ( 4.0f ), px ( 8.0f ), px ( 8.0f ) }, px ( 4.0f ), ink ( tone::RECORD ) );
+
+		if ( text.paused == line + 1 )
+			draw::triangle ( target, area.x + px ( 4.0f ), y + row * 0.5f - px ( 5.0f ), area.x + px ( 4.0f ), y + row * 0.5f + px ( 5.0f ), area.x + px ( 12.0f ), y + row * 0.5f, ink ( tone::WARN ) );
+
 		draw::type_draw ( target, number.get ( ), draw::type_role::CODE, area.x + gutter - px ( 12.0f ) - draw::type_measure ( number.get ( ), draw::type_role::CODE, scale_now ), y + row * 0.5f, ink ( text.marked == line + 1 ? tone::RECORD : line == caret_line && focused ? tone::INK_SOFT : tone::INK_FAINT ), scale_now );
 		target.clip = draw::overlap ( kept, draw::rect { inner.x - px ( 2.0f ), area.y, inner.w + px ( 6.0f ), area.h } );
 

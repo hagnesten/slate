@@ -65,6 +65,13 @@ namespace script {
 
 	constexpr int32_t code_in_place = 0x100;
 
+	struct local_span {
+		base::text name;
+		int32_t slot = 0;
+		int32_t from = 0;
+		int32_t to = -1;
+	};
+
 	struct proto {
 		base::text name;
 		int32_t params = 0;
@@ -88,6 +95,8 @@ namespace script {
 		base::list < value > constants;
 		base::list < int32_t > up_local;
 		base::list < int32_t > up_index;
+		base::list < base::text > up_names;
+		base::list < local_span > spans;
 	};
 
 	struct program {
