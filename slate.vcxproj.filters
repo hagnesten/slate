@@ -1675,6 +1675,9 @@
     <Filter Include="src\script\py_modules\py_textio">
       <UniqueIdentifier>{2015717F-55EE-4874-8506-4ED3A4C4CA11}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_modules\py_toolkit">
+      <UniqueIdentifier>{B6AF8874-36CA-46B3-B299-07EBEFE77B74}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
     </Filter>
@@ -3437,6 +3440,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_textio\py_textio.cpp">
       <Filter>src\script\py_modules\py_textio</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_toolkit\py_toolkit.cpp">
+      <Filter>src\script\py_modules\py_toolkit</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5306,6 +5312,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_textio\py_textio.h">
       <Filter>src\script\py_modules\py_textio</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_toolkit\py_toolkit.h">
+      <Filter>src\script\py_modules\py_toolkit</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

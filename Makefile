@@ -526,6 +526,7 @@ SOURCES = \
 	src/script/py_modules/py_typing/py_typing.cpp \
 	src/script/py_modules/py_dataclasses/py_dataclasses.cpp \
 	src/script/py_modules/py_textio/py_textio.cpp \
+	src/script/py_modules/py_toolkit/py_toolkit.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1151,6 +1152,7 @@ HEADERS = \
 	src/script/py_modules/py_typing/py_typing.h \
 	src/script/py_modules/py_dataclasses/py_dataclasses.h \
 	src/script/py_modules/py_textio/py_textio.h \
+	src/script/py_modules/py_toolkit/py_toolkit.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

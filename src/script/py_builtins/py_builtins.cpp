@@ -3,6 +3,7 @@
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
 #include "script/py_bigint/py_bigint.h"
+#include "script/js_bigint/js_bigint.h"
 #include "script/py_text/py_text.h"
 #include "script/py_extras/py_extras.h"
 #include "script/py_numbers/py_numbers.h"
@@ -631,9 +632,11 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 	while ( spec [ at ] >= '0' && spec [ at ] <= '9' )
 		width = width * 10 + ( spec [ at++ ] - '0' );
 
+	char separator = ',';
+
 	if ( spec [ at ] == ',' || spec [ at ] == '_' ) {
 		grouping = true;
-		at++;
+		separator = spec [ at++ ];
 	}
 
 	if ( spec [ at ] == '.' ) {
@@ -657,7 +660,7 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 
 	base::writer body;
 	bool negative = false;
-	bool number = one.type == kind::INT || one.type == kind::REAL || one.type == kind::BOOL;
+	bool number = one.type == kind::INT || one.type == kind::BIG || one.type == kind::REAL || one.type == kind::BOOL;
 
 	if ( one.type == kind::TEXT || ( !number && type == 0 ) ) {
 		if ( type != 0 && type != 's' )
@@ -676,11 +679,25 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 		if ( !align )
 			align = '<';
 	} else if ( number ) {
-		double real = as_real ( one );
+		double real = one.type == kind::BIG ? 0.0 : as_real ( one );
 		bool whole = one.type != kind::REAL;
 
 		if ( type == 0 )
 			type = whole ? 'd' : ( precision >= 0 ? 'g' : 0 );
+
+		if ( grouping && ( type == 'n' || ( separator == ',' && ( type == 'x' || type == 'X' || type == 'b' || type == 'o' ) ) ) ) {
+			base::writer text;
+
+			text.add ( "Cannot specify '" ).letter ( separator ).add ( "' with '" ).letter ( type ).add ( "'." );
+
+			return vm_raise ( m, "ValueError", text.get ( ) );
+		}
+
+		if ( type == 'n' )
+			type = whole ? 'd' : 'g';
+
+		if ( one.type == kind::BIG && base::find ( "eEfFgGn%", base::text ( &type, 1 ).get ( ) ) >= 0 && !py_big_real ( m, one, real ) )
+			return false;
 
 		if ( ( type == 'd' || type == 'x' || type == 'X' || type == 'b' || type == 'o' || type == 'c' ) && !whole ) {
 			base::writer text;
@@ -690,7 +707,7 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 			return vm_raise ( m, "ValueError", text.get ( ) );
 		}
 
-		negative = real < 0.0 || ( whole && one.type == kind::INT && one.whole < 0 );
+		negative = real < 0.0 || ( whole && one.type == kind::INT && one.whole < 0 ) || ( one.type == kind::BIG && one.flag );
 
 		if ( negative )
 			real = -real;
@@ -699,29 +716,50 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 			uint64_t value = one.type == kind::BOOL ? ( one.flag ? 1 : 0 ) : static_cast < uint64_t > ( one.whole < 0 ? -( one.whole + 1 ) : one.whole ) + ( one.whole < 0 ? 1u : 0u );
 			base::writer digits;
 
-			digits.number ( static_cast < int64_t > ( value ) );
+			if ( one.type == kind::BIG )
+				base::big_write ( false, one.ref->digits, digits );
+			else
+				digits.number ( static_cast < int64_t > ( value ) );
 
 			for ( int32_t i = 0; i < digits.size ( ); i++ ) {
 				if ( grouping && i > 0 && ( digits.size ( ) - i ) % 3 == 0 )
-					body.letter ( ',' );
+					body.letter ( separator );
 
 				body.letter ( digits.get ( ) [ i ] );
 			}
 		} else if ( type == 'x' || type == 'X' || type == 'b' || type == 'o' ) {
-			uint64_t value = static_cast < uint64_t > ( one.whole < 0 ? -one.whole : one.whole );
+			uint64_t value = one.type == kind::BOOL ? ( one.flag ? 1u : 0u ) : static_cast < uint64_t > ( one.whole < 0 ? -one.whole : one.whole );
 			int32_t radix = type == 'b' ? 2 : type == 'o' ? 8 : 16;
-			char digits [ 70 ];
-			int32_t count = 0;
+			base::writer digits;
 
-			do {
-				uint64_t digit = value % static_cast < uint64_t > ( radix );
+			if ( one.type == kind::BIG ) {
+				base::writer raw;
 
-				digits [ count++ ] = static_cast < char > ( digit < 10 ? '0' + digit : ( type == 'X' ? 'A' : 'a' ) + digit - 10 );
-				value /= static_cast < uint64_t > ( radix );
-			} while ( value > 0 );
+				js_big_text ( one, radix, raw );
 
-			while ( count > 0 )
-				body.letter ( digits [ --count ] );
+				for ( int32_t i = one.flag ? 1 : 0; i < raw.size ( ); i++ )
+					digits.letter ( type == 'X' && raw.get ( ) [ i ] >= 'a' ? static_cast < char > ( raw.get ( ) [ i ] - 32 ) : raw.get ( ) [ i ] );
+			} else {
+				char reversed [ 70 ];
+				int32_t count = 0;
+
+				do {
+					uint64_t digit = value % static_cast < uint64_t > ( radix );
+
+					reversed [ count++ ] = static_cast < char > ( digit < 10 ? '0' + digit : ( type == 'X' ? 'A' : 'a' ) + digit - 10 );
+					value /= static_cast < uint64_t > ( radix );
+				} while ( value > 0 );
+
+				while ( count > 0 )
+					digits.letter ( reversed [ --count ] );
+			}
+
+			for ( int32_t i = 0; i < digits.size ( ); i++ ) {
+				if ( grouping && i > 0 && ( digits.size ( ) - i ) % 4 == 0 )
+					body.letter ( separator );
+
+				body.letter ( digits.get ( ) [ i ] );
+			}
 
 			if ( alternate )
 				prefix = type == 'x' ? "0x" : type == 'X' ? "0X" : type == 'o' ? "0o" : "0b";
@@ -743,7 +781,7 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 
 			for ( int32_t i = 0; i < digits.size ( ); i++ ) {
 				if ( grouping && i > 0 && i < whole_size && ( whole_size - i ) % 3 == 0 )
-					body.letter ( ',' );
+					body.letter ( separator );
 
 				body.letter ( text [ i ] );
 			}
@@ -1222,7 +1260,7 @@ bool script::py_percent ( machine& m, const value& pattern, const value& given, 
 			}
 		}
 
-		bool number = item.type == kind::INT || item.type == kind::REAL || item.type == kind::BOOL;
+		bool number = item.type == kind::INT || item.type == kind::BIG || item.type == kind::REAL || item.type == kind::BOOL;
 
 		if ( conversion == 'c' ) {
 			if ( item.type == kind::INT ) {

@@ -18,10 +18,11 @@
 #include "script/py_modules/py_typing/py_typing.h"
 #include "script/py_modules/py_dataclasses/py_dataclasses.h"
 #include "script/py_modules/py_textio/py_textio.h"
+#include "script/py_modules/py_toolkit/py_toolkit.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 33 ] = {
+	const py_module_source known [ 40 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -54,7 +55,14 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "textwrap", "", py_textwrap_source },
 		{ "statistics", "", py_statistics_source },
 		{ "re", "", py_re_source_text },
-		{ "enum", "", py_enum_source }
+		{ "enum", "", py_enum_source },
+		{ "types", "", py_types_source },
+		{ "numbers", "abc", py_numbers_source },
+		{ "keyword", "", py_keyword_source },
+		{ "fnmatch", "re,os", py_fnmatch_source },
+		{ "shlex", "re", py_shlex_source },
+		{ "fractions", "numbers", py_fractions_source },
+		{ "uuid", "hashlib,os,time", py_uuid_source }
 	};
 
 	for ( const py_module_source& each : known ) {

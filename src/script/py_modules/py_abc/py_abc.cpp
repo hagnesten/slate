@@ -27,6 +27,11 @@ def __load_abc():
                         found.append(key)
             cls.__abstractmethods__ = frozenset(found)
             cls._abc_registry = []
+            cls._abc_children = []
+            for base in bases:
+                children = getattr(base, "_abc_children", None)
+                if children is not None:
+                    children.append(cls)
             return cls
         def __call__(cls, *args, **kwargs):
             missing = sorted(cls.__abstractmethods__)
@@ -54,6 +59,9 @@ def __load_abc():
                     return bool(answer)
             for registered in cls._abc_registry:
                 if registered is subclass or issubclass(subclass, registered):
+                    return True
+            for child in cls._abc_children:
+                if issubclass(subclass, child):
                     return True
             return False
     class ABC(metaclass=ABCMeta):

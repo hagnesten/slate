@@ -557,6 +557,25 @@ bool proof::python_runs_contextlib_io_json ( ) {
 	return ok;
 }
 
+bool proof::python_runs_small_modules ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	base::writer source;
+
+	source.add ( "import types, numbers, keyword, fnmatch, shlex, fractions, uuid\nfrom fractions import Fraction\nns = types.SimpleNamespace(a=1, b=\"x\")\nns.c = 3\nprint(ns, ns.a, ns == types.SimpleNamespace(a=1, b=\"x\", c=3), vars(ns))\nproxy = types.MappingProxyType({\"k\": 1})\nprint(proxy[\"k\"], len(proxy), list(proxy), \"k\" in proxy)\n" );
+	source.add ( "def f():\n    pass\nprint(isinstance(f, types.FunctionType), isinstance(len, types.BuiltinFunctionType), isinstance((x for x in []), types.GeneratorType), types.NoneType is type(None))\nprint(isinstance(3, numbers.Number), isinstance(3, numbers.Integral), isinstance(2.5, numbers.Real), isinstance(2.5, numbers.Integral), isinstance(Fraction(1, 2), numbers.Rational), isinstance(\"x\", numbers.Number))\n" );
+	source.add ( "print(keyword.iskeyword(\"for\"), keyword.iskeyword(\"match\"), keyword.issoftkeyword(\"match\"), len(keyword.kwlist), keyword.kwlist[:4])\nprint(fnmatch.fnmatch(\"clip.mov\", \"*.mov\"), fnmatch.fnmatchcase(\"Clip.MOV\", \"*.mov\"), fnmatch.filter([\"a.py\", \"b.txt\", \"c.py\"], \"*.py\"), fnmatch.translate(\"*.py\"), fnmatch.fnmatch(\"x1\", \"x[0-9]\"), fnmatch.fnmatch(\"x!\", \"x[!a-z]\"))\n" );
+	source.add ( "print(shlex.split('one \"two three\" four\\\\ five \\'six\\''), shlex.quote(\"a b\"), shlex.quote(\"safe\"), shlex.join([\"a\", \"b c\"]), shlex.split(\"a # comment\", comments=True))\na = Fraction(3, 4)\nb = Fraction(\"1/3\")\nprint(a, repr(b), a + b, a - b, a * b, a / b, a ** 2, -a, abs(Fraction(-1, 2)), a < b, a == Fraction(6, 8), a == 0.75, float(a), int(Fraction(7, 2)), round(Fraction(7, 2)), Fraction(0.5), Fraction(1.1).limit_denominator(10), a.numerator, a.denominator, Fraction(5), Fraction(\"2.5\"), a + 1, 1 + a, a * 0.5, hash(Fraction(1, 2)) == hash(0.5), Fraction(-3, -6), Fraction(1, 3) // Fraction(1, 6), Fraction(5, 3) % 1, divmod(Fraction(7, 2), 1), str(Fraction(3, 1)), a.as_integer_ratio(), Fraction(1, 3).is_integer())\n" );
+	source.add ( "try:\n    Fraction(1, 0)\nexcept ZeroDivisionError as error:\n    print(error)\nu = uuid.UUID(\"12345678-1234-5678-1234-567812345678\")\nprint(u, repr(u), u.hex, u.version, u.int, str(uuid.UUID(bytes=b\"\\x00\" * 16)), uuid.uuid5(uuid.NAMESPACE_DNS, \"python.org\"), uuid.uuid3(uuid.NAMESPACE_URL, \"x\"), len(str(uuid.uuid4())), uuid.uuid4().version, u == uuid.UUID(u.hex), u.bytes[:4], uuid.UUID(int=255))\n" );
+	source.add ( "x = 0x12345678123456781234567812345678\nprint(\"%032x\" % x, \"%x\" % -x, \"%X\" % x, \"%o\" % x, \"%d\" % x, \"%+d\" % x, \"%40d\" % -x)\nprint(format(x, \"032x\"), format(x, \",\"), format(-x, \"_\"), format(x, \"#x\"), format(x, \"#b\")[:12], format(x, \"e\"), format(x, \".3f\")[-8:], format(x, \">50\"), f\"{x:x}\", f\"{-x:X}\")\nprint(\"%032x\" % 255, \"%5.2f\" % x, \"{:g}\".format(x), format(2**64, \"n\"), format(True, \"x\"))\n" );
+	source.add ( "print(format(1234567, \"_\"), format(255, \"_x\"), format(65535, \"_b\"), format(1234.5, \"_.2f\"), format(1.5, \"n\"), format(12345, \"n\"))\nfor spec in (\",x\", \",n\", \"_n\"):\n    try:\n        format(255, spec)\n    except ValueError as error:\n        print(error)" );
+	ok = py_gives ( source.get ( ), "namespace(a=1, b='x', c=3) 1 True {'a': 1, 'b': 'x', 'c': 3}\n1 1 ['k'] True\nTrue True True True\nTrue True True False True False\nTrue False True 35 ['False', 'None', 'True', 'and']\nTrue False ['a.py', 'c.py'] (?s:.*\\.py)\\z True True\n['one', 'two three', 'four five', 'six'] 'a b' safe a 'b c' ['a']\n3/4 Fraction(1, 3) 13/12 5/12 1/4 9/4 9/16 -3/4 1/2 False True True 0.75 3 4 1/2 11/10 3 4 5 5/2 7/4 7/4 0.375 True 1/2 2 2/3 (3, Fraction(1, 2)) 3 (3, 4) False\nFraction(1, 0)\n12345678-1234-5678-1234-567812345678 UUID('12345678-1234-5678-1234-567812345678') 12345678123456781234567812345678 None 24197857161011715162171839636988778104 00000000-0000-0000-0000-000000000000 886313e1-3b8a-5372-9b90-0c9aee199e5d 60a7f89c-e446-309c-8b4f-460bfdfd0dee 36 4 True b'\\x124Vx' 00000000-0000-0000-0000-0000000000ff\n12345678123456781234567812345678 -12345678123456781234567812345678 12345678123456781234567812345678 221505317004432126360110642547402215053170 24197857161011715162171839636988778104 +24197857161011715162171839636988778104  -24197857161011715162171839636988778104\n12345678123456781234567812345678 24,197,857,161,011,715,162,171,839,636,988,778,104 -24_197_857_161_011_715_162_171_839_636_988_778_104 0x12345678123456781234567812345678 0b1001000110 2.419786e+37 3072.000             24197857161011715162171839636988778104 12345678123456781234567812345678 -12345678123456781234567812345678\n000000000000000000000000000000ff 24197857161011712947250782326669443072.00 2.41979e+37 18446744073709551616 1\n1_234_567 ff 1111_1111_1111_1111 1_234.50 1.5 12345\nCannot specify ',' with 'x'.\nCannot specify ',' with 'n'.\nCannot specify '_' with 'n'.\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

@@ -49,6 +49,8 @@ namespace proof {
 
 	bool python_runs_contextlib_io_json ( );
 
+	bool python_runs_small_modules ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );
