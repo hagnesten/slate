@@ -41,5 +41,7 @@ namespace studio {
 
 	void keymap_adopt ( actions::action& one );
 
+	void keymap_keep_absent ( base::json& list );
+
 	bool keymap_store ( );
 }

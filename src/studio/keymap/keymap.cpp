@@ -226,6 +226,30 @@ void studio::keymap_adopt ( actions::action& one ) {
 	keymap_apply ( one.name );
 }
 
+void studio::keymap_keep_absent ( base::json& list ) {
+	base::writer path;
+	base::list < uint8_t > file;
+	base::json whole;
+
+	keymap_file ( path );
+
+	if ( !host::read_file ( path.get ( ), file ) || !base::json_parse ( reinterpret_cast < const char* > ( file.data ( ) ), file.count ( ), whole ) )
+		return;
+
+	const base::json* saved = base::json_find ( whole, "shortcuts" );
+
+	for ( int32_t i = 0; saved && saved->kind == base::json_kind::OBJECT && i < saved->keys.count ( ); i++ ) {
+		const char* name = saved->keys [ i ].get ( );
+		bool present = false;
+
+		for ( const actions::action& each : actions::registry_now )
+			present = present || base::equal ( each.name, name );
+
+		if ( !present && saved->items [ i ].kind == base::json_kind::STRING )
+			base::json_put ( list, name, saved->items [ i ].string.get ( ) );
+	}
+}
+
 bool studio::keymap_store ( ) {
 	base::json whole;
 	base::json list;
@@ -248,6 +272,7 @@ bool studio::keymap_store ( ) {
 			base::json_put ( list, each.name, each.keys ? each.keys : "" );
 	}
 
+	keymap_keep_absent ( list );
 	base::json_set ( whole, "shortcuts" ) = list;
 	base::json_write ( whole, text );
 	host::make_folder ( keymap_now.folder.get ( ) );

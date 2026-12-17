@@ -82,7 +82,7 @@ Every way of running a command goes through the same path:
 | From | How |
 | --- | --- |
 | Menu | Edit > Plugins > the command's name |
-| Hotkey | The keys from the descriptor; change them like any other shortcut with `shortcut_set action=plugin_run_say_hello keys=...` or the Shortcuts panel |
+| Hotkey | The keys from the descriptor; change them like any other shortcut with `shortcut_set action=plugin_run_say_hello keys=...` or the Shortcuts panel. The change is saved with the other shortcuts and kept while the plugin is not installed, so it comes back with the plugin |
 | Finder | Ctrl+F and the command's name |
 | Plugins panel | Choose the plugin and press Run |
 | Script | `plugin_run name="Say Hello" arg="some text"` or `plugin_run_say_hello arg="some text"` |
@@ -120,7 +120,7 @@ The self-test `plugin_commands_run_unload_and_reload` builds them as `.dll` or `
 
 - scanning the folder loads hello and run_once by their `.dll` or `.so` names, skips the plain library as "not a Slate plugin", the text file as "not a shared library" and decline as "declined to load", and lists none of them as failed;
 - hello sits in Edit > Plugins with Ctrl+Shift+H, which `shortcut_list` shows with that default, and is asleep until its first run;
-- without a composition hello is refused; with one, `plugin_run name="Hello Slate" arg=world` loads it, adds the layer Hello, world as one undo step, and one undo removes it; with the option `hello` set to Howdy, `plugin_run_hello_slate arg=again` adds Howdy, again; pressing Ctrl+Shift+H in the window adds Hello, world;
+- without a composition hello is refused; with one, `plugin_run name="Hello Slate" arg=world` loads it, adds the layer Hello, world as one undo step, and one undo removes it; with the option `hello` set to Howdy, `plugin_run_hello_slate arg=again` adds Howdy, again; pressing Ctrl+Shift+H in the window adds Hello, world; moving the hotkey to Ctrl+Shift+J saves it next to a saved shortcut of a plugin that is not loaded, which is kept, and the move survives reading the file again;
 - run_once is unloaded after its run (its `term` is logged), and the next run loads it again, logs its `init` and counts run 1 again, leaving no undo step;
 - with the option `decline` set to load, decline loads and its command appears;
 - the crash plugin's hidden command crashes in `run`, the crash is caught, the plugin is turned off and no undo step is left open;

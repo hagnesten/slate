@@ -175,6 +175,25 @@ bool proof::plugin_commands_run_unload_and_reload ( ) {
 	studio::motion_shared = motion;
 	studio::frame_now = kept;
 
+	const char* saved_keys = "{\"slate_shortcuts\": 1, \"shortcuts\": {\"plugin_run_not_loaded\": \"Ctrl+Shift+9\"}}";
+	base::list < uint8_t > keys_file;
+
+	host::make_folder ( "build/plugin_keymap" );
+	host::write_file ( "build/plugin_keymap/shortcuts.json", saved_keys, base::length ( saved_keys ) );
+	studio::keymap_open ( "build/plugin_keymap" );
+
+	bool rekeyed = actions::script_run ( "shortcut_set action=plugin_run_hello_slate keys=Ctrl+Shift+J", out ) == 0 && host::read_file ( "build/plugin_keymap/shortcuts.json", keys_file );
+
+	keys_file.push ( 0 );
+	rekeyed = rekeyed && base::find ( reinterpret_cast < const char* > ( keys_file.data ( ) ), "plugin_run_not_loaded" ) >= 0 && base::find ( reinterpret_cast < const char* > ( keys_file.data ( ) ), "Ctrl+Shift+J" ) >= 0;
+	studio::keymap_open ( "build/plugin_keymap" );
+	hello_action = plugins::menu_action ( "plugin_run_hello_slate" );
+	rekeyed = rekeyed && hello_action && base::equal ( hello_action->keys, "Ctrl+Shift+J" ) && actions::script_run ( "shortcut_reset action=plugin_run_hello_slate", out ) == 0 && base::equal ( hello_action->keys, "Ctrl+Shift+H" );
+	hotkey = hotkey && rekeyed;
+	host::remove_file ( "build/plugin_keymap/shortcuts.json" );
+	host::remove_folder ( "build/plugin_keymap" );
+	studio::keymap_now.open = false;
+
 	steps = comp::history_now.past.count ( );
 
 	bool once_first = command_call ( "plugin_run", "{\"name\": \"Run Once\"}", result, error ) && command_said ( result, "run 1 since loading" ) && base::json_flag ( result, "unloaded", false ) && !base::json_flag ( result, "woke", true );
