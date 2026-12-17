@@ -482,6 +482,8 @@
     <ClCompile Include="src\script\py_text\py_text.cpp" />
     <ClCompile Include="src\script\py_extras\py_extras.cpp" />
     <ClCompile Include="src\script\py_numbers\py_numbers.cpp" />
+    <ClCompile Include="src\script\py_codecs\py_codecs.cpp" />
+    <ClCompile Include="src\script\py_bytes\py_bytes.cpp" />
     <ClCompile Include="src\script\py_twister\py_twister.cpp" />
     <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
@@ -1083,6 +1085,8 @@
     <ClInclude Include="src\script\py_text\py_text.h" />
     <ClInclude Include="src\script\py_extras\py_extras.h" />
     <ClInclude Include="src\script\py_numbers\py_numbers.h" />
+    <ClInclude Include="src\script\py_codecs\py_codecs.h" />
+    <ClInclude Include="src\script\py_bytes\py_bytes.h" />
     <ClInclude Include="src\script\py_twister\py_twister.h" />
     <ClInclude Include="src\script\py_number_methods\py_number_methods.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />

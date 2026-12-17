@@ -432,7 +432,7 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			return true;
 	}
 
-	if ( owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL ) {
+	if ( owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL || owner.type == kind::BYTES ) {
 		bool known = false;
 		py which = py_method_find ( owner, name, known );
 
@@ -460,6 +460,8 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			sample = make_int ( 0 );
 		else if ( kind_of == py::FLOAT )
 			sample = make_real ( 0.0 );
+		else if ( kind_of == py::BYTES_TYPE || kind_of == py::BYTEARRAY_TYPE )
+			sample = make_bytes ( *m.memory, "", 0, kind_of == py::BYTES_TYPE );
 
 		if ( kind_of == py::TUPLE )
 			sample.ref->frozen = true;

@@ -1582,6 +1582,12 @@
     <Filter Include="src\script\py_numbers">
       <UniqueIdentifier>{5E2B9D47-3C81-4A6F-B0D2-7F4E1C8A9B35}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_codecs">
+      <UniqueIdentifier>{88053E73-9D9B-4DB1-A197-A9CA2218D6FF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_bytes">
+      <UniqueIdentifier>{8F1FF71D-73F8-4A3D-BDDD-B44D82C9E618}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_twister">
       <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
     </Filter>
@@ -3272,6 +3278,12 @@
     </ClCompile>
     <ClCompile Include="src\script\py_numbers\py_numbers.cpp">
       <Filter>src\script\py_numbers</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_codecs\py_codecs.cpp">
+      <Filter>src\script\py_codecs</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_bytes\py_bytes.cpp">
+      <Filter>src\script\py_bytes</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_twister\py_twister.cpp">
       <Filter>src\script\py_twister</Filter>
@@ -5069,6 +5081,12 @@
     </ClInclude>
     <ClInclude Include="src\script\py_numbers\py_numbers.h">
       <Filter>src\script\py_numbers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_codecs\py_codecs.h">
+      <Filter>src\script\py_codecs</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_bytes\py_bytes.h">
+      <Filter>src\script\py_bytes</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_twister\py_twister.h">
       <Filter>src\script\py_twister</Filter>

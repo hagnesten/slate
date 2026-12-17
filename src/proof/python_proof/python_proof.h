@@ -25,6 +25,8 @@ namespace proof {
 
 	bool python_runs_random ( );
 
+	bool python_handles_bytes ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

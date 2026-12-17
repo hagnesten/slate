@@ -8,6 +8,7 @@
 #include "script/py_numbers/py_numbers.h"
 #include "script/py_number_methods/py_number_methods.h"
 #include "script/py_twister/py_twister.h"
+#include "script/py_bytes/py_bytes.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
@@ -15,7 +16,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -54,6 +55,8 @@ bool script::py_type_code ( py which ) {
 		case py::STATICMETHOD:
 		case py::CLASSMETHOD:
 		case py::PROPERTY:
+		case py::BYTES_TYPE:
+		case py::BYTEARRAY_TYPE:
 			return true;
 		default:
 			return false;
@@ -149,11 +152,20 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 		first = static_cast < int32_t > ( py::DICT_KEYS );
 		last = static_cast < int32_t > ( py::DICT_FROMKEYS );
 	} else if ( self.type == kind::INT || self.type == kind::BIG || self.type == kind::BOOL ) {
-		first = static_cast < int32_t > ( py::NUM_BIT_LENGTH );
+		first = static_cast < int32_t > ( py::NUM_TO_BYTES );
 		last = static_cast < int32_t > ( py::NUM_CONJUGATE );
 	} else if ( self.type == kind::REAL ) {
 		first = static_cast < int32_t > ( py::NUM_AS_INTEGER_RATIO );
 		last = static_cast < int32_t > ( py::NUM_FROMHEX );
+	} else if ( self.type == kind::BYTES ) {
+		first = static_cast < int32_t > ( py::BYTES_DECODE );
+		last = static_cast < int32_t > ( self.ref->frozen ? py::BYTES_MAKETRANS : py::BYTES_COPY );
+	}
+
+	if ( self.type == kind::TEXT && base::equal ( name, "encode" ) ) {
+		found = true;
+
+		return py::STR_ENCODE;
 	}
 
 	for ( int32_t i = first; i >= 0 && i <= last; i++ ) {
@@ -347,6 +359,13 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 
 	if ( from.type == kind::TEXT ) {
 		py_points_of ( *m.memory, from.ref->text.get ( ) ? from.ref->text.get ( ) : "", from.ref->text.size, out );
+
+		return true;
+	}
+
+	if ( from.type == kind::BYTES ) {
+		for ( int32_t i = 0; i < from.ref->text.size; i++ )
+			out.push ( make_int ( static_cast < uint8_t > ( from.ref->text.chars [ i ] ) ) );
 
 		return true;
 	}
@@ -896,7 +915,7 @@ bool script::py_format_method ( machine& m, py_args& given, value& out ) {
 bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 	const value& from = given.items [ 0 ];
 
-	if ( from.type != kind::LIST && from.type != kind::TEXT ) {
+	if ( from.type != kind::LIST && from.type != kind::TEXT && from.type != kind::BYTES ) {
 		base::writer text;
 
 		text.add ( "'" ).add ( type_name_in ( from, style::PYTHON ) ).add ( "' object is not subscriptable" );
@@ -909,7 +928,7 @@ bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 			return vm_raise ( m, "TypeError", "slice indices must be integers or None or have an __index__ method" );
 	}
 
-	const char* bytes = from.type == kind::TEXT && from.ref->text.get ( ) ? from.ref->text.get ( ) : "";
+	const char* bytes = ( from.type == kind::TEXT || from.type == kind::BYTES ) && from.ref->text.chars ? from.ref->text.chars : "";
 	bool plain = from.type != kind::TEXT || py_text_plain ( bytes, from.ref->text.size );
 	int64_t size = from.type == kind::LIST ? from.ref->items.count ( ) : plain ? from.ref->text.size : py_points ( bytes, from.ref->text.size );
 	int64_t step = given.items [ 3 ].type == kind::INT ? given.items [ 3 ].whole : 1;
@@ -934,13 +953,13 @@ bool script::py_slice_value ( machine& m, py_args& given, value& out ) {
 		stop = step > 0 ? size : -1;
 	}
 
-	if ( from.type == kind::TEXT && plain ) {
-		base::writer text;
+	if ( ( from.type == kind::TEXT && plain ) || from.type == kind::BYTES ) {
+		base::list < char > text;
 
 		for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
-			text.letter ( bytes [ i ] );
+			text.push ( bytes [ i ] );
 
-		out = py_new_text ( m, text );
+		out = from.type == kind::BYTES ? make_bytes ( *m.memory, text.data ( ), text.count ( ), from.ref->frozen ) : make_text ( *m.memory, text.data ( ), text.count ( ) );
 
 		return true;
 	}
@@ -2005,8 +2024,16 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 			return true;
 		}
 		case py::STR_ZFILL: {
-			if ( !py_need ( m, name, given, 2, 2 ) || given.items [ 1 ].type != kind::INT )
-				return m.failed ? false : vm_raise ( m, "TypeError", "zfill() needs an int width" );
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::INT ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) ).add ( "' object cannot be interpreted as an integer" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
 
 			int64_t pad = given.items [ 1 ].whole - py_points ( text, size );
 			int32_t start = size > 0 && ( text [ 0 ] == '-' || text [ 0 ] == '+' ) ? 1 : 0;
@@ -2510,7 +2537,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return true;
 			}
 
-			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : py::TYPE;
+			py found = one.type == kind::INT || one.type == kind::BIG ? py::INT : one.type == kind::BOOL ? py::BOOL : one.type == kind::REAL ? py::FLOAT : one.type == kind::TEXT ? py::STR : value_is_set ( one ) ? ( one.ref->frozen ? py::FROZENSET : py::SET ) : one.type == kind::MAP ? py::DICT : one.type == kind::LIST ? ( one.ref->frozen ? py::TUPLE : py::LIST ) : one.type == kind::BYTES ? ( one.ref->frozen ? py::BYTES_TYPE : py::BYTEARRAY_TYPE ) : py::TYPE;
 			const char* label = found == py::TYPE ? type_name_in ( one, style::PYTHON ) : py_names [ static_cast < int32_t > ( found ) ];
 
 			if ( one.type == kind::NATIVE )
@@ -2616,8 +2643,14 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::MATH_SQRT && which <= py::MATH_FMA )
 		return py_math ( m, which, given, out );
 
-	if ( which >= py::NUM_BIT_LENGTH && which <= py::NUM_FROMHEX )
+	if ( which >= py::NUM_TO_BYTES && which <= py::NUM_FROMHEX )
 		return py_number_method ( m, which, given, out );
+
+	if ( which >= py::STR_ENCODE && which <= py::BYTES_COPY )
+		return py_bytes_method ( m, which, given, out );
+
+	if ( which == py::BYTES_TYPE || which == py::BYTEARRAY_TYPE )
+		return py_bytes_make ( m, which, given, out );
 
 	if ( which >= py::ASCII && which <= py::FILE_EXISTS )
 		return py_extra_call ( m, which, given, out );
@@ -2676,6 +2709,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			if ( one.type == kind::TEXT )
 				out = make_int ( py_points ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size ) );
+			else if ( one.type == kind::BYTES )
+				out = make_int ( one.ref->text.size );
 			else if ( one.type == kind::LIST )
 				out = make_int ( one.ref->items.count ( ) );
 			else if ( one.type == kind::MAP )
@@ -3327,6 +3362,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 					found = found || ( one.type == kind::MAP && !value_is_set ( one ) );
 				else if ( wanted == py::SET || wanted == py::FROZENSET )
 					found = found || ( value_is_set ( one ) && one.ref->frozen == ( wanted == py::FROZENSET ) );
+				else if ( wanted == py::BYTES_TYPE || wanted == py::BYTEARRAY_TYPE )
+					found = found || ( one.type == kind::BYTES && one.ref->frozen == ( wanted == py::BYTES_TYPE ) );
 				else if ( wanted == py::TYPE ) {
 					const char* label = each.ref->text.get ( ) ? each.ref->text.get ( ) : "";
 

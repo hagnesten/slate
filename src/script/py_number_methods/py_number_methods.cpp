@@ -1,5 +1,6 @@
 #include "script/py_number_methods/py_number_methods.h"
 #include "script/py_numbers/py_numbers.h"
+#include "script/py_bytes/py_bytes.h"
 #include "base/bigint/bigint.h"
 #include "base/math/math.h"
 #include "base/writer/writer.h"
@@ -204,8 +205,143 @@ void script::py_number_attribute ( const value& owner, const char* name, value& 
 	}
 }
 
+bool script::py_int_bytes ( machine& m, py which, py_args& given, value& out ) {
+	bool making = which == py::NUM_FROM_BYTES;
+	int32_t first = making && given.unbound ? 0 : 1;
+	value order = given.count > first + 1 ? given.items [ first + 1 ] : py_keyword ( given, "byteorder" );
+	value sign = py_keyword ( given, "signed" );
+	bool little = false;
+	bool wants_sign = !vm_is_missing ( sign ) && truthy ( sign );
+
+	if ( making ) {
+		value source = given.count > first ? given.items [ first ] : py_keyword ( given, "bytes" );
+
+		order = given.count > first + 1 ? given.items [ first + 1 ] : py_keyword ( given, "byteorder" );
+
+		if ( !vm_is_missing ( order ) && ( order.type != kind::TEXT || ( !order.ref->text.is ( "little" ) && !order.ref->text.is ( "big" ) ) ) )
+			return vm_raise ( m, "ValueError", "byteorder must be either 'little' or 'big'" );
+
+		little = !vm_is_missing ( order ) && order.ref->text.is ( "little" );
+
+		base::list < char > data;
+
+		if ( vm_is_missing ( source ) )
+			return vm_raise ( m, "TypeError", "from_bytes() missing required argument 'bytes' (pos 1)" );
+
+		if ( source.type == kind::TEXT )
+			return vm_raise ( m, "TypeError", "cannot convert 'str' object to bytes" );
+
+		if ( !py_bytes_fill ( m, source, data ) )
+			return false;
+
+		int32_t size = data.count ( );
+		base::limbs digits;
+
+		for ( int32_t i = 0; i < size; i++ ) {
+			uint8_t byte = static_cast < uint8_t > ( data [ little ? i : size - 1 - i ] );
+
+			while ( digits.count ( ) <= i / 4 )
+				digits.push ( 0u );
+
+			digits [ i / 4 ] |= static_cast < uint32_t > ( byte ) << ( ( i % 4 ) * 8 );
+		}
+
+		base::big_trim ( digits );
+
+		bool negative = wants_sign && size > 0 && ( static_cast < uint8_t > ( data [ little ? size - 1 : 0 ] ) & 0x80 );
+
+		if ( negative ) {
+			base::limbs one;
+			base::limbs power;
+			base::limbs rest;
+			bool ignored = false;
+
+			base::big_from_whole ( 1, ignored, one );
+			base::big_shift_left ( one, static_cast < int64_t > ( size ) * 8, power );
+			base::big_subtract ( power, digits, rest );
+			digits = rest;
+		}
+
+		out = make_big ( *m.memory, negative, digits );
+
+		return true;
+	}
+
+	value self = given.items [ 0 ];
+	value length = given.count > 1 ? given.items [ 1 ] : py_keyword ( given, "length" );
+	int64_t size = vm_is_missing ( length ) ? 1 : length.type == kind::INT ? length.whole : -2;
+
+	if ( size == -2 ) {
+		base::writer text;
+
+		text.add ( "'" ).add ( type_name_in ( length, style::PYTHON ) ).add ( "' object cannot be interpreted as an integer" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
+
+	if ( size < 0 )
+		return vm_raise ( m, "ValueError", "length argument must be non-negative" );
+
+	if ( !vm_is_missing ( order ) && ( order.type != kind::TEXT || ( !order.ref->text.is ( "little" ) && !order.ref->text.is ( "big" ) ) ) )
+		return vm_raise ( m, "ValueError", "byteorder must be either 'little' or 'big'" );
+
+	little = !vm_is_missing ( order ) && order.ref->text.is ( "little" );
+
+	bool negative = false;
+	base::limbs digits;
+
+	py_whole_limbs ( self, negative, digits );
+	base::big_trim ( digits );
+
+	if ( negative && !wants_sign )
+		return vm_raise ( m, "OverflowError", "can't convert negative int to unsigned" );
+
+	int64_t bits = base::big_bit_length ( digits );
+	bool power = bits > 0 && !base::big_any_below ( digits, bits - 1 );
+	bool fits = !wants_sign ? bits <= size * 8 : negative ? ( bits <= size * 8 - 1 || ( bits == size * 8 && power ) ) : bits <= size * 8 - 1;
+
+	if ( !fits || size > 1 << 28 )
+		return vm_raise ( m, "OverflowError", "int too big to convert" );
+
+	base::list < char > data;
+
+	for ( int64_t i = 0; i < size; i++ ) {
+		int64_t limb = i / 4;
+		uint32_t word = limb < digits.count ( ) ? digits [ static_cast < int32_t > ( limb ) ] : 0u;
+
+		data.push ( static_cast < char > ( ( word >> ( ( i % 4 ) * 8 ) ) & 0xFF ) );
+	}
+
+	if ( negative ) {
+		int32_t carry = 1;
+
+		for ( int32_t i = 0; i < data.count ( ); i++ ) {
+			int32_t flipped = ( ~static_cast < uint8_t > ( data [ i ] ) & 0xFF ) + carry;
+
+			data [ i ] = static_cast < char > ( flipped & 0xFF );
+			carry = flipped >> 8;
+		}
+	}
+
+	if ( !little ) {
+		for ( int32_t i = 0; i < data.count ( ) / 2; i++ ) {
+			char swap = data [ i ];
+
+			data [ i ] = data [ data.count ( ) - 1 - i ];
+			data [ data.count ( ) - 1 - i ] = swap;
+		}
+	}
+
+	out = make_bytes ( *m.memory, data.data ( ), data.count ( ), true );
+
+	return true;
+}
+
 bool script::py_number_method ( machine& m, py which, py_args& given, value& out ) {
 	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+
+	if ( which == py::NUM_TO_BYTES || which == py::NUM_FROM_BYTES )
+		return py_int_bytes ( m, which, given, out );
 
 	if ( which == py::NUM_FROMHEX ) {
 		int32_t first = given.unbound ? 0 : 1;

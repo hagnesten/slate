@@ -4,6 +4,8 @@
 #include "base/text/text.h"
 
 namespace script {
+	constexpr int64_t text_bytes_mark = 16;
+
 	enum class node_kind : int32_t {
 		INT,
 		REAL,

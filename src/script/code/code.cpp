@@ -20,7 +20,7 @@ int32_t script::code_constant ( proto& into, const value& item ) {
 	for ( int32_t i = 0; i < into.constants.count ( ); i++ ) {
 		const value& each = into.constants [ i ];
 
-		if ( each.type == item.type && ( ( item.type == kind::INT && each.whole == item.whole && each.flag == item.flag ) || ( item.type == kind::REAL && each.real == item.real ) || ( item.type == kind::TEXT && same ( each, item ) ) ) )
+		if ( each.type == item.type && ( ( item.type == kind::INT && each.whole == item.whole && each.flag == item.flag ) || ( item.type == kind::REAL && each.real == item.real ) || ( ( item.type == kind::TEXT || item.type == kind::BYTES ) && same ( each, item ) ) ) )
 			return i;
 	}
 

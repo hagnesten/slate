@@ -9,13 +9,14 @@
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
 #include "script/py_bigint/py_bigint.h"
+#include "script/py_bytes/py_bytes.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError", "EOFError", "FileExistsError" };
+const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError", "EOFError", "FileExistsError", "UnicodeError", "UnicodeEncodeError", "UnicodeDecodeError", "MemoryError", "PermissionError", "IsADirectoryError", "NotADirectoryError", "BufferError", "SystemExit", "KeyboardInterrupt", "Warning", "UserWarning", "DeprecationWarning", "RuntimeWarning", "SyntaxError", "IndentationError", "UnicodeTranslateError", "FloatingPointError", "ConnectionError" };
 
-const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24, 1, 24 };
+const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24, 1, 24, 9, 29, 29, 1, 24, 24, 24, 1, 0, 0, 1, 39, 39, 39, 1, 43, 29, 3, 24 };
 
 bool script::error_matches ( const char* have, const char* wanted ) {
 	int32_t at = -1;
@@ -498,6 +499,9 @@ bool script::vm_contains ( machine& m, const value& where, const value& item, bo
 		return true;
 	}
 
+	if ( where.type == kind::BYTES )
+		return py_bytes_contains ( m, where, item, out );
+
 	if ( where.type == kind::TEXT ) {
 		if ( item.type != kind::TEXT ) {
 			base::writer text;
@@ -530,6 +534,16 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 		bool handled = false;
 
 		if ( !py_binary_dunder ( m, how, a, b, out, handled ) )
+			return false;
+
+		if ( handled )
+			return true;
+	}
+
+	if ( python && ( a.type == kind::BYTES || b.type == kind::BYTES ) ) {
+		bool handled = false;
+
+		if ( !py_bytes_binary ( m, how, a, b, out, handled ) )
 			return false;
 
 		if ( handled )
@@ -825,6 +839,9 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 		return true;
 	}
 
+	if ( python && from.type == kind::BYTES )
+		return py_bytes_index ( m, from, key, out );
+
 	if ( from.type != kind::LIST && from.type != kind::TEXT ) {
 		base::writer text;
 
@@ -899,8 +916,11 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
+	if ( python && into.type == kind::BYTES )
+		return py_bytes_store ( m, into, key, item );
+
 	if ( into.type == kind::MAP ) {
-		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) ) {
+		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) && !( key.type == kind::BYTES && key.ref->frozen ) ) {
 			base::writer text;
 
 			text.add ( "unhashable type: '" ).add ( type_name_in ( key, m.dialect ) ).add ( "'" );
@@ -973,7 +993,7 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		return true;
 	}
 
-	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE || owner.type == kind::FUNCTION || owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL ) ) {
+	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE || owner.type == kind::FUNCTION || owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR || owner.type == kind::INT || owner.type == kind::BIG || owner.type == kind::BOOL || owner.type == kind::REAL || owner.type == kind::BYTES ) ) {
 		bool found = false;
 
 		if ( !py_attribute ( m, owner, member, out, found ) )
@@ -1842,7 +1862,7 @@ bool script::vm_step ( machine& m ) {
 				count = from.ref->items.count ( );
 			else if ( from.type == kind::MAP )
 				count = from.ref->keys.count ( );
-			else if ( from.type == kind::TEXT )
+			else if ( from.type == kind::TEXT || from.type == kind::BYTES )
 				count = from.ref->text.size;
 			else if ( from.type == kind::INT && m.dialect == style::SSC )
 				count = from.whole;
@@ -1870,6 +1890,8 @@ bool script::vm_step ( machine& m ) {
 				m.stack.push ( from.ref->keys [ at ] );
 			else if ( from.type == kind::TEXT )
 				m.stack.push ( make_text ( *m.memory, from.ref->text.get ( ) + at, used ) );
+			else if ( from.type == kind::BYTES )
+				m.stack.push ( make_int ( static_cast < uint8_t > ( from.ref->text.chars [ at ] ) ) );
 			else
 				m.stack.push ( make_int ( at ) );
 

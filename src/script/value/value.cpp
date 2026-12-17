@@ -119,6 +119,59 @@ script::value script::make_text ( heap& from, const char* text, int32_t size ) {
 	return made;
 }
 
+script::value script::make_bytes ( heap& from, const char* data, int32_t size, bool frozen ) {
+	value made;
+
+	made.type = kind::BYTES;
+	made.ref = heap_new ( from, kind::BYTES );
+	made.ref->text = base::text ( data, size );
+	made.ref->frozen = frozen;
+	from.bytes += size;
+
+	return made;
+}
+
+void script::write_bytes ( const value& one, base::writer& out ) {
+	const char* data = one.ref->text.chars;
+	int32_t size = one.ref->text.size;
+	bool single = false;
+	bool twice = false;
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		single = single || data [ i ] == '\'';
+		twice = twice || data [ i ] == '"';
+	}
+
+	char quote = single && !twice ? '"' : '\'';
+
+	if ( !one.ref->frozen )
+		out.add ( "bytearray(" );
+
+	out.letter ( 'b' ).letter ( quote );
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		uint8_t byte = static_cast < uint8_t > ( data [ i ] );
+
+		if ( byte == static_cast < uint8_t > ( quote ) || byte == '\\' )
+			out.letter ( '\\' ).letter ( static_cast < char > ( byte ) );
+		else if ( byte == '\t' )
+			out.add ( "\\t" );
+		else if ( byte == '\n' )
+			out.add ( "\\n" );
+		else if ( byte == '\r' )
+			out.add ( "\\r" );
+		else if ( byte < 0x20 || byte >= 0x7f )
+			out.add ( "\\x" ).hex ( byte, 2 );
+		else
+			out.letter ( static_cast < char > ( byte ) );
+	}
+
+	out.letter ( quote );
+
+	if ( !one.ref->frozen )
+		out.letter ( ')' );
+}
+
 script::value script::make_list ( heap& from ) {
 	value made;
 
@@ -149,6 +202,7 @@ bool script::truthy ( const value& one ) {
 		case kind::REAL:
 			return one.real != 0.0 && one.real == one.real;
 		case kind::TEXT:
+		case kind::BYTES:
 			return one.ref->text.size > 0;
 		case kind::LIST:
 			return one.ref->items.count ( ) > 0;
@@ -223,7 +277,7 @@ bool script::same ( const value& a, const value& b ) {
 	if ( a.type == kind::NONE )
 		return true;
 
-	if ( a.type == kind::TEXT )
+	if ( a.type == kind::TEXT || a.type == kind::BYTES )
 		return a.ref->text.size == b.ref->text.size && base::same ( a.ref->text.get ( ), b.ref->text.get ( ), a.ref->text.size );
 
 	if ( a.type == kind::LIST ) {
@@ -276,9 +330,12 @@ const char* script::type_name ( const value& one ) {
 }
 
 const char* script::type_name_in ( const value& one, style how ) {
-	const char* names [ 17 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor", "class", "object", "generator", "int" };
-	const char* python [ 17 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property", "type", "object", "generator", "int" };
-	const char* script_names [ 17 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object", "function", "object", "object", "bigint" };
+	const char* names [ 18 ] = { "null", "bool", "int", "float", "text", "list", "map", "function", "function", "cell", "error", "undefined", "accessor", "class", "object", "generator", "int", "bytes" };
+	const char* python [ 18 ] = { "NoneType", "bool", "int", "float", "str", "list", "dict", "function", "builtin_function_or_method", "cell", "Exception", "NoneType", "property", "type", "object", "generator", "int", "bytes" };
+	const char* script_names [ 18 ] = { "object", "boolean", "number", "number", "string", "object", "object", "function", "function", "object", "object", "undefined", "object", "function", "object", "object", "bigint", "object" };
+
+	if ( how == style::PYTHON && one.type == kind::BYTES && !one.ref->frozen )
+		return "bytearray";
 
 	if ( how == style::PYTHON && one.type == kind::ERROR )
 		return one.ref->held.ref->text.get ( );
@@ -422,6 +479,9 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			}
 
 			out.add ( ">" );
+			break;
+		case kind::BYTES:
+			write_bytes ( one, out );
 			break;
 		case kind::NATIVE:
 			if ( how != style::PYTHON ) {

@@ -33,6 +33,14 @@ bool script::py_string_start ( const py_lexer& from, int32_t& prefix, bool& raw,
 	return false;
 }
 
+void script::py_push_code ( uint32_t code, base::list < char >& out ) {
+	char bytes [ 4 ];
+	int32_t size = base::put_code ( code, bytes );
+
+	for ( int32_t i = 0; i < size; i++ )
+		out.push ( bytes [ i ] );
+}
+
 bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) {
 	int32_t prefix = 0;
 	bool raw = false;
@@ -40,12 +48,16 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 
 	py_string_start ( from, prefix, raw, format );
 
-	for ( int32_t i = 0; i < prefix; i++ )
+	bool binary = false;
+
+	for ( int32_t i = 0; i < prefix; i++ ) {
+		binary = binary || lexer_peek ( from.at, 0 ) == 'b' || lexer_peek ( from.at, 0 ) == 'B';
 		lexer_step ( from.at );
+	}
 
 	char quote = lexer_peek ( from.at, 0 );
 	bool triple = lexer_peek ( from.at, 1 ) == quote && lexer_peek ( from.at, 2 ) == quote;
-	base::writer made;
+	base::list < char > data;
 
 	for ( int32_t i = 0; i < ( triple ? 3 : 1 ); i++ )
 		lexer_step ( from.at );
@@ -77,6 +89,27 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 				continue;
 			}
 
+			if ( next >= '0' && next <= '7' ) {
+				uint32_t code = 0;
+
+				for ( int32_t i = 0; i < 3 && lexer_peek ( from.at, 0 ) >= '0' && lexer_peek ( from.at, 0 ) <= '7'; i++ ) {
+					code = code * 8 + static_cast < uint32_t > ( lexer_peek ( from.at, 0 ) - '0' );
+					lexer_step ( from.at );
+				}
+
+				if ( binary )
+					data.push ( static_cast < char > ( code & 0xFF ) );
+				else
+					py_push_code ( code, data );
+
+				continue;
+			}
+
+			if ( binary && ( next == 'u' || next == 'U' || next == 'N' ) ) {
+				data.push ( '\\' );
+				continue;
+			}
+
 			if ( next == 'x' || next == 'u' || next == 'U' ) {
 				int32_t digits = next == 'x' ? 2 : next == 'u' ? 4 : 8;
 				uint32_t code = 0;
@@ -88,7 +121,10 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 					int32_t digit = hex >= '0' && hex <= '9' ? hex - '0' : hex >= 'a' && hex <= 'f' ? hex - 'a' + 10 : hex >= 'A' && hex <= 'F' ? hex - 'A' + 10 : -1;
 
 					if ( digit < 0 ) {
-						error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: truncated \\" ).letter ( next ).add ( " escape" );
+						if ( binary )
+							error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: (value error) invalid \\x escape at position " ).number ( data.count ( ) );
+						else
+							error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: truncated \\" ).letter ( next ).add ( " escape" );
 
 						return false;
 					}
@@ -103,39 +139,49 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 					return false;
 				}
 
-				char bytes [ 4 ];
-				int32_t size = base::put_code ( code, bytes );
-
-				made.add ( bytes, size );
+				if ( binary )
+					data.push ( static_cast < char > ( code ) );
+				else
+					py_push_code ( code, data );
 
 				continue;
 			}
 
-			const char from_letters [ 9 ] = { 'n', 't', 'r', '0', '\\', '\'', '"', 'a', 'b' };
-			const char to_letters [ 9 ] = { '\n', '\t', '\r', 0, '\\', '\'', '"', 7, 8 };
+			const char from_letters [ 10 ] = { 'n', 't', 'r', '\\', '\'', '"', 'a', 'b', 'f', 'v' };
+			const char to_letters [ 10 ] = { '\n', '\t', '\r', '\\', '\'', '"', 7, 8, 12, 11 };
 			bool known = false;
 
-			for ( int32_t i = 0; i < 9 && !known; i++ ) {
+			for ( int32_t i = 0; i < 10 && !known; i++ ) {
 				if ( next == from_letters [ i ] ) {
-					made.letter ( to_letters [ i ] );
+					data.push ( to_letters [ i ] );
 					known = true;
 				}
 			}
 
-			if ( !known )
-				made.letter ( '\\' ).letter ( next );
+			if ( !known ) {
+				data.push ( '\\' );
+				data.push ( next );
+			}
 
 			lexer_step ( from.at );
 
 			continue;
 		}
 
-		made.letter ( one );
+		if ( binary && static_cast < uint8_t > ( one ) >= 0x80 ) {
+			error.number ( out.line ).add ( ":" ).number ( out.column ).add ( ": SyntaxError: bytes can only contain ASCII literal characters" );
+
+			return false;
+		}
+
+		data.push ( one );
+
 		lexer_step ( from.at );
 	}
 
 	out.kind = format ? token_kind::FORMAT : token_kind::TEXT;
-	out.text = base::text ( made.size ( ) ? made.get ( ) : "", made.size ( ) );
+	out.whole = binary ? 1 : 0;
+	out.text = base::text ( data.data ( ), data.count ( ) );
 
 	return true;
 }

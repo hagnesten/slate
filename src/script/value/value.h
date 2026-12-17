@@ -25,7 +25,8 @@ namespace script {
 		CLASS,
 		INSTANCE,
 		GENERATOR,
-		BIG
+		BIG,
+		BYTES
 	};
 
 	enum class style : int32_t {
@@ -108,6 +109,10 @@ namespace script {
 	value make_text ( heap& from, const char* text );
 
 	value make_text ( heap& from, const char* text, int32_t size );
+
+	value make_bytes ( heap& from, const char* data, int32_t size, bool frozen );
+
+	void write_bytes ( const value& one, base::writer& out );
 
 	value make_list ( heap& from );
 

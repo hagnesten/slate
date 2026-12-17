@@ -495,6 +495,8 @@ SOURCES = \
 	src/script/py_text/py_text.cpp \
 	src/script/py_extras/py_extras.cpp \
 	src/script/py_numbers/py_numbers.cpp \
+	src/script/py_codecs/py_codecs.cpp \
+	src/script/py_bytes/py_bytes.cpp \
 	src/script/py_twister/py_twister.cpp \
 	src/script/py_number_methods/py_number_methods.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
@@ -1096,6 +1098,8 @@ HEADERS = \
 	src/script/py_text/py_text.h \
 	src/script/py_extras/py_extras.h \
 	src/script/py_numbers/py_numbers.h \
+	src/script/py_codecs/py_codecs.h \
+	src/script/py_bytes/py_bytes.h \
 	src/script/py_twister/py_twister.h \
 	src/script/py_number_methods/py_number_methods.h \
 	src/script/py_modules/py_base/py_base.h \

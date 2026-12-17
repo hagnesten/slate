@@ -37,14 +37,24 @@ def iter(thing, sentinel=__iter_missing):
     raise TypeError("'" + kind + "' object is not iterable")
 
 class __TextFile:
-    def __init__(self, path, mode):
+    def __init__(self, path, mode, binary=False, encoding=None, errors=None, newline=None):
         self.name = path
         self.mode = mode
         self.closed = False
-        self._text = ""
+        self._binary = binary
+        self._encoding = encoding or "utf-8"
+        self._errors = errors or "strict"
+        self._text = b"" if binary else ""
         self._at = 0
         if "r" in mode or "+" in mode:
-            self._text = __file_read__(path)
+            data = __file_read__(path, True)
+            if binary:
+                self._text = data
+            else:
+                text = data.decode(self._encoding, self._errors)
+                if newline is None:
+                    text = text.replace("\r\n", "\n").replace("\r", "\n")
+                self._text = text
         if "x" in mode and __file_exists__(path):
             raise FileExistsError("[Errno 17] File exists: '" + path + "'")
         if "w" in mode or "x" in mode:
@@ -62,7 +72,7 @@ class __TextFile:
         return part
     def readline(self, size=-1):
         self._check()
-        end = self._text.find("\n", self._at)
+        end = self._text.find(b"\n" if self._binary else "\n", self._at)
         end = len(self._text) if end < 0 else end + 1
         if size is not None and size >= 0:
             end = min(end, self._at + size)
@@ -79,11 +89,13 @@ class __TextFile:
             yield line
     def write(self, text):
         self._check()
-        if not isinstance(text, str):
+        if self._binary and not isinstance(text, (bytes, bytearray)):
+            raise TypeError("a bytes-like object is required, not '" + type(text).__name__ + "'")
+        if not self._binary and not isinstance(text, str):
             raise TypeError("write() argument must be str, not " + type(text).__name__)
         if "r" in self.mode and "+" not in self.mode:
             raise UnsupportedOperation("not writable")
-        __file_write__(self.name, text, True)
+        __file_write__(self.name, bytes(text) if self._binary else text.encode(self._encoding, self._errors), True)
         return len(text)
     def writelines(self, lines):
         for line in lines:
@@ -111,7 +123,7 @@ class UnsupportedOperation(OSError):
     pass
 
 def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None):
-    if "b" in mode:
-        raise ValueError("binary mode needs bytes, which Slate's Python reads as text instead; open the file without 'b'")
-    return __TextFile(str(file), mode)
+    if "b" in mode and encoding is not None:
+        raise ValueError("binary mode doesn't take an encoding argument")
+    return __TextFile(str(file), mode, "b" in mode, encoding, errors, newline)
 )py";

@@ -366,7 +366,12 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			break;
 		case node_kind::TEXT:
 			compiler_emit ( c, code_op::CONSTANT, at );
-			code_arg ( compiler_proto ( c ), compiler_text ( c, made.text.get ( ) ? made.text.get ( ) : "" ) );
+
+			if ( made.whole == text_bytes_mark )
+				code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_bytes ( c.out->constants, made.text.chars, made.text.size, true ) ) );
+			else
+				code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_text ( c.out->constants, made.text.get ( ) ? made.text.get ( ) : "", made.text.size ) ) );
+
 			break;
 		case node_kind::TRUE_VALUE:
 			compiler_emit ( c, code_op::TRUE_VALUE, at );

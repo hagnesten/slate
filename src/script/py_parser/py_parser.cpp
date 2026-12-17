@@ -193,11 +193,38 @@ int32_t script::py_format ( parser& from, const token& part ) {
 
 int32_t script::py_strings ( parser& from ) {
 	base::list < int32_t > pieces;
-	base::writer plain;
+	base::list < char > plain;
 	bool formats = false;
+	bool binary = parser_peek ( from, 0 ).kind == token_kind::TEXT && parser_peek ( from, 0 ).whole == 1;
+
+	if ( binary ) {
+		base::list < char > data;
+
+		while ( parser_peek ( from, 0 ).kind == token_kind::TEXT || parser_peek ( from, 0 ).kind == token_kind::FORMAT ) {
+			const token& part = parser_peek ( from, 0 );
+
+			if ( part.kind != token_kind::TEXT || part.whole != 1 )
+				return py_fail ( from, "cannot mix bytes and nonbytes literals" );
+
+			for ( int32_t i = 0; i < part.text.size; i++ )
+				data.push ( part.text.chars [ i ] );
+
+			from.at++;
+		}
+
+		int32_t made = parser_node ( from, node_kind::TEXT );
+
+		from.out->nodes [ made ].text = base::text ( data.data ( ), data.count ( ) );
+		from.out->nodes [ made ].whole = text_bytes_mark;
+
+		return made;
+	}
 
 	while ( parser_peek ( from, 0 ).kind == token_kind::TEXT || parser_peek ( from, 0 ).kind == token_kind::FORMAT ) {
 		const token& part = parser_peek ( from, 0 );
+
+		if ( part.kind == token_kind::TEXT && part.whole == 1 )
+			return py_fail ( from, "cannot mix bytes and nonbytes literals" );
 
 		if ( part.kind == token_kind::FORMAT )
 			formats = true;
@@ -208,10 +235,14 @@ int32_t script::py_strings ( parser& from ) {
 			if ( formats )
 				pieces.push ( py_text ( from, node_kind::TEXT, part.text.get ( ) ? part.text.get ( ) : "" ) );
 			else
-				plain.add ( part.text.get ( ) ? part.text.get ( ) : "", part.text.size );
+				for ( int32_t i = 0; i < part.text.size; i++ )
+					plain.push ( part.text.chars [ i ] );
 		} else {
-			if ( plain.size ( ) ) {
-				pieces.push ( py_text ( from, node_kind::TEXT, plain.get ( ) ) );
+			if ( plain.count ( ) ) {
+				int32_t piece = parser_node ( from, node_kind::TEXT );
+
+				from.out->nodes [ piece ].text = base::text ( plain.data ( ), plain.count ( ) );
+				pieces.push ( piece );
 				plain.clear ( );
 			}
 
@@ -222,7 +253,7 @@ int32_t script::py_strings ( parser& from ) {
 	if ( !formats ) {
 		int32_t made = parser_node ( from, node_kind::TEXT );
 
-		from.out->nodes [ made ].text = base::text ( plain.size ( ) ? plain.get ( ) : "", plain.size ( ) );
+		from.out->nodes [ made ].text = base::text ( plain.data ( ), plain.count ( ) );
 
 		return made;
 	}

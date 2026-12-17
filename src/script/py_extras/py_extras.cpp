@@ -126,9 +126,13 @@ bool script::py_hash_value ( machine& m, const value& one, int64_t& out ) {
 
 			return true;
 		}
+		case kind::BYTES:
 		case kind::TEXT: {
 			uint64_t made = 1469598103934665603ull;
 			const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+
+			if ( one.type == kind::BYTES && !one.ref->frozen )
+				return vm_raise ( m, "TypeError", "unhashable type: 'bytearray'" );
 
 			for ( int32_t i = 0; i < one.ref->text.size; i++ ) {
 				made ^= static_cast < uint8_t > ( text [ i ] );
@@ -569,12 +573,15 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 			}
 
 			if ( which == py::FILE_READ ) {
-				out = make_text ( *m.memory, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+				if ( given.count > 1 && truthy ( given.items [ 1 ] ) )
+					out = make_bytes ( *m.memory, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ), true );
+				else
+					out = make_text ( *m.memory, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 				return true;
 			}
 
-			if ( given.count > 1 && given.items [ 1 ].type == kind::TEXT )
+			if ( given.count > 1 && ( given.items [ 1 ].type == kind::TEXT || given.items [ 1 ].type == kind::BYTES ) )
 				for ( int32_t i = 0; i < given.items [ 1 ].ref->text.size; i++ )
 					bytes.push ( static_cast < uint8_t > ( given.items [ 1 ].ref->text.chars [ i ] ) );
 
