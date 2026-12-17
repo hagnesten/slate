@@ -35,7 +35,9 @@ namespace studio {
 		draw::surface* target = nullptr;
 		pointer mouse;
 		uint64_t held = 0;
-		base::list < stage_slot > slots;
+		base::list < stage_slot* > blocks;
+		base::list < int32_t > index;
+		int32_t slot_count = 0;
 		base::list < draw::rect > touched;
 		base::list < stage_spot > spots;
 		base::list < stage_spot > spots_before;
@@ -48,6 +50,14 @@ namespace studio {
 	uint64_t stage_id ( const char* name, uint64_t parent = 0 );
 
 	uint64_t stage_id ( int64_t index, uint64_t parent );
+
+	constexpr int32_t stage_block = 256;
+
+	stage_slot& stage_slot_at ( int32_t at );
+
+	void stage_index_put ( int32_t slot );
+
+	void stage_index_build ( int32_t room );
 
 	motion_value& stage_motion ( uint64_t id, float start );
 

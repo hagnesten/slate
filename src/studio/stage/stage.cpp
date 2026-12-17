@@ -1,4 +1,7 @@
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
+#include "base/memory/memory.h"
+#include "base/math/math.h"
 
 studio::stage studio::stage_now;
 
@@ -17,18 +20,53 @@ uint64_t studio::stage_id ( int64_t index, uint64_t parent ) {
 	return hash ? hash : 1;
 }
 
+studio::stage_slot& studio::stage_slot_at ( int32_t at ) {
+	return stage_now.blocks [ at / stage_block ] [ at % stage_block ];
+}
+
+void studio::stage_index_put ( int32_t slot ) {
+	int32_t room = stage_now.index.count ( );
+	int32_t at = static_cast < int32_t > ( stage_slot_at ( slot ).id & static_cast < uint64_t > ( room - 1 ) );
+
+	while ( stage_now.index [ at ] >= 0 )
+		at = ( at + 1 ) & ( room - 1 );
+
+	stage_now.index [ at ] = slot;
+}
+
+void studio::stage_index_build ( int32_t room ) {
+	stage_now.index.resize ( room );
+
+	for ( int32_t i = 0; i < room; i++ )
+		stage_now.index [ i ] = -1;
+
+	for ( int32_t i = 0; i < stage_now.slot_count; i++ )
+		stage_index_put ( i );
+}
+
 studio::motion_value& studio::stage_motion ( uint64_t id, float start ) {
-	for ( stage_slot& slot : stage_now.slots )
-		if ( slot.id == id )
-			return slot.value;
+	int32_t room = stage_now.index.count ( );
 
-	stage_slot made;
+	for ( int32_t at = static_cast < int32_t > ( id & static_cast < uint64_t > ( room - 1 ) ); room > 0 && stage_now.index [ at ] >= 0; at = ( at + 1 ) & ( room - 1 ) )
+		if ( stage_slot_at ( stage_now.index [ at ] ).id == id )
+			return stage_slot_at ( stage_now.index [ at ] ).value;
 
+	if ( stage_now.slot_count % stage_block == 0 )
+		stage_now.blocks.push ( static_cast < stage_slot* > ( base::allocate ( sizeof ( stage_slot ) * stage_block ) ) );
+
+	stage_slot& made = stage_slot_at ( stage_now.slot_count );
+
+	made = stage_slot { };
 	made.id = id;
 	motion_snap ( made.value, start );
-	stage_now.slots.push ( made );
+	stage_now.slot_count++;
 
-	return stage_now.slots.back ( ).value;
+	if ( stage_now.slot_count * 2 > room )
+		stage_index_build ( base::most ( room * 2, 512 ) );
+	else
+		stage_index_put ( stage_now.slot_count - 1 );
+
+	return made.value;
 }
 
 bool studio::stage_over ( draw::rect area ) {
@@ -176,10 +214,17 @@ void studio::stage_end ( ) {
 }
 
 void studio::stage_forget ( ) {
-	stage_now.slots.clear ( );
+	for ( stage_slot* block : stage_now.blocks )
+		base::release ( block );
+
+	stage_now.blocks.clear ( );
+	stage_now.index.clear ( );
+	stage_now.slot_count = 0;
 	stage_now.spots.clear ( );
 	stage_now.spots_before.clear ( );
 	stage_now.keys.clear ( );
 	stage_now.focus = 0;
 	stage_now.held = 0;
+	veil_now.seen.clear ( );
+	veil_now.depth = 0;
 }

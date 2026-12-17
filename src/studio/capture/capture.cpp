@@ -105,7 +105,7 @@ void studio::capture_time ( int32_t width, int32_t height, base::writer& report 
 			worst = base::most ( worst, took );
 		}
 
-		report.add ( workspace_names [ space ] ).add ( ": " ).fixed ( total * 10.0, 2 ).add ( " ms average, " ).fixed ( worst * 1000.0, 2 ).add ( " ms worst, " ).number ( stage_now.slots.count ( ) ).add ( " motion slots\n" );
+		report.add ( workspace_names [ space ] ).add ( ": " ).fixed ( total * 10.0, 2 ).add ( " ms average, " ).fixed ( worst * 1000.0, 2 ).add ( " ms worst, " ).number ( stage_now.slot_count ).add ( " motion slots\n" );
 	}
 
 	frame_now.active = kept;

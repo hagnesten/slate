@@ -13,9 +13,15 @@ namespace studio {
 		base::list < uint32_t > under;
 	};
 
+	struct veil_seen {
+		uint64_t id = 0;
+		uint64_t showing = 0;
+	};
+
 	struct veil_state {
 		veil_layer layers [ veil_room ];
 		int32_t depth = 0;
+		base::list < veil_seen > seen;
 	};
 
 	extern veil_state veil_now;
@@ -25,4 +31,6 @@ namespace studio {
 	void veil_begin ( draw::rect area, float alpha );
 
 	void veil_end ( float alpha );
+
+	float veil_enter ( uint64_t id, uint64_t showing, draw::rect area, float seconds );
 }

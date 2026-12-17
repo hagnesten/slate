@@ -39,6 +39,39 @@ void studio::veil_begin ( draw::rect area, float alpha ) {
 			layer.under [ row * layer.w + i ] = target.pixels [ ( layer.y + row ) * target.width + layer.x + i ];
 }
 
+float studio::veil_enter ( uint64_t id, uint64_t showing, draw::rect area, float seconds ) {
+	motion_value& fade = stage_motion ( stage_id ( "veil_enter", id ), 1.0f );
+	bool known = false;
+
+	for ( veil_seen& each : veil_now.seen ) {
+		if ( each.id != id )
+			continue;
+
+		known = true;
+
+		if ( each.showing != showing )
+			motion_snap ( fade, 0.0f );
+
+		each.showing = showing;
+	}
+
+	if ( !known ) {
+		veil_seen made;
+
+		made.id = id;
+		made.showing = showing;
+		veil_now.seen.push ( made );
+	}
+
+	motion_aim ( fade, 1.0f, seconds );
+
+	float alpha = motion_read ( fade );
+
+	veil_begin ( area, alpha );
+
+	return alpha;
+}
+
 void studio::veil_end ( float alpha ) {
 	if ( !stage_now.target || veil_now.depth <= 0 )
 		return;

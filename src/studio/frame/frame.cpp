@@ -127,10 +127,10 @@ void studio::frame_status ( draw::rect bar ) {
 	right.add ( comp::project_now.path.empty ( ) ? "Untitled project" : comp::project_now.path.get ( ) ).add ( comp::project_now.changes > 0 ? " (edited)" : "" ).add ( "     " ).add ( workspace_names [ static_cast < int32_t > ( frame_now.active ) ] ).add ( " workspace     Slate " ).add ( version );
 
 	float right_wide = label_width ( right.get ( ), draw::type_role::BODY );
-	int32_t known = stage_now.slots.count ( );
+	int32_t known = stage_now.slot_count;
 	motion_value& said = stage_motion ( stage_id ( "status_said" ), 1.0f );
 
-	if ( frame_now.said != command_now.count && stage_now.slots.count ( ) == known )
+	if ( frame_now.said != command_now.count && stage_now.slot_count == known )
 		motion_snap ( said, 0.0f );
 
 	frame_now.said = command_now.count;
