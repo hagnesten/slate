@@ -1,5 +1,7 @@
 #include "proof/anim_proof/anim_proof.h"
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/faults/faults.h"
+#include "actions/property_actions/property_actions.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "actions/script/script.h"
@@ -208,6 +210,42 @@ bool proof::expressions_format_text ( ) {
 	comp::project_reset ( );
 
 	return fixed && precise && padded && cased && cut && searched && refused;
+}
+
+bool proof::expression_errors_are_listed ( ) {
+	base::writer out;
+	base::writer error;
+	base::json args;
+	base::json result;
+	draw::canvas frame;
+
+	comp::project_reset ( );
+	anim::fault_reset ( );
+	actions::script_run ( "comp_create name=E width=200 height=100 rate=10 duration=2\nlayer_add_solid name=Gone\nlayer_add_text text=Words name=Label size=20\nexpression_set layer=Label property=text expression=\"thisComp.layer('Gone').name\"\nlayer_remove layer=Gone", out );
+
+	comp::composition* e = comp::project_find ( "E" );
+	comp::layer* label = e ? comp::composition_find ( *e, "Label" ) : nullptr;
+
+	if ( !label )
+		return false;
+
+	uint64_t id = label->id;
+
+	comp::compose_frame ( *e, 0.5, frame );
+
+	bool noted = anim::fault_find ( id, "text" ) != nullptr;
+	bool listed = actions::expression_errors ( args, result, error ) && base::json_number ( result, "count", 0.0 ) == 1.0;
+
+	actions::script_run ( "layer_add_solid name=Gone", out );
+	e = comp::project_find ( "E" );
+	comp::compose_frame ( *e, 0.5, frame );
+
+	bool cleared = anim::fault_find ( id, "text" ) == nullptr;
+
+	comp::project_reset ( );
+	anim::fault_reset ( );
+
+	return noted && listed && cleared;
 }
 
 bool proof::expressions_link_layers ( ) {

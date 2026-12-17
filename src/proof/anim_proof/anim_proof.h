@@ -19,6 +19,8 @@ namespace proof {
 
 	bool expressions_format_text ( );
 
+	bool expression_errors_are_listed ( );
+
 	bool expressions_link_layers ( );
 
 	bool expressions_loop_and_wiggle ( );

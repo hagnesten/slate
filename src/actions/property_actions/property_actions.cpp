@@ -5,6 +5,8 @@
 #include "actions/mask_actions/mask_actions.h"
 #include "comp/effect/effect.h"
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/faults/faults.h"
+#include "comp/project/project.h"
 #include "base/strings/strings.h"
 
 comp::property* actions::args_property ( const base::json& args, base::writer& error, comp::composition*& in ) {
@@ -419,6 +421,29 @@ bool actions::expression_list ( const base::json& args, base::json& result, base
 	return true;
 }
 
+bool actions::expression_errors ( const base::json& args, base::json& result, base::writer& error ) {
+	base::json& list = base::json_set ( result, "errors" );
+
+	for ( const anim::expression_fault& each : anim::faults_now.faults ) {
+		base::json& made = base::json_add ( list );
+		const comp::layer* owner = nullptr;
+
+		for ( const comp::composition& in : comp::project_now.comps )
+			for ( const comp::layer& layer : in.layers )
+				if ( layer.id == each.layer )
+					owner = &layer;
+
+		base::json_put ( made, "layer", owner ? owner->name.get ( ) : "" );
+		base::json_put ( made, "property", each.property.get ( ) );
+		base::json_put ( made, "error", each.message.get ( ) );
+		base::json_put ( made, "time", each.time );
+	}
+
+	base::json_put ( result, "count", static_cast < double > ( anim::faults_now.faults.count ( ) ) );
+
+	return true;
+}
+
 bool actions::expression_eval ( const base::json& args, base::json& result, base::writer& error ) {
 	comp::composition* in = nullptr;
 	comp::property* on = args_property ( args, error, in );
@@ -458,6 +483,8 @@ void actions::property_actions_add ( ) {
 	with_text ( unexpress, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( unexpress, "property", true, "Property name" );
 	with_text ( registry_add ( "expression_list", "List expressions", "Animation", "Lists every expression in a composition with its current value or its error.", expression_list, false ), "comp", false, "Composition name; the open one when left out" );
+
+	registry_add ( "expression_errors", "Expression errors", "Animation", "Lists the expressions that failed when Slate last drew them, with the layer, the property and the error, so a broken expression is never silent.", expression_errors, false );
 
 	action& trial = registry_add ( "expression_eval", "Try expression", "Animation", "Evaluates an expression against a property without changing anything, and returns the value.", expression_eval, false );
 

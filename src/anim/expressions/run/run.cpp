@@ -1,5 +1,6 @@
 #include "anim/expressions/run/run.h"
 #include "anim/expressions/methods/methods.h"
+#include "anim/expressions/faults/faults.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "base/strings/strings.h"
@@ -1394,8 +1395,13 @@ void anim::property_value ( const comp::composition& in, const comp::layer& on, 
 	for ( int32_t i = 0; i < which.size; i++ )
 		out [ i ] = start [ i ];
 
-	if ( !which.expression.empty ( ) )
-		expression_run ( in, on, which, time, start, out, error, depth );
+	if ( which.expression.empty ( ) )
+		return;
+
+	if ( expression_run ( in, on, which, time, start, out, error, depth ) )
+		fault_clear ( on.id, which.name.get ( ) );
+	else
+		fault_note ( on.id, which.name.get ( ), error.get ( ), time );
 }
 
 bool anim::expression_try ( const comp::composition& in, const comp::layer& on, comp::property& which, const char* source, double time, float* out, base::text& error ) {

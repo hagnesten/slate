@@ -25,6 +25,8 @@ namespace actions {
 
 	bool expression_set ( const base::json& args, base::json& result, base::writer& error );
 
+	bool expression_errors ( const base::json& args, base::json& result, base::writer& error );
+
 	bool expression_clear ( const base::json& args, base::json& result, base::writer& error );
 
 	bool expression_list ( const base::json& args, base::json& result, base::writer& error );

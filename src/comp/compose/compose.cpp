@@ -19,6 +19,7 @@
 #include "comp/mix/mix.h"
 #include "comp/project/project.h"
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/faults/faults.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -441,8 +442,20 @@ void comp::layer_bake_inner ( const composition& in, layer& into, double time, i
 void comp::text_words ( const composition& in, const layer& which, double time, base::text& out ) {
 	base::text error;
 
-	if ( which.words_expression.empty ( ) || !anim::expression_text ( in, which, which.words_expression.get ( ), time, out, error ) )
+	if ( which.words_expression.empty ( ) ) {
 		out = which.words;
+
+		return;
+	}
+
+	if ( anim::expression_text ( in, which, which.words_expression.get ( ), time, out, error ) ) {
+		anim::fault_clear ( which.id, "text" );
+
+		return;
+	}
+
+	anim::fault_note ( which.id, "text", error.get ( ), time );
+	out = which.words;
 }
 
 bool comp::text_pieced ( const layer& which ) {

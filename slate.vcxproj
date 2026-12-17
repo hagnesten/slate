@@ -81,6 +81,7 @@
     <ClCompile Include="src\actions\track_actions\track_actions.cpp" />
     <ClCompile Include="src\anim\expressions\lexer\lexer.cpp" />
     <ClCompile Include="src\anim\expressions\parser\parser.cpp" />
+    <ClCompile Include="src\anim\expressions\faults\faults.cpp" />
     <ClCompile Include="src\anim\expressions\methods\methods.cpp" />
     <ClCompile Include="src\anim\expressions\run\run.cpp" />
     <ClCompile Include="src\base\base64\base64.cpp" />
@@ -618,6 +619,7 @@
     <ClInclude Include="src\actions\track_actions\track_actions.h" />
     <ClInclude Include="src\anim\expressions\lexer\lexer.h" />
     <ClInclude Include="src\anim\expressions\parser\parser.h" />
+    <ClInclude Include="src\anim\expressions\faults\faults.h" />
     <ClInclude Include="src\anim\expressions\methods\methods.h" />
     <ClInclude Include="src\anim\expressions\run\run.h" />
     <ClInclude Include="src\base\base64\base64.h" />

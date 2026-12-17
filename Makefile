@@ -94,6 +94,7 @@ SOURCES = \
 	src/actions/track_actions/track_actions.cpp \
 	src/anim/expressions/lexer/lexer.cpp \
 	src/anim/expressions/parser/parser.cpp \
+	src/anim/expressions/faults/faults.cpp \
 	src/anim/expressions/methods/methods.cpp \
 	src/anim/expressions/run/run.cpp \
 	src/base/base64/base64.cpp \
@@ -631,6 +632,7 @@ HEADERS = \
 	src/actions/track_actions/track_actions.h \
 	src/anim/expressions/lexer/lexer.h \
 	src/anim/expressions/parser/parser.h \
+	src/anim/expressions/faults/faults.h \
 	src/anim/expressions/methods/methods.h \
 	src/anim/expressions/run/run.h \
 	src/base/base64/base64.h \
