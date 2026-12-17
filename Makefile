@@ -536,6 +536,9 @@ SOURCES = \
 	src/script/py_modules/py_entities/py_entities.cpp \
 	src/script/py_modules/py_web/py_web.cpp \
 	src/script/py_modules/py_formats/py_formats.cpp \
+	src/script/py_modules/py_paths/py_paths.cpp \
+	src/script/py_modules/py_services/py_services.cpp \
+	src/script/py_modules/py_logging/py_logging.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1173,6 +1176,9 @@ HEADERS = \
 	src/script/py_modules/py_entities/py_entities.h \
 	src/script/py_modules/py_web/py_web.h \
 	src/script/py_modules/py_formats/py_formats.h \
+	src/script/py_modules/py_paths/py_paths.h \
+	src/script/py_modules/py_services/py_services.h \
+	src/script/py_modules/py_logging/py_logging.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

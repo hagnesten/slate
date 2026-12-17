@@ -120,18 +120,21 @@ def __load_fnmatch():
     re = __module_re
     os = __module_os
     _star = object()
-    def _parts(pattern):
+    def _translate(pattern, star, question_mark):
         made = []
+        star_indices = []
         at = 0
         size = len(pattern)
         while at < size:
             letter = pattern[at]
             at += 1
             if letter == "*":
-                if not made or made[-1] is not _star:
-                    made.append(_star)
+                star_indices.append(len(made))
+                made.append(star)
+                while at < size and pattern[at] == "*":
+                    at += 1
             elif letter == "?":
-                made.append(".")
+                made.append(question_mark)
             elif letter == "[":
                 end = at
                 if end < size and pattern[end] == "!":
@@ -181,9 +184,9 @@ def __load_fnmatch():
                     made.append("[" + inside + "]")
             else:
                 made.append(re.escape(letter))
-        return made
+        return made, star_indices
     def translate(pattern):
-        parts = _parts(pattern)
+        parts = _translate(pattern, _star, ".")[0]
         result = []
         at = 0
         size = len(parts)
@@ -216,7 +219,7 @@ def __load_fnmatch():
     def filterfalse(names, pattern):
         compiled = re.compile(translate(os.path.normcase(pattern)))
         return [name for name in names if not compiled.match(os.path.normcase(name))]
-    return __pymodule__("fnmatch", fnmatch=fnmatch, fnmatchcase=fnmatchcase, filter=filter, filterfalse=filterfalse, translate=translate)
+    return __pymodule__("fnmatch", fnmatch=fnmatch, fnmatchcase=fnmatchcase, filter=filter, filterfalse=filterfalse, translate=translate, _translate=_translate)
 
 __module_fnmatch = __load_fnmatch()
 )py";

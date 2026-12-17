@@ -263,6 +263,8 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_contextlib_io_json", python_runs_contextlib_io_json },
 	{ "python_runs_small_modules", python_runs_small_modules },
 	{ "python_runs_web_and_formats", python_runs_web_and_formats },
+	{ "python_runs_paths_and_files", python_runs_paths_and_files },
+	{ "python_runs_logging_and_diffs", python_runs_logging_and_diffs },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },

@@ -22,10 +22,13 @@
 #include "script/py_modules/py_entities/py_entities.h"
 #include "script/py_modules/py_web/py_web.h"
 #include "script/py_modules/py_formats/py_formats.h"
+#include "script/py_modules/py_paths/py_paths.h"
+#include "script/py_modules/py_services/py_services.h"
+#include "script/py_modules/py_logging/py_logging.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 48 ] = {
+	const py_module_source known [ 59 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -73,7 +76,18 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "secrets", "os,random,hmac,base64", py_secrets_source },
 		{ "pprint", "re,io,sys,collections,types", py_pprint_source },
 		{ "calendar", "datetime,enum", py_calendar_source },
-		{ "csv", "io,re", py_csv_source }
+		{ "csv", "io,re", py_csv_source },
+		{ "glob", "os,re,fnmatch", py_glob_source },
+		{ "shutil", "os,fnmatch", py_shutil_source },
+		{ "pathlib", "os,re,glob,urllib.parse,shutil", py_pathlib_source },
+		{ "tempfile", "os,random,shutil,io", py_tempfile_source },
+		{ "queue", "heapq,collections", py_queue_source },
+		{ "linecache", "", py_linecache_source },
+		{ "warnings", "sys,re,linecache", py_warnings_source },
+		{ "weakref", "", py_weakref_source },
+		{ "traceback", "sys,linecache", py_traceback_source },
+		{ "difflib", "heapq,collections", py_difflib_source },
+		{ "logging", "sys,os,io,re,time,traceback,string,warnings", py_logging_source }
 	};
 
 	for ( const py_module_source& each : known ) {

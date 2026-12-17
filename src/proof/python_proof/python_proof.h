@@ -53,6 +53,10 @@ namespace proof {
 
 	bool python_runs_web_and_formats ( );
 
+	bool python_runs_paths_and_files ( );
+
+	bool python_runs_logging_and_diffs ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );
