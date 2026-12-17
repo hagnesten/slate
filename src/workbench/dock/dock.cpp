@@ -209,6 +209,7 @@ void workbench::dock_moves ( studio::workspace active, const draw::rect* slots )
 
 		float lit = studio::stage_arrive ( studio::stage_id ( static_cast < int64_t > ( dock_now.aiming ), studio::stage_id ( "aim", id ) ), studio::motion_quick );
 
+		draw::fill ( target, aim, studio::ink ( studio::tone::PANEL, 0.88f * lit ) );
 		draw::fill ( target, aim, studio::ink ( studio::tone::ACCENT, 0.12f * lit ) );
 		draw::outline_round ( target, aim, studio::px ( studio::radius_control ), 2.0f, studio::ink ( studio::tone::ACCENT, lit ) );
 		words.add ( "Put " ).add ( studio::view_title ( carried ) ).add ( " here" );
