@@ -4,6 +4,8 @@
 #include "base/text/text.h"
 
 namespace workbench {
+	constexpr float thumb_width = 128.0f;
+
 	struct thumb {
 		base::text name;
 		draw::canvas picture;

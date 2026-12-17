@@ -68,7 +68,13 @@ void workbench::thumb_make ( const char* name, const char* group, int32_t mark )
 		const comp::composition* built = comp::project_comp ( comp::project_now.active );
 
 		if ( built && built->width > 0 && built->height > 0 ) {
+			float kept_draft = comp::compose_now.draft;
+
+			if ( comp::compose_draftable ( *built, true ) )
+				comp::compose_now.draft = base::clamp ( thumb_width * 2.0f / static_cast < float > ( base::most ( built->width, built->height ) ), 0.125f, 1.0f );
+
 			comp::compose_frame ( *built, built->duration * ( base::equal_loose ( group, "Transitions" ) ? 0.3 : 0.6 ), frame );
+			comp::compose_now.draft = kept_draft;
 			thumb_shrink ( frame, built->width >= built->height ? 128 : base::most ( 128 * built->width / built->height, 8 ), made.picture );
 		}
 	}
