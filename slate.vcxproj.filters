@@ -535,6 +535,12 @@
     <Filter Include="src\fx\sound_tools">
       <UniqueIdentifier>{8109F6E2-BB95-46FD-AC27-86623FA68C2F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\sphere_looks">
+      <UniqueIdentifier>{AC3AB43B-6B78-4FB0-8A0E-5373FB1C26C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\spheres">
+      <UniqueIdentifier>{EADEA161-9622-4B44-8F92-76E47EC5AA32}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\stylings">
       <UniqueIdentifier>{9C14941B-EEE7-4380-A421-D52EEB52BFDD}</UniqueIdentifier>
     </Filter>
@@ -1491,6 +1497,9 @@
     </Filter>
     <Filter Include="src\proof\sound_tool_proof">
       <UniqueIdentifier>{44CF584E-4EDA-42BD-885F-D28D83EF37D2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\sphere_proof">
+      <UniqueIdentifier>{3BEBE782-BB3D-4928-8541-A919455236DD}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\style_proof">
       <UniqueIdentifier>{F5550B55-DB35-45DC-B01F-469DA891AA1B}</UniqueIdentifier>
@@ -2664,6 +2673,12 @@
     <ClCompile Include="src\fx\sound_tools\sound_tools.cpp">
       <Filter>src\fx\sound_tools</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\sphere_looks\sphere_looks.cpp">
+      <Filter>src\fx\sphere_looks</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\spheres\spheres.cpp">
+      <Filter>src\fx\spheres</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\stylings\stylings.cpp">
       <Filter>src\fx\stylings</Filter>
     </ClCompile>
@@ -3476,6 +3491,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\sound_tool_proof\sound_tool_proof.cpp">
       <Filter>src\proof\sound_tool_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\sphere_proof\sphere_proof.cpp">
+      <Filter>src\proof\sphere_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\style_proof\style_proof.cpp">
       <Filter>src\proof\style_proof</Filter>
@@ -4599,6 +4617,12 @@
     <ClInclude Include="src\fx\sound_tools\sound_tools.h">
       <Filter>src\fx\sound_tools</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\sphere_looks\sphere_looks.h">
+      <Filter>src\fx\sphere_looks</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\spheres\spheres.h">
+      <Filter>src\fx\spheres</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\stylings\stylings.h">
       <Filter>src\fx\stylings</Filter>
     </ClInclude>
@@ -5498,6 +5522,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\sound_tool_proof\sound_tool_proof.h">
       <Filter>src\proof\sound_tool_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\sphere_proof\sphere_proof.h">
+      <Filter>src\proof\sphere_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\style_proof\style_proof.h">
       <Filter>src\proof\style_proof</Filter>

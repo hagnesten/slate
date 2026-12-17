@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 265 | 1 | 2 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 266 | 1 | 1 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -422,7 +422,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| VR Blur, VR Chromatic Aberrations, VR Color Gradients, VR De-Noise, VR Digital Glitch, VR Fractal Noise, VR Glow, VR Plane to Sphere, VR Projection, VR Rotate Sphere, VR Sharpen, VR Sphere to Plane, VR Converter | none | Missing (13 effects) |
+| VR Blur, VR Chromatic Aberrations, VR Color Gradients, VR De-Noise, VR Digital Glitch, VR Fractal Noise, VR Glow, VR Plane to Sphere, VR Projection, VR Rotate Sphere, VR Sharpen, VR Sphere to Plane, VR Converter | `vr_blur`, `vr_chromatic`, `vr_color_gradients`, `vr_denoise`, `vr_digital_glitch`, `vr_fractal_noise`, `vr_glow`, `plane_to_sphere`, `vr_projection`, `rotate_sphere`, `vr_sharpen`, `sphere_to_plane`, `vr_converter`: every one works on the sphere of a 360 degree equirectangular picture, so blurs widen toward the poles, nothing shows a seam where the left and right edges meet, rotations, flat views and placed layers are aimed by pan, tilt and roll, the projection shows rectilinear, fisheye, little planet or mirror ball views, and the converter turns equirectangular into a 3 by 2 or 4 by 3 cube map and back [Picture](media/fx_vr_projection.png), [light](media/fx_vr_projection_light.png) | Done (13 effects) |
 
 ### Keying
 

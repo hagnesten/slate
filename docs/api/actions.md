@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 743 actions.
+There are 756 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 743 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (422)
+- [Effect](#effect) (435)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9814,6 +9814,221 @@ Takes no arguments.
 | `frequency_4` | number | no | Fourth tone in hertz; 0 turns it off |
 | `frequency_5` | number | no | Fifth tone in hertz; 0 turns it off |
 | `level` | number | no | Loudness of all tones together, in percent of full scale |
+
+### `fx_rotate_sphere`
+
+**VR rotate sphere**. Turns a 360 degree equirectangular picture by tilt, pan and roll, wrapping cleanly across the seam and the poles.
+
+- MCP tool: `slate_fx_rotate_sphere`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `tilt` | number | no | Rotation around the side axis, in degrees |
+| `pan` | number | no | Rotation around the up axis, in degrees |
+| `roll` | number | no | Rotation around the view axis, in degrees |
+
+### `fx_sphere_to_plane`
+
+**VR sphere to plane**. Pulls an ordinary flat view out of a 360 degree picture, aimed by pan, tilt and roll with a field of view.
+
+- MCP tool: `slate_fx_sphere_to_plane`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `field_of_view` | number | no | Width of the view, in degrees |
+| `pan` | number | no | Where the view looks around, in degrees |
+| `tilt` | number | no | Where the view looks up or down, in degrees |
+| `roll` | number | no | Turn of the view, in degrees |
+
+### `fx_plane_to_sphere`
+
+**VR plane to sphere**. Places the flat layer onto a 360 degree picture at a pan, tilt and roll with a field of view, so it sits right in a headset.
+
+- MCP tool: `slate_fx_plane_to_sphere`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `field_of_view` | number | no | How wide the layer appears, in degrees |
+| `pan` | number | no | Where around the viewer the layer sits, in degrees |
+| `tilt` | number | no | How high or low the layer sits, in degrees |
+| `roll` | number | no | Turn of the layer, in degrees |
+
+### `fx_vr_projection`
+
+**VR projection**. Shows a 360 degree picture through a rectilinear, fisheye, little planet or mirror ball lens, aimed anywhere.
+
+- MCP tool: `slate_fx_vr_projection`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `projection` | number | no | 0 rectilinear, 1 fisheye, 2 little planet, 3 mirror ball |
+| `field_of_view` | number | no | How much of the sphere the lens takes in, in degrees |
+| `pan` | number | no | Where the lens looks around, in degrees |
+| `tilt` | number | no | Where the lens looks up or down, in degrees; -90 looks straight down |
+| `roll` | number | no | Turn of the lens, in degrees |
+
+### `fx_vr_converter`
+
+**VR converter**. Converts a 360 degree picture between equirectangular, a 3 by 2 cube map and a 4 by 3 cube map cross.
+
+- MCP tool: `slate_fx_vr_converter`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `input` | number | no | Layout of the layer: 0 equirectangular, 1 cube map 3 by 2, 2 cube map 4 by 3 cross |
+| `output` | number | no | Layout to make, numbered as for input |
+
+### `fx_vr_blur`
+
+**VR blur**. Blurs a 360 degree equirectangular picture evenly on the sphere, wider toward the poles and wrapping across the seam, in pixels at the horizon.
+
+- MCP tool: `slate_fx_vr_blur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `blur_amount` | number | no | Blur radius at the horizon, in pixels |
+
+### `fx_vr_sharpen`
+
+**VR sharpen**. Sharpens a 360 degree equirectangular picture evenly on the sphere, with no seam at the edges, using a radius in pixels at the horizon.
+
+- MCP tool: `slate_fx_vr_sharpen`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `sharpen_amount` | number | no | Strength in percent |
+| `radius` | number | no | Size of the detail to bring out, in pixels at the horizon |
+
+### `fx_vr_glow`
+
+**VR glow**. Makes the bright parts of a 360 degree equirectangular picture glow, spread evenly on the sphere and across the seam, in pixels at the horizon.
+
+- MCP tool: `slate_fx_vr_glow`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `luminance_threshold` | number | no | Brightness above which parts glow, in percent |
+| `glow_radius` | number | no | Spread of the glow, in pixels at the horizon |
+| `glow_brightness` | number | no | Strength of the glow, in percent |
+| `glow_saturation` | number | no | Color of the glow, from gray at 0 to extra vivid, in percent |
+| `use_tint_color` | number | no | 1 colors the glow with the tint color |
+| `tint_color` | text | no | Color of the glow when the tint is on |
+
+### `fx_vr_denoise`
+
+**VR de-noise**. Smooths noise and grain in a 360 degree equirectangular picture while keeping edges, wider toward the poles and across the seam, in pixels at the horizon.
+
+- MCP tool: `slate_fx_vr_denoise`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `denoise_level` | number | no | How different a neighbor may be and still be averaged in, in percent |
+| `radius` | number | no | Size of the area averaged, in pixels at the horizon |
+
+### `fx_vr_chromatic`
+
+**VR chromatic aberrations**. Splits the red, green and blue of a 360 degree equirectangular picture around a center on the sphere, like a lens, with a falloff and no seam.
+
+- MCP tool: `slate_fx_vr_chromatic`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `aberration_red` | number | no | How far red spreads out from the center, in percent |
+| `aberration_green` | number | no | How far green spreads out from the center, in percent |
+| `aberration_blue` | number | no | How far blue spreads out from the center, in percent |
+| `center_point` | text | no | Center of the effect, in percent of width and height |
+| `falloff_distance` | number | no | Angle from the center where the effect is full, in degrees |
+| `reverse_falloff` | number | no | 1 makes the effect strongest near the center instead |
+
+### `fx_vr_color_gradients`
+
+**VR color gradients**. Fills a 360 degree equirectangular picture with smooth color from three points on the sphere, blending across the seam and the poles.
+
+- MCP tool: `slate_fx_vr_color_gradients`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `point_1` | text | no | Place of the first color, in percent of width and height |
+| `color_1` | text | no | First color |
+| `point_2` | text | no | Place of the second color, in percent of width and height |
+| `color_2` | text | no | Second color |
+| `point_3` | text | no | Place of the third color, in percent of width and height |
+| `color_3` | text | no | Third color |
+| `gradient_power` | number | no | How tightly each color holds around its point |
+| `opacity` | number | no | How much of the gradient covers the layer, in percent |
+
+### `fx_vr_digital_glitch`
+
+**VR digital glitch**. Tears a 360 degree equirectangular picture into jumping bands and blocks with split color and scan lines, wrapping across the seam, changing over time.
+
+- MCP tool: `slate_fx_vr_digital_glitch`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `master_amplitude` | number | no | Strength of all the glitches, in percent |
+| `distortion` | number | no | Largest jump of a torn band, in percent of the width |
+| `bands` | number | no | Number of horizontal bands |
+| `color_split` | number | no | Distance between red, green and blue, in pixels |
+| `blocks` | number | no | Share of blocks that jump and swap colors, in percent |
+| `scan_lines` | number | no | Darkening of every other line, in percent |
+| `speed` | number | no | Changes per second |
+| `random_seed` | number | no | Picks a different random pattern |
+
+### `fx_vr_fractal_noise`
+
+**VR fractal noise**. Fills a 360 degree equirectangular picture with fractal noise made on the sphere, so it has no seam and no pinching at the poles.
+
+- MCP tool: `slate_fx_vr_fractal_noise`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `fractal_type` | number | no | 0 basic, 1 turbulent smooth, 2 turbulent sharp, 3 dynamic |
+| `contrast` | number | no | Contrast in percent |
+| `brightness` | number | no | Brightness shift in percent |
+| `scale` | number | no | Size of the largest features, in pixels at the horizon |
+| `complexity` | number | no | Layers of finer noise |
+| `evolution` | number | no | Shape of the noise, in degrees; key it to make the noise change |
+| `offset` | text | no | Turns the noise around the sphere, in percent of width and height |
+| `invert` | number | no | 1 swaps light and dark |
 
 ### `preset_save`
 

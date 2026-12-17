@@ -68,6 +68,7 @@
 #include "proof/world_proof/world_proof.h"
 #include "proof/depth_proof/depth_proof.h"
 #include "proof/sound_tool_proof/sound_tool_proof.h"
+#include "proof/sphere_proof/sphere_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -200,6 +201,7 @@ const proof::entry proof::entries [ ] = {
 	{ "world_effects_do_their_jobs", world_effects_do_their_jobs },
 	{ "depth_effects_do_their_jobs", depth_effects_do_their_jobs },
 	{ "sound_tool_effects_shape_sound", sound_tool_effects_shape_sound },
+	{ "vr_effects_do_their_jobs", vr_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },
