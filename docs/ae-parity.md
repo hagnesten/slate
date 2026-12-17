@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 247 | 5 | 16 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 255 | 4 | 9 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -488,24 +488,24 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Card Dance | none | Missing |
+| Card Dance | `card_dance` (Card dance): cuts the layer into a grid of cards that move in depth, turn on three axes and grow by a gradient layer's brightness, seen through a perspective camera [Picture](media/fx_card_dance.png), [light](media/fx_card_dance_light.png) | Done |
 | Caustics | `caustics` | Done |
 | CC Ball Action | `ball_action` | Done |
 | CC Bubbles | `bubbles` | Done |
 | CC Drizzle | `drizzle` | Done |
-| CC Hair | none | Missing |
-| CC Mr. Mercury | none | Missing |
+| CC Hair | `hair` (Hair): strands grown from the layer's alpha with length, thickness, weight, density, hairfall and the layer's colors or one color [Picture](media/fx_hair.png), [light](media/fx_hair_light.png) | Done |
+| CC Mr. Mercury | `mr_mercury` (Mr. Mercury): lit liquid-metal blobs squirted from a producer that fly, fall and run together, with radius, birth rate, longevity, velocity, gravity, light direction and influence [Picture](media/fx_mr_mercury.png), [light](media/fx_mr_mercury_light.png) | Done |
 | CC Particle Systems II | `particles` | Done |
-| CC Particle World | `particles` | Partial: no 3D world, floor, camera |
-| CC Pixel Polly | none | Missing |
+| CC Particle World | `particle_world_3d` (Particle world 3D): particles sprayed into a 3D world where they fall and bounce off a floor, seen through an orbiting camera, with birth rate, longevity, speed, gravity, size and color [Picture](media/fx_particle_world_3d.png), [light](media/fx_particle_world_3d_light.png) | Done |
+| CC Pixel Polly | `pixel_polly` (Pixel polly): breaks the layer into squares or triangles thrown from a force center that spin and fall, with grid spacing, start time and direction randomness [Picture](media/fx_pixel_polly.png), [light](media/fx_pixel_polly_light.png) | Done |
 | CC Rainfall | `rain` | Done |
 | CC Scatterize | `scatter` | Done |
 | CC Snowfall | `snow` | Done |
 | CC Star Burst | `star_burst` | Done |
-| Foam | none | Missing |
-| Particle Playground | none | Missing |
+| Foam | `foam` (Foam): bubbles from a producer that rise, wobble, grow and pop, with size, birth rate, lifespan, velocity, wobble, rim color and seed [Picture](media/fx_foam.png), [light](media/fx_foam_light.png) | Done |
+| Particle Playground | `particle_playground` (Particle playground): particles fired from a cannon or released as a grid, with direction, velocity, rate, gravity, radius and color [Picture](media/fx_particle_playground.png), [light](media/fx_particle_playground_light.png) | Done |
 | Shatter | `shatter` | Done |
-| Wave World | none | Missing |
+| Wave World | `wave_world` (Wave world): water waves simulated from two pulsing producers and drawn as a height map, with grid resolution, wave speed, damping, amplitude, frequency and brightness [Picture](media/fx_wave_world.png), [light](media/fx_wave_world_light.png) | Done |
 
 ### Stylize
 

@@ -65,6 +65,7 @@
 #include "proof/key_proof/key_proof.h"
 #include "proof/style_proof/style_proof.h"
 #include "proof/time_proof/time_proof.h"
+#include "proof/world_proof/world_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -194,6 +195,7 @@ const proof::entry proof::entries [ ] = {
 	{ "key_effects_do_their_jobs", key_effects_do_their_jobs },
 	{ "style_effects_do_their_jobs", style_effects_do_their_jobs },
 	{ "time_effects_do_their_jobs", time_effects_do_their_jobs },
+	{ "world_effects_do_their_jobs", world_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },

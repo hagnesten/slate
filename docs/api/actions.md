@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 725 actions.
+There are 733 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 725 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (404)
+- [Effect](#effect) (412)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9491,6 +9491,166 @@ Takes no arguments.
 | `source_frame` | number | no | The source frame shown; key it to drive the timing |
 | `method` | number | no | 0 whole frames, 1 frame mix, 2 pixel motion |
 | `source_crops` | text | no | Pixels at the left, top, right and bottom replaced by the nearest pixels inside |
+
+### `fx_card_dance`
+
+**Card dance**. Cuts the layer into a grid of cards that lift, turn and grow in depth by the brightness of a gradient layer, seen through a perspective camera.
+
+- MCP tool: `slate_fx_card_dance`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `rows` | number | no | Rows of cards |
+| `columns` | number | no | Columns of cards |
+| `gradient_layer` | number | no | Id of the layer whose brightness drives the cards; 0 uses this layer |
+| `z_position` | number | no | How far a bright card moves toward or away from the camera, in pixels |
+| `x_rotation` | number | no | Tilt of a bright card, in degrees |
+| `y_rotation` | number | no | Swing of a bright card, in degrees |
+| `z_rotation` | number | no | Spin of a bright card, in degrees |
+| `scale` | number | no | Growth of a bright card, in percent |
+
+### `fx_pixel_polly`
+
+**Pixel polly**. Breaks the layer into squares or triangles that fly out from a force center, spin and fall.
+
+- MCP tool: `slate_fx_pixel_polly`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `force` | number | no | How hard the pieces are thrown |
+| `gravity` | number | no | How fast the pieces fall |
+| `spinning` | number | no | How fast the pieces spin, in degrees a second |
+| `force_center` | text | no | Where the pieces are thrown from, in percent of width and height |
+| `grid_spacing` | number | no | Size of the pieces in pixels |
+| `object` | number | no | 0 squares, 1 triangles |
+| `start_time` | number | no | When the layer breaks, in seconds |
+| `direction_randomness` | number | no | How much the pieces stray from flying straight out, in percent |
+
+### `fx_wave_world`
+
+**Wave world**. Simulates water waves spreading from two pulsing producers and draws the water's height as a gray map, ready to displace or light other layers.
+
+- MCP tool: `slate_fx_wave_world`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `grid_resolution` | number | no | Cells across the simulated water |
+| `wave_speed` | number | no | How fast the waves travel, in cells a step |
+| `damping` | number | no | How fast the waves die away, in percent a second |
+| `producer_1` | text | no | First wave source, in percent of width and height |
+| `producer_2` | text | no | Second wave source, in percent of width and height |
+| `amplitude` | number | no | Height of the pulses |
+| `frequency` | number | no | Pulses a second |
+| `brightness` | number | no | How strongly height shows as light and dark, in percent |
+
+### `fx_hair`
+
+**Hair**. Grows strands of hair from the layer, colored by the layer or one color, that droop under their weight.
+
+- MCP tool: `slate_fx_hair`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `length` | number | no | Length of a strand in pixels |
+| `thickness` | number | no | Width of a strand in pixels |
+| `weight` | number | no | How much the strands droop |
+| `density` | number | no | Strands for every thousand pixels of the frame |
+| `hairfall` | number | no | Alpha the layer needs for a strand to grow there, in percent |
+| `fixed_color` | number | no | 1 colors every strand with the color below |
+| `color` | text | no | Strand color when fixed color is on |
+| `seed` | number | no | Picks a different arrangement |
+
+### `fx_mr_mercury`
+
+**Mr. Mercury**. Squirts lit, liquid-metal blobs from a producer that fly, fall and run together, colored by the layer at the producer.
+
+- MCP tool: `slate_fx_mr_mercury`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `producer` | text | no | Where the blobs come from, in percent of width and height |
+| `radius` | number | no | Size of a blob in pixels |
+| `birth_rate` | number | no | Blobs a second |
+| `longevity` | number | no | Seconds a blob lasts |
+| `velocity` | number | no | Starting speed in pixels a second |
+| `gravity` | number | no | Pull downward in pixels a second squared |
+| `light_direction` | number | no | Direction the light comes from, in degrees |
+| `influence` | number | no | How far each blob reaches to run into others |
+
+### `fx_foam`
+
+**Foam**. Blows bubbles from a producer that rise, wobble, grow and pop, drawn with a colored rim and a highlight.
+
+- MCP tool: `slate_fx_foam`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `producer` | text | no | Where the bubbles come from, in percent of width and height |
+| `size` | number | no | Size of a bubble in pixels |
+| `birth_rate` | number | no | Bubbles a second |
+| `lifespan` | number | no | Seconds a bubble lasts before it pops |
+| `velocity` | number | no | How fast the bubbles rise, in pixels a second |
+| `wobble` | number | no | How far the bubbles sway, in pixels |
+| `color` | text | no | Color of the bubble rims |
+| `seed` | number | no | Picks a different stream of bubbles |
+
+### `fx_particle_playground`
+
+**Particle playground**. Fires particles from a cannon or releases a grid of them, with a direction, speed and gravity.
+
+- MCP tool: `slate_fx_particle_playground`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `emitter` | number | no | 0 cannon, 1 grid |
+| `position` | text | no | Where the cannon sits, in percent of width and height |
+| `direction` | number | no | Direction the particles fly, in degrees |
+| `velocity` | number | no | Starting speed in pixels a second |
+| `rate` | number | no | Particles a second from the cannon, or particles across the grid |
+| `gravity` | number | no | Pull downward in pixels a second squared |
+| `radius` | number | no | Size of a particle in pixels |
+| `color` | text | no | Particle color |
+
+### `fx_particle_world_3d`
+
+**Particle world 3D**. Sprays particles into a 3D world where they fall, bounce off a floor and are seen through an orbiting camera.
+
+- MCP tool: `slate_fx_particle_world_3d`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `producer` | text | no | Where the particles start, in percent of width and height |
+| `birth_rate` | number | no | Particles a second |
+| `longevity` | number | no | Seconds a particle lasts |
+| `physics` | text | no | Starting speed and gravity, in pixels a second and a second squared |
+| `floor` | number | no | How far below the producer the floor is, in pixels |
+| `camera` | text | no | Turn and tilt of the camera around the producer, in degrees |
+| `size` | number | no | Size of a particle in pixels at the producer's distance |
+| `color` | text | no | Particle color |
 
 ### `preset_save`
 

@@ -532,11 +532,17 @@
     <Filter Include="src\fx\stylings">
       <UniqueIdentifier>{9C14941B-EEE7-4380-A421-D52EEB52BFDD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\swarms">
+      <UniqueIdentifier>{FDA6B282-D207-4864-819D-70F6F24C4786}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\time_blurs">
       <UniqueIdentifier>{DF572570-3DA6-4EA7-89EE-10680494A8D9}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\turbulence">
       <UniqueIdentifier>{FBBF654E-92FE-4661-B1FB-5CEF709BA0B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\worlds">
+      <UniqueIdentifier>{E32FC979-43BE-4E41-99F7-B8087AA5C3C2}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\grade_shaders">
       <UniqueIdentifier>{96667F5C-F0A9-45C4-BDDB-F6D8B154029E}</UniqueIdentifier>
@@ -1479,6 +1485,9 @@
     </Filter>
     <Filter Include="src\proof\time_proof">
       <UniqueIdentifier>{6DD4DB82-56C8-44BA-AD3C-CB890A3E776D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\world_proof">
+      <UniqueIdentifier>{76DE764A-0A34-4825-998D-6E21B8313FFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
@@ -2640,11 +2649,17 @@
     <ClCompile Include="src\fx\stylings\stylings.cpp">
       <Filter>src\fx\stylings</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\swarms\swarms.cpp">
+      <Filter>src\fx\swarms</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\time_blurs\time_blurs.cpp">
       <Filter>src\fx\time_blurs</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\turbulence\turbulence.cpp">
       <Filter>src\fx\turbulence</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\worlds\worlds.cpp">
+      <Filter>src\fx\worlds</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp">
       <Filter>src\fx\grade_shaders</Filter>
@@ -3443,6 +3458,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\time_proof\time_proof.cpp">
       <Filter>src\proof\time_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\world_proof\world_proof.cpp">
+      <Filter>src\proof\world_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
@@ -4554,11 +4572,17 @@
     <ClInclude Include="src\fx\stylings\stylings.h">
       <Filter>src\fx\stylings</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\swarms\swarms.h">
+      <Filter>src\fx\swarms</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\time_blurs\time_blurs.h">
       <Filter>src\fx\time_blurs</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\turbulence\turbulence.h">
       <Filter>src\fx\turbulence</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\worlds\worlds.h">
+      <Filter>src\fx\worlds</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\grade_shaders\grade_shaders.h">
       <Filter>src\fx\grade_shaders</Filter>
@@ -5444,6 +5468,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\time_proof\time_proof.h">
       <Filter>src\proof\time_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\world_proof\world_proof.h">
+      <Filter>src\proof\world_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>
