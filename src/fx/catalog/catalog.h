@@ -16,6 +16,8 @@ namespace fx {
 
 	using fetch_setting_type = bool ( * ) ( const void* from, int32_t setting, double time, float* out );
 
+	using fetch_words_type = bool ( * ) ( const void* from, int32_t id, double time, char* out, int32_t room );
+
 	struct context {
 		double time = 0.0;
 		uint32_t seed = 0;
@@ -28,6 +30,7 @@ namespace fx {
 		const void* from = nullptr;
 		fetch_type fetch_source = nullptr;
 		fetch_setting_type fetch_setting = nullptr;
+		fetch_words_type fetch_words = nullptr;
 	};
 
 	using apply_type = void ( * ) ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );

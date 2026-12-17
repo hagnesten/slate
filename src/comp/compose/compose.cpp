@@ -923,6 +923,30 @@ bool comp::layer_fetch_setting ( const void* from, int32_t setting, double time,
 	return true;
 }
 
+bool comp::layer_fetch_words ( const void* from, int32_t id, double time, char* out, int32_t room ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	if ( !fetching || !fetching->in || !fetching->which || room < 1 )
+		return false;
+
+	const layer* other = id < 1 ? fetching->which : compose_layer ( *fetching->in, static_cast < uint64_t > ( id ) );
+
+	if ( !other || other->kind != layer_kind::TEXT )
+		return false;
+
+	base::text words;
+	int32_t at = 0;
+
+	text_words ( *fetching->in, *other, time, words );
+
+	for ( const char* letter = words.get ( ); letter && *letter && at + 1 < room; letter++ )
+		out [ at++ ] = *letter;
+
+	out [ at ] = 0;
+
+	return true;
+}
+
 void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
@@ -1094,6 +1118,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_sound = layer_fetch_sound;
 		start.fetch_source = layer_fetch_source;
 		start.fetch_setting = layer_fetch_setting;
+		start.fetch_words = layer_fetch_words;
 		start.from = &fetching;
 		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
 	}

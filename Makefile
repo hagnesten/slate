@@ -208,6 +208,7 @@ SOURCES = \
 	src/fx/joins/joins.cpp \
 	src/fx/key_shaders/key_shaders.cpp \
 	src/fx/keying/keying.cpp \
+	src/fx/lettering/lettering.cpp \
 	src/fx/looks/looks.cpp \
 	src/fx/map_shaders/map_shaders.cpp \
 	src/fx/maps/maps.cpp \
@@ -221,6 +222,7 @@ SOURCES = \
 	src/fx/reveals/reveals.cpp \
 	src/fx/scene_shaders/scene_shaders.cpp \
 	src/fx/scenes/scenes.cpp \
+	src/fx/scribbles/scribbles.cpp \
 	src/fx/shading/shading.cpp \
 	src/fx/shutters/shutters.cpp \
 	src/fx/simulate/simulate.cpp \
@@ -816,6 +818,7 @@ HEADERS = \
 	src/fx/joins/joins.h \
 	src/fx/key_shaders/key_shaders.h \
 	src/fx/keying/keying.h \
+	src/fx/lettering/lettering.h \
 	src/fx/looks/looks.h \
 	src/fx/map_shaders/map_shaders.h \
 	src/fx/maps/maps.h \
@@ -829,6 +832,7 @@ HEADERS = \
 	src/fx/reveals/reveals.h \
 	src/fx/scene_shaders/scene_shaders.h \
 	src/fx/scenes/scenes.h \
+	src/fx/scribbles/scribbles.h \
 	src/fx/shading/shading.h \
 	src/fx/shutters/shutters.h \
 	src/fx/simulate/simulate.h \

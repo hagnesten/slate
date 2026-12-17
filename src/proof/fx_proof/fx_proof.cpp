@@ -609,6 +609,18 @@ bool proof::proof_sound ( const void* from, double start, double end, base::list
 	return true;
 }
 
+bool proof::proof_words ( const void* from, int32_t id, double time, char* out, int32_t room ) {
+	const char* words = "Slate 42";
+	int32_t at = 0;
+
+	for ( ; words [ at ] && at + 1 < room; at++ )
+		out [ at ] = words [ at ];
+
+	out [ at ] = 0;
+
+	return room > 0;
+}
+
 float proof::proof_settings [ 8 ] [ 4 ];
 
 bool proof::proof_setting ( const void* from, int32_t setting, double time, float* out ) {
@@ -732,6 +744,7 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			when.fetch_sound = proof_sound;
 			when.fetch_source = proof_moment;
 			when.fetch_setting = proof_setting;
+			when.fetch_words = proof_words;
 
 			for ( int32_t i = 0; i < 8; i++ )
 				for ( int32_t c = 0; c < 4; c++ )

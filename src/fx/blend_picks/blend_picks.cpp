@@ -1,4 +1,5 @@
 #include "fx/blend_picks/blend_picks.h"
+#include "draw/canvas/canvas.h"
 #include "base/math/math.h"
 
 const char* const fx::blend_pick_shade =
@@ -53,4 +54,9 @@ int32_t fx::blend_pick_index ( float value ) {
 
 void fx::blend_pick_over ( float* pixel, const float* top, float alpha, int32_t pick ) {
 	draw::blend_over ( pixel, top, alpha, blend_pick_mode ( pick ), 0, 0, 0 );
+}
+
+void fx::plain_color ( const float* encoded, float* out ) {
+	for ( int32_t c = 0; c < 3; c++ )
+		out [ c ] = draw::to_linear ( encoded [ c ] );
 }

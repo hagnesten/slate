@@ -3,6 +3,7 @@
 #include "fx/tools/tools.h"
 #include "fx/directed_blurs/directed_blurs.h"
 #include "fx/shutters/shutters.h"
+#include "fx/lettering/lettering.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
@@ -470,6 +471,118 @@ bool proof::distort_tool_effects_do_their_jobs ( ) {
 	parity_report ( "distort tool effects", names, results, 14 );
 
 	return warped && bent && undone && pinned && pinned_plain && pulsed && gridded && bends && tubes && blobbed && grown && liquid && reshaped && repaired && beziered;
+}
+
+bool proof::parity_words ( const void* from, int32_t id, double time, char* out, int32_t room ) {
+	const char* words = "ABC";
+	int32_t at = 0;
+
+	for ( ; words [ at ] && at + 1 < room; at++ )
+		out [ at ] = words [ at ];
+
+	out [ at ] = 0;
+
+	return true;
+}
+
+bool proof::parity_text_is ( const char* got, const char* wanted ) {
+	if ( base::equal ( got, wanted ) )
+		return true;
+
+	base::writer said;
+
+	said.add ( "text effect wrote \"" ).add ( got ).add ( "\", wanted \"" ).add ( wanted ).add ( "\"\n" );
+	host::print ( said.get ( ) );
+
+	return false;
+}
+
+bool proof::text_effects_do_their_jobs ( ) {
+	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	float values [ fx::param_room ] [ 4 ];
+	fx::context when;
+	base::writer words;
+	draw::canvas work;
+
+	when.time = 0.5;
+	when.rate = 24.0;
+	parity_defaults ( "numbers", values );
+	values [ 1 ] [ 0 ] = 3.14159f;
+	fx::numbers_text ( values, when, words );
+
+	bool plain = parity_text_is ( words.get ( ), "3.14" );
+
+	values [ 0 ] [ 0 ] = 1.0f;
+	values [ 1 ] [ 0 ] = 42.5f;
+	values [ 2 ] [ 0 ] = 1.0f;
+	fx::numbers_text ( values, when, words );
+	plain = parity_text_is ( words.get ( ), "000042.5" ) && plain;
+	values [ 0 ] [ 0 ] = 2.0f;
+	values [ 1 ] [ 0 ] = 3725.5f;
+	fx::numbers_text ( values, when, words );
+	plain = parity_text_is ( words.get ( ), "01:02:05:12" ) && plain;
+	values [ 0 ] [ 0 ] = 4.0f;
+	values [ 1 ] [ 0 ] = 1000.0f;
+	fx::numbers_text ( values, when, words );
+	plain = parity_text_is ( words.get ( ), "3E8" ) && plain;
+	values [ 0 ] [ 0 ] = 6.0f;
+	values [ 1 ] [ 0 ] = 60.0f;
+	fx::numbers_text ( values, when, words );
+	plain = parity_text_is ( words.get ( ), "March 1, 2000" ) && plain;
+	parity_defaults ( "timecode", values );
+	when.time = 3725.5;
+	fx::timecode_text ( values, when, words );
+
+	bool timed = parity_text_is ( words.get ( ), "01:02:05:12" );
+
+	when.time = 0.0;
+	values [ 0 ] [ 0 ] = 1.0f;
+	values [ 1 ] [ 0 ] = 29.97f;
+	values [ 2 ] [ 0 ] = 1800.0f;
+	fx::timecode_text ( values, when, words );
+	timed = parity_text_is ( words.get ( ), "00:01:00;02" ) && timed;
+	values [ 0 ] [ 0 ] = 3.0f;
+	values [ 1 ] [ 0 ] = 0.0f;
+	values [ 2 ] [ 0 ] = 37.0f;
+	fx::timecode_text ( values, when, words );
+	timed = parity_text_is ( words.get ( ), "0002+05" ) && timed;
+
+	const char* const value_name [ 1 ] = { "value" };
+	const float value_number [ 1 ] = { 123.0f };
+
+	when.time = 0.5;
+	parity_fill ( work, 200, 80, clear );
+	parity_run ( "numbers", work, value_name, value_number, 1, when );
+
+	bool drawn = fx_alpha_total ( work ) > 100.0f && parity_at ( work, 2, 2, 3 ) == 0.0f;
+
+	parity_fill ( work, 200, 80, clear );
+	parity_run ( "timecode", work, nullptr, nullptr, 0, when );
+
+	bool boxed = fx_alpha_total ( work ) > 100.0f && parity_at ( work, 2, 2, 3 ) == 0.0f;
+	fx::context along;
+	const char* const path_names [ 3 ] = { "mask", "size", "visible_characters" };
+	const float path_numbers [ 3 ] = { 3.0f, 16.0f, 100.0f };
+	const float none_numbers [ 3 ] = { 3.0f, 16.0f, 0.0f };
+
+	along.fetch_mask = parity_mask;
+	along.fetch_words = parity_words;
+	parity_fill ( work, 64, 48, clear );
+	parity_run ( "path_text", work, path_names, path_numbers, 3, along );
+
+	float set = fx_alpha_total ( work );
+	bool pathed = set > 10.0f && parity_at ( work, 30, 44, 3 ) == 0.0f;
+
+	parity_fill ( work, 64, 48, clear );
+	parity_run ( "path_text", work, path_names, none_numbers, 3, along );
+	pathed = pathed && fx_alpha_total ( work ) == 0.0f;
+
+	const char* const names [ 5 ] = { "plain", "timed", "drawn", "boxed", "pathed" };
+	const bool results [ 5 ] = { plain, timed, drawn, boxed, pathed };
+
+	parity_report ( "text effects", names, results, 5 );
+
+	return plain && timed && drawn && boxed && pathed;
 }
 
 bool proof::conversion_effects_do_their_jobs ( ) {

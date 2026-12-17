@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 676 actions.
+There are 684 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 676 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (46)
-- [Effect](#effect) (370)
+- [Effect](#effect) (378)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -8682,6 +8682,166 @@ Takes no arguments.
 | `scan_direction` | number | no | 0 top to bottom, 1 bottom to top, 2 left to right, 3 right to left |
 | `method` | number | no | 0 one motion for the whole frame, 1 a motion for each band of lines |
 | `search_range` | number | no | Largest movement between frames that is looked for, in pixels |
+
+### `fx_numbers`
+
+**Numbers**. Writes a number, a time, a timecode, a date or a hexadecimal value on the layer, from a keyable value, the composition time or a random draw each frame.
+
+- MCP tool: `slate_fx_numbers`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `type` | number | no | 0 number, 1 number with leading zeros, 2 timecode, 3 time, 4 hexadecimal, 5 numerical date, 6 long date |
+| `value` | number | no | The value shown; seconds for times, days since January 1, 2000 for dates |
+| `decimal_places` | number | no | Digits after the point |
+| `random` | number | no | 1 shows a new random value between 0 and the value every frame |
+| `position` | text | no | Center of the text, in percent of width and height |
+| `size` | number | no | Text size in pixels |
+| `fill_color` | text | no | Color of the text |
+| `current_time` | number | no | 1 shows the composition time instead of the value, and for dates adds it to the value |
+
+### `fx_timecode`
+
+**Timecode**. Burns the time in as SMPTE timecode, drop-frame timecode, frames, 35 mm feet and frames or seconds, on a box behind the digits.
+
+- MCP tool: `slate_fx_timecode`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `format` | number | no | 0 SMPTE hours:minutes:seconds:frames, 1 drop-frame SMPTE, 2 frames, 3 feet and frames at 16 frames a foot, 4 seconds |
+| `time_units` | number | no | Frames per second to count in; 0 uses the composition rate |
+| `starting_frame` | number | no | Frame number shown at time zero |
+| `position` | text | no | Center of the timecode, in percent of width and height |
+| `size` | number | no | Text size in pixels |
+| `text_color` | text | no | Color of the digits |
+| `box_color` | text | no | Color of the box behind the digits |
+| `box_opacity` | number | no | Strength of the box, in percent; 0 hides it |
+
+### `fx_path_text`
+
+**Path text**. Sets the words of a text layer along one of this layer's masks, letter by letter, with size, tracking, a margin, a baseline shift and a write-on.
+
+- MCP tool: `slate_fx_path_text`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `mask` | number | no | Mask whose path carries the text, counting from 1 |
+| `text_layer` | number | no | Id of the text layer whose words are set; 0 uses this layer when it is a text layer |
+| `size` | number | no | Letter size in pixels |
+| `tracking` | number | no | Extra space after each letter, in pixels |
+| `left_margin` | number | no | Where the first letter sits along the path, in percent of its length |
+| `baseline_shift` | number | no | Lifts the letters off the path, in pixels |
+| `fill_color` | text | no | Color of the letters |
+| `visible_characters` | number | no | Share of the letters shown, in percent; key it to type the text on |
+
+### `fx_scribble`
+
+**Scribble**. Fills a mask with a zigzag pen stroke, or scribbles along its edge, and can write the stroke on over time.
+
+- MCP tool: `slate_fx_scribble`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `mask` | number | no | Mask to scribble in, counting from 1 |
+| `fill_type` | number | no | 0 inside, 1 centered on the edge, 2 inside the edge, 3 outside the edge |
+| `color` | text | no | Stroke color |
+| `angle` | number | no | Direction of the zigzag lines, in degrees |
+| `stroke_width` | number | no | Width of the stroke in pixels |
+| `spacing` | number | no | Distance between zigzag lines in pixels |
+| `wiggle` | number | no | How far each turn of the stroke strays, in pixels |
+| `end` | number | no | How much of the stroke is drawn, in percent; key it to write the scribble on |
+
+### `fx_vegas`
+
+**Vegas**. Runs dashes of light around a mask or around the edges of the picture, like marquee bulbs chasing each other.
+
+- MCP tool: `slate_fx_vegas`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `source` | number | no | 0 follows a mask, 1 follows the edges of the layer's alpha |
+| `mask` | number | no | Mask to follow, counting from 1 |
+| `segments` | number | no | Number of dashes around each path |
+| `length` | number | no | How much of each dash's share of the path it covers, in percent |
+| `rotation` | number | no | Moves the dashes along the path; a full turn of 360 moves them by one dash |
+| `width` | number | no | Width of the dashes in pixels |
+| `color` | text | no | Dash color |
+| `threshold` | number | no | Alpha level the edges are traced at, in percent |
+
+### `fx_audio_waveform`
+
+**Audio waveform**. Draws the composition's sound around the playhead as a waveform along a line: bars, a line or dots.
+
+- MCP tool: `slate_fx_audio_waveform`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `start` | text | no | Where the waveform starts, in percent of width and height |
+| `end` | text | no | Where it ends, in percent of width and height |
+| `displayed_samples` | number | no | Number of points or bars drawn |
+| `maximum_height` | number | no | Height of a full-scale sample in pixels |
+| `audio_duration` | number | no | Length of sound shown, in milliseconds around the playhead |
+| `thickness` | number | no | Width of bars, lines or dots in pixels |
+| `color` | text | no | Waveform color |
+| `display` | number | no | 0 digital bars, 1 analog line, 2 analog dots |
+
+### `fx_write_on`
+
+**Write-on**. Paints a brush stroke that follows the brush position as it is keyed over time, on the picture, on its own, or revealing the picture.
+
+- MCP tool: `slate_fx_write_on`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `brush_position` | text | no | Key this; the stroke follows where it has been, in percent of width and height |
+| `color` | text | no | Paint color |
+| `brush_size` | number | no | Brush diameter in pixels |
+| `brush_hardness` | number | no | How crisp the brush edge is, in percent |
+| `brush_opacity` | number | no | Strength of each dab, in percent |
+| `stroke_length` | number | no | Seconds of stroke kept behind the brush; 0 keeps it all |
+| `brush_spacing` | number | no | Seconds between dabs |
+| `paint_style` | number | no | 0 on the picture, 1 on a clear layer, 2 reveals the picture where painted |
+
+### `fx_glue_gun`
+
+**Glue gun**. Lays a glossy bead of glue along the keyed brush position, bending the picture beneath it and catching a highlight.
+
+- MCP tool: `slate_fx_glue_gun`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `brush_position` | text | no | Key this; the bead follows where it has been, in percent of width and height |
+| `stroke_width` | number | no | Width of the bead in pixels |
+| `density` | number | no | How closely the blobs of glue sit, in percent |
+| `time_span` | number | no | Seconds of bead kept behind the brush |
+| `reflection` | number | no | Strength of the highlight, in percent |
+| `strength` | number | no | How much the glue bends the picture, in percent |
+| `light_direction` | number | no | Direction the light comes from, in degrees |
+| `glue_color` | text | no | Tint of the glue |
 
 ### `preset_save`
 

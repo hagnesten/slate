@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 213 | 17 | 38 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 221 | 17 | 30 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -393,9 +393,9 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | 4-Color Gradient | `four_color` | Done |
 | Advanced Lightning | none | Missing |
 | Audio Spectrum | `audio_spectrum` | Done |
-| Audio Waveform | none | Missing |
+| Audio Waveform | `audio_waveform` (Audio waveform): the composition's sound around the playhead along a line as digital bars, an analog line or analog dots, with displayed samples, maximum height, duration, thickness and color | Done |
 | Beam | none | Missing |
-| CC Glue Gun | none | Missing |
+| CC Glue Gun | `glue_gun` (Glue gun): a glossy bead along the keyed brush position over a time span, with density, reflection, refraction strength, light direction and a tint | Done |
 | CC Light Burst 2.5 | `light_rays` | Partial |
 | CC Light Rays | `light_rays` | Done |
 | CC Light Sweep | `light_sweep` | Done |
@@ -413,10 +413,10 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Paint Bucket | none | Missing |
 | Radio Waves | `rings` | Partial: no emitted shapes over time |
 | Gradient Ramp | `gradient`, `radial_gradient` | Done |
-| Scribble | none | Missing |
+| Scribble | `scribble` (Scribble): zigzags inside a mask or along its edge (centered, inside or outside), with angle, stroke width, spacing, wiggle and a keyable end | Done |
 | Stroke | `stroke` | Done |
-| Vegas | none | Missing |
-| Write-on | none | Missing |
+| Vegas | `vegas` (Vegas): dashes around a mask or around traced alpha contours at any threshold, with segment count, length, rotation, width and color | Done |
+| Write-on | `write_on` (Write-on): a brush stroke along the keyed brush position, with size, hardness, opacity, stroke length, spacing and paint on the picture, on a clear layer or revealing the picture | Done |
 
 ### Immersive Video
 
@@ -541,8 +541,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Numbers | none | Missing |
-| Timecode | none | Missing |
+| Numbers | `numbers` (Numbers): a number, a number with leading zeros, timecode, time, hexadecimal or a numerical or long date from a value, the composition time or a random draw, with decimal places, position, size and color | Done |
+| Timecode | `timecode` (Timecode): SMPTE, drop-frame SMPTE, frames, 35 mm feet and frames or seconds in any frame rate with a starting frame, on a box of any color and opacity | Done |
 
 ### Time
 
@@ -596,7 +596,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | After Effects | Slate | State |
 | --- | --- | --- |
 | Basic Text | `text` layers | Done |
-| Path Text | none | Missing |
+| Path Text | `path_text` (Path text): the words of any text layer set letter by letter along a mask path, with size, tracking, left margin, baseline shift, color and visible characters | Done |
 | Lightning | none | Missing |
 | Gaussian Blur (Legacy), Fast Blur | `gaussian_blur`, `box_blur` | Done |
 

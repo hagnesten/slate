@@ -36,6 +36,8 @@ namespace comp {
 
 	bool layer_fetch_setting ( const void* from, int32_t setting, double time, float* out );
 
+	bool layer_fetch_words ( const void* from, int32_t id, double time, char* out, int32_t room );
+
 	bool layer_fetch_other ( const void* from, int32_t id, double time, draw::canvas& out );
 
 	bool layer_fetch_mask ( const void* from, int32_t index, double time, draw::outline& out );

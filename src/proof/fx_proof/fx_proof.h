@@ -19,6 +19,8 @@ namespace proof {
 
 	bool proof_sound ( const void* from, double start, double end, base::list < float >& out );
 
+	bool proof_words ( const void* from, int32_t id, double time, char* out, int32_t room );
+
 	extern float proof_settings [ 8 ] [ 4 ];
 
 	bool proof_setting ( const void* from, int32_t setting, double time, float* out );

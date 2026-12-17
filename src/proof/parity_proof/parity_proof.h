@@ -41,4 +41,10 @@ namespace proof {
 	bool parity_changed ( const char* name, const draw::canvas& plain, const char* const* names, const float* numbers, int32_t count, const fx::context& when, float tolerance );
 
 	bool distort_tool_effects_do_their_jobs ( );
+
+	bool parity_words ( const void* from, int32_t id, double time, char* out, int32_t room );
+
+	bool parity_text_is ( const char* got, const char* wanted );
+
+	bool text_effects_do_their_jobs ( );
 }

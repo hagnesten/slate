@@ -22,4 +22,6 @@ namespace fx {
 	int32_t blend_pick_index ( float value );
 
 	void blend_pick_over ( float* pixel, const float* top, float alpha, int32_t pick );
+
+	void plain_color ( const float* encoded, float* out );
 }

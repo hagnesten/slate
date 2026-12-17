@@ -71,6 +71,8 @@
 #include "fx/upscales/upscales.h"
 #include "fx/mask_warps/mask_warps.h"
 #include "fx/shutters/shutters.h"
+#include "fx/lettering/lettering.h"
+#include "fx/scribbles/scribbles.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -249,6 +251,8 @@ void fx::catalog_fill ( ) {
 	upscales_add ( );
 	mask_warps_add ( );
 	shutters_add ( );
+	lettering_add ( );
+	scribbles_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

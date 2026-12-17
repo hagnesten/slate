@@ -195,6 +195,7 @@
     <ClCompile Include="src\fx\joins\joins.cpp" />
     <ClCompile Include="src\fx\key_shaders\key_shaders.cpp" />
     <ClCompile Include="src\fx\keying\keying.cpp" />
+    <ClCompile Include="src\fx\lettering\lettering.cpp" />
     <ClCompile Include="src\fx\looks\looks.cpp" />
     <ClCompile Include="src\fx\map_shaders\map_shaders.cpp" />
     <ClCompile Include="src\fx\maps\maps.cpp" />
@@ -208,6 +209,7 @@
     <ClCompile Include="src\fx\reveals\reveals.cpp" />
     <ClCompile Include="src\fx\scene_shaders\scene_shaders.cpp" />
     <ClCompile Include="src\fx\scenes\scenes.cpp" />
+    <ClCompile Include="src\fx\scribbles\scribbles.cpp" />
     <ClCompile Include="src\fx\shading\shading.cpp" />
     <ClCompile Include="src\fx\shutters\shutters.cpp" />
     <ClCompile Include="src\fx\simulate\simulate.cpp" />
@@ -803,6 +805,7 @@
     <ClInclude Include="src\fx\joins\joins.h" />
     <ClInclude Include="src\fx\key_shaders\key_shaders.h" />
     <ClInclude Include="src\fx\keying\keying.h" />
+    <ClInclude Include="src\fx\lettering\lettering.h" />
     <ClInclude Include="src\fx\looks\looks.h" />
     <ClInclude Include="src\fx\map_shaders\map_shaders.h" />
     <ClInclude Include="src\fx\maps\maps.h" />
@@ -816,6 +819,7 @@
     <ClInclude Include="src\fx\reveals\reveals.h" />
     <ClInclude Include="src\fx\scene_shaders\scene_shaders.h" />
     <ClInclude Include="src\fx\scenes\scenes.h" />
+    <ClInclude Include="src\fx\scribbles\scribbles.h" />
     <ClInclude Include="src\fx\shading\shading.h" />
     <ClInclude Include="src\fx\shutters\shutters.h" />
     <ClInclude Include="src\fx\simulate\simulate.h" />
