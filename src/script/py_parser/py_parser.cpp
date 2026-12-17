@@ -1138,6 +1138,21 @@ int32_t script::py_test ( parser& from ) {
 
 	int32_t value = py_or ( from );
 
+	if ( !from.failed && parser_is ( from, ":=" ) ) {
+		node_kind target = from.out->nodes [ value ].kind;
+
+		if ( target != node_kind::NAME )
+			return py_fail ( from, target == node_kind::MEMBER ? "cannot use assignment expressions with attribute" : target == node_kind::INDEX ? "cannot use assignment expressions with subscript" : "cannot use assignment expressions with expression" );
+
+		int32_t assign = parser_node ( from, node_kind::ASSIGN );
+
+		from.at++;
+		tree_kid ( *from.out, assign, value );
+		tree_kid ( *from.out, assign, py_test ( from ) );
+
+		return assign;
+	}
+
 	if ( !py_is_word ( from, "if" ) || from.failed )
 		return value;
 
