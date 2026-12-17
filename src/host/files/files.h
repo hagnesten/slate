@@ -39,7 +39,11 @@ namespace host {
 
 	bool make_folder ( const char* path );
 
+	extern bool print_to_errors;
+
 	void print ( const char* text );
+
+	void print_reply ( const char* text, int64_t bytes );
 
 	int64_t read_input ( void* out, int64_t room );
 

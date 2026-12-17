@@ -4,7 +4,7 @@ Slate is its own MCP server. Every action in the program is one definition that 
 
 ## Connecting
 
-Start Slate with `--mcp`. It speaks JSON-RPC 2.0 over standard input and output, one message per line.
+Start Slate with `--mcp`. It speaks JSON-RPC 2.0 over standard input and output, one message per line. Standard output carries only those messages: anything else Slate prints while serving, such as the progress lines of `slate_render_start progress=true`, goes to standard error.
 
 ```json
 {

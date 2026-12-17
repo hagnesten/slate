@@ -5,6 +5,8 @@
 #include "base/math/math.h"
 #include "host/win32/win32.h"
 
+bool host::print_to_errors = false;
+
 #if defined ( _WIN32 )
 
 bool host::read_file ( const char* path, base::list < uint8_t >& out ) {
@@ -222,11 +224,19 @@ bool host::list_folder ( const char* path, base::list < folder_entry >& out ) {
 }
 
 void host::print ( const char* text ) {
-	win32::handle out = GetStdHandle ( win32::standard_output );
+	win32::handle out = GetStdHandle ( print_to_errors ? win32::standard_error : win32::standard_output );
 	uint32_t put = 0;
 
 	if ( out && out != win32::bad_handle ( ) )
 		WriteFile ( out, text, static_cast < uint32_t > ( base::length ( text ) ), &put, nullptr );
+}
+
+void host::print_reply ( const char* text, int64_t bytes ) {
+	win32::handle out = GetStdHandle ( win32::standard_output );
+	uint32_t put = 0;
+
+	if ( out && out != win32::bad_handle ( ) )
+		WriteFile ( out, text, static_cast < uint32_t > ( bytes ), &put, nullptr );
 }
 
 int64_t host::read_input ( void* out, int64_t room ) {
@@ -475,7 +485,11 @@ bool host::list_folder ( const char* path, base::list < folder_entry >& out ) {
 }
 
 void host::print ( const char* text ) {
-	system_call ( call_write, 1, reinterpret_cast < long > ( text ), base::length ( text ) );
+	system_call ( call_write, print_to_errors ? 2 : 1, reinterpret_cast < long > ( text ), base::length ( text ) );
+}
+
+void host::print_reply ( const char* text, int64_t bytes ) {
+	system_call ( call_write, 1, reinterpret_cast < long > ( text ), static_cast < long > ( bytes ) );
 }
 
 int64_t host::read_input ( void* out, int64_t room ) {

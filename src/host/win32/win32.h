@@ -16,6 +16,7 @@ namespace win32 {
 	constexpr uint32_t no_attributes = 0xFFFFFFFFu;
 	constexpr uint32_t already_exists = 183;
 	constexpr uint32_t standard_output = 0xFFFFFFF5u;
+	constexpr uint32_t standard_error = 0xFFFFFFF4u;
 	constexpr uint32_t standard_input = 0xFFFFFFF6u;
 	constexpr uint32_t heap_zeroed = 8;
 

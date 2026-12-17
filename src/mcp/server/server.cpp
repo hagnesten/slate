@@ -166,6 +166,8 @@ int32_t mcp::server_run ( ) {
 	base::list < char > line;
 	char block [ 4096 ];
 
+	host::print_to_errors = true;
+
 	for ( ;; ) {
 		int64_t got = host::read_input ( block, 4096 );
 
@@ -186,7 +188,7 @@ int32_t mcp::server_run ( ) {
 
 			if ( line.count ( ) > 0 && server_handle ( line.data ( ), line.count ( ), reply ) ) {
 				reply.add ( "\n" );
-				host::print ( reply.get ( ) );
+				host::print_reply ( reply.get ( ), reply.size ( ) );
 			}
 
 			line.clear ( );

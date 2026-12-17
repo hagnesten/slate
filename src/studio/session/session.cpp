@@ -10,6 +10,7 @@
 #include "host/clock/clock.h"
 #include "host/speaker/speaker.h"
 #include "base/math/math.h"
+#include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "output/handoff/handoff.h"
 #include "workbench/views/timeline/timeline.h"
@@ -104,8 +105,8 @@ void studio::session_serve ( ) {
 	}
 
 	for ( const base::text& each : watch_now.replies ) {
-		host::print ( each.get ( ) );
-		host::print ( "\n" );
+		host::print_reply ( each.get ( ), base::length ( each.get ( ) ) );
+		host::print_reply ( "\n", 1 );
 	}
 
 	watch_now.replies.clear ( );
