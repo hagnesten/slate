@@ -127,6 +127,9 @@ namespace script {
 		SET_ISSUBSET,
 		SET_ISSUPERSET,
 		SET_ISDISJOINT,
+		GEN_SEND,
+		GEN_THROW,
+		GEN_CLOSE,
 		COUNT
 	};
 

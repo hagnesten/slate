@@ -1,4 +1,8 @@
 #include "script/py_generator/py_generator.h"
+#include "script/js_builtins/js_builtins.h"
+#include "script/js_units/js_units.h"
+#include "script/py_builtins/py_builtins.h"
+#include "script/py_class/py_class.h"
 
 script::value script::py_generator_make ( machine& m, const value& callee, int32_t base, int32_t locals ) {
 	value made;
@@ -22,6 +26,110 @@ bool script::py_generator_next ( machine& m, const value& generator, value& out,
 }
 
 bool script::py_generator_resume ( machine& m, const value& generator, const value& sent, value& out, bool& done ) {
+	if ( !py_generator_send ( m, generator, sent, out, done ) )
+		return false;
+
+	if ( done && m.dialect != style::JAVASCRIPT )
+		out = make_none ( );
+
+	return true;
+}
+
+bool script::py_delegate_start ( machine& m, value& from ) {
+	if ( from.type == kind::GENERATOR )
+		return true;
+
+	value items = make_list ( *m.memory );
+
+	if ( m.dialect == style::JAVASCRIPT ) {
+		if ( !js_iterator_of ( m, from ) )
+			return false;
+
+		if ( from.type == kind::GENERATOR )
+			return true;
+
+		if ( from.type == kind::TEXT ) {
+			js_code_points ( *m.memory, from, items.ref->items );
+		} else if ( from.type == kind::LIST ) {
+			items.ref->items = from.ref->items;
+		} else {
+			base::writer text;
+
+			js_string ( m, from, text );
+			text.add ( " is not iterable" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+	} else {
+		if ( from.type == kind::INSTANCE ) {
+			value got;
+			bool found = false;
+
+			if ( !py_dunder ( m, from, "__iter__", nullptr, 0, got, found ) )
+				return false;
+
+			if ( found && got.type == kind::INSTANCE ) {
+				if ( !py_iter_check ( m, got ) )
+					return false;
+
+				from = got;
+
+				return true;
+			}
+
+			if ( found )
+				from = got;
+		}
+
+		if ( from.type == kind::GENERATOR )
+			return true;
+
+		if ( !py_iterate ( m, from, items.ref->items ) )
+			return false;
+	}
+
+	value holder = make_list ( *m.memory );
+
+	holder.ref->items.push ( items );
+	holder.ref->items.push ( make_int ( 0 ) );
+	from = holder;
+
+	return true;
+}
+
+bool script::py_delegate_step ( machine& m, const value& holder, const value& sent, value& out, bool& done ) {
+	done = false;
+
+	if ( holder.type == kind::GENERATOR )
+		return py_generator_send ( m, holder, sent, out, done );
+
+	if ( holder.type == kind::INSTANCE ) {
+		if ( !py_iter_step ( m, holder, out, done ) )
+			return false;
+
+		if ( done )
+			out = make_none ( );
+
+		return true;
+	}
+
+	const value& items = holder.ref->items [ 0 ];
+	int64_t place = holder.ref->items [ 1 ].whole;
+
+	if ( place >= items.ref->items.count ( ) ) {
+		done = true;
+		out = m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( );
+
+		return true;
+	}
+
+	out = items.ref->items [ static_cast < int32_t > ( place ) ];
+	holder.ref->items [ 1 ] = make_int ( place + 1 );
+
+	return true;
+}
+
+bool script::py_generator_send ( machine& m, const value& generator, const value& sent, value& out, bool& done ) {
 	object* state = generator.ref;
 
 	done = false;
@@ -52,9 +160,6 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 	out = vm_pop ( m );
 	done = state->role == py_generator_done;
 
-	if ( done && m.dialect != style::JAVASCRIPT )
-		out = make_none ( );
-
 	return true;
 }
 
@@ -67,6 +172,15 @@ int32_t script::py_generator_enter ( machine& m, object* state, const value& sen
 
 	for ( const value& each : state->items )
 		m.stack.push ( each );
+
+	for ( object* each : state->ups ) {
+		each->slot += base;
+		each->open = true;
+		m.stack [ each->slot ] = each->held;
+		m.open_ups.push ( each );
+	}
+
+	state->ups.clear ( );
 
 	if ( resumed )
 		m.stack.push ( sent );
@@ -187,10 +301,99 @@ bool script::py_generator_yield ( machine& m ) {
 
 	state->slot = now.pc;
 	state->role = py_generator_paused;
-	vm_close ( m, base );
+	state->ups.clear ( );
+
+	for ( int32_t i = m.open_ups.count ( ) - 1; i >= 0; i-- ) {
+		object* each = m.open_ups [ i ];
+
+		if ( each->slot < base )
+			continue;
+
+		each->held = m.stack [ each->slot ];
+		each->open = false;
+		each->slot -= base;
+		state->ups.push ( each );
+		m.open_ups.remove_at ( i );
+	}
+
 	m.frames.pop ( );
 	m.stack.resize ( base > 0 ? base - 1 : 0 );
 	m.stack.push ( result );
+
+	return true;
+}
+
+bool script::py_generator_call ( machine& m, py which, py_args& given, value& out ) {
+	value self = given.count > 0 ? given.items [ 0 ] : make_none ( );
+	value first = given.count > 1 ? given.items [ 1 ] : make_none ( );
+	bool done = false;
+
+	out = make_none ( );
+
+	if ( self.type != kind::GENERATOR )
+		return vm_raise ( m, "TypeError", "descriptor requires a 'generator' object" );
+
+	if ( which == py::GEN_SEND ) {
+		if ( given.count != 2 )
+			return vm_raise ( m, "TypeError", "generator.send() takes exactly one argument" );
+
+		if ( self.ref->role == py_generator_fresh && first.type != kind::NONE )
+			return vm_raise ( m, "TypeError", "can't send non-None value to a just-started generator" );
+
+		if ( !py_generator_resume ( m, self, first, out, done ) )
+			return false;
+
+		return done ? vm_raise ( m, "StopIteration", "" ) : true;
+	}
+
+	if ( which == py::GEN_THROW ) {
+		value error = first;
+
+		if ( given.count < 2 )
+			return vm_raise ( m, "TypeError", "throw expected at least 1 argument, got 0" );
+
+		if ( first.type == kind::NATIVE && first.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) ) {
+			value message = given.count > 2 ? given.items [ 2 ] : make_text ( *m.memory, "" );
+			base::writer text;
+
+			py_str ( message, text );
+			error = make_error ( *m.memory, first.ref->text.get ( ), text.size ( ) ? text.get ( ) : "" );
+		} else if ( first.type == kind::CLASS ) {
+			if ( !py_call_value ( m, first, given.items + 2, given.count - 2, error ) )
+				return false;
+		}
+
+		if ( !py_generator_throw ( m, self, error, out, done ) )
+			return false;
+
+		if ( done ) {
+			out = make_none ( );
+
+			return vm_raise ( m, "StopIteration", "" );
+		}
+
+		return true;
+	}
+
+	if ( self.ref->role != py_generator_paused ) {
+		self.ref->role = py_generator_done;
+
+		return true;
+	}
+
+	if ( py_generator_throw ( m, self, make_error ( *m.memory, "GeneratorExit", "" ), out, done ) ) {
+		out = make_none ( );
+
+		return done ? true : vm_raise ( m, "RuntimeError", "generator ignored GeneratorExit" );
+	}
+
+	if ( m.fatal || m.thrown.type != kind::ERROR || m.thrown.ref->held.type != kind::TEXT || !( m.thrown.ref->held.ref->text.is ( "GeneratorExit" ) || m.thrown.ref->held.ref->text.is ( "StopIteration" ) ) )
+		return false;
+
+	m.failed = false;
+	m.error.clear ( );
+	m.thrown = make_none ( );
+	out = make_none ( );
 
 	return true;
 }

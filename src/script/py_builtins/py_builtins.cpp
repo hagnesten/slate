@@ -9,7 +9,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -61,6 +61,18 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 	int32_t last = -1;
 
 	found = false;
+
+	if ( self.type == kind::GENERATOR ) {
+		for ( int32_t i = static_cast < int32_t > ( py::GEN_SEND ); i <= static_cast < int32_t > ( py::GEN_CLOSE ); i++ ) {
+			if ( base::equal ( py_names [ i ], name ) ) {
+				found = true;
+
+				return static_cast < py > ( i );
+			}
+		}
+
+		return py::COUNT;
+	}
 
 	if ( self.type == kind::LIST && self.ref->frozen ) {
 		if ( base::equal ( name, "index" ) || base::equal ( name, "count" ) ) {
@@ -1766,6 +1778,9 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which >= py::SET && which <= py::SET_ISDISJOINT )
 		return py_set_call ( m, which, given, out );
+
+	if ( which >= py::GEN_SEND && which <= py::GEN_CLOSE )
+		return py_generator_call ( m, which, given, out );
 
 	switch ( which ) {
 		case py::PRINT: {

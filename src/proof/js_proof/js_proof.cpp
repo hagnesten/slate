@@ -102,6 +102,12 @@ bool proof::javascript_runs_generators ( ) {
 	ok = js_gives ( endless.get ( ), "0,1,1,2,3,5,8,13,21,34\n" ) && ok;
 	ok = js_gives ( nested.get ( ), "[ 1, 'a', 'b', 2, 3, undefined ] [ [ 0, 0 ], [ 1, 1 ] ] [ 1, 2.5 ]\n" ) && ok;
 	ok = js_gives ( control.get ( ), "1 { value: 42, done: true } { value: undefined, done: true } object [object Generator] Object [Generator] {}\n1 x\n" ) && ok;
+	base::writer delegated;
+
+	delegated.add ( "function* inner() { const got = yield 'inner start'; yield `inner got ${got}`; return 'inner result'; }\nfunction* outer() { const r = yield* inner(); yield `outer got ${r}`; }\nconst o = outer();\nconsole.log(o.next().value, o.next('x').value, o.next().value, o.next());\n" );
+	delegated.add ( "function* make() { const fs = []; for (let i = 0; i < 3; i++) { fs.push(() => i); yield fs.length; } yield fs.map((f) => f()); }\nconsole.log([...make()]);\nfunction* counter() { let n = 0; const bump = () => n++; while (n < 3) { bump(); yield n; } }\nconsole.log([...counter()]);\n" );
+	delegated.add ( "function* spread() { yield* [1, 2]; yield* 'h\\xe9'; yield* new Set([3]); yield* new Map([['k', 4]]); }\nconsole.log([...spread()]);" );
+	ok = js_gives ( delegated.get ( ), "inner start inner got x outer got inner result { value: undefined, done: true }\n[ 1, 2, 3, [ 0, 1, 2 ] ]\n[ 1, 2, 3 ]\n[ 1, 2, 'h', '\xc3\xa9', 3, [ 'k', 4 ] ]\n" ) && ok;
 	ok = js_gives ( "function* g() {\n  try {\n    yield 1;\n    console.log('after first');\n    throw new Error('inside');\n  } catch (e) {\n    console.log('inner caught ' + e);\n  } finally {\n    console.log('finally ran');\n  }\n  yield 2;\n}\nconst it = g();\nconsole.log(it.next().value);\ntry { throw new Error('outer'); } catch (e) { console.log('outer caught ' + e.message); }\nconsole.log(it.next().value);\nconsole.log(it.next().done);", "1\nouter caught outer\nafter first\ninner caught Error: inside\nfinally ran\n2\ntrue\n" ) && ok;
 
 	return ok;

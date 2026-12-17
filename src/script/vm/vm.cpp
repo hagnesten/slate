@@ -12,9 +12,9 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError" };
+const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit" };
 
-const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1 };
+const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0 };
 
 bool script::error_matches ( const char* have, const char* wanted ) {
 	int32_t at = -1;
@@ -1877,6 +1877,28 @@ bool script::vm_step ( machine& m ) {
 			if ( !vm_is_missing ( m.stack [ now.base + slot ] ) && !( m.dialect == style::JAVASCRIPT && m.stack [ now.base + slot ].type == kind::UNDEFINED ) )
 				now.pc = skip;
 
+			break;
+		}
+		case code_op::DELEGATE_START: {
+			value from = vm_pop ( m );
+
+			if ( !py_delegate_start ( m, from ) )
+				return false;
+
+			m.stack.push ( from );
+			break;
+		}
+		case code_op::DELEGATE_STEP: {
+			value sent = vm_pop ( m );
+			value holder = vm_pop ( m );
+			value got;
+			bool done = false;
+
+			if ( !py_delegate_step ( m, holder, sent, got, done ) )
+				return false;
+
+			m.stack.push ( got );
+			m.stack.push ( make_bool ( done ) );
 			break;
 		}
 		case code_op::KEEP_DEFAULTS: {

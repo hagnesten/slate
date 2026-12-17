@@ -21,6 +21,10 @@ namespace script {
 
 	int32_t py_strings ( parser& from );
 
+	int32_t py_yield_value ( parser& from );
+
+	int32_t py_generator_expression ( parser& from, int32_t made );
+
 	int32_t py_display_item ( parser& from );
 
 	void py_dict_item ( parser& from, int32_t made );

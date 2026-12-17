@@ -280,6 +280,61 @@ int32_t script::py_comprehension ( parser& from, int32_t element, int32_t value,
 	return made;
 }
 
+int32_t script::py_yield_value ( parser& from ) {
+	int32_t made = parser_node ( from, node_kind::YIELD );
+
+	from.at++;
+
+	if ( py_is_word ( from, "from" ) ) {
+		from.at++;
+		from.out->nodes [ made ].whole = 1;
+		tree_kid ( *from.out, made, py_test ( from ) );
+
+		return made;
+	}
+
+	if ( !py_end_of_line ( from ) && !parser_is ( from, ")" ) && !parser_is ( from, "]" ) && !parser_is ( from, "}" ) && !parser_is ( from, "," ) )
+		tree_kid ( *from.out, made, py_tests ( from ) );
+
+	return made;
+}
+
+int32_t script::py_generator_expression ( parser& from, int32_t made ) {
+	int32_t line = from.out->nodes [ made ].line;
+	int32_t column = from.out->nodes [ made ].column;
+	int32_t first = -1;
+
+	for ( int32_t i = 1; i < from.out->nodes [ made ].kids.count ( ) && first < 0; i++ )
+		if ( from.out->nodes [ from.out->nodes [ made ].kids [ i ] ].kind == node_kind::FOR_IN )
+			first = from.out->nodes [ made ].kids [ i ];
+
+	if ( first < 0 )
+		return made;
+
+	int32_t source = from.out->nodes [ first ].kids [ 0 ];
+	int32_t param = tree_add ( *from.out, node_kind::NAME, line, column );
+	int32_t reader = tree_add ( *from.out, node_kind::NAME, line, column );
+	int32_t function = tree_add ( *from.out, node_kind::FUNCTION, line, column );
+	int32_t body = tree_add ( *from.out, node_kind::BLOCK, line, column );
+	int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
+	int32_t call = tree_add ( *from.out, node_kind::CALL, line, column );
+
+	from.out->nodes [ param ].text = base::text ( "(source)" );
+	from.out->nodes [ reader ].text = base::text ( "(source)" );
+	from.out->nodes [ first ].kids [ 0 ] = reader;
+	from.out->nodes [ made ].whole = 3;
+	from.out->nodes [ function ].text = base::text ( "<genexpr>" );
+	from.out->nodes [ function ].whole = 4;
+	tree_kid ( *from.out, statement, made );
+	tree_kid ( *from.out, body, statement );
+	tree_kid ( *from.out, function, param );
+	tree_kid ( *from.out, function, body );
+	tree_kid ( *from.out, call, function );
+	tree_kid ( *from.out, call, source );
+
+	return call;
+}
+
 int32_t script::py_display_item ( parser& from ) {
 	if ( !parser_is ( from, "*" ) )
 		return py_test ( from );
@@ -318,10 +373,21 @@ int32_t script::py_display ( parser& from, const char* close, node_kind kind ) {
 	if ( parser_take ( from, close ) )
 		return made;
 
+	if ( kind == node_kind::TUPLE && py_is_word ( from, "yield" ) ) {
+		int32_t value = py_yield_value ( from );
+
+		py_expect ( from, close );
+
+		return value;
+	}
+
 	int32_t first = py_display_item ( from );
 
-	if ( py_is_word ( from, "for" ) )
-		return py_comprehension ( from, first, -1, close );
+	if ( py_is_word ( from, "for" ) ) {
+		int32_t built = py_comprehension ( from, first, -1, close );
+
+		return kind == node_kind::TUPLE ? py_generator_expression ( from, built ) : built;
+	}
 
 	tree_kid ( *from.out, made, first );
 
@@ -550,7 +616,7 @@ int32_t script::py_postfix ( parser& from ) {
 					int32_t argument = py_test ( from );
 
 					if ( py_is_word ( from, "for" ) )
-						argument = py_comprehension ( from, argument, -1, nullptr );
+						argument = py_generator_expression ( from, py_comprehension ( from, argument, -1, nullptr ) );
 
 					tree_kid ( *from.out, call, argument );
 				}
@@ -1694,33 +1760,9 @@ int32_t script::py_simple ( parser& from ) {
 	}
 
 	if ( py_is_word ( from, "yield" ) ) {
-		int32_t made = parser_node ( from, node_kind::YIELD );
 		int32_t line = parser_peek ( from, 0 ).line;
 		int32_t column = parser_peek ( from, 0 ).column;
-
-		from.at++;
-
-		if ( py_is_word ( from, "from" ) ) {
-			base::writer hidden;
-			int32_t loop = parser_node ( from, node_kind::FOR_IN );
-			int32_t body = tree_add ( *from.out, node_kind::BLOCK, line, column );
-			int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
-
-			from.at++;
-			hidden.add ( "(yield " ).number ( line ).letter ( ' ' ).number ( column ).add ( ")" );
-			from.out->nodes [ loop ].text = base::text ( hidden.get ( ) );
-			tree_kid ( *from.out, loop, py_tests ( from ) );
-			tree_kid ( *from.out, made, py_text ( from, node_kind::NAME, hidden.get ( ) ) );
-			tree_kid ( *from.out, statement, made );
-			tree_kid ( *from.out, body, statement );
-			tree_kid ( *from.out, loop, body );
-
-			return loop;
-		}
-
-		if ( !py_end_of_line ( from ) )
-			tree_kid ( *from.out, made, py_tests ( from ) );
-
+		int32_t made = py_yield_value ( from );
 		int32_t statement = tree_add ( *from.out, node_kind::EXPRESSION, line, column );
 
 		tree_kid ( *from.out, statement, made );
@@ -1863,7 +1905,7 @@ int32_t script::py_simple ( parser& from ) {
 		from.at++;
 		from.out->nodes [ assign ].how = hows [ i ];
 		tree_kid ( *from.out, assign, first );
-		tree_kid ( *from.out, assign, py_tests ( from ) );
+		tree_kid ( *from.out, assign, py_is_word ( from, "yield" ) ? py_yield_value ( from ) : py_tests ( from ) );
 
 		int32_t statement = parser_node ( from, node_kind::EXPRESSION );
 
@@ -1887,7 +1929,7 @@ int32_t script::py_simple ( parser& from ) {
 	int32_t value = -1;
 
 	while ( !from.failed && parser_take ( from, "=" ) ) {
-		value = py_tests ( from );
+		value = py_is_word ( from, "yield" ) ? py_yield_value ( from ) : py_tests ( from );
 
 		if ( parser_is ( from, "=" ) )
 			targets.push ( value );

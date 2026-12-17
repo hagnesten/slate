@@ -128,6 +128,22 @@ bool proof::python_runs_generators ( ) {
 	ok = py_gives ( "def count_up(n):\n    i = 0\n    while i < n:\n        yield i\n        i += 1\n\ndef squares(items):\n    for x in items:\n        yield x * x\n    yield 'done'\n\ndef chain(a, b):\n    yield from a\n    yield from b\n\ngen = count_up(3)\nprint(next(gen), next(gen), next(gen), next(gen, 'empty'))\nprint(list(count_up(5)), sum(count_up(10)), list(squares([1, 2, 3])))\nprint(list(chain([1, 2], count_up(2))), sorted(squares([3, 1, 2]), key=str))\nfor i, v in enumerate(count_up(3)):\n    print(i, v, end='; ')\nprint()\na, b = count_up(2)\nprint(a, b, type(gen).__name__)", "0 1 2 empty\n[0, 1, 2, 3, 4] 45 [1, 4, 9, 'done']\n[1, 2, 0, 1] [1, 4, 9, 'done']\n0 0; 1 1; 2 2; \n0 1 generator\n" ) && ok;
 	ok = py_gives ( "def fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nout = []\nfor n in fib():\n    if n > 50:\n        break\n    out.append(n)\nprint(out)\ng = fib()\nprint([next(g) for _ in range(5)], next(g))\n\nclass Box:\n    def __init__(self, items):\n        self.items = items\n    def __iter__(self):\n        return [i * 10 for i in self.items]\n    def evens(self):\n        for i in self.items:\n            if i % 2 == 0:\n                yield i\nprint(list(Box([1, 2, 3, 4]).evens()), list(Box([1, 2])))\n\ndef outer():\n    def inner(k):\n        for j in range(k):\n            yield j * k\n    return [list(inner(k)) for k in range(1, 4)]\nprint(outer())", "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n[0, 1, 1, 2, 3] 5\n[2, 4] [10, 20]\n[[0], [0, 2], [0, 3, 6]]\n" ) && ok;
 
+	base::writer control;
+	base::writer lazy;
+
+	control.add ( "def gen():\n    try:\n        yield 1\n        yield 2\n    finally:\n        print('cleanup')\ng = gen()\nprint(next(g))\ng.close()\nprint(list(g))\n" );
+	control.add ( "def echo():\n    received = yield 'ready'\n    while True:\n        received = yield f'got {received}'\ne = echo()\nprint(next(e), e.send('a'), e.send('b'))\n" );
+	control.add ( "def guarded():\n    try:\n        yield 1\n    except ValueError as err:\n        yield f'handled {err}'\nh = guarded()\nprint(next(h), h.throw(ValueError('bad')))\n" );
+	control.add ( "def counter():\n    total = 0\n    while True:\n        step = yield total\n        if step is None:\n            break\n        total += step\nc = counter()\nnext(c)\nprint(c.send(5), c.send(2))\n" );
+	control.add ( "def pairs():\n    x = yield\n    y = yield x * 2\n    print('y is', y)\np = pairs()\nnext(p)\nprint(p.send(4))\ntry:\n    p.send(9)\nexcept StopIteration:\n    print('stopped')\nfresh = counter()\ntry:\n    fresh.send(1)\nexcept TypeError as err:\n    print(err)" );
+	ok = py_gives ( control.get ( ), "1\ncleanup\n[]\nready got a got b\n1 handled bad\n5 7\n8\ny is 9\nstopped\ncan't send non-None value to a just-started generator\n" ) && ok;
+	lazy.add ( "squares = (x * x for x in range(3))\nprint(type(squares).__name__, next(squares), list(squares))\n" );
+	lazy.add ( "def make():\n    fs = []\n    for i in range(3):\n        fs.append(lambda: i)\n        yield len(fs)\n    yield [f() for f in fs]\nprint(list(make()))\n" );
+	lazy.add ( "def inner():\n    got = yield 'inner start'\n    yield f'inner got {got}'\n    return 'inner result'\ndef outer():\n    result = yield from inner()\n    yield f'outer got {result}'\no = outer()\nprint(next(o), o.send('x'), next(o))\n" );
+	lazy.add ( "def chain():\n    yield from [1, 2]\n    yield from 'ab'\n    yield from (n * 10 for n in range(2))\nprint(list(chain()), sum(x for x in range(5)), any(x > 2 for x in range(100)))\n" );
+	lazy.add ( "touched = (print('touched', n) or n for n in [7])\nprint('before')\nprint(list(touched))" );
+	ok = py_gives ( lazy.get ( ), "generator 0 [1, 4]\n[1, 2, 3, [2, 2, 2]]\ninner start inner got x outer got inner result\n[1, 2, 'a', 'b', 0, 10] 10 True\nbefore\ntouched 7\n[7]\n" ) && ok;
+
 	return ok;
 }
 

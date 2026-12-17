@@ -479,36 +479,40 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 			if ( made.whole == 1 && !made.kids.empty ( ) ) {
 				scope_begin ( c );
 				compile_expression ( c, made.kids [ 0 ] );
+				compiler_emit ( c, code_op::DELEGATE_START, at );
 
-				int32_t items = local_declare ( c, "(delegate)", at );
+				int32_t holder = local_declare ( c, "(delegate)", at );
 
 				compiler_emit ( c, code_op::SET_LOCAL, at );
-				code_arg ( compiler_proto ( c ), items );
+				code_arg ( compiler_proto ( c ), holder );
 				compiler_emit ( c, code_op::POP, at );
-				compiler_emit ( c, code_op::CONSTANT, at );
-				code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( 0 ) ) );
+				compile_nothing ( c, at );
 
-				int32_t place = local_declare ( c, "(delegate place)", at );
+				int32_t sent = local_declare ( c, "(delegate sent)", at );
 
 				compiler_emit ( c, code_op::SET_LOCAL, at );
-				code_arg ( compiler_proto ( c ), place );
+				code_arg ( compiler_proto ( c ), sent );
 				compiler_emit ( c, code_op::POP, at );
 
 				int32_t start = compiler_here ( c );
 
-				compiler_emit ( c, code_op::NEXT, at );
-				code_arg ( compiler_proto ( c ), items );
-				code_arg ( compiler_proto ( c ), place );
-				code_arg ( compiler_proto ( c ), -1 );
+				compiler_emit ( c, code_op::GET_LOCAL, at );
+				code_arg ( compiler_proto ( c ), holder );
+				compiler_emit ( c, code_op::GET_LOCAL, at );
+				code_arg ( compiler_proto ( c ), sent );
+				compiler_emit ( c, code_op::DELEGATE_STEP, at );
 
-				int32_t leave = compiler_here ( c ) - 1;
+				int32_t more = compiler_jump ( c, code_op::JUMP_FALSE, at );
+				int32_t finish = compiler_jump ( c, code_op::JUMP, at );
 
+				compiler_patch ( c, more );
 				compiler_emit ( c, code_op::YIELD, at );
+				compiler_emit ( c, code_op::SET_LOCAL, at );
+				code_arg ( compiler_proto ( c ), sent );
 				compiler_emit ( c, code_op::POP, at );
 				compiler_patch_to ( c, compiler_jump ( c, code_op::JUMP, at ), start );
-				compiler_patch ( c, leave );
+				compiler_patch ( c, finish );
 				scope_end ( c );
-				compile_nothing ( c, at );
 				break;
 			}
 
@@ -1913,7 +1917,11 @@ void script::compile_clause ( compiler& c, int32_t at, int32_t clause, int32_t r
 	const node& made = compiler_node ( c, at );
 
 	if ( clause >= made.kids.count ( ) ) {
-		if ( made.whole == 2 ) {
+		if ( made.whole == 3 ) {
+			compile_expression ( c, made.kids [ 0 ] );
+			compiler_emit ( c, code_op::YIELD, at );
+			compiler_emit ( c, code_op::POP, at );
+		} else if ( made.whole == 2 ) {
 			compiler_emit ( c, code_op::GET_LOCAL, at );
 			code_arg ( compiler_proto ( c ), result );
 			compile_expression ( c, made.kids [ 0 ] );
@@ -1985,6 +1993,16 @@ void script::compile_comprehension ( compiler& c, int32_t at ) {
 	base::writer name;
 
 	name.add ( "(result " ).number ( at ).add ( ")" );
+
+	if ( made.whole == 3 ) {
+		scope_begin ( c );
+		compile_clause ( c, at, 1, -1 );
+		scope_end ( c );
+		compile_nothing ( c, at );
+
+		return;
+	}
+
 	scope_begin ( c );
 	compiler_emit ( c, made.whole == 2 ? code_op::MAP : code_op::LIST, at );
 	code_arg ( compiler_proto ( c ), 0 );

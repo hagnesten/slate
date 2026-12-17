@@ -57,7 +57,9 @@ namespace script {
 		GET_GLOBAL_SOFT,
 		YIELD,
 		KEEP_DEFAULTS,
-		DEFAULT_KEPT
+		DEFAULT_KEPT,
+		DELEGATE_START,
+		DELEGATE_STEP
 	};
 
 	struct proto {
