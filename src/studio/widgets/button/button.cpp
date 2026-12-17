@@ -32,30 +32,43 @@ bool studio::button ( uint64_t id, draw::rect area, const char* text, button_kin
 		return false;
 
 	draw::surface& target = *stage_now.target;
-	float glow = stage_glow ( id, area );
-	bool sunk = stage_now.held == id && stage_over ( area );
-	bool clicked = stage_pressed ( id, area );
 	float radius = px ( radius_control );
 
 	audit_box ( area );
 
-	if ( kind == button_kind::PRIMARY ) {
-		draw::fill_round ( target, area, radius, ink ( tone::ACCENT ) );
-		draw::fill_round ( target, area, radius, ink ( sunk ? tone::ACCENT_INK : tone::INK, sunk ? 0.16f : glow * 0.12f ) );
-		button_face ( area, text, mark, draw::type_role::STRONG, ink ( tone::ACCENT_INK ) );
+	if ( kind == button_kind::IDLE ) {
+		draw::fill_round ( target, area, radius, ink ( tone::RAISED, 0.5f ) );
+		draw::outline_round ( target, area, radius, 1.0f, ink ( tone::LINE, 0.6f ) );
+		button_face ( area, text, mark, draw::type_role::BODY, ink ( tone::INK_FAINT ) );
+		stage_now.touched.push ( area );
 
-		return clicked;
+		return false;
 	}
+
+	float glow = stage_glow ( id, area );
+	bool sunk = stage_now.held == id && stage_over ( area );
+	bool clicked = stage_pressed ( id, area );
+
+	bool primary = kind == button_kind::PRIMARY;
+	float lit = stage_fade ( stage_id ( "lit", id ), primary );
+	bool bright = lit > 0.5f;
 
 	if ( kind == button_kind::PLAIN )
 		draw::fill_round ( target, area, radius, ink ( tone::RAISED ) );
 
-	draw::fill_round ( target, area, radius, ink ( sunk ? tone::SUNKEN : tone::HOVER, sunk ? 1.0f : glow ) );
+	if ( !primary )
+		draw::fill_round ( target, area, radius, ink ( sunk ? tone::SUNKEN : tone::HOVER, sunk ? 1.0f : glow ) );
 
 	if ( kind == button_kind::PLAIN )
 		draw::outline_round ( target, area, radius, 1.0f, ink ( tone::LINE ) );
 
-	button_face ( area, text, mark, draw::type_role::BODY, ink ( tone::INK ) );
+	if ( lit > 0.0f )
+		draw::fill_round ( target, area, radius, ink ( tone::ACCENT, lit ) );
+
+	if ( primary )
+		draw::fill_round ( target, area, radius, ink ( sunk ? tone::ACCENT_INK : tone::INK, ( sunk ? 0.16f : glow * 0.12f ) * lit ) );
+
+	button_face ( area, text, mark, bright ? draw::type_role::STRONG : draw::type_role::BODY, ink ( bright ? tone::ACCENT_INK : tone::INK ) );
 
 	return clicked;
 }
