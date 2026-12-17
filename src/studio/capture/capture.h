@@ -12,6 +12,12 @@ namespace studio {
 		float x = 0.0f;
 		float y = 0.0f;
 		bool click = false;
+		bool drag = false;
+		bool hold = false;
+		float to_x = 0.0f;
+		float to_y = 0.0f;
+		float wheel = 0.0f;
+		bool wheel_ctrl = false;
 		int32_t frames = 0;
 		double step = 1.0 / 60.0;
 	};

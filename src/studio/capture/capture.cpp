@@ -46,6 +46,8 @@ void studio::capture_point ( draw::surface& frame, const capture_plan& plan, boo
 	mouse.down = down;
 	mouse.pressed = pressed;
 	mouse.released = released;
+	mouse.wheel = plan.wheel;
+	mouse.wheel_ctrl = plan.wheel_ctrl;
 	stage_begin ( frame, mouse, time );
 	frame_draw ( );
 	stage_end ( );
@@ -134,30 +136,53 @@ bool studio::capture_run ( const capture_plan& plan ) {
 	if ( !plan.pointing )
 		return save_surface ( frame, plan.path );
 
-	if ( plan.click ) {
-		capture_point ( frame, plan, false, false, false, 3.0 );
-		capture_point ( frame, plan, false, false, false, 4.0 );
-		capture_point ( frame, plan, true, true, false, 5.0 );
-		capture_point ( frame, plan, false, false, true, 5.0 );
+	capture_plan now = plan;
+	int32_t turns = static_cast < int32_t > ( base::absolute ( plan.wheel ) + 0.5f );
+	int32_t steps = base::most ( plan.frames, turns );
+
+	now.wheel = 0.0f;
+
+	if ( plan.click || plan.drag ) {
+		capture_point ( frame, now, false, false, false, 3.0 );
+		capture_point ( frame, now, false, false, false, 4.0 );
+		capture_point ( frame, now, true, true, false, 5.0 );
 		time = 5.0;
 	}
 
-	for ( int32_t i = 0; i < plan.frames && saved; i++ ) {
+	if ( plan.click )
+		capture_point ( frame, now, false, false, true, 5.0 );
+
+	for ( int32_t i = 0; i < steps && saved; i++ ) {
 		base::writer name;
 		int32_t dot = base::length ( plan.path );
+		float along = ease_at ( motion_ease::IN_OUT, static_cast < float > ( i + 1 ) / static_cast < float > ( steps ) );
 
 		while ( dot > 0 && plan.path [ dot ] != '.' )
 			dot--;
 
 		time += plan.step;
-		capture_point ( frame, plan, false, false, false, time );
+		now.wheel = i < turns ? ( plan.wheel > 0.0f ? 1.0f : -1.0f ) : 0.0f;
+
+		if ( plan.drag ) {
+			now.x = base::round ( base::mix ( plan.x, plan.to_x, along ) );
+			now.y = base::round ( base::mix ( plan.y, plan.to_y, along ) );
+		}
+
+		capture_point ( frame, now, plan.drag, false, false, time );
 		name.add ( plan.path, dot > 0 ? dot : base::length ( plan.path ) ).add ( i < 10 ? "_0" : "_" ).number ( i ).add ( ".png" );
-		saved = save_surface ( frame, name.get ( ) );
+
+		if ( i < plan.frames )
+			saved = save_surface ( frame, name.get ( ) );
 	}
 
-	capture_point ( frame, plan, false, false, false, time + 2.0 );
-	capture_point ( frame, plan, false, false, false, time + 3.0 );
-	capture_point ( frame, plan, false, false, false, time + 4.0 );
+	now.wheel = 0.0f;
+
+	if ( plan.drag && !plan.hold )
+		capture_point ( frame, now, false, false, true, time );
+
+	capture_point ( frame, now, plan.drag && plan.hold, false, false, time + 2.0 );
+	capture_point ( frame, now, plan.drag && plan.hold, false, false, time + 3.0 );
+	capture_point ( frame, now, plan.drag && plan.hold, false, false, time + 4.0 );
 
 	return saved && save_surface ( frame, plan.path );
 }

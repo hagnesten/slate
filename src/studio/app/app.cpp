@@ -215,13 +215,17 @@ int32_t studio::run_main ( const host::arguments& given ) {
 		}
 
 		capture_plan plan;
-		const char* spot = argument_after ( given, "--click" ) ? argument_after ( given, "--click" ) : argument_after ( given, "--pointer" );
+		const char* spot = argument_after ( given, "--click" ) ? argument_after ( given, "--click" ) : argument_after ( given, "--drag" ) ? argument_after ( given, "--drag" ) : argument_after ( given, "--pointer" );
 
 		plan.path = capture;
 		plan.width = static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) );
 		plan.height = static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) );
 		plan.pointing = spot && capture_spot ( spot, plan.x, plan.y );
 		plan.click = plan.pointing && argument_after ( given, "--click" );
+		plan.drag = plan.pointing && !plan.click && argument_after ( given, "--drag" ) && argument_after ( given, "--to" ) && capture_spot ( argument_after ( given, "--to" ), plan.to_x, plan.to_y );
+		plan.hold = argument_has ( given, "--hold" );
+		plan.wheel = static_cast < float > ( argument_number ( given, "--wheel", 0.0 ) );
+		plan.wheel_ctrl = argument_has ( given, "--wheel-ctrl" );
 		plan.frames = static_cast < int32_t > ( argument_number ( given, "--frames", 0.0 ) );
 		plan.step = argument_number ( given, "--step", 1.0 / 60.0 );
 
