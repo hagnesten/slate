@@ -612,7 +612,7 @@ bool script::py_unwraps ( py which ) {
 	if ( ( which >= py::NUM_TO_BYTES && which <= py::NUM_FROMHEX ) || ( which >= py::STR_ENCODE && which <= py::BYTES_COPY ) || ( which >= py::SET_ADD && which <= py::SET_ISDISJOINT ) )
 		return true;
 
-	const py listed [ 15 ] = { py::JSON_DUMPS, py::CHR, py::ORD, py::POW, py::BIN, py::HEX, py::OCT, py::RANGE, py::STRUCT_CALL, py::BINASCII_CALL, py::REGEX_CALL, py::HASH_DIGEST, py::HASH_PBKDF2, py::SYSTEM_CALL, py::DICT };
+	const py listed [ 16 ] = { py::JSON_DUMPS, py::CHR, py::ORD, py::POW, py::BIN, py::HEX, py::OCT, py::RANGE, py::STRUCT_CALL, py::BINASCII_CALL, py::REGEX_CALL, py::UNICODEDATA_CALL, py::HASH_DIGEST, py::HASH_PBKDF2, py::SYSTEM_CALL, py::DICT };
 
 	for ( py each : listed )
 		if ( each == which )

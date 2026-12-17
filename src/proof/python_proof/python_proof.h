@@ -59,6 +59,10 @@ namespace proof {
 
 	bool python_runs_core_fixes ( );
 
+	bool python_runs_unicodedata ( );
+
+	bool python_frees_memory_while_running ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

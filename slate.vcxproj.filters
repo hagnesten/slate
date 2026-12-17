@@ -265,6 +265,18 @@
     <Filter Include="src\base\unicode_tables">
       <UniqueIdentifier>{A2A8B45E-A0C7-49CE-BF9F-40DD2ABFC1A6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\unicode_name_tables">
+      <UniqueIdentifier>{DF469BEE-4955-4230-8DD1-F6762154556D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\unicode_names">
+      <UniqueIdentifier>{275E7852-FA6C-4F6B-8021-0038EB9339E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\unicode_data_tables">
+      <UniqueIdentifier>{CFC7145C-4671-4DE0-80E8-1C737BD2D787}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\unicode_data">
+      <UniqueIdentifier>{5E6E3BF3-5B5E-409E-9559-FF75562D8AF5}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\writer">
       <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
     </Filter>
@@ -1774,6 +1786,9 @@
     <Filter Include="src\script\py_binascii">
       <UniqueIdentifier>{15966EB2-4509-49D6-8A06-EE55E50AD0D3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_unicodedata">
+      <UniqueIdentifier>{3EF43970-64A0-499E-865C-F0AA9526DC31}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_system">
       <UniqueIdentifier>{9674E0D2-CDA1-436D-9057-445C70CC8172}</UniqueIdentifier>
     </Filter>
@@ -1860,6 +1875,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_logging">
       <UniqueIdentifier>{6B9311B2-C6CC-4565-8B37-CFF9D800A391}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_unicode">
+      <UniqueIdentifier>{8B4836F4-2323-49ED-A106-06B18CD6D4AB}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -2432,6 +2450,18 @@
     </ClCompile>
     <ClCompile Include="src\base\unicode_tables\unicode_tables.cpp">
       <Filter>src\base\unicode_tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\unicode_name_tables\unicode_name_tables.cpp">
+      <Filter>src\base\unicode_name_tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\unicode_names\unicode_names.cpp">
+      <Filter>src\base\unicode_names</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\unicode_data_tables\unicode_data_tables.cpp">
+      <Filter>src\base\unicode_data_tables</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\unicode_data\unicode_data.cpp">
+      <Filter>src\base\unicode_data</Filter>
     </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
@@ -3750,6 +3780,9 @@
     <ClCompile Include="src\script\py_binascii\py_binascii.cpp">
       <Filter>src\script\py_binascii</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_unicodedata\py_unicodedata.cpp">
+      <Filter>src\script\py_unicodedata</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_system\py_system.cpp">
       <Filter>src\script\py_system</Filter>
     </ClCompile>
@@ -3836,6 +3869,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_logging\py_logging.cpp">
       <Filter>src\script\py_modules\py_logging</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_unicode\py_unicode.cpp">
+      <Filter>src\script\py_modules\py_unicode</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -4397,6 +4433,18 @@
     </ClInclude>
     <ClInclude Include="src\base\unicode_tables\unicode_tables.h">
       <Filter>src\base\unicode_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode_name_tables\unicode_name_tables.h">
+      <Filter>src\base\unicode_name_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode_names\unicode_names.h">
+      <Filter>src\base\unicode_names</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode_data_tables\unicode_data_tables.h">
+      <Filter>src\base\unicode_data_tables</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode_data\unicode_data.h">
+      <Filter>src\base\unicode_data</Filter>
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>
@@ -5832,6 +5880,9 @@
     <ClInclude Include="src\script\py_binascii\py_binascii.h">
       <Filter>src\script\py_binascii</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_unicodedata\py_unicodedata.h">
+      <Filter>src\script\py_unicodedata</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_system\py_system.h">
       <Filter>src\script\py_system</Filter>
     </ClInclude>
@@ -5918,6 +5969,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_logging\py_logging.h">
       <Filter>src\script\py_modules\py_logging</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_unicode\py_unicode.h">
+      <Filter>src\script\py_modules\py_unicode</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

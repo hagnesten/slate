@@ -19,6 +19,8 @@ namespace script {
 
 	bool py_string_start ( const py_lexer& from, int32_t& prefix, bool& raw, bool& format );
 
+	void py_escape_error ( base::writer& error, const token& at, int32_t first, int32_t last, const char* why );
+
 	void py_push_code ( uint32_t code, base::list < char >& out );
 
 	bool py_read_string ( py_lexer& from, token& out, base::writer& error );

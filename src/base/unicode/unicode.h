@@ -40,10 +40,6 @@ namespace base {
 
 	int32_t unicode_full_case ( uint32_t code, int32_t how, uint32_t* out );
 
-	bool unicode_split ( uint32_t code, uint32_t& base_code, uint32_t& mark );
-
-	bool unicode_wide_form ( uint32_t code, writer& out );
-
 	int32_t unicode_mark_order ( uint32_t code );
 
 	void unicode_normalize ( const char* text, int32_t size, bool compose, bool compat, writer& out );

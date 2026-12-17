@@ -1,6 +1,7 @@
 #include "script/py_lexer/py_lexer.h"
 #include "base/bigint/bigint.h"
 #include "base/strings/strings.h"
+#include "base/unicode_names/unicode_names.h"
 
 const char* const script::py_marks [ py_mark_count ] = { "**=", "//=", ">>=", "<<=", "...", "**", "//", "<<", ">>", "<=", ">=", "==", "!=", "->", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", ":=", "+", "-", "*", "/", "%", "@", "&", "|", "^", "~", "<", ">", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";", "=", "!" };
 
@@ -33,6 +34,10 @@ bool script::py_string_start ( const py_lexer& from, int32_t& prefix, bool& raw,
 	return false;
 }
 
+void script::py_escape_error ( base::writer& error, const token& at, int32_t first, int32_t last, const char* why ) {
+	error.number ( at.line ).add ( ":" ).number ( at.column ).add ( ": SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position " ).number ( first ).add ( "-" ).number ( last ).add ( ": " ).add ( why );
+}
+
 void script::py_push_code ( uint32_t code, base::list < char >& out ) {
 	char bytes [ 4 ];
 	int32_t size = base::put_code ( code, bytes );
@@ -58,6 +63,7 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 	char quote = lexer_peek ( from.at, 0 );
 	bool triple = lexer_peek ( from.at, 1 ) == quote && lexer_peek ( from.at, 2 ) == quote;
 	base::list < char > data;
+	int32_t spot = 0;
 
 	for ( int32_t i = 0; i < ( triple ? 3 : 1 ); i++ )
 		lexer_step ( from.at );
@@ -89,22 +95,27 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 
 		if ( one == '\\' && !raw ) {
 			char next = lexer_peek ( from.at, 1 );
+			int32_t start = spot;
 
 			lexer_step ( from.at );
 
 			if ( next == '\n' ) {
 				lexer_step ( from.at );
+				spot += 2;
 
 				continue;
 			}
 
 			if ( next >= '0' && next <= '7' ) {
 				uint32_t code = 0;
+				int32_t read = 0;
 
-				for ( int32_t i = 0; i < 3 && lexer_peek ( from.at, 0 ) >= '0' && lexer_peek ( from.at, 0 ) <= '7'; i++ ) {
+				for ( ; read < 3 && lexer_peek ( from.at, 0 ) >= '0' && lexer_peek ( from.at, 0 ) <= '7'; read++ ) {
 					code = code * 8 + static_cast < uint32_t > ( lexer_peek ( from.at, 0 ) - '0' );
 					lexer_step ( from.at );
 				}
+
+				spot += 1 + read;
 
 				if ( binary )
 					data.push ( static_cast < char > ( code & 0xFF ) );
@@ -116,6 +127,45 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 
 			if ( binary && ( next == 'u' || next == 'U' || next == 'N' ) ) {
 				data.push ( '\\' );
+				spot++;
+
+				continue;
+			}
+
+			if ( next == 'N' ) {
+				int32_t scanned = 0;
+				bool braced = lexer_peek ( from.at, 1 ) == '{';
+				char probe = braced ? lexer_peek ( from.at, 2 ) : 0;
+
+				while ( braced && probe && probe != '}' && probe != quote && ( probe != '\n' || triple ) ) {
+					scanned++;
+					probe = lexer_peek ( from.at, 2 + scanned );
+				}
+
+				if ( !braced || probe != '}' || scanned == 0 ) {
+					py_escape_error ( error, out, start, braced ? start + 2 + scanned : start + 1, "malformed \\N character escape" );
+
+					return false;
+				}
+
+				base::writer name;
+				uint32_t codes [ base::unicode_name_sequence_longest ];
+
+				for ( int32_t k = 0; k < scanned; k++ )
+					name.letter ( lexer_peek ( from.at, 2 + k ) );
+
+				if ( base::unicode_lookup ( name.get ( ), name.size ( ), true, false, codes ) != 1 ) {
+					py_escape_error ( error, out, start, start + 3 + scanned, "unknown Unicode character name" );
+
+					return false;
+				}
+
+				for ( int32_t k = 0; k < scanned + 3; k++ )
+					lexer_step ( from.at );
+
+				py_push_code ( codes [ 0 ], data );
+				spot += 4 + scanned;
+
 				continue;
 			}
 
@@ -133,7 +183,7 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 						if ( binary )
 							error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: (value error) invalid \\x escape at position " ).number ( data.count ( ) );
 						else
-							error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: truncated \\" ).letter ( next ).add ( " escape" );
+							py_escape_error ( error, out, start, start + 1 + i, next == 'x' ? "truncated \\xXX escape" : next == 'u' ? "truncated \\uXXXX escape" : "truncated \\UXXXXXXXX escape" );
 
 						return false;
 					}
@@ -143,10 +193,12 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 				}
 
 				if ( code > 0x10ffff ) {
-					error.number ( from.at.line ).add ( ":" ).number ( from.at.column ).add ( ": SyntaxError: illegal Unicode character" );
+					py_escape_error ( error, out, start, start + 1 + digits, "illegal Unicode character" );
 
 					return false;
 				}
+
+				spot += 2 + digits;
 
 				if ( binary )
 					data.push ( static_cast < char > ( code ) );
@@ -172,6 +224,7 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 				data.push ( next );
 			}
 
+			spot += static_cast < uint8_t > ( next ) >= 0x80 ? 16 : 2;
 			lexer_step ( from.at );
 
 			continue;
@@ -184,6 +237,7 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 		}
 
 		data.push ( one );
+		spot += static_cast < uint8_t > ( one ) < 0x80 ? 1 : static_cast < uint8_t > ( one ) >= 0xc0 ? 10 : 0;
 
 		lexer_step ( from.at );
 	}

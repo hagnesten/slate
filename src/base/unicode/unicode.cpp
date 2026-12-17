@@ -1,5 +1,6 @@
 #include "base/unicode/unicode.h"
 #include "base/strings/strings.h"
+#include "base/unicode_data/unicode_data.h"
 
 int32_t base::unicode_category ( uint32_t code ) {
 	int32_t low = 0;
@@ -209,94 +210,6 @@ int32_t base::unicode_full_case ( uint32_t code, int32_t how, uint32_t* out ) {
 	return 1;
 }
 
-bool base::unicode_split ( uint32_t code, uint32_t& base_code, uint32_t& mark ) {
-	const uint32_t latin [ 26 ] [ 3 ] = { { 0xc0, 'A', 0x300 }, { 0xc1, 'A', 0x301 }, { 0xc2, 'A', 0x302 }, { 0xc3, 'A', 0x303 }, { 0xc4, 'A', 0x308 }, { 0xc5, 'A', 0x30a }, { 0xc7, 'C', 0x327 }, { 0xc8, 'E', 0x300 }, { 0xc9, 'E', 0x301 }, { 0xca, 'E', 0x302 }, { 0xcb, 'E', 0x308 }, { 0xcc, 'I', 0x300 }, { 0xcd, 'I', 0x301 }, { 0xce, 'I', 0x302 }, { 0xcf, 'I', 0x308 }, { 0xd1, 'N', 0x303 }, { 0xd2, 'O', 0x300 }, { 0xd3, 'O', 0x301 }, { 0xd4, 'O', 0x302 }, { 0xd5, 'O', 0x303 }, { 0xd6, 'O', 0x308 }, { 0xd9, 'U', 0x300 }, { 0xda, 'U', 0x301 }, { 0xdb, 'U', 0x302 }, { 0xdc, 'U', 0x308 }, { 0xdd, 'Y', 0x301 } };
-	const uint32_t extended [ 53 ] [ 3 ] = { { 0x100, 'A', 0x304 }, { 0x102, 'A', 0x306 }, { 0x104, 'A', 0x328 }, { 0x106, 'C', 0x301 }, { 0x108, 'C', 0x302 }, { 0x10a, 'C', 0x307 }, { 0x10c, 'C', 0x30c }, { 0x10e, 'D', 0x30c }, { 0x112, 'E', 0x304 }, { 0x114, 'E', 0x306 }, { 0x116, 'E', 0x307 }, { 0x118, 'E', 0x328 }, { 0x11a, 'E', 0x30c }, { 0x11c, 'G', 0x302 }, { 0x11e, 'G', 0x306 }, { 0x120, 'G', 0x307 }, { 0x122, 'G', 0x327 }, { 0x124, 'H', 0x302 }, { 0x128, 'I', 0x303 }, { 0x12a, 'I', 0x304 }, { 0x12c, 'I', 0x306 }, { 0x12e, 'I', 0x328 }, { 0x134, 'J', 0x302 }, { 0x136, 'K', 0x327 }, { 0x139, 'L', 0x301 }, { 0x13b, 'L', 0x327 }, { 0x13d, 'L', 0x30c }, { 0x143, 'N', 0x301 }, { 0x145, 'N', 0x327 }, { 0x147, 'N', 0x30c }, { 0x14c, 'O', 0x304 }, { 0x14e, 'O', 0x306 }, { 0x150, 'O', 0x30b }, { 0x154, 'R', 0x301 }, { 0x156, 'R', 0x327 }, { 0x158, 'R', 0x30c }, { 0x15a, 'S', 0x301 }, { 0x15c, 'S', 0x302 }, { 0x15e, 'S', 0x327 }, { 0x160, 'S', 0x30c }, { 0x162, 'T', 0x327 }, { 0x164, 'T', 0x30c }, { 0x168, 'U', 0x303 }, { 0x16a, 'U', 0x304 }, { 0x16c, 'U', 0x306 }, { 0x16e, 'U', 0x30a }, { 0x170, 'U', 0x30b }, { 0x172, 'U', 0x328 }, { 0x174, 'W', 0x302 }, { 0x176, 'Y', 0x302 }, { 0x179, 'Z', 0x301 }, { 0x17b, 'Z', 0x307 }, { 0x17d, 'Z', 0x30c } };
-	const uint32_t single [ 29 ] [ 3 ] = { { 0xff, 'y', 0x308 }, { 0x130, 'I', 0x307 }, { 0x178, 'Y', 0x308 }, { 0x386, 0x391, 0x301 }, { 0x388, 0x395, 0x301 }, { 0x389, 0x397, 0x301 }, { 0x38a, 0x399, 0x301 }, { 0x38c, 0x39f, 0x301 }, { 0x38e, 0x3a5, 0x301 }, { 0x38f, 0x3a9, 0x301 }, { 0x3aa, 0x399, 0x308 }, { 0x3ab, 0x3a5, 0x308 }, { 0x3ac, 0x3b1, 0x301 }, { 0x3ad, 0x3b5, 0x301 }, { 0x3ae, 0x3b7, 0x301 }, { 0x3af, 0x3b9, 0x301 }, { 0x3ca, 0x3b9, 0x308 }, { 0x3cb, 0x3c5, 0x308 }, { 0x3cc, 0x3bf, 0x301 }, { 0x3cd, 0x3c5, 0x301 }, { 0x3ce, 0x3c9, 0x301 }, { 0x401, 0x415, 0x308 }, { 0x407, 0x406, 0x308 }, { 0x40e, 0x423, 0x306 }, { 0x419, 0x418, 0x306 }, { 0x439, 0x438, 0x306 }, { 0x451, 0x435, 0x308 }, { 0x457, 0x456, 0x308 }, { 0x45e, 0x443, 0x306 } };
-
-	for ( const uint32_t* each : latin ) {
-		if ( code == each [ 0 ] || code == each [ 0 ] + 0x20 ) {
-			base_code = each [ 1 ] + ( code == each [ 0 ] ? 0 : 0x20 );
-			mark = each [ 2 ];
-
-			return true;
-		}
-	}
-
-	for ( const uint32_t* each : extended ) {
-		if ( code == each [ 0 ] || code == each [ 0 ] + 1 ) {
-			base_code = each [ 1 ] + ( code == each [ 0 ] ? 0 : 0x20 );
-			mark = each [ 2 ];
-
-			return true;
-		}
-	}
-
-	for ( const uint32_t* each : single ) {
-		if ( code == each [ 0 ] ) {
-			base_code = each [ 1 ];
-			mark = each [ 2 ];
-
-			return true;
-		}
-	}
-
-	return false;
-}
-
-bool base::unicode_wide_form ( uint32_t code, writer& out ) {
-	char bytes [ 4 ];
-
-	if ( code >= 0xff01 && code <= 0xff5e ) {
-		out.letter ( static_cast < char > ( code - 0xfee0 ) );
-
-		return true;
-	}
-
-	if ( code == 0xa0 || code == 0x3000 || ( code >= 0x2000 && code <= 0x200a ) ) {
-		out.letter ( ' ' );
-
-		return true;
-	}
-
-	const uint32_t digits [ 23 ] [ 2 ] = { { 0xb2, '2' }, { 0xb3, '3' }, { 0xb9, '1' }, { 0x2070, '0' }, { 0x2074, '4' }, { 0x2075, '5' }, { 0x2076, '6' }, { 0x2077, '7' }, { 0x2078, '8' }, { 0x2079, '9' }, { 0x2080, '0' }, { 0x2081, '1' }, { 0x2082, '2' }, { 0x2083, '3' }, { 0x2084, '4' }, { 0x2085, '5' }, { 0x2086, '6' }, { 0x2087, '7' }, { 0x2088, '8' }, { 0x2089, '9' }, { 0x17f, 's' }, { 0x2071, 'i' }, { 0x207f, 'n' } };
-
-	for ( const uint32_t* each : digits ) {
-		if ( code == each [ 0 ] ) {
-			out.letter ( static_cast < char > ( each [ 1 ] ) );
-
-			return true;
-		}
-	}
-
-	const char* words [ 9 ] = { "ff", "fi", "fl", "ffi", "ffl", "st", "st", "TM", "..." };
-	const uint32_t worded [ 9 ] = { 0xfb00, 0xfb01, 0xfb02, 0xfb03, 0xfb04, 0xfb05, 0xfb06, 0x2122, 0x2026 };
-
-	for ( int32_t i = 0; i < 9; i++ ) {
-		if ( code == worded [ i ] ) {
-			out.add ( words [ i ] );
-
-			return true;
-		}
-	}
-
-	if ( code == 0xb5 ) {
-		out.add ( bytes, put_code ( 0x3bc, bytes ) );
-
-		return true;
-	}
-
-	if ( code == 0xbc || code == 0xbd || code == 0xbe ) {
-		out.letter ( code == 0xbe ? '3' : '1' );
-		out.add ( bytes, put_code ( 0x2044, bytes ) );
-		out.letter ( code == 0xbd ? '2' : '4' );
-
-		return true;
-	}
-
-	return false;
-}
-
 int32_t base::unicode_mark_order ( uint32_t code ) {
 	if ( code < 0x300 || ( code > 0x36f && !( code >= 0x1dc0 && code <= 0x1dff ) && !( code >= 0x20d0 && code <= 0x20f0 ) ) )
 		return 0;
@@ -317,118 +230,18 @@ int32_t base::unicode_mark_order ( uint32_t code ) {
 }
 
 void base::unicode_normalize ( const char* text, int32_t size, bool compose, bool compat, writer& out ) {
-	list < uint32_t > pending;
+	list < uint32_t > codes;
 	list < uint32_t > made;
 
-	for ( int32_t i = size; i > 0; ) {
-		int32_t back = i - 1;
-
-		while ( back > 0 && ( static_cast < uint8_t > ( text [ back ] ) & 0xc0 ) == 0x80 )
-			back--;
-
+	for ( int32_t i = 0; i < size; ) {
 		uint32_t code = 0;
+		int32_t used = next_code ( text + i, code );
 
-		next_code ( text + back, code );
-		pending.push ( code );
-		i = back;
+		i += used > 0 ? used : 1;
+		codes.push ( code );
 	}
 
-	while ( !pending.empty ( ) ) {
-		uint32_t code = pending.back ( );
-		uint32_t base_code = 0;
-		uint32_t mark = 0;
-		writer wide;
-
-		pending.pop ( );
-
-		if ( code >= 0xac00 && code <= 0xd7a3 ) {
-			uint32_t index = code - 0xac00;
-
-			made.push ( 0x1100 + index / 588 );
-			made.push ( 0x1161 + ( index % 588 ) / 28 );
-
-			if ( index % 28 != 0 )
-				made.push ( 0x11a7 + index % 28 );
-		} else if ( compat && unicode_wide_form ( code, wide ) ) {
-			const char* swapped = wide.get ( );
-			list < uint32_t > reversed;
-
-			for ( int32_t k = 0; k < wide.size ( ); ) {
-				uint32_t one = 0;
-
-				k += next_code ( swapped + k, one );
-				reversed.push ( one );
-			}
-
-			while ( !reversed.empty ( ) ) {
-				pending.push ( reversed.back ( ) );
-				reversed.pop ( );
-			}
-		} else if ( unicode_split ( code, base_code, mark ) ) {
-			pending.push ( mark );
-			pending.push ( base_code );
-		} else {
-			made.push ( code );
-		}
-	}
-
-	for ( int32_t i = 1; i < made.count ( ); i++ ) {
-		for ( int32_t k = i; k > 0; k-- ) {
-			int32_t now = unicode_mark_order ( made [ k ] );
-			int32_t before = unicode_mark_order ( made [ k - 1 ] );
-
-			if ( now == 0 || before <= now )
-				break;
-
-			uint32_t held = made [ k ];
-
-			made [ k ] = made [ k - 1 ];
-			made [ k - 1 ] = held;
-		}
-	}
-
-	if ( compose && made.count ( ) > 1 ) {
-		int32_t starter = 0;
-		int32_t last = unicode_mark_order ( made [ 0 ] ) == 0 ? 0 : 256;
-		int32_t kept = 1;
-
-		for ( int32_t i = 1; i < made.count ( ); i++ ) {
-			uint32_t code = made [ i ];
-			int32_t order = unicode_mark_order ( code );
-			uint32_t joined = 0;
-			uint32_t first = made [ starter ];
-
-			if ( first >= 0x1100 && first <= 0x1112 && code >= 0x1161 && code <= 0x1175 && last == 0 && kept == i )
-				joined = 0xac00 + ( ( first - 0x1100 ) * 21 + ( code - 0x1161 ) ) * 28;
-			else if ( first >= 0xac00 && first <= 0xd7a3 && ( first - 0xac00 ) % 28 == 0 && code > 0x11a7 && code <= 0x11c2 && last == 0 && kept == i )
-				joined = first + ( code - 0x11a7 );
-
-			if ( joined == 0 && order != 0 && ( last < order || last == 0 ) ) {
-				for ( uint32_t candidate = 0xc0; candidate < 0x460 && joined == 0; candidate++ ) {
-					uint32_t probe_base = 0;
-					uint32_t probe_mark = 0;
-
-					if ( unicode_split ( candidate, probe_base, probe_mark ) && probe_base == first && probe_mark == code )
-						joined = candidate;
-				}
-			}
-
-			if ( joined != 0 ) {
-				made [ starter ] = joined;
-
-				continue;
-			}
-
-			if ( order == 0 )
-				starter = kept;
-
-			last = order;
-			made [ kept++ ] = code;
-		}
-
-		while ( made.count ( ) > kept )
-			made.pop ( );
-	}
+	unicode_normalize_codes ( codes, compose, compat, false, made );
 
 	for ( uint32_t code : made ) {
 		char bytes [ 4 ];

@@ -107,6 +107,10 @@
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\unicode\unicode.cpp" />
     <ClCompile Include="src\base\unicode_tables\unicode_tables.cpp" />
+    <ClCompile Include="src\base\unicode_name_tables\unicode_name_tables.cpp" />
+    <ClCompile Include="src\base\unicode_names\unicode_names.cpp" />
+    <ClCompile Include="src\base\unicode_data_tables\unicode_data_tables.cpp" />
+    <ClCompile Include="src\base\unicode_data\unicode_data.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
     <ClCompile Include="src\comp\bezier\bezier.cpp" />
     <ClCompile Include="src\comp\compose\compose.cpp" />
@@ -546,6 +550,7 @@
     <ClCompile Include="src\script\py_digest\py_digest.cpp" />
     <ClCompile Include="src\script\py_struct\py_struct.cpp" />
     <ClCompile Include="src\script\py_binascii\py_binascii.cpp" />
+    <ClCompile Include="src\script\py_unicodedata\py_unicodedata.cpp" />
     <ClCompile Include="src\script\py_system\py_system.cpp" />
     <ClCompile Include="src\script\py_regex\py_regex.cpp" />
     <ClCompile Include="src\script\py_regex_calls\py_regex_calls.cpp" />
@@ -575,6 +580,7 @@
     <ClCompile Include="src\script\py_modules\py_paths\py_paths.cpp" />
     <ClCompile Include="src\script\py_modules\py_services\py_services.cpp" />
     <ClCompile Include="src\script\py_modules\py_logging\py_logging.cpp" />
+    <ClCompile Include="src\script\py_modules\py_unicode\py_unicode.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -764,6 +770,10 @@
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\unicode\unicode.h" />
     <ClInclude Include="src\base\unicode_tables\unicode_tables.h" />
+    <ClInclude Include="src\base\unicode_name_tables\unicode_name_tables.h" />
+    <ClInclude Include="src\base\unicode_names\unicode_names.h" />
+    <ClInclude Include="src\base\unicode_data_tables\unicode_data_tables.h" />
+    <ClInclude Include="src\base\unicode_data\unicode_data.h" />
     <ClInclude Include="src\base\writer\writer.h" />
     <ClInclude Include="src\comp\bezier\bezier.h" />
     <ClInclude Include="src\comp\compose\compose.h" />
@@ -1242,6 +1252,7 @@
     <ClInclude Include="src\script\py_digest\py_digest.h" />
     <ClInclude Include="src\script\py_struct\py_struct.h" />
     <ClInclude Include="src\script\py_binascii\py_binascii.h" />
+    <ClInclude Include="src\script\py_unicodedata\py_unicodedata.h" />
     <ClInclude Include="src\script\py_system\py_system.h" />
     <ClInclude Include="src\script\py_regex\py_regex.h" />
     <ClInclude Include="src\script\py_regex_calls\py_regex_calls.h" />
@@ -1271,6 +1282,7 @@
     <ClInclude Include="src\script\py_modules\py_paths\py_paths.h" />
     <ClInclude Include="src\script\py_modules\py_services\py_services.h" />
     <ClInclude Include="src\script\py_modules\py_logging\py_logging.h" />
+    <ClInclude Include="src\script\py_modules\py_unicode\py_unicode.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

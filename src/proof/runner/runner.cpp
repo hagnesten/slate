@@ -291,6 +291,8 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_paths_and_files", python_runs_paths_and_files },
 	{ "python_runs_logging_and_diffs", python_runs_logging_and_diffs },
 	{ "python_runs_core_fixes", python_runs_core_fixes },
+	{ "python_runs_unicodedata", python_runs_unicodedata },
+	{ "python_frees_memory_while_running", python_frees_memory_while_running },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },

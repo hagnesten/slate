@@ -25,10 +25,11 @@
 #include "script/py_modules/py_paths/py_paths.h"
 #include "script/py_modules/py_services/py_services.h"
 #include "script/py_modules/py_logging/py_logging.h"
+#include "script/py_modules/py_unicode/py_unicode.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 59 ] = {
+	const py_module_source known [ 60 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -87,7 +88,8 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "weakref", "", py_weakref_source },
 		{ "traceback", "sys,linecache", py_traceback_source },
 		{ "difflib", "heapq,collections", py_difflib_source },
-		{ "logging", "sys,os,io,re,time,traceback,string,warnings", py_logging_source }
+		{ "logging", "sys,os,io,re,time,traceback,string,warnings", py_logging_source },
+		{ "unicodedata", "", py_unicodedata_source }
 	};
 
 	for ( const py_module_source& each : known ) {

@@ -120,6 +120,10 @@ SOURCES = \
 	src/base/text/text.cpp \
 	src/base/unicode/unicode.cpp \
 	src/base/unicode_tables/unicode_tables.cpp \
+	src/base/unicode_name_tables/unicode_name_tables.cpp \
+	src/base/unicode_names/unicode_names.cpp \
+	src/base/unicode_data_tables/unicode_data_tables.cpp \
+	src/base/unicode_data/unicode_data.cpp \
 	src/base/writer/writer.cpp \
 	src/comp/bezier/bezier.cpp \
 	src/comp/compose/compose.cpp \
@@ -559,6 +563,7 @@ SOURCES = \
 	src/script/py_digest/py_digest.cpp \
 	src/script/py_struct/py_struct.cpp \
 	src/script/py_binascii/py_binascii.cpp \
+	src/script/py_unicodedata/py_unicodedata.cpp \
 	src/script/py_system/py_system.cpp \
 	src/script/py_regex/py_regex.cpp \
 	src/script/py_regex_calls/py_regex_calls.cpp \
@@ -588,6 +593,7 @@ SOURCES = \
 	src/script/py_modules/py_paths/py_paths.cpp \
 	src/script/py_modules/py_services/py_services.cpp \
 	src/script/py_modules/py_logging/py_logging.cpp \
+	src/script/py_modules/py_unicode/py_unicode.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -777,6 +783,10 @@ HEADERS = \
 	src/base/types/types.h \
 	src/base/unicode/unicode.h \
 	src/base/unicode_tables/unicode_tables.h \
+	src/base/unicode_name_tables/unicode_name_tables.h \
+	src/base/unicode_names/unicode_names.h \
+	src/base/unicode_data_tables/unicode_data_tables.h \
+	src/base/unicode_data/unicode_data.h \
 	src/base/writer/writer.h \
 	src/comp/bezier/bezier.h \
 	src/comp/compose/compose.h \
@@ -1255,6 +1265,7 @@ HEADERS = \
 	src/script/py_digest/py_digest.h \
 	src/script/py_struct/py_struct.h \
 	src/script/py_binascii/py_binascii.h \
+	src/script/py_unicodedata/py_unicodedata.h \
 	src/script/py_system/py_system.h \
 	src/script/py_regex/py_regex.h \
 	src/script/py_regex_calls/py_regex_calls.h \
@@ -1284,6 +1295,7 @@ HEADERS = \
 	src/script/py_modules/py_paths/py_paths.h \
 	src/script/py_modules/py_services/py_services.h \
 	src/script/py_modules/py_logging/py_logging.h \
+	src/script/py_modules/py_unicode/py_unicode.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

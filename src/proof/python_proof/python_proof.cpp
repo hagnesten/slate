@@ -714,6 +714,24 @@ bool proof::python_runs_core_fixes ( ) {
 	return ok;
 }
 
+bool proof::python_runs_unicodedata ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	base::writer source;
+
+	source.add ( "import unicodedata\nfrom unicodedata import ucd_3_2_0 as old\nprint(ascii(\"\\N{LATIN SMALL LETTER A}\\N{bullet}\\N{LF}\\N{hangul syllable gag}\\N{CJK UNIFIED IDEOGRAPH-4e00}\\N{EM DASH}\\N{nbsp}\\N{ZWJ}\\N{tangut ideograph-17000}\\N{GRINNING FACE}\"), ascii(f\"\\N{BULLET} {1 + 1}\"), ascii(b\"\\N{BULLET}\"), ascii(r\"\\N{BULLET}\"))\n" );
+	source.add ( "for ch in \"a5\303\251\302\275\342\205\247\331\240\302\262\344\270\200\355\236\243\314\201\327\220\342\200\256\343\200\200\357\274\241\357\254\201\\U0001f600\340\274\263\345\205\206\302\247\342\214\232\341\265\200\":\n    print(ascii(ch), unicodedata.name(ch, None), unicodedata.category(ch), unicodedata.bidirectional(ch), unicodedata.combining(ch), unicodedata.east_asian_width(ch), unicodedata.mirrored(ch), unicodedata.decomposition(ch), unicodedata.decimal(ch, None), unicodedata.digit(ch, None), unicodedata.numeric(ch, None), old.name(ch, None), old.category(ch), old.bidirectional(ch), old.east_asian_width(ch), old.numeric(ch, None))\n" );
+	source.add ( "for text in (\"cafe\314\201\", \"\341\272\233\314\243\", \"\357\254\201 \342\221\240 \357\274\241\", \"\352\260\200\341\206\250\", \"A\314\212\314\243\", \"e\314\201\314\247\", \"\342\204\253\342\204\246\", \"\340\275\263\340\275\265\", \"\\U000110a5\\U000110ba\", \"\\U0002f868\"):\n    print(ascii(text), [ascii(unicodedata.normalize(f, text)) for f in (\"NFC\", \"NFD\", \"NFKC\", \"NFKD\")], [unicodedata.is_normalized(f, text) for f in (\"NFC\", \"NFKD\")], ascii(old.normalize(\"NFC\", text)))\n" );
+	source.add ( "for name in (\"latin small letter sharp s\", \"LF\", \"KEYCAP NUMBER SIGN\", \"HANGUL SYLLABLE GAG\", \"LATIN CAPITAL LETTER A WITH MACRON AND GRAVE\", b\"BULLET\"):\n    try:\n        print(ascii(unicodedata.lookup(name)), ascii(old.lookup(name)))\n    except KeyError as error:\n        print(\"KeyError\", error)\nfor call in ((unicodedata.lookup, (\"x y\",)), (unicodedata.lookup, (\"A\" * 300,)), (unicodedata.lookup, (5,)), (unicodedata.name, (\"\\x00\",)), (unicodedata.name, (5,)), (unicodedata.name, (\"ab\",)), (unicodedata.category, (\"\",)), (unicodedata.numeric, (\"a\",)), (unicodedata.normalize, (\"NFX\", \"a\")), (unicodedata.normalize, (\"NFC\", 5)), (unicodedata.name, (chr(0x17000),)), (old.name, (\"\\U0001f600\",)), (unicodedata.east_asian_width, (None,))):\n" );
+	source.add ( "    try:\n        print(ascii(call[0](*call[1])))\n    except (KeyError, ValueError, TypeError) as error:\n        print(type(error).__name__, error)\nprint(unicodedata.unidata_version, old.unidata_version, unicodedata.name(\"x\", \"dflt\"), unicodedata.decimal(\"x\", -1), unicodedata.numeric(\"\344\270\207\"), type(old).__name__, sorted(n for n in dir(unicodedata) if not n.startswith(\"_\")))\n" );
+	source.add ( "print(sum(1 for c in range(0, 0x110000, 101) if unicodedata.name(chr(c), None) and unicodedata.lookup(unicodedata.name(chr(c))) == chr(c)))" );
+	ok = py_gives ( source.get ( ), "'a\\u2022\\n\\uac01\\u4e00\\u2014\\xa0\\u200d\\U00017000\\U0001f600' '\\u2022 2' b'\\\\N{BULLET}' '\\\\N{BULLET}'\n'a' LATIN SMALL LETTER A Ll L 0 Na 0  None None None LATIN SMALL LETTER A Ll L Na None\n'5' DIGIT FIVE Nd EN 0 Na 0  5 5 5.0 DIGIT FIVE Nd EN Na 5.0\n'\\xe9' LATIN SMALL LETTER E WITH ACUTE Ll L 0 A 0 0065 0301 None None None LATIN SMALL LETTER E WITH ACUTE Ll L A None\n'\\xbd' VULGAR FRACTION ONE HALF No ON 0 A 0 <fraction> 0031 2044 0032 None None 0.5 VULGAR FRACTION ONE HALF No ON A 0.5\n'\\u2167' ROMAN NUMERAL EIGHT Nl L 0 A 0 <compat> 0056 0049 0049 0049 None None 8.0 ROMAN NUMERAL EIGHT Nl L A 8.0\n'\\u0660' ARABIC-INDIC DIGIT ZERO Nd AN 0 N 0  0 0 0.0 ARABIC-INDIC DIGIT ZERO Nd AN N 0.0\n'\\xb2' SUPERSCRIPT TWO No EN 0 A 0 <super> 0032 None 2 2.0 SUPERSCRIPT TWO No EN A 2.0\n'\\u4e00' CJK UNIFIED IDEOGRAPH-4E00 Lo L 0 W 0  None None 1.0 CJK UNIFIED IDEOGRAPH-4E00 Lo L W 1.0\n'\\ud7a3' HANGUL SYLLABLE HIH Lo L 0 W 0 1112 1175 11C2 None None None HANGUL SYLLABLE HIH Lo L W None\n'\\u0301' COMBINING ACUTE ACCENT Mn NSM 230 A 0  None None None COMBINING ACUTE ACCENT Mn NSM A None\n'\\u05d0' HEBREW LETTER ALEF Lo R 0 N 0  None None None HEBREW LETTER ALEF Lo R N None\n'\\u202e' RIGHT-TO-LEFT OVERRIDE Cf RLO 0 N 0  None None None RIGHT-TO-LEFT OVERRIDE Cf RLO N None\n'\\u3000' IDEOGRAPHIC SPACE Zs WS 0 F 0 <wide> 0020 None None None IDEOGRAPHIC SPACE Zs WS F None\n'\\uff21' FULLWIDTH LATIN CAPITAL LETTER A Lu L 0 F 0 <wide> 0041 None None None FULLWIDTH LATIN CAPITAL LETTER A Lu L F None\n'\\ufb01' LATIN SMALL LIGATURE FI Ll L 0 N 0 <compat> 0066 0069 None None None LATIN SMALL LIGATURE FI Ll L N None\n'\\U0001f600' GRINNING FACE So ON 0 W 0  None None None None Cn  N None\n'\\u0f33' TIBETAN DIGIT HALF ZERO No L 0 N 0  None None -0.5 TIBETAN DIGIT HALF ZERO No L N -0.5\n'\\u5146' CJK UNIFIED IDEOGRAPH-5146 Lo L 0 W 0  None None 1000000.0 CJK UNIFIED IDEOGRAPH-5146 Lo L W 1000000000000.0\n'\\xa7' SECTION SIGN Po ON 0 A 0  None None None SECTION SIGN So ON A None\n'\\u231a' WATCH So ON 0 W 0  None None None WATCH So ON N None\n'\\u1d40' MODIFIER LETTER CAPITAL T Lm L 0 N 0 <super> 0054 None None None None Cn  N None\n'cafe\\u0301' [\"'caf\\\\xe9'\", \"'cafe\\\\u0301'\", \"'caf\\\\xe9'\", \"'cafe\\\\u0301'\"] [False, True] 'caf\\xe9'\n'\\u1e9b\\u0323' [\"'\\\\u1e9b\\\\u0323'\", \"'\\\\u017f\\\\u0323\\\\u0307'\", \"'\\\\u1e69'\", \"'s\\\\u0323\\\\u0307'\"] [True, False] '\\u1e9b\\u0323'\n'\\ufb01 \\u2460 \\uff21' [\"'\\\\ufb01 \\\\u2460 \\\\uff21'\", \"'\\\\ufb01 \\\\u2460 \\\\uff21'\", \"'fi 1 A'\", \"'fi 1 A'\"] [True, False] '\\ufb01 \\u2460 \\uff21'\n'\\uac00\\u11a8' [\"'\\\\uac01'\", \"'\\\\u1100\\\\u1161\\\\u11a8'\", \"'\\\\uac01'\", \"'\\\\u1100\\\\u1161\\\\u11a8'\"] [False, False] '\\uac01'\n'A\\u030a\\u0323' [\"'\\\\u1ea0\\\\u030a'\", \"'A\\\\u0323\\\\u030a'\", \"'\\\\u1ea0\\\\u030a'\", \"'A\\\\u0323\\\\u030a'\"] [False, False] '\\u1ea0\\u030a'\n'e\\u0301\\u0327' [\"'\\\\u0229\\\\u0301'\", \"'e\\\\u0327\\\\u0301'\", \"'\\\\u0229\\\\u0301'\", \"'e\\\\u0327\\\\u0301'\"] [False, False] '\\u0229\\u0301'\n'\\u212b\\u2126' [\"'\\\\xc5\\\\u03a9'\", \"'A\\\\u030a\\\\u03a9'\", \"'\\\\xc5\\\\u03a9'\", \"'A\\\\u030a\\\\u03a9'\"] [False, False] '\\xc5\\u03a9'\n'\\u0f73\\u0f75' [\"'\\\\u0f71\\\\u0f71\\\\u0f72\\\\u0f74'\", \"'\\\\u0f71\\\\u0f71\\\\u0f72\\\\u0f74'\", \"'\\\\u0f71\\\\u0f71\\\\u0f72\\\\u0f74'\", \"'\\\\u0f71\\\\u0f71\\\\u0f72\\\\u0f74'\"] [False, False] '\\u0f71\\u0f71\\u0f72\\u0f74'\n'\\U000110a5\\U000110ba' [\"'\\\\U000110ab'\", \"'\\\\U000110a5\\\\U000110ba'\", \"'\\\\U000110ab'\", \"'\\\\U000110a5\\\\U000110ba'\"] [False, True] '\\U000110ab'\n'\\U0002f868' [\"'\\\\u36fc'\", \"'\\\\u36fc'\", \"'\\\\u36fc'\", \"'\\\\u36fc'\"] [False, False] '\\U0002136a'\n'\\xdf' '\\xdf'\nKeyError \"undefined character name 'LF'\"\nKeyError \"undefined character name 'KEYCAP NUMBER SIGN'\"\n'\\uac01' '\\uac01'\nKeyError \"undefined character name 'LATIN CAPITAL LETTER A WITH MACRON AND GRAVE'\"\n'\\u2022' '\\u2022'\nKeyError \"undefined character name 'x y'\"\nKeyError 'name too long'\nTypeError a bytes-like object is required, not 'int'\nValueError no such name\nTypeError name() argument 1 must be a unicode character, not int\nTypeError name(): argument 1 must be a unicode character, not a string of length 2\nTypeError category(): argument must be a unicode character, not a string of length 0\nValueError not a numeric character\nValueError invalid normalization form\nTypeError normalize() argument 2 must be str, not int\nValueError no such name\nValueError no such name\nTypeError east_asian_width() argument must be a unicode character, not None\n16.0.0 3.2.0 LATIN SMALL LETTER X -1 10000.0 UCD ['UCD', 'bidirectional', 'category', 'combining', 'decimal', 'decomposition', 'digit', 'east_asian_width', 'is_normalized', 'lookup', 'mirrored', 'name', 'normalize', 'numeric', 'ucd_3_2_0', 'unidata_version']\n1472\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 
@@ -764,7 +782,14 @@ bool proof::python_handles_text ( ) {
 	ok = py_fails_with ( "'%s' % ('a', 'b')", "TypeError: not all arguments converted during string formatting" ) && ok;
 	ok = py_fails_with ( "'x'.center(5, 'ab')", "TypeError: The fill character must be exactly one character long" ) && ok;
 	ok = py_fails_with ( "'abc'.index('z')", "ValueError: substring not found" ) && ok;
-	ok = py_fails_with ( "print('\\U00110000')", "SyntaxError: illegal Unicode character" ) && ok;
+	ok = py_fails_with ( "print('\\U00110000')", "case.py:1:7: SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 0-9: illegal Unicode character" ) && ok;
+	ok = py_fails_with ( "x = 'ab\\x4g'", "case.py:1:5: SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 2-4: truncated \\xXX escape" ) && ok;
+	ok = py_fails_with ( "x = '\\u00e9\\u12'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 6-9: truncated \\uXXXX escape" ) && ok;
+	ok = py_fails_with ( "x = 'x\\N{bad name}y'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 1-12: unknown Unicode character name" ) && ok;
+	ok = py_fails_with ( "x = '\\N'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 0-1: malformed \\N character escape" ) && ok;
+	ok = py_fails_with ( "x = '\\N{}'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 0-2: malformed \\N character escape" ) && ok;
+	ok = py_fails_with ( "x = '\\N{LATIN SMALL LETTER A'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 0-22: malformed \\N character escape" ) && ok;
+	ok = py_fails_with ( "x = '\\N{KEYCAP NUMBER SIGN}'", "SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 0-21: unknown Unicode character name" ) && ok;
 
 	return ok;
 }
@@ -968,6 +993,17 @@ bool proof::python_raises_its_own_exceptions ( ) {
 	ok = py_gives ( kinds.get ( ), "other ('x', 2) AppError('x', 2) ('x', 2)\nvalue tiny! Tiny('x', 2)\nbare AppError() () True\n['a', 'tiny!', 'clip b is missing']\n" ) && ok;
 	ok = py_gives ( reraised.get ( ), "caught tiny\nreraised tiny!\nbuiltin still 'k'\n" ) && ok;
 	ok = py_fails_with ( uncaught.get ( ), "ClipMissing: clip final.mov is missing" ) && ok;
+
+	return ok;
+}
+
+bool proof::python_frees_memory_while_running ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+
+	ok = py_gives ( "total = 0\nfor i in range(60000):\n    s = 'x' * 20000 + str(i)\n    total += len(s)\nprint(total)", "1200288890\n" ) && ok;
+	ok = py_gives ( "kept = []\nfor i in range(45000):\n    item = {'name': str(i), 'body': 'y' * 30000}\n    if i % 15000 == 0:\n        kept.append(item['name'])\nprint(kept, len(item['body']))", "['0', '15000', '30000'] 30000\n" ) && ok;
 
 	return ok;
 }
