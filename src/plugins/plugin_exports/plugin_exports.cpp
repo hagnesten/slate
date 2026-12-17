@@ -13,6 +13,10 @@ bool plugins::exports_read ( const char* path, library_facts& out ) {
 		return false;
 
 	host::read_part ( path, 0, exports_head_bytes, head );
+
+	if ( head.empty ( ) )
+		return false;
+
 	out.known = true;
 
 	if ( head.count ( ) < 64 )
