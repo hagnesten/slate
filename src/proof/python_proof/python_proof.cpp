@@ -137,6 +137,68 @@ bool proof::python_runs_standard_modules ( ) {
 	return ok;
 }
 
+bool proof::python_runs_math ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer calls;
+
+	calls.add ( "import math\nfrom math import gcd, factorial\nprint(round(math.asin(0.5), 12), round(math.acos(0.5), 12), round(math.atan(1), 12), round(math.sinh(1), 12), round(math.cosh(1), 12), round(math.tanh(0.5), 12))\n" );
+	calls.add ( "print(round(math.asinh(1), 12), round(math.acosh(2), 12), round(math.atanh(0.5), 12), math.log2(8), math.log2(1024), round(math.log2(10), 12), math.log10(1000), round(math.log10(2), 12))\n" );
+	calls.add ( "print(math.log1p(1e-10), math.expm1(1e-10), math.exp2(10), round(math.cbrt(27), 12), math.trunc(3.7), math.trunc(-3.7), math.trunc(5))\n" );
+	calls.add ( "print(math.factorial(25), math.gcd(12, 18), math.gcd(0, 0), math.gcd(-4, 6, 10), math.lcm(4, 6), math.lcm(3, 4, 5), math.lcm())\n" );
+	calls.add ( "print(math.comb(10, 3), math.comb(5, 7), math.perm(5, 2), math.perm(4), math.comb(100, 50), math.prod([1, 2, 3, 4]), math.prod([]), math.prod([2, 3], start=10), math.prod([0.5, 4]))\n" );
+	calls.add ( "print(math.isqrt(10), math.isqrt(0), math.isqrt(10 ** 20), math.isqrt(99), math.copysign(3, -0.0), math.copysign(-2.5, 1), math.fmod(7, 3), math.fmod(-7, 3), math.fmod(7.5, 2))\n" );
+	calls.add ( "print(math.modf(3.25), math.modf(-1.5), math.frexp(8), math.frexp(0.75), math.frexp(-3), math.ldexp(0.75, 4), math.ldexp(1, -2))\n" );
+	calls.add ( "print(math.fsum([0.1] * 10), sum([0.1] * 10), math.fsum([1e100, 1.0, -1e100, 1e-100]), math.isfinite(1.0), math.isinf(math.inf), math.isnan(math.nan), math.isnan(1.0), math.dist((0, 0), (3, 4)))\n" );
+	calls.add ( "print(round(math.erf(0.5), 12), round(math.erfc(0.5), 12), round(math.erf(2), 12), round(math.erf(-1), 12), math.gamma(5), round(math.gamma(0.5), 12), round(math.lgamma(10), 10), math.lgamma(1))\n" );
+	calls.add ( "print(math.remainder(10, 3), math.remainder(11, 3), math.remainder(5, 2), math.remainder(7, 2), gcd(100, 75), factorial(6))\n" );
+	calls.add ( "d = {'a': 1, 'b': 2}\nprint(d.popitem(), d, dict.fromkeys(['x', 'y']), dict.fromkeys('ab', 0))\nd.update([('c', 3), ('d', 4)])\nprint(d)\ntry:\n    {}.popitem()\nexcept KeyError as e:\n    print('KeyError', e)" );
+	ok = py_gives ( calls.get ( ), "0.523598775598 1.047197551197 0.785398163397 1.175201193644 1.543080634815 0.46211715726\n0.88137358702 1.316957896925 0.549306144334 3.0 10.0 3.321928094887 3.0 0.301029995664\n9.999999999500001e-11 1.00000000005e-10 1024.0 3.0 3 -3 5\n15511210043330985984000000 6 0 2 12 60 1\n120 0 20 24 100891344545564193334812497256 24 1 60 2.0\n3 0 10000000000 9 -3.0 2.5 1.0 -1.0 1.5\n(0.25, 3.0) (-0.5, -1.0) (0.5, 4) (0.75, 0) (-0.75, 2) 12.0 0.25\n1.0 1.0 1.0 True True True False 5.0\n0.520499877813 0.479500122187 0.995322265019 -0.84270079295 24.0 1.772453850906 12.8018274801 0.0\n1.0 -1.0 1.0 -1.0 25 720\n('b', 2) {'a': 1} {'x': None, 'y': None} {'a': 0, 'b': 0}\n{'a': 1, 'c': 3, 'd': 4}\nKeyError 'popitem(): dictionary is empty'\n" ) && ok;
+	ok = py_fails_with ( "import math\nmath.factorial(-1)", "ValueError: factorial() not defined for negative values" ) && ok;
+	ok = py_fails_with ( "import math\nmath.gcd(1.5)", "TypeError: 'float' object cannot be interpreted as an integer" ) && ok;
+	ok = py_fails_with ( "import math\nmath.acos(2)", "ValueError: expected a number in range from -1 up to 1, got 2.0" ) && ok;
+	ok = py_fails_with ( "import math\nmath.fmod(1, 0)", "ValueError: math domain error" ) && ok;
+	ok = py_fails_with ( "dict(a=1).update([(1, 2, 3)])", "ValueError: dictionary update sequence element #0 has length 3; 2 is required" ) && ok;
+
+	base::writer edges;
+
+	edges.add ( "import math\nprint(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, 1.0), math.nextafter(0.0, -1.0), math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=100), math.nextafter(5.0, 5.0))\n" );
+	edges.add ( "print(math.ulp(1.0), math.ulp(0.0), math.ulp(1e300), math.ulp(-2.0), math.ulp(math.inf), math.ulp(1.7976931348623157e308))\n" );
+	edges.add ( "print(math.sumprod([1, 2, 3], [4, 5, 6]), math.sumprod([0.1, 0.2], [0.3, 0.4]), math.sumprod([10**20, 1], [10**20, 2]), math.sumprod([1.5, 2], [2, 3]))\n" );
+	edges.add ( "print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10, -1), math.fma(1e300, 1e300, -math.inf), math.fma(3, 0.1, 0))\n" );
+	edges.add ( "print(math.hypot(), math.hypot(3, 4), math.hypot(1, 2, 2), math.hypot(1e200, 1e200), math.hypot(-5), math.hypot(math.inf, math.nan))\n" );
+	edges.add ( "print(math.isclose(1.0, 1.0000000001), math.isclose(1.0, 1.1), math.isclose(1.0, 1.1, rel_tol=0.2), math.isclose(0.0, 1e-10, abs_tol=1e-9), math.isclose(math.inf, math.inf), math.isclose(math.inf, 1e308))\n" );
+	edges.add ( "print(math.floor(1e20), math.ceil(-1e20), math.trunc(-2.5e19), math.floor(10**30), math.floor(True), math.ceil(2.000001), math.floor(-0.5))\n" );
+	edges.add ( "print(round(math.log(10**400), 10), math.log2(2**1000), math.log(2**200, 2), math.log(8, 2), math.log(100, 10), math.log2(0.125), math.log10(1e-5))\n" );
+	edges.add ( "print(sum([0.1] * 10), sum([1, 2.5, 3]), sum([0.1, 0.2, 0.3]), sum([1e100, 1.0, -1e100]), sum([], 5), sum([[1], [2]], []), sum(range(10), start=5), sum([True, True]))\n" );
+	edges.add ( "print(math.ldexp(3, -1075), math.ldexp(1, 1023), math.ldexp(1.5, -1074), math.ldexp(-1, -2000), math.frexp(5e-324), math.ldexp(*math.frexp(123.456)))\n" );
+	edges.add ( "print(math.modf(-1.0), math.modf(-math.inf), math.modf(math.nan), math.fmod(-6, 3), math.remainder(-4, 2), math.copysign(0.0, -1))\n" );
+	edges.add ( "print(math.pow(1, math.nan), math.pow(math.nan, 0), math.pow(2, 0.5), math.pow(math.inf, -1), math.pow(-math.inf, 3), math.pow(0, 0))\n" );
+	edges.add ( "print(math.gamma(171), round(math.gamma(-1.5), 12), round(math.gamma(100), -150), math.lgamma(-0.5), math.lgamma(math.inf), math.lgamma(-math.inf))\n" );
+	edges.add ( "print(round(math.asinh(1e300), 10), math.atan(math.inf), math.tanh(-math.inf), math.cosh(-math.inf), math.atanh(0.0), math.asinh(-0.0))\n" );
+	edges.add ( "print(math.comb(10**20, 2), math.perm(10**20, 2), math.factorial(0), math.isqrt(10**400) == 10**200, math.isqrt(2**200 - 1) == 2**100 - 1)\n" );
+	edges.add ( "class F:\n    def __float__(self):\n        return 2.25\n    def __floor__(self):\n        return 'floored'\nclass I:\n    def __index__(self):\n        return 6\nprint(math.sqrt(F()), math.floor(F()), math.gcd(I(), 4), math.factorial(I()), math.ceil(F()))" );
+	ok = py_gives ( edges.get ( ), "1.0000000000000002 0.9999999999999999 5e-324 -5e-324 1.0000000000000007 1.0000000000000004 5.0\n2.220446049250313e-16 5e-324 1.487016908477783e+284 4.440892098500626e-16 inf 1.99584030953472e+292\n32 0.11000000000000001 10000000000000000000000000000000000000002 9.0\n10.0 5.551115123125783e-17 -inf 0.30000000000000004\n0.0 5.0 3.0 1.414213562373095e+200 5.0 inf\nTrue False True True True False\n100000000000000000000 -100000000000000000000 -25000000000000000000 1000000000000000000000000000000 1 3 -1\n921.0340371976 1000.0 200.0 3.0 2.0 -3.0 -5.0\n1.0 6.5 0.6 1.0 5 [1, 2] 50 2\n1e-323 8.98846567431158e+307 1e-323 -0.0 (0.5, -1073) 123.456\n(-0.0, -1.0) (-0.0, -inf) (nan, nan) -0.0 -0.0 -0.0\n1.0 1.0 1.4142135623730951 0.0 -inf 1.0\n7.257415615307998e+306 2.363271801207 9.33262e+155 1.265512123484645 inf inf\n691.4686750788 1.5707963267948966 -1.0 inf 0.0 -0.0\n4999999999999999999950000000000000000000 9999999999999999999900000000000000000000 1 True True\n1.5 floored 2 720 3\n" ) && ok;
+	ok = py_fails_with ( "import math\nmath.sin(math.inf)", "ValueError: expected a finite input, got inf" ) && ok;
+	ok = py_fails_with ( "import math\nmath.sqrt(-2.5)", "ValueError: expected a nonnegative input, got -2.5" ) && ok;
+	ok = py_fails_with ( "import math\nmath.log(-1)", "ValueError: expected a positive input" ) && ok;
+	ok = py_fails_with ( "import math\nmath.log(10, 1)", "ZeroDivisionError: division by zero" ) && ok;
+	ok = py_fails_with ( "import math\nmath.exp(1000)", "OverflowError: math range error" ) && ok;
+	ok = py_fails_with ( "import math\nmath.fsum([math.inf, -math.inf])", "ValueError: -inf + inf in fsum" ) && ok;
+	ok = py_fails_with ( "import math\nmath.fma(1e300, 1e300, 0)", "OverflowError: overflow in fma" ) && ok;
+	ok = py_fails_with ( "import math\nmath.sqrt(10**400)", "OverflowError: int too large to convert to float" ) && ok;
+	ok = py_fails_with ( "import math\nmath.floor(math.nan)", "ValueError: cannot convert float NaN to integer" ) && ok;
+	ok = py_fails_with ( "import math\nmath.trunc('a')", "TypeError: type str doesn't define __trunc__ method" ) && ok;
+	ok = py_fails_with ( "import math\nmath.comb(5)", "TypeError: comb expected 2 arguments, got 1" ) && ok;
+	ok = py_fails_with ( "import math\nmath.sqrt()", "TypeError: math.sqrt() takes exactly one argument (0 given)" ) && ok;
+	ok = py_fails_with ( "import math\nmath.nextafter(1, 2, step=2)", "TypeError: nextafter() got an unexpected keyword argument 'step'. Did you mean 'steps'?" ) && ok;
+	ok = py_fails_with ( "import math\nmath.isclose(1)", "TypeError: isclose() missing required argument 'b' (pos 2)" ) && ok;
+	ok = py_fails_with ( "sum(['a', 'b'], '')", "TypeError: sum() can't sum strings [use ''.join(seq) instead]" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 
@@ -363,12 +425,12 @@ bool proof::floats_read_and_print_exactly ( ) {
 
 	bool ok = true;
 
-	ok = py_gives ( "print(1e23, 5e-324, 4.9406564584124654e-324, 1.7976931348623157e308, 2.2250738585072014e-308)\nprint(0.1 + 0.2, 1 / 3, 2 / 3, 1e16, 1e15, 123456.789, 1e-05, 9007199254740993.0, 1.2345678901234568e+29)\nprint(float('0.1') == 0.1, float('1e400'), 2.0 ** 80 == 2 ** 80, (-2.0) ** 3, 2.0 ** -2, int(2.0 ** 80))", "1e+23 5e-324 5e-324 1.7976931348623157e+308 2.2250738585072014e-308\n0.30000000000000004 0.3333333333333333 0.6666666666666666 1e+16 1000000000000000.0 123456.789 1e-05 9007199254740992.0 1.2345678901234568e+29\nTrue inf True -8.0 0.25 1208925819614629174706176\n" ) && ok;
+	ok = py_gives ( "print(1e23, 5e-324, 4.9406564584124654e-324, 1.7976931348623157e308, 2.2250738585072014e-308)\nprint(0.1 + 0.2, 1 / 3, 2 / 3, 1e16, 1e15, 123456.789, 1e-05, 9007199254740993.0, 1.2345678901234568e+29)\nprint(float('0.1') == 0.1, float('1e400'), 2.0 ** 80 == 2 ** 80, (-2.0) ** 3, 2.0 ** -2, int(2.0 ** 80))\nprint(9.999999999500001e-11, 9.9999999995e-11, 99999999999999.99, 9.96e-20)", "1e+23 5e-324 5e-324 1.7976931348623157e+308 2.2250738585072014e-308\n0.30000000000000004 0.3333333333333333 0.6666666666666666 1e+16 1000000000000000.0 123456.789 1e-05 9007199254740992.0 1.2345678901234568e+29\nTrue inf True -8.0 0.25 1208925819614629174706176\n9.999999999500001e-11 9.9999999995e-11 99999999999999.98 9.96e-20\n" ) && ok;
 
 	script::run_report report;
-	bool js_ran = script::run_source ( script::language::JAVASCRIPT, "console.log(0.1 + 0.2, 1e21, 5e-324, Math.pow(-2, 3), 2 ** 10);", "case.js", 0, report );
+	bool js_ran = script::run_source ( script::language::JAVASCRIPT, "console.log(0.1 + 0.2, 1e21, 5e-324, Math.pow(-2, 3), 2 ** 10, 9.999999999500001e-11);", "case.js", 0, report );
 
-	ok = js_ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", "0.30000000000000004 1e+21 5e-324 -8 1024\n" ) && ok;
+	ok = js_ran && base::equal ( report.output.size ( ) ? report.output.get ( ) : "", "0.30000000000000004 1e+21 5e-324 -8 1024 9.999999999500001e-11\n" ) && ok;
 
 	return ok;
 }

@@ -5,6 +5,7 @@
 #include "script/py_bigint/py_bigint.h"
 #include "script/py_text/py_text.h"
 #include "script/py_extras/py_extras.h"
+#include "script/py_numbers/py_numbers.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
 #include "actions/registry/registry.h"
@@ -12,7 +13,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -112,7 +113,7 @@ script::py script::py_method_find ( const value& self, const char* name, bool& f
 		last = static_cast < int32_t > ( py::STR_MAKETRANS );
 	} else if ( self.type == kind::MAP ) {
 		first = static_cast < int32_t > ( py::DICT_KEYS );
-		last = static_cast < int32_t > ( py::DICT_COPY );
+		last = static_cast < int32_t > ( py::DICT_FROMKEYS );
 	}
 
 	for ( int32_t i = first; i >= 0 && i <= last; i++ ) {
@@ -153,7 +154,7 @@ bool script::py_module_member ( machine& m, const char* module, const char* memb
 			}
 		}
 
-		for ( int32_t i = static_cast < int32_t > ( py::MATH_SQRT ); i <= static_cast < int32_t > ( py::MATH_ISCLOSE ); i++ ) {
+		for ( int32_t i = static_cast < int32_t > ( py::MATH_SQRT ); i <= static_cast < int32_t > ( py::MATH_FMA ); i++ ) {
 			if ( base::equal ( py_names [ i ], member ) ) {
 				out = py_native ( *m.memory, static_cast < py > ( i ), member );
 
@@ -2129,8 +2130,32 @@ bool script::py_list_method ( machine& m, py which, py_args& given, value& out )
 }
 
 bool script::py_dict_method ( machine& m, py which, py_args& given, value& out ) {
-	value& self = given.items [ 0 ];
 	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+
+	if ( which == py::DICT_FROMKEYS ) {
+		int32_t first = given.unbound ? 0 : 1;
+		base::list < value > keys;
+
+		if ( given.count - first < 1 || given.count - first > 2 ) {
+			base::writer text;
+
+			text.add ( "fromkeys expected at least 1 argument, got " ).number ( given.count - first );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		if ( !py_iterate ( m, given.items [ first ], keys ) )
+			return false;
+
+		out = make_map ( *m.memory );
+
+		for ( const value& key : keys )
+			map_put ( *out.ref, key, given.count - first == 2 ? given.items [ first + 1 ] : make_none ( ) );
+
+		return true;
+	}
+
+	value& self = given.items [ 0 ];
 
 	switch ( which ) {
 		case py::DICT_KEYS:
@@ -2163,12 +2188,31 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 			return true;
 		}
 		case py::DICT_UPDATE:
-			if ( given.count == 2 ) {
-				if ( given.items [ 1 ].type != kind::MAP )
-					return vm_raise ( m, "TypeError", "update() needs a dict" );
-
+			if ( given.count == 2 && given.items [ 1 ].type == kind::MAP ) {
 				for ( int32_t i = 0; i < given.items [ 1 ].ref->keys.count ( ); i++ )
 					map_put ( *self.ref, given.items [ 1 ].ref->keys [ i ], given.items [ 1 ].ref->items [ i ] );
+			} else if ( given.count == 2 ) {
+				base::list < value > pairs;
+
+				if ( !py_iterate ( m, given.items [ 1 ], pairs ) )
+					return false;
+
+				for ( int32_t i = 0; i < pairs.count ( ); i++ ) {
+					base::list < value > pair;
+
+					if ( !py_iterate ( m, pairs [ i ], pair ) )
+						return false;
+
+					if ( pair.count ( ) != 2 ) {
+						base::writer text;
+
+						text.add ( "dictionary update sequence element #" ).number ( i ).add ( " has length " ).number ( pair.count ( ) ).add ( "; 2 is required" );
+
+						return vm_raise ( m, "ValueError", text.get ( ) );
+					}
+
+					map_put ( *self.ref, pair [ 0 ], pair [ 1 ] );
+				}
 			}
 
 			if ( given.named )
@@ -2228,94 +2272,26 @@ bool script::py_dict_method ( machine& m, py which, py_args& given, value& out )
 			out.ref->items = self.ref->items;
 
 			return true;
+		case py::DICT_POPITEM: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			int32_t at = self.ref->keys.count ( ) - 1;
+
+			if ( at < 0 )
+				return vm_raise ( m, "KeyError", "'popitem(): dictionary is empty'" );
+
+			out = make_list ( *m.memory );
+			out.ref->frozen = true;
+			out.ref->items.push ( self.ref->keys [ at ] );
+			out.ref->items.push ( self.ref->items [ at ] );
+			self.ref->keys.remove_at ( at );
+			self.ref->items.remove_at ( at );
+
+			return true;
+		}
 		default:
 			return vm_fail ( m, "unknown dict method" );
-	}
-}
-
-bool script::py_math ( machine& m, py which, py_args& given, value& out ) {
-	const char* name = py_names [ static_cast < int32_t > ( which ) ];
-	int32_t wanted = which == py::MATH_ATAN2 || which == py::MATH_POW || which == py::MATH_HYPOT || which == py::MATH_ISCLOSE ? 2 : 1;
-
-	if ( !py_need ( m, name, given, wanted, which == py::MATH_LOG ? 2 : wanted ) )
-		return false;
-
-	for ( int32_t i = 0; i < given.count; i++ ) {
-		if ( !numeric ( given.items [ i ] ) ) {
-			base::writer message;
-
-			message.add ( "must be real number, not " ).add ( type_name_in ( given.items [ i ], style::PYTHON ) );
-
-			return vm_raise ( m, "TypeError", message.get ( ) );
-		}
-	}
-
-	double x = as_real ( given.items [ 0 ] );
-	double y = given.count > 1 ? as_real ( given.items [ 1 ] ) : 0.0;
-	const double half_turn = 3.141592653589793;
-
-	switch ( which ) {
-		case py::MATH_SQRT:
-			if ( x < 0.0 )
-				return vm_raise ( m, "ValueError", "math domain error" );
-
-			out = make_real ( base::root_wide ( x ) );
-			return true;
-		case py::MATH_FLOOR:
-		case py::MATH_CEIL: {
-			double made = which == py::MATH_FLOOR ? base::floor_wide ( x ) : -base::floor_wide ( -x );
-
-			if ( !( made > -9.2e18 && made < 9.2e18 ) )
-				return vm_raise ( m, "OverflowError", "cannot convert float infinity to integer" );
-
-			out = make_int ( static_cast < int64_t > ( made ) );
-			return true;
-		}
-		case py::MATH_SIN:
-			out = make_real ( base::sine_wide ( x ) );
-			return true;
-		case py::MATH_COS:
-			out = make_real ( base::cosine_wide ( x ) );
-			return true;
-		case py::MATH_TAN:
-			out = make_real ( base::sine_wide ( x ) / base::cosine_wide ( x ) );
-			return true;
-		case py::MATH_ATAN2:
-			out = make_real ( real_atan2 ( x, y ) );
-			return true;
-		case py::MATH_LOG:
-			if ( x <= 0.0 || ( given.count == 2 && ( y <= 0.0 || y == 1.0 ) ) )
-				return vm_raise ( m, "ValueError", "math domain error" );
-
-			out = make_real ( given.count == 2 ? base::logarithm_wide ( x ) / base::logarithm_wide ( y ) : base::logarithm_wide ( x ) );
-			return true;
-		case py::MATH_EXP:
-			out = make_real ( base::exponent_wide ( x ) );
-			return true;
-		case py::MATH_POW:
-			out = make_real ( base::power_exact ( x, y ) );
-			return true;
-		case py::MATH_FABS:
-			out = make_real ( x < 0.0 ? -x : x );
-			return true;
-		case py::MATH_RADIANS:
-			out = make_real ( x * half_turn / 180.0 );
-			return true;
-		case py::MATH_DEGREES:
-			out = make_real ( x * 180.0 / half_turn );
-			return true;
-		case py::MATH_HYPOT:
-			out = make_real ( base::root_wide ( x * x + y * y ) );
-			return true;
-		case py::MATH_ISCLOSE: {
-			double gap = x > y ? x - y : y - x;
-			double big = ( x < 0.0 ? -x : x ) > ( y < 0.0 ? -y : y ) ? ( x < 0.0 ? -x : x ) : ( y < 0.0 ? -y : y );
-
-			out = make_bool ( gap <= 1.0e-9 * big || gap == 0.0 );
-			return true;
-		}
-		default:
-			return vm_fail ( m, "unknown math function" );
 	}
 }
 
@@ -2570,10 +2546,10 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= py::STR_UPPER && which <= py::STR_MAKETRANS )
 		return py_text_method ( m, which, given, out );
 
-	if ( which >= py::DICT_KEYS && which <= py::DICT_COPY )
+	if ( which >= py::DICT_KEYS && which <= py::DICT_FROMKEYS )
 		return py_dict_method ( m, which, given, out );
 
-	if ( which >= py::MATH_SQRT && which <= py::MATH_ISCLOSE )
+	if ( which >= py::MATH_SQRT && which <= py::MATH_FMA )
 		return py_math ( m, which, given, out );
 
 	if ( which >= py::ASCII && which <= py::FILE_EXISTS )
@@ -3006,12 +2982,52 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( !py_need ( m, "sum", given, 1, 2 ) || !py_iterate ( m, given.items [ 0 ], items ) )
 				return false;
 
-			value total = given.count == 2 ? given.items [ 1 ] : make_int ( 0 );
+			value named = py_keyword ( given, "start" );
+			value total = given.count == 2 ? given.items [ 1 ] : vm_is_missing ( named ) ? make_int ( 0 ) : named;
+			int32_t at = 0;
 
-			for ( const value& each : items ) {
+			if ( total.type == kind::TEXT )
+				return vm_raise ( m, "TypeError", "sum() can't sum strings [use ''.join(seq) instead]" );
+
+			while ( at < items.count ( ) && ( total.type == kind::INT || total.type == kind::BIG || total.type == kind::BOOL ) && ( items [ at ].type == kind::INT || items [ at ].type == kind::BIG || items [ at ].type == kind::BOOL || items [ at ].type == kind::REAL ) ) {
 				value made;
 
-				if ( !vm_binary ( m, op::ADD, total, each, made ) )
+				if ( !vm_binary ( m, op::ADD, total, items [ at ], made ) )
+					return false;
+
+				total = made;
+				at++;
+			}
+
+			if ( total.type == kind::REAL ) {
+				double running = total.real;
+				double lost = 0.0;
+
+				while ( at < items.count ( ) && ( items [ at ].type == kind::REAL || items [ at ].type == kind::INT || items [ at ].type == kind::BOOL ) ) {
+					double x = as_real ( items [ at ] );
+
+					if ( items [ at ].type == kind::REAL ) {
+						double next = running + x;
+
+						lost += ( running < 0.0 ? -running : running ) >= ( x < 0.0 ? -x : x ) ? ( running - next ) + x : ( x - next ) + running;
+						running = next;
+					} else {
+						running += x;
+					}
+
+					at++;
+				}
+
+				if ( lost != 0.0 && py_finite ( lost ) )
+					running += lost;
+
+				total = make_real ( running );
+			}
+
+			for ( ; at < items.count ( ); at++ ) {
+				value made;
+
+				if ( !vm_binary ( m, op::ADD, total, items [ at ], made ) )
 					return false;
 
 				total = made;

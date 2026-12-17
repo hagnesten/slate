@@ -492,6 +492,7 @@ SOURCES = \
 	src/script/py_library/py_library.cpp \
 	src/script/py_text/py_text.cpp \
 	src/script/py_extras/py_extras.cpp \
+	src/script/py_numbers/py_numbers.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
 	src/script/py_modules/py_itertools/py_itertools.cpp \
 	src/script/py_modules/py_functools/py_functools.cpp \
@@ -1087,6 +1088,7 @@ HEADERS = \
 	src/script/py_library/py_library.h \
 	src/script/py_text/py_text.h \
 	src/script/py_extras/py_extras.h \
+	src/script/py_numbers/py_numbers.h \
 	src/script/py_modules/py_base/py_base.h \
 	src/script/py_modules/py_itertools/py_itertools.h \
 	src/script/py_modules/py_functools/py_functools.h \

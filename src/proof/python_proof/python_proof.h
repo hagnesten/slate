@@ -21,6 +21,8 @@ namespace proof {
 
 	bool python_runs_standard_modules ( );
 
+	bool python_runs_math ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

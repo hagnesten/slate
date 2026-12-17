@@ -50,6 +50,12 @@ namespace base {
 
 	double power_exact ( double value, double exponent );
 
+	double power_positive ( double value, double exponent );
+
+	void exact_product ( double a, double b, double& high, double& low );
+
+	void wide_multiply ( double& high, double& low, double other_high, double other_low );
+
 	double sine_wide ( double radians );
 
 	double cosine_wide ( double radians );

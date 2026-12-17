@@ -40,4 +40,10 @@ namespace base {
 	int32_t widen ( const char* text, wchar_t* out, int32_t room );
 
 	int32_t narrow ( const wchar_t* text, char* out, int32_t room );
+
+	int32_t suggestion_cost ( char a, char b );
+
+	int32_t suggestion_distance ( const char* a, const char* b, int32_t limit );
+
+	int32_t suggestion_limit ( const char* a, const char* b );
 }

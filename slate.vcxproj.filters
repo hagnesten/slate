@@ -1573,6 +1573,9 @@
     <Filter Include="src\script\py_extras">
       <UniqueIdentifier>{1A6C3E95-7B2D-4F48-8C01-9E5D3B7A2F64}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_numbers">
+      <UniqueIdentifier>{5E2B9D47-3C81-4A6F-B0D2-7F4E1C8A9B35}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_base">
       <UniqueIdentifier>{9D2B5F17-3E8A-4C69-A7D4-2F1E6B8C0A53}</UniqueIdentifier>
     </Filter>
@@ -3245,6 +3248,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_extras\py_extras.cpp">
       <Filter>src\script\py_extras</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_numbers\py_numbers.cpp">
+      <Filter>src\script\py_numbers</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp">
       <Filter>src\script\py_modules\py_base</Filter>
@@ -5024,6 +5030,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_extras\py_extras.h">
       <Filter>src\script\py_extras</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_numbers\py_numbers.h">
+      <Filter>src\script\py_numbers</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_base\py_base.h">
       <Filter>src\script\py_modules\py_base</Filter>

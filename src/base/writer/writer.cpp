@@ -201,7 +201,10 @@ void base::shortest_digits ( double value, uint64_t& digits, int32_t& count, int
 	else if ( first < 10000000000000000ull )
 		exponent--;
 
+	int32_t start = exponent;
+
 	for ( ; count <= 17; count++ ) {
+		exponent = start;
 		digits = big_real_digits ( value, count, exponent );
 
 		uint64_t top = 1;

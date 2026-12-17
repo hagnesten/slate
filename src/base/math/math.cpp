@@ -196,32 +196,129 @@ double base::power_wide ( double value, double exponent_of ) {
 	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
 }
 
-double base::power_exact ( double value, double exponent_of ) {
-	bool whole = exponent_of > -1.0e9 && exponent_of < 1.0e9 && static_cast < double > ( static_cast < int64_t > ( exponent_of ) ) == exponent_of;
+void base::exact_product ( double a, double b, double& high, double& low ) {
+	double split_a = 134217729.0 * a;
+	double a_high = split_a - ( split_a - a );
+	double a_low = a - a_high;
+	double split_b = 134217729.0 * b;
+	double b_high = split_b - ( split_b - b );
+	double b_low = b - b_high;
 
-	if ( whole ) {
-		int64_t left = static_cast < int64_t > ( exponent_of );
-		bool flip = left < 0;
-		double made = 1.0;
-		double square = value;
+	high = a * b;
 
-		if ( flip )
-			left = -left;
+	if ( high - high != 0.0 || high == 0.0 || split_a - split_a != 0.0 || split_b - split_b != 0.0 ) {
+		low = 0.0;
 
-		for ( ; left > 0; left >>= 1 ) {
-			if ( left & 1 )
-				made *= square;
-
-			square *= square;
-		}
-
-		return flip ? 1.0 / made : made;
+		return;
 	}
 
-	if ( value <= 0.0 )
-		return value == 0.0 && exponent_of > 0.0 ? 0.0 : 0.0 / ( value - value );
+	low = ( ( a_high * b_high - high ) + a_high * b_low + a_low * b_high ) + a_low * b_low;
+}
 
-	return exponent_wide ( logarithm_wide ( value ) * exponent_of );
+void base::wide_multiply ( double& high, double& low, double other_high, double other_low ) {
+	double product_high = 0.0;
+	double product_low = 0.0;
+
+	exact_product ( high, other_high, product_high, product_low );
+
+	if ( product_high - product_high != 0.0 || product_high == 0.0 ) {
+		high = product_high;
+		low = 0.0;
+
+		return;
+	}
+
+	product_low += high * other_low + low * other_high;
+	high = product_high + product_low;
+	low = product_low - ( high - product_high );
+}
+
+double base::power_positive ( double value, double exponent_of ) {
+	if ( exponent_of == 0.5 )
+		return root_wide ( value );
+
+	if ( floor_wide ( exponent_of ) != exponent_of || exponent_of <= -1.0e18 || exponent_of >= 1.0e18 )
+		return exponent_wide ( logarithm_wide ( value ) * exponent_of );
+
+	int64_t left = static_cast < int64_t > ( exponent_of < 0.0 ? -exponent_of : exponent_of );
+	double high = 1.0;
+	double low = 0.0;
+	double square_high = value;
+	double square_low = 0.0;
+
+	for ( ; left > 0; left >>= 1 ) {
+		if ( left & 1 )
+			wide_multiply ( high, low, square_high, square_low );
+
+		if ( left > 1 )
+			wide_multiply ( square_high, square_low, square_high, square_low );
+	}
+
+	if ( exponent_of > 0.0 )
+		return high + low;
+
+	if ( high - high != 0.0 )
+		return 0.0;
+
+	if ( high == 0.0 )
+		return 1.0e308 * 10.0;
+
+	double inverse = 1.0 / high;
+	double product_high = 0.0;
+	double product_low = 0.0;
+
+	exact_product ( inverse, high, product_high, product_low );
+
+	double rest = ( ( 1.0 - product_high ) - product_low ) - inverse * low;
+
+	return inverse + inverse * rest;
+}
+
+double base::power_exact ( double value, double exponent_of ) {
+	const double largest = 1.7976931348623157e308;
+
+	if ( exponent_of == 0.0 || value == 1.0 )
+		return 1.0;
+
+	if ( value != value || exponent_of != exponent_of )
+		return value + exponent_of;
+
+	double size = value < 0.0 ? -value : value;
+	double reach = exponent_of < 0.0 ? -exponent_of : exponent_of;
+
+	if ( reach > largest ) {
+		if ( size == 1.0 )
+			return 1.0;
+
+		return ( size > 1.0 ) == ( exponent_of > 0.0 ) ? reach : 0.0;
+	}
+
+	bool whole = floor_wide ( exponent_of ) == exponent_of;
+	bool odd = whole && reach < 9007199254740992.0 && ( static_cast < int64_t > ( reach ) & 1 );
+
+	if ( size > largest ) {
+		if ( exponent_of > 0.0 )
+			return value < 0.0 && odd ? value : size;
+
+		return value < 0.0 && odd ? -0.0 : 0.0;
+	}
+
+	if ( value == 0.0 ) {
+		if ( exponent_of > 0.0 )
+			return odd ? value : 0.0;
+
+		return odd ? 1.0 / value : 1.0 / size;
+	}
+
+	if ( value < 0.0 && !whole ) {
+		double zero = 0.0;
+
+		return zero / zero;
+	}
+
+	double made = power_positive ( size, exponent_of );
+
+	return value < 0.0 && odd ? -made : made;
 }
 
 double base::sine_wide ( double radians ) {
@@ -335,10 +432,10 @@ double base::logarithm_plus_one ( double value ) {
 	if ( value > 1.7976931348623157e308 )
 		return value;
 
-	double sum = 1.0 + value;
+	if ( value > -1.0e-4 && value < 1.0e-4 )
+		return value - value * value * ( 0.5 - value * ( 1.0 / 3.0 - value * ( 0.25 - value * 0.2 ) ) );
 
-	if ( sum == 1.0 )
-		return value;
+	double sum = 1.0 + value;
 
 	return logarithm_wide ( sum ) * value / ( sum - 1.0 );
 }
@@ -349,6 +446,9 @@ double base::exponent_minus_one ( double value ) {
 
 	if ( value > 709.0 )
 		return exponent_wide ( value );
+
+	if ( value > -1.0e-4 && value < 1.0e-4 )
+		return value + value * value * ( 0.5 + value * ( 1.0 / 6.0 + value * ( 1.0 / 24.0 + value / 120.0 ) ) );
 
 	double raised = exponent_wide ( value );
 

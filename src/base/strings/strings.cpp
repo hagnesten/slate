@@ -334,3 +334,85 @@ int32_t base::narrow ( const wchar_t* text, char* out, int32_t room ) {
 
 	return n;
 }
+
+int32_t base::suggestion_cost ( char a, char b ) {
+	if ( ( a & 31 ) != ( b & 31 ) )
+		return 2;
+
+	if ( a == b )
+		return 0;
+
+	return lower ( a ) == lower ( b ) ? 1 : 2;
+}
+
+int32_t base::suggestion_distance ( const char* a, const char* b, int32_t limit ) {
+	int32_t a_size = length ( a );
+	int32_t b_size = length ( b );
+
+	while ( a_size > 0 && b_size > 0 && *a == *b ) {
+		a++;
+		b++;
+		a_size--;
+		b_size--;
+	}
+
+	while ( a_size > 0 && b_size > 0 && a [ a_size - 1 ] == b [ b_size - 1 ] ) {
+		a_size--;
+		b_size--;
+	}
+
+	if ( a_size == 0 || b_size == 0 )
+		return ( a_size + b_size ) * 2;
+
+	if ( a_size > 40 || b_size > 40 )
+		return limit + 1;
+
+	if ( b_size < a_size ) {
+		const char* swap = a;
+		int32_t swap_size = a_size;
+
+		a = b;
+		a_size = b_size;
+		b = swap;
+		b_size = swap_size;
+	}
+
+	if ( ( b_size - a_size ) * 2 > limit )
+		return limit + 1;
+
+	int32_t row [ 41 ] = { };
+	int32_t result = 0;
+
+	for ( int32_t i = 0; i < a_size; i++ )
+		row [ i ] = ( i + 1 ) * 2;
+
+	for ( int32_t j = 0; j < b_size; j++ ) {
+		int32_t distance = j * 2;
+		int32_t smallest = 1 << 30;
+
+		result = distance;
+
+		for ( int32_t i = 0; i < a_size; i++ ) {
+			int32_t swapped = distance + suggestion_cost ( b [ j ], a [ i ] );
+
+			distance = row [ i ];
+
+			int32_t moved = ( result < distance ? result : distance ) + 2;
+
+			result = moved < swapped ? moved : swapped;
+			row [ i ] = result;
+
+			if ( result < smallest )
+				smallest = result;
+		}
+
+		if ( smallest > limit )
+			return limit + 1;
+	}
+
+	return result;
+}
+
+int32_t base::suggestion_limit ( const char* a, const char* b ) {
+	return ( length ( a ) + length ( b ) + 3 ) * 2 / 6;
+}

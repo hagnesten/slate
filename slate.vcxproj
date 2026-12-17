@@ -479,6 +479,7 @@
     <ClCompile Include="src\script\py_library\py_library.cpp" />
     <ClCompile Include="src\script\py_text\py_text.cpp" />
     <ClCompile Include="src\script\py_extras\py_extras.cpp" />
+    <ClCompile Include="src\script\py_numbers\py_numbers.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
     <ClCompile Include="src\script\py_modules\py_itertools\py_itertools.cpp" />
     <ClCompile Include="src\script\py_modules\py_functools\py_functools.cpp" />
@@ -1074,6 +1075,7 @@
     <ClInclude Include="src\script\py_library\py_library.h" />
     <ClInclude Include="src\script\py_text\py_text.h" />
     <ClInclude Include="src\script\py_extras\py_extras.h" />
+    <ClInclude Include="src\script\py_numbers\py_numbers.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
     <ClInclude Include="src\script\py_modules\py_itertools\py_itertools.h" />
     <ClInclude Include="src\script\py_modules\py_functools\py_functools.h" />
