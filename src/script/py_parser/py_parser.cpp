@@ -1100,6 +1100,76 @@ int32_t script::py_or ( parser& from ) {
 	return left;
 }
 
+void script::py_tokens_text ( const parser& from, int32_t start, int32_t end, base::writer& out ) {
+	for ( int32_t i = start; i < end; i++ ) {
+		const token& one = from.tokens [ i ];
+		const char* text = one.text.get ( ) ? one.text.get ( ) : "";
+
+		if ( one.kind == token_kind::TEXT ) {
+			out.letter ( '\'' ).add ( text, one.text.size ).letter ( '\'' );
+			continue;
+		}
+
+		if ( one.kind == token_kind::MARK && ( one.text.is ( "|" ) || one.text.is ( "->" ) ) ) {
+			out.letter ( ' ' ).add ( text ).letter ( ' ' );
+			continue;
+		}
+
+		out.add ( text, one.text.size );
+
+		if ( one.kind == token_kind::MARK && one.text.is ( "," ) )
+			out.letter ( ' ' );
+	}
+}
+
+int32_t script::py_thunk ( parser& from, int32_t expression ) {
+	int32_t made = parser_node ( from, node_kind::FUNCTION );
+	int32_t body = parser_node ( from, node_kind::BLOCK );
+	int32_t back = parser_node ( from, node_kind::RETURN );
+
+	from.out->nodes [ made ].text = base::text ( "__annotate__" );
+	tree_kid ( *from.out, back, expression );
+	tree_kid ( *from.out, body, back );
+	tree_kid ( *from.out, made, body );
+
+	return made;
+}
+
+int32_t script::py_annotation_value ( parser& from, int32_t annotation, int32_t start, int32_t end ) {
+	base::writer text;
+
+	py_tokens_text ( from, start, end, text );
+
+	return py_call ( from, "__pyannotate__", py_thunk ( from, annotation ), py_text ( from, node_kind::TEXT, text.size ( ) ? text.get ( ) : "" ) );
+}
+
+int32_t script::py_annotation_store ( parser& from, base::text name, int32_t annotation, int32_t start, int32_t end ) {
+	int32_t target = parser_node ( from, node_kind::INDEX );
+	int32_t assign = parser_node ( from, node_kind::ASSIGN );
+	int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+	int32_t key = parser_node ( from, node_kind::TEXT );
+
+	from.annotations++;
+	from.out->nodes [ key ].text = name;
+	tree_kid ( *from.out, target, py_text ( from, node_kind::NAME, "__annotations__" ) );
+	tree_kid ( *from.out, target, key );
+	tree_kid ( *from.out, assign, target );
+	tree_kid ( *from.out, assign, py_annotation_value ( from, annotation, start, end ) );
+	tree_kid ( *from.out, statement, assign );
+
+	return statement;
+}
+
+void script::py_annotations_open ( parser& from, int32_t body ) {
+	int32_t assign = parser_node ( from, node_kind::ASSIGN );
+	int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+
+	tree_kid ( *from.out, assign, py_text ( from, node_kind::NAME, "__annotations__" ) );
+	tree_kid ( *from.out, assign, parser_node ( from, node_kind::MAP ) );
+	tree_kid ( *from.out, statement, assign );
+	from.out->nodes [ body ].kids.insert ( 0, statement );
+}
+
 int32_t script::py_lambda ( parser& from ) {
 	int32_t made = parser_node ( from, node_kind::FUNCTION );
 
@@ -1364,6 +1434,7 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	base::list < base::text > params;
 	bool keyword_only = false;
 	bool keywords_taken = false;
+	int32_t notes = parser_node ( from, node_kind::MAP );
 
 	while ( !from.failed && !parser_is ( from, ")" ) ) {
 		if ( keywords_taken )
@@ -1414,8 +1485,13 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 		if ( star == 2 )
 			keywords_taken = true;
 
-		if ( parser_take ( from, ":" ) )
-			py_test ( from );
+		if ( parser_take ( from, ":" ) ) {
+			int32_t start = from.at;
+			int32_t note = py_test ( from );
+
+			tree_kid ( *from.out, notes, py_text ( from, node_kind::TEXT, from.out->nodes [ param ].text.get ( ) ) );
+			tree_kid ( *from.out, notes, py_annotation_value ( from, note, start, from.at ) );
+		}
 
 		if ( parser_is ( from, "=" ) && star != 0 )
 			return py_fail ( from, "var-positional and var-keyword arguments cannot have default values" );
@@ -1433,8 +1509,13 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 
 	py_expect ( from, ")" );
 
-	if ( parser_take ( from, "->" ) )
-		py_test ( from );
+	if ( parser_take ( from, "->" ) ) {
+		int32_t start = from.at;
+		int32_t note = py_test ( from );
+
+		tree_kid ( *from.out, notes, py_text ( from, node_kind::TEXT, "return" ) );
+		tree_kid ( *from.out, notes, py_annotation_value ( from, note, start, from.at ) );
+	}
 
 	bool method = from.class_body;
 	int32_t outer_async = from.async_depth;
@@ -1444,10 +1525,12 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	from.class_body = false;
 	from.async_depth = asynchronous ? 1 : 0;
 	from.async_yielded = false;
+	from.function_depth++;
 
 	int32_t body = py_suite ( from );
 	bool async_generator = asynchronous && from.async_yielded;
 
+	from.function_depth--;
 	from.selves.pop ( );
 	from.class_body = method;
 	from.async_depth = outer_async;
@@ -1495,13 +1578,16 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 
 	int32_t value = made;
 
+	if ( !from.out->nodes [ notes ].kids.empty ( ) )
+		value = py_call ( from, "__pyannotated__", made, notes );
+
 	if ( async_generator ) {
 		int32_t wrap = tree_add ( *from.out, node_kind::CALL, line, column );
 		int32_t maker = tree_add ( *from.out, node_kind::NAME, line, column );
 
 		from.out->nodes [ maker ].text = base::text ( "__asyncgen__" );
 		tree_kid ( *from.out, wrap, maker );
-		tree_kid ( *from.out, wrap, made );
+		tree_kid ( *from.out, wrap, value );
 		value = wrap;
 	}
 
@@ -1580,17 +1666,27 @@ int32_t script::py_class ( parser& from, int32_t decorators ) {
 	}
 
 	bool kept = from.class_body;
+	int32_t kept_depth = from.function_depth;
+	int32_t kept_notes = from.annotations;
 
 	from.classes.push ( class_name );
 	from.class_body = true;
+	from.function_depth = 0;
+	from.annotations = 0;
 
 	int32_t body = py_suite ( from );
+	bool annotated = from.annotations > 0;
 
 	from.class_body = kept;
+	from.function_depth = kept_depth;
+	from.annotations = kept_notes;
 	from.classes.pop ( );
 
 	if ( from.failed )
 		return -1;
+
+	if ( annotated )
+		py_annotations_open ( from, body );
 
 	base::list < base::text > names;
 	base::list < base::text > outside;
@@ -2330,11 +2426,20 @@ int32_t script::py_simple ( parser& from ) {
 	if ( from.failed )
 		return -1;
 
+	int32_t noted = -1;
+
 	if ( parser_take ( from, ":" ) ) {
-		py_test ( from );
+		int32_t start = from.at;
+		int32_t annotation = py_test ( from );
+
+		if ( from.failed )
+			return -1;
+
+		if ( from.class_body && from.function_depth == 0 && from.out->nodes [ first ].kind == node_kind::NAME )
+			noted = py_annotation_store ( from, from.out->nodes [ first ].text, annotation, start, from.at );
 
 		if ( !parser_is ( from, "=" ) )
-			return parser_node ( from, node_kind::BLOCK );
+			return noted >= 0 ? noted : parser_node ( from, node_kind::BLOCK );
 	}
 
 	const char* names [ 12 ] = { "+=", "-=", "*=", "/=", "//=", "%=", "**=", "&=", "|=", "^=", "<<=", ">>=" };
@@ -2414,7 +2519,15 @@ int32_t script::py_simple ( parser& from ) {
 
 	tree_kid ( *from.out, statement, value );
 
-	return statement;
+	if ( noted < 0 )
+		return statement;
+
+	int32_t both = parser_node ( from, node_kind::BLOCK );
+
+	tree_kid ( *from.out, both, statement );
+	tree_kid ( *from.out, both, noted );
+
+	return both;
 }
 
 void script::py_line ( parser& from, int32_t block ) {

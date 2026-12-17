@@ -168,6 +168,72 @@ bool script::py_class_build ( machine& m, const value* args, int32_t count, valu
 	return py_call_named ( m, meta, given, named ? 4 : 3, named, out );
 }
 
+bool script::py_annotate ( machine& m, bool attach, py_args& given, value& out ) {
+	if ( given.count < 2 )
+		return vm_raise ( m, "TypeError", "annotation needs two values" );
+
+	if ( attach ) {
+		if ( given.items [ 0 ].ref )
+			map_put ( *m.memory, *given.items [ 0 ].ref, "__annotations__", given.items [ 1 ] );
+
+		out = given.items [ 0 ];
+
+		return true;
+	}
+
+	out = given.items [ 0 ];
+
+	if ( out.type == kind::FUNCTION )
+		map_put ( *m.memory, *out.ref, "__forward__", given.items [ 1 ] );
+
+	return true;
+}
+
+bool script::py_own_annotations ( machine& m, const value& owner, value& out ) {
+	int32_t at = map_find_text ( *owner.ref, "__annotations__" );
+
+	if ( at < 0 ) {
+		out = make_map ( *m.memory );
+		map_put ( *m.memory, *owner.ref, "__annotations__", out );
+
+		return true;
+	}
+
+	value stored = owner.ref->items [ at ];
+	bool lazy = false;
+
+	if ( stored.type != kind::MAP ) {
+		out = stored;
+
+		return true;
+	}
+
+	for ( const value& each : stored.ref->items )
+		lazy = lazy || ( each.type == kind::FUNCTION && each.ref->text.is ( "__annotate__" ) );
+
+	if ( !lazy ) {
+		out = stored;
+
+		return true;
+	}
+
+	value made = make_map ( *m.memory );
+
+	for ( int32_t i = 0; i < stored.ref->keys.count ( ); i++ ) {
+		value item = stored.ref->items [ i ];
+
+		if ( item.type == kind::FUNCTION && item.ref->text.is ( "__annotate__" ) && !py_call_value ( m, item, nullptr, 0, item ) )
+			return false;
+
+		map_put ( *made.ref, stored.ref->keys [ i ], item );
+	}
+
+	map_put ( *m.memory, *owner.ref, "__annotations__", made );
+	out = made;
+
+	return true;
+}
+
 bool script::py_class_dunder ( machine& m, const value& cls, const char* name, const value* args, int32_t count, value& out, bool& found ) {
 	value meta = py_meta_of ( cls );
 	value item;

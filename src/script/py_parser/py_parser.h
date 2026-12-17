@@ -65,6 +65,16 @@ namespace script {
 
 	int32_t py_or ( parser& from );
 
+	void py_tokens_text ( const parser& from, int32_t start, int32_t end, base::writer& out );
+
+	int32_t py_thunk ( parser& from, int32_t expression );
+
+	int32_t py_annotation_value ( parser& from, int32_t annotation, int32_t start, int32_t end );
+
+	int32_t py_annotation_store ( parser& from, base::text name, int32_t annotation, int32_t start, int32_t end );
+
+	void py_annotations_open ( parser& from, int32_t body );
+
 	int32_t py_lambda ( parser& from );
 
 	int32_t py_test ( parser& from );

@@ -18,4 +18,8 @@ namespace script {
 	bool py_class_dunder ( machine& m, const value& cls, const char* name, const value* args, int32_t count, value& out, bool& found );
 
 	bool py_meta_ready ( const value& one );
+
+	bool py_annotate ( machine& m, bool attach, py_args& given, value& out );
+
+	bool py_own_annotations ( machine& m, const value& owner, value& out );
 }

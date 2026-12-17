@@ -535,6 +535,12 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 	if ( owner.type == kind::CLASS ) {
 		value item;
 
+		if ( base::equal ( name, "__annotations__" ) && owner.ref->role != value_role_module ) {
+			found = true;
+
+			return py_own_annotations ( m, owner, out );
+		}
+
 		if ( base::equal ( name, "__name__" ) ) {
 			out = make_text ( *m.memory, owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" );
 			found = true;
@@ -584,6 +590,12 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 	if ( owner.type == kind::FUNCTION ) {
 		int32_t at = name [ 0 ] != '\x01' ? map_find_text ( *owner.ref, name ) : -1;
 
+		if ( base::equal ( name, "__annotations__" ) ) {
+			found = true;
+
+			return py_own_annotations ( m, owner, out );
+		}
+
 		if ( at >= 0 ) {
 			out = owner.ref->items [ at ];
 			found = true;
@@ -603,6 +615,10 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		} else if ( base::equal ( name, "__module__" ) ) {
 			out = make_text ( *m.memory, "__main__" );
 			found = true;
+		} else if ( base::equal ( name, "__annotations__" ) ) {
+			found = true;
+
+			return py_own_annotations ( m, owner, out );
 		}
 
 		return true;

@@ -14,6 +14,8 @@ namespace script {
 		base::list < base::text > classes;
 		base::list < base::text > selves;
 		bool class_body = false;
+		int32_t function_depth = 0;
+		int32_t annotations = 0;
 		int32_t with_serial = 0;
 		int32_t async_depth = 0;
 		bool async_next = false;

@@ -460,6 +460,13 @@ bool proof::python_runs_metaclasses ( ) {
 	meta.add ( "    class Kid(Strict, flag=1):\n        pass\nexcept TypeError as error:\n    print(error)\ndef deco_meta(name, bases, namespace):\n    namespace[\"made_by\"] = \"function\"\n    return type(name, bases, namespace)\nclass FromFunction(metaclass=deco_meta):\n    pass\nprint(FromFunction.made_by)" );
 	ok = py_gives ( meta.get ( ), "['Base', 'Child'] base none True <Registered Base> <Registered Child> 4 [1, 2, 3] 42 True False\nRegistry True True class Base CHILD True\n3 2 Widget\n[('Audio', 'audio'), ('Video', 'plain')]\ntitle size Model\nBox of <class 'int'> list[int] dict[str, list[int]] tuple[int, ...] GenericAlias [0, 1]\nint | None int | str True True True False\n<Registered Made> 1 none Made\nEllipsis True ellipsis\nBad ok none\nKid.__init_subclass__() takes no keyword arguments\nfunction\n" ) && ok;
 
+	base::writer notes;
+
+	notes.add ( "count: int = 3\nlabel: str\nclass Point:\n    x: int\n    y: float = 0.5\n    tags: list[str] = []\n    other: \"Point\" = None\n    later: \"Missing\"\n    def move(self, dx: int, dy: float = 0.0) -> \"Point\":\n        local: int = 5\n        return self\nprint(Point.__annotations__)\nprint(Point.y, Point.tags, hasattr(Point, \"x\"))\n" );
+	notes.add ( "print(Point.move.__annotations__)\ndef plain(a, b):\n    return a\nprint(plain.__annotations__)\nclass Child(Point):\n    z: bool = True\nprint(Child.__annotations__, Child.y)\ndef deco(fn):\n    print(\"deco sees\", fn.__annotations__)\n    return fn\n@deco\ndef typed(a: int, *args: str, key: bool = False, **rest: float) -> None:\n" );
+	notes.add ( "    pass\nprint(typed.__annotations__[\"return\"], typed.__annotations__[\"args\"])\nclass Empty:\n    pass\nprint(Empty.__annotations__, Point.__annotations__[\"later\"])\nx: int\nprint(\"x\" in globals())\nclass Lazy:\n    b: Later2\ntry:\n    Lazy.__annotations__\nexcept NameError as error:\n    print('class', error)\n" );
+	notes.add ( "Later2 = int\nprint(Lazy.__annotations__)" );
+	ok = py_gives ( notes.get ( ), "{'x': <class 'int'>, 'y': <class 'float'>, 'tags': list[str], 'other': 'Point', 'later': 'Missing'}\n0.5 [] False\n{'dx': <class 'int'>, 'dy': <class 'float'>, 'return': 'Point'}\n{}\n{'z': <class 'bool'>} 0.5\ndeco sees {'a': <class 'int'>, 'args': <class 'str'>, 'key': <class 'bool'>, 'rest': <class 'float'>, 'return': None}\nNone <class 'str'>\n{} Missing\nFalse\nclass name 'Later2' is not defined\n{'b': <class 'int'>}\n" ) && ok;
 	return ok;
 }
 
