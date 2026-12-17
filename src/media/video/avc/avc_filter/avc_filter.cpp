@@ -237,7 +237,7 @@ void media::avc_filter_picture ( avc_decoder& decoder ) {
 
 	job.decoder = &decoder;
 	job.columns = columns;
-	job.done.resize ( decoder.height_mbs );
+	job.done.resize ( decoder.height_mbs * avc_filter_gap );
 
 	for ( int32_t& each : job.done )
 		each = 0;
@@ -253,13 +253,54 @@ void media::avc_filter_rows ( void* context, int32_t first, int32_t last ) {
 		for ( int32_t x = 0; x < columns; x++ ) {
 			int32_t needed = x + 2 < columns ? x + 2 : columns;
 
-			for ( int32_t round = 0; row > 0 && __atomic_load_n ( &job.done [ row - 1 ], __ATOMIC_ACQUIRE ) < needed; round++ )
+			for ( int32_t round = 0; row > 0 && __atomic_load_n ( &job.done [ ( row - 1 ) * avc_filter_gap ], __ATOMIC_ACQUIRE ) < needed; round++ )
 				host::share_pause ( round );
 
 			avc_filter_block ( *job.decoder, row * columns + x );
-			__atomic_store_n ( &job.done [ row ], x + 1, __ATOMIC_RELEASE );
+			__atomic_store_n ( &job.done [ row * avc_filter_gap ], x + 1, __ATOMIC_RELEASE );
 		}
 	}
+}
+
+bool media::avc_filter_calm ( const avc_decoder& decoder, int32_t address ) {
+	const avc_block& block = decoder.blocks [ address ];
+
+	if ( block.slice < 0 || block.intra || block.pcm || block.field || decoder.slices [ block.slice ].switched )
+		return false;
+
+	for ( int32_t i = 0; i < 16; i++ )
+		if ( block.counts [ 0 ] [ i ] != 0 )
+			return false;
+
+	for ( int32_t list = 0; list < 2; list++ ) {
+		for ( int32_t i = 1; i < 16; i++ )
+			if ( block.vectors [ list ] [ i ] [ 0 ] != block.vectors [ list ] [ 0 ] [ 0 ] || block.vectors [ list ] [ i ] [ 1 ] != block.vectors [ list ] [ 0 ] [ 1 ] )
+				return false;
+
+		for ( int32_t i = 1; i < 4; i++ )
+			if ( block.refs [ list ] [ i ] != block.refs [ list ] [ 0 ] )
+				return false;
+	}
+
+	return true;
+}
+
+bool media::avc_filter_same ( const avc_decoder& decoder, int32_t address, int32_t other ) {
+	const avc_frame& frame = decoder.store [ decoder.current ];
+	int64_t a = static_cast < int64_t > ( avc_motion_address ( decoder, address ) ) * 16;
+	int64_t b = static_cast < int64_t > ( avc_motion_address ( decoder, other ) ) * 16;
+
+	for ( int32_t list = 0; list < 2; list++ ) {
+		bool used = frame.indexes [ a * 2 + list ] >= 0;
+
+		if ( used != ( frame.indexes [ b * 2 + list ] >= 0 ) )
+			return false;
+
+		if ( used && ( frame.targets [ a * 2 + list ] != frame.targets [ b * 2 + list ] || frame.vectors [ a * 4 + list * 2 ] != frame.vectors [ b * 4 + list * 2 ] || frame.vectors [ a * 4 + list * 2 + 1 ] != frame.vectors [ b * 4 + list * 2 + 1 ] ) )
+			return false;
+	}
+
+	return true;
 }
 
 void media::avc_filter_block ( avc_decoder& decoder, int32_t address ) {
@@ -284,6 +325,12 @@ void media::avc_filter_block ( avc_decoder& decoder, int32_t address ) {
 	bool top_row = place < columns;
 	bool top = ( decoder.mbaff ? !top_row || ( !field && address % 2 == 1 ) : !top_row ) && decoder.blocks [ top_address ].slice >= 0 && ( slice.filter != 2 || decoder.blocks [ top_address ].slice == block.slice );
 	bool doubled = decoder.mbaff && address % 2 == 0 && !top_row && !field && decoder.blocks [ address - 2 * columns + 1 ].field;
+	bool calm = !decoder.mbaff && !decoder.field_picture && !sequence.separate && avc_filter_calm ( decoder, address );
+	bool calm_left = calm && left && avc_filter_calm ( decoder, left_address ) && avc_filter_same ( decoder, address, left_address );
+	bool calm_top = calm && top && avc_filter_calm ( decoder, top_address ) && avc_filter_same ( decoder, address, top_address );
+
+	if ( calm && ( !left || calm_left ) && ( !top || calm_top ) )
+		return;
 
 	for ( int32_t plane = 0; plane < ( format == 0 ? 1 : 3 ); plane++ ) {
 		bool luma_like = plane == 0 || format == 3;
@@ -296,6 +343,9 @@ void media::avc_filter_block ( avc_decoder& decoder, int32_t address ) {
 
 			for ( int32_t edge = 0; edge < size; edge += 4 ) {
 				if ( edge == 0 && !( vertical ? left : top ) )
+					continue;
+
+				if ( calm && ( edge != 0 || ( vertical ? calm_left : calm_top ) ) )
 					continue;
 
 				if ( luma_like && block.wide && ( edge == 4 || edge == 12 ) )

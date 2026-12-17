@@ -11,6 +11,10 @@ namespace media {
 
 	int32_t avc_quant4 ( const int32_t* coefficients, int32_t qp, bool intra, int32_t scan, bool skip_dc, int32_t* levels );
 
+	void avc_quiet_limits ( int32_t qp, bool intra, int32_t* limits );
+
+	bool avc_quiet4 ( const int32_t* coefficients, const int32_t* limits );
+
 	void avc_quant_luma_dc ( const int32_t* dc, int32_t qp, int32_t scan, int32_t* levels );
 
 	void avc_quant_chroma_dc ( const int32_t* dc, int32_t qp, bool intra, int32_t* levels );

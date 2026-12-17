@@ -184,6 +184,7 @@ namespace media {
 		int32_t refs [ 2 ] [ 4 ] = { };
 		int32_t differences [ 2 ] [ 16 ] [ 2 ] = { };
 		bool has_dc [ 3 ] = { };
+		bool clean = false;
 	};
 
 	struct avc_cabac {

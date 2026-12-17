@@ -61,6 +61,30 @@ int32_t media::avc_quant4 ( const int32_t* coefficients, int32_t qp, bool intra,
 	return count;
 }
 
+void media::avc_quiet_limits ( int32_t qp, bool intra, int32_t* limits ) {
+	int32_t shift = 15 + qp / 6;
+	int64_t whole = static_cast < int64_t > ( 1 ) << shift;
+	int64_t round = whole / ( intra ? 3 : 6 );
+	const int32_t spots [ 3 ] = { 0, 5, 1 };
+
+	for ( int32_t kind = 0; kind < 3; kind++ )
+		limits [ kind ] = static_cast < int32_t > ( ( whole - round - 1 ) / avc_quant_scale ( qp, spots [ kind ] ) );
+}
+
+bool media::avc_quiet4 ( const int32_t* coefficients, const int32_t* limits ) {
+	for ( int32_t y = 0; y < 4; y++ ) {
+		for ( int32_t x = 0; x < 4; x++ ) {
+			int32_t value = coefficients [ y * 4 + x ];
+			int32_t kind = x % 2 == 0 && y % 2 == 0 ? 0 : x % 2 == 1 && y % 2 == 1 ? 1 : 2;
+
+			if ( ( value < 0 ? -value : value ) > limits [ kind ] )
+				return false;
+		}
+	}
+
+	return true;
+}
+
 void media::avc_quant_luma_dc ( const int32_t* dc, int32_t qp, int32_t scan, int32_t* levels ) {
 	int32_t temp [ 16 ];
 	int32_t out [ 16 ];

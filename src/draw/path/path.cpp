@@ -683,7 +683,30 @@ void draw::merge_rows ( void* context, int32_t first, int32_t last ) {
 	const canvas& from = *job.from;
 	canvas& target = *job.target;
 
-	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode == blend_mode::NORMAL; y++ ) {
+		const float* over = from.rgba.data ( ) + ( static_cast < int64_t > ( y ) * from.width + job.x0 ) * 4;
+		float* pixel = target.rgba.data ( ) + ( static_cast < int64_t > ( y ) * target.width + job.x0 ) * 4;
+
+		for ( int32_t x = job.x0; x < job.x1; x++, over += 4, pixel += 4 ) {
+			if ( over [ 3 ] <= 0.0f )
+				continue;
+
+			float alpha = over [ 3 ] * job.alpha;
+
+			if ( alpha <= 0.0f )
+				continue;
+
+			float keep = 1.0f - alpha;
+			float under_alpha = pixel [ 3 ];
+
+			pixel [ 0 ] = over [ 0 ] / over [ 3 ] * alpha + pixel [ 0 ] * keep;
+			pixel [ 1 ] = over [ 1 ] / over [ 3 ] * alpha + pixel [ 1 ] * keep;
+			pixel [ 2 ] = over [ 2 ] / over [ 3 ] * alpha + pixel [ 2 ] * keep;
+			pixel [ 3 ] = alpha + under_alpha * keep;
+		}
+	}
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode != blend_mode::NORMAL; y++ ) {
 		for ( int32_t x = job.x0; x < job.x1; x++ ) {
 			const float* over = from.rgba.data ( ) + ( y * from.width + x ) * 4;
 
@@ -702,7 +725,27 @@ void draw::cover_rows ( void* context, int32_t first, int32_t last ) {
 	const cover& from = *job.covered;
 	canvas& target = *job.target;
 
-	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode == blend_mode::NORMAL; y++ ) {
+		const float* cover = from.alpha.data ( ) + static_cast < int64_t > ( y ) * from.width + job.x0;
+		float* pixel = target.rgba.data ( ) + ( static_cast < int64_t > ( from.y + y ) * target.width + from.x + job.x0 ) * 4;
+
+		for ( int32_t x = job.x0; x < job.x1; x++, cover++, pixel += 4 ) {
+			float amount = *cover * job.alpha;
+
+			if ( amount <= 0.0f )
+				continue;
+
+			float keep = 1.0f - amount;
+			float under_alpha = pixel [ 3 ];
+
+			pixel [ 0 ] = job.tint [ 0 ] * amount + pixel [ 0 ] * keep;
+			pixel [ 1 ] = job.tint [ 1 ] * amount + pixel [ 1 ] * keep;
+			pixel [ 2 ] = job.tint [ 2 ] * amount + pixel [ 2 ] * keep;
+			pixel [ 3 ] = amount + under_alpha * keep;
+		}
+	}
+
+	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode != blend_mode::NORMAL; y++ ) {
 		for ( int32_t x = job.x0; x < job.x1; x++ ) {
 			float amount = from.alpha [ y * from.width + x ] * job.alpha;
 
