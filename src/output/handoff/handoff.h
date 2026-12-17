@@ -17,6 +17,7 @@ namespace output {
 		int32_t part = -1;
 		int32_t parts = 0;
 		bool join = false;
+		bool gpu = false;
 		int32_t done = 0;
 		task_state state = task_state::WAITING;
 		host::child_process child;
@@ -42,7 +43,8 @@ namespace output {
 
 	bool handoff_write ( const char* path );
 
-	void handoff_settings ( base::writer& command );
+	void handoff_settings ( base::writer& command, bool gpu );
+	bool handoff_gpu_free ( );
 
 	void handoff_plan ( int32_t index, int32_t slots );
 

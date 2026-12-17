@@ -79,12 +79,24 @@ void output::handoff_plan ( int32_t index, int32_t slots ) {
 	join.join = true;
 }
 
-void output::handoff_settings ( base::writer& command ) {
-	if ( fx::shading_now.device == fx::render_device::GPU )
-		command.add ( "render_device device=gpu software=" ).add ( fx::shading_now.software ? "true" : "false" ).add ( "\n" );
+void output::handoff_settings ( base::writer& command, bool gpu ) {
+	bool card = gpu && fx::shading_now.device == fx::render_device::GPU;
 
-	if ( !host::vdec_now.enabled )
+	if ( card )
+		command.add ( "render_device device=gpu software=" ).add ( fx::shading_now.software ? "true" : "false" ).add ( "\n" );
+	else
+		command.add ( "render_device device=processor\n" );
+
+	if ( !gpu || !host::vdec_now.enabled )
 		command.add ( "video_hardware on=false\n" );
+}
+
+bool output::handoff_gpu_free ( ) {
+	for ( const handoff_task& each : handoff_now.tasks )
+		if ( each.state == task_state::RUNNING && each.gpu )
+			return false;
+
+	return true;
 }
 
 bool output::handoff_launch ( handoff_task& task ) {
@@ -107,7 +119,8 @@ bool output::handoff_launch ( handoff_task& task ) {
 			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
 
 	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
-	handoff_settings ( command );
+	task.gpu = !task.join && handoff_gpu_free ( );
+	handoff_settings ( command, task.gpu );
 
 	if ( task.part >= 0 && task.parts > 1 )
 		command.add ( "render_device threads=" ).number ( base::most ( host::share_cores ( ) / base::most ( base::least ( task.parts, handoff_now.slots ), 1 ), 1 ) ).add ( "\n" );
@@ -419,7 +432,7 @@ bool output::handoff_detach ( base::writer& error ) {
 			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
 
 	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\n" );
-	handoff_settings ( command );
+	handoff_settings ( command, true );
 	command.add ( "render_start processes=true remove_after=\"" ).add ( project.get ( ) ).add ( ";" ).add ( script.get ( ) ).add ( "\"\n" );
 
 	if ( !handoff_write ( project.get ( ) ) || !host::write_file ( script.get ( ), command.get ( ), command.size ( ) ) ) {
