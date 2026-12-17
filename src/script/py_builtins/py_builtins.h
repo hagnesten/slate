@@ -334,6 +334,8 @@ namespace script {
 
 	bool py_call_value ( machine& m, const value& callee, const value* args, int32_t count, value& out );
 
+	bool py_sequence_iter ( machine& m, const value& self, value& out, bool& found );
+
 	bool py_format_spec ( machine& m, const value& one, const char* spec, base::writer& out );
 
 	double py_round_even ( double value, int64_t places );

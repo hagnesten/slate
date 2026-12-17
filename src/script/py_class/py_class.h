@@ -31,6 +31,8 @@ namespace script {
 
 	bool py_exception_matches ( const value& error, const char* wanted );
 
+	bool py_exception_class_matches ( const value& kind_value, const char* wanted, int32_t depth );
+
 	void py_exception_text ( const value& error, bool repr, base::writer& out );
 
 	value py_exception_args ( machine& m, const value* args, int32_t count, bool named );

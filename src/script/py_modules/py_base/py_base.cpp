@@ -17,6 +17,16 @@ def __iter_call(function, sentinel):
             return
         yield got
 
+def __iter_sequence(thing):
+    at = 0
+    while True:
+        try:
+            got = thing[at]
+        except (IndexError, StopIteration):
+            return
+        yield got
+        at += 1
+
 def iter(thing, sentinel=__iter_missing):
     if sentinel is not __iter_missing:
         if not callable(thing):
@@ -34,6 +44,8 @@ def iter(thing, sentinel=__iter_missing):
         if isinstance(got, (list, tuple)):
             return __iter_items(got)
         raise TypeError("iter() returned non-iterator of type '" + type(got).__name__ + "'")
+    if hasattr(thing, "__getitem__") and not isinstance(thing, type):
+        return __iter_sequence(thing)
     raise TypeError("'" + kind + "' object is not iterable")
 
 class __TextFile:

@@ -2227,6 +2227,16 @@ int32_t script::py_import ( parser& from ) {
 
 			module.add ( next.text.get ( ) );
 			from.at++;
+
+			while ( parser_take ( from, "." ) ) {
+				const token& part = parser_peek ( from, 0 );
+
+				if ( part.kind != token_kind::NAME )
+					return py_fail ( from, "invalid syntax" );
+
+				module.add ( "." ).add ( part.text.get ( ) );
+				from.at++;
+			}
 		}
 
 		return group;

@@ -1078,7 +1078,9 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 	}
 
 	if ( into.type == kind::MAP ) {
-		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) && !( key.type == kind::BYTES && key.ref->frozen ) ) {
+		bool identity = python && ( key.type == kind::FUNCTION || key.type == kind::NATIVE || key.type == kind::CLASS || key.type == kind::GENERATOR || key.type == kind::ERROR || key.type == kind::ACCESSOR );
+
+		if ( !identity && key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) && !( key.type == kind::BYTES && key.ref->frozen ) ) {
 			base::writer text;
 
 			text.add ( "unhashable type: '" ).add ( type_name_in ( key, m.dialect ) ).add ( "'" );
@@ -1159,6 +1161,9 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 
 		if ( found )
 			return true;
+
+		if ( owner.type != kind::CLASS && base::equal ( member, "__class__" ) )
+			return py_call_value ( m, py_native ( *m.memory, py::TYPE, "type" ), &owner, 1, out );
 
 		if ( owner.type == kind::CLASS ) {
 			base::writer text;
@@ -1994,6 +1999,9 @@ bool script::vm_step ( machine& m ) {
 				}
 
 				if ( !py_dunder ( m, self, "__iter__", nullptr, 0, got, found ) )
+					return false;
+
+				if ( !found && !py_sequence_iter ( m, self, got, found ) )
 					return false;
 
 				if ( !found ) {

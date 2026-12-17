@@ -233,19 +233,36 @@ bool script::py_is_exception ( const value& one ) {
 }
 
 bool script::py_exception_matches ( const value& error, const char* wanted ) {
-	value walk = error.ref->held;
+	return py_exception_class_matches ( error.ref->held, wanted, 0 );
+}
 
-	for ( int32_t depth = 0; depth < 200 && walk.type == kind::CLASS; depth++ ) {
-		if ( walk.ref->text.is ( wanted ) )
-			return true;
+bool script::py_exception_class_matches ( const value& kind_value, const char* wanted, int32_t depth ) {
+	if ( depth > 200 )
+		return false;
 
-		if ( walk.ref->held.type != kind::CLASS )
-			return error_matches ( error_types [ walk.ref->native ], wanted );
+	if ( kind_value.type == kind::NATIVE )
+		return kind_value.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) && error_matches ( kind_value.ref->text.get ( ), wanted );
 
-		walk = walk.ref->held;
+	if ( kind_value.type != kind::CLASS )
+		return false;
+
+	if ( kind_value.ref->text.is ( wanted ) )
+		return true;
+
+	int32_t at = map_find_text ( *kind_value.ref, "\x01" "bases" );
+
+	if ( at >= 0 && kind_value.ref->items [ at ].type == kind::LIST ) {
+		for ( const value& each : kind_value.ref->items [ at ].ref->items )
+			if ( py_exception_class_matches ( each, wanted, depth + 1 ) )
+				return true;
+
+		return false;
 	}
 
-	return false;
+	if ( kind_value.ref->held.type != kind::CLASS )
+		return kind_value.ref->native >= 0 && error_matches ( error_types [ kind_value.ref->native ], wanted );
+
+	return py_exception_class_matches ( kind_value.ref->held, wanted, depth + 1 );
 }
 
 void script::py_exception_text ( const value& error, bool repr, base::writer& out ) {

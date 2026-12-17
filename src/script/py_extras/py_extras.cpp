@@ -237,6 +237,25 @@ bool script::py_hash_value ( machine& m, const value& one, int64_t& out ) {
 
 			return true;
 		}
+		case kind::NATIVE: {
+			if ( !one.ref ) {
+				out = one.whole;
+
+				return true;
+			}
+
+			uint64_t made = 1469598103934665603ull ^ static_cast < uint64_t > ( one.ref->native );
+			const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+
+			for ( int32_t i = 0; i < one.ref->text.size; i++ ) {
+				made ^= static_cast < uint8_t > ( text [ i ] );
+				made *= 1099511628211ull;
+			}
+
+			out = static_cast < int64_t > ( made >> 4 );
+
+			return true;
+		}
 		default:
 			out = static_cast < int64_t > ( reinterpret_cast < uint64_t > ( one.ref ) >> 4 );
 

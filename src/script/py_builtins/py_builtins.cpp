@@ -395,6 +395,9 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 		if ( !py_dunder ( m, from, "__iter__", nullptr, 0, got, found ) )
 			return false;
 
+		if ( !found && !py_sequence_iter ( m, from, got, found ) )
+			return false;
+
 		if ( found && got.type != kind::INSTANCE )
 			return py_iterate ( m, got, out );
 
@@ -424,6 +427,24 @@ bool script::py_iterate ( machine& m, const value& from, base::list < value >& o
 	text.add ( "'" ).add ( type_name_in ( from, style::PYTHON ) ).add ( "' object is not iterable" );
 
 	return vm_raise ( m, "TypeError", text.get ( ) );
+}
+
+bool script::py_sequence_iter ( machine& m, const value& self, value& out, bool& found ) {
+	value method;
+
+	found = false;
+
+	if ( self.type != kind::INSTANCE || self.ref->role == py_role_super || !py_class_find ( self.ref->held, "__getitem__", method ) )
+		return true;
+
+	int32_t at = m.globals ? map_find_text ( *m.globals, "__iter_sequence" ) : -1;
+
+	if ( at < 0 )
+		return true;
+
+	found = true;
+
+	return py_call_value ( m, m.globals->items [ at ], &self, 1, out );
 }
 
 bool script::py_call_value ( machine& m, const value& callee, const value* args, int32_t count, value& out ) {
@@ -2543,6 +2564,11 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 					continue;
 				}
 
+				if ( each.type == kind::CLASS && each.ref->text.is ( "object" ) && each.ref->held.type != kind::CLASS && each.ref->ups.count ( ) <= 1 ) {
+					found = true;
+					continue;
+				}
+
 				if ( each.type == kind::CLASS ) {
 					found = found || ( one.type == kind::CLASS && py_is_subclass ( one, each ) );
 					continue;
@@ -2553,6 +2579,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 
 				if ( one.type == kind::NATIVE ) {
 					found = found || ( one.ref->native == each.ref->native && ( one.ref->native != py_base + static_cast < int32_t > ( py::EXCEPTION ) || error_matches ( one.ref->text.get ( ), each.ref->text.get ( ) ) ) );
+					found = found || ( one.ref->native == py_base + static_cast < int32_t > ( py::BOOL ) && each.ref->native == py_base + static_cast < int32_t > ( py::INT ) );
 					continue;
 				}
 
@@ -2569,7 +2596,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				for ( object* step : one.ref->ups )
 					found = found || step->text.is ( each.ref->text.get ( ) );
 
-				found = found || error_matches ( error_types [ one.ref->native ], each.ref->text.get ( ) );
+				found = found || py_exception_class_matches ( one, each.ref->text.get ( ), 0 );
 			}
 
 			out = make_bool ( found );
@@ -3057,7 +3084,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			const value& one = given.items [ 0 ];
 
-			if ( one.type == kind::TEXT ) {
+			if ( one.type == kind::TEXT || one.type == kind::BYTES ) {
 				int64_t whole = 0;
 				base::writer trimmed;
 

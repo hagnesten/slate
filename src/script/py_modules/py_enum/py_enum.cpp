@@ -292,13 +292,19 @@ def __load_enum():
         if duplicates:
             raise ValueError("duplicate values found in %r: %s" % (enumeration, ", ".join("%s -> %s" % pair for pair in duplicates)))
         return enumeration
-    def global_enum(cls):
+    def global_enum(cls, update_str=False):
         def shown(self):
+            module = type(self).__module__.split(".")[-1]
             if self._name_ is None:
-                return "%s.%s(%r)" % (cls.__module__, cls.__name__, self._value_)
-            return "|".join("%s.%s" % (cls.__module__, part) for part in self._name_.split("|"))
+                return "%s.%s(%r)" % (module, type(self).__name__, self._value_)
+            return "|".join("%s.%s" % (module, part) for part in self._name_.split("|"))
+        def text(self):
+            if self._name_ is None:
+                return "%s(%r)" % (type(self).__name__, self._value_)
+            return self._name_
         cls.__repr__ = shown
-        cls.__str__ = shown
+        if not issubclass(cls, ReprEnum) or update_str:
+            cls.__str__ = text
         return cls
     EnumMeta = EnumType
     return __pymodule__("enum", Enum=Enum, IntEnum=IntEnum, StrEnum=StrEnum, Flag=Flag, IntFlag=IntFlag, ReprEnum=ReprEnum, EnumType=EnumType, EnumMeta=EnumMeta, auto=auto, unique=unique, member=member, nonmember=nonmember, global_enum=global_enum)
