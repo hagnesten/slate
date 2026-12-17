@@ -1206,6 +1206,212 @@ class AsyncGenerator {
 
 function __async_generator(gen) { return new AsyncGenerator(gen); }
 
+class ArrayBuffer {
+  constructor(length) {
+    const size = length === undefined ? 0 : Math.trunc(Number(length));
+    if (!(size >= 0)) throw new RangeError("Invalid array buffer length");
+    return __buffer_make__(size, new.target === undefined ? ArrayBuffer.prototype : new.target.prototype);
+  }
+  get byteLength() { return __buffer_size__(this); }
+  slice(start, end) {
+    const size = this.byteLength;
+    const place = (value, fallback) => {
+      const i = value === undefined ? fallback : Math.trunc(value) || 0;
+      return i < 0 ? Math.max(size + i, 0) : Math.min(i, size);
+    };
+    const from = place(start, 0);
+    const count = Math.max(place(end, size) - from, 0);
+    const out = new ArrayBuffer(count);
+    __buffer_copy__(this, from, out, 0, count);
+    return out;
+  }
+  static isView(value) { return __view_info__(value) !== null; }
+}
+
+const __typed_names = ["Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array", "Float32Array", "Float64Array"];
+const __typed_sizes = [1, 1, 1, 2, 2, 4, 4, 4, 8];
+
+function __typed_new__(kind, first, second, third, target) {
+  const size = __typed_sizes[kind];
+  const proto = target.prototype;
+  if (first instanceof ArrayBuffer) {
+    const offset = second === undefined ? 0 : Math.trunc(Number(second)) || 0;
+    if (offset % size !== 0) throw new RangeError("start offset of " + __typed_names[kind] + " should be a multiple of " + size);
+    const room = first.byteLength - offset;
+    if (third === undefined && room % size !== 0) throw new RangeError("byte length of " + __typed_names[kind] + " should be a multiple of " + size);
+    const length = third === undefined ? room / size : Math.trunc(Number(third)) || 0;
+    if (offset < 0 || length < 0 || offset + length * size > first.byteLength) throw new RangeError("Invalid typed array length: " + length);
+    return __view_make__(kind, first, offset, length, proto);
+  }
+  if (first === undefined || first === null || typeof first !== "object") {
+    const length = first === undefined || first === null ? 0 : Number(first);
+    if (!(length >= 0) || length !== Math.trunc(length)) throw new RangeError("Invalid typed array length: " + String(first));
+    return __view_make__(kind, new ArrayBuffer(length * size), 0, length, proto);
+  }
+  const items = Array.from(first);
+  const made = __view_make__(kind, new ArrayBuffer(items.length * size), 0, items.length, proto);
+  for (let i = 0; i < items.length; i++) made[i] = items[i];
+  return made;
+}
+
+class __TypedArray {
+  get length() { const info = __view_info__(this); return info === null ? 0 : info[3]; }
+  get byteLength() { const info = __view_info__(this); return info === null ? 0 : info[3] * __typed_sizes[info[0]]; }
+  get byteOffset() { const info = __view_info__(this); return info === null ? 0 : info[2]; }
+  get buffer() { const info = __view_info__(this); return info === null ? undefined : info[1]; }
+  get BYTES_PER_ELEMENT() { return __typed_sizes[__view_info__(this)[0]]; }
+  __like(length) { return new this.constructor(length); }
+  [Symbol.iterator]() { return this.values(); }
+  values() { return new __Iterator(Array.from({ length: this.length }, (item, i) => this[i]), "Array Iterator"); }
+  keys() { return new __Iterator(Array.from({ length: this.length }, (item, i) => i), "Array Iterator"); }
+  entries() { return new __Iterator(Array.from({ length: this.length }, (item, i) => [i, this[i]]), "Array Iterator"); }
+  at(index) { const i = Math.trunc(index) || 0; return this[i < 0 ? this.length + i : i]; }
+  set(source, offset) {
+    const start = offset === undefined ? 0 : Math.trunc(offset);
+    const items = Array.from(source);
+    if (start < 0 || start + items.length > this.length) throw new RangeError("offset is out of bounds");
+    for (let i = 0; i < items.length; i++) this[start + i] = items[i];
+  }
+  subarray(begin, end) {
+    const size = this.length;
+    const place = (value, fallback) => {
+      const i = value === undefined ? fallback : Math.trunc(value) || 0;
+      return i < 0 ? Math.max(size + i, 0) : Math.min(i, size);
+    };
+    const from = place(begin, 0);
+    const count = Math.max(place(end, size) - from, 0);
+    return new this.constructor(this.buffer, this.byteOffset + from * this.BYTES_PER_ELEMENT, count);
+  }
+  slice(begin, end) {
+    const part = this.subarray(begin, end);
+    const out = this.__like(part.length);
+    for (let i = 0; i < part.length; i++) out[i] = part[i];
+    return out;
+  }
+  fill(value, begin, end) {
+    const size = this.length;
+    const from = begin === undefined ? 0 : begin < 0 ? Math.max(size + begin, 0) : Math.min(begin, size);
+    const to = end === undefined ? size : end < 0 ? Math.max(size + end, 0) : Math.min(end, size);
+    for (let i = from; i < to; i++) this[i] = value;
+    return this;
+  }
+  map(pick, self) {
+    const out = this.__like(this.length);
+    for (let i = 0; i < this.length; i++) out[i] = pick.call(self, this[i], i, this);
+    return out;
+  }
+  filter(test, self) {
+    const kept = [];
+    for (let i = 0; i < this.length; i++) if (test.call(self, this[i], i, this)) kept.push(this[i]);
+    return new this.constructor(kept);
+  }
+  forEach(visit, self) { for (let i = 0; i < this.length; i++) visit.call(self, this[i], i, this); }
+  reduce(combine, ...start) { return Array.from(this).reduce(combine, ...start); }
+  reduceRight(combine, ...start) { return Array.from(this).reduceRight(combine, ...start); }
+  join(gap) { return Array.from(this).join(gap); }
+  indexOf(item, from) { return Array.from(this).indexOf(item, from); }
+  lastIndexOf(item, ...from) { return Array.from(this).lastIndexOf(item, ...from); }
+  includes(item, from) { return Array.from(this).includes(item, from); }
+  find(test, self) { return Array.from(this).find(test, self); }
+  findIndex(test, self) { return Array.from(this).findIndex(test, self); }
+  findLast(test, self) { return Array.from(this).findLast(test, self); }
+  findLastIndex(test, self) { return Array.from(this).findLastIndex(test, self); }
+  some(test, self) { return Array.from(this).some(test, self); }
+  every(test, self) { return Array.from(this).every(test, self); }
+  reverse() {
+    const items = Array.from(this).reverse();
+    for (let i = 0; i < items.length; i++) this[i] = items[i];
+    return this;
+  }
+  sort(compare) {
+    const items = Array.from(this).sort(compare === undefined ? (a, b) => (a < b ? -1 : a > b ? 1 : 0) : compare);
+    for (let i = 0; i < items.length; i++) this[i] = items[i];
+    return this;
+  }
+  copyWithin(target, start, end) {
+    const items = Array.from(this).copyWithin(target, start, end);
+    for (let i = 0; i < items.length; i++) this[i] = items[i];
+    return this;
+  }
+  toSorted(compare) { return this.slice().sort(compare); }
+  toReversed() { return this.slice().reverse(); }
+  with(index, value) {
+    const copy = this.slice();
+    const i = index < 0 ? copy.length + index : index;
+    if (i < 0 || i >= copy.length) throw new RangeError("Invalid typed array index");
+    copy[i] = value;
+    return copy;
+  }
+  toString() { return this.join(","); }
+  toLocaleString() { return Array.from(this).toLocaleString(); }
+}
+
+class Int8Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(0, a, b, c, new.target ?? Int8Array); } }
+class Uint8Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(1, a, b, c, new.target ?? Uint8Array); } }
+class Uint8ClampedArray extends __TypedArray { constructor(a, b, c) { return __typed_new__(2, a, b, c, new.target ?? Uint8ClampedArray); } }
+class Int16Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(3, a, b, c, new.target ?? Int16Array); } }
+class Uint16Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(4, a, b, c, new.target ?? Uint16Array); } }
+class Int32Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(5, a, b, c, new.target ?? Int32Array); } }
+class Uint32Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(6, a, b, c, new.target ?? Uint32Array); } }
+class Float32Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(7, a, b, c, new.target ?? Float32Array); } }
+class Float64Array extends __TypedArray { constructor(a, b, c) { return __typed_new__(8, a, b, c, new.target ?? Float64Array); } }
+const __typed_classes = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array];
+for (let i = 0; i < __typed_classes.length; i++) {
+  __typed_classes[i].BYTES_PER_ELEMENT = __typed_sizes[i];
+  __typed_classes[i].from = function (items, pick) { return new this(pick === undefined ? Array.from(items) : Array.from(items, pick)); };
+  __typed_classes[i].of = function (...items) { return new this(items); };
+}
+
+class DataView {
+  constructor(buffer, offset, length) {
+    if (!(buffer instanceof ArrayBuffer)) throw new TypeError("First argument to DataView constructor must be an ArrayBuffer");
+    const start = offset === undefined ? 0 : Math.trunc(Number(offset)) || 0;
+    const size = length === undefined ? buffer.byteLength - start : Math.trunc(Number(length)) || 0;
+    if (start < 0 || start > buffer.byteLength) throw new RangeError("Start offset " + start + " is outside the bounds of the buffer");
+    if (size < 0 || start + size > buffer.byteLength) throw new RangeError("Invalid DataView length " + size);
+    return __view_make__(-1, buffer, start, size, new.target === undefined ? DataView.prototype : new.target.prototype);
+  }
+  get buffer() { return __view_info__(this)[1]; }
+  get byteOffset() { return __view_info__(this)[2]; }
+  get byteLength() { return __view_info__(this)[3]; }
+  getInt8(at) { return __typed_read__(this, at, 0, false); }
+  getUint8(at) { return __typed_read__(this, at, 1, false); }
+  getInt16(at, little) { return __typed_read__(this, at, 3, !!little); }
+  getUint16(at, little) { return __typed_read__(this, at, 4, !!little); }
+  getInt32(at, little) { return __typed_read__(this, at, 5, !!little); }
+  getUint32(at, little) { return __typed_read__(this, at, 6, !!little); }
+  getFloat32(at, little) { return __typed_read__(this, at, 7, !!little); }
+  getFloat64(at, little) { return __typed_read__(this, at, 8, !!little); }
+  setInt8(at, value) { __typed_write__(this, at, 0, value, false); }
+  setUint8(at, value) { __typed_write__(this, at, 1, value, false); }
+  setInt16(at, value, little) { __typed_write__(this, at, 3, value, !!little); }
+  setUint16(at, value, little) { __typed_write__(this, at, 4, value, !!little); }
+  setInt32(at, value, little) { __typed_write__(this, at, 5, value, !!little); }
+  setUint32(at, value, little) { __typed_write__(this, at, 6, value, !!little); }
+  setFloat32(at, value, little) { __typed_write__(this, at, 7, value, !!little); }
+  setFloat64(at, value, little) { __typed_write__(this, at, 8, value, !!little); }
+}
+
+class TextEncoder {
+  get encoding() { return "utf-8"; }
+  encode(text) { return new Uint8Array(__text_buffer__(text === undefined ? "" : String(text), ArrayBuffer.prototype)); }
+  encodeInto(text, target) {
+    const bytes = this.encode(text);
+    const written = Math.min(bytes.length, target.length);
+    for (let i = 0; i < written; i++) target[i] = bytes[i];
+    return { read: String(text).length, written };
+  }
+}
+
+class TextDecoder {
+  constructor(label) {
+    const name = label === undefined ? "utf-8" : String(label).toLowerCase();
+    if (name !== "utf-8" && name !== "utf8") throw new RangeError("The \"" + label + "\" encoding is not supported");
+  }
+  get encoding() { return "utf-8"; }
+  decode(bytes) { return bytes === undefined ? "" : __bytes_text__(bytes); }
+}
+
 function __capture_stack(target) {
   if (target !== null && typeof target === "object") target.stack = String(target);
 }

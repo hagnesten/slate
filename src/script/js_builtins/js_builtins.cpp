@@ -3,13 +3,14 @@
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_regex/js_regex.h"
 #include "script/js_units/js_units.h"
+#include "script/js_typed/js_typed.h"
 #include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/unicode/unicode.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -1114,6 +1115,47 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 				break;
 			}
 
+			if ( js_is_buffer ( one ) ) {
+				out.add ( "ArrayBuffer { [Uint8Contents]: " );
+				js_buffer_write_contents ( one, out );
+				out.add ( ", byteLength: " ).number ( one.ref->text.size ).add ( " }" );
+				break;
+			}
+
+			if ( js_is_view ( one ) ) {
+				value buffer;
+				int64_t offset = 0;
+				int64_t length = 0;
+				int32_t kind_of = 0;
+
+				js_view_fields ( one, buffer, offset, length, kind_of );
+
+				if ( kind_of == js_data_view ) {
+					out.add ( "DataView { byteLength: " ).number ( length ).add ( ", byteOffset: " ).number ( offset ).add ( ", buffer: " );
+					js_inspect_at ( m, buffer, out, level + 1, current );
+					out.add ( " }" );
+					break;
+				}
+
+				out.add ( name ? name : "TypedArray" ).letter ( '(' ).number ( length ).add ( length > 0 ? ") [" : ") []" );
+
+				for ( int64_t i = 0; i < length && i < js_array_shown; i++ ) {
+					value item;
+
+					js_view_get ( m, one, i, item );
+					out.add ( i == 0 ? " " : ", " );
+					js_inspect_at ( m, item, out, level + 1, current );
+				}
+
+				if ( length > js_array_shown )
+					out.add ( ", ... " ).number ( length - js_array_shown ).add ( " more items" );
+
+				if ( length > 0 )
+					out.add ( " ]" );
+
+				break;
+			}
+
 			if ( name && ( base::equal ( name, "WeakMap" ) || base::equal ( name, "WeakSet" ) ) && map_find_text ( *one.ref, "\x01#items" ) >= 0 ) {
 				out.add ( name ).add ( " { <items unknown> }" );
 				break;
@@ -1971,6 +2013,13 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		return true;
 	}
 
+	if ( js_is_view ( owner ) ) {
+		int64_t index = 0;
+
+		if ( map_get ( *owner.ref, "\x01#kind" ).whole != js_data_view && js_view_index ( key, index ) )
+			return js_view_get ( m, owner, index, out );
+	}
+
 	if ( owner.type == kind::NATIVE && owner.ref->native == js_base + static_cast < int32_t > ( js::ERROR ) && key.type == kind::TEXT && key.ref->text.is ( "captureStackTrace" ) ) {
 		out = js_global_value ( m, "__capture_stack" );
 
@@ -2115,9 +2164,15 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 		return true;
 	}
 
+	if ( js_is_view ( owner ) ) {
+		int64_t index = 0;
+
+		if ( map_get ( *owner.ref, "\x01#kind" ).whole != js_data_view && js_view_index ( key, index ) )
+			return js_view_set ( m, owner, index, item );
+	}
+
 	if ( owner.type == kind::ERROR ) {
 		value name = js_key ( m, key );
-
 		value said = js_text ( m, item );
 
 		if ( name.ref->text.is ( "message" ) )
@@ -3435,6 +3490,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which == js::URI_CODE || which == js::BASE64 )
 		return js_codec_call ( m, which, args, count, out );
+
+	if ( which >= js::BUFFER_MAKE && which <= js::BYTES_TEXT )
+		return js_typed_call ( m, which, args, count, out );
 
 	if ( which == js::NORMALIZE || which == js::COLLATE ) {
 		value one = js_text ( m, first );

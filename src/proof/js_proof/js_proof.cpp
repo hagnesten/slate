@@ -133,6 +133,17 @@ bool proof::javascript_counts_utf16_units ( ) {
 	forms.add ( "console.log(['\\xe9clair', 'zebra', 'apple', 'Apple', '\\xc9cole', 'eclair', '10', '2', '_x'].sort((a, b) => a.localeCompare(b)).join(' '));\nconsole.log('a'.localeCompare('B'), 'r\\xe9sum\\xe9'.localeCompare('resume'), 'a'.localeCompare('a'), 'a'.localeCompare('A'));\n" );
 	forms.add ( "const greek = char(0x3b1, 0x3b2, 0x3b3);\nconsole.log(/\\p{L}+/u.exec('123 h\\xe9llo!')[0], /\\p{Lu}/u.test('a'), /\\p{Lu}/u.test('\\xc9'), /^\\p{N}+$/u.test('42\\xb2'), /\\P{L}/u.exec('abc-d')[0], /[\\p{P}\\s]+/u.exec('hi, there')[0] + '|', new RegExp('\\\\p{Script=Greek}+', 'u').exec('abc ' + greek)[0], /\\p{Emoji_Presentation}/u.test(String.fromCodePoint(0x1F600)), /\\p{Emoji_Presentation}/u.test('1'), /\\p{L}/.test('p{L}'));" );
 	ok = js_gives ( forms.get ( ), "4 5 true true fine AB 1 2\n_x 10 2 apple Apple eclair \xc3\xa9" "clair \xc3\x89" "cole zebra\n-1 1 0 -1\nh\xc3\xa9llo false true true - , | \xce\xb1\xce\xb2\xce\xb3 true false true\n" ) && ok;
+	base::writer typed;
+
+	typed.add ( "const bytes = new Uint8Array([1, 2, 300, -1]);\nconsole.log(bytes, bytes.length, bytes[2], bytes[3], bytes[9], bytes instanceof Uint8Array, ArrayBuffer.isView(bytes), Array.isArray(bytes));\n" );
+	typed.add ( "const clamped = new Uint8ClampedArray([300, -5, 1.5, 2.5]);\nconst ints = new Int16Array(3);\nints[0] = 40000;\nints[1] = -1;\nints.fill(7, 2);\nconsole.log(clamped, ints, Int16Array.BYTES_PER_ELEMENT, new Float32Array([0.1])[0], new Float64Array([0.1])[0]);\n" );
+	typed.add ( "const buffer = new ArrayBuffer(8);\nconst view = new DataView(buffer);\nview.setUint16(0, 0x1234);\nview.setFloat32(4, 1.5, true);\nconsole.log(new Uint8Array(buffer), view.getUint16(0), view.getUint16(0, true), view.getFloat32(4, true), buffer.byteLength, buffer);\n" );
+	typed.add ( "const shared = new Uint32Array(buffer, 4, 1);\nconsole.log(shared[0], shared.byteOffset, new Uint8Array(buffer).subarray(0, 2), [...new Int8Array([3, 4])], Array.from(new Uint16Array([5, 6]), (x) => x * 2));\n" );
+	typed.add ( "const sorted = new Float64Array([3, 1, 2]).sort();\nconsole.log(sorted, sorted.map((x) => x * 10), sorted.reduce((a, b) => a + b), sorted.join('-'), Uint8Array.from([1, 2]), Uint8Array.of(9));\n" );
+	typed.add ( "const encoded = new TextEncoder().encode('h\\xe9!');\nconsole.log(encoded, new TextDecoder().decode(encoded), new TextDecoder().decode(new Uint8Array([0xff, 0x41])));" );
+	ok = js_gives ( typed.get ( ), "Uint8Array(4) [ 1, 2, 44, 255 ] 4 44 255 undefined true true false\nUint8ClampedArray(4) [ 255, 0, 2, 2 ] Int16Array(3) [ -25536, -1, 7 ] 2 0.10000000149011612 0.1\nUint8Array(8) [ 18, 52, 0, 0, 0, 0, 192, 63 ] 4660 13330 1.5 8 ArrayBuffer { [Uint8Contents]: <12 34 00 00 00 00 c0 3f>, byteLength: 8 }\n1069547520 4 Uint8Array(2) [ 18, 52 ] [ 3, 4 ] [ 10, 12 ]\nFloat64Array(3) [ 1, 2, 3 ] Float64Array(3) [ 10, 20, 30 ] 6 1-2-3 Uint8Array(2) [ 1, 2 ] Uint8Array(1) [ 9 ]\nUint8Array(4) [ 104, 195, 169, 33 ] h\xc3\xa9! \xef\xbf\xbd" "A\n" ) && ok;
+	ok = js_fails_with ( "new DataView(new ArrayBuffer(8)).getInt32(6);", "RangeError: Offset is outside the bounds of the DataView" ) && ok;
+	ok = js_fails_with ( "new Int32Array(new ArrayBuffer(6));", "RangeError: byte length of Int32Array should be a multiple of 4" ) && ok;
 	ok = js_fails_with ( "new RegExp('\\\\p{Nope}', 'u');", "Invalid property name" ) && ok;
 	ok = js_fails_with ( "'x'.normalize('NFX');", "RangeError: The normalization form should be one of NFC, NFD, NFKC, NFKD." ) && ok;
 
