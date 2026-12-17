@@ -1710,7 +1710,8 @@ Takes no arguments.
 | `y` | number | no | Center y |
 | `width` | number | no | Width in pixels |
 | `height` | number | no | Height in pixels |
-| `points` | text | no | New path points |
+| `points` | text | no | New path points in the layer's space; a rectangle or ellipse mask becomes a path |
+| `closed` | true or false | no | With points: false leaves the path open |
 
 ### `mask_remove`
 
@@ -1727,7 +1728,7 @@ Takes no arguments.
 
 ### `mask_list`
 
-**List masks**. Lists a layer's masks with their settings at the playhead.
+**List masks**. Lists a layer's masks with their settings and path points at the playhead.
 
 - MCP tool: `slate_mask_list`
 - Undo: not recorded
@@ -1736,6 +1737,7 @@ Takes no arguments.
 | --- | --- | --- | --- |
 | `comp` | text | no | Composition name; the open one when left out |
 | `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `time` | number | no | Time in seconds; the playhead when left out |
 
 ### `layer_add_footage`
 

@@ -1,6 +1,7 @@
 #include "actions/mask_actions/mask_actions.h"
 #include "actions/registry/registry.h"
 #include "actions/args/args.h"
+#include "comp/mask_edit/mask_edit.h"
 #include "base/strings/strings.h"
 
 comp::mask* actions::args_mask ( comp::layer& on, const base::json& args, base::writer& error ) {
@@ -36,6 +37,12 @@ void actions::describe_mask ( const comp::mask& from, int32_t index, double time
 	base::json_put ( out, "expansion", static_cast < double > ( comp::mask_value ( from, "expansion", time ) ) );
 	args_put_values ( out, "position", place, 2 );
 	args_put_values ( out, "size", size, 2 );
+
+	comp::bezier points;
+
+	comp::mask_points ( from, time, points );
+	args_put_values ( out, "points", points.values.data ( ), points.values.count ( ) );
+	base::json_put ( out, "closed", from.form.is ( "path" ) ? from.path.closed : true );
 }
 
 bool actions::mask_add ( const base::json& args, base::json& result, base::writer& error ) {
@@ -171,6 +178,8 @@ bool actions::mask_set ( const base::json& args, base::json& result, base::write
 
 	const char* mode = base::json_text ( args, "mode", found->mode.get ( ) );
 	const char* names [ 4 ] = { "feather", "opacity", "expansion", "roundness" };
+	bool pointed = base::json_find ( args, "points" ) != nullptr;
+	comp::bezier given;
 
 	if ( !comp::mask_mode_known ( mode ) ) {
 		error.add ( "mode must be add, subtract, intersect, difference, lighten, darken or none" );
@@ -178,10 +187,15 @@ bool actions::mask_set ( const base::json& args, base::json& result, base::write
 		return false;
 	}
 
-	if ( base::json_find ( args, "points" ) && ( !found->form.is ( "path" ) || !comp::bezier_parse ( base::json_text ( args, "points", "" ), found->path ) ) ) {
-		error.add ( "'points' applies to path masks and needs at least two points" );
+	if ( pointed && !comp::bezier_parse ( base::json_text ( args, "points", "" ), given ) ) {
+		error.add ( "'points' needs at least two points such as \"100,100 400,120 300,380\"; each point is x,y or x,y,in_x,in_y,out_x,out_y" );
 
 		return false;
+	}
+
+	if ( pointed ) {
+		given.closed = base::json_flag ( args, "closed", found->form.is ( "path" ) ? found->path.closed : true );
+		comp::mask_store ( *found, in->time, given );
 	}
 
 	found->mode = base::text ( mode );
@@ -263,6 +277,8 @@ bool actions::mask_list ( const base::json& args, base::json& result, base::writ
 	if ( !on )
 		return false;
 
+	double time = base::json_number ( args, "time", in->time );
+
 	base::json_put ( result, "layer", on->name.get ( ) );
 
 	base::json& masks = base::json_set ( result, "masks" );
@@ -270,7 +286,7 @@ bool actions::mask_list ( const base::json& args, base::json& result, base::writ
 	masks.kind = base::json_kind::ARRAY;
 
 	for ( int32_t i = 0; i < on->masks.count ( ); i++ )
-		describe_mask ( on->masks [ i ], i, in->time, base::json_add ( masks ) );
+		describe_mask ( on->masks [ i ], i, time, base::json_add ( masks ) );
 
 	return true;
 }
@@ -323,7 +339,8 @@ void actions::mask_actions_add ( ) {
 	with_number ( set, "y", false, "Center y" );
 	with_number ( set, "width", false, "Width in pixels" );
 	with_number ( set, "height", false, "Height in pixels" );
-	with_text ( set, "points", false, "New path points" );
+	with_text ( set, "points", false, "New path points in the layer's space; a rectangle or ellipse mask becomes a path" );
+	with_flag ( set, "closed", false, "With points: false leaves the path open" );
 
 	action& remove = registry_add ( "mask_remove", "Delete mask", "Layer", "Removes a mask from a layer.", mask_remove, true );
 
@@ -331,8 +348,9 @@ void actions::mask_actions_add ( ) {
 	with_text ( remove, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 	with_text ( remove, "mask", false, "Mask name or number; may be left out when the layer has one mask" );
 
-	action& list = registry_add ( "mask_list", "List masks", "Layer", "Lists a layer's masks with their settings at the playhead.", mask_list, false );
+	action& list = registry_add ( "mask_list", "List masks", "Layer", "Lists a layer's masks with their settings and path points at the playhead.", mask_list, false );
 
 	with_text ( list, "comp", false, "Composition name; the open one when left out" );
 	with_text ( list, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	with_number ( list, "time", false, "Time in seconds; the playhead when left out" );
 }
