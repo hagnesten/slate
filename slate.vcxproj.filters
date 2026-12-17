@@ -523,8 +523,17 @@
     <Filter Include="src\fx\generators">
       <UniqueIdentifier>{7A3526B2-BEB0-4C7A-A770-29FC432BC136}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\flips">
+      <UniqueIdentifier>{E374E268-2830-44C2-B510-E66E4BE36F3F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\keys">
       <UniqueIdentifier>{0C96347F-0D81-416C-BB40-752017E6DD70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\stylings">
+      <UniqueIdentifier>{9C14941B-EEE7-4380-A421-D52EEB52BFDD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\turbulence">
+      <UniqueIdentifier>{FBBF654E-92FE-4661-B1FB-5CEF709BA0B4}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\grade_shaders">
       <UniqueIdentifier>{96667F5C-F0A9-45C4-BDDB-F6D8B154029E}</UniqueIdentifier>
@@ -1461,6 +1470,9 @@
     </Filter>
     <Filter Include="src\proof\key_proof">
       <UniqueIdentifier>{AF02A129-2F75-4492-B831-EC5A9F584AE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\style_proof">
+      <UniqueIdentifier>{F5550B55-DB35-45DC-B01F-469DA891AA1B}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
@@ -2613,8 +2625,17 @@
     <ClCompile Include="src\fx\generators\generators.cpp">
       <Filter>src\fx\generators</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\flips\flips.cpp">
+      <Filter>src\fx\flips</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\keys\keys.cpp">
       <Filter>src\fx\keys</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\stylings\stylings.cpp">
+      <Filter>src\fx\stylings</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\turbulence\turbulence.cpp">
+      <Filter>src\fx\turbulence</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp">
       <Filter>src\fx\grade_shaders</Filter>
@@ -3407,6 +3428,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\key_proof\key_proof.cpp">
       <Filter>src\proof\key_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\style_proof\style_proof.cpp">
+      <Filter>src\proof\style_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
@@ -4509,8 +4533,17 @@
     <ClInclude Include="src\fx\generators\generators.h">
       <Filter>src\fx\generators</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\flips\flips.h">
+      <Filter>src\fx\flips</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\keys\keys.h">
       <Filter>src\fx\keys</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\stylings\stylings.h">
+      <Filter>src\fx\stylings</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\turbulence\turbulence.h">
+      <Filter>src\fx\turbulence</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\grade_shaders\grade_shaders.h">
       <Filter>src\fx\grade_shaders</Filter>
@@ -5390,6 +5423,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\key_proof\key_proof.h">
       <Filter>src\proof\key_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\style_proof\style_proof.h">
+      <Filter>src\proof\style_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>

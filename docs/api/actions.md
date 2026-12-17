@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 714 actions.
+There are 721 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 714 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (393)
+- [Effect](#effect) (400)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9300,6 +9300,136 @@ Takes no arguments.
 | `softness` | number | no | Blurs the matte, in pixels |
 | `despot` | number | no | Removes specks and holes up to this size from the matte, in pixels |
 | `view` | number | no | 0 final result, 1 screen matte, 2 status: black, white and gray for partly keyed |
+
+### `fx_hex_tile`
+
+**Hex tile**. Tiles the layer in hexagons that repeat its middle hexagon, turned and centered anywhere, with smearing back toward the untiled picture.
+
+- MCP tool: `slate_fx_hex_tile`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `radius` | number | no | Size of a hexagon from its center to a corner, in pixels |
+| `center` | text | no | Center of the tiling, in percent of width and height |
+| `rotate` | number | no | Turn of the tiling, in degrees |
+| `smearing` | number | no | How far each tile slides back to its own part of the picture, in percent |
+
+### `fx_mr_smoothie`
+
+**Mr. Smoothie**. Recolors the layer with a smooth, liquid palette taken from a line across the picture, indexed by a softened brightness, channel, hue or saturation.
+
+- MCP tool: `slate_fx_mr_smoothie`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `property` | number | no | Value that picks the color: 0 luminance, 1 red, 2 green, 3 blue, 4 alpha, 5 hue, 6 saturation |
+| `smoothness` | number | no | How much the picture is softened first, in pixels |
+| `sample_a` | text | no | Start of the line the palette is taken from, in percent of width and height |
+| `sample_b` | text | no | End of that line, in percent of width and height |
+| `phase` | number | no | Shifts the palette, in degrees; key it to make the colors flow |
+| `color_loop` | number | no | How many times the palette repeats |
+| `flip` | number | no | 1 runs the palette the other way |
+
+### `fx_plastic`
+
+**Plastic**. Raises the layer into a lit plastic relief shaped by its own brightness, with height, softness, cut, light direction and strength, ambient light, highlight and roughness.
+
+- MCP tool: `slate_fx_plastic`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `height` | number | no | How tall the relief is, in percent |
+| `softness` | number | no | How rounded the relief is, in pixels |
+| `cut_min` | number | no | Brightness below which the surface stays flat, in percent |
+| `light_direction` | number | no | Direction the light comes from, in degrees |
+| `light_intensity` | number | no | Strength of the light, in percent |
+| `ambient` | number | no | Light that reaches every part, in percent |
+| `specular` | number | no | Strength of the highlight, in percent |
+| `roughness` | number | no | How broad and dull the highlight is, in percent |
+
+### `fx_grid_wipe`
+
+**Grid wipe**. Wipes the layer away as a grid of tiles that shrink in turn from a center, in doors, radial or rectangular order, turned to any angle.
+
+- MCP tool: `slate_fx_grid_wipe`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `completion` | number | no | How far the wipe has gone, in percent |
+| `center` | text | no | Where the wipe starts, in percent of width and height |
+| `rotation` | number | no | Turn of the grid, in degrees |
+| `border` | number | no | Softness of the tile edges, in pixels |
+| `tiles` | number | no | Number of tiles across |
+| `shape` | number | no | Order the tiles go in: 0 doors, 1 radial, 2 rectangular |
+| `reverse_transition` | number | no | 1 starts from the outside instead |
+
+### `fx_twister`
+
+**Twister**. Twists the layer over like a ribbon along an axis, showing a backside layer as it turns, with shading.
+
+- MCP tool: `slate_fx_twister`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `completion` | number | no | How far the twist has travelled, in percent |
+| `backside` | number | no | Id of the layer seen on the back; 0 uses this layer |
+| `shading` | number | no | 1 darkens the ribbon as it turns away |
+| `center` | text | no | A point on the axis, in percent of width and height |
+| `axis` | number | no | Direction the twist travels along, in degrees |
+
+### `fx_warpomatic`
+
+**WarpoMatic**. Dissolves the layer into another in the order of its brightness, contrast or difference, warping both along the slopes as they pass.
+
+- MCP tool: `slate_fx_warpomatic`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `completion` | number | no | How far the change has gone, in percent |
+| `layer_to_reveal` | number | no | Id of the layer that shows through; 0 reveals nothing |
+| `reactor` | number | no | What sets the order: 0 brightness, 1 contrast, 2 difference from the revealed layer |
+| `smoothness` | number | no | How much the order map is softened, in pixels |
+| `warp_amount` | number | no | How far the pictures are pushed while they change, in pixels for a steep slope |
+| `warp_direction` | number | no | 0 both pushed the same way, 1 opposing, 2 twisting |
+| `blend_span` | number | no | How gradual the change is at each point, in percent |
+
+### `fx_turbulent_noise`
+
+**Turbulent noise**. Fills the layer with fractal noise, basic, turbulent smooth, turbulent sharp or dynamic, with contrast, brightness, scale, complexity, evolution, an offset and invert.
+
+- MCP tool: `slate_fx_turbulent_noise`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `fractal_type` | number | no | 0 basic, 1 turbulent smooth, 2 turbulent sharp, 3 dynamic |
+| `contrast` | number | no | Contrast in percent |
+| `brightness` | number | no | Brightness shift in percent |
+| `scale` | number | no | Size of the largest features in pixels |
+| `complexity` | number | no | Layers of finer noise |
+| `evolution` | number | no | Shape of the noise, in degrees; key it to make the noise move |
+| `offset_turbulence` | text | no | Moves the noise, in percent of width and height |
+| `invert` | number | no | 1 swaps light and dark |
 
 ### `preset_save`
 

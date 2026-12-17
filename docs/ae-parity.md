@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 236 | 10 | 22 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 243 | 7 | 18 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -466,7 +466,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Noise HLS | `noise_hls` | Done |
 | Noise HLS Auto | `noise_hls_auto` | Done |
 | Remove Grain | `denoise` | Done |
-| Turbulent Noise | `curl_noise` | Partial |
+| Turbulent Noise | `turbulent_noise` (Turbulent noise): basic, turbulent smooth, turbulent sharp or dynamic fractal noise with contrast, brightness, scale, complexity, evolution, offset and invert [Picture](media/fx_turbulent_noise.png), [light](media/fx_turbulent_noise_light.png) | Done |
 
 ### Perspective
 
@@ -516,10 +516,10 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | CC Block Load | `block_load` (Block load): resolves from large blocks to full detail [Picture](media/fx_block_load.png), [light](media/fx_block_load_light.png) | Done |
 | CC Burn Film | `burn_film` (Burn film): burns noise-shaped holes with charred edges, with scale and seed [Picture](media/fx_burn_film.png), [light](media/fx_burn_film_light.png) | Done |
 | CC Glass | `glass` | Done |
-| CC HexTile | `hexagons` | Partial: generator, not a tile of the layer |
+| CC HexTile | `hex_tile` (Hex tile): tiles the layer in hexagons that repeat its middle hexagon, with radius, center, rotation and smearing [Picture](media/fx_hex_tile.png), [light](media/fx_hex_tile_light.png) | Done |
 | CC Kaleida | `kaleidoscope` | Done |
-| CC Mr. Smoothie | none | Missing |
-| CC Plastic | none | Missing |
+| CC Mr. Smoothie | `mr_smoothie` (Mr. Smoothie): recolors the layer from a palette sampled along a line, indexed by softened luminance, a channel, hue or saturation, with phase, color loops and flip [Picture](media/fx_mr_smoothie.png), [light](media/fx_mr_smoothie_light.png) | Done |
+| CC Plastic | `plastic` (Plastic): a lit plastic relief from the layer's brightness, with height, softness, cut, light direction and intensity, ambient, specular and roughness [Picture](media/fx_plastic.png), [light](media/fx_plastic_light.png) | Done |
 | CC RepeTile | `motion_tile` | Done |
 | CC Threshold | `threshold` | Done |
 | CC Threshold RGB | `threshold_color` | Done |
@@ -564,15 +564,15 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Block Dissolve | `dissolve` | Done |
 | Card Wipe | `card_wipe` | Done |
 | CC Glass Wipe | `glass_wipe` (Glass wipe): wipes by brightness and bends the picture along the edge like glass [Picture](media/fx_glass_wipe.png), [light](media/fx_glass_wipe_light.png) | Done |
-| CC Grid Wipe | `checker_wipe` | Partial |
+| CC Grid Wipe | `grid_wipe` (Grid wipe): tiles that shrink in turn from a center in doors, radial or rectangular order, with rotation, border, tile count and reverse [Picture](media/fx_grid_wipe.png), [light](media/fx_grid_wipe_light.png) | Done |
 | CC Image Wipe | `gradient_wipe` | Done |
 | CC Jaws | `jaws_wipe` (Jaws wipe): opens a toothed gap with tooth width and height and where it opens [Picture](media/fx_jaws_wipe.png), [light](media/fx_jaws_wipe_light.png) | Done |
 | CC Light Wipe | `light_wipe` (Light wipe): a growing circle with a glowing rim in any color [Picture](media/fx_light_wipe.png), [light](media/fx_light_wipe_light.png) | Done |
 | CC Line Sweep | `line_sweep` (Line sweep): a stepped, slanted wipe at any angle [Picture](media/fx_line_sweep.png), [light](media/fx_line_sweep_light.png) | Done |
 | CC Radial ScaleWipe | `radial_scale_wipe` (Radial scale wipe): opens a hole that pushes the picture outward [Picture](media/fx_radial_scale_wipe.png), [light](media/fx_radial_scale_wipe_light.png) | Done |
 | CC Scale Wipe | `scale_wipe` (Scale wipe): stretches the picture from a moving line at any angle [Picture](media/fx_scale_wipe.png), [light](media/fx_scale_wipe_light.png) | Done |
-| CC Twister | none | Missing |
-| CC WarpoMatic | none | Missing |
+| CC Twister | `twister` (Twister): twists the layer over like a ribbon along an axis, showing another layer or itself on the back, with shading [Picture](media/fx_twister.png), [light](media/fx_twister_light.png) | Done |
+| CC WarpoMatic | `warpomatic` (WarpoMatic): dissolves into another layer in the order of brightness, contrast or difference, warping both along the slopes, with smoothness, warp amount and direction and blend span [Picture](media/fx_warpomatic.png), [light](media/fx_warpomatic_light.png) | Done |
 | Gradient Wipe | `gradient_wipe` | Done |
 | Iris Wipe | `iris_wipe` | Done |
 | Linear Wipe | `linear_wipe` | Done |

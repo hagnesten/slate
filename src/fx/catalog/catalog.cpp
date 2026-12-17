@@ -76,6 +76,9 @@
 #include "fx/bolts/bolts.h"
 #include "fx/generators/generators.h"
 #include "fx/keys/keys.h"
+#include "fx/stylings/stylings.h"
+#include "fx/flips/flips.h"
+#include "fx/turbulence/turbulence.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -259,6 +262,9 @@ void fx::catalog_fill ( ) {
 	bolts_add ( );
 	generators_add ( );
 	keys_add ( );
+	stylings_add ( );
+	flips_add ( );
+	turbulence_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );
