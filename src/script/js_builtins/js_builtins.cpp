@@ -7,7 +7,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -1278,6 +1278,15 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 		else if ( key.type == kind::TEXT && !base::parse_whole ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "", place ) )
 			place = -1;
 
+		if ( place < 0 && key.type == kind::TEXT ) {
+			if ( owner.ref->held.type != kind::MAP )
+				owner.ref->held = make_map ( *m.memory );
+
+			map_put ( *owner.ref->held.ref, key, item );
+
+			return true;
+		}
+
 		if ( place < 0 )
 			return true;
 
@@ -1604,10 +1613,16 @@ void script::js_globals ( machine& m ) {
 
 	map_put ( memory, *m.globals, "NaN", make_real ( zero / zero ) );
 	map_put ( memory, *m.globals, "Infinity", make_real ( 1.0e308 * 10.0 ) );
+
+	value everything;
+
+	everything.type = kind::MAP;
+	everything.ref = m.globals;
+	map_put ( memory, *m.globals, "globalThis", everything );
 }
 
 script::value script::js_global ( machine& m, const char* name ) {
-	const js callable [ 16 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::REGEXP, js::DATE_NOW, js::DATE_ZONE };
+	const js callable [ 17 ] = { js::STRING, js::NUMBER, js::BOOLEAN, js::PARSE_INT, js::PARSE_FLOAT, js::IS_NAN, js::IS_FINITE, js::ALERT, js::KEYS_OF, js::CLASS, js::SUPER, js::SUPER_GET, js::ERROR, js::REGEXP, js::DATE_NOW, js::DATE_ZONE, js::NEW_TARGET };
 
 	for ( js each : callable )
 		if ( base::equal ( js_names [ static_cast < int32_t > ( each ) ], name ) )
@@ -2293,6 +2308,17 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 		out = make_map ( *m.memory );
 		map_put ( *m.memory, *out.ref, "value", item );
 		map_put ( *m.memory, *out.ref, "done", make_bool ( done ) );
+
+		return true;
+	}
+
+	if ( which == js::NEW_TARGET ) {
+		out = make_undefined ( );
+
+		if ( !m.frames.empty ( ) && m.frames.back ( ).made && m.frames.back ( ).closure ) {
+			out.type = kind::FUNCTION;
+			out.ref = m.frames.back ( ).closure;
+		}
 
 		return true;
 	}

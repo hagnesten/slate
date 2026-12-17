@@ -67,6 +67,7 @@ namespace script {
 		bool generator = false;
 		bool async = false;
 		bool async_generator = false;
+		int32_t arguments_slot = -1;
 		int32_t star_at = -1;
 		int32_t keywords_at = -1;
 		int32_t keyword_from = -1;

@@ -1199,6 +1199,15 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		count--;
 	}
 
+	value passed;
+
+	if ( code.arguments_slot >= 0 ) {
+		passed = make_list ( *m.memory );
+
+		for ( int32_t i = code.takes_this ? 1 : 0; i < count; i++ )
+			passed.ref->items.push ( m.stack [ base + i ] );
+	}
+
 	if ( !vm_arrange ( m, code, base, count, named ) )
 		return false;
 
@@ -1207,6 +1216,9 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 
 	while ( m.stack.count ( ) < base + code.locals )
 		m.stack.push ( make_none ( ) );
+
+	if ( code.arguments_slot >= 0 )
+		m.stack [ base + code.arguments_slot ] = passed;
 
 	if ( code.generator ) {
 		value made = py_generator_make ( m, callee, base, code.locals );

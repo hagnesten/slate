@@ -88,8 +88,26 @@ bool script::lexer_text ( lexer& from, token& out, base::writer& error ) {
 				made.letter ( '\t' );
 			else if ( next == 'r' )
 				made.letter ( '\r' );
-			else if ( next == '0' )
+			else if ( from.loose && next >= '0' && next <= '7' ) {
+				int32_t code = next - '0';
+				int32_t most = next <= '3' ? 2 : 1;
+
+				for ( int32_t k = 0; k < most && lexer_peek ( from, 1 ) >= '0' && lexer_peek ( from, 1 ) <= '7'; k++ ) {
+					code = code * 8 + ( lexer_peek ( from, 1 ) - '0' );
+					lexer_step ( from );
+				}
+
+				char bytes [ 4 ];
+
+				made.add ( bytes, base::put_code ( static_cast < uint32_t > ( code ), bytes ) );
+			} else if ( next == '0' )
 				made.letter ( 0 );
+			else if ( from.loose && ( next == 'b' || next == 'f' || next == 'v' ) )
+				made.letter ( next == 'b' ? 8 : next == 'f' ? 12 : 11 );
+			else if ( from.loose && ( next == '\n' || ( next == '\r' && lexer_peek ( from, 1 ) == '\n' ) ) ) {
+				if ( next == '\r' )
+					lexer_step ( from );
+			}
 			else if ( next == '\\' || next == '"' || next == '\'' || next == '`' || next == '$' )
 				made.letter ( next );
 			else if ( next == 'x' || next == 'u' ) {
@@ -129,6 +147,8 @@ bool script::lexer_text ( lexer& from, token& out, base::writer& error ) {
 				char bytes [ 4 ];
 
 				made.add ( bytes, base::put_code ( code, bytes ) );
+			} else if ( from.loose && next ) {
+				made.letter ( next );
 			} else {
 				error.number ( from.line ).add ( ":" ).number ( from.column ).add ( ": unknown escape \\" ).letter ( next );
 

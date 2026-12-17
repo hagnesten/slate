@@ -17,6 +17,8 @@ namespace script {
 		int32_t slot_base = 0;
 		int32_t tries = 0;
 		bool choice = false;
+		bool labeled_block = false;
+		base::text label;
 	};
 
 	struct final_mark {
@@ -35,6 +37,8 @@ namespace script {
 		base::list < int32_t > errors;
 		base::list < final_mark > finals;
 		bool top = false;
+		base::text pending_label;
+		base::list < base::list < int32_t > > chains;
 	};
 
 	struct compiler {
@@ -116,6 +120,16 @@ namespace script {
 	void compile_for_in ( compiler& c, int32_t at );
 
 	void compile_for_await ( compiler& c, int32_t at );
+
+	void compiler_loop_open ( compiler& c, bool choice );
+
+	void compile_label ( compiler& c, int32_t at );
+
+	int32_t compile_chain_skip ( compiler& c, int32_t at, code_op what );
+
+	void compile_hoist ( compiler& c, int32_t at, base::list < base::text >& names );
+
+	bool compile_mentions ( compiler& c, int32_t at, const char* name );
 
 	void compile_switch ( compiler& c, int32_t at );
 

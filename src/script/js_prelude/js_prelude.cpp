@@ -474,6 +474,19 @@ function __drain() {
   return ran;
 }
 
+function __object_rest__(source, taken) {
+  if (source === null || source === undefined) throw new TypeError("Cannot destructure '" + source + "' as it is " + source + ".");
+  const out = {};
+  for (const key of Object.keys(source)) if (!taken.includes(key)) out[key] = source[key];
+  return out;
+}
+
+function __template__(cooked, raw) {
+  const strings = cooked.slice();
+  strings.raw = raw;
+  return strings;
+}
+
 function queueMicrotask(job) {
   if (typeof job !== "function") throw new TypeError("The callback must be a function");
   __jobs.push(job);

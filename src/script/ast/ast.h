@@ -49,7 +49,10 @@ namespace script {
 		SPREAD,
 		DELETE,
 		THIS,
-		YIELD
+		YIELD,
+		SEQUENCE,
+		CHAIN,
+		LABEL
 	};
 
 	enum class op : int32_t {

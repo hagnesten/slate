@@ -41,6 +41,10 @@ namespace script {
 
 	int32_t js_template ( js_parser& p, const token& part );
 
+	int32_t js_tagged ( js_parser& p, int32_t tag, const token& part );
+
+	bool js_template_parts ( js_parser& p, const token& part, base::list < int32_t >& cooked, base::list < int32_t >& raw, base::list < int32_t >& values );
+
 	bool js_arrow_ahead ( js_parser& p );
 
 	void js_pattern_declare ( js_parser& p, int32_t pattern, int32_t value, bool fixed, base::list < int32_t >& statements );

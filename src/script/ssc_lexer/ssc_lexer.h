@@ -33,6 +33,7 @@ namespace script {
 		int32_t at = 0;
 		int32_t line = 1;
 		int32_t column = 1;
+		bool loose = false;
 	};
 
 	constexpr int32_t mark_count = 34;

@@ -79,6 +79,9 @@ bool script::run_source ( language which, const char* source, const char* file, 
 	report.parsed = false;
 	folder_of ( file, folder );
 
+	if ( source [ 0 ] == '\xEF' && source [ 1 ] == '\xBB' && source [ 2 ] == '\xBF' )
+		source += 3;
+
 	parsed.file = base::text ( file );
 	code.dialect = which == language::PYTHON ? style::PYTHON : which == language::JAVASCRIPT ? style::JAVASCRIPT : style::SSC;
 

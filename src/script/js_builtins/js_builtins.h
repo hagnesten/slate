@@ -112,6 +112,7 @@ namespace script {
 		GENERATOR_NEXT,
 		GENERATOR_RETURN,
 		GENERATOR_THROW,
+		NEW_TARGET,
 		COUNT
 	};
 

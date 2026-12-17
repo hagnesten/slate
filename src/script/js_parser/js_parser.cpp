@@ -86,9 +86,67 @@ void script::js_end ( js_parser& p ) {
 }
 
 int32_t script::js_template ( js_parser& p, const token& part ) {
+	base::list < int32_t > cooked;
+	base::list < int32_t > raw;
+	base::list < int32_t > values;
+
+	if ( !js_template_parts ( p, part, cooked, raw, values ) )
+		return -1;
+
+	int32_t made = cooked [ 0 ];
+
+	for ( int32_t i = 0; i < values.count ( ); i++ ) {
+		int32_t call = js_call_named ( p, "String" );
+		int32_t join = js_node ( p, node_kind::BINARY );
+		int32_t next = js_node ( p, node_kind::BINARY );
+
+		tree_kid ( *p.at.out, call, values [ i ] );
+		p.at.out->nodes [ join ].how = op::ADD;
+		tree_kid ( *p.at.out, join, made );
+		tree_kid ( *p.at.out, join, call );
+		p.at.out->nodes [ next ].how = op::ADD;
+		tree_kid ( *p.at.out, next, join );
+		tree_kid ( *p.at.out, next, cooked [ i + 1 ] );
+		made = next;
+	}
+
+	return made;
+}
+
+int32_t script::js_tagged ( js_parser& p, int32_t tag, const token& part ) {
+	base::list < int32_t > cooked;
+	base::list < int32_t > raw;
+	base::list < int32_t > values;
+
+	if ( !js_template_parts ( p, part, cooked, raw, values ) )
+		return -1;
+
+	int32_t call = js_node ( p, node_kind::CALL );
+	int32_t strings = js_call_named ( p, "__template__" );
+	int32_t cooked_list = js_node ( p, node_kind::LIST );
+	int32_t raw_list = js_node ( p, node_kind::LIST );
+
+	for ( int32_t one : cooked )
+		tree_kid ( *p.at.out, cooked_list, one );
+
+	for ( int32_t one : raw )
+		tree_kid ( *p.at.out, raw_list, one );
+
+	tree_kid ( *p.at.out, strings, cooked_list );
+	tree_kid ( *p.at.out, strings, raw_list );
+	tree_kid ( *p.at.out, call, tag );
+	tree_kid ( *p.at.out, call, strings );
+
+	for ( int32_t one : values )
+		tree_kid ( *p.at.out, call, one );
+
+	return call;
+}
+
+bool script::js_template_parts ( js_parser& p, const token& part, base::list < int32_t >& cooked, base::list < int32_t >& raw, base::list < int32_t >& values ) {
 	const char* text = part.text.get ( ) ? part.text.get ( ) : "";
 	int32_t size = part.text.size;
-	base::list < int32_t > pieces;
+	int32_t raw_from = 0;
 	base::writer literal;
 
 	for ( int32_t i = 0; i < size && !p.at.failed; i++ ) {
@@ -134,7 +192,10 @@ int32_t script::js_template ( js_parser& p, const token& part ) {
 			continue;
 		}
 
-		pieces.push ( js_text_node ( p, literal.size ( ) ? literal.get ( ) : "" ) );
+		base::text raw_piece ( text + raw_from, i - raw_from );
+
+		cooked.push ( js_text_node ( p, literal.size ( ) ? literal.get ( ) : "" ) );
+		raw.push ( js_text_node ( p, raw_piece.get ( ) ? raw_piece.get ( ) : "" ) );
 		literal.clear ( );
 
 		int32_t depth = 0;
@@ -163,8 +224,11 @@ int32_t script::js_template ( js_parser& p, const token& part ) {
 				end = k;
 		}
 
-		if ( end < 0 )
-			return js_fail ( p, "Unterminated template literal" );
+		if ( end < 0 ) {
+			js_fail ( p, "Unterminated template literal" );
+
+			return false;
+		}
 
 		base::writer source;
 		js_parser inner;
@@ -174,7 +238,7 @@ int32_t script::js_template ( js_parser& p, const token& part ) {
 		if ( !js_tokens ( source.size ( ) ? source.get ( ) : "", inner.at.tokens, *p.at.error ) ) {
 			p.at.failed = true;
 
-			return -1;
+			return false;
 		}
 
 		for ( token& each : inner.at.tokens ) {
@@ -191,30 +255,20 @@ int32_t script::js_template ( js_parser& p, const token& part ) {
 		if ( inner.at.failed ) {
 			p.at.failed = true;
 
-			return -1;
+			return false;
 		}
 
-		int32_t call = js_call_named ( p, "String" );
-
-		tree_kid ( *p.at.out, call, value );
-		pieces.push ( call );
+		values.push ( value );
 		i = end;
+		raw_from = end + 1;
 	}
 
-	pieces.push ( js_text_node ( p, literal.size ( ) ? literal.get ( ) : "" ) );
+	base::text raw_piece ( text + raw_from, size - raw_from );
 
-	int32_t made = pieces [ 0 ];
+	cooked.push ( js_text_node ( p, literal.size ( ) ? literal.get ( ) : "" ) );
+	raw.push ( js_text_node ( p, raw_piece.get ( ) ? raw_piece.get ( ) : "" ) );
 
-	for ( int32_t i = 1; i < pieces.count ( ); i++ ) {
-		int32_t join = js_node ( p, node_kind::BINARY );
-
-		p.at.out->nodes [ join ].how = op::ADD;
-		tree_kid ( *p.at.out, join, made );
-		tree_kid ( *p.at.out, join, pieces [ i ] );
-		made = join;
-	}
-
-	return made;
+	return !p.at.failed;
 }
 
 bool script::js_arrow_ahead ( js_parser& p ) {
@@ -272,7 +326,7 @@ void script::js_pattern_declare ( js_parser& p, int32_t pattern, int32_t value, 
 				walk.push ( kid );
 		} else if ( item.kind == node_kind::MAP ) {
 			for ( int32_t i = 1; i < item.kids.count ( ); i += 2 )
-				walk.push ( item.kids [ i ] );
+				walk.push ( item.kids [ i ] >= 0 ? item.kids [ i ] : item.kids [ i - 1 ] );
 		} else if ( ( item.kind == node_kind::ASSIGN || item.kind == node_kind::SPREAD ) && !item.kids.empty ( ) ) {
 			walk.push ( item.kids [ 0 ] );
 		}
@@ -965,8 +1019,15 @@ int32_t script::js_arguments ( js_parser& p, int32_t call ) {
 
 int32_t script::js_member ( js_parser& p, bool allow_call ) {
 	int32_t made = -1;
+	bool optional = false;
 
-	if ( js_word ( p, "new" ) ) {
+	if ( js_word ( p, "new" ) && parser_peek ( p.at, 1 ).kind == token_kind::MARK && parser_peek ( p.at, 1 ).text.is ( "." ) ) {
+		if ( !parser_peek ( p.at, 2 ).text.is ( "target" ) )
+			return js_fail ( p, "Unexpected token after new." );
+
+		p.at.at += 3;
+		made = js_call_named ( p, "__new_target__" );
+	} else if ( js_word ( p, "new" ) ) {
 		int32_t created = js_node ( p, node_kind::NEW );
 
 		p.at.at++;
@@ -1008,6 +1069,7 @@ int32_t script::js_member ( js_parser& p, bool allow_call ) {
 			made = member;
 		} else if ( js_mark ( p, "?." ) ) {
 			p.at.at++;
+			optional = true;
 
 			if ( js_mark ( p, "(" ) ) {
 				int32_t call = js_node ( p, node_kind::CALL );
@@ -1050,13 +1112,26 @@ int32_t script::js_member ( js_parser& p, bool allow_call ) {
 			tree_kid ( *p.at.out, call, made );
 			made = js_arguments ( p, call );
 		} else if ( parser_peek ( p.at, 0 ).kind == token_kind::FORMAT ) {
-			return js_fail ( p, "tagged templates are not supported yet" );
+			if ( optional )
+				return js_fail ( p, "Invalid tagged template on optional chain" );
+
+			const token& part = parser_peek ( p.at, 0 );
+
+			p.at.at++;
+			made = js_tagged ( p, made, part );
 		} else {
 			break;
 		}
 	}
 
-	return made;
+	if ( !optional || p.at.failed )
+		return made;
+
+	int32_t chain = js_node ( p, node_kind::CHAIN );
+
+	tree_kid ( *p.at.out, chain, made );
+
+	return chain;
 }
 
 int32_t script::js_increment ( js_parser& p, int32_t target, op how, bool postfix ) {
@@ -1319,14 +1394,22 @@ int32_t script::js_assignment ( js_parser& p ) {
 int32_t script::js_expression ( js_parser& p ) {
 	int32_t first = js_assignment ( p );
 
-	if ( js_mark ( p, "," ) && !p.at.failed )
-		return js_fail ( p, "the comma operator is not supported yet" );
+	if ( !js_mark ( p, "," ) || p.at.failed )
+		return first;
 
-	return first;
+	int32_t sequence = js_node ( p, node_kind::SEQUENCE );
+
+	tree_kid ( *p.at.out, sequence, first );
+
+	while ( !p.at.failed && js_take ( p, "," ) )
+		tree_kid ( *p.at.out, sequence, js_assignment ( p ) );
+
+	return sequence;
 }
 
 void script::js_declaration ( js_parser& p, int32_t block, bool loop_head ) {
 	bool fixed = js_word ( p, "const" );
+	bool hoisted = js_word ( p, "var" );
 
 	p.at.at++;
 
@@ -1353,7 +1436,7 @@ void script::js_declaration ( js_parser& p, int32_t block, bool loop_head ) {
 						walk.push ( kid );
 				} else if ( item.kind == node_kind::MAP ) {
 					for ( int32_t i = 1; i < item.kids.count ( ); i += 2 )
-						walk.push ( item.kids [ i ] );
+						walk.push ( item.kids [ i ] >= 0 ? item.kids [ i ] : item.kids [ i - 1 ] );
 				} else if ( ( item.kind == node_kind::ASSIGN || item.kind == node_kind::SPREAD ) && !item.kids.empty ( ) ) {
 					walk.push ( item.kids [ 0 ] );
 				}
@@ -1363,6 +1446,7 @@ void script::js_declaration ( js_parser& p, int32_t block, bool loop_head ) {
 				int32_t declare = js_node ( p, node_kind::LET );
 
 				p.at.out->nodes [ declare ].text = p.at.out->nodes [ one ].text;
+				p.at.out->nodes [ declare ].whole = hoisted ? 2 : 0;
 				tree_kid ( *p.at.out, block, declare );
 			}
 
@@ -1386,7 +1470,7 @@ void script::js_declaration ( js_parser& p, int32_t block, bool loop_head ) {
 			int32_t declare = js_node ( p, node_kind::LET );
 
 			p.at.out->nodes [ declare ].text = name.text;
-			p.at.out->nodes [ declare ].whole = fixed ? 1 : 0;
+			p.at.out->nodes [ declare ].whole = fixed ? 1 : hoisted ? 2 : 0;
 			p.at.at++;
 
 			if ( js_take ( p, "=" ) )
@@ -1731,10 +1815,9 @@ void script::js_statement ( js_parser& p, int32_t block ) {
 		made = js_node ( p, js_word ( p, "break" ) ? node_kind::BREAK : node_kind::CONTINUE );
 		p.at.at++;
 
-		if ( parser_peek ( p.at, 0 ).kind == token_kind::NAME && parser_peek ( p.at, 0 ).line == parser_peek ( p.at, -1 ).line ) {
-			js_fail ( p, "labels are not supported yet" );
-
-			return;
+		if ( parser_peek ( p.at, 0 ).kind == token_kind::NAME && parser_peek ( p.at, 0 ).line == parser_peek ( p.at, -1 ).line && !js_reserved ( parser_peek ( p.at, 0 ).text.get ( ) ) ) {
+			p.at.out->nodes [ made ].text = parser_peek ( p.at, 0 ).text;
+			p.at.at++;
 		}
 
 		js_end ( p );
@@ -1743,9 +1826,15 @@ void script::js_statement ( js_parser& p, int32_t block ) {
 
 		return;
 	} else if ( parser_peek ( p.at, 0 ).kind == token_kind::NAME && parser_peek ( p.at, 1 ).kind == token_kind::MARK && parser_peek ( p.at, 1 ).text.is ( ":" ) && !js_reserved ( parser_peek ( p.at, 0 ).text.get ( ) ) ) {
-		js_fail ( p, "labels are not supported yet" );
+		made = js_node ( p, node_kind::LABEL );
+		p.at.out->nodes [ made ].text = parser_peek ( p.at, 0 ).text;
+		p.at.at += 2;
 
-		return;
+		int32_t inner = js_node ( p, node_kind::BLOCK );
+
+		p.at.out->nodes [ inner ].whole = 9;
+		js_statement ( p, inner );
+		tree_kid ( *p.at.out, made, inner );
 	} else {
 		made = js_node ( p, node_kind::EXPRESSION );
 		tree_kid ( *p.at.out, made, js_expression ( p ) );

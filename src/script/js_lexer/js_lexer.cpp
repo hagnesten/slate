@@ -238,6 +238,7 @@ bool script::js_tokens ( const char* source, base::list < token >& out, base::wr
 	lexer from;
 
 	from.source = source;
+	from.loose = true;
 
 	if ( source [ 0 ] == '#' && source [ 1 ] == '!' )
 		while ( lexer_peek ( from, 0 ) && lexer_peek ( from, 0 ) != '\n' )
