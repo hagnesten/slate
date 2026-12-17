@@ -12,7 +12,7 @@ It is written from scratch, with no C runtime and no third-party code. Codecs, c
 - Solid, shape, pen path, text, picture, movie, sound, nested, null, adjustment, camera and light layers
 - Masks with feather and expansion, track mattes, parenting and all 38 blend modes
 - Compositing in linear light, with a working color space such as ACEScg and camera log footage read back to real colors
-- 360 effects, 22 of them for sound, all keyframable and usable on adjustment layers
+- 368 effects, 22 of them for sound, all keyframable and usable on adjustment layers
 - GPU rendering through Direct3D 11 on Windows, Vulkan on Linux and Metal on macOS, checked against the processor by golden-frame tests
 
 **Animation**

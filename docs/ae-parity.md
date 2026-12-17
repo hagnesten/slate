@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 221 | 17 | 30 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 229 | 14 | 25 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -391,27 +391,27 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | After Effects | Slate | State |
 | --- | --- | --- |
 | 4-Color Gradient | `four_color` | Done |
-| Advanced Lightning | none | Missing |
+| Advanced Lightning | `advanced_lightning` (Advanced lightning): direction, strike, breaking, bounce, omni, anywhere, vertical and two-way strike bolts from an origin toward a point, with core and glow radius, glow color, forking and a conductivity that morphs the shape smoothly when keyed [Picture](media/fx_advanced_lightning.png), [light](media/fx_advanced_lightning_light.png) | Done |
 | Audio Spectrum | `audio_spectrum` | Done |
 | Audio Waveform | `audio_waveform` (Audio waveform): the composition's sound around the playhead along a line as digital bars, an analog line or analog dots, with displayed samples, maximum height, duration, thickness and color | Done |
-| Beam | none | Missing |
+| Beam | `beam` (Beam): a beam of light from a start to an end point with its length, travel time, a thickness at each end, softness and inside and outside colors [Picture](media/fx_beam.png), [light](media/fx_beam_light.png) | Done |
 | CC Glue Gun | `glue_gun` (Glue gun): a glossy bead along the keyed brush position over a time span, with density, reflection, refraction strength, light direction and a tint | Done |
-| CC Light Burst 2.5 | `light_rays` | Partial |
+| CC Light Burst 2.5 | `light_burst` (Light burst): rays of the layer's own light thrown out from a center, straight, fading or gathering toward the center, with intensity, ray length and an optional single color [Picture](media/fx_light_burst.png), [light](media/fx_light_burst_light.png) | Done |
 | CC Light Rays | `light_rays` | Done |
 | CC Light Sweep | `light_sweep` | Done |
-| CC Threads | `weave` | Partial |
+| CC Threads | `threads` (Threads): the layer woven into threads across and down that pass over and under each other, with width, height, overlaps, direction, center, coverage, shadowing and fiber texture [Picture](media/fx_threads.png), [light](media/fx_threads_light.png) | Done |
 | Cell Pattern | `cells` | Done |
 | Checkerboard | `checkerboard` | Done |
 | Circle | `circle` | Done |
 | Ellipse | `ellipse` (Ellipse): a soft ellipse ring with center, width, height, thickness, softness and color [Picture](media/fx_ellipse.png), [light](media/fx_ellipse_light.png) | Done |
 | Eyedropper Fill | `eyedropper_fill` (Eyedropper fill): fills with the color picked at a point, with a strength [Picture](media/fx_eyedropper_fill.png), [light](media/fx_eyedropper_fill_light.png) | Done |
 | Fill | `fill` | Done |
-| Fractal | none | Missing |
+| Fractal | `fractal` (Fractal): the Mandelbrot or Julia set, plain or inverted, with center, zoom, Julia constant, escape limit and a cycling hue, lightness, black and white or fire palette [Picture](media/fx_fractal.png), [light](media/fx_fractal_light.png) | Done |
 | Fractal Noise | `fractal_noise` | Done |
 | Grid | `grid` | Done |
 | Lens Flare | `lens_flare` | Done |
-| Paint Bucket | none | Missing |
-| Radio Waves | `rings` | Partial: no emitted shapes over time |
+| Paint Bucket | `paint_bucket` (Paint bucket): a flood fill from a point through pixels alike in color, straight color, transparency, opacity or alpha within a tolerance, with color, opacity, feather and over, behind or alone [Picture](media/fx_paint_bucket.png), [light](media/fx_paint_bucket_light.png) | Done |
+| Radio Waves | `radio_waves` (Radio waves): circles or polygons sent out from a producer at a steady frequency that grow at a velocity, spin, change stroke width and fade over their lifespan [Picture](media/fx_radio_waves.png), [light](media/fx_radio_waves_light.png) | Done |
 | Gradient Ramp | `gradient`, `radial_gradient` | Done |
 | Scribble | `scribble` (Scribble): zigzags inside a mask or along its edge (centered, inside or outside), with angle, stroke width, spacing, wiggle and a keyable end | Done |
 | Stroke | `stroke` | Done |
@@ -597,7 +597,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Basic Text | `text` layers | Done |
 | Path Text | `path_text` (Path text): the words of any text layer set letter by letter along a mask path, with size, tracking, left margin, baseline shift, color and visible characters | Done |
-| Lightning | none | Missing |
+| Lightning | `lightning` (Lightning): a branching bolt between a start and an end point with segments, amplitude, branching, width and glow color that rewrites itself at a set speed [Picture](media/fx_lightning.png), [light](media/fx_lightning_light.png) | Done |
 | Gaussian Blur (Legacy), Fast Blur | `gaussian_blur`, `box_blur` | Done |
 
 ## Order of work

@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 699 actions.
+There are 707 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 699 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (378)
+- [Effect](#effect) (386)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9015,6 +9015,163 @@ Takes no arguments.
 | `strength` | number | no | How much the glue bends the picture, in percent |
 | `light_direction` | number | no | Direction the light comes from, in degrees |
 | `glue_color` | text | no | Tint of the glue |
+
+### `fx_beam`
+
+**Beam**. Fires a beam of light along a line from a start to an end point, with its length, travel, thickness at each end, softness and inside and outside colors.
+
+- MCP tool: `slate_fx_beam`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `start` | text | no | Where the beam starts, in percent of width and height |
+| `end` | text | no | Where it ends, in percent of width and height |
+| `length` | number | no | Length of the beam as a share of the line, in percent |
+| `time` | number | no | How far the beam has travelled, in percent; key it to fire |
+| `thickness` | text | no | Thickness at the start and at the end, in pixels |
+| `softness` | number | no | Share of the edge that fades, in percent |
+| `inside_color` | text | no | Color along the middle |
+| `outside_color` | text | no | Color at the edge |
+
+### `fx_lightning`
+
+**Lightning**. Draws a branching bolt of lightning between two points that flickers and rewrites itself over time.
+
+- MCP tool: `slate_fx_lightning`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `start` | text | no | Where the bolt starts, in percent of width and height |
+| `end` | text | no | Where it ends, in percent of width and height |
+| `segments` | number | no | Number of main zigzags |
+| `amplitude` | number | no | How far the bolt strays from the line, in percent of its length |
+| `branching` | number | no | Chance of a branch at each bend, in percent |
+| `speed` | number | no | How fast the bolt changes shape, per second |
+| `width` | number | no | Width of the bright core in pixels |
+| `outside_color` | text | no | Color of the glow |
+
+### `fx_advanced_lightning`
+
+**Advanced lightning**. Lightning that strikes, breaks, bounces, spreads in all directions, falls straight down or meets in the middle, with a core, a glow, forks and an evolving conductivity.
+
+- MCP tool: `slate_fx_advanced_lightning`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `type` | number | no | 0 direction, 1 strike, 2 breaking, 3 bounce, 4 omni, 5 anywhere, 6 vertical, 7 two-way strike |
+| `origin` | text | no | Where the lightning starts, in percent of width and height |
+| `direction` | text | no | Where it heads or strikes, in percent of width and height |
+| `conductivity` | number | no | Key this to make the lightning wander smoothly from one shape to the next |
+| `core_radius` | number | no | Radius of the bright core in pixels |
+| `glow_radius` | number | no | Radius of the glow in pixels |
+| `glow_color` | text | no | Color of the glow |
+| `forking` | number | no | Chance of a fork at each bend, in percent |
+
+### `fx_fractal`
+
+**Fractal**. Draws the Mandelbrot or Julia set, plain or inverted, colored through a cycling palette.
+
+- MCP tool: `slate_fx_fractal`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `set` | number | no | 0 Mandelbrot, 1 Julia, 2 inverted Mandelbrot, 3 inverted Julia |
+| `center` | text | no | Point of the complex plane at the middle of the layer |
+| `zoom` | number | no | Magnification in percent; 100 fits the whole set in the height |
+| `julia` | text | no | The constant of the Julia set |
+| `escape_limit` | number | no | Most steps tried before a point counts as inside the set |
+| `palette` | number | no | 0 hue cycle, 1 lightness, 2 black and white, 3 fire |
+| `cycle_steps` | number | no | Steps for one trip through the palette |
+| `cycle_offset` | number | no | Turns the palette, in degrees; key it to make the colors flow |
+
+### `fx_light_burst`
+
+**Light burst**. Throws rays of the layer's own light out from a center, straight, fading or gathering toward the center, in the picture's colors or one color.
+
+- MCP tool: `slate_fx_light_burst`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `center` | text | no | Where the rays come from, in percent of width and height |
+| `intensity` | number | no | Strength of the rays, in percent |
+| `ray_length` | number | no | Length of the rays toward the center, in percent |
+| `burst` | number | no | 0 straight, 1 fade, 2 center |
+| `set_color` | number | no | 1 paints the rays in one color |
+| `color` | text | no | Ray color when set_color is on |
+
+### `fx_radio_waves`
+
+**Radio waves**. Sends out rings or polygons from a producer point at a steady rate; they grow, spin, thin out and fade over their life.
+
+- MCP tool: `slate_fx_radio_waves`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `producer` | text | no | Where the waves start, in percent of width and height |
+| `sides` | number | no | 0 for circles, or the number of sides of a polygon |
+| `frequency` | number | no | Waves sent out each second |
+| `velocity` | number | no | How fast the waves grow, in pixels a second |
+| `lifespan` | number | no | Seconds each wave lasts |
+| `spin` | number | no | How fast polygons turn, in degrees a second |
+| `color` | text | no | Wave color |
+| `stroke_width` | text | no | Width of a new wave and of a dying one, in pixels |
+
+### `fx_threads`
+
+**Threads**. Weaves the layer into threads running across and down, passing over and under each other, with rounded shading and a fiber texture.
+
+- MCP tool: `slate_fx_threads`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `width` | number | no | Spacing of the threads running down, in pixels |
+| `height` | number | no | Spacing of the threads running across, in pixels |
+| `overlaps` | number | no | How many threads one thread passes over before it goes under |
+| `direction` | number | no | Turn of the weave, in degrees |
+| `center` | text | no | Center of the weave, in percent of width and height |
+| `coverage` | number | no | How much of each cell the thread fills, in percent |
+| `shadowing` | number | no | How dark the threads get toward their edges, in percent |
+| `texture` | number | no | Strength of the fiber texture, in percent |
+
+### `fx_paint_bucket`
+
+**Paint bucket**. Floods the area around a point with a color, spreading through pixels alike in color, straight color, transparency, opacity or alpha, with a soft edge.
+
+- MCP tool: `slate_fx_paint_bucket`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `fill_point` | text | no | Where the fill starts, in percent of width and height |
+| `fill_selector` | number | no | What must match: 0 color and alpha, 1 straight color, 2 transparency, 3 opacity, 4 alpha channel |
+| `tolerance` | number | no | How different a pixel may be and still fill, in percent |
+| `color` | text | no | Fill color |
+| `opacity` | number | no | Strength of the fill, in percent |
+| `feather` | number | no | Softness of the fill's edge, in pixels |
+| `blend` | number | no | 0 over the picture, 1 behind it, 2 the fill alone |
 
 ### `preset_save`
 

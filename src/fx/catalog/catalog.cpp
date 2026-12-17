@@ -73,6 +73,8 @@
 #include "fx/shutters/shutters.h"
 #include "fx/lettering/lettering.h"
 #include "fx/scribbles/scribbles.h"
+#include "fx/bolts/bolts.h"
+#include "fx/generators/generators.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -253,6 +255,8 @@ void fx::catalog_fill ( ) {
 	shutters_add ( );
 	lettering_add ( );
 	scribbles_add ( );
+	bolts_add ( );
+	generators_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

@@ -176,6 +176,7 @@ SOURCES = \
 	src/fx/blobs/blobs.cpp \
 	src/fx/bends/bends.cpp \
 	src/fx/benders/benders.cpp \
+	src/fx/bolts/bolts.cpp \
 	src/fx/brush_shaders/brush_shaders.cpp \
 	src/fx/brushes/brushes.cpp \
 	src/fx/catalog/catalog.cpp \
@@ -201,6 +202,7 @@ SOURCES = \
 	src/fx/finish_shaders/finish_shaders.cpp \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
+	src/fx/generators/generators.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/grading/grading.cpp \
@@ -463,6 +465,7 @@ SOURCES = \
 	src/proof/flow_proof/flow_proof.cpp \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
+	src/proof/generate_proof/generate_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/hevc_proof/hevc_proof.cpp \
 	src/proof/jit_proof/jit_proof.cpp \
@@ -805,6 +808,7 @@ HEADERS = \
 	src/fx/blobs/blobs.h \
 	src/fx/bends/bends.h \
 	src/fx/benders/benders.h \
+	src/fx/bolts/bolts.h \
 	src/fx/brush_shaders/brush_shaders.h \
 	src/fx/brushes/brushes.h \
 	src/fx/catalog/catalog.h \
@@ -830,6 +834,7 @@ HEADERS = \
 	src/fx/finish_shaders/finish_shaders.h \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
+	src/fx/generators/generators.h \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
 	src/fx/grading/grading.h \
@@ -1121,6 +1126,7 @@ HEADERS = \
 	src/proof/flow_proof/flow_proof.h \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
+	src/proof/generate_proof/generate_proof.h \
 	src/proof/grade_proof/grade_proof.h \
 	src/proof/hevc_proof/hevc_proof.h \
 	src/proof/hevc_samples/hevc_samples.h \

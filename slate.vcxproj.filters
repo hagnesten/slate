@@ -442,6 +442,9 @@
     <Filter Include="src\fx\benders">
       <UniqueIdentifier>{2C58F1D4-3A9C-4A6E-9C67-EDEB8410916F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\bolts">
+      <UniqueIdentifier>{3213F64B-41BB-428A-AB32-519EE27AC6CA}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\brush_shaders">
       <UniqueIdentifier>{11AD4AE8-C5B5-454A-A434-8A596D264185}</UniqueIdentifier>
     </Filter>
@@ -516,6 +519,9 @@
     </Filter>
     <Filter Include="src\fx\generate">
       <UniqueIdentifier>{32AB62A1-EEB4-4EAA-AB45-E362E5E10630}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\generators">
+      <UniqueIdentifier>{7A3526B2-BEB0-4C7A-A770-29FC432BC136}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\grade_shaders">
       <UniqueIdentifier>{96667F5C-F0A9-45C4-BDDB-F6D8B154029E}</UniqueIdentifier>
@@ -1446,6 +1452,9 @@
     </Filter>
     <Filter Include="src\proof\fx_proof">
       <UniqueIdentifier>{AFBF94A2-DDE3-4900-96F3-7D0D4A89AC85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\generate_proof">
+      <UniqueIdentifier>{E3259F28-AEFF-4A17-819F-61692914589C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
@@ -2517,6 +2526,9 @@
     <ClCompile Include="src\fx\benders\benders.cpp">
       <Filter>src\fx\benders</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\bolts\bolts.cpp">
+      <Filter>src\fx\bolts</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp">
       <Filter>src\fx\brush_shaders</Filter>
     </ClCompile>
@@ -2591,6 +2603,9 @@
     </ClCompile>
     <ClCompile Include="src\fx\generate\generate.cpp">
       <Filter>src\fx\generate</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\generators\generators.cpp">
+      <Filter>src\fx\generators</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp">
       <Filter>src\fx\grade_shaders</Filter>
@@ -3377,6 +3392,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\fx_proof\fx_proof.cpp">
       <Filter>src\proof\fx_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\generate_proof\generate_proof.cpp">
+      <Filter>src\proof\generate_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
@@ -4398,6 +4416,9 @@
     <ClInclude Include="src\fx\benders\benders.h">
       <Filter>src\fx\benders</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\bolts\bolts.h">
+      <Filter>src\fx\bolts</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h">
       <Filter>src\fx\brush_shaders</Filter>
     </ClInclude>
@@ -4472,6 +4493,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\generate\generate.h">
       <Filter>src\fx\generate</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\generators\generators.h">
+      <Filter>src\fx\generators</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\grade_shaders\grade_shaders.h">
       <Filter>src\fx\grade_shaders</Filter>
@@ -5345,6 +5369,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\fx_proof\fx_proof.h">
       <Filter>src\proof\fx_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\generate_proof\generate_proof.h">
+      <Filter>src\proof\generate_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>

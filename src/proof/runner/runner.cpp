@@ -61,6 +61,7 @@
 #include "proof/vorbis_proof/vorbis_proof.h"
 #include "proof/opus_proof/opus_proof.h"
 #include "proof/parity_proof/parity_proof.h"
+#include "proof/generate_proof/generate_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -186,6 +187,7 @@ const proof::entry proof::entries [ ] = {
 	{ "blur_tool_effects_do_their_jobs", blur_tool_effects_do_their_jobs },
 	{ "distort_tool_effects_do_their_jobs", distort_tool_effects_do_their_jobs },
 	{ "text_effects_do_their_jobs", text_effects_do_their_jobs },
+	{ "generate_effects_do_their_jobs", generate_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },
