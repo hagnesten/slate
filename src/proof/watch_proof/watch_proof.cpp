@@ -2,6 +2,7 @@
 #include "proof/workbench_proof/workbench_proof.h"
 #include "studio/watch/watch.h"
 #include "workbench/views/scopes/scopes.h"
+#include "workbench/preview/preview.h"
 #include "workbench/views/graph/graph.h"
 #include "base/memory/memory.h"
 #include "studio/frame/frame.h"
@@ -276,10 +277,12 @@ bool proof::shelves_add_effects_and_templates ( ) {
 
 bool proof::scopes_and_mixer_read_the_frame ( ) {
 	studio::frame_state kept = studio::frame_now;
+	bool drafts = workbench::preview_now.drafts;
 	draw::surface page;
 	draw::surface again;
 	base::writer out;
 
+	workbench::preview_now.drafts = false;
 	comp::project_reset ( );
 	studio::watch_reset ( );
 	studio::stage_forget ( );
@@ -308,6 +311,7 @@ bool proof::scopes_and_mixer_read_the_frame ( ) {
 	studio::stage_forget ( );
 	studio::command_now = studio::command_state { };
 	studio::frame_now = kept;
+	workbench::preview_now.drafts = drafts;
 
 	return told && measured && steady;
 }
