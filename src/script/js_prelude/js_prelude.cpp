@@ -148,6 +148,36 @@ Number.prototype.toLocaleString = function () {
   return (negative && fixed !== "0" ? "-" : "") + grouped + (fraction === undefined ? "" : "." + fraction);
 };
 
+function BigInt(value) {
+  if (new.target !== undefined) throw new TypeError("BigInt is not a constructor");
+  return __to_big__(value);
+}
+BigInt.prototype = {};
+BigInt.prototype.toString = function (radix) { return __big_text__(this, radix); };
+BigInt.prototype.valueOf = function () { return this; };
+BigInt.prototype.toLocaleString = function () {
+  const text = __big_text__(this, 10);
+  const negative = text.startsWith("-");
+  const digits = negative ? text.slice(1) : text;
+  let grouped = "";
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) grouped += ",";
+    grouped += digits[i];
+  }
+  return (negative ? "-" : "") + grouped;
+};
+BigInt.asUintN = function (bits, value) {
+  const size = 2n ** BigInt(bits);
+  const rest = value % size;
+  return rest < 0n ? rest + size : rest;
+};
+BigInt.asIntN = function (bits, value) {
+  if (bits === 0) return 0n;
+  const size = 2n ** BigInt(bits);
+  const rest = BigInt.asUintN(bits, value);
+  return rest >= size / 2n ? rest - size : rest;
+};
+
 function String(value) { return arguments.length === 0 ? "" : __js_String(value); }
 String.fromCharCode = function (...codes) { return __from_codes__(codes, false); };
 String.fromCodePoint = function (...codes) { return __from_codes__(codes, true); };

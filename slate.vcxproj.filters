@@ -1555,6 +1555,9 @@
     <Filter Include="src\script\js_regex">
       <UniqueIdentifier>{431F2CBD-12FD-4048-BDFE-CEBB2798FD03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\js_bigint">
+      <UniqueIdentifier>{5C7A2E91-4B8D-4F36-A1E2-7D0B3C9F8E45}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\js_typed">
       <UniqueIdentifier>{3E8B1F42-7C6D-4A95-8F0E-2B9D4C1A6E73}</UniqueIdentifier>
     </Filter>
@@ -3188,6 +3191,9 @@
     </ClCompile>
     <ClCompile Include="src\script\js_regex\js_regex.cpp">
       <Filter>src\script\js_regex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_bigint\js_bigint.cpp">
+      <Filter>src\script\js_bigint</Filter>
     </ClCompile>
     <ClCompile Include="src\script\js_typed\js_typed.cpp">
       <Filter>src\script\js_typed</Filter>
@@ -4928,6 +4934,9 @@
     </ClInclude>
     <ClInclude Include="src\script\js_regex\js_regex.h">
       <Filter>src\script\js_regex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_bigint\js_bigint.h">
+      <Filter>src\script\js_bigint</Filter>
     </ClInclude>
     <ClInclude Include="src\script\js_typed\js_typed.h">
       <Filter>src\script\js_typed</Filter>

@@ -154,6 +154,8 @@ namespace script {
 		TYPED_WRITE,
 		TEXT_BUFFER,
 		BYTES_TEXT,
+		TO_BIG,
+		BIG_TEXT,
 		COUNT
 	};
 

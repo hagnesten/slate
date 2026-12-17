@@ -142,6 +142,17 @@ bool proof::javascript_counts_utf16_units ( ) {
 	typed.add ( "const sorted = new Float64Array([3, 1, 2]).sort();\nconsole.log(sorted, sorted.map((x) => x * 10), sorted.reduce((a, b) => a + b), sorted.join('-'), Uint8Array.from([1, 2]), Uint8Array.of(9));\n" );
 	typed.add ( "const encoded = new TextEncoder().encode('h\\xe9!');\nconsole.log(encoded, new TextDecoder().decode(encoded), new TextDecoder().decode(new Uint8Array([0xff, 0x41])));" );
 	ok = js_gives ( typed.get ( ), "Uint8Array(4) [ 1, 2, 44, 255 ] 4 44 255 undefined true true false\nUint8ClampedArray(4) [ 255, 0, 2, 2 ] Int16Array(3) [ -25536, -1, 7 ] 2 0.10000000149011612 0.1\nUint8Array(8) [ 18, 52, 0, 0, 0, 0, 192, 63 ] 4660 13330 1.5 8 ArrayBuffer { [Uint8Contents]: <12 34 00 00 00 00 c0 3f>, byteLength: 8 }\n1069547520 4 Uint8Array(2) [ 18, 52 ] [ 3, 4 ] [ 10, 12 ]\nFloat64Array(3) [ 1, 2, 3 ] Float64Array(3) [ 10, 20, 30 ] 6 1-2-3 Uint8Array(2) [ 1, 2 ] Uint8Array(1) [ 9 ]\nUint8Array(4) [ 104, 195, 169, 33 ] h\xc3\xa9! \xef\xbf\xbd" "A\n" ) && ok;
+	base::writer big;
+
+	big.add ( "const a = 12345678901234567890n;\nconsole.log(a, typeof a, a * a, a + 1n, a - a, 7n / 2n, -7n / 2n, -7n % 2n, 2n ** 100n, 0x1fn, 1_000n);\nlet i = 5n;\ni++;\ni += 2n;\n" );
+	big.add ( "console.log(i, -i, ~5n, 5n & 3n, 5n | 8n, 5n ^ 1n, 1n << 70n, -9n >> 1n, 10n > 9, 10n == 10, 10n === 10, 2n < 2.5, BigInt('0x10'), BigInt(42), String(10n), `${10n}`, 10n + 'x');\n" );
+	big.add ( "console.log((255n).toString(16), (1234567n).toLocaleString(), BigInt.asIntN(8, 255n), BigInt.asUintN(8, -1n), [1n, 2n], { v: 3n }, Number(2n ** 53n), !!0n, 0n ? 'y' : 'n');" );
+	ok = js_gives ( big.get ( ), "12345678901234567890n bigint 152415787532388367501905199875019052100n 12345678901234567891n 0n 3n -3n -1n 1267650600228229401496703205376n 31n 1000n\n8n -8n -6n 1n 13n 4n 1180591620717411303424n -5n true true false true 16n 42n 10 10 10x\nff 1,234,567 -1n 255n [ 1n, 2n ] { v: 3n } 9007199254740992 false n\n" ) && ok;
+	ok = js_fails_with ( "1n + 1;", "TypeError: Cannot mix BigInt and other types, use explicit conversions" ) && ok;
+	ok = js_fails_with ( "JSON.stringify({ a: 1n });", "TypeError: Do not know how to serialize a BigInt" ) && ok;
+	ok = js_fails_with ( "BigInt(1.5);", "RangeError: The number 1.5 cannot be converted to a BigInt because it is not an integer" ) && ok;
+	ok = js_fails_with ( "+1n;", "TypeError: Cannot convert a BigInt value to a number" ) && ok;
+	ok = js_fails_with ( "1n / 0n;", "RangeError: Division by zero" ) && ok;
 	ok = js_fails_with ( "new DataView(new ArrayBuffer(8)).getInt32(6);", "RangeError: Offset is outside the bounds of the DataView" ) && ok;
 	ok = js_fails_with ( "new Int32Array(new ArrayBuffer(6));", "RangeError: byte length of Int32Array should be a multiple of 4" ) && ok;
 	ok = js_fails_with ( "new RegExp('\\\\p{Nope}', 'u');", "Invalid property name" ) && ok;

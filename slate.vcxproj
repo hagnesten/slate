@@ -474,6 +474,7 @@
     <ClCompile Include="src\script\js_parser\js_parser.cpp" />
     <ClCompile Include="src\script\js_prelude\js_prelude.cpp" />
     <ClCompile Include="src\script\js_regex\js_regex.cpp" />
+    <ClCompile Include="src\script\js_bigint\js_bigint.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
     <ClCompile Include="src\script\js_units\js_units.cpp" />
     <ClCompile Include="src\script\py_bigint\py_bigint.cpp" />
@@ -1056,6 +1057,7 @@
     <ClInclude Include="src\script\js_parser\js_parser.h" />
     <ClInclude Include="src\script\js_prelude\js_prelude.h" />
     <ClInclude Include="src\script\js_regex\js_regex.h" />
+    <ClInclude Include="src\script\js_bigint\js_bigint.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />
     <ClInclude Include="src\script\js_units\js_units.h" />
     <ClInclude Include="src\script\py_bigint\py_bigint.h" />

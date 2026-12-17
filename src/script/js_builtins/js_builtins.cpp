@@ -4,13 +4,14 @@
 #include "script/js_regex/js_regex.h"
 #include "script/js_units/js_units.h"
 #include "script/js_typed/js_typed.h"
+#include "script/js_bigint/js_bigint.h"
 #include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 #include "base/unicode/unicode.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__", "__buffer_make__", "__buffer_size__", "__buffer_copy__", "__view_make__", "__view_info__", "__typed_read__", "__typed_write__", "__text_buffer__", "__bytes_text__", "__to_big__", "__big_text__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -38,6 +39,8 @@ double script::js_number ( const value& one ) {
 			return static_cast < double > ( one.whole );
 		case kind::REAL:
 			return one.real;
+		case kind::BIG:
+			return base::big_to_real ( one.flag, one.ref->digits );
 		case kind::BOOL:
 			return one.flag ? 1.0 : 0.0;
 		case kind::NONE:
@@ -116,6 +119,12 @@ bool script::js_truthy ( const value& one ) {
 		case kind::NATIVE:
 		case kind::ERROR:
 			return true;
+		case kind::BIG:
+			for ( uint32_t limb : one.ref->digits )
+				if ( limb != 0 )
+					return true;
+
+			return false;
 		default:
 			return truthy ( one );
 	}
@@ -147,6 +156,9 @@ void script::js_string ( machine& m, const value& one, base::writer& out ) {
 			break;
 		case kind::REAL:
 			base::write_number_script ( out, one.real );
+			break;
+		case kind::BIG:
+			js_big_text ( one, 10, out );
 			break;
 		case kind::BOOL:
 			out.add ( one.flag ? "true" : "false" );
@@ -286,6 +298,8 @@ script::value script::js_shared_prototype ( machine& m, const value& owner ) {
 		holder = "Symbol";
 	else if ( owner.type == kind::TEXT )
 		holder = "String";
+	else if ( owner.type == kind::BIG )
+		holder = "BigInt";
 	else if ( owner.type == kind::INT || owner.type == kind::REAL )
 		holder = "Number";
 	else if ( owner.type == kind::BOOL )
@@ -1023,6 +1037,13 @@ void script::js_inspect_group ( const value& one, base::list < base::text >& par
 }
 
 void script::js_inspect_at ( machine& m, const value& one, base::writer& out, int32_t level, int32_t& current ) {
+	if ( one.type == kind::BIG ) {
+		js_big_text ( one, 10, out );
+		out.letter ( 'n' );
+
+		return;
+	}
+
 	switch ( one.type ) {
 		case kind::GENERATOR:
 			out.add ( "Object [Generator] {}" );
@@ -1407,6 +1428,12 @@ void script::js_json_break ( base::writer& out, const char* gap, int32_t level )
 }
 
 void script::js_json ( machine& m, const value& one, base::writer& out, const char* gap, int32_t level ) {
+	if ( one.type == kind::BIG ) {
+		vm_raise ( m, "TypeError", "Do not know how to serialize a BigInt" );
+
+		return;
+	}
+
 	if ( one.type == kind::MAP && !m.failed ) {
 		value method;
 		bool present = false;
@@ -1524,6 +1551,12 @@ bool script::js_strict_equal ( const value& a, const value& b ) {
 	if ( a.type != b.type )
 		return false;
 
+	if ( a.type == kind::BIG ) {
+		int32_t order = 0;
+
+		return js_big_order ( a, b, order ) && order == 0;
+	}
+
 	switch ( a.type ) {
 		case kind::NONE:
 		case kind::UNDEFINED:
@@ -1547,6 +1580,12 @@ bool script::js_loose_equal ( machine& m, const value& a, const value& b ) {
 	if ( a_object && b_object )
 		return a.ref == b.ref;
 
+	if ( !a_object && !b_object && ( a.type == kind::BIG || b.type == kind::BIG ) ) {
+		int32_t order = 0;
+
+		return js_big_order ( a, b, order ) && order == 0;
+	}
+
 	if ( a_object )
 		return js_loose_equal ( m, js_text ( m, a ), b );
 
@@ -1560,6 +1599,9 @@ bool script::js_loose_equal ( machine& m, const value& a, const value& b ) {
 }
 
 bool script::js_unary ( machine& m, op how, const value& one, value& out ) {
+	if ( one.type == kind::BIG && ( how == op::NEGATE || how == op::BIT_NOT || how == op::ADD ) )
+		return js_big_unary ( m, how, one, out );
+
 	switch ( how ) {
 		case op::NOT:
 			out = make_bool ( !js_truthy ( one ) );
@@ -1591,6 +1633,8 @@ bool script::js_unary ( machine& m, op how, const value& one, value& out ) {
 				name = "number";
 			else if ( js_symbol ( one ) )
 				name = "symbol";
+			else if ( one.type == kind::BIG )
+				name = "bigint";
 			else if ( one.type == kind::TEXT )
 				name = "string";
 			else if ( one.type == kind::FUNCTION || ( one.type == kind::NATIVE && one.ref->native != -3 ) )
@@ -1727,6 +1771,9 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 			return vm_raise ( m, "TypeError", how == op::ADD ? "Cannot convert a Symbol value to a string" : "Cannot convert a Symbol value to a number" );
 	}
 
+	if ( ( a.type == kind::BIG || b.type == kind::BIG ) && how != op::ADD )
+		return js_big_binary ( m, how, a, b, out );
+
 	if ( how == op::ADD ) {
 		value left = js_is_object ( a ) ? js_text ( m, a ) : a;
 		value right = js_is_object ( b ) ? js_text ( m, b ) : b;
@@ -1740,6 +1787,9 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 
 			return true;
 		}
+
+		if ( left.type == kind::BIG || right.type == kind::BIG )
+			return js_big_binary ( m, how, left, right, out );
 
 		if ( left.type == kind::INT && right.type == kind::INT ) {
 			int64_t made = 0;
@@ -3494,6 +3544,22 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 	if ( which >= js::BUFFER_MAKE && which <= js::BYTES_TEXT )
 		return js_typed_call ( m, which, args, count, out );
 
+	if ( which == js::TO_BIG )
+		return js_big_from ( m, first, out );
+
+	if ( which == js::BIG_TEXT ) {
+		base::writer made;
+		int32_t radix = count > 1 && args [ 1 ].type != kind::UNDEFINED ? js_int32 ( args [ 1 ] ) : 10;
+
+		if ( radix < 2 || radix > 36 )
+			return vm_raise ( m, "RangeError", "toString() radix must be between 2 and 36" );
+
+		js_big_text ( first, radix, made );
+		out = make_text ( *m.memory, made.get ( ), made.size ( ) );
+
+		return true;
+	}
+
 	if ( which == js::NORMALIZE || which == js::COLLATE ) {
 		value one = js_text ( m, first );
 		value other = js_text ( m, count > 1 ? args [ 1 ] : make_undefined ( ) );
@@ -3844,6 +3910,10 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			}
 
 			js_json ( m, first, made, gap.size ( ) ? gap.get ( ) : "", 0 );
+
+			if ( m.failed )
+				return false;
+
 			out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
 			return true;
 		}

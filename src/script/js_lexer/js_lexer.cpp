@@ -1,5 +1,6 @@
 #include "script/js_lexer/js_lexer.h"
 #include "base/strings/strings.h"
+#include "base/bigint/bigint.h"
 
 const char* const script::js_marks [ js_mark_count ] = { ">>>=", "===", "!==", "**=", "<<=", ">>=", ">>>", "...", "&&=", "||=", "?\?=", "=>", "==", "!=", "<=", ">=", "&&", "||", "??", "?.", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "**", "<<", ">>", "+", "-", "*", "/", "%", "<", ">", "=", "!", "&", "|", "^", "~", "?", ":", ".", ",", ";", "(", ")", "[", "]", "{", "}", "@", "#" };
 
@@ -96,6 +97,30 @@ bool script::js_read_number ( lexer& from, token& out, base::writer& error ) {
 			return false;
 		}
 
+		if ( lexer_peek ( from, 0 ) == 'n' ) {
+			base::writer raw;
+			base::writer decimal;
+			bool negative = false;
+			base::limbs digits;
+			int32_t back = from.at - 1;
+
+			while ( back > 1 && from.source [ back ] != 'x' && from.source [ back ] != 'X' && from.source [ back ] != 'o' && from.source [ back ] != 'O' && from.source [ back ] != 'b' && from.source [ back ] != 'B' )
+				back--;
+
+			for ( int32_t i = back + 1; i < from.at; i++ )
+				if ( from.source [ i ] != '_' )
+					raw.letter ( from.source [ i ] );
+
+			lexer_step ( from );
+			base::big_parse ( raw.size ( ) ? raw.get ( ) : "0", radix, negative, digits );
+			base::big_write ( false, digits, decimal );
+			out.kind = token_kind::INT;
+			out.whole = 0;
+			out.text = base::text ( decimal.size ( ) ? decimal.get ( ) : "0" );
+
+			return true;
+		}
+
 		if ( made < 9007199254740992.0 ) {
 			out.kind = token_kind::INT;
 			out.whole = static_cast < int64_t > ( made );
@@ -136,6 +161,15 @@ bool script::js_read_number ( lexer& from, token& out, base::writer& error ) {
 		fixed.add ( "0" ).add ( digits.get ( ) );
 		digits.clear ( );
 		digits.add ( fixed.get ( ) );
+	}
+
+	if ( !real && lexer_peek ( from, 0 ) == 'n' ) {
+		lexer_step ( from );
+		out.kind = token_kind::INT;
+		out.whole = 0;
+		out.text = base::text ( digits.size ( ) ? digits.get ( ) : "0" );
+
+		return true;
 	}
 
 	if ( digits.size ( ) && digits.get ( ) [ digits.size ( ) - 1 ] == '.' )

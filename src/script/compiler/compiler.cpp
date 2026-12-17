@@ -1,7 +1,9 @@
 #include "script/compiler/compiler.h"
 #include "script/ssc_parser/ssc_parser.h"
+#include "script/js_bigint/js_bigint.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
+#include "base/bigint/bigint.h"
 
 script::function_state& script::compiler_state ( compiler& c ) {
 	return c.states.back ( );
@@ -341,10 +343,23 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 	const node& made = compiler_node ( c, at );
 
 	switch ( made.kind ) {
-		case node_kind::INT:
+		case node_kind::INT: {
+			value constant = make_int ( made.whole );
+
+			if ( c.out->dialect == style::JAVASCRIPT && made.text.is ( "\x01inc" ) ) {
+				constant.flag = true;
+			} else if ( c.out->dialect == style::JAVASCRIPT && !made.text.empty ( ) ) {
+				bool negative = false;
+				limbs digits;
+
+				base::big_parse ( made.text.get ( ), 10, negative, digits );
+				constant = js_big_make ( c.out->constants, negative, digits );
+			}
+
 			compiler_emit ( c, code_op::CONSTANT, at );
-			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( made.whole ) ) );
+			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), constant ) );
 			break;
+		}
 		case node_kind::REAL:
 			compiler_emit ( c, code_op::CONSTANT, at );
 			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_real ( made.real ) ) );

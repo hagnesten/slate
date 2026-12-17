@@ -903,6 +903,7 @@ int32_t script::js_primary ( js_parser& p ) {
 
 		p.at.out->nodes [ made ].whole = now.whole;
 		p.at.out->nodes [ made ].real = now.real;
+		p.at.out->nodes [ made ].text = now.text;
 		p.at.at++;
 
 		return made;
@@ -1225,6 +1226,7 @@ int32_t script::js_increment ( js_parser& p, int32_t target, op how, bool postfi
 	int32_t one = js_node ( p, node_kind::INT );
 
 	p.at.out->nodes [ one ].whole = 1;
+	p.at.out->nodes [ one ].text = base::text ( "\x01inc" );
 	p.at.out->nodes [ assign ].how = how;
 	tree_kid ( *p.at.out, assign, target );
 	tree_kid ( *p.at.out, assign, one );
@@ -1236,6 +1238,7 @@ int32_t script::js_increment ( js_parser& p, int32_t target, op how, bool postfi
 	int32_t again = js_node ( p, node_kind::INT );
 
 	p.at.out->nodes [ again ].whole = 1;
+	p.at.out->nodes [ again ].text = base::text ( "\x01inc" );
 	p.at.out->nodes [ back ].how = how == op::ADD ? op::SUBTRACT : op::ADD;
 	tree_kid ( *p.at.out, back, assign );
 	tree_kid ( *p.at.out, back, again );
