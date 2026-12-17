@@ -1069,6 +1069,23 @@ void script::compile_block ( compiler& c, int32_t at ) {
 
 	scope_begin ( c );
 
+	if ( c.out->dialect == style::JAVASCRIPT && !( compiler_state ( c ).top && compiler_state ( c ).depth == 0 ) ) {
+		for ( int32_t kid : made.kids ) {
+			const node& one = compiler_node ( c, kid );
+
+			if ( one.kind != node_kind::LET || one.whole == 2 || one.text.empty ( ) )
+				continue;
+
+			int32_t slot = local_declare ( c, one.text.get ( ), kid );
+
+			compiler_state ( c ).locals [ slot ].early = true;
+			compile_nothing ( c, kid );
+			compiler_emit ( c, code_op::SET_LOCAL, kid );
+			code_arg ( compiler_proto ( c ), slot );
+			compiler_emit ( c, code_op::POP, kid );
+		}
+	}
+
 	for ( int32_t kid : made.kids )
 		compile_statement ( c, kid );
 
@@ -2129,10 +2146,22 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			bool early = !global && c.out->dialect == style::JAVASCRIPT;
 			int32_t slot = hoisted && !global ? local_find ( state, made.text.get ( ) ) : -1;
 
-			if ( early && slot < 0 )
-				slot = local_declare ( c, made.text.get ( ), at );
-			else
+			if ( early && slot < 0 ) {
+				int32_t ready = local_find ( state, made.text.get ( ) );
+
+				if ( ready >= 0 && state.locals [ ready ].early && state.locals [ ready ].depth == state.depth ) {
+					slot = ready;
+					state.locals [ ready ].early = false;
+
+					for ( local_span& span : compiler_proto ( c ).spans )
+						if ( span.slot == slot && span.to < 0 )
+							span.from = compiler_here ( c );
+				} else {
+					slot = local_declare ( c, made.text.get ( ), at );
+				}
+			} else {
 				early = early && slot >= 0;
+			}
 
 			if ( hoisted && !global && made.kids.empty ( ) )
 				break;

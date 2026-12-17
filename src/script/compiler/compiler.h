@@ -9,6 +9,7 @@ namespace script {
 		int32_t depth = 0;
 		bool captured = false;
 		bool fixed = false;
+		bool early = false;
 	};
 
 	struct loop_mark {
