@@ -16,6 +16,8 @@ namespace comp {
 
 	void effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start = fx::context ( ), float scale = 1.0f );
 
+	void effect_run ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start, float scale );
+
 	void effect_write ( const effect& from, base::json& out );
 
 	bool effect_read ( const base::json& from, effect& out );

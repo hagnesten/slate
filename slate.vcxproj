@@ -180,6 +180,7 @@
     <ClCompile Include="src\fx\distort_shaders\distort_shaders.cpp" />
     <ClCompile Include="src\fx\extra_shaders\extra_shaders.cpp" />
     <ClCompile Include="src\fx\extras\extras.cpp" />
+    <ClCompile Include="src\fx\extent\extent.cpp" />
     <ClCompile Include="src\fx\final_shaders\final_shaders.cpp" />
     <ClCompile Include="src\fx\finals\finals.cpp" />
     <ClCompile Include="src\fx\finish_shaders\finish_shaders.cpp" />
@@ -790,6 +791,7 @@
     <ClInclude Include="src\fx\distort_shaders\distort_shaders.h" />
     <ClInclude Include="src\fx\extra_shaders\extra_shaders.h" />
     <ClInclude Include="src\fx\extras\extras.h" />
+    <ClInclude Include="src\fx\extent\extent.h" />
     <ClInclude Include="src\fx\final_shaders\final_shaders.h" />
     <ClInclude Include="src\fx\finals\finals.h" />
     <ClInclude Include="src\fx\finish_shaders\finish_shaders.h" />

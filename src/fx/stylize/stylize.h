@@ -8,10 +8,14 @@ namespace fx {
 		draw::canvas* bright = nullptr;
 		float level = 0.0f;
 		float strength = 0.0f;
+		int32_t x0 = 0;
+		int32_t x1 = 0;
+		int32_t y0 = 0;
 	};
 
 	struct glow_state {
 		draw::canvas bright;
+		draw::box used;
 	};
 
 	extern glow_state glow_now;

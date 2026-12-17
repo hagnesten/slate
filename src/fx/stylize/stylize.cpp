@@ -84,18 +84,20 @@ void fx::glow_pick_rows ( void* context, int32_t first, int32_t last ) {
 	glow_job& job = *static_cast < glow_job* > ( context );
 	int32_t width = job.picture->width;
 
-	for ( int32_t i = first * width; i < last * width; i++ ) {
-		const float* from = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
-		float* pixel = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
-		float rgb [ 3 ];
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		for ( int32_t i = y * width + job.x0; i < y * width + job.x1; i++ ) {
+			const float* from = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+			float* pixel = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+			float rgb [ 3 ];
 
-		for ( int32_t c = 0; c < 4; c++ )
-			pixel [ c ] = from [ c ];
+			for ( int32_t c = 0; c < 4; c++ )
+				pixel [ c ] = from [ c ];
 
-		float keep = color_get ( pixel, rgb ) ? base::clamp ( ( luma_of ( rgb ) - job.level ) / base::most ( 1.0f - job.level, 0.0001f ), 0.0f, 1.0f ) : 0.0f;
+			float keep = color_get ( pixel, rgb ) ? base::clamp ( ( luma_of ( rgb ) - job.level ) / base::most ( 1.0f - job.level, 0.0001f ), 0.0f, 1.0f ) : 0.0f;
 
-		for ( int32_t c = 0; c < 4; c++ )
-			pixel [ c ] *= keep;
+			for ( int32_t c = 0; c < 4; c++ )
+				pixel [ c ] *= keep;
+		}
 	}
 }
 
@@ -103,29 +105,70 @@ void fx::glow_add_rows ( void* context, int32_t first, int32_t last ) {
 	glow_job& job = *static_cast < glow_job* > ( context );
 	int32_t width = job.picture->width;
 
-	for ( int32_t i = first * width; i < last * width; i++ ) {
-		float* pixel = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
-		const float* light = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
-		float alpha = base::least ( pixel [ 3 ] + light [ 3 ] * job.strength, 1.0f );
+	for ( int32_t y = job.y0 + first; y < job.y0 + last; y++ ) {
+		for ( int32_t i = y * width + job.x0; i < y * width + job.x1; i++ ) {
+			float* pixel = job.picture->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+			const float* light = job.bright->rgba.data ( ) + static_cast < int64_t > ( i ) * 4;
+			float alpha = base::least ( pixel [ 3 ] + light [ 3 ] * job.strength, 1.0f );
 
-		for ( int32_t c = 0; c < 3; c++ )
-			pixel [ c ] = base::least ( pixel [ c ] + light [ c ] * job.strength, alpha );
+			for ( int32_t c = 0; c < 3; c++ )
+				pixel [ c ] = base::least ( pixel [ c ] + light [ c ] * job.strength, alpha );
 
-		pixel [ 3 ] = alpha;
+			pixel [ 3 ] = alpha;
+		}
 	}
 }
 
 void fx::glow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
 	glow_job job;
+	draw::canvas& bright = glow_now.bright;
+	const draw::box* within = extent_within ( );
+	draw::box inside;
+	draw::box wrote;
 
+	inside.whole = true;
+
+	if ( within )
+		inside = *within;
+
+	draw::box_fit ( inside, picture.width, picture.height );
+
+	bool kept = within && bright.width == picture.width && bright.height == picture.height && !glow_now.used.whole;
+
+	draw::canvas_size ( bright, picture.width, picture.height );
+
+	if ( kept )
+		draw::canvas_wipe ( bright, glow_now.used );
+	else if ( within )
+		base::fill ( bright.rgba.data ( ), 0, static_cast < size_t > ( bright.rgba.count ( ) ) * sizeof ( float ) );
+
+	glow_now.used = draw::box { };
+	glow_now.used.whole = !within;
 	job.picture = &picture;
-	job.bright = &glow_now.bright;
+	job.bright = &bright;
 	job.level = values [ 0 ] [ 0 ] / 100.0f;
 	job.strength = values [ 2 ] [ 0 ] / 100.0f;
-	draw::canvas_size ( glow_now.bright, picture.width, picture.height );
-	host::share_rows ( glow_pick_rows, &job, picture.height );
-	blur_canvas ( glow_now.bright, values [ 1 ] [ 0 ], values [ 1 ] [ 0 ] );
-	host::share_rows ( glow_add_rows, &job, picture.height );
+	job.x0 = inside.x0;
+	job.x1 = inside.x1;
+	job.y0 = inside.y0;
+
+	if ( inside.y1 > inside.y0 && inside.x1 > inside.x0 )
+		host::share_rows ( glow_pick_rows, &job, inside.y1 - inside.y0 );
+
+	blur_canvas ( bright, values [ 1 ] [ 0 ], values [ 1 ] [ 0 ], within, &wrote );
+	draw::box_join ( inside, wrote );
+	draw::box_fit ( inside, picture.width, picture.height );
+	job.x0 = inside.x0;
+	job.x1 = inside.x1;
+	job.y0 = inside.y0;
+
+	if ( inside.y1 > inside.y0 && inside.x1 > inside.x0 )
+		host::share_rows ( glow_add_rows, &job, inside.y1 - inside.y0 );
+
+	if ( within )
+		glow_now.used = inside;
+
+	extent_tell ( wrote.x0, wrote.y0, wrote.x1, wrote.y1 );
 }
 
 void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
@@ -142,16 +185,25 @@ void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] 
 	int32_t right = -1;
 	int32_t top = height;
 	int32_t bottom = -1;
+	draw::box inside;
 
-	for ( int32_t y = 0; y < height; y++ ) {
+	inside.whole = true;
+
+	if ( extent_within ( ) )
+		inside = *extent_within ( );
+
+	draw::box_fit ( inside, width, height );
+	extent_tell ( 0, 0, 0, 0 );
+
+	for ( int32_t y = inside.y0; y < inside.y1; y++ ) {
 		const float* row = picture.rgba.data ( ) + static_cast < int64_t > ( y ) * width * 4;
-		int32_t low = 0;
-		int32_t high = width - 1;
+		int32_t low = inside.x0;
+		int32_t high = inside.x1 - 1;
 
-		while ( low < width && row [ low * 4 + 3 ] == 0.0f )
+		while ( low < inside.x1 && row [ low * 4 + 3 ] == 0.0f )
 			low++;
 
-		if ( low == width )
+		if ( low == inside.x1 )
 			continue;
 
 		while ( row [ high * 4 + 3 ] == 0.0f )
@@ -187,6 +239,7 @@ void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] 
 	shadow_now.x1 = base::least ( fill_x1 + pad, width );
 	shadow_now.y0 = base::most ( fill_y0 - pad, 0 );
 	shadow_now.y1 = base::least ( fill_y1 + pad, height );
+	extent_tell ( shadow_now.x0, shadow_now.y0, shadow_now.x1, shadow_now.y1 );
 
 	for ( int32_t y = fill_y0; y < fill_y1; y++ )
 		for ( int32_t x = fill_x0; x < fill_x1; x++ )
@@ -195,7 +248,10 @@ void fx::drop_shadow ( draw::canvas& picture, const float values [ param_room ] 
 	if ( fill_x1 <= fill_x0 || fill_y1 <= fill_y0 )
 		return;
 
-	blur_canvas ( shade, values [ 4 ] [ 0 ], values [ 4 ] [ 0 ] );
+	draw::box filled;
+
+	draw::box_add ( filled, fill_x0, fill_y0, fill_x1, fill_y1 );
+	blur_canvas ( shade, values [ 4 ] [ 0 ], values [ 4 ] [ 0 ], &filled );
 
 	for ( int32_t y = shadow_now.y0; y < shadow_now.y1; y++ ) {
 		for ( int32_t x = shadow_now.x0; x < shadow_now.x1; x++ ) {

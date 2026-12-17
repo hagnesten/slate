@@ -462,7 +462,33 @@ bool comp::text_pieced ( const layer& which ) {
 	return which.kind == layer_kind::TEXT && ( layer_property ( which, "char_opacity" ) || layer_property ( which, "char_fill" ) );
 }
 
-void comp::text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed ) {
+void comp::cover_ink ( const draw::cover& covered, draw::box& ink ) {
+	draw::box_add ( ink, covered.x, covered.y, covered.x + covered.width, covered.y + covered.height );
+}
+
+int32_t comp::compose_slot ( const draw::canvas& picture ) {
+	for ( int32_t i = 0; i < 16; i++ )
+		if ( &picture == &compose_now.pictures [ i ] )
+			return i;
+
+	return -1;
+}
+
+void comp::layer_inked ( const draw::canvas& picture, int32_t slot, const draw::box& mark, draw::box* ink ) {
+	if ( slot >= 0 ) {
+		compose_trace& trace = compose_now.traces [ slot ];
+
+		trace.data = picture.rgba.data ( );
+		trace.width = picture.width;
+		trace.height = picture.height;
+		trace.ink = mark;
+	}
+
+	if ( ink )
+		*ink = mark;
+}
+
+void comp::text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed, draw::box& ink ) {
 	letters_style style;
 	draw::outline letters;
 	base::list < int32_t > ends;
@@ -513,14 +539,17 @@ void comp::text_letters_draw ( const composition& in, const layer& which, double
 		if ( which.caption && !edge.ends.empty ( ) ) {
 			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
 			draw::canvas_cover ( picture, covered, line, 1.0f, draw::blend_mode::NORMAL, seed );
+			cover_ink ( covered, ink );
 		}
 
 		draw::outline_cover ( part, picture.width, picture.height, covered );
 		draw::canvas_cover ( picture, covered, color, 1.0f, draw::blend_mode::NORMAL, seed );
+		cover_ink ( covered, ink );
 
 		if ( !which.caption && !edge.ends.empty ( ) ) {
 			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
 			draw::canvas_cover ( picture, covered, line, 1.0f, draw::blend_mode::NORMAL, seed );
+			cover_ink ( covered, ink );
 		}
 	}
 }
@@ -947,11 +976,13 @@ bool comp::layer_fetch_words ( const void* from, int32_t id, double time, char* 
 	return true;
 }
 
-void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto ) {
+void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto, draw::box* ink ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
 	uint32_t seed = static_cast < uint32_t > ( which.id );
 	bool framed = layer_flat_now && flat_frame_now.on;
+	int32_t slot = compose_slot ( picture );
+	draw::box mark;
 
 	if ( framed )
 		place = draw::affine_join ( draw::affine_scale ( flat_frame_now.scale, flat_frame_now.scale ), draw::affine_join ( draw::affine_move ( -flat_frame_now.origin [ 0 ], -flat_frame_now.origin [ 1 ] ), place ) );
@@ -960,10 +991,19 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	host::stage_begin ( host::stage::DRAW );
 	draw::canvas_size ( picture, framed ? flat_frame_now.width : compose_size ( in.width, depth ), framed ? flat_frame_now.height : compose_size ( in.height, depth ) );
-	draw::canvas_clear ( picture, clear );
+
+	bool traced = slot >= 0 && compose_now.traces [ slot ].data == picture.rgba.data ( ) && compose_now.traces [ slot ].width == picture.width && compose_now.traces [ slot ].height == picture.height && !compose_now.traces [ slot ].ink.whole;
+
+	if ( traced )
+		draw::canvas_wipe ( picture, compose_now.traces [ slot ].ink );
+	else
+		draw::canvas_clear ( picture, clear );
+
+	if ( slot >= 0 )
+		compose_now.traces [ slot ].data = nullptr;
 
 	if ( text_pieced ( which ) ) {
-		text_letters_draw ( in, which, time, place, picture, seed );
+		text_letters_draw ( in, which, time, place, picture, seed, mark );
 	} else if ( layer_vector ( which ) || which.kind == layer_kind::ADJUSTMENT ) {
 		draw::outline shape;
 		draw::outline edge;
@@ -974,6 +1014,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 		if ( !layer_outline ( in, which, time, shape ) ) {
 			host::stage_end ( );
+			layer_inked ( picture, slot, mark, ink );
 
 			return;
 		}
@@ -990,6 +1031,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		if ( which.caption ) {
 			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
 			draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+			cover_ink ( covered, mark );
 		}
 
 		if ( which.parts.empty ( ) )
@@ -1001,11 +1043,15 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 			draw::cover_harden ( covered );
 
 		draw::canvas_cover ( picture, covered, fill, 1.0f, draw::blend_mode::NORMAL, seed );
+		cover_ink ( covered, mark );
 
 		if ( !which.caption ) {
 			draw::outline_cover_union ( edge, picture.width, picture.height, covered );
 			draw::canvas_cover ( picture, covered, stroke, 1.0f, draw::blend_mode::NORMAL, seed );
+			cover_ink ( covered, mark );
 		}
+	} else {
+		mark.whole = true;
 	}
 
 	if ( which.kind == layer_kind::FOOTAGE ) {
@@ -1096,11 +1142,15 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 	if ( !which.masks.empty ( ) )
 		layer_masks ( *inner, time, place, picture );
 
-	if ( !which.fills.empty ( ) )
+	if ( !which.fills.empty ( ) ) {
 		layer_fills ( in, which, time, place, picture, depth );
+		mark.whole = true;
+	}
 
-	if ( which.cutout.on )
+	if ( which.cutout.on ) {
 		roto_apply ( which.cutout, time, in.rate, picture );
+		mark.whole = true;
+	}
 
 	int32_t last = upto < 0 ? which.effects.count ( ) : base::least ( upto, which.effects.count ( ) );
 
@@ -1120,16 +1170,24 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_setting = layer_fetch_setting;
 		start.fetch_words = layer_fetch_words;
 		start.from = &fetching;
+		fx::extent_offer ( mark );
 		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
+
+		if ( !fx::extent_result ( mark ) )
+			mark.whole = true;
 	}
 
 	host::stage_end ( );
 
 	if ( upto >= 0 ) {
 		host::stage_end ( );
+		layer_inked ( picture, slot, mark, ink );
 
 		return;
 	}
+
+	if ( !which.strokes.empty ( ) || !which.pins.empty ( ) || ( which.deep && !layer_flat_now ) )
+		mark.whole = true;
 
 	if ( !which.strokes.empty ( ) ) {
 		draw::canvas painted;
@@ -1153,6 +1211,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		layer_depth ( in, which, time, picture );
 
 	host::stage_end ( );
+	layer_inked ( picture, slot, mark, ink );
 }
 
 void comp::layer_depth ( const composition& in, const layer& which, double time, draw::canvas& picture ) {
@@ -1426,8 +1485,10 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		return i;
 	}
 
+	draw::box ink;
+
 	draw::place_now.rough = each.draft;
-	layer_picture ( in, each, time, picture, depth );
+	layer_picture ( in, each, time, picture, depth, -1, &ink );
 	draw::place_now.rough = false;
 
 	if ( each.preserve ) {
@@ -1435,7 +1496,7 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		compose_preserving ( out, picture, opacity, mode, seed );
 	} else if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
 		draw::gpu_settle ( out );
-		draw::canvas_merge ( out, picture, opacity, mode, seed );
+		draw::canvas_merge ( out, picture, opacity, mode, seed, &ink );
 	}
 
 	return i;
@@ -1486,6 +1547,7 @@ void comp::compose_frame ( const composition& in, double time, draw::canvas& out
 		draw::region_now.on = false;
 
 	draw::canvas_size ( out, compose_size ( in.width, depth ), compose_size ( in.height, depth ) );
+
 	draw::canvas_clear ( out, backdrop ? in.background : clear );
 
 	bool resident = depth == 0 && fx::shading_now.device == fx::render_device::GPU && host::gpu_now.ready;

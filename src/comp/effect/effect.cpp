@@ -28,12 +28,21 @@ comp::property* comp::effect_property ( effect& in, const char* name ) {
 }
 
 void comp::effect_apply ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start, float scale ) {
+	fx::extent_enter ( );
+	effect_run ( which, time, seed, picture, start, scale );
+	fx::extent_leave ( );
+}
+
+void comp::effect_run ( const effect& which, double time, uint32_t seed, draw::canvas& picture, const fx::context& start, float scale ) {
 	const fx::kind* known = fx::catalog_find ( which.kind.get ( ) );
 	float values [ fx::param_room ] [ 4 ] = { };
 	fx::context when = start;
 
-	if ( !known || !which.on )
+	if ( !known || !which.on ) {
+		fx::extent_tell ( 0, 0, 0, 0 );
+
 		return;
+	}
 
 	for ( int32_t i = 0; i < known->param_count; i++ ) {
 		const fx::param& wanted = known->params [ i ];

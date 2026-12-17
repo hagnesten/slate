@@ -10,6 +10,14 @@ namespace draw {
 		base::list < float > rgba;
 	};
 
+	struct box {
+		bool whole = false;
+		int32_t x0 = 0;
+		int32_t y0 = 0;
+		int32_t x1 = 0;
+		int32_t y1 = 0;
+	};
+
 	struct tone_table {
 		uint8_t encode [ 4097 ] = { };
 		bool ready = false;
@@ -85,7 +93,21 @@ namespace draw {
 
 	void canvas_fill_rows ( void* context, int32_t first, int32_t last );
 
+	void clear_value ( const float* encoded_rgba, float* out );
+
+	void canvas_flood ( canvas& target, const float* value );
+
 	void canvas_clear ( canvas& target, const float* encoded_rgba );
+
+	bool box_empty ( const box& which );
+
+	void box_add ( box& into, int32_t x0, int32_t y0, int32_t x1, int32_t y1 );
+
+	void box_join ( box& into, const box& other );
+
+	void box_fit ( box& which, int32_t width, int32_t height );
+
+	void canvas_wipe ( canvas& target, const box& inside );
 
 	float quad_cover ( const affine& inverse, float width, float height, int32_t px, int32_t py );
 

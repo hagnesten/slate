@@ -3,6 +3,7 @@
 #include "media/color/spaces/spaces.h"
 #include "base/matrix/matrix.h"
 #include "base/math/math.h"
+#include "base/memory/memory.h"
 #include "host/threads/threads.h"
 
 draw::tone_table draw::tone_shared;
@@ -49,20 +50,91 @@ void draw::canvas_size ( canvas& target, int32_t width, int32_t height ) {
 	target.rgba.resize ( width * height * 4 );
 }
 
-void draw::canvas_clear ( canvas& target, const float* encoded_rgba ) {
+void draw::clear_value ( const float* encoded_rgba, float* out ) {
 	float alpha = base::clamp ( encoded_rgba [ 3 ], 0.0f, 1.0f );
 	float linear [ 3 ];
 
 	working_color ( encoded_rgba, linear );
+	out [ 0 ] = linear [ 0 ] * alpha;
+	out [ 1 ] = linear [ 1 ] * alpha;
+	out [ 2 ] = linear [ 2 ] * alpha;
+	out [ 3 ] = alpha;
+}
 
+void draw::canvas_flood ( canvas& target, const float* value ) {
 	canvas_fill_job job;
 
 	job.target = &target;
-	job.value [ 0 ] = linear [ 0 ] * alpha;
-	job.value [ 1 ] = linear [ 1 ] * alpha;
-	job.value [ 2 ] = linear [ 2 ] * alpha;
-	job.value [ 3 ] = alpha;
+	job.value [ 0 ] = value [ 0 ];
+	job.value [ 1 ] = value [ 1 ];
+	job.value [ 2 ] = value [ 2 ];
+	job.value [ 3 ] = value [ 3 ];
 	host::share_rows ( canvas_fill_rows, &job, target.height );
+}
+
+void draw::canvas_clear ( canvas& target, const float* encoded_rgba ) {
+	float value [ 4 ];
+
+	clear_value ( encoded_rgba, value );
+	canvas_flood ( target, value );
+}
+
+bool draw::box_empty ( const box& which ) {
+	return !which.whole && ( which.x1 <= which.x0 || which.y1 <= which.y0 );
+}
+
+void draw::box_add ( box& into, int32_t x0, int32_t y0, int32_t x1, int32_t y1 ) {
+	if ( into.whole || x1 <= x0 || y1 <= y0 )
+		return;
+
+	if ( box_empty ( into ) ) {
+		into.x0 = x0;
+		into.y0 = y0;
+		into.x1 = x1;
+		into.y1 = y1;
+
+		return;
+	}
+
+	into.x0 = base::least ( into.x0, x0 );
+	into.y0 = base::least ( into.y0, y0 );
+	into.x1 = base::most ( into.x1, x1 );
+	into.y1 = base::most ( into.y1, y1 );
+}
+
+void draw::box_join ( box& into, const box& other ) {
+	if ( other.whole )
+		into.whole = true;
+	else
+		box_add ( into, other.x0, other.y0, other.x1, other.y1 );
+}
+
+void draw::box_fit ( box& which, int32_t width, int32_t height ) {
+	if ( which.whole ) {
+		which.x0 = 0;
+		which.y0 = 0;
+		which.x1 = width;
+		which.y1 = height;
+
+		return;
+	}
+
+	which.x0 = base::clamp ( which.x0, 0, width );
+	which.y0 = base::clamp ( which.y0, 0, height );
+	which.x1 = base::clamp ( which.x1, which.x0, width );
+	which.y1 = base::clamp ( which.y1, which.y0, height );
+}
+
+void draw::canvas_wipe ( canvas& target, const box& inside ) {
+	box fitted = inside;
+
+	box_fit ( fitted, target.width, target.height );
+
+	if ( fitted.x1 <= fitted.x0 )
+		return;
+
+	for ( int32_t y = fitted.y0; y < fitted.y1; y++ )
+		base::fill ( target.rgba.data ( ) + ( static_cast < int64_t > ( y ) * target.width + fitted.x0 ) * 4, 0, static_cast < size_t > ( fitted.x1 - fitted.x0 ) * 4 * sizeof ( float ) );
 }
 
 void draw::canvas_fill_rows ( void* context, int32_t first, int32_t last ) {

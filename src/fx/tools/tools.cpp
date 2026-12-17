@@ -119,7 +119,7 @@ void fx::blur_bounds ( void* context, int32_t first, int32_t last ) {
 	blur_job& job = *static_cast < blur_job* > ( context );
 
 	for ( int32_t y = first; y < last; y++ ) {
-		const float* row = job.from + static_cast < int64_t > ( y ) * job.width * 4;
+		const float* row = job.from + static_cast < int64_t > ( y ) * job.pitch * 4;
 		int32_t count = job.width * 4;
 		int32_t low = 0;
 		int32_t high = count - 1;
@@ -162,7 +162,7 @@ void fx::blur_bounds ( void* context, int32_t first, int32_t last ) {
 	}
 }
 
-void fx::blur_canvas ( draw::canvas& picture, float radius_x, float radius_y ) {
+void fx::blur_canvas ( draw::canvas& picture, float radius_x, float radius_y, const draw::box* within, draw::box* wrote ) {
 	int32_t width = picture.width;
 	int32_t height = picture.height;
 	int32_t reach_x = static_cast < int32_t > ( radius_x * 0.6f + 0.5f );
@@ -171,41 +171,62 @@ void fx::blur_canvas ( draw::canvas& picture, float radius_x, float radius_y ) {
 	reach_x = reach_x < 0 ? 0 : reach_x;
 	reach_y = reach_y < 0 ? 0 : reach_y;
 
+	if ( wrote )
+		*wrote = draw::box { };
+
 	if ( width < 1 || height < 1 || ( reach_x < 1 && reach_y < 1 ) )
 		return;
 
 	blur_job job;
+	draw::box seen;
 	int32_t left = width;
 	int32_t right = -1;
 	int32_t top = height;
 	int32_t bottom = -1;
 
-	job.from = picture.rgba.data ( );
-	job.width = width;
-	job.height = height;
+	seen.whole = true;
+
+	if ( within )
+		seen = *within;
+
+	draw::box_fit ( seen, width, height );
+
+	if ( seen.x1 <= seen.x0 || seen.y1 <= seen.y0 )
+		return;
+
+	job.from = picture.rgba.data ( ) + static_cast < int64_t > ( seen.y0 ) * width * 4 + static_cast < int64_t > ( seen.x0 ) * 4;
+	job.width = seen.x1 - seen.x0;
+	job.pitch = width;
 	blur_now.lows.resize ( height );
 	blur_now.highs.resize ( height );
 	job.lows = blur_now.lows.data ( );
 	job.highs = blur_now.highs.data ( );
-	host::share_rows ( blur_bounds, &job, height );
+	host::share_rows ( blur_bounds, &job, seen.y1 - seen.y0 );
 
-	for ( int32_t y = 0; y < height; y++ ) {
+	for ( int32_t y = 0; y < seen.y1 - seen.y0; y++ ) {
 		if ( job.lows [ y ] < 0 )
 			continue;
 
-		left = base::least ( left, job.lows [ y ] );
-		right = base::most ( right, job.highs [ y ] );
-		top = base::least ( top, y );
-		bottom = y;
+		left = base::least ( left, job.lows [ y ] + seen.x0 );
+		right = base::most ( right, job.highs [ y ] + seen.x0 );
+		top = base::least ( top, y + seen.y0 );
+		bottom = y + seen.y0;
 	}
 
 	if ( right < 0 )
 		return;
 
+	job.from = picture.rgba.data ( );
+	job.width = width;
+	job.height = height;
+
 	job.x0 = base::most ( left - reach_x * 3 - 1, 0 );
 	job.x1 = base::least ( right + reach_x * 3 + 2, width );
 	job.y0 = base::most ( top - reach_y * 3 - 1, 0 );
 	job.y1 = base::least ( bottom + reach_y * 3 + 2, height );
+
+	if ( wrote )
+		draw::box_add ( *wrote, job.x0, job.y0, job.x1, job.y1 );
 
 	if ( blur_now.spare.count ( ) < width * height * 4 )
 		blur_now.spare.resize ( width * height * 4 );
@@ -236,6 +257,13 @@ void fx::blur_canvas ( draw::canvas& picture, float radius_x, float radius_y ) {
 	if ( here != picture.rgba.data ( ) )
 		for ( int32_t y = job.y0; y < job.y1; y++ )
 			base::copy ( picture.rgba.data ( ) + ( static_cast < int64_t > ( y ) * width + job.x0 ) * 4, here + ( static_cast < int64_t > ( y ) * width + job.x0 ) * 4, static_cast < size_t > ( job.x1 - job.x0 ) * 4 * sizeof ( float ) );
+}
+
+void fx::blur_inked ( draw::canvas& picture, float radius_x, float radius_y ) {
+	draw::box wrote;
+
+	blur_canvas ( picture, radius_x, radius_y, extent_within ( ), &wrote );
+	extent_tell ( wrote.x0, wrote.y0, wrote.x1, wrote.y1 );
 }
 
 void fx::blur_across ( void* context, int32_t first, int32_t last ) {

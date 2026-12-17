@@ -12,9 +12,17 @@ namespace comp {
 
 	constexpr float compose_collapse_most = 4.0f;
 
+	struct compose_trace {
+		const float* data = nullptr;
+		int32_t width = 0;
+		int32_t height = 0;
+		draw::box ink;
+	};
+
 	struct compose_state {
 		draw::canvas pictures [ 16 ];
 		draw::cover covers [ 16 ];
+		compose_trace traces [ 16 ];
 		float draft = 1.0f;
 		float scales [ compose_scale_room ] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 	};
@@ -80,7 +88,13 @@ namespace comp {
 
 	void text_words ( const composition& in, const layer& which, double time, base::text& out );
 
-	void text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed );
+	void text_letters_draw ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, uint32_t seed, draw::box& ink );
+
+	void cover_ink ( const draw::cover& covered, draw::box& ink );
+
+	int32_t compose_slot ( const draw::canvas& picture );
+
+	void layer_inked ( const draw::canvas& picture, int32_t slot, const draw::box& mark, draw::box* ink );
 
 	bool layer_vector ( const layer& which );
 
@@ -98,7 +112,7 @@ namespace comp {
 
 	void layer_fills ( const composition& in, const layer& which, double time, const draw::affine& place, draw::canvas& picture, int32_t depth );
 
-	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1 );
+	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1, draw::box* ink = nullptr );
 
 	void compose_preserving ( draw::canvas& out, draw::canvas& picture, float opacity, draw::blend_mode mode, uint32_t seed );
 

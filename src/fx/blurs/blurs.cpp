@@ -3,11 +3,11 @@
 #include "base/math/math.h"
 
 void fx::gaussian_blur ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
-	blur_canvas ( picture, values [ 0 ] [ 0 ], values [ 0 ] [ 0 ] );
+	blur_inked ( picture, values [ 0 ] [ 0 ], values [ 0 ] [ 0 ] );
 }
 
 void fx::box_blur ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {
-	blur_canvas ( picture, values [ 0 ] [ 0 ], values [ 1 ] [ 0 ] );
+	blur_inked ( picture, values [ 0 ] [ 0 ], values [ 1 ] [ 0 ] );
 }
 
 void fx::directional_blur ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when ) {

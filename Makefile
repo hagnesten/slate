@@ -193,6 +193,7 @@ SOURCES = \
 	src/fx/distort_shaders/distort_shaders.cpp \
 	src/fx/extra_shaders/extra_shaders.cpp \
 	src/fx/extras/extras.cpp \
+	src/fx/extent/extent.cpp \
 	src/fx/final_shaders/final_shaders.cpp \
 	src/fx/finals/finals.cpp \
 	src/fx/finish_shaders/finish_shaders.cpp \
@@ -803,6 +804,7 @@ HEADERS = \
 	src/fx/distort_shaders/distort_shaders.h \
 	src/fx/extra_shaders/extra_shaders.h \
 	src/fx/extras/extras.h \
+	src/fx/extent/extent.h \
 	src/fx/final_shaders/final_shaders.h \
 	src/fx/finals/finals.h \
 	src/fx/finish_shaders/finish_shaders.h \

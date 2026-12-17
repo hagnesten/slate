@@ -95,7 +95,7 @@ namespace draw {
 
 	void cover_rows ( void* context, int32_t first, int32_t last );
 
-	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed );
+	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed, const box* ink = nullptr );
 
 	void canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed );
 

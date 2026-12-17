@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/canvas/canvas.h"
+#include "fx/extent/extent.h"
 
 namespace fx {
 	struct tone_tables {
@@ -14,6 +15,7 @@ namespace fx {
 		float* to = nullptr;
 		int32_t width = 0;
 		int32_t height = 0;
+		int32_t pitch = 0;
 		int32_t reach = 0;
 		int32_t x0 = 0;
 		int32_t x1 = 0;
@@ -55,7 +57,9 @@ namespace fx {
 
 	void blur_down ( void* context, int32_t first, int32_t last );
 
-	void blur_canvas ( draw::canvas& picture, float radius_x, float radius_y );
+	void blur_canvas ( draw::canvas& picture, float radius_x, float radius_y, const draw::box* within = nullptr, draw::box* wrote = nullptr );
+
+	void blur_inked ( draw::canvas& picture, float radius_x, float radius_y );
 
 	void copy_canvas ( const draw::canvas& from, draw::canvas& out );
 

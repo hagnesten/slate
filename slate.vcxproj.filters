@@ -493,6 +493,9 @@
     <Filter Include="src\fx\extras">
       <UniqueIdentifier>{815EE038-9617-4DA3-B1EC-1AEF0770F140}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\extent">
+      <UniqueIdentifier>{6C602005-1080-47FD-9B12-8A31B1E77055}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\final_shaders">
       <UniqueIdentifier>{0C627A4B-8965-4976-AF07-E9C36AA12EB3}</UniqueIdentifier>
     </Filter>
@@ -2511,6 +2514,9 @@
     <ClCompile Include="src\fx\extras\extras.cpp">
       <Filter>src\fx\extras</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\extent\extent.cpp">
+      <Filter>src\fx\extent</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\final_shaders\final_shaders.cpp">
       <Filter>src\fx\final_shaders</Filter>
     </ClCompile>
@@ -4334,6 +4340,9 @@
     </ClInclude>
     <ClInclude Include="src\fx\extras\extras.h">
       <Filter>src\fx\extras</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\extent\extent.h">
+      <Filter>src\fx\extent</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\final_shaders\final_shaders.h">
       <Filter>src\fx\final_shaders</Filter>

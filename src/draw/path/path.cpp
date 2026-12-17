@@ -646,11 +646,18 @@ void draw::outline_cover_union ( const outline& from, int32_t width, int32_t hei
 	}
 }
 
-void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed ) {
+void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed, const box* ink ) {
 	int32_t y0 = 0;
 	int32_t y1 = base::least ( target.height, from.height );
 	int32_t x0 = 0;
 	int32_t x1 = base::least ( target.width, from.width );
+
+	if ( ink && !ink->whole ) {
+		x0 = base::most ( x0, ink->x0 );
+		y0 = base::most ( y0, ink->y0 );
+		x1 = base::least ( x1, ink->x1 );
+		y1 = base::least ( y1, ink->y1 );
+	}
 
 	region_rows ( target, y0, y1 );
 	region_columns ( target, x0, x1 );
