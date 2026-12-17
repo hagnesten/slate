@@ -11,10 +11,12 @@
 #include "script/py_modules/py_hashing/py_hashing.h"
 #include "script/py_modules/py_binary/py_binary.h"
 #include "script/py_modules/py_platform/py_platform.h"
+#include "script/py_modules/py_dates/py_dates.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 23 ] = {
+	const py_module_source known [ 24 ] = {
+		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
 		{ "os", "posixpath,ntpath", py_os_source },

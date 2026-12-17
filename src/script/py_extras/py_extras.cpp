@@ -234,6 +234,87 @@ bool script::py_hash_value ( machine& m, const value& one, int64_t& out ) {
 	return vm_raise ( m, "TypeError", text.get ( ) );
 }
 
+bool script::py_holds_instance ( const value& one ) {
+	if ( one.type == kind::INSTANCE )
+		return true;
+
+	if ( one.type == kind::LIST && one.ref->frozen )
+		for ( const value& each : one.ref->items )
+			if ( py_holds_instance ( each ) )
+				return true;
+
+	return false;
+}
+
+bool script::py_key_equal ( machine& m, const value& a, const value& b, bool& out ) {
+	if ( a.type == kind::INSTANCE || b.type == kind::INSTANCE ) {
+		value got;
+		bool handled = false;
+
+		if ( !py_binary_dunder ( m, op::EQUAL, a, b, got, handled ) )
+			return false;
+
+		out = handled ? truthy ( got ) : a.ref == b.ref;
+
+		return true;
+	}
+
+	if ( a.type == kind::LIST && b.type == kind::LIST && a.ref->frozen && b.ref->frozen ) {
+		out = a.ref->items.count ( ) == b.ref->items.count ( );
+
+		for ( int32_t i = 0; out && i < a.ref->items.count ( ); i++ )
+			if ( !py_key_equal ( m, a.ref->items [ i ], b.ref->items [ i ], out ) )
+				return false;
+
+		return true;
+	}
+
+	out = same ( a, b );
+
+	return true;
+}
+
+bool script::py_map_find ( machine& m, const object& map, const value& key, int32_t& out ) {
+	if ( !py_holds_instance ( key ) ) {
+		out = map_find ( map, key );
+
+		return true;
+	}
+
+	int64_t wanted = 0;
+
+	out = -1;
+
+	if ( !py_hash_value ( m, key, wanted ) )
+		return false;
+
+	for ( int32_t i = 0; i < map.keys.count ( ); i++ ) {
+		const value& each = map.keys [ i ];
+		int64_t hashed = 0;
+		bool equal = false;
+
+		if ( !py_holds_instance ( each ) )
+			continue;
+
+		if ( !py_hash_value ( m, each, hashed ) )
+			return false;
+
+		if ( hashed != wanted )
+			continue;
+
+		if ( !py_key_equal ( m, each, key, equal ) )
+			return false;
+
+		if ( equal ) {
+			out = i;
+
+			return true;
+		}
+	}
+
+	return true;
+}
+
 void script::py_names_of ( const value& one, base::list < value >& out ) {
 	if ( one.type == kind::INSTANCE ) {
 		for ( const value& key : one.ref->keys )

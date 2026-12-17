@@ -33,6 +33,8 @@ namespace proof {
 
 	bool python_reaches_the_system ( );
 
+	bool python_runs_datetime ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

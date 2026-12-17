@@ -1,4 +1,5 @@
 #include "script/py_set/py_set.h"
+#include "script/py_extras/py_extras.h"
 #include "base/strings/strings.h"
 
 script::value script::py_set_make ( heap& memory, bool frozen ) {
@@ -30,10 +31,12 @@ bool script::py_hashable ( machine& m, const value& item ) {
 }
 
 bool script::py_set_add ( machine& m, object& into, const value& item ) {
-	if ( !py_hashable ( m, item ) )
+	int32_t at = -1;
+
+	if ( !py_hashable ( m, item ) || !py_map_find ( m, into, item, at ) )
 		return false;
 
-	if ( map_find ( into, item ) < 0 )
+	if ( at < 0 )
 		map_put ( into, item, make_none ( ) );
 
 	return true;

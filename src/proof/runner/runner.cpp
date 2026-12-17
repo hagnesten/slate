@@ -244,6 +244,7 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_hashlib", python_runs_hashlib },
 	{ "python_packs_and_encodes", python_packs_and_encodes },
 	{ "python_reaches_the_system", python_reaches_the_system },
+	{ "python_runs_datetime", python_runs_datetime },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },

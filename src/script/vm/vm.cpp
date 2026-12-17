@@ -10,6 +10,7 @@
 #include "script/py_set/py_set.h"
 #include "script/py_bigint/py_bigint.h"
 #include "script/py_bytes/py_bytes.h"
+#include "script/py_extras/py_extras.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -292,10 +293,44 @@ bool script::vm_unary ( machine& m, op how, const value& one, value& out ) {
 	if ( m.dialect == style::JAVASCRIPT )
 		return js_unary ( m, how, one, out );
 
-	if ( how == op::NOT ) {
+	if ( how == op::NOT && !( m.dialect == style::PYTHON && one.type == kind::INSTANCE ) ) {
 		out = make_bool ( !truthy ( one ) );
 
 		return true;
+	}
+
+	if ( m.dialect == style::PYTHON && one.type == kind::INSTANCE ) {
+		bool found = false;
+		const char* name = how == op::NEGATE ? "__neg__" : how == op::BIT_NOT ? "__invert__" : how == op::NOT ? "__bool__" : "__pos__";
+
+		if ( !py_dunder ( m, one, name, nullptr, 0, out, found ) )
+			return false;
+
+		if ( found && how == op::NOT ) {
+			out = make_bool ( !truthy ( out ) );
+
+			return true;
+		}
+
+		if ( found )
+			return true;
+
+		if ( how == op::NOT ) {
+			value length;
+
+			if ( !py_dunder ( m, one, "__len__", nullptr, 0, length, found ) )
+				return false;
+
+			out = make_bool ( found && !truthy ( length ) );
+
+			return true;
+		}
+
+		base::writer text;
+
+		text.add ( "bad operand type for unary " ).add ( how == op::NEGATE ? "-" : how == op::BIT_NOT ? "~" : "+" ).add ( ": '" ).add ( type_name_in ( one, m.dialect ) ).add ( "'" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
 	if ( one.type == kind::BIG )
@@ -494,7 +529,12 @@ bool script::vm_contains ( machine& m, const value& where, const value& item, bo
 	}
 
 	if ( where.type == kind::MAP ) {
-		out = map_find ( *where.ref, item ) >= 0;
+		int32_t at = map_find ( *where.ref, item );
+
+		if ( m.dialect == style::PYTHON && !py_map_find ( m, *where.ref, item, at ) )
+			return false;
+
+		out = at >= 0;
 
 		return true;
 	}
@@ -826,6 +866,9 @@ bool script::vm_index ( machine& m, const value& from, const value& key, value& 
 	if ( from.type == kind::MAP ) {
 		int32_t at = map_find ( *from.ref, key );
 
+		if ( python && !py_map_find ( m, *from.ref, key, at ) )
+			return false;
+
 		if ( at < 0 && python ) {
 			base::writer text;
 
@@ -936,6 +979,20 @@ bool script::vm_set_index ( machine& m, value& into, const value& key, const val
 
 	if ( python && into.type == kind::BYTES )
 		return py_bytes_store ( m, into, key, item );
+
+	if ( into.type == kind::MAP && python && py_holds_instance ( key ) ) {
+		int32_t at = -1;
+
+		if ( !py_map_find ( m, *into.ref, key, at ) )
+			return false;
+
+		if ( at >= 0 )
+			into.ref->items [ at ] = item;
+		else
+			map_put ( *into.ref, key, item );
+
+		return true;
+	}
 
 	if ( into.type == kind::MAP ) {
 		if ( key.type != kind::TEXT && key.type != kind::INT && key.type != kind::BIG && key.type != kind::REAL && key.type != kind::BOOL && key.type != kind::NONE && !( key.type == kind::LIST && key.ref->frozen ) && !( value_is_set ( key ) && key.ref->frozen ) && !( key.type == kind::BYTES && key.ref->frozen ) ) {
@@ -1549,8 +1606,19 @@ bool script::vm_step ( machine& m ) {
 			break;
 		case code_op::JUMP_FALSE: {
 			int32_t target = stream [ now.pc++ ];
+			value tested = vm_pop ( m );
+			bool held = vm_truthy ( m, tested );
 
-			if ( !vm_truthy ( m, vm_pop ( m ) ) )
+			if ( m.dialect == style::PYTHON && tested.type == kind::INSTANCE ) {
+				value flipped;
+
+				if ( !vm_unary ( m, op::NOT, tested, flipped ) )
+					return false;
+
+				held = !flipped.flag;
+			}
+
+			if ( !held )
 				now.pc = target;
 
 			break;
@@ -1558,8 +1626,18 @@ bool script::vm_step ( machine& m ) {
 		case code_op::JUMP_FALSE_KEEP:
 		case code_op::JUMP_TRUE_KEEP: {
 			int32_t target = stream [ now.pc++ ];
+			bool held = vm_truthy ( m, vm_top ( m, 0 ) );
 
-			if ( vm_truthy ( m, vm_top ( m, 0 ) ) == ( what == code_op::JUMP_TRUE_KEEP ) )
+			if ( m.dialect == style::PYTHON && vm_top ( m, 0 ).type == kind::INSTANCE ) {
+				value flipped;
+
+				if ( !vm_unary ( m, op::NOT, vm_top ( m, 0 ), flipped ) )
+					return false;
+
+				held = !flipped.flag;
+			}
+
+			if ( held == ( what == code_op::JUMP_TRUE_KEEP ) )
 				now.pc = target;
 			else
 				m.stack.pop ( );

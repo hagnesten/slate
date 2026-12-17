@@ -562,6 +562,29 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 	char type = 0;
 	int32_t at = 0;
 
+	if ( one.type == kind::INSTANCE ) {
+		value given = make_text ( *m.memory, spec );
+		value made;
+		bool found = false;
+
+		if ( !py_dunder ( m, one, "__format__", &given, 1, made, found ) )
+			return false;
+
+		if ( found ) {
+			if ( made.type != kind::TEXT ) {
+				base::writer text;
+
+				text.add ( "__format__ must return a str, not " ).add ( type_name_in ( made, style::PYTHON ) );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			out.add ( made.ref->text.get ( ), made.ref->text.size );
+
+			return true;
+		}
+	}
+
 	if ( !spec [ 0 ] && py_has_objects ( one, 0 ) )
 		return py_show ( m, one, out, false );
 
@@ -3011,6 +3034,17 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			return true;
 		}
 		case py::BOOL:
+			if ( given.count > 0 && given.items [ 0 ].type == kind::INSTANCE ) {
+				value flipped;
+
+				if ( !vm_unary ( m, op::NOT, given.items [ 0 ], flipped ) )
+					return false;
+
+				out = make_bool ( !flipped.flag );
+
+				return true;
+			}
+
 			out = make_bool ( given.count > 0 && truthy ( given.items [ 0 ] ) );
 
 			return true;
@@ -3055,6 +3089,16 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 		case py::ABS:
 			if ( !py_need ( m, "abs", given, 1, 1 ) )
 				return false;
+
+			if ( given.items [ 0 ].type == kind::INSTANCE ) {
+				bool found = false;
+
+				if ( !py_dunder ( m, given.items [ 0 ], "__abs__", nullptr, 0, out, found ) )
+					return false;
+
+				if ( found )
+					return true;
+			}
 
 			if ( given.items [ 0 ].type == kind::BIG || ( given.items [ 0 ].type == kind::INT && given.items [ 0 ].whole == ( -9223372036854775807ll - 1 ) ) ) {
 				bool negative = false;
@@ -3485,6 +3529,19 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			value quotient;
 			value rest;
+
+			if ( given.items [ 0 ].type == kind::INSTANCE || given.items [ 1 ].type == kind::INSTANCE ) {
+				bool found = false;
+
+				if ( given.items [ 0 ].type == kind::INSTANCE && !py_dunder ( m, given.items [ 0 ], "__divmod__", &given.items [ 1 ], 1, out, found ) )
+					return false;
+
+				if ( !found && given.items [ 1 ].type == kind::INSTANCE && !py_dunder ( m, given.items [ 1 ], "__rdivmod__", &given.items [ 0 ], 1, out, found ) )
+					return false;
+
+				if ( found )
+					return true;
+			}
 
 			if ( !vm_binary ( m, op::FLOOR_DIVIDE, given.items [ 0 ], given.items [ 1 ], quotient ) || !vm_binary ( m, op::REMAINDER, given.items [ 0 ], given.items [ 1 ], rest ) )
 				return false;
