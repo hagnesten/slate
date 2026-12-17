@@ -19,6 +19,8 @@ namespace proof {
 
 	bool python_runs_builtins ( );
 
+	bool python_runs_standard_modules ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

@@ -493,6 +493,11 @@ SOURCES = \
 	src/script/py_text/py_text.cpp \
 	src/script/py_extras/py_extras.cpp \
 	src/script/py_modules/py_base/py_base.cpp \
+	src/script/py_modules/py_itertools/py_itertools.cpp \
+	src/script/py_modules/py_functools/py_functools.cpp \
+	src/script/py_modules/py_collections/py_collections.cpp \
+	src/script/py_modules/py_operator/py_operator.cpp \
+	src/script/py_modules/py_algorithms/py_algorithms.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1083,6 +1088,11 @@ HEADERS = \
 	src/script/py_text/py_text.h \
 	src/script/py_extras/py_extras.h \
 	src/script/py_modules/py_base/py_base.h \
+	src/script/py_modules/py_itertools/py_itertools.h \
+	src/script/py_modules/py_functools/py_functools.h \
+	src/script/py_modules/py_collections/py_collections.h \
+	src/script/py_modules/py_operator/py_operator.h \
+	src/script/py_modules/py_algorithms/py_algorithms.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

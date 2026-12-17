@@ -286,6 +286,15 @@ int32_t script::py_comprehension ( parser& from, int32_t element, int32_t value,
 	return made;
 }
 
+bool script::py_slice_target ( parser& from, int32_t target ) {
+	if ( target < 0 || from.out->nodes [ target ].kind != node_kind::CALL || from.out->nodes [ target ].kids.count ( ) != 5 )
+		return false;
+
+	int32_t head = from.out->nodes [ target ].kids [ 0 ];
+
+	return from.out->nodes [ head ].kind == node_kind::NAME && from.out->nodes [ head ].text.is ( "__slice__" );
+}
+
 bool script::py_comprehension_next ( parser& from ) {
 	return py_is_word ( from, "for" ) || ( py_is_word ( from, "async" ) && parser_peek ( from, 1 ).text.is ( "for" ) );
 }
@@ -2146,6 +2155,14 @@ int32_t script::py_simple ( parser& from ) {
 
 			if ( kind == node_kind::INDEX ) {
 				tree_kid ( *from.out, statement, py_call ( from, "__delete__", owner, key ) );
+			} else if ( py_slice_target ( from, target ) ) {
+				from.out->nodes [ from.out->nodes [ target ].kids [ 0 ] ].text = base::text ( "__delslice__" );
+				tree_kid ( *from.out, statement, target );
+			} else if ( kind == node_kind::MEMBER ) {
+				int32_t label = parser_node ( from, node_kind::TEXT );
+
+				from.out->nodes [ label ].text = from.out->nodes [ target ].text;
+				tree_kid ( *from.out, statement, py_call ( from, "delattr", from.out->nodes [ target ].kids [ 0 ], label ) );
 			} else if ( kind == node_kind::NAME ) {
 				int32_t assign = parser_node ( from, node_kind::ASSIGN );
 
@@ -2246,6 +2263,17 @@ int32_t script::py_simple ( parser& from ) {
 
 		if ( parser_is ( from, "=" ) )
 			targets.push ( value );
+	}
+
+	if ( targets.count ( ) == 1 && py_slice_target ( from, targets [ 0 ] ) ) {
+		int32_t call = targets [ 0 ];
+		int32_t statement = parser_node ( from, node_kind::EXPRESSION );
+
+		from.out->nodes [ from.out->nodes [ call ].kids [ 0 ] ].text = base::text ( "__setslice__" );
+		tree_kid ( *from.out, call, value );
+		tree_kid ( *from.out, statement, call );
+
+		return statement;
 	}
 
 	for ( int32_t target : targets ) {

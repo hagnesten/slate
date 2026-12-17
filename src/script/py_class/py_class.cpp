@@ -424,6 +424,20 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		return true;
 	}
 
+	if ( owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR ) {
+		bool known = false;
+		py which = py_method_find ( owner, name, known );
+
+		if ( known ) {
+			out = py_native ( *m.memory, which, name );
+			out.ref->bound = true;
+			out.ref->held = owner;
+			found = true;
+		}
+
+		return true;
+	}
+
 	if ( owner.type == kind::NATIVE && owner.ref->native >= py_base ) {
 		py kind_of = static_cast < py > ( owner.ref->native - py_base );
 		value sample = make_none ( );
@@ -467,6 +481,33 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 
 		found = true;
 		out = item.type == kind::FUNCTION && item.ref->role == py_role_class ? py_bind ( m, item, owner ) : item;
+
+		return true;
+	}
+
+	if ( owner.type == kind::FUNCTION ) {
+		int32_t at = name [ 0 ] != '\x01' ? map_find_text ( *owner.ref, name ) : -1;
+
+		if ( at >= 0 ) {
+			out = owner.ref->items [ at ];
+			found = true;
+		} else if ( base::equal ( name, "__name__" ) || base::equal ( name, "__qualname__" ) ) {
+			const char* full = owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "";
+			int32_t dot = -1;
+
+			for ( int32_t i = 0; full [ i ] && base::equal ( name, "__name__" ); i++ )
+				if ( full [ i ] == '.' )
+					dot = i;
+
+			out = make_text ( *m.memory, full + dot + 1 );
+			found = true;
+		} else if ( base::equal ( name, "__doc__" ) ) {
+			out = make_none ( );
+			found = true;
+		} else if ( base::equal ( name, "__module__" ) ) {
+			out = make_text ( *m.memory, "__main__" );
+			found = true;
+		}
 
 		return true;
 	}
@@ -528,7 +569,7 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 }
 
 bool script::py_attribute_set ( machine& m, const value& owner, const char* name, const value& item ) {
-	if ( owner.type == kind::CLASS ) {
+	if ( owner.type == kind::CLASS || owner.type == kind::FUNCTION ) {
 		map_put ( *m.memory, *owner.ref, name, item );
 
 		return true;

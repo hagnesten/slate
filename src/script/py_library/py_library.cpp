@@ -2,11 +2,26 @@
 #include "script/py_modules/py_async/py_async.h"
 #include "script/py_modules/py_asyncio/py_asyncio.h"
 #include "script/py_modules/py_base/py_base.h"
+#include "script/py_modules/py_itertools/py_itertools.h"
+#include "script/py_modules/py_functools/py_functools.h"
+#include "script/py_modules/py_collections/py_collections.h"
+#include "script/py_modules/py_operator/py_operator.h"
+#include "script/py_modules/py_algorithms/py_algorithms.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 1 ] = {
-		{ "asyncio", "", py_asyncio_source }
+	const py_module_source known [ 11 ] = {
+		{ "asyncio", "", py_asyncio_source },
+		{ "itertools", "", py_itertools_source },
+		{ "functools", "", py_functools_source },
+		{ "collections", "", py_collections_source },
+		{ "operator", "", py_operator_source },
+		{ "string", "", py_string_source },
+		{ "bisect", "", py_bisect_source },
+		{ "heapq", "", py_heapq_source },
+		{ "copy", "", py_copy_source },
+		{ "textwrap", "", py_textwrap_source },
+		{ "statistics", "", py_statistics_source }
 	};
 
 	for ( const py_module_source& each : known ) {

@@ -430,6 +430,119 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 
 			return vm_raise ( m, "EOFError", "EOF when reading a line" );
 		}
+		case py::SETSLICE:
+		case py::DELSLICE: {
+			bool setting = which == py::SETSLICE;
+
+			if ( given.count != ( setting ? 5 : 4 ) )
+				return vm_raise ( m, "TypeError", "bad slice" );
+
+			value seq = given.items [ 0 ];
+
+			if ( seq.type != kind::LIST || seq.ref->frozen ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( seq, style::PYTHON ) ).add ( setting ? "' object does not support item assignment" : "' object does not support item deletion" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			for ( int32_t i = 1; i < 4; i++ )
+				if ( given.items [ i ].type != kind::NONE && given.items [ i ].type != kind::INT )
+					return vm_raise ( m, "TypeError", "slice indices must be integers or None or have an __index__ method" );
+
+			base::list < value >& items = seq.ref->items;
+			int64_t size = items.count ( );
+			int64_t step = given.items [ 3 ].type == kind::INT ? given.items [ 3 ].whole : 1;
+
+			if ( step == 0 )
+				return vm_raise ( m, "ValueError", "slice step cannot be zero" );
+
+			int64_t start = step > 0 ? 0 : size - 1;
+			int64_t stop = step > 0 ? size : -1;
+
+			if ( given.items [ 1 ].type == kind::INT ) {
+				start = given.items [ 1 ].whole < 0 ? given.items [ 1 ].whole + size : given.items [ 1 ].whole;
+				start = step > 0 ? base::clamp ( start, 0ll, size ) : base::clamp ( start, -1ll, size - 1 );
+			}
+
+			if ( given.items [ 2 ].type == kind::INT ) {
+				stop = given.items [ 2 ].whole < 0 ? given.items [ 2 ].whole + size : given.items [ 2 ].whole;
+				stop = step > 0 ? base::clamp ( stop, 0ll, size ) : base::clamp ( stop, -1ll, size - 1 );
+			}
+
+			base::list < value > fresh;
+
+			if ( setting && !py_iterate ( m, given.items [ 4 ], fresh ) )
+				return false;
+
+			out = make_none ( );
+
+			if ( step == 1 ) {
+				if ( stop < start )
+					stop = start;
+
+				base::list < value > made;
+
+				for ( int64_t i = 0; i < start; i++ )
+					made.push ( items [ static_cast < int32_t > ( i ) ] );
+
+				for ( const value& each : fresh )
+					made.push ( each );
+
+				for ( int64_t i = stop; i < size; i++ )
+					made.push ( items [ static_cast < int32_t > ( i ) ] );
+
+				items = made;
+
+				return true;
+			}
+
+			base::list < int32_t > spots;
+
+			for ( int64_t i = start; step > 0 ? i < stop : i > stop; i += step )
+				spots.push ( static_cast < int32_t > ( i ) );
+
+			if ( setting ) {
+				if ( fresh.count ( ) != spots.count ( ) ) {
+					base::writer text;
+
+					text.add ( "attempt to assign sequence of size " ).number ( fresh.count ( ) ).add ( " to extended slice of size " ).number ( spots.count ( ) );
+
+					return vm_raise ( m, "ValueError", text.get ( ) );
+				}
+
+				for ( int32_t i = 0; i < spots.count ( ); i++ )
+					items [ spots [ i ] ] = fresh [ i ];
+
+				return true;
+			}
+
+			base::list < value > kept;
+
+			for ( int32_t i = 0; i < items.count ( ); i++ ) {
+				bool gone = false;
+
+				for ( int32_t spot : spots )
+					gone = gone || spot == i;
+
+				if ( !gone )
+					kept.push ( items [ i ] );
+			}
+
+			items = kept;
+
+			return true;
+		}
+		case py::BLANK_INSTANCE:
+			if ( given.count != 1 || first.type != kind::CLASS )
+				return vm_raise ( m, "TypeError", "a class is needed" );
+
+			out.type = kind::INSTANCE;
+			out.ref = heap_new ( *m.memory, kind::INSTANCE );
+			out.ref->held = first;
+
+			return true;
 		case py::FILE_READ:
 		case py::FILE_WRITE:
 		case py::FILE_EXISTS: {

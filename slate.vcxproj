@@ -480,6 +480,11 @@
     <ClCompile Include="src\script\py_text\py_text.cpp" />
     <ClCompile Include="src\script\py_extras\py_extras.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
+    <ClCompile Include="src\script\py_modules\py_itertools\py_itertools.cpp" />
+    <ClCompile Include="src\script\py_modules\py_functools\py_functools.cpp" />
+    <ClCompile Include="src\script\py_modules\py_collections\py_collections.cpp" />
+    <ClCompile Include="src\script\py_modules\py_operator\py_operator.cpp" />
+    <ClCompile Include="src\script\py_modules\py_algorithms\py_algorithms.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -1070,6 +1075,11 @@
     <ClInclude Include="src\script\py_text\py_text.h" />
     <ClInclude Include="src\script\py_extras\py_extras.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
+    <ClInclude Include="src\script\py_modules\py_itertools\py_itertools.h" />
+    <ClInclude Include="src\script\py_modules\py_functools\py_functools.h" />
+    <ClInclude Include="src\script\py_modules\py_collections\py_collections.h" />
+    <ClInclude Include="src\script\py_modules\py_operator\py_operator.h" />
+    <ClInclude Include="src\script\py_modules\py_algorithms\py_algorithms.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

@@ -102,6 +102,41 @@ bool proof::python_runs_classes ( ) {
 	return ok;
 }
 
+bool proof::python_runs_standard_modules ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer tools;
+	base::writer kinds;
+
+	tools.add ( "import itertools\nfrom itertools import islice, count, permutations, combinations, product, groupby, chain, accumulate, zip_longest\n" );
+	tools.add ( "print(list(islice(count(5, 2), 4)), list(islice('abcdefg', 1, 6, 2)), list(itertools.repeat('x', 3)), list(islice(itertools.cycle('ab'), 5)))\n" );
+	tools.add ( "print(list(accumulate([1, 2, 3, 4])), list(accumulate([1, 2, 3], lambda a, b: a * b, initial=10)), list(chain('ab', [1, 2])), list(chain.from_iterable(['xy', 'z'])))\n" );
+	tools.add ( "print(list(permutations('abc', 2)), list(combinations(range(4), 2)), list(product('ab', repeat=2)), list(itertools.combinations_with_replacement('ab', 2)))\n" );
+	tools.add ( "print([(k, list(g)) for k, g in groupby('aaabbc')], list(zip_longest('ab', 'xyz', fillvalue='-')), list(itertools.pairwise([1, 2, 3])), list(itertools.batched('abcde', 2)))\n" );
+	tools.add ( "print(list(itertools.takewhile(lambda x: x < 3, [1, 2, 5, 1])), list(itertools.dropwhile(lambda x: x < 3, [1, 2, 5, 1])), list(itertools.filterfalse(lambda x: x % 2, range(6))), list(itertools.compress('abcd', [1, 0, 1, 0])), list(itertools.starmap(pow, [(2, 3), (3, 2)])))\n" );
+	tools.add ( "a, b = itertools.tee([1, 2, 3])\nprint(list(a), list(b), len(list(permutations(range(5)))))\nx = [1, 2, 3, 4, 5]\nx[1:3] = [9]\ndel x[::2]\nprint(x)\ndef f():\n    pass\nf.calls = 3\nprint(f.calls, f.__name__, getattr('hi', 'upper')())" );
+	ok = py_gives ( tools.get ( ), "[5, 7, 9, 11] ['b', 'd', 'f'] ['x', 'x', 'x'] ['a', 'b', 'a', 'b', 'a']\n[1, 3, 6, 10] [10, 10, 20, 60] ['a', 'b', 1, 2] ['x', 'y', 'z']\n[('a', 'b'), ('a', 'c'), ('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b')] [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] [('a', 'a'), ('a', 'b'), ('b', 'a'), ('b', 'b')] [('a', 'a'), ('a', 'b'), ('b', 'b')]\n[('a', ['a', 'a', 'a']), ('b', ['b', 'b']), ('c', ['c'])] [('a', 'x'), ('b', 'y'), ('-', 'z')] [(1, 2), (2, 3)] [('a', 'b'), ('c', 'd'), ('e',)]\n[1, 2] [5, 1] [0, 2, 4] ['a', 'c'] [8, 9]\n[1, 2, 3] [1, 2, 3] 120\n[9, 5]\n3 f HI\n" ) && ok;
+	kinds.add ( "from functools import reduce, partial, lru_cache, cmp_to_key, total_ordering, wraps\nimport functools, operator, string\nfrom collections import deque, Counter, defaultdict, OrderedDict, namedtuple, ChainMap\n" );
+	kinds.add ( "print(reduce(operator.add, [1, 2, 3, 4]), reduce(lambda a, b: a * b, [1, 2, 3], 10), partial(pow, 2)(5), partial(int, base=2)('101'))\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nprint(fib(30), fib.cache_info())\n" );
+	kinds.add ( "print(sorted([3, 1, 2], key=cmp_to_key(lambda a, b: b - a)))\n@total_ordering\nclass V:\n    def __init__(self, n):\n        self.n = n\n    def __eq__(self, o):\n        return self.n == o.n\n    def __lt__(self, o):\n        return self.n < o.n\nprint(V(1) <= V(2), V(3) >= V(2), V(1) > V(2))\n" );
+	kinds.add ( "def deco(f):\n    @wraps(f)\n    def inner(*a):\n        return f(*a)\n    return inner\n@deco\ndef named():\n    pass\nprint(named.__name__)\nd = deque([1, 2, 3], maxlen=4)\nd.appendleft(0)\nd.append(4)\nd.rotate(1)\nprint(d, d.popleft(), len(d))\n" );
+	kinds.add ( "c = Counter('abracadabra')\nprint(c.most_common(2), c['a'], c['z'], Counter(a=2, b=1) + Counter(a=1))\ndd = defaultdict(list)\ndd['x'].append(1)\ndd['y']\nprint(dd, dict(dd.items()))\n" );
+	kinds.add ( "P = namedtuple('P', 'x y')\np = P(1, y=2)\nprint(p, p.x, p[1], p._asdict(), p._replace(x=5), P._fields, tuple(p))\nod = OrderedDict(a=1, b=2)\nod.move_to_end('a')\nprint(od, list(od.keys()))\ncm = ChainMap({'a': 1}, {'a': 2, 'b': 3})\nprint(cm['a'], cm['b'], sorted(cm.keys()))\n" );
+	kinds.add ( "print(operator.itemgetter(1, 0)('ab'), operator.attrgetter('x')(p), operator.methodcaller('upper')('hi'), sorted([('b', 2), ('a', 1)], key=operator.itemgetter(1)))\n" );
+	kinds.add ( "print(string.ascii_lowercase[:5], string.digits, string.capwords('hello  world'), string.Template('$who likes ${what}').substitute(who='Ann', what='tea'), string.Template('$a $b').safe_substitute(a=1))" );
+	base::writer more;
+
+	more.add ( "import bisect, heapq, copy, textwrap, statistics\na = [1, 3, 3, 5, 8]\nprint(bisect.bisect_left(a, 3), bisect.bisect_right(a, 3), bisect.bisect(a, 4))\nbisect.insort(a, 4)\nprint(a)\nh = [5, 1, 4, 2]\nheapq.heapify(h)\nheapq.heappush(h, 0)\nprint([heapq.heappop(h) for _ in range(5)], heapq.nlargest(2, [3, 9, 1]), heapq.nsmallest(2, [3, 9, 1]))\n" );
+	more.add ( "class Box:\n    def __init__(self, items):\n        self.items = items\nb = Box([1, [2, 3]])\nshallow = copy.copy(b)\ndeep = copy.deepcopy(b)\nb.items[1].append(4)\nprint(shallow.items, deep.items, copy.deepcopy({'a': [1, {'b': 2}]}))\n" );
+	more.add ( "print(textwrap.wrap('The quick brown fox jumps over the lazy dog', 15))\nprint(textwrap.fill('one two three four', 9))\nprint(repr(textwrap.dedent('    a\\n      b\\n    c')), repr(textwrap.indent('x\\ny', '> ')), textwrap.shorten('Hello  world, how are you', 15))\n" );
+	more.add ( "print(statistics.mean([1, 2, 3, 4]), statistics.mean([1, 2, 3]), statistics.median([3, 1, 2]), statistics.median([4, 1, 3, 2]), statistics.mode([1, 2, 2, 3]), statistics.pstdev([2, 4, 4, 4, 5, 5, 7, 9]), statistics.variance([1, 2, 3, 4, 5]))" );
+	ok = py_gives ( more.get ( ), "1 3 3\n[1, 3, 3, 4, 5, 8]\n[0, 1, 2, 4, 5] [9, 3] [1, 3]\n[1, [2, 3, 4]] [1, [2, 3]] {'a': [1, {'b': 2}]}\n['The quick brown', 'fox jumps over', 'the lazy dog']\none two\nthree\nfour\n'a\\n  b\\nc' '> x\\n> y' Hello [...]\n2.5 2 2 2.5 2 2.0 2.5\n" ) && ok;
+	ok = py_gives ( kinds.get ( ), "10 60 32 5\n832040 CacheInfo(hits=28, misses=31, maxsize=None, currsize=31)\n[3, 2, 1]\nTrue True False\nnamed\ndeque([1, 2, 3], maxlen=4) 4 3\n[('a', 5), ('b', 2)] 5 0 Counter({'a': 3, 'b': 1})\ndefaultdict(<class 'list'>, {'x': [1], 'y': []}) {'x': [1], 'y': []}\nP(x=1, y=2) 1 2 {'x': 1, 'y': 2} P(x=5, y=2) ('x', 'y') (1, 2)\nOrderedDict({'b': 2, 'a': 1}) ['b', 'a']\n1 3 ['a', 'b']\n('b', 'a') 1 HI [('a', 1), ('b', 2)]\nabcde 0123456789 Hello World Ann likes tea 1 $b\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

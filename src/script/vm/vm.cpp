@@ -973,7 +973,7 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		return true;
 	}
 
-	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE ) ) {
+	if ( m.dialect == style::PYTHON && ( owner.type == kind::INSTANCE || owner.type == kind::CLASS || owner.type == kind::NATIVE || owner.type == kind::FUNCTION || owner.type == kind::TEXT || owner.type == kind::LIST || owner.type == kind::MAP || owner.type == kind::GENERATOR ) ) {
 		bool found = false;
 
 		if ( !py_attribute ( m, owner, member, out, found ) )
@@ -1171,6 +1171,11 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 	if ( callee.type == kind::NATIVE && callee.ref->native != -3 ) {
 		value result;
 		bool done = false;
+
+		if ( callee.ref->bound && m.dialect == style::PYTHON ) {
+			m.stack.insert ( base, callee.ref->held );
+			count++;
+		}
 
 		m.named_native = named;
 
@@ -1574,7 +1579,7 @@ bool script::vm_step ( machine& m ) {
 				break;
 			}
 
-			if ( m.dialect == style::PYTHON && owner.type == kind::NATIVE && owner.ref->native >= py_base ) {
+			if ( m.dialect == style::PYTHON && ( ( owner.type == kind::NATIVE && owner.ref->native >= py_base ) || owner.type == kind::FUNCTION ) ) {
 				value member;
 				bool found = false;
 
@@ -1730,7 +1735,7 @@ bool script::vm_step ( machine& m ) {
 				break;
 			}
 
-			if ( m.dialect == style::PYTHON && ( into.type == kind::INSTANCE || into.type == kind::CLASS ) ) {
+			if ( m.dialect == style::PYTHON && ( into.type == kind::INSTANCE || into.type == kind::CLASS || into.type == kind::FUNCTION ) ) {
 				if ( !py_attribute_set ( m, into, name.ref->text.get ( ), item ) )
 					return false;
 
