@@ -61,6 +61,16 @@ bool script::py_generator_resume ( machine& m, const value& generator, const val
 	made.generator = state;
 	state->role = py_generator_running;
 
+	for ( int32_t i = 0; i + 1 < state->keys.count ( ); i += 2 ) {
+		handler& back = m.handlers.emplace ( );
+
+		back.frames = m.frames.count ( );
+		back.stack = base + static_cast < int32_t > ( state->keys [ i ].whole );
+		back.target = static_cast < int32_t > ( state->keys [ i + 1 ].whole );
+	}
+
+	state->keys.clear ( );
+
 	if ( !vm_run ( m ) ) {
 		state->role = py_generator_done;
 
@@ -85,7 +95,22 @@ bool script::py_generator_yield ( machine& m ) {
 	if ( !state )
 		return vm_fatal ( m, "yield ran outside a generator" );
 
+	int32_t depth = m.frames.count ( );
+	int32_t first = m.handlers.count ( );
+
+	while ( first > 0 && m.handlers [ first - 1 ].frames >= depth )
+		first--;
+
 	state->items.clear ( );
+	state->keys.clear ( );
+
+	for ( int32_t i = first; i < m.handlers.count ( ); i++ ) {
+		state->keys.push ( make_int ( m.handlers [ i ].stack - base ) );
+		state->keys.push ( make_int ( m.handlers [ i ].target ) );
+	}
+
+	while ( m.handlers.count ( ) > first )
+		m.handlers.pop ( );
 
 	for ( int32_t i = base; i < m.stack.count ( ); i++ )
 		state->items.push ( m.stack [ i ] );

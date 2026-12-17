@@ -399,11 +399,6 @@ void script::compile_expression ( compiler& c, int32_t at ) {
 				break;
 			}
 
-			if ( c.out->dialect == style::JAVASCRIPT && compiler_state ( c ).tries > 0 ) {
-				compiler_fail ( c, at, "SyntaxError: yield inside try is not supported yet" );
-				break;
-			}
-
 			if ( made.whole == 1 && !made.kids.empty ( ) ) {
 				scope_begin ( c );
 				compile_expression ( c, made.kids [ 0 ] );

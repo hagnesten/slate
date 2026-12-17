@@ -1042,18 +1042,6 @@ int32_t script::py_def ( parser& from, int32_t decorators ) {
 	if ( py_find_yield ( *from.out, body, false, guarded ) )
 		from.out->nodes [ made ].whole |= 4;
 
-	if ( guarded >= 0 ) {
-		int32_t line_of = from.out->nodes [ guarded ].line;
-		int32_t column_of = from.out->nodes [ guarded ].column;
-
-		from.at = 0;
-
-		while ( from.at < from.tokens.count ( ) - 1 && ( from.tokens [ from.at ].line < line_of || ( from.tokens [ from.at ].line == line_of && from.tokens [ from.at ].column < column_of ) ) )
-			from.at++;
-
-		return py_fail ( from, "yield inside try is not supported yet" );
-	}
-
 	base::list < base::text > names;
 	base::list < base::text > outside;
 

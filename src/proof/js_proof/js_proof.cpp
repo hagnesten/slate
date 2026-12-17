@@ -102,7 +102,7 @@ bool proof::javascript_runs_generators ( ) {
 	ok = js_gives ( endless.get ( ), "0,1,1,2,3,5,8,13,21,34\n" ) && ok;
 	ok = js_gives ( nested.get ( ), "[ 1, 'a', 'b', 2, 3, undefined ] [ [ 0, 0 ], [ 1, 1 ] ] [ 1, 2.5 ]\n" ) && ok;
 	ok = js_gives ( control.get ( ), "1 { value: 42, done: true } { value: undefined, done: true } object [object Generator] Object [Generator] {}\n1 x\n" ) && ok;
-	ok = js_fails_with ( "function* g() { try { yield 1; } finally { } }", "yield inside try is not supported yet" ) && ok;
+	ok = js_gives ( "function* g() {\n  try {\n    yield 1;\n    console.log('after first');\n    throw new Error('inside');\n  } catch (e) {\n    console.log('inner caught ' + e);\n  } finally {\n    console.log('finally ran');\n  }\n  yield 2;\n}\nconst it = g();\nconsole.log(it.next().value);\ntry { throw new Error('outer'); } catch (e) { console.log('outer caught ' + e.message); }\nconsole.log(it.next().value);\nconsole.log(it.next().done);", "1\nouter caught outer\nafter first\ninner caught Error: inside\nfinally ran\n2\ntrue\n" ) && ok;
 
 	return ok;
 }

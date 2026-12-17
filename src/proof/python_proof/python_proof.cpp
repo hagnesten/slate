@@ -148,6 +148,7 @@ bool proof::finally_runs_on_every_exit ( ) {
 	ok = py_gives ( "log = []\nfor i in range(3):\n    try:\n        if i == 1:\n            break\n        continue\n    finally:\n        log.append(i)\nprint(log)", "[0, 1]\n" ) && ok;
 	ok = py_gives ( "log = []\ndef deep():\n    try:\n        try:\n            return 'in'\n        finally:\n            log.append('inner')\n    finally:\n        log.append('outer')\nprint(deep(), log)", "in ['inner', 'outer']\n" ) && ok;
 	ok = py_gives ( "def swallow():\n    try:\n        try:\n            return 1\n        finally:\n            raise ValueError('late')\n    except ValueError as e:\n        return str(e)\nprint(swallow())", "late\n" ) && ok;
+	ok = py_gives ( "def g():\n    try:\n        yield 1\n        print('after first')\n        raise ValueError('inside')\n    except ValueError as e:\n        print('inner caught', e)\n    finally:\n        print('finally ran')\n    yield 2\n\nit = g()\nprint(next(it))\ntry:\n    raise KeyError('outer')\nexcept KeyError as e:\n    print('outer caught', e)\nprint(next(it))\nprint(list(it))", "1\nouter caught 'outer'\nafter first\ninner caught inside\nfinally ran\n2\n[]\n" ) && ok;
 
 	bool js_ran = script::run_source ( script::language::JAVASCRIPT, "const log = [];\nfunction early() { try { return 7; } finally { log.push('f'); } }\nfor (let i = 0; i < 3; i++) { try { if (i == 1) break; } finally { log.push(i); } }\nconsole.log(early(), log.join(','));", "case.js", 0, report );
 
@@ -269,7 +270,6 @@ bool proof::python_reports_errors ( ) {
 	ok = py_fails_with ( "class A:\n    def f(self):\n        raise ValueError('inside')\n    def g(self):\n        self.f()\nA().g()", "case.py:3:9: ValueError: inside\n  called from A.g at case.py:5\n  called from (script) at case.py:6" ) && ok;
 	ok = py_fails_with ( "class A:\n    print('hi')", "SyntaxError: only assignments and methods are supported in a class body yet" ) && ok;
 	ok = py_fails_with ( "class E(Exception):\n    pass\nraise E('boom')", "case.py:3:1: E: boom" ) && ok;
-	ok = py_fails_with ( "def g():\n    try:\n        yield 1\n    except ValueError:\n        pass", "case.py:3:9: SyntaxError: yield inside try is not supported yet" ) && ok;
 	ok = py_fails_with ( "yield 5", "SyntaxError: 'yield' outside function" ) && ok;
 	ok = py_fails_with ( "def g():\n    yield 1\nx = g()\nnext(x)\nnext(x)", "case.py:5:5: StopIteration" ) && ok;
 	ok = py_fails_with ( "def g():\n    yield 1\n    raise ValueError('inside gen')\nfor v in g():\n    print(v)", "case.py:3:5: ValueError: inside gen\n  called from (script) at case.py:4" ) && ok;
