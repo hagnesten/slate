@@ -78,6 +78,15 @@ bool script::py_read_string ( py_lexer& from, token& out, base::writer& error ) 
 			break;
 		}
 
+		if ( one == '\\' && raw && lexer_peek ( from.at, 1 ) && ( lexer_peek ( from.at, 1 ) != '\n' || triple ) ) {
+			data.push ( one );
+			lexer_step ( from.at );
+			data.push ( lexer_peek ( from.at, 0 ) );
+			lexer_step ( from.at );
+
+			continue;
+		}
+
 		if ( one == '\\' && !raw ) {
 			char next = lexer_peek ( from.at, 1 );
 

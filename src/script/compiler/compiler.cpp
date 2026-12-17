@@ -1842,7 +1842,13 @@ void script::compile_try ( compiler& c, int32_t at ) {
 		const node& one = compiler_node ( c, kid );
 		int32_t skip = -1;
 
-		if ( !one.text.empty ( ) || ( c.out->dialect == style::JAVASCRIPT && compiler_proto ( c ).generator ) ) {
+		if ( c.out->dialect == style::PYTHON && !one.text.empty ( ) && one.kids.count ( ) > 2 && one.kids [ 2 ] >= 0 ) {
+			compiler_emit ( c, code_op::GET_LOCAL, kid );
+			code_arg ( compiler_proto ( c ), error );
+			compile_expression ( c, one.kids [ 2 ] );
+			compiler_emit ( c, code_op::MATCH_TYPES, kid );
+			skip = compiler_jump ( c, code_op::JUMP_FALSE, kid );
+		} else if ( !one.text.empty ( ) || ( c.out->dialect == style::JAVASCRIPT && compiler_proto ( c ).generator ) ) {
 			compiler_emit ( c, code_op::GET_LOCAL, kid );
 			code_arg ( compiler_proto ( c ), error );
 			compiler_emit ( c, code_op::MATCH, kid );

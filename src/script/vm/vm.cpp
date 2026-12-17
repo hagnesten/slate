@@ -2072,6 +2072,17 @@ bool script::vm_step ( machine& m ) {
 			vm_top ( m, 0 ) = make_bool ( found );
 			break;
 		}
+		case code_op::MATCH_TYPES: {
+			value types = vm_pop ( m );
+			value args [ 2 ] = { vm_pop ( m ), types };
+			value result;
+
+			if ( !py_call_value ( m, py_native ( *m.memory, py::ISINSTANCE, "isinstance" ), args, 2, result ) )
+				return false;
+
+			m.stack.push ( make_bool ( truthy ( result ) ) );
+			break;
+		}
 		case code_op::DEFAULT: {
 			int32_t slot = stream [ now.pc++ ];
 			int32_t skip = stream [ now.pc++ ];

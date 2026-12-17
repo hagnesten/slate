@@ -1969,6 +1969,21 @@ int32_t script::py_try ( parser& from ) {
 
 		if ( !parser_is ( from, ":" ) ) {
 			int32_t types = py_test ( from );
+
+			if ( !from.failed && parser_is ( from, "," ) ) {
+				int32_t group = parser_node ( from, node_kind::TUPLE );
+
+				tree_kid ( *from.out, group, types );
+
+				while ( !from.failed && parser_take ( from, "," ) && !parser_is ( from, ":" ) )
+					tree_kid ( *from.out, group, py_test ( from ) );
+
+				types = group;
+			}
+
+			if ( from.failed )
+				return -1;
+
 			const node& kind = from.out->nodes [ types ];
 			base::writer names;
 
@@ -1978,13 +1993,10 @@ int32_t script::py_try ( parser& from ) {
 				for ( int32_t i = 0; i < kind.kids.count ( ); i++ ) {
 					node_kind each = from.out->nodes [ kind.kids [ i ] ].kind;
 
-					if ( each != node_kind::NAME && each != node_kind::MEMBER )
-						return py_fail ( from, "except needs exception names" );
-
-					names.add ( i > 0 ? "," : "" ).add ( from.out->nodes [ kind.kids [ i ] ].text.get ( ) );
+					names.add ( i > 0 ? "," : "" ).add ( each == node_kind::NAME || each == node_kind::MEMBER ? from.out->nodes [ kind.kids [ i ] ].text.get ( ) : "\x01expr" );
 				}
 			} else {
-				return py_fail ( from, "except needs exception names" );
+				names.add ( "\x01expr" );
 			}
 
 			from.out->nodes [ one ].text = base::text ( names.get ( ) );
@@ -2005,11 +2017,14 @@ int32_t script::py_try ( parser& from ) {
 			} else {
 				tree_kid ( *from.out, one, -1 );
 			}
+
+			tree_kid ( *from.out, one, py_suite ( from ) );
+			tree_kid ( *from.out, one, types );
 		} else {
 			tree_kid ( *from.out, one, -1 );
+			tree_kid ( *from.out, one, py_suite ( from ) );
 		}
 
-		tree_kid ( *from.out, one, py_suite ( from ) );
 		tree_kid ( *from.out, made, one );
 	}
 

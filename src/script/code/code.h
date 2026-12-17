@@ -59,7 +59,8 @@ namespace script {
 		KEEP_DEFAULTS,
 		DEFAULT_KEPT,
 		DELEGATE_START,
-		DELEGATE_STEP
+		DELEGATE_STEP,
+		MATCH_TYPES
 	};
 
 	struct proto {
