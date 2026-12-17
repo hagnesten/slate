@@ -33,9 +33,12 @@ draw::rect studio::pane ( draw::rect area, const char* title, const char* note, 
 		words.w -= px ( 24.0f );
 	}
 
-	label ( words, title, draw::type_role::CAPTION, ink ( tone::INK_SOFT ) );
+	float note_wide = note ? label_width ( note, draw::type_role::NUMBERS ) + px ( 12.0f ) : 0.0f;
+	bool noted = note && words.w - note_wide >= px ( 96.0f );
 
-	if ( note )
+	label ( draw::rect { words.x, words.y, noted ? words.w - note_wide : words.w, words.h }, title, draw::type_role::CAPTION, ink ( tone::INK_SOFT ) );
+
+	if ( noted )
 		label ( words, note, draw::type_role::NUMBERS, ink ( tone::INK_FAINT ), align::RIGHT );
 
 	divider_across ( head.x, head.y + head.h - 1.0f, head.w );
