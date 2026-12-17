@@ -431,6 +431,10 @@ SOURCES = \
 	src/plugins/plugin_export/plugin_export.cpp \
 	src/plugins/plugin_guard/plugin_guard.cpp \
 	src/plugins/plugin_host/plugin_host.cpp \
+	src/plugins/plugin_exports/plugin_exports.cpp \
+	src/plugins/plugin_library/plugin_library.cpp \
+	src/plugins/plugin_command/plugin_command.cpp \
+	src/plugins/plugin_reload/plugin_reload.cpp \
 	src/plugins/plugin_import/plugin_import.cpp \
 	src/plugins/plugin_layers/plugin_layers.cpp \
 	src/plugins/plugin_menus/plugin_menus.cpp \
@@ -476,6 +480,7 @@ SOURCES = \
 	src/proof/panel_proof/panel_proof.cpp \
 	src/proof/parity_proof/parity_proof.cpp \
 	src/proof/plugin_proof/plugin_proof.cpp \
+	src/proof/command_proof/command_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/psd_proof/psd_proof.cpp \
 	src/proof/pulse_proof/pulse_proof.cpp \
@@ -1079,6 +1084,10 @@ HEADERS = \
 	src/plugins/plugin_export/plugin_export.h \
 	src/plugins/plugin_guard/plugin_guard.h \
 	src/plugins/plugin_host/plugin_host.h \
+	src/plugins/plugin_exports/plugin_exports.h \
+	src/plugins/plugin_library/plugin_library.h \
+	src/plugins/plugin_command/plugin_command.h \
+	src/plugins/plugin_reload/plugin_reload.h \
 	src/plugins/plugin_import/plugin_import.h \
 	src/plugins/plugin_layers/plugin_layers.h \
 	src/plugins/plugin_menus/plugin_menus.h \
@@ -1132,6 +1141,7 @@ HEADERS = \
 	src/proof/panel_proof/panel_proof.h \
 	src/proof/parity_proof/parity_proof.h \
 	src/proof/plugin_proof/plugin_proof.h \
+	src/proof/command_proof/command_proof.h \
 	src/proof/preview_proof/preview_proof.h \
 	src/proof/psd_proof/psd_proof.h \
 	src/proof/pulse_proof/pulse_proof.h \
