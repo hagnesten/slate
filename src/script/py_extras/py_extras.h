@@ -15,5 +15,7 @@ namespace script {
 
 	bool py_callable ( const value& one );
 
+	bool py_hidden_key ( const value& key );
+
 	void py_names_of ( const value& one, base::list < value >& out );
 }

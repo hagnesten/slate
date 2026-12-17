@@ -286,7 +286,7 @@ void script::compile_assign ( compiler& c, int32_t at ) {
 
 		if ( how != op::NONE ) {
 			compiler_emit ( c, code_op::BINARY, at );
-			code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) );
+			code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) | ( c.out->dialect == style::PYTHON ? code_in_place : 0 ) );
 		}
 
 		compile_name_set ( c, at, goal.text.get ( ) );
@@ -308,7 +308,7 @@ void script::compile_assign ( compiler& c, int32_t at ) {
 
 		if ( how != op::NONE ) {
 			compiler_emit ( c, code_op::BINARY, at );
-			code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) );
+			code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) | ( c.out->dialect == style::PYTHON ? code_in_place : 0 ) );
 		}
 
 		compiler_emit ( c, code_op::SET_MEMBER, at );
@@ -330,7 +330,7 @@ void script::compile_assign ( compiler& c, int32_t at ) {
 
 	if ( how != op::NONE ) {
 		compiler_emit ( c, code_op::BINARY, at );
-		code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) );
+		code_arg ( compiler_proto ( c ), static_cast < int32_t > ( how ) | ( c.out->dialect == style::PYTHON ? code_in_place : 0 ) );
 	}
 
 	compiler_emit ( c, code_op::SET_INDEX, at );

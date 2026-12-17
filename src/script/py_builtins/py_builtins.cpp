@@ -14,6 +14,7 @@
 #include "script/py_binascii/py_binascii.h"
 #include "script/py_system/py_system.h"
 #include "script/py_regex_calls/py_regex_calls.h"
+#include "script/py_builtin_base/py_builtin_base.h"
 #include "script/py_codecs/py_codecs.h"
 #include "base/unicode/unicode.h"
 #include "script/builtins/builtins.h"
@@ -22,7 +23,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "next", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "next", "__new__", "__dunder__", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -1640,6 +1641,8 @@ bool script::py_text_method ( machine& m, py which, py_args& given, value& out )
 			if ( !py_iterate ( m, given.items [ 1 ], items ) )
 				return false;
 
+			py_unwrap_all ( items.data ( ), items.count ( ) );
+
 			for ( int32_t i = 0; i < items.count ( ); i++ ) {
 				if ( items [ i ].type != kind::TEXT ) {
 					base::writer message;
@@ -2501,6 +2504,13 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 					continue;
 				}
 
+				int32_t layout = py_builtin_kind ( one );
+
+				if ( layout >= 0 && ( py_base + layout == each.ref->native || ( layout == static_cast < int32_t > ( py::BOOL ) && each.ref->native == py_base + static_cast < int32_t > ( py::INT ) ) ) ) {
+					found = true;
+					continue;
+				}
+
 				if ( each.ref->native != py_base + static_cast < int32_t > ( py::EXCEPTION ) || one.ref->native < 0 )
 					continue;
 
@@ -2613,8 +2623,36 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				return vm_raise ( m, "TypeError", text.get ( ) );
 			}
 
-			if ( !py_need ( m, "type", given, 1, 1 ) )
-				return false;
+			if ( given.count == 3 ) {
+				if ( given.items [ 0 ].type != kind::TEXT )
+					return vm_raise ( m, "TypeError", "type.__new__() argument 1 must be str, not " );
+
+				if ( given.items [ 1 ].type != kind::LIST || !given.items [ 1 ].ref->frozen ) {
+					base::writer text;
+
+					text.add ( "type.__new__() argument 2 must be tuple, not " ).add ( type_name_in ( given.items [ 1 ], style::PYTHON ) );
+
+					return vm_raise ( m, "TypeError", text.get ( ) );
+				}
+
+				if ( given.items [ 2 ].type != kind::MAP || value_is_set ( given.items [ 2 ] ) ) {
+					base::writer text;
+
+					text.add ( "type.__new__() argument 3 must be dict, not " ).add ( type_name_in ( given.items [ 2 ], style::PYTHON ) );
+
+					return vm_raise ( m, "TypeError", text.get ( ) );
+				}
+
+				value parts [ 3 ] = { given.items [ 0 ], given.items [ 1 ], make_map ( *m.memory ) };
+
+				parts [ 2 ].ref->keys = given.items [ 2 ].ref->keys;
+				parts [ 2 ].ref->items = given.items [ 2 ].ref->items;
+
+				return py_class_make ( m, parts, 3, out );
+			}
+
+			if ( given.count != 1 )
+				return vm_raise ( m, "TypeError", "type() takes 1 or 3 arguments" );
 
 			const value& one = given.items [ 0 ];
 
@@ -2717,6 +2755,15 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 	}
 
 	out = make_none ( );
+
+	if ( py_unwraps ( which ) )
+		py_unwrap_all ( args, given.count );
+
+	if ( which == py::TYPE_NEW )
+		return py_type_new ( m, given, out );
+
+	if ( which == py::TYPE_DUNDER )
+		return py_type_dunder ( m, given, out );
 
 	if ( which >= py::LIST_APPEND && which <= py::LIST_COPY )
 		return py_list_method ( m, which, given, out );
@@ -3417,25 +3464,68 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 		}
 		case py::ANY:
 		case py::ALL: {
-			base::list < value > items;
-
-			if ( !py_need ( m, name, given, 1, 1 ) || !py_iterate ( m, given.items [ 0 ], items ) )
+			if ( !py_need ( m, name, given, 1, 1 ) )
 				return false;
 
-			bool result = which == py::ALL;
+			value source = given.items [ 0 ];
+			value step;
+			bool wanted = which == py::ANY;
+			bool stepped = source.type == kind::GENERATOR || ( source.type == kind::INSTANCE && py_class_find ( source.ref->held, "__next__", step ) );
+			base::list < value > items;
 
-			for ( const value& each : items )
-				result = which == py::ALL ? result && truthy ( each ) : result || truthy ( each );
+			out = make_bool ( !wanted );
 
-			out = make_bool ( result );
+			if ( !stepped && !py_iterate ( m, source, items ) )
+				return false;
 
-			return true;
+			for ( int32_t i = 0; ; i++ ) {
+				value got;
+				bool done = false;
+
+				if ( stepped && !( source.type == kind::GENERATOR ? py_generator_next ( m, source, got, done ) : py_iter_step ( m, source, got, done ) ) )
+					return false;
+
+				if ( !stepped ) {
+					done = i >= items.count ( );
+					got = done ? make_none ( ) : items [ i ];
+				}
+
+				if ( done )
+					return true;
+
+				bool truth = truthy ( got );
+
+				if ( got.type == kind::INSTANCE ) {
+					value flipped;
+
+					if ( !vm_unary ( m, op::NOT, got, flipped ) )
+						return false;
+
+					truth = !flipped.flag;
+				}
+
+				if ( truth == wanted ) {
+					out = make_bool ( wanted );
+
+					return true;
+				}
+			}
 		}
 		case py::ROUND: {
 			if ( !py_need ( m, "round", given, 1, 2 ) )
 				return false;
 
 			const value& one = given.items [ 0 ];
+
+			if ( one.type == kind::INSTANCE ) {
+				bool found = false;
+
+				if ( !py_dunder ( m, one, "__round__", given.items + 1, given.count - 1, out, found ) )
+					return false;
+
+				if ( found )
+					return true;
+			}
 
 			if ( !numeric ( one ) ) {
 				base::writer message;
@@ -3553,27 +3643,30 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 					return vm_raise ( m, "TypeError", "isinstance() arg 2 must be a type, a tuple of types, or a union" );
 
 				py wanted = static_cast < py > ( each.ref->native - py_base );
+				value plain = one;
+
+				py_payload ( one, plain );
 
 				if ( wanted == py::EXCEPTION )
 					found = found || ( one.type == kind::ERROR && error_matches ( one.ref->held.ref->text.get ( ), each.ref->text.get ( ) ) ) || ( py_is_exception ( one ) && py_exception_matches ( one, each.ref->text.get ( ) ) );
 				else if ( wanted == py::INT )
-					found = found || one.type == kind::INT || one.type == kind::BOOL || one.type == kind::BIG;
+					found = found || plain.type == kind::INT || plain.type == kind::BOOL || plain.type == kind::BIG;
 				else if ( wanted == py::FLOAT )
-					found = found || one.type == kind::REAL;
+					found = found || plain.type == kind::REAL;
 				else if ( wanted == py::STR )
-					found = found || one.type == kind::TEXT;
+					found = found || plain.type == kind::TEXT;
 				else if ( wanted == py::BOOL )
-					found = found || one.type == kind::BOOL;
+					found = found || plain.type == kind::BOOL;
 				else if ( wanted == py::LIST )
-					found = found || ( one.type == kind::LIST && !one.ref->frozen );
+					found = found || ( plain.type == kind::LIST && !plain.ref->frozen );
 				else if ( wanted == py::TUPLE )
-					found = found || ( one.type == kind::LIST && one.ref->frozen );
+					found = found || ( plain.type == kind::LIST && plain.ref->frozen );
 				else if ( wanted == py::DICT )
-					found = found || ( one.type == kind::MAP && !value_is_set ( one ) );
+					found = found || ( plain.type == kind::MAP && !value_is_set ( plain ) );
 				else if ( wanted == py::SET || wanted == py::FROZENSET )
-					found = found || ( value_is_set ( one ) && one.ref->frozen == ( wanted == py::FROZENSET ) );
+					found = found || ( value_is_set ( plain ) && plain.ref->frozen == ( wanted == py::FROZENSET ) );
 				else if ( wanted == py::BYTES_TYPE || wanted == py::BYTEARRAY_TYPE )
-					found = found || ( one.type == kind::BYTES && one.ref->frozen == ( wanted == py::BYTES_TYPE ) );
+					found = found || ( plain.type == kind::BYTES && plain.ref->frozen == ( wanted == py::BYTES_TYPE ) );
 				else if ( wanted == py::TYPE ) {
 					const char* label = each.ref->text.get ( ) ? each.ref->text.get ( ) : "";
 
@@ -3727,6 +3820,18 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			return py_slice_value ( m, given, out );
 		case py::DELETE: {
 			value& owner = given.items [ 0 ];
+
+			if ( owner.type == kind::INSTANCE ) {
+				bool found = false;
+
+				if ( !py_dunder ( m, owner, "__delitem__", given.items + 1, 1, out, found ) )
+					return false;
+
+				out = make_none ( );
+
+				if ( found )
+					return true;
+			}
 
 			if ( owner.type == kind::MAP ) {
 				int32_t at = -1;

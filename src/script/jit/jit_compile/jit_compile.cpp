@@ -269,7 +269,7 @@ bool script::jit_instruction ( jit_buffer& out, const jit_layout& at, const prot
 
 			return true;
 		case code_op::BINARY:
-			return jit_binary ( out, at, dialect, static_cast < op > ( operand ), pc );
+			return jit_binary ( out, at, dialect, static_cast < op > ( operand & 0xff ), pc );
 		default:
 			return false;
 	}

@@ -58,6 +58,7 @@ namespace script {
 		bool open = false;
 		bool frozen = false;
 		bool bound = false;
+		bool keyed = false;
 		int32_t role = 0;
 		int32_t lock = 0;
 		limbs digits;
@@ -147,6 +148,8 @@ namespace script {
 	value map_get ( const object& map, const char* key );
 
 	void map_put ( object& map, const value& key, const value& item );
+
+	bool value_holds_instance ( const value& one );
 
 	void map_put ( heap& from, object& map, const char* key, const value& item );
 }

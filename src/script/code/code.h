@@ -63,6 +63,8 @@ namespace script {
 		MATCH_TYPES
 	};
 
+	constexpr int32_t code_in_place = 0x100;
+
 	struct proto {
 		base::text name;
 		int32_t params = 0;

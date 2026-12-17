@@ -2,6 +2,7 @@
 #include "script/py_class/py_class.h"
 #include "script/py_text/py_text.h"
 #include "script/py_bytes/py_bytes.h"
+#include "script/py_builtin_base/py_builtin_base.h"
 #include "script/js_bigint/js_bigint.h"
 #include "host/files/files.h"
 #include "base/strings/strings.h"
@@ -217,6 +218,21 @@ bool script::py_hash_value ( machine& m, const value& one, int64_t& out ) {
 			if ( one.ref->role != py_role_super && py_class_find ( one.ref->held, "__eq__", equal ) )
 				break;
 
+			value payload;
+
+			if ( py_payload ( one, payload ) ) {
+				if ( payload.type == kind::LIST && !payload.ref->frozen )
+					break;
+
+				if ( payload.type == kind::MAP && !( value_is_set ( payload ) && payload.ref->frozen ) )
+					break;
+
+				if ( payload.type == kind::BYTES && !payload.ref->frozen )
+					break;
+
+				return py_hash_value ( m, payload, out );
+			}
+
 			out = static_cast < int64_t > ( reinterpret_cast < uint64_t > ( one.ref ) >> 4 );
 
 			return true;
@@ -278,7 +294,8 @@ bool script::py_map_find ( machine& m, const object& map, const value& key, int3
 	if ( !py_holds_instance ( key ) ) {
 		out = map_find ( map, key );
 
-		return true;
+		if ( out >= 0 || !map.keyed )
+			return true;
 	}
 
 	int64_t wanted = 0;
@@ -315,10 +332,15 @@ bool script::py_map_find ( machine& m, const object& map, const value& key, int3
 	return true;
 }
 
+bool script::py_hidden_key ( const value& key ) {
+	return key.type == kind::TEXT && key.ref->text.get ( ) && key.ref->text.get ( ) [ 0 ] == '\x01';
+}
+
 void script::py_names_of ( const value& one, base::list < value >& out ) {
 	if ( one.type == kind::INSTANCE ) {
 		for ( const value& key : one.ref->keys )
-			out.push ( key );
+			if ( !py_hidden_key ( key ) )
+				out.push ( key );
 
 		if ( one.ref->held.type == kind::CLASS )
 			py_names_of ( one.ref->held, out );
@@ -331,14 +353,16 @@ void script::py_names_of ( const value& one, base::list < value >& out ) {
 
 	if ( one.ref->ups.empty ( ) ) {
 		for ( const value& key : one.ref->keys )
-			out.push ( key );
+			if ( !py_hidden_key ( key ) )
+				out.push ( key );
 
 		return;
 	}
 
 	for ( object* step : one.ref->ups )
 		for ( const value& key : step->keys )
-			out.push ( key );
+			if ( !py_hidden_key ( key ) )
+				out.push ( key );
 }
 
 bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) {
@@ -453,8 +477,14 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 				return vm_raise ( m, "TypeError", "vars() argument must have __dict__ attribute" );
 
 			out = make_map ( *m.memory );
-			out.ref->keys = first.ref->keys;
-			out.ref->items = first.ref->items;
+
+			for ( int32_t i = 0; i < first.ref->keys.count ( ); i++ ) {
+				if ( py_hidden_key ( first.ref->keys [ i ] ) )
+					continue;
+
+				out.ref->keys.push ( first.ref->keys [ i ] );
+				out.ref->items.push ( first.ref->items [ i ] );
+			}
 
 			return true;
 		}

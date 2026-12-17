@@ -1,6 +1,7 @@
 #include "script/py_class/py_class.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/py_number_methods/py_number_methods.h"
+#include "script/py_builtin_base/py_builtin_base.h"
 #include "base/strings/strings.h"
 
 bool script::py_class_make ( machine& m, const value* args, int32_t count, value& out ) {
@@ -10,6 +11,7 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	base::list < value > bases;
 	value first = make_none ( );
 	int32_t root = -1;
+	int32_t builtin = -1;
 
 	if ( args [ 1 ].type == kind::LIST ) {
 		for ( const value& one : args [ 1 ].ref->items )
@@ -44,6 +46,28 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 			continue;
 		}
 
+		int32_t layout = parent.type == kind::NATIVE && parent.ref->role == value_role_type ? parent.ref->native - py_base : py_builtin_kind ( parent );
+
+		if ( layout == static_cast < int32_t > ( py::BOOL ) )
+			return vm_raise ( m, "TypeError", "type 'bool' is not an acceptable base type" );
+
+		if ( layout >= 0 && !py_builtin_layout ( layout ) ) {
+			base::writer text;
+
+			text.add ( "type '" ).add ( parent.ref->text.get ( ) ? parent.ref->text.get ( ) : "" ).add ( "' is not an acceptable base type" );
+
+			return vm_raise ( m, "TypeError", text.get ( ) );
+		}
+
+		if ( layout >= 0 && builtin >= 0 && layout != builtin )
+			return vm_raise ( m, "TypeError", "multiple bases have instance lay-out conflict" );
+
+		if ( layout >= 0 )
+			builtin = layout;
+
+		if ( parent.type == kind::NATIVE )
+			continue;
+
 		if ( parent.type != kind::CLASS )
 			return vm_raise ( m, "TypeError", "a class can only be based on another class" );
 
@@ -61,6 +85,9 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	out.ref->items = args [ 2 ].ref->items;
 	out.ref->held = first;
 	out.ref->native = root;
+
+	if ( builtin >= 0 )
+		map_put ( *m.memory, *out.ref, "\x01builtin", make_int ( builtin ) );
 
 	return py_class_linearize ( m, out.ref, bases );
 }
@@ -227,7 +254,9 @@ void script::py_exception_text ( const value& error, bool repr, base::writer& ou
 }
 
 bool script::py_super_make ( machine& m, const value* args, int32_t count, value& out ) {
-	if ( count != 2 || args [ 0 ].type != kind::CLASS || args [ 1 ].type != kind::INSTANCE )
+	bool subtype = count == 2 && args [ 1 ].type == kind::CLASS && args [ 0 ].type == kind::CLASS && py_is_subclass ( args [ 1 ], args [ 0 ] );
+
+	if ( count != 2 || args [ 0 ].type != kind::CLASS || ( args [ 1 ].type != kind::INSTANCE && !subtype ) )
 		return vm_raise ( m, "TypeError", "super(type, obj): obj must be an instance or subtype of type" );
 
 	out.type = kind::INSTANCE;
@@ -478,6 +507,16 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 
 			return true;
 		}
+
+		if ( base::equal ( name, "__new__" ) || py_builtin_has ( static_cast < int32_t > ( kind_of ), name ) ) {
+			base::writer label;
+
+			label.add ( owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" ).letter ( '.' ).add ( name );
+			out = py_native ( *m.memory, base::equal ( name, "__new__" ) ? py::TYPE_NEW : py::TYPE_DUNDER, label.get ( ) );
+			found = true;
+
+			return true;
+		}
 	}
 
 	if ( owner.type == kind::CLASS ) {
@@ -490,8 +529,21 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			return true;
 		}
 
-		if ( !py_class_find ( owner, name, item ) )
+		if ( !py_class_find ( owner, name, item ) ) {
+			int32_t layout = py_builtin_kind ( owner );
+			bool layout_has = layout >= 0 && py_builtin_has ( layout, name );
+
+			if ( !base::equal ( name, "__new__" ) && !layout_has && !py_object_has ( name ) )
+				return true;
+
+			base::writer label;
+
+			label.add ( layout_has ? py_names [ layout ] : "object" ).letter ( '.' ).add ( name );
+			out = py_native ( *m.memory, base::equal ( name, "__new__" ) ? py::TYPE_NEW : py::TYPE_DUNDER, label.get ( ) );
+			found = true;
+
 			return true;
+		}
 
 		found = true;
 		out = item.type == kind::FUNCTION && item.ref->role == py_role_class ? py_bind ( m, item, owner ) : item;
@@ -551,8 +603,14 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		}
 	}
 
-	if ( !( proxy ? py_class_find_after ( self.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.ref->held, name, item ) ) )
+	if ( !( proxy ? py_class_find_after ( self.type == kind::CLASS ? self : self.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.ref->held, name, item ) ) ) {
+		value payload;
+
+		if ( !proxy && py_payload ( owner, payload ) )
+			return py_attribute ( m, payload, name, out, found );
+
 		return true;
+	}
 
 	found = true;
 
@@ -562,7 +620,7 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		return true;
 	}
 
-	if ( item.ref->role == py_role_static ) {
+	if ( item.ref->role == py_role_static || base::equal ( name, "__new__" ) ) {
 		out = item;
 
 		return true;
@@ -630,10 +688,69 @@ bool script::py_method ( machine& m, int32_t self, const char* name, int32_t cou
 
 	bool proxy = owner.type == kind::INSTANCE && owner.ref->role == py_role_super;
 	value target = proxy ? owner.ref->items [ 0 ] : owner;
-	bool known = proxy ? py_class_find_after ( target.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.type == kind::CLASS ? owner : owner.ref->held, name, item );
+	bool known = proxy ? py_class_find_after ( target.type == kind::CLASS ? target : target.ref->held, owner.ref->held, name, item ) : py_class_find ( owner.type == kind::CLASS ? owner : owner.ref->held, name, item );
 
 	if ( !known ) {
 		base::writer text;
+		value payload;
+		value member;
+		bool has = false;
+
+		if ( !proxy && owner.type == kind::INSTANCE && py_payload ( owner, payload ) ) {
+			if ( !py_attribute ( m, payload, name, member, has ) )
+				return false;
+
+			if ( has ) {
+				m.stack [ self ] = member;
+
+				return vm_call ( m, count, named );
+			}
+		}
+
+		if ( owner.type == kind::CLASS ) {
+			if ( !py_attribute ( m, owner, name, member, has ) )
+				return false;
+
+			if ( has ) {
+				m.stack [ self ] = member;
+
+				return vm_call ( m, count, named );
+			}
+		}
+
+		if ( proxy && !( py_is_exception ( target ) && ( base::equal ( name, "__init__" ) || base::equal ( name, "__str__" ) ) ) ) {
+			base::list < value > kept;
+			value result;
+			bool done = false;
+
+			for ( int32_t i = 0; i < count; i++ )
+				kept.push ( m.stack [ self + 1 + i ] );
+
+			const value* given = kept.data ( );
+
+			if ( base::equal ( name, "__new__" ) ) {
+				if ( count < 1 || given [ 0 ].type != kind::CLASS )
+					return vm_raise ( m, "TypeError", "object.__new__(): not enough arguments" );
+
+				if ( !py_payload_new ( m, given [ 0 ], given + 1, count - 1, named, result ) )
+					return false;
+
+				done = true;
+			} else if ( py_payload ( target, payload ) ) {
+				if ( !py_payload_dunder ( m, target, payload, name, given, count, named, result, done ) )
+					return false;
+			}
+
+			if ( !done && !py_object_dunder ( m, target, name, given, count - ( named ? 1 : 0 ), result, done ) )
+				return false;
+
+			if ( done ) {
+				m.stack.resize ( self );
+				m.stack.push ( result );
+
+				return true;
+			}
+		}
 
 		if ( proxy && py_is_exception ( target ) && ( base::equal ( name, "__init__" ) || base::equal ( name, "__str__" ) ) ) {
 			value args = py_exception_args ( m, m.stack.data ( ) + self + 1, count, named );
@@ -660,7 +777,7 @@ bool script::py_method ( machine& m, int32_t self, const char* name, int32_t cou
 		return vm_raise ( m, "AttributeError", text.get ( ) );
 	}
 
-	if ( item.type != kind::FUNCTION || item.ref->role == py_role_static ) {
+	if ( item.type != kind::FUNCTION || item.ref->role == py_role_static || base::equal ( name, "__new__" ) ) {
 		m.stack [ self ] = item;
 
 		return vm_call ( m, count, named );
@@ -717,15 +834,38 @@ bool script::py_instantiate ( machine& m, int32_t base, int32_t count, bool name
 	value cls = m.stack [ base - 1 ];
 	value made;
 	value init;
-
-	made.type = kind::INSTANCE;
-	made.ref = heap_new ( *m.memory, kind::INSTANCE );
-	made.ref->held = cls;
-
+	value maker;
+	base::list < value > kept;
 	bool error = py_is_exception ( cls );
+	bool custom_new = py_class_find ( cls, "__new__", maker ) && maker.type == kind::FUNCTION;
+	int32_t layout = py_builtin_kind ( cls );
+
+	for ( int32_t i = 0; i < count; i++ )
+		kept.push ( m.stack [ base + i ] );
+
+	if ( custom_new ) {
+		base::list < value > given;
+
+		given.push ( cls );
+
+		for ( const value& each : kept )
+			given.push ( each );
+
+		if ( !py_call_named ( m, maker, given.data ( ), count + 1, named, made ) )
+			return false;
+
+		if ( made.type != kind::INSTANCE || made.ref->role == py_role_super || !py_is_subclass ( made.ref->held, cls ) ) {
+			m.stack.resize ( base - 1 );
+			m.stack.push ( made );
+
+			return true;
+		}
+	} else if ( !py_payload_new ( m, cls, kept.data ( ), count, named, made ) ) {
+		return false;
+	}
 
 	if ( error )
-		map_put ( *m.memory, *made.ref, "args", py_exception_args ( m, m.stack.data ( ) + base, count, named ) );
+		map_put ( *m.memory, *made.ref, "args", py_exception_args ( m, kept.data ( ), count, named ) );
 
 	if ( py_class_find ( cls, "__init__", init ) && init.type == kind::FUNCTION ) {
 		int32_t depth = m.frames.count ( );
@@ -742,7 +882,10 @@ bool script::py_instantiate ( machine& m, int32_t base, int32_t count, bool name
 		return true;
 	}
 
-	if ( count > 0 && !error ) {
+	if ( layout >= 0 && !py_payload_init ( m, made, kept.data ( ), count, named ) )
+		return false;
+
+	if ( count > 0 && !error && !custom_new && layout < 0 ) {
 		base::writer text;
 
 		text.add ( cls.ref->text.get ( ) ).add ( "() takes no arguments" );
@@ -761,8 +904,17 @@ bool script::py_dunder ( machine& m, const value& self, const char* name, const 
 
 	found = false;
 
-	if ( self.type != kind::INSTANCE || self.ref->role == py_role_super || !py_class_find ( self.ref->held, name, item ) || item.type != kind::FUNCTION )
+	if ( self.type != kind::INSTANCE || self.ref->role == py_role_super )
 		return true;
+
+	if ( !py_class_find ( self.ref->held, name, item ) || item.type != kind::FUNCTION ) {
+		value payload;
+
+		if ( py_payload ( self, payload ) )
+			return py_payload_dunder ( m, self, payload, name, args, count, false, out, found );
+
+		return true;
+	}
 
 	value given [ 4 ];
 

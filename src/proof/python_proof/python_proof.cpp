@@ -416,6 +416,33 @@ bool proof::python_knows_unicode ( ) {
 	return ok;
 }
 
+bool proof::python_subclasses_builtins ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer classes;
+
+	classes.add ( "class Flag(int):\n    def __repr__(self):\n        return \"Flag(%d)\" % int(self)\nf = Flag(6)\nprint(f, repr(f), f + 1, 1 + f, f * 2, f == 6, f < 7, isinstance(f, int), isinstance(f, Flag), type(f).__name__, hash(f) == hash(6), int(f), float(f), \"%d\" % f, f\"{f:03d}\", -f, abs(Flag(-3)), f & 3, f | 1, f >> 1, bool(Flag(0)), str(f), [f], {f: 1}[6])\n" );
+	classes.add ( "class Name(str):\n    def shout(self):\n        return self.upper() + \"!\"\nn = Name(\"hello\")\nprint(n, repr(n), n.shout(), len(n), n[1:3], n + \" world\", n.split(\"l\"), \"-\".join([n, Name(\"x\")]), n == \"hello\", \"ell\" in n, isinstance(n, str), n.startswith(\"he\"), sorted([Name(\"b\"), Name(\"a\")]), {n: 1}[\"hello\"], f\"{n:>8}\", n * 2)\n" );
+	classes.add ( "class Bag(list):\n    def total(self):\n        return sum(self)\nb = Bag([1, 2, 3])\nb.append(4)\nb += [5]\nprint(b, b.total(), len(b), b[0], b[-1], b[1:3], 3 in b, list(b), type(b).__name__, isinstance(b, list), [x * 2 for x in b], sorted(b, reverse=True), bool(Bag()), b == [1, 2, 3, 4, 5])\nb[0] = 10\ndel b[1]\n" );
+	classes.add ( "print(b, sum(b), max(b), b.pop(), b, b.index(3), Bag(\"ab\"))\nclass Config(dict):\n    def __missing__(self, key):\n        return \"?\"\n    def __setitem__(self, key, value):\n        super().__setitem__(key.lower(), value)\nc = Config(a=1)\nc[\"B\"] = 2\nprint(c, c[\"b\"], c.get(\"a\"), len(c), sorted(c.keys()), \"a\" in c, list(c.items()), isinstance(c, dict), dict(c))\n" );
+	classes.add ( "class Counter2(dict):\n    def __init__(self, items):\n        super().__init__()\n        for item in items:\n            self[item] = self.get(item, 0) + 1\nprint(Counter2(\"abca\"), Counter2(\"xx\")[\"x\"])\nclass Point(tuple):\n    def __new__(cls, x, y):\n        return super().__new__(cls, (x, y))\n    @property\n" );
+	classes.add ( "    def x(self):\n        return self[0]\np = Point(3, 4)\nprint(p, p.x, p[1], len(p), p == (3, 4), isinstance(p, tuple), type(p).__name__, tuple(p))\nclass Singleton:\n    _one = None\n    def __new__(cls):\n        if cls._one is None:\n            cls._one = super().__new__(cls)\n        return cls._one\nprint(Singleton() is Singleton())\n" );
+	classes.add ( "class Meters(float):\n    def __str__(self):\n        return \"%gm\" % self\nprint(Meters(2.5), Meters(2.5) * 2, round(Meters(2.567), 1), Meters(1) + Meters(2))\nclass Tags(set):\n    pass\nt = Tags([1, 2])\nt.add(3)\nprint(sorted(t), 2 in t, len(t), t | {9}, isinstance(t, set))\nDyn = type(\"Dyn\", (object,), {\"x\": 5, \"hi\": lambda self: \"hi %d\" % self.x})\n" );
+	classes.add ( "print(Dyn().hi(), Dyn.__name__, type(Dyn()).__name__)\nNum = type(\"Num\", (int,), {})\nprint(Num(7) + 1, isinstance(Num(7), int), issubclass(Num, int), issubclass(Flag, int), issubclass(Bag, list))\ntry:\n    class Bad(bool):\n        pass\nexcept TypeError as error:\n    print(error)\nclass Plain:\n    pass\nprint(object.__new__(Plain).__class__.__name__, int.__new__(Flag, 9), str.__new__(Name, \"z\").shout())\n" );
+	classes.add ( "try:\n    Plain(1)\nexcept TypeError as error:\n    print(error)\nprint(vars(Name(\"q\")))\na = [1]\nalias = a\na += [2]\ns = {1}\ns2 = s\ns |= {3}\nd = {\"k\": 1}\nd2 = d\nd |= {\"j\": 2}\nba = bytearray(b\"x\")\nba2 = ba\nba += b\"y\"\na *= 2\nprint(alias, s2, d2, ba2, a)\nclass Acc:\n    def __init__(self):\n        self.items = []\n" );
+	classes.add ( "    def __iadd__(self, other):\n        self.items.append(other)\n        return self\nacc = Acc()\nkeep = acc\nacc += 5\nacc += 6\nprint(keep.items, acc is keep)\nn = 5\nn += 1\nt = (1,)\nt += (2,)\nprint(n, t)" );
+	ok = py_gives ( classes.get ( ), "Flag(6) Flag(6) 7 7 12 True True True True Flag True 6 6.0 6 006 -6 3 2 7 3 False Flag(6) [Flag(6)] 1\nhello 'hello' HELLO! 5 el hello world ['he', '', 'o'] hello-x True True True True ['a', 'b'] 1    hello hellohello\n[1, 2, 3, 4, 5] 15 5 1 5 [2, 3] True [1, 2, 3, 4, 5] Bag True [2, 4, 6, 8, 10] [5, 4, 3, 2, 1] False True\n[10, 3, 4] 22 10 5 [10, 3, 4] 1 ['a', 'b']\n{'a': 1, 'b': 2} 2 1 2 ['a', 'b'] True [('a', 1), ('b', 2)] True {'a': 1, 'b': 2}\n{'a': 2, 'b': 1, 'c': 1} 2\n(3, 4) 3 4 2 True True Point (3, 4)\nTrue\n2.5m 5.0 2.6 3.0\n[1, 2, 3] True 3 {1, 2, 3, 9} True\nhi 5 Dyn Dyn\n8 True True True True\ntype 'bool' is not an acceptable base type\nPlain Flag(9) Z!\nPlain() takes no arguments\n{}\n[1, 2, 1, 2] {1, 3} {'k': 1, 'j': 2} bytearray(b'xy') [1, 2, 1, 2]\n[5, 6] True\n6 (1, 2)\n" ) && ok;
+
+	base::writer walrus;
+
+	walrus.add ( "print(len(y := [1, 2]), y)\nif (n := 3) > 2:\n    print(n)\nprint([z for x in range(3) if (z := x * 2) > 1])\ndata = [3, 8, 1]\nif any((big := x) > 5 for x in data):\n    print(\"big\", big)\nprint([y := 5, y ** 2])\ndef f():\n    if (k := len(data)) > 2:\n        return k\nprint(f())\nwhile (n := n - 1) > 0:\n    print(\"n\", n)\n" );
+	walrus.add ( "print({(q := i): q * 2 for i in range(2)}, q)" );
+	ok = py_gives ( walrus.get ( ), "2 [1, 2]\n3\n[2, 4]\nbig 8\n[5, 25]\n3\nn 2\nn 1\n{0: 0, 1: 2} 1\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 

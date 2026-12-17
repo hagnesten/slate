@@ -12,6 +12,7 @@
 #include "script/py_bytes/py_bytes.h"
 #include "script/py_extras/py_extras.h"
 #include "script/jit/jit_run/jit_run.h"
+#include "script/py_builtin_base/py_builtin_base.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
@@ -653,6 +654,22 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 
 		if ( handled )
 			return true;
+	}
+
+	if ( python && how == op::BIT_OR && a.type == kind::MAP && b.type == kind::MAP && !value_is_set ( a ) && !value_is_set ( b ) ) {
+		out = make_map ( *m.memory );
+		out.ref->keys = a.ref->keys;
+		out.ref->items = a.ref->items;
+		out.ref->keyed = a.ref->keyed;
+
+		for ( int32_t i = 0; i < b.ref->keys.count ( ); i++ ) {
+			value into = out;
+
+			if ( !vm_set_index ( m, into, b.ref->keys [ i ], b.ref->items [ i ] ) )
+				return false;
+		}
+
+		return true;
 	}
 
 	if ( how == op::EQUAL || how == op::NOT_EQUAL ) {
@@ -1621,8 +1638,22 @@ bool script::vm_step ( machine& m ) {
 		case code_op::BINARY: {
 			value result;
 			value right = vm_pop ( m );
+			int32_t operand = stream [ now.pc++ ];
+			op how = static_cast < op > ( operand & 0xff );
 
-			if ( !vm_binary ( m, static_cast < op > ( stream [ now.pc++ ] ), vm_top ( m, 0 ), right, result ) )
+			if ( operand & code_in_place ) {
+				bool handled = false;
+
+				if ( !py_in_place ( m, how, vm_top ( m, 0 ), right, result, handled ) )
+					return false;
+
+				if ( handled ) {
+					vm_top ( m, 0 ) = result;
+					break;
+				}
+			}
+
+			if ( !vm_binary ( m, how, vm_top ( m, 0 ), right, result ) )
 				return false;
 
 			vm_top ( m, 0 ) = result;

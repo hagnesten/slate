@@ -586,6 +586,19 @@ void script::map_put ( object& map, const value& key, const value& item ) {
 
 	map.keys.push ( key );
 	map.items.push ( item );
+	map.keyed = map.keyed || value_holds_instance ( key );
+}
+
+bool script::value_holds_instance ( const value& one ) {
+	if ( one.type == kind::INSTANCE )
+		return true;
+
+	if ( one.type == kind::LIST && one.ref->frozen )
+		for ( const value& each : one.ref->items )
+			if ( value_holds_instance ( each ) )
+				return true;
+
+	return false;
 }
 
 void script::map_put ( heap& from, object& map, const char* key, const value& item ) {

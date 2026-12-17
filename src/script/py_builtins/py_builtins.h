@@ -212,6 +212,8 @@ namespace script {
 		REGEX_CALL,
 		NOT_IMPLEMENTED,
 		NEXT_ITEM,
+		TYPE_NEW,
+		TYPE_DUNDER,
 		SET,
 		FROZENSET,
 		SET_ADD,

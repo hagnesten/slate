@@ -39,6 +39,8 @@ namespace proof {
 
 	bool python_knows_unicode ( );
 
+	bool python_subclasses_builtins ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );
