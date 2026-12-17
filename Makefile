@@ -170,6 +170,7 @@ SOURCES = \
 	src/draw/working/working.cpp \
 	src/fx/blur_shaders/blur_shaders.cpp \
 	src/fx/blurs/blurs.cpp \
+	src/fx/blend_picks/blend_picks.cpp \
 	src/fx/brush_shaders/brush_shaders.cpp \
 	src/fx/brushes/brushes.cpp \
 	src/fx/catalog/catalog.cpp \
@@ -178,10 +179,13 @@ SOURCES = \
 	src/fx/channel_shaders/channel_shaders.cpp \
 	src/fx/channels/channels.cpp \
 	src/fx/color_shaders/color_shaders.cpp \
+	src/fx/color_tools/color_tools.cpp \
 	src/fx/colors/colors.cpp \
 	src/fx/controls/controls.cpp \
+	src/fx/conversions/conversions.cpp \
 	src/fx/craft_shaders/craft_shaders.cpp \
 	src/fx/crafts/crafts.cpp \
+	src/fx/directed_blurs/directed_blurs.cpp \
 	src/fx/distort/distort.cpp \
 	src/fx/distort_shaders/distort_shaders.cpp \
 	src/fx/extra_shaders/extra_shaders.cpp \
@@ -456,6 +460,7 @@ SOURCES = \
 	src/proof/opus_proof/opus_proof.cpp \
 	src/proof/output_proof/output_proof.cpp \
 	src/proof/panel_proof/panel_proof.cpp \
+	src/proof/parity_proof/parity_proof.cpp \
 	src/proof/plugin_proof/plugin_proof.cpp \
 	src/proof/preview_proof/preview_proof.cpp \
 	src/proof/psd_proof/psd_proof.cpp \
@@ -760,6 +765,7 @@ HEADERS = \
 	src/draw/working/working.h \
 	src/fx/blur_shaders/blur_shaders.h \
 	src/fx/blurs/blurs.h \
+	src/fx/blend_picks/blend_picks.h \
 	src/fx/brush_shaders/brush_shaders.h \
 	src/fx/brushes/brushes.h \
 	src/fx/catalog/catalog.h \
@@ -768,10 +774,13 @@ HEADERS = \
 	src/fx/channel_shaders/channel_shaders.h \
 	src/fx/channels/channels.h \
 	src/fx/color_shaders/color_shaders.h \
+	src/fx/color_tools/color_tools.h \
 	src/fx/colors/colors.h \
 	src/fx/controls/controls.h \
+	src/fx/conversions/conversions.h \
 	src/fx/craft_shaders/craft_shaders.h \
 	src/fx/crafts/crafts.h \
+	src/fx/directed_blurs/directed_blurs.h \
 	src/fx/distort/distort.h \
 	src/fx/distort_shaders/distort_shaders.h \
 	src/fx/extra_shaders/extra_shaders.h \
@@ -1078,6 +1087,7 @@ HEADERS = \
 	src/proof/opus_samples/opus_samples.h \
 	src/proof/output_proof/output_proof.h \
 	src/proof/panel_proof/panel_proof.h \
+	src/proof/parity_proof/parity_proof.h \
 	src/proof/plugin_proof/plugin_proof.h \
 	src/proof/preview_proof/preview_proof.h \
 	src/proof/psd_proof/psd_proof.h \

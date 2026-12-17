@@ -56,6 +56,7 @@
 #include "proof/aac_proof/aac_proof.h"
 #include "proof/vorbis_proof/vorbis_proof.h"
 #include "proof/opus_proof/opus_proof.h"
+#include "proof/parity_proof/parity_proof.h"
 #include "host/files/files.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -171,6 +172,9 @@ const proof::entry proof::entries [ ] = {
 	{ "effect_menu_adds_from_a_submenu", effect_menu_adds_from_a_submenu },
 	{ "utility_effects_do_their_jobs", utility_effects_do_their_jobs },
 	{ "reveal_effects_do_their_jobs", reveal_effects_do_their_jobs },
+	{ "conversion_effects_do_their_jobs", conversion_effects_do_their_jobs },
+	{ "color_tool_effects_do_their_jobs", color_tool_effects_do_their_jobs },
+	{ "blur_tool_effects_do_their_jobs", blur_tool_effects_do_their_jobs },
 	{ "playback_advances_and_loops", playback_advances_and_loops },
 	{ "transport_shortcuts_move_the_playhead", transport_shortcuts_move_the_playhead },
 	{ "frame_names_follow_the_pattern", frame_names_follow_the_pattern },

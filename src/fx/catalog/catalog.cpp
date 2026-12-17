@@ -62,6 +62,9 @@
 #include "fx/grain_noise_shaders/grain_noise_shaders.h"
 #include "fx/utility/utility.h"
 #include "fx/reveals/reveals.h"
+#include "fx/conversions/conversions.h"
+#include "fx/color_tools/color_tools.h"
+#include "fx/directed_blurs/directed_blurs.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -231,6 +234,9 @@ void fx::catalog_fill ( ) {
 	grain_noise_add ( );
 	utility_add ( );
 	reveals_add ( );
+	conversions_add ( );
+	color_tools_add ( );
+	directed_blurs_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

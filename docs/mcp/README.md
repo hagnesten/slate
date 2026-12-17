@@ -328,6 +328,9 @@ A .cube lookup table is imported with `slate_footage_import` and put on a layer 
 | Simulation | `particles`, `star_burst`, `shatter`, `drizzle`, `caustics`, `ball_action` |
 | Lines and sound | `stroke` follows mask number `mask` from `start` to `end` percent; `audio_spectrum` draws `bands` bars between `start` and `end` points from the composition's sound |
 | Generate | `gradient`, `radial_gradient`, `checkerboard`, `grid`, `fractal_noise`, `stripes`, `dots`, `cells`, `circle`, `four_color` |
+| Color matching | `levels_channels` (input black, input white, gamma, output black and output white each as red,green,blue,alpha, plus `rgb_levels` and `rgb_gamma`), `color_link` (one color from the layer with id `source_layer`, by `sample` and `clip`, laid on with `mode` and `opacity`), `color_stabilizer` (holds the `black_point`, `mid_point` and `white_point` at `reference_time`), `composite_original` (the layer before its effects in front, behind or blended into the result) |
+| Conversions | `color_profile` (`input` and `output` are color space numbers 0 to 15, as listed by `slate_effect_kinds`), `highlight_compression`, `grow_bounds` (kept for After Effects projects; it leaves the picture alone) |
+| Directed blurs | `cross_blur` (across and down blurred apart and joined by `transfer_mode`), `vector_blur` (smears along the slopes of the layer with id `map_layer`), `shake_deblur` (finds the camera's motion against the neighboring frames and sharpens it out) |
 
 | Tool | Does |
 | --- | --- |

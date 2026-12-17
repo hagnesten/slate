@@ -879,6 +879,17 @@ bool comp::layer_fetch ( const void* from, double time, draw::canvas& out ) {
 	return true;
 }
 
+bool comp::layer_fetch_source ( const void* from, double time, draw::canvas& out ) {
+	const layer_fetching* fetching = static_cast < const layer_fetching* > ( from );
+
+	if ( !fetching || !fetching->in || !fetching->which || fetching->depth >= compose_depth )
+		return false;
+
+	layer_picture ( *fetching->in, *fetching->which, base::clamp ( time, 0.0, fetching->in->duration ), out, fetching->depth + 1, 0 );
+
+	return true;
+}
+
 void comp::layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto ) {
 	const float clear [ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	draw::affine place = layer_place ( in, which, time );
@@ -1048,6 +1059,7 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		start.fetch_layer = layer_fetch_other;
 		start.fetch_mask = layer_fetch_mask;
 		start.fetch_sound = layer_fetch_sound;
+		start.fetch_source = layer_fetch_source;
 		start.from = &fetching;
 		effect_apply ( inner->effects [ i ], time, static_cast < uint32_t > ( time * in.rate + 0.5 ) + static_cast < uint32_t > ( which.id ) * 131u + static_cast < uint32_t > ( i ), picture, start, compose_draft ( depth ) );
 	}

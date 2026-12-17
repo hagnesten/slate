@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 189 | 25 | 54 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 199 | 22 | 47 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -265,11 +265,11 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | --- | --- | --- |
 | Bilateral Blur | `bilateral_blur` | Done |
 | Camera Lens Blur | `lens_blur` | Done |
-| Camera-Shake Deblur | none | Missing |
-| CC Cross Blur | none | Missing |
+| Camera-Shake Deblur | `shake_deblur` (Camera-shake deblur): measures how the camera moved against the frames before and after, then sharpens that motion blur back out in up to eight passes, with blur duration, strength and search range | Done |
+| CC Cross Blur | `cross_blur` (Cross blur): blurs across and down separately and joins the two by blend, add, screen, multiply, lighten or darken, with repeated edges | Done |
 | CC Radial Blur | `spin_blur`, `zoom_blur` | Done |
 | CC Radial Fast Blur | `zoom_blur` | Done |
-| CC Vector Blur | none | Missing |
+| CC Vector Blur | `vector_blur` (Vector blur): smears along the slopes of any layer's red, green, blue, alpha, luminance, lightness, hue or saturation, as natural, constant, perpendicular, direction center or direction fading, with angle offset, ridge smoothness and map softness | Done |
 | Channel Blur | `channel_blur` | Done |
 | Compound Blur | `compound_blur` | Done |
 | Directional Blur | `directional_blur` | Done |
@@ -288,7 +288,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Arithmetic | `arithmetic` | Done |
 | Blend | `layer_blend` | Done |
 | Calculations | `calculations` | Done |
-| CC Composite | `solid_composite` | Partial |
+| CC Composite | `composite_original` (Composite original): lays the layer as it was before its effects in front, behind or into the result with twelve blend modes, an opacity and an RGB-only switch | Done |
 | Channel Combiner | `channel_combiner` | Done |
 | Compound Arithmetic | `compound_arithmetic` | Done |
 | Invert | `invert` | Done |
@@ -318,8 +318,8 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Channel Mixer | `channel_mixer` | Done |
 | Color Balance | `color_balance` | Done |
 | Color Balance (HLS) | `color_balance_hls` | Done |
-| Color Link | none | Missing |
-| Color Stabilizer | none | Missing |
+| Color Link | `color_link` (Color link): takes the average, median, brightest, darkest, highest or lowest color or alpha of any layer, with clip, and lays it over this one with a blend mode, opacity and stencil | Done |
+| Color Stabilizer | `color_stabilizer` (Color stabilizer): samples black, middle and white points at a reference moment and now, and holds brightness, levels or a three-point curve steady | Done |
 | Colorama | `colorama` | Done |
 | Curves | `curves` | Done |
 | Equalize | `equalize` | Done |
@@ -328,7 +328,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Hue/Saturation | `hue_saturation` | Done |
 | Leave Color | `leave_color` | Done |
 | Levels | `levels` | Done |
-| Levels (Individual Controls) | `levels` | Partial: no per-channel controls |
+| Levels (Individual Controls) | `levels_channels` (Levels, individual controls): input black and white, gamma and output black and white for red, green, blue and alpha, then for all three colors | Done |
 | Lumetri Color (basic, creative, curves, hue vs, color wheels, vignette) | `basic_correction`, `curves`, `lift_gamma_gain`, `vignette` | Partial: not one combined effect, no hue-vs curves |
 | Photo Filter | `photo_filter` | Done |
 | PS Arbitrary Map | `arbitrary_map` | Done |
@@ -586,10 +586,10 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Apply Color LUT | `lut` | Done |
 | CC Overbrights | `overbrights` (Overbrights): paints values above white and below black in two warning colors [Picture](media/fx_overbrights.png), [light](media/fx_overbrights_light.png) | Done |
 | Cineon Converter | `log_convert` | Done |
-| Color Profile Converter | none | Missing |
-| Grow Bounds | none | Missing |
+| Color Profile Converter | `color_profile` (Color profile converter): reads the colors in any of sixteen spaces (sRGB, Rec.709, Rec.2020 with PQ and HLG, Display P3, ACES, LogC3, S-Log3, V-Log and more) and writes them in another, with linearize switches and a relative or perceptual intent | Done |
+| Grow Bounds | `grow_bounds` (Grow bounds): kept for After Effects projects and presets; Slate draws every layer across the whole frame, so effects after it already reach past the layer's edges | Done |
 | HDR Compander | `hdr_compander` (HDR compander): squeezes or stretches the range by a gain and gamma, a round trip back to the same values [Picture](media/fx_hdr_compander.png), [light](media/fx_hdr_compander_light.png) | Done |
-| HDR Highlight Compression | `tone_map` | Partial |
+| HDR Highlight Compression | `highlight_compression` (HDR highlight compression): rolls values above white smoothly back under it, starting lower as the amount rises | Done |
 
 ### Obsolete (kept for old projects)
 

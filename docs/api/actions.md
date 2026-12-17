@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 653 actions.
+There are 663 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 653 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (46)
-- [Effect](#effect) (347)
+- [Effect](#effect) (357)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -8292,6 +8292,170 @@ Takes no arguments.
 | `second` | text | no | Second point, in percent |
 | `second_amount` | number | no | Pull toward the second point; negative pushes |
 | `radius` | number | no | Reach of each point in pixels |
+
+### `fx_color_profile`
+
+**Color profile converter**. Reads the layer's colors as if they were written in one color space and rewrites them for another, such as S-Log3 to Rec.709 or Display P3 to sRGB.
+
+- MCP tool: `slate_fx_color_profile`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `input` | number | no | Space the colors are read in: 0 sRGB, 1 linear sRGB, 2 Rec.709, 3 Rec.2020, 4 linear Rec.2020, 5 Rec.2020 PQ, 6 Rec.2020 HLG, 7 Display P3, 8 linear P3, 9 ACEScg, 10 ACES2065-1, 11 ACEScct, 12 ARRI LogC3, 13 Sony S-Log3, 14 Panasonic V-Log, 15 gamma 2.2 |
+| `linearize_input` | number | no | 1 reads the input space without its curve, as linear values |
+| `output` | number | no | Space the colors are written in, numbered as for input |
+| `linearize_output` | number | no | 1 writes the output space without its curve, as linear values |
+| `intent` | number | no | 0 relative colorimetric clips colors the output cannot hold, 1 perceptual eases them in toward gray |
+
+### `fx_highlight_compression`
+
+**HDR highlight compression**. Rolls bright values above white smoothly back under it, so a high dynamic range picture keeps its highlight detail in an ordinary one.
+
+- MCP tool: `slate_fx_highlight_compression`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `amount` | number | no | How far down the roll-off starts, in percent; 0 leaves the picture alone |
+
+### `fx_grow_bounds`
+
+**Grow bounds**. Kept for After Effects projects and presets: Slate draws every layer across the whole frame, so effects after this one can already reach past the layer's edges.
+
+- MCP tool: `slate_fx_grow_bounds`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `pixels` | number | no | How far After Effects would widen the layer's box, in pixels; the picture is left as it is |
+
+### `fx_levels_channels`
+
+**Levels (individual controls)**. Sets black point, white point, midtone curve and output range for red, green, blue and alpha one by one, then for all three colors together.
+
+- MCP tool: `slate_fx_levels_channels`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `input_black` | text | no | Input value that becomes black for red, green, blue and alpha, in percent |
+| `input_white` | text | no | Input value that becomes white for red, green, blue and alpha, in percent |
+| `gamma` | text | no | Midtone curve for red, green, blue and alpha; above 1 brightens |
+| `output_black` | text | no | Darkest output for red, green, blue and alpha, in percent |
+| `output_white` | text | no | Brightest output for red, green, blue and alpha, in percent |
+| `rgb_levels` | text | no | Input black, input white, output black and output white for all three colors, in percent |
+| `rgb_gamma` | number | no | Midtone curve for all three colors; above 1 brightens |
+
+### `fx_composite_original`
+
+**Composite original**. Lays the layer as it was before its effects back over, under or into the result, with a blend mode and strength.
+
+- MCP tool: `slate_fx_composite_original`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `opacity` | number | no | Strength of the original, in percent |
+| `mode` | number | no | 0 original in front, 1 behind, 2 add, 3 multiply, 4 screen, 5 overlay, 6 soft light, 7 hard light, 8 darken, 9 lighten, 10 difference, 11 color dodge, 12 color burn, 13 exclusion |
+| `rgb_only` | number | no | 1 keeps the result's transparency and changes only its colors |
+
+### `fx_color_link`
+
+**Color link**. Takes one color from a layer, such as its average, median, brightest or darkest, and lays it over this layer with a blend mode, so the two stay matched as the source changes.
+
+- MCP tool: `slate_fx_color_link`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `source_layer` | number | no | Id of the layer the color comes from; 0 uses this layer |
+| `sample` | number | no | 0 average, 1 median, 2 brightest, 3 darkest, 4 highest of each channel, 5 lowest of each channel, 6 average alpha, 7 median alpha, 8 highest alpha, 9 lowest alpha |
+| `clip` | number | no | Share of the most extreme values left out of the sample, in percent |
+| `stencil` | number | no | 1 keeps this layer's own transparency, so the color shows only where the layer does |
+| `opacity` | number | no | Strength of the color, in percent |
+| `mode` | number | no | 0 normal, 1 add, 2 multiply, 3 screen, 4 overlay, 5 soft light, 6 hard light, 7 darken, 8 lighten, 9 difference, 10 color dodge, 11 color burn, 12 exclusion |
+
+### `fx_color_stabilizer`
+
+**Color stabilizer**. Holds brightness or color steady over time: samples small areas at a reference moment and now, then corrects every frame to match by gain, levels or a three-point curve.
+
+- MCP tool: `slate_fx_color_stabilizer`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `method` | number | no | 0 brightness from the middle point, 1 levels from the black and white points, 2 curves through all three points |
+| `black_point` | text | no | Where a dark area is sampled, in percent of width and height |
+| `mid_point` | text | no | Where a middle area is sampled, in percent of width and height |
+| `white_point` | text | no | Where a bright area is sampled, in percent of width and height |
+| `sample_size` | number | no | Radius of each sampled square, in pixels |
+| `reference_time` | number | no | The moment whose colors are kept, in seconds |
+
+### `fx_cross_blur`
+
+**Cross blur**. Blurs across and down separately and combines the two, for a soft cross-shaped spread instead of an even round one.
+
+- MCP tool: `slate_fx_cross_blur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `radius_x` | number | no | Blur across, in pixels |
+| `radius_y` | number | no | Blur down, in pixels |
+| `transfer_mode` | number | no | How the two blurs combine: 0 blend, 1 add, 2 screen, 3 multiply, 4 lighten, 5 darken |
+| `repeat_edges` | number | no | 1 repeats the edge pixels outward so the borders do not fade |
+
+### `fx_vector_blur`
+
+**Vector blur**. Smears the picture along the slopes of a map, by default its own brightness, for brushed, flowing or swirled looks.
+
+- MCP tool: `slate_fx_vector_blur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `type` | number | no | 0 natural, along the slope and as long as it is steep; 1 constant length; 2 across the slope; 3 direction from the map's value; 4 the same, fading with the value |
+| `amount` | number | no | Longest smear, in pixels |
+| `angle_offset` | number | no | Turns every direction by this angle, in degrees |
+| `ridge_smoothness` | number | no | Slope, in percent per pixel, that already gives the full length; higher evens out sharp ridges |
+| `map_layer` | number | no | Id of the layer whose values steer the smear; 0 uses this layer |
+| `property` | number | no | Value read from the map: 0 red, 1 green, 2 blue, 3 alpha, 4 luminance, 5 lightness, 6 hue, 7 saturation |
+| `map_softness` | number | no | Blur on the map before its slopes are read, in pixels |
+
+### `fx_shake_deblur`
+
+**Camera-shake deblur**. Finds how the camera moved between this frame and its neighbors and takes the matching motion blur back out of the picture.
+
+- MCP tool: `slate_fx_shake_deblur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `blur_duration` | number | no | How much of one frame's movement was smeared into the picture, in frames |
+| `strength` | number | no | How hard each pass sharpens back, in percent |
+| `iterations` | number | no | Number of sharpening passes |
+| `search_range` | number | no | Largest movement between frames that is looked for, in pixels |
 
 ### `preset_save`
 

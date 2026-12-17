@@ -39,6 +39,18 @@ The editor keeps the usual keys: arrows, Home (once to the first letter, again t
 
 The panel's actions work without the window too: `scripts_set` puts text or a file in the editor, `scripts_run` runs it and reports the output and error line, `scripts_open` and `scripts_save` read and write files. Over MCP they are `slate_scripts_set`, `slate_scripts_run`, `slate_scripts_open` and `slate_scripts_save`.
 
+## Effects from scripts
+
+Every effect is an action named `fx_` and the effect's name, which adds it to the selected layer (or the one named by `layer`) with any of its settings; [the API reference](../api/actions.md) lists each one with its settings. Settings that hold several numbers, such as a point or the four channels of `levels_channels`, take a list.
+
+| Language | Adding Color link and Levels (individual controls) |
+| --- | --- |
+| Slate Script | `fx_color_link(source_layer: 2, sample: 1, mode: 5)` and `fx_levels_channels(input_white: [80, 100, 100, 100])` |
+| Python | `slate.fx_color_link(source_layer=2, sample=1, mode=5)` and `slate.fx_levels_channels(input_white=[80, 100, 100, 100])` |
+| JavaScript | `slate.fx_color_link({ source_layer: 2, sample: 1, mode: 5 })` and `slate.fx_levels_channels({ input_white: [80, 100, 100, 100] })` |
+
+Once added, a setting is an ordinary property named `fx1.radius_x`, `fx2.sample` and so on, so `key_add`, `expression_set` and `effect_set` animate and change it.
+
 ## JIT and interpreter
 
 On x86-64 (Windows, Linux and Intel Macs) scripts run through a JIT: the first time a function runs, Slate writes machine code for its hot instructions (reading and writing local variables, constants, whole-number adding, subtracting, multiplying and comparing, `if` and loop jumps, `and` and `or`; in JavaScript, adding and comparing) and hands every other instruction to the interpreter, one at a time, before going back into the machine code. The machine code checks the same things the interpreter does before each instruction: the step limit, and that the values are the kinds it handles. When anything is different, for example a number that overflows 64 bits or a JavaScript sum past 2^53, it stops and the interpreter does that instruction instead. So a script prints the same, stops on the same line with the same error and counts the same steps either way.

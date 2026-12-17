@@ -157,6 +157,7 @@
     <ClCompile Include="src\draw\working\working.cpp" />
     <ClCompile Include="src\fx\blur_shaders\blur_shaders.cpp" />
     <ClCompile Include="src\fx\blurs\blurs.cpp" />
+    <ClCompile Include="src\fx\blend_picks\blend_picks.cpp" />
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp" />
     <ClCompile Include="src\fx\brushes\brushes.cpp" />
     <ClCompile Include="src\fx\catalog\catalog.cpp" />
@@ -165,10 +166,13 @@
     <ClCompile Include="src\fx\channel_shaders\channel_shaders.cpp" />
     <ClCompile Include="src\fx\channels\channels.cpp" />
     <ClCompile Include="src\fx\color_shaders\color_shaders.cpp" />
+    <ClCompile Include="src\fx\color_tools\color_tools.cpp" />
     <ClCompile Include="src\fx\colors\colors.cpp" />
     <ClCompile Include="src\fx\controls\controls.cpp" />
+    <ClCompile Include="src\fx\conversions\conversions.cpp" />
     <ClCompile Include="src\fx\craft_shaders\craft_shaders.cpp" />
     <ClCompile Include="src\fx\crafts\crafts.cpp" />
+    <ClCompile Include="src\fx\directed_blurs\directed_blurs.cpp" />
     <ClCompile Include="src\fx\distort\distort.cpp" />
     <ClCompile Include="src\fx\distort_shaders\distort_shaders.cpp" />
     <ClCompile Include="src\fx\extra_shaders\extra_shaders.cpp" />
@@ -443,6 +447,7 @@
     <ClCompile Include="src\proof\opus_proof\opus_proof.cpp" />
     <ClCompile Include="src\proof\output_proof\output_proof.cpp" />
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
+    <ClCompile Include="src\proof\parity_proof\parity_proof.cpp" />
     <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp" />
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\psd_proof\psd_proof.cpp" />
@@ -747,6 +752,7 @@
     <ClInclude Include="src\draw\working\working.h" />
     <ClInclude Include="src\fx\blur_shaders\blur_shaders.h" />
     <ClInclude Include="src\fx\blurs\blurs.h" />
+    <ClInclude Include="src\fx\blend_picks\blend_picks.h" />
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h" />
     <ClInclude Include="src\fx\brushes\brushes.h" />
     <ClInclude Include="src\fx\catalog\catalog.h" />
@@ -755,10 +761,13 @@
     <ClInclude Include="src\fx\channel_shaders\channel_shaders.h" />
     <ClInclude Include="src\fx\channels\channels.h" />
     <ClInclude Include="src\fx\color_shaders\color_shaders.h" />
+    <ClInclude Include="src\fx\color_tools\color_tools.h" />
     <ClInclude Include="src\fx\colors\colors.h" />
     <ClInclude Include="src\fx\controls\controls.h" />
+    <ClInclude Include="src\fx\conversions\conversions.h" />
     <ClInclude Include="src\fx\craft_shaders\craft_shaders.h" />
     <ClInclude Include="src\fx\crafts\crafts.h" />
+    <ClInclude Include="src\fx\directed_blurs\directed_blurs.h" />
     <ClInclude Include="src\fx\distort\distort.h" />
     <ClInclude Include="src\fx\distort_shaders\distort_shaders.h" />
     <ClInclude Include="src\fx\extra_shaders\extra_shaders.h" />
@@ -1065,6 +1074,7 @@
     <ClInclude Include="src\proof\opus_samples\opus_samples.h" />
     <ClInclude Include="src\proof\output_proof\output_proof.h" />
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
+    <ClInclude Include="src\proof\parity_proof\parity_proof.h" />
     <ClInclude Include="src\proof\plugin_proof\plugin_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\psd_proof\psd_proof.h" />

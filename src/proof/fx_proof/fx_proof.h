@@ -53,6 +53,8 @@ namespace proof {
 
 	bool gpu_effects_match_the_processor ( );
 
+	bool golden_picked ( const char* list, const char* name );
+
 	bool golden_frames_agree ( );
 
 	bool every_effect_gives_clean_pixels ( );

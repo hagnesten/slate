@@ -24,6 +24,7 @@ namespace fx {
 		fetch_mask_type fetch_mask = nullptr;
 		fetch_sound_type fetch_sound = nullptr;
 		const void* from = nullptr;
+		fetch_type fetch_source = nullptr;
 	};
 
 	using apply_type = void ( * ) ( draw::canvas& picture, const float values [ param_room ] [ 4 ], const context& when );

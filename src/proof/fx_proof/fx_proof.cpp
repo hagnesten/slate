@@ -10,6 +10,7 @@
 #include "templates/library/library.h"
 #include "host/gpu/gpu.h"
 #include "host/files/files.h"
+#include "host/environment/environment.h"
 #include "proof/matte_proof/matte_proof.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
@@ -676,8 +677,11 @@ bool proof::gpu_effects_match_the_processor ( ) {
 		return !host::gpu_now.ready;
 	}
 
+	char picked [ 1024 ] = { };
+	bool chosen = host::environment_read ( "SLATE_GOLDEN_EFFECTS", picked, 1024 ) && picked [ 0 ];
+
 	for ( const fx::kind& each : fx::catalog_now ) {
-		if ( !each.shade )
+		if ( !each.shade || ( chosen && !golden_picked ( picked, each.name ) ) )
 			continue;
 
 		for ( int32_t pass = 0; pass < 3 && fine; pass++ ) {
@@ -710,6 +714,7 @@ bool proof::gpu_effects_match_the_processor ( ) {
 			when.fetch_layer = proof_layer;
 			when.fetch_mask = proof_mask;
 			when.fetch_sound = proof_sound;
+			when.fetch_source = proof_moment;
 			proof_frames = start;
 			each.apply ( processor, values, when );
 			fine = fx::shade_apply ( each, graphics, values, when );
@@ -739,7 +744,25 @@ bool proof::gpu_effects_match_the_processor ( ) {
 	fx::shading_now = fx::shading_state { };
 	fx::looks_source = kept_looks;
 
-	return fine && shaded >= 288;
+	return fine && ( chosen ? shaded > 0 : shaded >= 288 );
+}
+
+bool proof::golden_picked ( const char* list, const char* name ) {
+	int32_t size = base::length ( name );
+
+	for ( const char* at = list; *at; ) {
+		const char* end = at;
+
+		while ( *end && *end != ',' )
+			end++;
+
+		if ( end - at == size && base::starts ( at, name ) )
+			return true;
+
+		at = *end ? end + 1 : end;
+	}
+
+	return false;
 }
 
 bool proof::channel_effects_do_their_math ( ) {

@@ -424,6 +424,9 @@
     <Filter Include="src\fx\blurs">
       <UniqueIdentifier>{56492524-45B6-4895-8E60-8E5D93773B4B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\blend_picks">
+      <UniqueIdentifier>{91DA39AF-9198-4A83-80A4-0B95ABB4D078}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\brush_shaders">
       <UniqueIdentifier>{11AD4AE8-C5B5-454A-A434-8A596D264185}</UniqueIdentifier>
     </Filter>
@@ -448,17 +451,26 @@
     <Filter Include="src\fx\color_shaders">
       <UniqueIdentifier>{DD271813-23E9-4D73-8893-D9908735F3F2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\color_tools">
+      <UniqueIdentifier>{1CDE2AD2-3887-47CF-96C6-D693A62DF975}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\colors">
       <UniqueIdentifier>{E060AD5C-A87C-475E-A0C0-27EC71BEB1EC}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\controls">
       <UniqueIdentifier>{8047F337-FE27-4585-A7CA-BF7153BC208A}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\conversions">
+      <UniqueIdentifier>{88EAE4A4-99A7-48EC-8196-5B434BFB2C7A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\craft_shaders">
       <UniqueIdentifier>{295C7399-3800-49CC-B95D-748D5E4A801C}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\crafts">
       <UniqueIdentifier>{0DB9681B-AD41-4B2E-890A-83E419E19745}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\fx\directed_blurs">
+      <UniqueIdentifier>{73EE3FAA-BB46-4974-91BA-1AF8D1C76DFF}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\fx\distort">
       <UniqueIdentifier>{B9ADEA47-2367-4AEF-80AF-3FBBE7588381}</UniqueIdentifier>
@@ -1435,6 +1447,9 @@
     <Filter Include="src\proof\panel_proof">
       <UniqueIdentifier>{557BDE26-64EA-4D32-AF6F-F9B9F9470672}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\proof\parity_proof">
+      <UniqueIdentifier>{C19B8604-452E-4768-B3B4-B6E0B68B451F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\proof\plugin_proof">
       <UniqueIdentifier>{8282C98B-E9DF-4302-9A8D-2BDC5AA7CC35}</UniqueIdentifier>
     </Filter>
@@ -2382,6 +2397,9 @@
     <ClCompile Include="src\fx\blurs\blurs.cpp">
       <Filter>src\fx\blurs</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\blend_picks\blend_picks.cpp">
+      <Filter>src\fx\blend_picks</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\brush_shaders\brush_shaders.cpp">
       <Filter>src\fx\brush_shaders</Filter>
     </ClCompile>
@@ -2406,17 +2424,26 @@
     <ClCompile Include="src\fx\color_shaders\color_shaders.cpp">
       <Filter>src\fx\color_shaders</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\color_tools\color_tools.cpp">
+      <Filter>src\fx\color_tools</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\colors\colors.cpp">
       <Filter>src\fx\colors</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\controls\controls.cpp">
       <Filter>src\fx\controls</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\conversions\conversions.cpp">
+      <Filter>src\fx\conversions</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\craft_shaders\craft_shaders.cpp">
       <Filter>src\fx\craft_shaders</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\crafts\crafts.cpp">
       <Filter>src\fx\crafts</Filter>
+    </ClCompile>
+    <ClCompile Include="src\fx\directed_blurs\directed_blurs.cpp">
+      <Filter>src\fx\directed_blurs</Filter>
     </ClCompile>
     <ClCompile Include="src\fx\distort\distort.cpp">
       <Filter>src\fx\distort</Filter>
@@ -3239,6 +3266,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp">
       <Filter>src\proof\panel_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\parity_proof\parity_proof.cpp">
+      <Filter>src\proof\parity_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp">
       <Filter>src\proof\plugin_proof</Filter>
@@ -4146,6 +4176,9 @@
     <ClInclude Include="src\fx\blurs\blurs.h">
       <Filter>src\fx\blurs</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\blend_picks\blend_picks.h">
+      <Filter>src\fx\blend_picks</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\brush_shaders\brush_shaders.h">
       <Filter>src\fx\brush_shaders</Filter>
     </ClInclude>
@@ -4170,17 +4203,26 @@
     <ClInclude Include="src\fx\color_shaders\color_shaders.h">
       <Filter>src\fx\color_shaders</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\color_tools\color_tools.h">
+      <Filter>src\fx\color_tools</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\colors\colors.h">
       <Filter>src\fx\colors</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\controls\controls.h">
       <Filter>src\fx\controls</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\conversions\conversions.h">
+      <Filter>src\fx\conversions</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\craft_shaders\craft_shaders.h">
       <Filter>src\fx\craft_shaders</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\crafts\crafts.h">
       <Filter>src\fx\crafts</Filter>
+    </ClInclude>
+    <ClInclude Include="src\fx\directed_blurs\directed_blurs.h">
+      <Filter>src\fx\directed_blurs</Filter>
     </ClInclude>
     <ClInclude Include="src\fx\distort\distort.h">
       <Filter>src\fx\distort</Filter>
@@ -5099,6 +5141,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\panel_proof\panel_proof.h">
       <Filter>src\proof\panel_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\parity_proof\parity_proof.h">
+      <Filter>src\proof\parity_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\plugin_proof\plugin_proof.h">
       <Filter>src\proof\plugin_proof</Filter>
