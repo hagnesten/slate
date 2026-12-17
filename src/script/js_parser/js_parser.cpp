@@ -109,7 +109,7 @@ int32_t script::js_template ( js_parser& p, const token& part ) {
 	int32_t made = cooked [ 0 ];
 
 	for ( int32_t i = 0; i < values.count ( ); i++ ) {
-		int32_t call = js_call_named ( p, "String" );
+		int32_t call = js_call_named ( p, "__js_String" );
 		int32_t join = js_node ( p, node_kind::BINARY );
 		int32_t next = js_node ( p, node_kind::BINARY );
 

@@ -42,6 +42,20 @@ namespace script {
 		MATH_LOG,
 		MATH_EXP,
 		MATH_HYPOT,
+		MATH_CBRT,
+		MATH_LOG2,
+		MATH_LOG10,
+		MATH_LOG1P,
+		MATH_EXPM1,
+		MATH_SINH,
+		MATH_COSH,
+		MATH_TANH,
+		MATH_ASINH,
+		MATH_ACOSH,
+		MATH_ATANH,
+		MATH_CLZ32,
+		MATH_IMUL,
+		MATH_FROUND,
 		MATH_RANDOM,
 		JSON_STRINGIFY,
 		JSON_PARSE,
@@ -97,6 +111,8 @@ namespace script {
 		TEXT_PAD_END,
 		TEXT_REPEAT,
 		NUMBER_TO_FIXED,
+		NUMBER_TO_PRECISION,
+		NUMBER_TO_EXPONENTIAL,
 		NUMBER_TO_STRING,
 		FUNCTION_CALL,
 		FUNCTION_APPLY,
@@ -114,6 +130,16 @@ namespace script {
 		GENERATOR_THROW,
 		NEW_TARGET,
 		SYMBOL_MAKE,
+		INVOKE,
+		PROTO_OF,
+		SET_PROTO,
+		MAKE_OBJECT,
+		DEFINE,
+		OWN,
+		LOCK,
+		LOCKED,
+		FROM_CODES,
+		CODE_POINT,
 		COUNT
 	};
 
@@ -150,6 +176,16 @@ namespace script {
 	void js_error_write ( machine& m, const value& one, base::writer& out );
 
 	bool js_unhandled ( machine& m, const value& reason );
+
+	value js_shared_prototype ( machine& m, const value& owner );
+
+	bool js_listed ( const value& owner, const char* list, const value& key );
+
+	void js_list_add ( machine& m, const value& owner, const char* list, const value& key );
+
+	bool js_enumerable ( const value& owner, const value& key );
+
+	bool js_object_call ( machine& m, js which, value* args, int32_t count, value& out );
 
 	bool js_symbol ( const value& one );
 

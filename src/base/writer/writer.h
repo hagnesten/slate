@@ -42,4 +42,10 @@ namespace base {
 	void write_exact ( writer& out, double value, int32_t& point );
 
 	double round_decimal ( double value, int64_t places, bool even = true );
+
+	void significant_digits ( double value, int32_t keep, writer& out, int32_t& exponent );
+
+	void write_precision ( writer& out, double value, int32_t precision );
+
+	void write_exponential ( writer& out, double value, int32_t fraction );
 }

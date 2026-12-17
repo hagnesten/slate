@@ -1,6 +1,291 @@
 #include "script/js_prelude/js_prelude.h"
 
 const char* const script::js_prelude_source = R"js(
+function Object(value) {
+  if (value === null || value === undefined) return {};
+  return value;
+}
+Object.prototype = {};
+Object.keys = __js_keys;
+Object.values = __js_values;
+Object.entries = __js_entries;
+Object.assign = __js_assign;
+Object.freeze = function (target) { return __lock__(target, 3); };
+Object.seal = function (target) { return __lock__(target, 2); };
+Object.preventExtensions = function (target) { return __lock__(target, 1); };
+Object.isFrozen = function (target) { return __locked__(target) >= 3; };
+Object.isSealed = function (target) { return __locked__(target) >= 2; };
+Object.isExtensible = function (target) { return __locked__(target) < 1; };
+Object.create = function (proto, properties) {
+  if (proto !== null && typeof proto !== "object" && typeof proto !== "function") throw new TypeError("Object prototype may only be an Object or null: " + String(proto));
+  const made = __make_object__(proto);
+  if (properties !== undefined) Object.defineProperties(made, properties);
+  return made;
+};
+Object.getPrototypeOf = function (target) {
+  if (Array.isArray(target)) return Array.prototype;
+  if (typeof target === "string") return String.prototype;
+  if (typeof target === "number") return Number.prototype;
+  if (typeof target === "boolean") return Boolean.prototype;
+  if (typeof target === "function") return Function.prototype;
+  const found = __proto_of__(target);
+  return found === null ? Object.prototype : found;
+};
+Object.setPrototypeOf = function (target, proto) { return __set_proto__(target, proto); };
+Object.defineProperty = function (target, key, descriptor) {
+  if (descriptor === null || typeof descriptor !== "object") throw new TypeError("Property description must be an object: " + String(descriptor));
+  const current = __own__(target, key);
+  const accessor = "get" in descriptor || "set" in descriptor;
+  const enumerable = "enumerable" in descriptor ? !!descriptor.enumerable : current !== undefined && current.enumerable;
+  const writable = "writable" in descriptor ? !!descriptor.writable : current !== undefined && current.writable === true;
+  const configurable = "configurable" in descriptor ? !!descriptor.configurable : current !== undefined && current.configurable;
+  const flags = ("value" in descriptor ? 1 : 0) | (accessor ? 2 : 0) | (enumerable ? 0 : 4) | (accessor || writable ? 0 : 8) | (configurable ? 0 : 16);
+  return __define__(target, key, descriptor.get, descriptor.set, descriptor.value, flags);
+};
+Object.defineProperties = function (target, all) {
+  for (const key of Object.keys(all)) Object.defineProperty(target, key, all[key]);
+  return target;
+};
+Object.getOwnPropertyDescriptor = function (target, key) { return __own__(target, key); };
+Object.getOwnPropertyNames = function (target) { return __own__(target, false); };
+Object.getOwnPropertySymbols = function (target) { return __own__(target, true); };
+Object.getOwnPropertyDescriptors = function (target) {
+  const out = {};
+  for (const key of Object.getOwnPropertyNames(target)) out[key] = __own__(target, key);
+  return out;
+};
+Object.is = function (a, b) {
+  if (a !== a && b !== b) return true;
+  if (a === 0 && b === 0) return 1 / a === 1 / b;
+  return a === b;
+};
+Object.hasOwn = function (target, key) { return __own__(target, key) !== undefined; };
+Object.fromEntries = function (entries) {
+  const out = {};
+  for (const [key, value] of entries) out[key] = value;
+  return out;
+};
+Object.groupBy = function (items, pick) {
+  const out = {};
+  let at = 0;
+  for (const item of items) {
+    const key = pick(item, at++);
+    if (!Object.hasOwn(out, key)) out[key] = [];
+    out[key].push(item);
+  }
+  return out;
+};
+Object.prototype.hasOwnProperty = function (key) { return __own__(this, key) !== undefined; };
+Object.prototype.isPrototypeOf = function (other) {
+  let walk = __proto_of__(other);
+  while (walk !== null) {
+    if (walk === this) return true;
+    walk = __proto_of__(walk);
+  }
+  return false;
+};
+Object.prototype.propertyIsEnumerable = function (key) {
+  const found = __own__(this, key);
+  return found !== undefined && found.enumerable;
+};
+Object.prototype.toString = function () {
+  if (this === undefined) return "[object Undefined]";
+  if (this === null) return "[object Null]";
+  if (Array.isArray(this)) return "[object Array]";
+  if (typeof this === "string") return "[object String]";
+  if (typeof this === "number") return "[object Number]";
+  if (typeof this === "boolean") return "[object Boolean]";
+  if (typeof this === "function") return "[object Function]";
+  if (this instanceof Error) return "[object Error]";
+  const tag = this[Symbol.toStringTag];
+  return "[object " + (typeof tag === "string" ? tag : this instanceof Date ? "Date" : this instanceof RegExp ? "RegExp" : "Object") + "]";
+};
+Object.prototype.toLocaleString = function () { return String(this); };
+Object.prototype.valueOf = function () { return this; };
+
+function Function() { throw new Error("new Function() is not supported; write the function in the script"); }
+Function.prototype = {};
+Function.prototype.bind = function (self, ...early) {
+  const target = this;
+  return function (...late) { return target.apply(self, [...early, ...late]); };
+};
+Function.prototype.call = function (self, ...given) { return __invoke__(this, "call", [self, ...given]); };
+Function.prototype.apply = function (self, given) { return __invoke__(this, "apply", [self, given]); };
+Function.prototype.toString = function () { return "function " + this.name + "() { [native code] }"; };
+
+function Boolean(value) { return __js_Boolean(value); }
+Boolean.prototype = {};
+Boolean.prototype.toString = function () { return this ? "true" : "false"; };
+Boolean.prototype.valueOf = function () { return this; };
+
+function Number(value) { return arguments.length === 0 ? 0 : __js_Number(value); }
+Number.EPSILON = 2.220446049250313e-16;
+Number.MAX_SAFE_INTEGER = 9007199254740991;
+Number.MIN_SAFE_INTEGER = -9007199254740991;
+Number.MAX_VALUE = 1.7976931348623157e+308;
+Number.MIN_VALUE = 5e-324;
+Number.POSITIVE_INFINITY = Infinity;
+Number.NEGATIVE_INFINITY = -Infinity;
+Number.NaN = NaN;
+Number.isInteger = __js_isInteger;
+Number.isSafeInteger = function (value) { return Number.isInteger(value) && Math.abs(value) <= 9007199254740991; };
+Number.isFinite = function (value) { return typeof value === "number" && isFinite(value); };
+Number.isNaN = function (value) { return typeof value === "number" && value !== value; };
+Number.parseFloat = parseFloat;
+Number.parseInt = parseInt;
+Number.prototype = {};
+Number.prototype.valueOf = function () { return this; };
+Number.prototype.toLocaleString = function () {
+  if (!isFinite(this)) return this !== this ? "NaN" : this > 0 ? "\u221e" : "-\u221e";
+  const negative = this < 0;
+  const fixed = Math.abs(this).toFixed(3).replace(/\.?0+$/, "");
+  const [whole, fraction] = fixed.split(".");
+  let grouped = "";
+  for (let i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 === 0) grouped += ",";
+    grouped += whole[i];
+  }
+  return (negative && fixed !== "0" ? "-" : "") + grouped + (fraction === undefined ? "" : "." + fraction);
+};
+
+function String(value) { return arguments.length === 0 ? "" : __js_String(value); }
+String.fromCharCode = function (...codes) { return __from_codes__(codes, false); };
+String.fromCodePoint = function (...codes) { return __from_codes__(codes, true); };
+String.raw = function (strings, ...values) {
+  const raw = strings.raw;
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    out += raw[i];
+    if (i < values.length && i + 1 < raw.length) out += String(values[i]);
+  }
+  return out;
+};
+String.prototype = {};
+String.prototype.at = function (index) {
+  const i = Math.trunc(index) || 0;
+  const at = i < 0 ? this.length + i : i;
+  return at < 0 || at >= this.length ? undefined : this[at];
+};
+String.prototype.codePointAt = function (index) { return __code_point__(this, index === undefined ? 0 : Math.trunc(index) || 0); };
+String.prototype.concat = function (...parts) {
+  let out = String(this);
+  for (const part of parts) out += String(part);
+  return out;
+};
+String.prototype.substr = function (start, length) {
+  const size = this.length;
+  let from = Math.trunc(start) || 0;
+  from = from < 0 ? Math.max(size + from, 0) : Math.min(from, size);
+  const count = length === undefined ? size - from : Math.min(Math.max(Math.trunc(length) || 0, 0), size - from);
+  return this.slice(from, from + count);
+};
+String.prototype.localeCompare = function (other) {
+  const a = String(this);
+  const b = String(other);
+  const lowA = a.toLowerCase();
+  const lowB = b.toLowerCase();
+  if (lowA !== lowB) return lowA < lowB ? -1 : 1;
+  if (a === b) return 0;
+  return a > b ? -1 : 1;
+};
+String.prototype.toLocaleUpperCase = function () { return this.toUpperCase(); };
+String.prototype.toLocaleLowerCase = function () { return this.toLowerCase(); };
+String.prototype.trimLeft = function () { return this.trimStart(); };
+String.prototype.trimRight = function () { return this.trimEnd(); };
+String.prototype.isWellFormed = function () { return true; };
+String.prototype.toWellFormed = function () { return String(this); };
+String.prototype.toString = function () { return String(this); };
+String.prototype.valueOf = function () { return String(this); };
+
+function Array(...items) {
+  if (items.length === 1 && typeof items[0] === "number") {
+    const size = items[0];
+    if (size !== Math.floor(size) || size < 0 || size > 4294967295) throw new RangeError("Invalid array length");
+    const made = [];
+    made.length = size;
+    return made;
+  }
+  return items;
+}
+Array.isArray = __js_isArray;
+Array.from = __js_from;
+Array.of = function (...items) { return items; };
+Array.prototype = {};
+Array.prototype.at = function (index) {
+  const i = Math.trunc(index) || 0;
+  return this[i < 0 ? this.length + i : i];
+};
+Array.prototype.findLast = function (test, self) {
+  for (let i = this.length - 1; i >= 0; i--) if (test.call(self, this[i], i, this)) return this[i];
+  return undefined;
+};
+Array.prototype.findLastIndex = function (test, self) {
+  for (let i = this.length - 1; i >= 0; i--) if (test.call(self, this[i], i, this)) return i;
+  return -1;
+};
+Array.prototype.flatMap = function (pick, self) {
+  const out = [];
+  for (let i = 0; i < this.length; i++) {
+    const made = pick.call(self, this[i], i, this);
+    if (Array.isArray(made)) out.push(...made); else out.push(made);
+  }
+  return out;
+};
+Array.prototype.keys = function () { return new __Iterator(this.map((item, i) => i), "Array Iterator"); };
+Array.prototype.values = function () { return new __Iterator(this.slice(), "Array Iterator"); };
+Array.prototype.entries = function () { return new __Iterator(this.map((item, i) => [i, item]), "Array Iterator"); };
+Array.prototype.copyWithin = function (target, start, end) {
+  const size = this.length;
+  const place = (value, fallback) => {
+    const i = value === undefined ? fallback : Math.trunc(value) || 0;
+    return i < 0 ? Math.max(size + i, 0) : Math.min(i, size);
+  };
+  const to = place(target, 0);
+  const from = place(start, 0);
+  const last = place(end, size);
+  const moved = this.slice(from, last);
+  for (let i = 0; i < moved.length && to + i < size; i++) this[to + i] = moved[i];
+  return this;
+};
+Array.prototype.toSorted = function (compare) { return this.slice().sort(compare); };
+Array.prototype.toReversed = function () { return this.slice().reverse(); };
+Array.prototype.toSpliced = function (...given) {
+  const copy = this.slice();
+  copy.splice(...given);
+  return copy;
+};
+Array.prototype.with = function (index, value) {
+  const copy = this.slice();
+  const i = index < 0 ? copy.length + index : index;
+  if (i < 0 || i >= copy.length) throw new RangeError("Invalid index : " + index);
+  copy[i] = value;
+  return copy;
+};
+Array.prototype.reduceRight = function (combine, ...start) {
+  let i = this.length - 1;
+  let total;
+  if (start.length > 0) {
+    total = start[0];
+  } else {
+    if (i < 0) throw new TypeError("Reduce of empty array with no initial value");
+    total = this[i--];
+  }
+  for (; i >= 0; i--) total = combine(total, this[i], i, this);
+  return total;
+};
+Array.prototype.toString = function () { return this.join(","); };
+Array.prototype.toLocaleString = function () { return this.map((item) => item === null || item === undefined ? "" : item.toLocaleString()).join(","); };
+for (const name of ["push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat"]) {
+  Array.prototype[name] = function (...given) { return __invoke__(Array.isArray(this) ? this : Array.from(this), name, given); };
+}
+for (const name of ["toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "match", "matchAll", "search"]) {
+  String.prototype[name] = function (...given) { return __invoke__(String(this), name, given); };
+}
+for (const name of ["toFixed", "toPrecision", "toExponential"]) {
+  Number.prototype[name] = function (...given) { return __invoke__(Number(this), name, given); };
+}
+Number.prototype.toString = function (radix) { return __invoke__(Number(this), "toString", [radix]); };
+
 const __ae = {
   clean(given) {
     for (const key of Object.keys(given)) {
@@ -298,6 +583,54 @@ class Map {
   entries() { return new __Iterator(this.__keys.map((key, i) => [key, this.__values[i]]), "Map Entries"); }
   [Symbol.iterator]() { return this.entries(); }
 }
+
+Map.groupBy = function (items, pick) {
+  const out = new Map();
+  let at = 0;
+  for (const item of items) {
+    const key = pick(item, at++);
+    if (!out.has(key)) out.set(key, []);
+    out.get(key).push(item);
+  }
+  return out;
+};
+
+const __json_parse = JSON.parse;
+const __json_stringify = JSON.stringify;
+
+JSON.parse = function (text, reviver) {
+  const made = __json_parse(text);
+  if (typeof reviver !== "function") return made;
+  const walk = (holder, key) => {
+    const item = holder[key];
+    if (item !== null && typeof item === "object") {
+      for (const inner of Array.isArray(item) ? item.map((each, i) => String(i)) : Object.keys(item)) {
+        const changed = walk(item, inner);
+        if (changed === undefined) delete item[inner]; else item[inner] = changed;
+      }
+    }
+    return reviver.call(holder, key, item);
+  };
+  return walk({ "": made }, "");
+};
+
+JSON.stringify = function (value, replacer, space) {
+  if (typeof replacer !== "function" && !Array.isArray(replacer)) return __json_stringify(value, replacer, space);
+  const allowed = Array.isArray(replacer) ? replacer.map((each) => String(each)) : null;
+  const walk = (holder, key, item) => {
+    if (item !== null && typeof item === "object" && typeof item.toJSON === "function") item = item.toJSON(key);
+    if (allowed === null) item = replacer.call(holder, key, item);
+    if (item === null || typeof item !== "object") return item;
+    if (Array.isArray(item)) return item.map((each, i) => walk(item, String(i), each));
+    const out = {};
+    for (const inner of allowed === null ? Object.keys(item) : allowed.filter((each) => Object.hasOwn(item, each))) {
+      const changed = walk(item, inner, item[inner]);
+      if (changed !== undefined && typeof changed !== "function") out[inner] = changed;
+    }
+    return out;
+  };
+  return __json_stringify(walk({ "": value }, "", value), null, space);
+};
 
 class Set {
   constructor(items) {

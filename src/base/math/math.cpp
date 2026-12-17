@@ -309,3 +309,54 @@ double base::error_function ( double value ) {
 
 	return value >= 0.0 ? 1.0 - complement : complement - 1.0;
 }
+
+double base::cube_root ( double value ) {
+	if ( value != value || value == 0.0 || value > 1.7976931348623157e308 || value < -1.7976931348623157e308 )
+		return value;
+
+	double size = value < 0.0 ? -value : value;
+	double guess = exponent_wide ( logarithm_wide ( size ) / 3.0 );
+
+	for ( int32_t i = 0; i < 4; i++ )
+		guess = guess - ( guess * guess * guess - size ) / ( 3.0 * guess * guess );
+
+	return value < 0.0 ? -guess : guess;
+}
+
+double base::logarithm_plus_one ( double value ) {
+	double zero = 0.0;
+
+	if ( value != value || value < -1.0 )
+		return zero / zero;
+
+	if ( value == -1.0 )
+		return -1.0e308 * 10.0;
+
+	if ( value > 1.7976931348623157e308 )
+		return value;
+
+	double sum = 1.0 + value;
+
+	if ( sum == 1.0 )
+		return value;
+
+	return logarithm_wide ( sum ) * value / ( sum - 1.0 );
+}
+
+double base::exponent_minus_one ( double value ) {
+	if ( value != value || value == 0.0 )
+		return value;
+
+	if ( value > 709.0 )
+		return exponent_wide ( value );
+
+	double raised = exponent_wide ( value );
+
+	if ( raised == 1.0 )
+		return value;
+
+	if ( raised - 1.0 == -1.0 )
+		return -1.0;
+
+	return ( raised - 1.0 ) * value / logarithm_wide ( raised );
+}

@@ -7,7 +7,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -272,6 +272,285 @@ script::value script::js_inherited ( const value& one, const char* key ) {
 	}
 
 	return make_undefined ( );
+}
+
+script::value script::js_shared_prototype ( machine& m, const value& owner ) {
+	const char* holder = "Object";
+
+	if ( owner.type == kind::LIST )
+		holder = "Array";
+	else if ( js_symbol ( owner ) )
+		holder = "Symbol";
+	else if ( owner.type == kind::TEXT )
+		holder = "String";
+	else if ( owner.type == kind::INT || owner.type == kind::REAL )
+		holder = "Number";
+	else if ( owner.type == kind::BOOL )
+		holder = "Boolean";
+	else if ( owner.type == kind::FUNCTION || owner.type == kind::NATIVE )
+		holder = "Function";
+
+	value maker = js_global_value ( m, holder );
+
+	if ( maker.type != kind::MAP && maker.type != kind::FUNCTION )
+		return make_undefined ( );
+
+	int32_t at = map_find_text ( *maker.ref, "prototype" );
+
+	return at >= 0 ? maker.ref->items [ at ] : make_undefined ( );
+}
+
+bool script::js_listed ( const value& owner, const char* list, const value& key ) {
+	if ( ( owner.type != kind::MAP && owner.type != kind::FUNCTION ) || key.type != kind::TEXT )
+		return false;
+
+	int32_t at = map_find_text ( *owner.ref, list );
+
+	if ( at < 0 || owner.ref->items [ at ].type != kind::LIST )
+		return false;
+
+	for ( const value& one : owner.ref->items [ at ].ref->items )
+		if ( one.type == kind::TEXT && one.ref->text.is ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "" ) )
+			return true;
+
+	return false;
+}
+
+void script::js_list_add ( machine& m, const value& owner, const char* list, const value& key ) {
+	if ( js_listed ( owner, list, key ) )
+		return;
+
+	int32_t at = map_find_text ( *owner.ref, list );
+
+	if ( at < 0 ) {
+		map_put ( *m.memory, *owner.ref, list, make_list ( *m.memory ) );
+		at = map_find_text ( *owner.ref, list );
+	}
+
+	owner.ref->items [ at ].ref->items.push ( key );
+}
+
+bool script::js_enumerable ( const value& owner, const value& key ) {
+	return !js_symbol ( key ) && !js_listed ( owner, "\x01#hidden", key );
+}
+
+bool script::js_object_call ( machine& m, js which, value* args, int32_t count, value& out ) {
+	value first = count > 0 ? args [ 0 ] : make_undefined ( );
+	value second = count > 1 ? args [ 1 ] : make_undefined ( );
+	value third = count > 2 ? args [ 2 ] : make_undefined ( );
+	value fourth = count > 3 ? args [ 3 ] : make_undefined ( );
+	int64_t flags = count > 5 ? static_cast < int64_t > ( js_number ( args [ 5 ] ) ) : 0;
+	value stored = count > 4 ? args [ 4 ] : make_undefined ( );
+	bool shaped = first.type == kind::MAP || first.type == kind::FUNCTION;
+
+	out = make_undefined ( );
+
+	switch ( which ) {
+		case js::INVOKE: {
+			int32_t depth = m.frames.count ( );
+			int32_t self = m.stack.count ( );
+			int32_t given = 0;
+
+			m.stack.push ( first );
+
+			if ( third.type == kind::LIST ) {
+				for ( const value& one : third.ref->items )
+					m.stack.push ( one );
+
+				given = third.ref->items.count ( );
+			}
+
+			if ( !js_method ( m, self, js_key ( m, second ), given ) )
+				return false;
+
+			if ( m.frames.count ( ) > depth && !vm_run ( m ) )
+				return false;
+
+			out = vm_pop ( m );
+
+			return true;
+		}
+		case js::PROTO_OF:
+			out = first.type == kind::MAP && first.ref->held.type == kind::MAP ? first.ref->held : make_none ( );
+			return true;
+		case js::SET_PROTO:
+			if ( first.type == kind::MAP )
+				first.ref->held = second.type == kind::MAP ? second : make_none ( );
+
+			out = first;
+			return true;
+		case js::MAKE_OBJECT:
+			out = make_map ( *m.memory );
+
+			if ( first.type == kind::MAP )
+				out.ref->held = first;
+
+			return true;
+		case js::DEFINE: {
+			if ( !shaped )
+				return vm_raise ( m, "TypeError", "Object.defineProperty called on non-object" );
+
+			value name = js_key ( m, second );
+
+			if ( ( flags & 2 ) != 0 ) {
+				value made;
+
+				made.type = kind::ACCESSOR;
+				made.ref = heap_new ( *m.memory, kind::ACCESSOR );
+				made.ref->items.push ( third );
+				made.ref->items.push ( fourth );
+				map_put ( *first.ref, name, made );
+			} else if ( ( flags & 1 ) != 0 || map_find ( *first.ref, name ) < 0 ) {
+				map_put ( *first.ref, name, stored );
+			}
+
+			if ( ( flags & 4 ) != 0 )
+				js_list_add ( m, first, "\x01#hidden", name );
+
+			if ( ( flags & 8 ) != 0 )
+				js_list_add ( m, first, "\x01#fixed", name );
+
+			if ( ( flags & 16 ) != 0 )
+				js_list_add ( m, first, "\x01#sealed", name );
+
+			out = first;
+			return true;
+		}
+		case js::OWN: {
+			if ( second.type == kind::BOOL ) {
+				out = make_list ( *m.memory );
+
+				if ( first.type == kind::LIST && !second.flag ) {
+					for ( int32_t i = 0; i < first.ref->items.count ( ); i++ )
+						out.ref->items.push ( js_text ( m, make_int ( i ) ) );
+
+					out.ref->items.push ( make_text ( *m.memory, "length" ) );
+				}
+
+				for ( int32_t i = 0; shaped && i < first.ref->keys.count ( ); i++ ) {
+					const value& key = first.ref->keys [ i ];
+
+					if ( key.type == kind::TEXT && !js_private ( key ) && js_symbol ( key ) == second.flag )
+						out.ref->items.push ( key );
+				}
+
+				return true;
+			}
+
+			value name = js_key ( m, second );
+			int32_t at = shaped ? map_find ( *first.ref, name ) : -1;
+
+			if ( first.type == kind::LIST ) {
+				int64_t place = -1;
+
+				if ( name.ref->text.is ( "length" ) ) {
+					out = make_map ( *m.memory );
+					map_put ( *m.memory, *out.ref, "value", make_int ( first.ref->items.count ( ) ) );
+					map_put ( *m.memory, *out.ref, "writable", make_bool ( first.ref->lock < 3 ) );
+					map_put ( *m.memory, *out.ref, "enumerable", make_bool ( false ) );
+					map_put ( *m.memory, *out.ref, "configurable", make_bool ( false ) );
+				} else if ( base::parse_whole ( name.ref->text.get ( ) ? name.ref->text.get ( ) : "", place ) && place >= 0 && place < first.ref->items.count ( ) ) {
+					out = make_map ( *m.memory );
+					map_put ( *m.memory, *out.ref, "value", first.ref->items [ static_cast < int32_t > ( place ) ] );
+					map_put ( *m.memory, *out.ref, "writable", make_bool ( first.ref->lock < 3 ) );
+					map_put ( *m.memory, *out.ref, "enumerable", make_bool ( true ) );
+					map_put ( *m.memory, *out.ref, "configurable", make_bool ( first.ref->lock < 2 ) );
+				}
+
+				return true;
+			}
+
+			if ( at < 0 )
+				return true;
+
+			const value& item = first.ref->items [ at ];
+
+			out = make_map ( *m.memory );
+
+			if ( item.type == kind::ACCESSOR ) {
+				map_put ( *m.memory, *out.ref, "get", item.ref->items [ 0 ] );
+				map_put ( *m.memory, *out.ref, "set", item.ref->items [ 1 ] );
+			} else {
+				map_put ( *m.memory, *out.ref, "value", item );
+				map_put ( *m.memory, *out.ref, "writable", make_bool ( first.ref->lock < 3 && !js_listed ( first, "\x01#fixed", name ) ) );
+			}
+
+			map_put ( *m.memory, *out.ref, "enumerable", make_bool ( js_enumerable ( first, name ) ) );
+			map_put ( *m.memory, *out.ref, "configurable", make_bool ( first.ref->lock < 2 && !js_listed ( first, "\x01#sealed", name ) ) );
+			return true;
+		}
+		case js::LOCK:
+			if ( shaped || first.type == kind::LIST ) {
+				int32_t level = static_cast < int32_t > ( js_number ( second ) );
+
+				if ( level > first.ref->lock )
+					first.ref->lock = level;
+			}
+
+			out = first;
+			return true;
+		case js::LOCKED:
+			out = make_int ( shaped || first.type == kind::LIST ? first.ref->lock : 3 );
+			return true;
+		case js::FROM_CODES: {
+			base::writer made;
+			bool strict = js_truthy ( second );
+			base::list < value > codes;
+
+			if ( first.type == kind::LIST )
+				codes = first.ref->items;
+
+			for ( int32_t i = 0; i < codes.count ( ); i++ ) {
+				double number = js_number ( codes [ i ] );
+				uint32_t code = 0;
+
+				if ( strict ) {
+					if ( number != number || number < 0.0 || number > 1114111.0 || number != base::floor_wide ( number ) ) {
+						base::writer text;
+
+						text.add ( "Invalid code point " );
+						js_string ( m, codes [ i ], text );
+
+						return vm_raise ( m, "RangeError", text.get ( ) );
+					}
+
+					code = static_cast < uint32_t > ( number );
+				} else {
+					code = static_cast < uint32_t > ( js_int32 ( codes [ i ] ) ) & 0xffffu;
+				}
+
+				if ( code >= 0xd800u && code <= 0xdbffu && i + 1 < codes.count ( ) ) {
+					uint32_t low = static_cast < uint32_t > ( js_number ( codes [ i + 1 ] ) ) & 0xffffu;
+
+					if ( low >= 0xdc00u && low <= 0xdfffu ) {
+						code = 0x10000u + ( ( code - 0xd800u ) << 10 ) + ( low - 0xdc00u );
+						i++;
+					}
+				}
+
+				char bytes [ 4 ];
+
+				made.add ( bytes, base::put_code ( code, bytes ) );
+			}
+
+			out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+			return true;
+		}
+		case js::CODE_POINT: {
+			int64_t place = static_cast < int64_t > ( js_number ( second ) );
+
+			if ( first.type != kind::TEXT || place < 0 || place >= first.ref->text.size )
+				return true;
+
+			uint32_t code = 0;
+
+			base::next_code ( first.ref->text.get ( ) + place, code );
+			out = make_int ( code );
+			return true;
+		}
+		default:
+			return true;
+	}
 }
 
 bool script::js_symbol ( const value& one ) {
@@ -606,7 +885,7 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 			int32_t hidden = 0;
 
 			for ( int32_t i = 0; !list && i < size; i++ )
-				hidden += js_private ( one.ref->keys [ i ] ) ? 1 : 0;
+				hidden += js_private ( one.ref->keys [ i ] ) || js_listed ( one, "\x01#hidden", one.ref->keys [ i ] ) ? 1 : 0;
 
 			if ( name )
 				out.add ( name ).letter ( ' ' );
@@ -625,7 +904,7 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 				base::writer piece;
 				const value& item = one.ref->items [ i ];
 
-				if ( !list && js_private ( one.ref->keys [ i ] ) )
+				if ( !list && ( js_private ( one.ref->keys [ i ] ) || js_listed ( one, "\x01#hidden", one.ref->keys [ i ] ) ) )
 					continue;
 
 				if ( !list && js_symbol ( one.ref->keys [ i ] ) ) {
@@ -833,7 +1112,7 @@ void script::js_json ( machine& m, const value& one, base::writer& out, const ch
 			for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
 				const value& item = one.ref->items [ i ];
 
-				if ( item.type == kind::UNDEFINED || item.type == kind::FUNCTION || item.type == kind::NATIVE || item.type == kind::ACCESSOR || js_symbol ( item ) || js_symbol ( one.ref->keys [ i ] ) )
+				if ( item.type == kind::UNDEFINED || item.type == kind::FUNCTION || item.type == kind::NATIVE || item.type == kind::ACCESSOR || js_symbol ( item ) || !js_enumerable ( one, one.ref->keys [ i ] ) )
 					continue;
 
 				if ( !first )
@@ -994,6 +1273,25 @@ bool script::js_binary ( machine& m, op how, const value& a, const value& b, val
 					out = make_bool ( error && a.type == kind::ERROR && ( b.ref->text.is ( "Error" ) || error_matches ( a.ref->held.ref->text.get ( ), b.ref->text.get ( ) ) ) );
 
 				return true;
+			}
+
+			const char* named = b.ref->text.get ( ) ? b.ref->text.get ( ) : "";
+			value global = js_global_value ( m, named );
+
+			if ( global.type == kind::FUNCTION && global.ref == b.ref ) {
+				bool builtin = true;
+
+				if ( base::equal ( named, "Array" ) )
+					out = make_bool ( a.type == kind::LIST );
+				else if ( base::equal ( named, "Object" ) )
+					out = make_bool ( js_is_object ( a ) );
+				else if ( base::equal ( named, "Function" ) )
+					out = make_bool ( a.type == kind::FUNCTION || ( a.type == kind::NATIVE && a.ref->native != -3 ) );
+				else
+					builtin = false;
+
+				if ( builtin )
+					return true;
 			}
 
 			value wanted = js_prototype ( m, b );
@@ -1314,6 +1612,14 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 		if ( place >= 0 && place < owner.ref->text.size )
 			out = make_text ( *m.memory, owner.ref->text.get ( ) + place, 1 );
 
+		if ( out.type == kind::UNDEFINED && key.type == kind::TEXT && place < 0 ) {
+			value shared = js_shared_prototype ( m, owner );
+			bool present = false;
+
+			if ( shared.type == kind::MAP && !js_lookup ( m, shared, key, out, present ) )
+				return false;
+		}
+
 		return true;
 	}
 
@@ -1344,6 +1650,13 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 
 	if ( !js_lookup ( m, owner, key, found, present ) )
 		return false;
+
+	if ( !present && owner.type != kind::MAP && owner.type != kind::FUNCTION && key.type == kind::TEXT ) {
+		value shared = js_shared_prototype ( m, owner );
+
+		if ( shared.type == kind::MAP && !js_lookup ( m, shared, key, found, present ) )
+			return false;
+	}
 
 	if ( !present ) {
 		if ( owner.type == kind::MAP && js_error_kind ( owner ) && js_key ( m, key ).ref->text.is ( "stack" ) ) {
@@ -1390,9 +1703,15 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 		return vm_raise ( m, "TypeError", text.get ( ) );
 	}
 
+	if ( owner.type == kind::LIST && owner.ref->lock >= 3 )
+		return true;
+
 	if ( owner.type == kind::LIST ) {
 		if ( key.type == kind::TEXT && key.ref->text.is ( "length" ) ) {
 			int64_t size = static_cast < int64_t > ( js_number ( item ) );
+
+			if ( owner.ref->lock >= 1 )
+				return true;
 
 			if ( size < 0 || size > 50000000 )
 				return vm_raise ( m, "RangeError", "Invalid array length" );
@@ -1428,6 +1747,9 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 		if ( place > 50000000 )
 			return vm_raise ( m, "RangeError", "Invalid array length" );
 
+		if ( owner.ref->lock >= 1 && place >= owner.ref->items.count ( ) )
+			return true;
+
 		while ( owner.ref->items.count ( ) <= place )
 			owner.ref->items.push ( make_undefined ( ) );
 
@@ -1454,6 +1776,12 @@ bool script::js_set ( machine& m, const value& owner, const value& key, const va
 
 		return js_invoke ( m, found.ref->items [ 1 ], &owner, &item, 1, ignored );
 	}
+
+	if ( owner.ref->lock >= 3 || js_listed ( owner, "\x01#fixed", name ) )
+		return true;
+
+	if ( owner.ref->lock >= 1 && map_find ( *owner.ref, name ) < 0 )
+		return true;
 
 	map_put ( *owner.ref, name, item );
 
@@ -1717,6 +2045,21 @@ bool script::js_method ( machine& m, int32_t self, const value& name, int32_t co
 	bool known = false;
 	js which = js_method_find ( owner, member, known );
 
+	if ( !known && !nullish ( owner ) ) {
+		value shared = js_shared_prototype ( m, owner );
+		value found;
+		bool present = false;
+
+		if ( shared.type == kind::MAP && !js_lookup ( m, shared, name, found, present ) )
+			return false;
+
+		if ( present && found.type == kind::FUNCTION ) {
+			m.stack.insert ( self, found );
+
+			return vm_call ( m, count + 1, false, true );
+		}
+	}
+
 	if ( !known ) {
 		base::writer text;
 
@@ -1753,6 +2096,9 @@ void script::js_globals ( machine& m ) {
 	map_put ( memory, *math.ref, "LN2", make_real ( 0.6931471805599453 ) );
 	map_put ( memory, *math.ref, "LN10", make_real ( 2.302585092994046 ) );
 	map_put ( memory, *math.ref, "SQRT2", make_real ( 1.4142135623730951 ) );
+	map_put ( memory, *math.ref, "SQRT1_2", make_real ( 0.7071067811865476 ) );
+	map_put ( memory, *math.ref, "LOG2E", make_real ( 1.4426950408889634 ) );
+	map_put ( memory, *math.ref, "LOG10E", make_real ( 0.4342944819032518 ) );
 	map_put ( memory, *m.globals, "Math", math );
 
 	value json = make_map ( memory );
@@ -1800,11 +2146,21 @@ script::value script::js_global ( machine& m, const char* name ) {
 		if ( base::equal ( js_names [ static_cast < int32_t > ( each ) ], name ) )
 			return js_native ( *m.memory, each, name );
 
-	const char* errors [ 5 ] = { "TypeError", "RangeError", "ReferenceError", "SyntaxError", "EvalError" };
+	const char* errors [ 6 ] = { "TypeError", "RangeError", "ReferenceError", "SyntaxError", "EvalError", "URIError" };
 
 	for ( const char* each : errors )
 		if ( base::equal ( each, name ) )
 			return js_native ( *m.memory, js::ERROR, name );
+
+	bool alias = base::starts ( name, "__js_" );
+
+	if ( alias || ( base::starts ( name, "__" ) && base::length ( name ) > 4 ) ) {
+		const char* wanted = alias ? name + 5 : name;
+
+		for ( int32_t i = 0; i < static_cast < int32_t > ( js::COUNT ); i++ )
+			if ( js_names [ i ] && base::equal ( js_names [ i ], wanted ) )
+				return js_native ( *m.memory, static_cast < js > ( i ), wanted );
+	}
 
 	if ( base::equal ( name, "slate" ) ) {
 		value made;
@@ -1893,8 +2249,25 @@ bool script::js_array_method ( machine& m, js which, value* args, int32_t count,
 	value first = count > 1 ? args [ 1 ] : make_undefined ( );
 	value second = count > 2 ? args [ 2 ] : make_undefined ( );
 	int64_t size = items.count ( );
+	bool growing = which == js::ARRAY_PUSH || which == js::ARRAY_UNSHIFT || ( which == js::ARRAY_SPLICE && count > 3 );
+	bool changing = growing || which == js::ARRAY_POP || which == js::ARRAY_SHIFT || which == js::ARRAY_SPLICE || which == js::ARRAY_REVERSE || which == js::ARRAY_SORT || which == js::ARRAY_FILL;
 
 	out = make_undefined ( );
+
+	bool shrinking = which == js::ARRAY_POP || which == js::ARRAY_SHIFT;
+
+	if ( changing && ( self.ref->lock >= 3 || ( growing && self.ref->lock >= 1 ) || ( shrinking && self.ref->lock >= 2 ) ) && !( shrinking && size == 0 ) ) {
+		base::writer text;
+
+		if ( growing )
+			text.add ( "Cannot add property " ).number ( size ).add ( ", object is not extensible" );
+		else if ( shrinking )
+			text.add ( "Cannot delete property '" ).number ( size - 1 ).add ( "' of [object Array]" );
+		else
+			text.add ( "Cannot assign to read only property '0' of object '[object Array]'" );
+
+		return vm_raise ( m, "TypeError", text.get ( ) );
+	}
 
 	switch ( which ) {
 		case js::ARRAY_PUSH:
@@ -2434,6 +2807,128 @@ bool script::js_math ( machine& m, js which, value* args, int32_t count, value& 
 			out = js_number_value ( base::root_wide ( sum ) );
 			return true;
 		}
+		case js::MATH_CBRT:
+			out = js_number_value ( base::cube_root ( x ) );
+			return true;
+		case js::MATH_LOG2:
+		case js::MATH_LOG10: {
+			double grounds = which == js::MATH_LOG2 ? 2.0 : 10.0;
+
+			if ( x != x || x < 0.0 ) {
+				out = make_real ( zero / zero );
+
+				return true;
+			}
+
+			if ( x == 0.0 || x > 1.7976931348623157e308 ) {
+				out = make_real ( x == 0.0 ? -1.0e308 * 10.0 : x );
+
+				return true;
+			}
+
+			double made = base::logarithm_wide ( x ) / base::logarithm_wide ( grounds );
+			double near = base::floor_wide ( made + 0.5 );
+
+			if ( near >= -1074.0 && near <= 1023.0 && base::power_exact ( grounds, near ) == x )
+				made = near;
+
+			out = js_number_value ( made );
+			return true;
+		}
+		case js::MATH_LOG1P:
+			out = js_number_value ( base::logarithm_plus_one ( x ) );
+			return true;
+		case js::MATH_EXPM1:
+			out = js_number_value ( base::exponent_minus_one ( x ) );
+			return true;
+		case js::MATH_SINH:
+		case js::MATH_COSH:
+		case js::MATH_TANH: {
+			double size = x < 0.0 ? -x : x;
+
+			if ( x != x || x == 0.0 ) {
+				out = which == js::MATH_COSH && x == x ? make_int ( 1 ) : js_number_value ( x );
+
+				return true;
+			}
+
+			if ( which == js::MATH_TANH ) {
+				double grown = base::exponent_minus_one ( 2.0 * size );
+				double made = size > 22.0 ? 1.0 : grown / ( grown + 2.0 );
+
+				out = js_number_value ( x < 0.0 ? -made : made );
+
+				return true;
+			}
+
+			if ( which == js::MATH_COSH ) {
+				double raised = base::exponent_wide ( size );
+
+				out = js_number_value ( size > 709.0 ? raised : ( raised + 1.0 / raised ) / 2.0 );
+
+				return true;
+			}
+
+			double grown = base::exponent_minus_one ( size );
+			double made = size > 709.0 ? grown : ( grown + grown / ( grown + 1.0 ) ) / 2.0;
+
+			out = js_number_value ( x < 0.0 ? -made : made );
+			return true;
+		}
+		case js::MATH_ASINH: {
+			double size = x < 0.0 ? -x : x;
+
+			if ( x != x || x == 0.0 || size > 1.7976931348623157e308 ) {
+				out = js_number_value ( x );
+
+				return true;
+			}
+
+			double made = size > 1.0e150 ? base::logarithm_wide ( size ) + 0.6931471805599453 : base::logarithm_plus_one ( size + size * size / ( 1.0 + base::root_wide ( 1.0 + size * size ) ) );
+
+			out = js_number_value ( x < 0.0 ? -made : made );
+			return true;
+		}
+		case js::MATH_ACOSH:
+			if ( x != x || x < 1.0 )
+				out = make_real ( zero / zero );
+			else if ( x > 1.0e150 )
+				out = js_number_value ( base::logarithm_wide ( x ) + 0.6931471805599453 );
+			else
+				out = js_number_value ( base::logarithm_plus_one ( ( x - 1.0 ) + base::root_wide ( ( x - 1.0 ) * ( x + 1.0 ) ) ) );
+
+			return true;
+		case js::MATH_ATANH:
+			if ( x != x || x < -1.0 || x > 1.0 )
+				out = make_real ( zero / zero );
+			else if ( x == 1.0 || x == -1.0 )
+				out = make_real ( x * 1.0e308 * 10.0 );
+			else if ( x == 0.0 )
+				out = js_number_value ( x );
+			else
+				out = js_number_value ( 0.5 * base::logarithm_plus_one ( 2.0 * x / ( 1.0 - x ) ) );
+
+			return true;
+		case js::MATH_CLZ32: {
+			uint32_t bits = static_cast < uint32_t > ( js_int32 ( count > 0 ? args [ 0 ] : make_int ( 0 ) ) );
+			int32_t zeros = 0;
+
+			while ( zeros < 32 && ( bits & ( 0x80000000u >> zeros ) ) == 0 )
+				zeros++;
+
+			out = make_int ( zeros );
+			return true;
+		}
+		case js::MATH_IMUL: {
+			uint32_t a = static_cast < uint32_t > ( js_int32 ( count > 0 ? args [ 0 ] : make_int ( 0 ) ) );
+			uint32_t b = static_cast < uint32_t > ( js_int32 ( count > 1 ? args [ 1 ] : make_int ( 0 ) ) );
+
+			out = make_int ( static_cast < int32_t > ( a * b ) );
+			return true;
+		}
+		case js::MATH_FROUND:
+			out = js_number_value ( static_cast < double > ( static_cast < float > ( x ) ) );
+			return true;
 		case js::MATH_RANDOM:
 			m.seed ^= m.seed << 13;
 			m.seed ^= m.seed >> 7;
@@ -2501,6 +2996,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 		return true;
 	}
+
+	if ( which >= js::INVOKE && which <= js::CODE_POINT )
+		return js_object_call ( m, which, args, count, out );
 
 	if ( which == js::NEW_TARGET ) {
 		out = make_undefined ( );
@@ -2707,7 +3205,7 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 				value key = first.ref->keys [ i ];
 				value item;
 
-				if ( js_symbol ( key ) )
+				if ( !js_enumerable ( first, key ) )
 					continue;
 
 				if ( which == js::KEYS_OF || which == js::OBJECT_KEYS ) {
@@ -2739,7 +3237,7 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 				for ( int32_t k = 0; k < args [ i ].ref->keys.count ( ); k++ ) {
 					value item;
 
-					if ( js_private ( args [ i ].ref->keys [ k ] ) )
+					if ( js_private ( args [ i ].ref->keys [ k ] ) || js_listed ( args [ i ], "\x01#hidden", args [ i ].ref->keys [ k ] ) )
 						continue;
 
 					if ( !js_get ( m, args [ i ], args [ i ].ref->keys [ k ], item ) || !js_set ( m, first, args [ i ].ref->keys [ k ], item ) )
@@ -2750,6 +3248,9 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			out = first;
 			return true;
 		case js::OBJECT_FREEZE:
+			if ( first.type == kind::MAP || first.type == kind::FUNCTION || first.type == kind::LIST )
+				first.ref->lock = 3;
+
 			out = first;
 			return true;
 		case js::ARRAY_IS_ARRAY:
@@ -2884,6 +3385,35 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 				return found.ref->items [ 0 ].type == kind::UNDEFINED ? true : js_invoke ( m, found.ref->items [ 0 ], &self, nullptr, 0, out );
 
 			out = present ? found : make_undefined ( );
+			return true;
+		}
+		case js::NUMBER_TO_PRECISION:
+		case js::NUMBER_TO_EXPONENTIAL: {
+			double number = js_number ( first );
+			bool given = count > 1 && args [ 1 ].type != kind::UNDEFINED;
+			int64_t digits = given ? static_cast < int64_t > ( js_number ( args [ 1 ] ) ) : -1;
+			base::writer made;
+
+			if ( which == js::NUMBER_TO_PRECISION && !given ) {
+				out = js_text ( m, first );
+
+				return true;
+			}
+
+			bool finite = number == number && number <= 1.7976931348623157e308 && number >= -1.7976931348623157e308;
+
+			if ( finite && which == js::NUMBER_TO_PRECISION && ( digits < 1 || digits > 100 ) )
+				return vm_raise ( m, "RangeError", "toPrecision() argument must be between 1 and 100" );
+
+			if ( finite && which == js::NUMBER_TO_EXPONENTIAL && given && ( digits < 0 || digits > 100 ) )
+				return vm_raise ( m, "RangeError", "toExponential() argument must be between 0 and 100" );
+
+			if ( which == js::NUMBER_TO_PRECISION )
+				base::write_precision ( made, number, static_cast < int32_t > ( digits ) );
+			else
+				base::write_exponential ( made, number, static_cast < int32_t > ( digits ) );
+
+			out = make_text ( *m.memory, made.get ( ), made.size ( ) );
 			return true;
 		}
 		case js::NUMBER_TO_FIXED: {

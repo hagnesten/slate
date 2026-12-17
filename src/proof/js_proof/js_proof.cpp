@@ -107,6 +107,41 @@ bool proof::javascript_runs_generators ( ) {
 	return ok;
 }
 
+bool proof::javascript_runs_the_standard_library ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer arrays;
+	base::writer texts;
+	base::writer objects;
+	base::writer functions;
+
+	arrays.add ( "const a = [3, 1, 2];\nconsole.log(new Array(3).length, Array(2, 3), Array.of(7), [1, 2, 3].at(-1), [1, 2, 3, 4].findLast((x) => x % 2), [1, 2, 3, 4].findLastIndex((x) => x > 5));\n" );
+	arrays.add ( "console.log([1, [2]].flatMap((x) => [x, x]), [...['a', 'b'].keys()], [...['a'].entries()], [1, 2, 3, 4, 5].copyWithin(0, 3), a.toSorted(), a, a.toReversed(), a.with(0, 9), [1, 2, 3].reduceRight((s, x) => s + x));\n" );
+	arrays.add ( "console.log(Array.prototype.slice.call({ length: 2, 0: 'x', 1: 'y' }), Array.prototype.map.call('ab', (c) => c + c), [] instanceof Array, Array.isArray(Array.of()), String([1, [2, 3]]), [1, 2].toSpliced(1, 1, 'z'));\n" );
+	arrays.add ( "console.log(Math.cbrt(27), Math.cbrt(-8), Math.log2(8), Math.log10(1000), Math.log1p(0), Math.expm1(0), Math.sinh(0), Math.cosh(0), Math.tanh(Infinity), Math.clz32(1), Math.imul(0xffffffff, 5), Math.fround(5.5), Math.sign(-3), Math.hypot(3, 4), Math.SQRT1_2, Math.LOG2E);" );
+	texts.add ( "console.log('abc'.at(-1), 'abc'.codePointAt(1), String.fromCharCode(72, 105), String.fromCodePoint(9731), String.raw`a\\tb${1}`, 'ab'.concat('c', 1), 'hello'.substr(-3, 2), 'a'.localeCompare('b'), 'b'.localeCompare('a'), 'a'.localeCompare('A'));\n" );
+	texts.add ( "console.log((1234.5678).toPrecision(6), (0.000123).toPrecision(2), (123456).toPrecision(2), (12345).toExponential(2), (0).toExponential(), (1.5).toExponential(), (-0.00015).toExponential(1), (255).toString(2), (1234567.891).toLocaleString(), (5).toLocaleString());\n" );
+	texts.add ( "console.log(Number.EPSILON > 0, Number.MAX_SAFE_INTEGER, Number.isSafeInteger(2 ** 53), Number.isNaN('x'), Number.isFinite('1'), Number.parseInt('42px'), Number(), String(), Boolean(''), typeof String(1));" );
+	objects.add ( "const proto = { hello() { return 'hi ' + this.name; } };\nconst made = Object.create(proto, { name: { value: 'ann', enumerable: true } });\nconst hidden = {};\nObject.defineProperty(hidden, 'secret', { value: 42 });\n" );
+	objects.add ( "Object.defineProperty(hidden, 'shown', { value: 1, enumerable: true, writable: true, configurable: true });\nObject.defineProperty(hidden, 'twice', { get() { return this.shown * 2; }, enumerable: false });\nhidden.secret = 7;\nhidden.shown = 5;\ndelete hidden.secret;\n" );
+	objects.add ( "console.log(made.hello(), Object.getPrototypeOf(made) === proto, proto.isPrototypeOf(made), Object.keys(hidden), hidden.secret, hidden.twice, JSON.stringify(hidden), hidden, Object.getOwnPropertyNames(hidden));\n" );
+	objects.add ( "console.log(Object.getOwnPropertyDescriptor(hidden, 'secret'), Object.getOwnPropertyDescriptor({ x: 1 }, 'x'));\nconst frozen = Object.freeze({ a: 1, list: [1] });\nfrozen.a = 2;\nfrozen.b = 3;\ndelete frozen.a;\nfrozen.list.push(2);\n" );
+	objects.add ( "const sealed = Object.seal({ a: 1 });\nsealed.a = 5;\nsealed.b = 1;\ndelete sealed.a;\nconsole.log(frozen, Object.isFrozen(frozen), sealed, Object.isSealed(sealed), Object.isExtensible({}), Object.is(NaN, NaN), Object.is(0, -0), Object.hasOwn({ a: 1 }, 'a'), Object.fromEntries([['k', 1]]), JSON.stringify(Object.groupBy([1, 2, 3], (x) => x % 2 ? 'odd' : 'even')));\n" );
+	objects.add ( "console.log(Object.prototype.toString.call([]), Object.prototype.toString.call(null), Object.prototype.hasOwnProperty.call({ k: 1 }, 'k'), Map.groupBy([1, 2, 3], (x) => x > 1).get(true), ({}) instanceof Object);\ntry { Object.freeze([1]).push(2); } catch (e) { console.log(e.name, e.message); }" );
+	functions.add ( "function greet(greeting, mark) { return greeting + ' ' + this.name + mark; }\nconst bound = greet.bind({ name: 'Bo' }, 'Hey');\n" );
+	functions.add ( "console.log(bound('!'), Math.max.bind(null, 5)(1), typeof Function.prototype.bind, (() => 1) instanceof Function, JSON.parse('{\"a\":[1,2]}', (k, v) => typeof v === 'number' ? v * 10 : v), JSON.stringify({ a: 1, b: { c: 2, d: 3 } }, ['b', 'c']), JSON.stringify({ a: 1, b: 'x' }, (k, v) => typeof v === 'number' ? undefined : v));" );
+	ok = js_gives ( arrays.get ( ), "3 [ 2, 3 ] [ 7 ] 3 3 -1\n[ 1, 1, [ 2 ], [ 2 ] ] [ 0, 1 ] [ [ 0, 'a' ] ] [ 4, 5, 3, 4, 5 ] [ 1, 2, 3 ] [ 3, 1, 2 ] [ 2, 1, 3 ] [ 9, 1, 2 ] 6\n[ 'x', 'y' ] [ 'aa', 'bb' ] true true 1,2,3 [ 1, 'z' ]\n3 -2 3 3 0 0 0 1 1 31 -5 5.5 -1 5 0.7071067811865476 1.4426950408889634\n" ) && ok;
+	ok = js_gives ( texts.get ( ), "c 98 Hi \xe2\x98\x83 a\\tb1 abc1 ll -1 1 -1\n1234.57 0.00012 1.2e+5 1.23e+4 0e+0 1.5e+0 -1.5e-4 11111111 1,234,567.891 5\ntrue 9007199254740991 false false false 42 0  false string\n" ) && ok;
+	ok = js_gives ( objects.get ( ), "hi ann true true [ 'shown' ] 42 10 {\"shown\":5} { shown: 5 } [ 'secret', 'shown', 'twice' ]\n{ value: 42, writable: false, enumerable: false, configurable: false } { value: 1, writable: true, enumerable: true, configurable: true }\n{ a: 1, list: [ 1, 2 ] } true { a: 5 } true true true false true { k: 1 } {\"odd\":[1,3],\"even\":[2]}\n[object Array] [object Null] true [ 2, 3 ] true\nTypeError Cannot add property 1, object is not extensible\n" ) && ok;
+	ok = js_gives ( functions.get ( ), "Hey Bo! 5 function true { a: [ 10, 20 ] } {\"b\":{\"c\":2}} {\"b\":\"x\"}\n" ) && ok;
+	ok = js_fails_with ( "new Array(-1);", "RangeError: Invalid array length" ) && ok;
+	ok = js_fails_with ( "(1).toPrecision(0);", "RangeError: toPrecision() argument must be between 1 and 100" ) && ok;
+	ok = js_fails_with ( "String.fromCodePoint(-1);", "RangeError: Invalid code point -1" ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_symbols_and_private_members ( ) {
 	comp::project_reset ( );
 

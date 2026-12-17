@@ -60,5 +60,11 @@ namespace base {
 
 	double arc_tangent_wide ( double value );
 
+	double cube_root ( double value );
+
+	double logarithm_plus_one ( double value );
+
+	double exponent_minus_one ( double value );
+
 	bool finite ( float value );
 }

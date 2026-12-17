@@ -497,3 +497,161 @@ const char* base::writer::get ( ) {
 
 	return chars.data ( );
 }
+
+void base::significant_digits ( double value, int32_t keep, writer& out, int32_t& exponent ) {
+	writer exact;
+	int32_t point = 0;
+
+	write_exact ( exact, value, point );
+
+	const char* text = exact.get ( );
+	int32_t count = exact.size ( );
+	int32_t first = 0;
+
+	while ( first < count && text [ first ] == '0' )
+		first++;
+
+	exponent = 0;
+
+	if ( first == count ) {
+		for ( int32_t i = 0; i < keep; i++ )
+			out.letter ( '0' );
+
+		return;
+	}
+
+	exponent = point - first - 1;
+
+	list < char > kept;
+
+	for ( int32_t i = 0; i < keep; i++ )
+		kept.push ( first + i < count ? text [ first + i ] : '0' );
+
+	if ( first + keep < count && text [ first + keep ] >= '5' ) {
+		int32_t at = keep - 1;
+
+		while ( at >= 0 && kept [ at ] == '9' ) {
+			kept [ at ] = '0';
+			at--;
+		}
+
+		if ( at >= 0 ) {
+			kept [ at ] = static_cast < char > ( kept [ at ] + 1 );
+		} else {
+			kept.insert ( 0, '1' );
+			kept.pop ( );
+			exponent++;
+		}
+	}
+
+	out.add ( kept.data ( ), keep );
+}
+
+void base::write_precision ( writer& out, double value, int32_t precision ) {
+	if ( value != value ) {
+		out.add ( "NaN" );
+
+		return;
+	}
+
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	if ( value > 1.7976931348623157e308 ) {
+		out.add ( "Infinity" );
+
+		return;
+	}
+
+	writer digits;
+	int32_t exponent = 0;
+
+	significant_digits ( value, precision, digits, exponent );
+
+	const char* text = digits.get ( );
+
+	if ( exponent < -6 || exponent >= precision ) {
+		out.letter ( text [ 0 ] );
+
+		if ( precision > 1 )
+			out.letter ( '.' ).add ( text + 1, precision - 1 );
+
+		out.letter ( 'e' ).letter ( exponent < 0 ? '-' : '+' ).number ( exponent < 0 ? -exponent : exponent );
+
+		return;
+	}
+
+	if ( exponent >= 0 ) {
+		out.add ( text, exponent + 1 );
+
+		if ( precision > exponent + 1 )
+			out.letter ( '.' ).add ( text + exponent + 1, precision - exponent - 1 );
+
+		return;
+	}
+
+	out.add ( "0." );
+
+	for ( int32_t i = 0; i < -exponent - 1; i++ )
+		out.letter ( '0' );
+
+	out.add ( text, precision );
+}
+
+void base::write_exponential ( writer& out, double value, int32_t fraction ) {
+	if ( value != value ) {
+		out.add ( "NaN" );
+
+		return;
+	}
+
+	if ( value < 0.0 ) {
+		out.letter ( '-' );
+		value = -value;
+	}
+
+	if ( value > 1.7976931348623157e308 ) {
+		out.add ( "Infinity" );
+
+		return;
+	}
+
+	writer digits;
+	int32_t exponent = 0;
+	int32_t keep = fraction + 1;
+
+	if ( fraction >= 0 ) {
+		significant_digits ( value, keep, digits, exponent );
+	} else if ( value == 0.0 ) {
+		digits.letter ( '0' );
+		keep = 1;
+	} else {
+		uint64_t whole = 0;
+		int32_t count = 0;
+		char text [ 24 ];
+
+		shortest_digits ( value, whole, count, exponent );
+
+		for ( int32_t i = count - 1; i >= 0; i-- ) {
+			text [ i ] = static_cast < char > ( '0' + whole % 10 );
+			whole /= 10;
+		}
+
+		while ( count > 1 && text [ count - 1 ] == '0' )
+			count--;
+
+		digits.add ( text, count );
+		keep = count;
+	}
+
+	const char* text = digits.get ( );
+
+	out.letter ( text [ 0 ] );
+
+	if ( keep > 1 )
+		out.letter ( '.' ).add ( text + 1, keep - 1 );
+
+	out.letter ( 'e' ).letter ( exponent < 0 ? '-' : '+' ).number ( exponent < 0 ? -exponent : exponent );
+}

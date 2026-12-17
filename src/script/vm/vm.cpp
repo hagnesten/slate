@@ -1967,7 +1967,7 @@ bool script::vm_step ( machine& m ) {
 				for ( int32_t i = 0; i < from.ref->keys.count ( ); i++ ) {
 					value item;
 
-					if ( m.dialect == style::JAVASCRIPT && js_private ( from.ref->keys [ i ] ) )
+					if ( m.dialect == style::JAVASCRIPT && ( js_private ( from.ref->keys [ i ] ) || js_listed ( from, "\x01#hidden", from.ref->keys [ i ] ) ) )
 						continue;
 
 					if ( !js_get ( m, from, from.ref->keys [ i ], item ) )
@@ -2017,38 +2017,46 @@ bool script::vm_step ( machine& m ) {
 		case code_op::DELETE_MEMBER: {
 			const value& name = code.constants [ stream [ now.pc++ ] ];
 			value owner = vm_top ( m, 0 );
+			bool removed = true;
 
 			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
 				int32_t at = map_find ( *owner.ref, name );
 
-				if ( at >= 0 ) {
+				removed = at < 0 || ( owner.ref->lock < 2 && ( m.dialect != style::JAVASCRIPT || !js_listed ( owner, "\x01#sealed", name ) ) );
+
+				if ( at >= 0 && removed ) {
 					owner.ref->keys.remove_at ( at );
 					owner.ref->items.remove_at ( at );
 				}
 			}
 
-			vm_top ( m, 0 ) = make_bool ( true );
+			vm_top ( m, 0 ) = make_bool ( removed );
 			break;
 		}
 		case code_op::DELETE_INDEX: {
 			value key = vm_pop ( m );
 			value owner = vm_top ( m, 0 );
+			bool removed = true;
 
 			if ( owner.type == kind::MAP || owner.type == kind::FUNCTION ) {
 				int32_t at = map_find ( *owner.ref, js_key ( m, key ) );
 
-				if ( at >= 0 ) {
+				removed = at < 0 || ( owner.ref->lock < 2 && ( m.dialect != style::JAVASCRIPT || !js_listed ( owner, "\x01#sealed", js_key ( m, key ) ) ) );
+
+				if ( at >= 0 && removed ) {
 					owner.ref->keys.remove_at ( at );
 					owner.ref->items.remove_at ( at );
 				}
 			} else if ( owner.type == kind::LIST ) {
 				int64_t place = static_cast < int64_t > ( js_number ( key ) );
 
-				if ( place >= 0 && place < owner.ref->items.count ( ) )
+				removed = owner.ref->lock < 2;
+
+				if ( removed && place >= 0 && place < owner.ref->items.count ( ) )
 					owner.ref->items [ static_cast < int32_t > ( place ) ] = make_undefined ( );
 			}
 
-			vm_top ( m, 0 ) = make_bool ( true );
+			vm_top ( m, 0 ) = make_bool ( removed );
 			break;
 		}
 		case code_op::DEFINE: {
