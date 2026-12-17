@@ -173,6 +173,7 @@ def __load_dataclasses():
             shown = [each for each in real if each.repr]
             def __repr__(self):
                 return type(self).__qualname__ + "(" + ", ".join(each.name + "=" + builtins_repr(getattr(self, each.name)) for each in shown) + ")"
+            __repr__.__dataclass_repr__ = True
             cls.__repr__ = __repr__
         compared = [each for each in real if each.compare]
         def _values(self):

@@ -514,6 +514,9 @@
     <ClCompile Include="src\script\py_modules\py_dataclasses\py_dataclasses.cpp" />
     <ClCompile Include="src\script\py_modules\py_textio\py_textio.cpp" />
     <ClCompile Include="src\script\py_modules\py_toolkit\py_toolkit.cpp" />
+    <ClCompile Include="src\script\py_modules\py_entities\py_entities.cpp" />
+    <ClCompile Include="src\script\py_modules\py_web\py_web.cpp" />
+    <ClCompile Include="src\script\py_modules\py_formats\py_formats.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -1140,6 +1143,9 @@
     <ClInclude Include="src\script\py_modules\py_dataclasses\py_dataclasses.h" />
     <ClInclude Include="src\script\py_modules\py_textio\py_textio.h" />
     <ClInclude Include="src\script\py_modules\py_toolkit\py_toolkit.h" />
+    <ClInclude Include="src\script\py_modules\py_entities\py_entities.h" />
+    <ClInclude Include="src\script\py_modules\py_web\py_web.h" />
+    <ClInclude Include="src\script\py_modules\py_formats\py_formats.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

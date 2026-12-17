@@ -51,6 +51,8 @@ namespace proof {
 
 	bool python_runs_small_modules ( );
 
+	bool python_runs_web_and_formats ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

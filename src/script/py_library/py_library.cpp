@@ -19,10 +19,13 @@
 #include "script/py_modules/py_dataclasses/py_dataclasses.h"
 #include "script/py_modules/py_textio/py_textio.h"
 #include "script/py_modules/py_toolkit/py_toolkit.h"
+#include "script/py_modules/py_entities/py_entities.h"
+#include "script/py_modules/py_web/py_web.h"
+#include "script/py_modules/py_formats/py_formats.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 40 ] = {
+	const py_module_source known [ 48 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -62,7 +65,15 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "fnmatch", "re,os", py_fnmatch_source },
 		{ "shlex", "re", py_shlex_source },
 		{ "fractions", "numbers", py_fractions_source },
-		{ "uuid", "hashlib,os,time", py_uuid_source }
+		{ "uuid", "hashlib,os,time", py_uuid_source },
+		{ "html.entities", "", py_html_entities_source },
+		{ "html", "re,html.entities", py_html_source },
+		{ "urllib.parse", "re,collections", py_urllib_parse_source },
+		{ "urllib", "urllib.parse", py_urllib_source },
+		{ "secrets", "os,random,hmac,base64", py_secrets_source },
+		{ "pprint", "re,io,sys,collections,types", py_pprint_source },
+		{ "calendar", "datetime,enum", py_calendar_source },
+		{ "csv", "io,re", py_csv_source }
 	};
 
 	for ( const py_module_source& each : known ) {

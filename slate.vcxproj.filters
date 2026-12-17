@@ -1678,6 +1678,15 @@
     <Filter Include="src\script\py_modules\py_toolkit">
       <UniqueIdentifier>{B6AF8874-36CA-46B3-B299-07EBEFE77B74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_modules\py_entities">
+      <UniqueIdentifier>{0770D13E-A881-465B-9AE7-4B56E1CC7E37}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_web">
+      <UniqueIdentifier>{CF42D360-19C5-4732-9702-53EE5A64A5B6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_formats">
+      <UniqueIdentifier>{AF8DCC05-ED32-4607-A24B-8E52627C9426}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
     </Filter>
@@ -3443,6 +3452,15 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_toolkit\py_toolkit.cpp">
       <Filter>src\script\py_modules\py_toolkit</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_entities\py_entities.cpp">
+      <Filter>src\script\py_modules\py_entities</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_web\py_web.cpp">
+      <Filter>src\script\py_modules\py_web</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_formats\py_formats.cpp">
+      <Filter>src\script\py_modules\py_formats</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5315,6 +5333,15 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_toolkit\py_toolkit.h">
       <Filter>src\script\py_modules\py_toolkit</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_entities\py_entities.h">
+      <Filter>src\script\py_modules\py_entities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_web\py_web.h">
+      <Filter>src\script\py_modules\py_web</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_formats\py_formats.h">
+      <Filter>src\script\py_modules\py_formats</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>
