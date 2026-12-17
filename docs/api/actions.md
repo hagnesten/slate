@@ -2,11 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-<<<<<<< Updated upstream
-There are 684 actions.
-=======
-There are 676 actions.
->>>>>>> Stashed changes
+There are 697 actions.
 
 ## Contents
 
@@ -15,13 +11,8 @@ There are 676 actions.
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
-<<<<<<< Updated upstream
-- [Animation](#animation) (46)
-- [Effect](#effect) (378)
-=======
 - [Animation](#animation) (50)
-- [Effect](#effect) (357)
->>>>>>> Stashed changes
+- [Effect](#effect) (378)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
