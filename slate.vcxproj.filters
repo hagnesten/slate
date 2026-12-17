@@ -1660,6 +1660,9 @@
     <Filter Include="src\script\py_modules\py_re">
       <UniqueIdentifier>{3861759B-0C16-4784-A9CA-BC7559D28DB6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_modules\py_enum">
+      <UniqueIdentifier>{AC351503-6AFA-41C3-9B75-7156A0E98FD7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
     </Filter>
@@ -3407,6 +3410,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_re\py_re.cpp">
       <Filter>src\script\py_modules\py_re</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_enum\py_enum.cpp">
+      <Filter>src\script\py_modules\py_enum</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5261,6 +5267,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_re\py_re.h">
       <Filter>src\script\py_modules\py_re</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_enum\py_enum.h">
+      <Filter>src\script\py_modules\py_enum</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

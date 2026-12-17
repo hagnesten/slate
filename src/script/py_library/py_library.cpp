@@ -13,10 +13,11 @@
 #include "script/py_modules/py_platform/py_platform.h"
 #include "script/py_modules/py_dates/py_dates.h"
 #include "script/py_modules/py_re/py_re.h"
+#include "script/py_modules/py_enum/py_enum.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 25 ] = {
+	const py_module_source known [ 26 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -41,7 +42,8 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "copy", "", py_copy_source },
 		{ "textwrap", "", py_textwrap_source },
 		{ "statistics", "", py_statistics_source },
-		{ "re", "", py_re_source_text }
+		{ "re", "", py_re_source_text },
+		{ "enum", "", py_enum_source }
 	};
 
 	for ( const py_module_source& each : known ) {

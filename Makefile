@@ -521,6 +521,7 @@ SOURCES = \
 	src/script/py_modules/py_platform/py_platform.cpp \
 	src/script/py_modules/py_dates/py_dates.cpp \
 	src/script/py_modules/py_re/py_re.cpp \
+	src/script/py_modules/py_enum/py_enum.cpp \
 	src/script/py_modules/py_async/py_async.cpp \
 	src/script/py_modules/py_asyncio/py_asyncio.cpp \
 	src/script/js_typed/js_typed.cpp \
@@ -1141,6 +1142,7 @@ HEADERS = \
 	src/script/py_modules/py_platform/py_platform.h \
 	src/script/py_modules/py_dates/py_dates.h \
 	src/script/py_modules/py_re/py_re.h \
+	src/script/py_modules/py_enum/py_enum.h \
 	src/script/py_modules/py_async/py_async.h \
 	src/script/py_modules/py_asyncio/py_asyncio.h \
 	src/script/js_typed/js_typed.h \

@@ -541,8 +541,15 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			return py_own_annotations ( m, owner, out );
 		}
 
-		if ( base::equal ( name, "__name__" ) ) {
-			out = make_text ( *m.memory, owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" );
+		if ( base::equal ( name, "__name__" ) || base::equal ( name, "__qualname__" ) ) {
+			const char* full = owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "";
+			int32_t dot = -1;
+
+			for ( int32_t i = 0; full [ i ] && name [ 2 ] == 'n'; i++ )
+				if ( full [ i ] == '.' )
+					dot = i;
+
+			out = make_text ( *m.memory, full + dot + 1 );
 			found = true;
 
 			return true;

@@ -470,6 +470,25 @@ bool proof::python_runs_metaclasses ( ) {
 	return ok;
 }
 
+bool proof::python_runs_enum ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer enums;
+
+	enums.add ( "import enum\nfrom enum import Enum, IntEnum, StrEnum, Flag, IntFlag, auto, unique\nclass Color(Enum):\n    RED = 1\n    GREEN = 2\n    BLUE = 3\n    CRIMSON = 1\n    def describe(self):\n        return self.name.lower() + \"!\"\n    @property\n    def warm(self):\n        return self is Color.RED\nprint(Color.RED, repr(Color.GREEN), Color(3), Color[\"BLUE\"], Color.CRIMSON is Color.RED, list(Color), len(Color))\n" );
+	enums.add ( "print(Color.RED.name, Color.RED.value, Color.BLUE.describe(), Color.RED.warm, type(Color.RED).__name__, isinstance(Color.RED, Color), Color)\nprint(Color.RED in Color, 2 in Color, Color.RED == Color.RED, Color.RED != Color.GREEN, Color.RED == 1, hash(Color.RED) == hash(Color.RED), {Color.RED: \"r\"}[Color.CRIMSON])\n" );
+	enums.add ( "print(list(Color.__members__), f\"{Color.RED}\", format(Color.GREEN), str(Color.BLUE), [c.value for c in Color])\ntry:\n    Color(9)\nexcept ValueError as error:\n    print(error)\ntry:\n    Color[\"PINK\"]\nexcept KeyError as error:\n    print(\"KeyError\", error)\nclass Step(Enum):\n    ONE = auto()\n    TWO = auto()\n" );
+	enums.add ( "    THREE = auto()\nprint(Step.ONE.value, Step.THREE.value, Step(2))\nclass Num(IntEnum):\n    LOW = 1\n    HIGH = 10\nprint(Num.LOW, repr(Num.HIGH), Num.LOW + 1, Num.HIGH > 5, Num.LOW == 1, sorted([Num.HIGH, Num.LOW]), isinstance(Num.LOW, int), f\"{Num.HIGH:03d}\", int(Num.HIGH), Num(10))\nclass Mode(StrEnum):\n" );
+	enums.add ( "    READ = auto()\n    WRITE = \"w\"\nprint(Mode.READ, repr(Mode.WRITE), Mode.READ == \"read\", Mode.WRITE.upper(), isinstance(Mode.READ, str), \"-\".join([Mode.READ, Mode.WRITE]))\nclass Perm(Flag):\n    R = auto()\n    W = auto()\n    X = auto()\nrw = Perm.R | Perm.W\nprint(rw, repr(rw), Perm.R in rw, Perm.X in rw, list(rw), bool(Perm(0)), repr(Perm(0)), ~Perm.R, rw & Perm.W, rw ^ Perm.R, Perm(7), len(rw), Perm.R.value, Perm.X.value)\n" );
+	enums.add ( "class Bits(IntFlag):\n    A = 1\n    B = 2\n    C = 4\nprint(Bits.A | Bits.C, repr(Bits.A | Bits.B), Bits.A | 8, (Bits.A | Bits.B) == 3, int(Bits.C), Bits(6))\nclass Planet(Enum):\n    MERCURY = (3.303e+23, 2.4397e6)\n    EARTH = (5.976e+24, 6.37814e6)\n    def __init__(self, mass, radius):\n        self.mass = mass\n" );
+	enums.add ( "        self.radius = radius\nprint(Planet.EARTH.mass, Planet.MERCURY.radius, Planet.EARTH.value)\ntry:\n    @unique\n    class Dup(Enum):\n        A = 1\n        B = 1\nexcept ValueError as error:\n    print(error)\nAnimal = Enum(\"Animal\", \"ANT BEE CAT\")\nprint(list(Animal), Animal.BEE.value, Animal(3))\nclass Shape(Enum):\n" );
+	enums.add ( "    SQUARE = 4\n    @classmethod\n    def _missing_(cls, value):\n        return cls.SQUARE\nprint(Shape(99), Color.RED.__class__ is Color, Color.__members__[\"CRIMSON\"])" );
+	ok = py_gives ( enums.get ( ), "Color.RED <Color.GREEN: 2> Color.BLUE Color.BLUE True [<Color.RED: 1>, <Color.GREEN: 2>, <Color.BLUE: 3>] 3\nRED 1 blue! True Color True <enum 'Color'>\nTrue True True True False True r\n['RED', 'GREEN', 'BLUE', 'CRIMSON'] Color.RED Color.GREEN Color.BLUE [1, 2, 3]\n9 is not a valid Color\nKeyError 'PINK'\n1 3 Step.TWO\n1 <Num.HIGH: 10> 2 True True [<Num.LOW: 1>, <Num.HIGH: 10>] True 010 10 10\nread <Mode.WRITE: 'w'> True W True read-w\nPerm.R|W <Perm.R|W: 3> True False [<Perm.R: 1>, <Perm.W: 2>] False <Perm: 0> Perm.W|X Perm.W Perm.W Perm.R|W|X 2 1 4\n5 <Bits.A|B: 3> 9 True 4 6\n5.976e+24 2439700.0 (5.976e+24, 6378140.0)\nduplicate values found in <enum 'Dup'>: B -> A\n[<Animal.ANT: 1>, <Animal.BEE: 2>, <Animal.CAT: 3>] 2 Animal.CAT\nShape.SQUARE True Color.RED\n" ) && ok;
+
+	return ok;
+}
+
 bool proof::python_runs_builtins ( ) {
 	comp::project_reset ( );
 
