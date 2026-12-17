@@ -244,6 +244,9 @@
     <Filter Include="src\base\types">
       <UniqueIdentifier>{6CE3B67F-B360-4DCE-964D-621F94613559}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\unicode">
+      <UniqueIdentifier>{9B2E4C71-5A3D-4E8F-B6C2-1D7A0E5F3C29}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\writer">
       <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
     </Filter>
@@ -2061,6 +2064,9 @@
     <ClCompile Include="src\base\text\text.cpp">
       <Filter>src\base\text</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\unicode\unicode.cpp">
+      <Filter>src\base\unicode</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
     </ClCompile>
@@ -3677,6 +3683,9 @@
     </ClInclude>
     <ClInclude Include="src\base\types\types.h">
       <Filter>src\base\types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode\unicode.h">
+      <Filter>src\base\unicode</Filter>
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>

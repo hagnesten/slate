@@ -1,5 +1,6 @@
 #include "base/regex/regex.h"
 #include "base/strings/strings.h"
+#include "base/unicode/unicode.h"
 
 uint32_t base::regex_fold ( uint32_t code ) {
 	if ( code >= 'A' && code <= 'Z' )
@@ -89,6 +90,61 @@ void base::regex_class_named ( regex_class& into, char letter ) {
 	}
 
 	regex_class_add ( into, next, 0x10FFFF );
+}
+
+bool base::regex_class_property ( regex_parser& p, regex_class& into ) {
+	bool negate = p.source [ p.at ] == 'P';
+	writer name;
+	list < uint32_t > ranges;
+
+	p.at++;
+
+	if ( p.at >= p.size || p.source [ p.at ] != '{' )
+		return regex_fail ( p, "Invalid property name" );
+
+	p.at++;
+
+	while ( p.at < p.size && p.source [ p.at ] != '}' )
+		name.letter ( p.source [ p.at++ ] );
+
+	if ( p.at >= p.size || !unicode_ranges ( name.size ( ) ? name.get ( ) : "", ranges ) )
+		return regex_fail ( p, "Invalid property name" );
+
+	p.at++;
+
+	for ( int32_t i = 2; i + 1 < ranges.count ( ); i += 2 ) {
+		for ( int32_t k = i; k >= 2 && ranges [ k - 2 ] > ranges [ k ]; k -= 2 ) {
+			uint32_t low = ranges [ k ];
+			uint32_t high = ranges [ k + 1 ];
+
+			ranges [ k ] = ranges [ k - 2 ];
+			ranges [ k + 1 ] = ranges [ k - 1 ];
+			ranges [ k - 2 ] = low;
+			ranges [ k - 1 ] = high;
+		}
+	}
+
+	if ( !negate ) {
+		for ( int32_t i = 0; i < ranges.count ( ); i++ )
+			into.ranges.push ( ranges [ i ] );
+
+		return true;
+	}
+
+	uint32_t next = 0;
+
+	for ( int32_t i = 0; i + 1 < ranges.count ( ); i += 2 ) {
+		if ( ranges [ i ] > next )
+			regex_class_add ( into, next, ranges [ i ] - 1 );
+
+		if ( ranges [ i + 1 ] + 1 > next )
+			next = ranges [ i + 1 ] + 1;
+	}
+
+	if ( next <= 0x10FFFF )
+		regex_class_add ( into, next, 0x10FFFF );
+
+	return true;
 }
 
 bool base::regex_class_has ( const regex_class& in, uint32_t code, bool ignore_case ) {
@@ -285,6 +341,11 @@ int32_t base::regex_parse_class ( regex_parser& p ) {
 				regex_class_named ( p.classes [ index ], letter );
 				p.at++;
 				named = true;
+			} else if ( p.unicode && ( letter == 'p' || letter == 'P' ) ) {
+				if ( !regex_class_property ( p, p.classes [ index ] ) )
+					return -1;
+
+				named = true;
 			} else {
 				regex_escape_code ( p, low, true );
 			}
@@ -454,6 +515,16 @@ int32_t base::regex_parse_atom ( regex_parser& p ) {
 
 			regex_class_named ( p.classes.emplace ( ), letter );
 			p.at++;
+			made = regex_node_add ( p, regex_node_kind::CLASS );
+			p.nodes [ made ].index = index;
+		} else if ( p.unicode && ( letter == 'p' || letter == 'P' ) ) {
+			int32_t index = p.classes.count ( );
+
+			p.classes.emplace ( );
+
+			if ( !regex_class_property ( p, p.classes [ index ] ) )
+				return -1;
+
 			made = regex_node_add ( p, regex_node_kind::CLASS );
 			p.nodes [ made ].index = index;
 		} else if ( letter == 'b' || letter == 'B' ) {
@@ -845,6 +916,7 @@ bool base::regex_compile ( const char* pattern, const char* flags, regex& out, w
 	p.source = pattern ? pattern : "";
 	p.size = static_cast < int32_t > ( length ( p.source ) );
 	p.error = &error;
+	p.unicode = out.unicode;
 	p.names.push ( text ( ) );
 
 	int32_t root = regex_parse_alternate ( p );

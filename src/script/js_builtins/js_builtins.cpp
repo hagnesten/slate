@@ -7,8 +7,9 @@
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
+#include "base/unicode/unicode.h"
 
-const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__" };
+const char* const script::js_names [ static_cast < int32_t > ( js::COUNT ) ] = { "log", "String", "Number", "Boolean", "parseInt", "parseFloat", "isNaN", "isFinite", "Error", "alert", "__keys__", "__class__", "__super__", "__super_get__", "abs", "floor", "ceil", "round", "trunc", "sign", "sqrt", "pow", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "log", "exp", "hypot", "cbrt", "log2", "log10", "log1p", "expm1", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "clz32", "imul", "fround", "random", "stringify", "parse", "keys", "values", "entries", "assign", "freeze", "isArray", "from", "isInteger", "push", "pop", "shift", "unshift", "slice", "splice", "concat", "join", "indexOf", "lastIndexOf", "includes", "reverse", "sort", "map", "filter", "forEach", "reduce", "find", "findIndex", "some", "every", "fill", "flat", "toUpperCase", "toLowerCase", "trim", "trimStart", "trimEnd", "split", "indexOf", "lastIndexOf", "includes", "startsWith", "endsWith", "slice", "substring", "charAt", "charCodeAt", "replace", "replaceAll", "padStart", "padEnd", "repeat", "toFixed", "toPrecision", "toExponential", "toString", "call", "apply", "hasOwnProperty", "RegExp", "test", "exec", "match", "matchAll", "search", "__date_now", "__date_zone", "next", "return", "throw", "__new_target__", "__symbol_make__", "__invoke__", "__proto_of__", "__set_proto__", "__make_object__", "__define__", "__own__", "__lock__", "__locked__", "__from_codes__", "__code_point__", "__uri__", "__base64__", "__close_iterator__", "__normalize__", "__collate__" };
 
 script::value script::js_native ( heap& memory, js which, const char* text ) {
 	value made;
@@ -3434,6 +3435,29 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 
 	if ( which == js::URI_CODE || which == js::BASE64 )
 		return js_codec_call ( m, which, args, count, out );
+
+	if ( which == js::NORMALIZE || which == js::COLLATE ) {
+		value one = js_text ( m, first );
+		value other = js_text ( m, count > 1 ? args [ 1 ] : make_undefined ( ) );
+		const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+		const char* form = other.ref->text.get ( ) ? other.ref->text.get ( ) : "";
+
+		if ( which == js::COLLATE ) {
+			out = make_int ( base::unicode_collate ( text, one.ref->text.size, form, other.ref->text.size ) );
+
+			return true;
+		}
+
+		if ( !base::equal ( form, "NFC" ) && !base::equal ( form, "NFD" ) && !base::equal ( form, "NFKC" ) && !base::equal ( form, "NFKD" ) )
+			return vm_raise ( m, "RangeError", "The normalization form should be one of NFC, NFD, NFKC, NFKD." );
+
+		base::writer made;
+
+		base::unicode_normalize ( text, one.ref->text.size, form [ 2 ] == 'C' || form [ 3 ] == 'C', form [ 2 ] == 'K', made );
+		out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
+
+		return true;
+	}
 
 	if ( which == js::CLOSE_ITERATOR ) {
 		value item;

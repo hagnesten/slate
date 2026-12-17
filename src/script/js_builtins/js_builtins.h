@@ -143,6 +143,8 @@ namespace script {
 		URI_CODE,
 		BASE64,
 		CLOSE_ITERATOR,
+		NORMALIZE,
+		COLLATE,
 		COUNT
 	};
 

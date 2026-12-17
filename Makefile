@@ -113,6 +113,7 @@ SOURCES = \
 	src/base/strings/strings.cpp \
 	src/base/table/table.cpp \
 	src/base/text/text.cpp \
+	src/base/unicode/unicode.cpp \
 	src/base/writer/writer.cpp \
 	src/comp/bezier/bezier.cpp \
 	src/comp/compose/compose.cpp \
@@ -654,6 +655,7 @@ HEADERS = \
 	src/base/table/table.h \
 	src/base/text/text.h \
 	src/base/types/types.h \
+	src/base/unicode/unicode.h \
 	src/base/writer/writer.h \
 	src/comp/bezier/bezier.h \
 	src/comp/compose/compose.h \

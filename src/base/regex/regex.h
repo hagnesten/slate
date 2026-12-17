@@ -94,6 +94,7 @@ namespace base {
 		int32_t depth = 0;
 		writer* error = nullptr;
 		bool failed = false;
+		bool unicode = false;
 	};
 
 	struct regex_frame {
@@ -126,6 +127,8 @@ namespace base {
 	void regex_class_named ( regex_class& into, char letter );
 
 	bool regex_class_has ( const regex_class& in, uint32_t code, bool ignore_case );
+
+	bool regex_class_property ( regex_parser& p, regex_class& into );
 
 	bool regex_fail ( regex_parser& p, const char* message );
 

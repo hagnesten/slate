@@ -1,5 +1,6 @@
 #include "script/js_units/js_units.h"
 #include "base/strings/strings.h"
+#include "base/unicode/unicode.h"
 
 bool script::js_wide ( const value& text ) {
 	if ( text.type != kind::TEXT || !text.ref )
@@ -143,88 +144,7 @@ void script::js_unit_slice ( const char* text, int32_t size, int64_t from, int64
 }
 
 uint32_t script::js_case_code ( uint32_t code, bool upper ) {
-	if ( code < 0x80 ) {
-		if ( upper && code >= 'a' && code <= 'z' )
-			return code - 32;
-
-		if ( !upper && code >= 'A' && code <= 'Z' )
-			return code + 32;
-
-		return code;
-	}
-
-	if ( code == 0xd7 || code == 0xf7 || code == 0x3a2 )
-		return code;
-
-	if ( upper && code == 0xff )
-		return 0x178;
-
-	if ( !upper && code == 0x178 )
-		return 0xff;
-
-	if ( upper && code == 0xb5 )
-		return 0x39c;
-
-	if ( upper && code == 0x3c2 )
-		return 0x3a3;
-
-	if ( upper && code == 0x131 )
-		return 'I';
-
-	if ( upper && code == 0x17f )
-		return 'S';
-
-	if ( !upper && code == 0x130 )
-		return 'i';
-
-	if ( !upper && code == 0x1e9e )
-		return 0xdf;
-
-	const uint32_t pairs [ 11 ] [ 3 ] = { { 0xc0, 0xde, 0x20 }, { 0x391, 0x3a9, 0x20 }, { 0x410, 0x42f, 0x20 }, { 0x400, 0x40f, 0x50 }, { 0x531, 0x556, 0x30 }, { 0xff21, 0xff3a, 0x20 }, { 0x388, 0x38a, 0x25 }, { 0x38e, 0x38f, 0x3f }, { 0x386, 0x386, 0x26 }, { 0x38c, 0x38c, 0x40 }, { 0x10a0, 0x10c5, 0x1c60 } };
-
-	for ( const uint32_t* each : pairs ) {
-		if ( upper && code >= each [ 0 ] + each [ 2 ] && code <= each [ 1 ] + each [ 2 ] )
-			return code - each [ 2 ];
-
-		if ( !upper && code >= each [ 0 ] && code <= each [ 1 ] )
-			return code + each [ 2 ];
-	}
-
-	const uint32_t alternating [ 10 ] [ 2 ] = { { 0x100, 0x137 }, { 0x14a, 0x177 }, { 0x460, 0x481 }, { 0x48a, 0x4bf }, { 0x4d0, 0x52f }, { 0x1e00, 0x1e95 }, { 0x1ea0, 0x1eff }, { 0x1f0, 0x1f0 }, { 0x1fa, 0x1ff }, { 0x200, 0x233 } };
-
-	for ( const uint32_t* each : alternating ) {
-		if ( code < each [ 0 ] || code > each [ 1 ] || each [ 0 ] == each [ 1 ] )
-			continue;
-
-		bool lower = ( code - each [ 0 ] ) % 2 == 1;
-
-		if ( upper && lower )
-			return code - 1;
-
-		if ( !upper && !lower )
-			return code + 1;
-
-		return code;
-	}
-
-	const uint32_t odd [ 3 ] [ 2 ] = { { 0x139, 0x148 }, { 0x179, 0x17e }, { 0x4c1, 0x4ce } };
-
-	for ( const uint32_t* each : odd ) {
-		if ( code < each [ 0 ] || code > each [ 1 ] )
-			continue;
-
-		bool lower = ( code - each [ 0 ] ) % 2 == 1;
-
-		if ( upper && lower )
-			return code - 1;
-
-		if ( !upper && !lower )
-			return code + 1;
-
-		return code;
-	}
-
-	return code;
+	return base::unicode_case ( code, upper );
 }
 
 void script::js_case_text ( const char* text, int32_t size, bool upper, base::writer& out ) {

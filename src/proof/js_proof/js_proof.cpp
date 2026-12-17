@@ -126,6 +126,16 @@ bool proof::javascript_counts_utf16_units ( ) {
 	expected.add ( "caf\xc3\xa9 creme 3 1 a1b3 x [\xc3\xa9] y a$\n1 0,1\na 1\n\xf0\x9f\x98\x80 2\n" );
 	ok = js_gives ( source.get ( ), expected.get ( ) ) && ok;
 
+	base::writer forms;
+
+	forms.add ( "const composed = 'caf\\xe9';\nconst split = composed.normalize('NFD');\nconst char = String.fromCharCode;\n" );
+	forms.add ( "console.log(composed.length, split.length, split.normalize('NFC') === composed, split.normalize() === composed, (char(0xfb01) + 'ne').normalize('NFKC'), (char(0xff21) + char(0xff22)).normalize('NFKD'), (char(0x1100) + char(0x1161)).normalize('NFC').length, char(0xac00).normalize('NFD').length);\n" );
+	forms.add ( "console.log(['\\xe9clair', 'zebra', 'apple', 'Apple', '\\xc9cole', 'eclair', '10', '2', '_x'].sort((a, b) => a.localeCompare(b)).join(' '));\nconsole.log('a'.localeCompare('B'), 'r\\xe9sum\\xe9'.localeCompare('resume'), 'a'.localeCompare('a'), 'a'.localeCompare('A'));\n" );
+	forms.add ( "const greek = char(0x3b1, 0x3b2, 0x3b3);\nconsole.log(/\\p{L}+/u.exec('123 h\\xe9llo!')[0], /\\p{Lu}/u.test('a'), /\\p{Lu}/u.test('\\xc9'), /^\\p{N}+$/u.test('42\\xb2'), /\\P{L}/u.exec('abc-d')[0], /[\\p{P}\\s]+/u.exec('hi, there')[0] + '|', new RegExp('\\\\p{Script=Greek}+', 'u').exec('abc ' + greek)[0], /\\p{Emoji_Presentation}/u.test(String.fromCodePoint(0x1F600)), /\\p{Emoji_Presentation}/u.test('1'), /\\p{L}/.test('p{L}'));" );
+	ok = js_gives ( forms.get ( ), "4 5 true true fine AB 1 2\n_x 10 2 apple Apple eclair \xc3\xa9" "clair \xc3\x89" "cole zebra\n-1 1 0 -1\nh\xc3\xa9llo false true true - , | \xce\xb1\xce\xb2\xce\xb3 true false true\n" ) && ok;
+	ok = js_fails_with ( "new RegExp('\\\\p{Nope}', 'u');", "Invalid property name" ) && ok;
+	ok = js_fails_with ( "'x'.normalize('NFX');", "RangeError: The normalization form should be one of NFC, NFD, NFKC, NFKD." ) && ok;
+
 	return ok;
 }
 

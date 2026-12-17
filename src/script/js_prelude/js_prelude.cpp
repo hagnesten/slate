@@ -179,15 +179,8 @@ String.prototype.substr = function (start, length) {
   const count = length === undefined ? size - from : Math.min(Math.max(Math.trunc(length) || 0, 0), size - from);
   return this.slice(from, from + count);
 };
-String.prototype.localeCompare = function (other) {
-  const a = String(this);
-  const b = String(other);
-  const lowA = a.toLowerCase();
-  const lowB = b.toLowerCase();
-  if (lowA !== lowB) return lowA < lowB ? -1 : 1;
-  if (a === b) return 0;
-  return a > b ? -1 : 1;
-};
+String.prototype.localeCompare = function (other) { return __collate__(String(this), String(other)); };
+String.prototype.normalize = function (form) { return __normalize__(String(this), form === undefined ? "NFC" : String(form)); };
 String.prototype.toLocaleUpperCase = function () { return this.toUpperCase(); };
 String.prototype.toLocaleLowerCase = function () { return this.toLowerCase(); };
 String.prototype.trimLeft = function () { return this.trimStart(); };
