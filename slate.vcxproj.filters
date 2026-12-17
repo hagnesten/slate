@@ -256,6 +256,9 @@
     <Filter Include="src\base\unicode">
       <UniqueIdentifier>{9B2E4C71-5A3D-4E8F-B6C2-1D7A0E5F3C29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\unicode_tables">
+      <UniqueIdentifier>{A2A8B45E-A0C7-49CE-BF9F-40DD2ABFC1A6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\writer">
       <UniqueIdentifier>{409123AF-2731-482C-82BE-5DE8AE993B10}</UniqueIdentifier>
     </Filter>
@@ -2187,6 +2190,9 @@
     <ClCompile Include="src\base\unicode\unicode.cpp">
       <Filter>src\base\unicode</Filter>
     </ClCompile>
+    <ClCompile Include="src\base\unicode_tables\unicode_tables.cpp">
+      <Filter>src\base\unicode_tables</Filter>
+    </ClCompile>
     <ClCompile Include="src\base\writer\writer.cpp">
       <Filter>src\base\writer</Filter>
     </ClCompile>
@@ -3914,6 +3920,9 @@
     </ClInclude>
     <ClInclude Include="src\base\unicode\unicode.h">
       <Filter>src\base\unicode</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\unicode_tables\unicode_tables.h">
+      <Filter>src\base\unicode_tables</Filter>
     </ClInclude>
     <ClInclude Include="src\base\writer\writer.h">
       <Filter>src\base\writer</Filter>

@@ -1368,8 +1368,9 @@ bool script::py_text_is ( py which, const char* text, int32_t size ) {
 
 	for ( int32_t i = 0; i < size; i += py_point_length ( text, size, i ) ) {
 		uint32_t code = py_point_at ( text, size, i );
-		bool lower = code == 0xdf || base::unicode_case ( code, true ) != code;
-		bool upper = !lower && base::unicode_case ( code, false ) != code;
+		bool lower = base::unicode_is ( base::unicode_property::LOWERCASE, code );
+		bool upper = base::unicode_is ( base::unicode_property::UPPERCASE, code );
+		bool title = code >= 0x80 && py_category ( code, "Lt" );
 		bool good = true;
 
 		switch ( which ) {
@@ -1380,13 +1381,13 @@ bool script::py_text_is ( py which, const char* text, int32_t size ) {
 				good = py_category ( code, "Nd" );
 				break;
 			case py::STR_ISDIGIT:
-				good = py_category ( code, "Nd" ) || code == 0xb2 || code == 0xb3 || code == 0xb9 || ( code >= 0x2070 && code <= 0x2079 && code != 0x2071 && code != 0x2072 && code != 0x2073 ) || ( code >= 0x2080 && code <= 0x2089 ) || ( code >= 0x2460 && code <= 0x2468 );
+				good = base::unicode_is ( base::unicode_property::DIGIT, code );
 				break;
 			case py::STR_ISNUMERIC:
-				good = py_category ( code, "N" );
+				good = base::unicode_is ( base::unicode_property::NUMERIC, code );
 				break;
 			case py::STR_ISALNUM:
-				good = py_category ( code, "L" ) || py_category ( code, "N" );
+				good = py_category ( code, "L" ) || base::unicode_is ( base::unicode_property::NUMERIC, code );
 				break;
 			case py::STR_ISSPACE:
 				good = py_space ( code );
@@ -1395,25 +1396,33 @@ bool script::py_text_is ( py which, const char* text, int32_t size ) {
 				good = py_printable ( code );
 				break;
 			case py::STR_ISIDENTIFIER:
-				good = code == '_' || py_category ( code, "L" ) || ( i > 0 && ( py_category ( code, "Nd" ) || py_category ( code, "M" ) ) );
+				good = base::unicode_is ( i == 0 ? base::unicode_property::ID_START : base::unicode_property::ID_CONTINUE, code );
 				break;
 			case py::STR_ISUPPER:
-				good = !lower;
+				good = !lower && !title;
 				cased = cased || upper;
 				break;
 			case py::STR_ISLOWER:
-				good = !upper;
+				good = !upper && !title;
 				cased = cased || lower;
 				break;
 			case py::STR_ISTITLE:
-				if ( upper && previous )
-					return false;
+				if ( upper || title ) {
+					if ( previous )
+						return false;
 
-				if ( lower && !previous )
-					return false;
+					previous = true;
+					cased = true;
+				} else if ( lower ) {
+					if ( !previous )
+						return false;
 
-				cased = cased || upper || lower;
-				previous = upper || lower;
+					previous = true;
+					cased = true;
+				} else {
+					previous = false;
+				}
+
 				break;
 			default:
 				return false;
@@ -2914,17 +2923,8 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( one.type == kind::TEXT ) {
 				int64_t whole = 0;
 				base::writer trimmed;
-				const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
-				int32_t first = 0;
-				int32_t last = one.ref->text.size;
 
-				while ( first < last && ( text [ first ] == ' ' || text [ first ] == '\n' || text [ first ] == '\t' ) )
-					first++;
-
-				while ( last > first && ( text [ last - 1 ] == ' ' || text [ last - 1 ] == '\n' || text [ last - 1 ] == '\t' ) )
-					last--;
-
-				trimmed.add ( text + first, last - first );
+				py_ascii_number ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size, trimmed );
 
 				value named_base = py_keyword ( given, "base" );
 				int64_t radix = given.count > 1 && given.items [ 1 ].type == kind::INT ? given.items [ 1 ].whole : named_base.type == kind::INT ? named_base.whole : 10;
@@ -3048,23 +3048,29 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 
 			if ( one.type == kind::TEXT ) {
 				double real = 0.0;
-				const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+				base::writer plain;
 
-				if ( base::equal_loose ( text, "inf" ) || base::equal_loose ( text, "infinity" ) ) {
-					out = make_real ( 1.0e308 * 10.0 );
+				py_ascii_number ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size, plain );
+
+				const char* text = plain.size ( ) ? plain.get ( ) : "";
+				const char* word = text [ 0 ] == '-' || text [ 0 ] == '+' ? text + 1 : text;
+				double sign = text [ 0 ] == '-' ? -1.0 : 1.0;
+
+				if ( base::equal_loose ( word, "inf" ) || base::equal_loose ( word, "infinity" ) ) {
+					out = make_real ( sign * 1.0e308 * 10.0 );
 
 					return true;
 				}
 
-				if ( base::equal_loose ( text, "nan" ) ) {
+				if ( base::equal_loose ( word, "nan" ) ) {
 					double zero = 0.0;
 
-					out = make_real ( zero / zero );
+					out = make_real ( sign * ( zero / zero ) );
 
 					return true;
 				}
 
-				if ( !base::parse_number ( text, real ) ) {
+				if ( !text [ 0 ] || !base::parse_number ( text, real ) ) {
 					base::writer message;
 
 					message.add ( "could not convert string to float: " );

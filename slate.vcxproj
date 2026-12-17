@@ -104,6 +104,7 @@
     <ClCompile Include="src\base\table\table.cpp" />
     <ClCompile Include="src\base\text\text.cpp" />
     <ClCompile Include="src\base\unicode\unicode.cpp" />
+    <ClCompile Include="src\base\unicode_tables\unicode_tables.cpp" />
     <ClCompile Include="src\base\writer\writer.cpp" />
     <ClCompile Include="src\comp\bezier\bezier.cpp" />
     <ClCompile Include="src\comp\compose\compose.cpp" />
@@ -682,6 +683,7 @@
     <ClInclude Include="src\base\text\text.h" />
     <ClInclude Include="src\base\types\types.h" />
     <ClInclude Include="src\base\unicode\unicode.h" />
+    <ClInclude Include="src\base\unicode_tables\unicode_tables.h" />
     <ClInclude Include="src\base\writer\writer.h" />
     <ClInclude Include="src\comp\bezier\bezier.h" />
     <ClInclude Include="src\comp\compose\compose.h" />

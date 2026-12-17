@@ -37,6 +37,8 @@ namespace proof {
 
 	bool python_runs_re ( );
 
+	bool python_knows_unicode ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

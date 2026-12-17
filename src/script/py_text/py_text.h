@@ -33,5 +33,9 @@ namespace script {
 
 	bool py_category ( uint32_t code, const char* name );
 
+	void py_ascii_number ( const char* text, int32_t size, base::writer& out );
+
+	uint32_t py_sigma ( const char* text, int32_t size, int32_t at );
+
 	void py_case ( const char* text, int32_t size, int32_t how, base::writer& out );
 }

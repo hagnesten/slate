@@ -108,7 +108,10 @@ void script::py_points_of ( heap& memory, const char* text, int32_t size, base::
 }
 
 bool script::py_printable ( uint32_t code ) {
-	return code >= 0x20 && !( code >= 0x7f && code <= 0x9f ) && !( py_space ( code ) && code != ' ' ) && code != 0xad && !( code >= 0x200b && code <= 0x200f ) && !( code >= 0x202a && code <= 0x202e ) && !( code >= 0x2060 && code <= 0x206f ) && code != 0xfeff && !( code >= 0xd800 && code <= 0xf8ff );
+	if ( code < 0x80 )
+		return code >= 0x20 && code < 0x7f;
+
+	return base::unicode_is ( base::unicode_property::PRINTABLE, code );
 }
 
 void script::py_text_repr ( const char* text, int32_t size, base::writer& out ) {
@@ -152,10 +155,10 @@ void script::py_text_repr ( const char* text, int32_t size, base::writer& out ) 
 }
 
 bool script::py_space ( uint32_t code ) {
-	if ( ( code >= 0x09 && code <= 0x0d ) || ( code >= 0x1c && code <= 0x20 ) || code == 0x85 || code == 0xa0 || code == 0x1680 )
-		return true;
+	if ( code < 0x80 )
+		return ( code >= 0x09 && code <= 0x0d ) || ( code >= 0x1c && code <= 0x20 );
 
-	return ( code >= 0x2000 && code <= 0x200a ) || code == 0x2028 || code == 0x2029 || code == 0x202f || code == 0x205f || code == 0x3000;
+	return base::unicode_is ( base::unicode_property::SPACE, code );
 }
 
 bool script::py_line_break ( uint32_t code ) {
@@ -163,8 +166,6 @@ bool script::py_line_break ( uint32_t code ) {
 }
 
 bool script::py_category ( uint32_t code, const char* name ) {
-	base::list < uint32_t > ranges;
-
 	if ( code < 0x80 ) {
 		if ( base::equal ( name, "L" ) )
 			return ( code >= 'a' && code <= 'z' ) || ( code >= 'A' && code <= 'Z' );
@@ -179,38 +180,93 @@ bool script::py_category ( uint32_t code, const char* name ) {
 			return code >= 'a' && code <= 'z';
 	}
 
-	return base::unicode_ranges ( name, ranges ) && base::unicode_in ( ranges, code );
+	return base::unicode_category_in ( code, base::unicode_category_mask ( name ) );
+}
+
+void script::py_ascii_number ( const char* text, int32_t size, base::writer& out ) {
+	base::writer plain;
+	int32_t first = 0;
+
+	for ( int32_t i = 0; i < size; i += py_point_length ( text, size, i ) ) {
+		uint32_t code = py_point_at ( text, size, i );
+		int32_t digit = code >= 0x80 ? base::unicode_decimal ( code ) : -1;
+
+		if ( py_space ( code ) )
+			plain.letter ( ' ' );
+		else if ( digit >= 0 )
+			plain.letter ( static_cast < char > ( '0' + digit ) );
+		else if ( code >= 0x80 )
+			plain.letter ( '?' );
+		else
+			plain.letter ( static_cast < char > ( code ) );
+	}
+
+	int32_t last = plain.size ( );
+	const char* made = last > 0 ? plain.get ( ) : "";
+
+	while ( first < last && made [ first ] == ' ' )
+		first++;
+
+	while ( last > first && made [ last - 1 ] == ' ' )
+		last--;
+
+	out.add ( made + first, last - first );
+}
+
+uint32_t script::py_sigma ( const char* text, int32_t size, int32_t at ) {
+	uint32_t code = 0;
+	bool found = false;
+
+	for ( int32_t j = at; j > 0 && !found; ) {
+		j = py_point_back ( text, j );
+		code = py_point_at ( text, size, j );
+		found = !base::unicode_is ( base::unicode_property::IGNORABLE, code );
+	}
+
+	bool final = found && base::unicode_is ( base::unicode_property::CASED, code );
+
+	for ( int32_t j = at + py_point_length ( text, size, at ); final && j < size; j += py_point_length ( text, size, j ) ) {
+		code = py_point_at ( text, size, j );
+
+		if ( !base::unicode_is ( base::unicode_property::IGNORABLE, code ) ) {
+			final = !base::unicode_is ( base::unicode_property::CASED, code );
+			break;
+		}
+	}
+
+	return final ? 0x3C2 : 0x3C3;
 }
 
 void script::py_case ( const char* text, int32_t size, int32_t how, base::writer& out ) {
-	bool cased_before = false;
-	bool first = true;
+	bool previous = false;
 
 	for ( int32_t i = 0; i < size; ) {
 		int32_t used = py_point_length ( text, size, i );
 		uint32_t code = py_point_at ( text, size, i );
-		uint32_t upper = base::unicode_case ( code, true );
-		uint32_t lower = base::unicode_case ( code, false );
-		bool sharp = code == 0xdf;
-		bool cased = upper != code || lower != code || sharp;
-		bool raise = how == 1 || ( how == 2 && !cased_before ) || ( how == 3 && first ) || ( how == 4 && lower == code );
-		uint32_t made = raise ? upper : lower;
-		const char* special = nullptr;
+		int32_t kind = how == 0 ? 0 : how == 1 ? 1 : how == 5 ? 3 : -1;
+		uint32_t made [ 3 ] = { code, 0, 0 };
+		int32_t count = 1;
 
-		if ( sharp && raise )
-			special = how == 2 || how == 3 ? "Ss" : "SS";
-		else if ( sharp && how == 5 )
-			special = "ss";
+		if ( how == 2 ) {
+			kind = previous ? 0 : 2;
+			previous = base::unicode_is ( base::unicode_property::CASED, code );
+		} else if ( how == 3 ) {
+			kind = i == 0 ? 2 : 0;
+		} else if ( how == 4 ) {
+			kind = base::unicode_is ( base::unicode_property::UPPERCASE, code ) ? 0 : base::unicode_is ( base::unicode_property::LOWERCASE, code ) ? 1 : -1;
+		}
 
-		if ( special )
-			out.add ( special );
-		else if ( made == code )
+		if ( kind == 0 && code == 0x3A3 )
+			made [ 0 ] = py_sigma ( text, size, i );
+		else if ( kind >= 0 )
+			count = base::unicode_full_case ( code, kind, made );
+
+		if ( count == 1 && made [ 0 ] == code )
 			out.add ( text + i, used );
 		else
-			py_point_put ( made, out );
+			for ( int32_t k = 0; k < count; k++ )
+				py_point_put ( made [ k ], out );
 
-		cased_before = cased;
-		first = false;
 		i += used;
 	}
 }
