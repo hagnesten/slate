@@ -9,6 +9,7 @@
 #include "studio/theme/theme.h"
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/views/inspector/inspector.h"
+#include "workbench/views/graph/graph.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
 #include "base/writer/writer.h"
@@ -192,6 +193,50 @@ bool proof::tips_wait_then_fade ( ) {
 	comp::project_reset ( );
 
 	return waiting && shown && landed && left;
+}
+
+bool proof::panels_fade_in_and_land ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	motion_run run;
+	draw::surface shut;
+
+	workbench::graph_now.on = false;
+
+	if ( !motion_stage ( "comp_create name=Fades width=320 height=180 rate=30 duration=4\nlayer_add_solid name=Under\nlayer_add_solid name=Over\nkey_add layer=Over property=opacity time=0 value=0\nkey_add layer=Over property=opacity time=2 value=100\nlayer_select layer=Over", run, shut ) )
+		return false;
+
+	comp::composition* fades = comp::project_find ( "Fades" );
+	comp::layer* under = fades ? comp::composition_find ( *fades, "Under" ) : nullptr;
+
+	if ( !under )
+		return false;
+
+	comp::project_now.selected = under->id;
+	motion_play ( run, 2.0, 40, 3 );
+	motion_rest ( run );
+
+	bool selected = motion_landed ( run );
+
+	workbench::graph_now.on = true;
+	motion_play ( run, 2.0, 40, 3 );
+	motion_rest ( run );
+
+	bool graphed = motion_landed ( run );
+
+	studio::frame_now.active = studio::workspace::MOTION;
+	motion_play ( run, 2.0, 60, 4 );
+	motion_rest ( run );
+
+	bool switched = motion_landed ( run );
+
+	workbench::graph_now.on = false;
+	studio::stage_forget ( );
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return selected && graphed && switched;
 }
 
 bool proof::inspector_pickers_reveal_and_land ( ) {

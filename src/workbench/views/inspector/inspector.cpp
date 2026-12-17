@@ -16,6 +16,7 @@
 #include "studio/widgets/label/label.h"
 #include "studio/widgets/tool/tool.h"
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -746,6 +747,8 @@ void workbench::inspector_view ( draw::rect area ) {
 	comp::composition* open = comp::project_comp ( comp::project_now.active );
 	comp::layer* chosen = open ? comp::composition_layer ( *open, comp::project_now.selected ) : nullptr;
 
+	float seen = studio::veil_enter ( studio::stage_id ( "inspector_enter" ), ( chosen ? chosen->id * 2 + 2 : open ? 1 : 0 ) ^ ( inspector_now.helping ? 0x8000000000000000ull : 0 ), body, studio::motion_quick );
+
 	if ( inspector_now.helping )
 		inspector_help ( open, chosen, body );
 	else if ( chosen )
@@ -755,6 +758,7 @@ void workbench::inspector_view ( draw::rect area ) {
 	else
 		studio::pane_hint ( body, "Nothing selected", "Select a clip, layer or keyframe" );
 
+	studio::veil_end ( seen );
 	studio::divider_across ( foot.x, foot.y, foot.w );
 
 	if ( studio::button ( studio::stage_id ( "inspector_ask" ), ask, inspector_now.helping ? "Back to properties" : "What can I do here?", studio::button_kind::PLAIN, draw::icon::INFO ) )

@@ -12,6 +12,7 @@
 #include "studio/widgets/tool/tool.h"
 #include "studio/audit/audit.h"
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -495,6 +496,8 @@ void workbench::timeline_view ( draw::rect area ) {
 	if ( open && !open->layers.empty ( ) && studio::button ( studio::stage_id ( "timeline_graph" ), swap, "Graph", graph_now.on ? studio::button_kind::PRIMARY : studio::button_kind::PLAIN ) )
 		graph_now.on = !graph_now.on;
 
+	float entered = studio::veil_enter ( studio::stage_id ( "timeline_enter" ), ( open ? open->id * 2 : 0 ) + ( graph_now.on ? 1 : 0 ), draw::rect { names.x, names.y, names.w + lanes_seen.w, lanes_seen.h }, studio::motion_quick );
+
 	target.clip = draw::overlap ( kept, draw::rect { names.x, names.y, names.w + lanes_seen.w, lanes_seen.h } );
 
 	if ( open && graph_now.on && !open->layers.empty ( ) )
@@ -549,6 +552,7 @@ void workbench::timeline_view ( draw::rect area ) {
 	}
 
 	target.clip = kept;
+	studio::veil_end ( entered );
 	studio::divider_across ( clock.x, clock.y + clock.h - 1.0f, clock.w );
 	studio::divider_across ( ruler.x, ruler.y + ruler.h - 1.0f, ruler.w );
 	studio::divider_down ( names.x + names.w - 1.0f, clock.y, clock.h + names.h );

@@ -22,6 +22,7 @@
 #include "workbench/views/shortcut_view/shortcut_view.h"
 #include "studio/widgets/pane/pane.h"
 #include "studio/stage/stage.h"
+#include "studio/veil/veil.h"
 #include "studio/scale/scale.h"
 #include "studio/layout/layout.h"
 #include "studio/theme/theme.h"
@@ -244,9 +245,15 @@ void workbench::dock_draw ( studio::workspace active, draw::rect area ) {
 	draw::rect east = studio::cut_right ( area, base::round ( studio::motion_read ( right ) ) );
 
 	dock_view ( studio::view_kind::VIEWER, area );
-	dock_view ( plan.left, west );
-	dock_view ( plan.right, east );
-	dock_view ( plan.bottom, low );
+	const studio::view_kind kinds [ studio::dock_slot_count ] = { plan.left, plan.right, plan.bottom };
+	const draw::rect rooms [ studio::dock_slot_count ] = { west, east, low };
+
+	for ( int32_t i = 0; i < studio::dock_slot_count; i++ ) {
+		float seen = studio::veil_enter ( studio::stage_id ( static_cast < int64_t > ( i ), studio::stage_id ( "dock_enter" ) ), static_cast < uint64_t > ( kinds [ i ] ), rooms [ i ], dock_settle );
+
+		dock_view ( kinds [ i ], rooms [ i ] );
+		studio::veil_end ( seen );
+	}
 	if ( west.w > 0.0f )
 		studio::divider_down ( west.x + west.w - 1.0f, west.y, west.h );
 

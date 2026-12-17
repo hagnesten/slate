@@ -28,6 +28,8 @@ namespace proof {
 
 	bool tips_wait_then_fade ( );
 
+	bool panels_fade_in_and_land ( );
+
 	bool inspector_pickers_reveal_and_land ( );
 
 	bool overlays_fade_and_land ( );

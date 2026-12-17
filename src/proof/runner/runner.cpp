@@ -128,6 +128,7 @@ const proof::entry proof::entries [ ] = {
 	{ "timeline_rows_reflow_and_land", timeline_rows_reflow_and_land },
 	{ "inspector_pickers_reveal_and_land", inspector_pickers_reveal_and_land },
 	{ "tips_wait_then_fade", tips_wait_then_fade },
+	{ "panels_fade_in_and_land", panels_fade_in_and_land },
 	{ "json_round_trips", json_round_trips },
 	{ "json_rejects_bad_text", json_rejects_bad_text },
 	{ "keyframes_interpolate", keyframes_interpolate },
