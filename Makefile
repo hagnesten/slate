@@ -206,6 +206,7 @@ SOURCES = \
 	src/fx/flips/flips.cpp \
 	src/fx/keys/keys.cpp \
 	src/fx/stylings/stylings.cpp \
+	src/fx/time_blurs/time_blurs.cpp \
 	src/fx/turbulence/turbulence.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
@@ -472,6 +473,7 @@ SOURCES = \
 	src/proof/generate_proof/generate_proof.cpp \
 	src/proof/key_proof/key_proof.cpp \
 	src/proof/style_proof/style_proof.cpp \
+	src/proof/time_proof/time_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/hevc_proof/hevc_proof.cpp \
 	src/proof/jit_proof/jit_proof.cpp \
@@ -844,6 +846,7 @@ HEADERS = \
 	src/fx/flips/flips.h \
 	src/fx/keys/keys.h \
 	src/fx/stylings/stylings.h \
+	src/fx/time_blurs/time_blurs.h \
 	src/fx/turbulence/turbulence.h \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
@@ -1139,6 +1142,7 @@ HEADERS = \
 	src/proof/generate_proof/generate_proof.h \
 	src/proof/key_proof/key_proof.h \
 	src/proof/style_proof/style_proof.h \
+	src/proof/time_proof/time_proof.h \
 	src/proof/grade_proof/grade_proof.h \
 	src/proof/hevc_proof/hevc_proof.h \
 	src/proof/hevc_samples/hevc_samples.h \

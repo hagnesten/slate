@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 243 | 7 | 18 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 247 | 5 | 16 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -548,14 +548,14 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| CC Force Motion Blur | none | Missing |
-| CC Wide Time | `time_echo` | Partial |
+| CC Force Motion Blur | `force_motion_blur` (Force motion blur): averages the layer at several moments across a shutter angle and phase, for any movement including nested and effect-made motion [Picture](media/fx_force_motion_blur.png), [light](media/fx_force_motion_blur_light.png) | Done |
+| CC Wide Time | `wide_time` (Wide time): averages the frames before and after the current one, with forward and backward steps and a step size [Picture](media/fx_wide_time.png), [light](media/fx_wide_time_light.png) | Done |
 | Echo | `time_echo` | Done |
-| Pixel Motion Blur | none | Missing |
+| Pixel Motion Blur | `pixel_motion_blur` (Pixel motion blur): measures each pixel's motion to the next frame and blurs along it, with shutter angle and samples [Picture](media/fx_pixel_motion_blur.png), [light](media/fx_pixel_motion_blur_light.png) | Done |
 | Posterize Time | `posterize_time` | Done |
 | Time Difference | `time_difference` | Done |
 | Time Displacement | `time_displacement` | Done |
-| Timewarp | Optical-flow retiming | Partial: not an effect with speed and source crop |
+| Timewarp | `timewarp` (Timewarp): retimes the layer by speed or a keyed source frame, as whole frames, frame mix or pixel motion, with source crops [Picture](media/fx_timewarp.png), [light](media/fx_timewarp_light.png) | Done |
 
 ### Transition
 

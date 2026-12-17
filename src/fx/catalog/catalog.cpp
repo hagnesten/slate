@@ -79,6 +79,7 @@
 #include "fx/stylings/stylings.h"
 #include "fx/flips/flips.h"
 #include "fx/turbulence/turbulence.h"
+#include "fx/time_blurs/time_blurs.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -265,6 +266,7 @@ void fx::catalog_fill ( ) {
 	stylings_add ( );
 	flips_add ( );
 	turbulence_add ( );
+	time_blurs_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

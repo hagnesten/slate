@@ -193,6 +193,7 @@
     <ClCompile Include="src\fx\flips\flips.cpp" />
     <ClCompile Include="src\fx\keys\keys.cpp" />
     <ClCompile Include="src\fx\stylings\stylings.cpp" />
+    <ClCompile Include="src\fx\time_blurs\time_blurs.cpp" />
     <ClCompile Include="src\fx\turbulence\turbulence.cpp" />
     <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp" />
     <ClCompile Include="src\fx\grades\grades.cpp" />
@@ -459,6 +460,7 @@
     <ClCompile Include="src\proof\generate_proof\generate_proof.cpp" />
     <ClCompile Include="src\proof\key_proof\key_proof.cpp" />
     <ClCompile Include="src\proof\style_proof\style_proof.cpp" />
+    <ClCompile Include="src\proof\time_proof\time_proof.cpp" />
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp" />
     <ClCompile Include="src\proof\hevc_proof\hevc_proof.cpp" />
     <ClCompile Include="src\proof\jit_proof\jit_proof.cpp" />
@@ -831,6 +833,7 @@
     <ClInclude Include="src\fx\flips\flips.h" />
     <ClInclude Include="src\fx\keys\keys.h" />
     <ClInclude Include="src\fx\stylings\stylings.h" />
+    <ClInclude Include="src\fx\time_blurs\time_blurs.h" />
     <ClInclude Include="src\fx\turbulence\turbulence.h" />
     <ClInclude Include="src\fx\grade_shaders\grade_shaders.h" />
     <ClInclude Include="src\fx\grades\grades.h" />
@@ -1126,6 +1129,7 @@
     <ClInclude Include="src\proof\generate_proof\generate_proof.h" />
     <ClInclude Include="src\proof\key_proof\key_proof.h" />
     <ClInclude Include="src\proof\style_proof\style_proof.h" />
+    <ClInclude Include="src\proof\time_proof\time_proof.h" />
     <ClInclude Include="src\proof\grade_proof\grade_proof.h" />
     <ClInclude Include="src\proof\hevc_proof\hevc_proof.h" />
     <ClInclude Include="src\proof\hevc_samples\hevc_samples.h" />

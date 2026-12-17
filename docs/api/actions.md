@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 721 actions.
+There are 725 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 721 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (400)
+- [Effect](#effect) (404)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9430,6 +9430,67 @@ Takes no arguments.
 | `evolution` | number | no | Shape of the noise, in degrees; key it to make the noise move |
 | `offset_turbulence` | text | no | Moves the noise, in percent of width and height |
 | `invert` | number | no | 1 swaps light and dark |
+
+### `fx_force_motion_blur`
+
+**Force motion blur**. Blurs the layer's own motion by averaging it at several moments across a shutter, even for nested and effect-made movement.
+
+- MCP tool: `slate_fx_force_motion_blur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `motion_blur_samples` | number | no | Moments averaged |
+| `shutter_angle` | number | no | How long the shutter stays open, in degrees of one frame |
+| `shutter_phase` | number | no | When the shutter opens, in degrees of one frame from the current time |
+
+### `fx_wide_time`
+
+**Wide time**. Averages the layer over a span of frames before and after the current one, for long, smeared motion.
+
+- MCP tool: `slate_fx_wide_time`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `forward_steps` | number | no | Frames after the current one that are averaged in |
+| `backward_steps` | number | no | Frames before the current one that are averaged in |
+| `step` | number | no | Frames between the averaged moments |
+
+### `fx_pixel_motion_blur`
+
+**Pixel motion blur**. Measures how every part of the picture moves to the next frame and blurs it along that motion, like a camera shutter.
+
+- MCP tool: `slate_fx_pixel_motion_blur`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `shutter_angle` | number | no | How long the shutter stays open, in degrees of one frame |
+| `shutter_samples` | number | no | Samples taken along each motion |
+
+### `fx_timewarp`
+
+**Timewarp**. Retimes the layer by a speed or a keyed source frame, showing whole frames, mixed frames or frames built from the motion between them, with source crops.
+
+- MCP tool: `slate_fx_timewarp`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `speed` | number | no | Playback speed in percent of real time |
+| `adjust_time_by` | number | no | 0 by speed, 1 by the source frame |
+| `source_frame` | number | no | The source frame shown; key it to drive the timing |
+| `method` | number | no | 0 whole frames, 1 frame mix, 2 pixel motion |
+| `source_crops` | text | no | Pixels at the left, top, right and bottom replaced by the nearest pixels inside |
 
 ### `preset_save`
 
