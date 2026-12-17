@@ -1,0 +1,483 @@
+#include "script/py_extras/py_extras.h"
+#include "script/py_class/py_class.h"
+#include "script/py_text/py_text.h"
+#include "script/js_bigint/js_bigint.h"
+#include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/math/math.h"
+
+bool script::py_callable ( const value& one ) {
+	value item;
+
+	if ( one.type == kind::FUNCTION )
+		return true;
+
+	if ( one.type == kind::CLASS )
+		return one.ref->role != value_role_module;
+
+	if ( one.type == kind::NATIVE )
+		return one.ref->native != -3;
+
+	if ( one.type == kind::INSTANCE )
+		return one.ref->role != py_role_super && py_class_find ( one.ref->held, "__call__", item );
+
+	return false;
+}
+
+bool script::py_hash_value ( machine& m, const value& one, int64_t& out ) {
+	const uint64_t modulus = ( 1ull << 61 ) - 1;
+
+	switch ( one.type ) {
+		case kind::NONE:
+			out = 0xfca86420;
+
+			return true;
+		case kind::BOOL:
+			out = one.flag ? 1 : 0;
+
+			return true;
+		case kind::INT: {
+			uint64_t size = one.whole < 0 ? 0ull - static_cast < uint64_t > ( one.whole ) : static_cast < uint64_t > ( one.whole );
+
+			size %= modulus;
+			out = one.whole < 0 ? -static_cast < int64_t > ( size ) : static_cast < int64_t > ( size );
+
+			if ( out == -1 )
+				out = -2;
+
+			return true;
+		}
+		case kind::BIG: {
+			uint64_t made = 0;
+
+			for ( int32_t i = one.ref->digits.count ( ) - 1; i >= 0; i-- ) {
+				for ( int32_t bit = 31; bit >= 0; bit-- ) {
+					made = ( made << 1 ) | ( ( one.ref->digits [ i ] >> bit ) & 1u );
+
+					if ( made >= modulus )
+						made -= modulus;
+				}
+			}
+
+			out = one.flag ? -static_cast < int64_t > ( made ) : static_cast < int64_t > ( made );
+
+			if ( out == -1 )
+				out = -2;
+
+			return true;
+		}
+		case kind::REAL: {
+			double real = one.real;
+
+			if ( real != real ) {
+				out = 0;
+
+				return true;
+			}
+
+			if ( real > 1.7976931348623157e308 || real < -1.7976931348623157e308 ) {
+				out = real > 0.0 ? 314159 : -314159;
+
+				return true;
+			}
+
+			int64_t sign = 1;
+			int32_t exponent = 0;
+			double part = real;
+
+			if ( part < 0.0 ) {
+				sign = -1;
+				part = -part;
+			}
+
+			while ( part >= 1.0 ) {
+				part /= 2.0;
+				exponent++;
+			}
+
+			while ( part > 0.0 && part < 0.5 ) {
+				part *= 2.0;
+				exponent--;
+			}
+
+			uint64_t made = 0;
+
+			while ( part != 0.0 ) {
+				made = ( ( made << 28 ) & modulus ) | made >> ( 61 - 28 );
+				part *= 268435456.0;
+				exponent -= 28;
+
+				uint64_t whole = static_cast < uint64_t > ( part );
+
+				part -= static_cast < double > ( whole );
+				made += whole;
+
+				if ( made >= modulus )
+					made -= modulus;
+			}
+
+			int32_t shift = exponent >= 0 ? exponent % 61 : 61 - 1 - ( ( -1 - exponent ) % 61 );
+
+			made = ( ( made << shift ) & modulus ) | made >> ( 61 - shift );
+			out = static_cast < int64_t > ( made ) * sign;
+
+			if ( out == -1 )
+				out = -2;
+
+			return true;
+		}
+		case kind::TEXT: {
+			uint64_t made = 1469598103934665603ull;
+			const char* text = one.ref->text.get ( ) ? one.ref->text.get ( ) : "";
+
+			for ( int32_t i = 0; i < one.ref->text.size; i++ ) {
+				made ^= static_cast < uint8_t > ( text [ i ] );
+				made *= 1099511628211ull;
+			}
+
+			out = static_cast < int64_t > ( made >> 3 );
+
+			if ( out == -1 )
+				out = -2;
+
+			return true;
+		}
+		case kind::LIST: {
+			if ( !one.ref->frozen )
+				break;
+
+			uint64_t made = 2870177450012600261ull;
+
+			for ( const value& each : one.ref->items ) {
+				int64_t lane = 0;
+
+				if ( !py_hash_value ( m, each, lane ) )
+					return false;
+
+				made += static_cast < uint64_t > ( lane ) * 14029467366897019727ull;
+				made = ( made << 31 ) | ( made >> 33 );
+				made *= 11400714785074694791ull;
+			}
+
+			made += static_cast < uint64_t > ( one.ref->items.count ( ) ) ^ ( 2870177450012600261ull ^ 3527539ull );
+
+			if ( made == static_cast < uint64_t > ( -1 ) )
+				made = 1546275796;
+
+			out = static_cast < int64_t > ( made );
+
+			return true;
+		}
+		case kind::MAP: {
+			if ( !value_is_set ( one ) || !one.ref->frozen )
+				break;
+
+			uint64_t made = 0;
+
+			for ( const value& each : one.ref->keys ) {
+				int64_t lane = 0;
+
+				if ( !py_hash_value ( m, each, lane ) )
+					return false;
+
+				made ^= ( static_cast < uint64_t > ( lane ) ^ 89869747ull ) * 3644798167ull;
+			}
+
+			out = static_cast < int64_t > ( made >> 1 );
+
+			return true;
+		}
+		case kind::INSTANCE: {
+			value method;
+			value equal;
+
+			if ( one.ref->role != py_role_super && py_class_find ( one.ref->held, "__hash__", method ) ) {
+				if ( method.type != kind::FUNCTION )
+					break;
+
+				value self = one;
+				value got;
+
+				if ( !py_call_value ( m, method, &self, 1, got ) )
+					return false;
+
+				if ( got.type != kind::INT )
+					return vm_raise ( m, "TypeError", "__hash__ method should return an integer" );
+
+				out = got.whole;
+
+				return true;
+			}
+
+			if ( one.ref->role != py_role_super && py_class_find ( one.ref->held, "__eq__", equal ) )
+				break;
+
+			out = static_cast < int64_t > ( reinterpret_cast < uint64_t > ( one.ref ) >> 4 );
+
+			return true;
+		}
+		default:
+			out = static_cast < int64_t > ( reinterpret_cast < uint64_t > ( one.ref ) >> 4 );
+
+			return true;
+	}
+
+	base::writer text;
+
+	text.add ( "unhashable type: '" ).add ( type_name_in ( one, style::PYTHON ) ).add ( "'" );
+
+	return vm_raise ( m, "TypeError", text.get ( ) );
+}
+
+void script::py_names_of ( const value& one, base::list < value >& out ) {
+	if ( one.type == kind::INSTANCE ) {
+		for ( const value& key : one.ref->keys )
+			out.push ( key );
+
+		if ( one.ref->held.type == kind::CLASS )
+			py_names_of ( one.ref->held, out );
+
+		return;
+	}
+
+	if ( one.type != kind::CLASS )
+		return;
+
+	if ( one.ref->ups.empty ( ) ) {
+		for ( const value& key : one.ref->keys )
+			out.push ( key );
+
+		return;
+	}
+
+	for ( object* step : one.ref->ups )
+		for ( const value& key : step->keys )
+			out.push ( key );
+}
+
+bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) {
+	const char* name = py_names [ static_cast < int32_t > ( which ) ];
+	const value first = given.count > 0 ? given.items [ 0 ] : make_none ( );
+
+	switch ( which ) {
+		case py::ASCII: {
+			base::writer shown;
+			base::writer escaped;
+
+			if ( !py_need ( m, name, given, 1, 1 ) || !py_show ( m, first, shown, true ) )
+				return false;
+
+			py_ascii_text ( shown.size ( ) ? shown.get ( ) : "", shown.size ( ), escaped );
+			out = py_new_text ( m, escaped );
+
+			return true;
+		}
+		case py::BIN:
+		case py::HEX:
+		case py::OCT: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			if ( first.type != kind::INT && first.type != kind::BOOL && first.type != kind::BIG ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( first, style::PYTHON ) ).add ( "' object cannot be interpreted as an integer" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			base::writer made;
+
+			if ( first.type == kind::BIG ) {
+				base::writer digits;
+
+				js_big_text ( first, which == py::BIN ? 2 : which == py::OCT ? 8 : 16, digits );
+
+				const char* text = digits.get ( );
+				bool negative = text [ 0 ] == '-';
+
+				made.add ( negative ? "-" : "" ).add ( which == py::BIN ? "0b" : which == py::OCT ? "0o" : "0x" ).add ( text + ( negative ? 1 : 0 ) );
+			} else if ( !py_format_spec ( m, first.type == kind::BOOL ? make_int ( first.flag ? 1 : 0 ) : first, which == py::BIN ? "#b" : which == py::OCT ? "#o" : "#x", made ) ) {
+				return false;
+			}
+
+			out = py_new_text ( m, made );
+
+			return true;
+		}
+		case py::CALLABLE:
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			out = make_bool ( py_callable ( first ) );
+
+			return true;
+		case py::DELATTR: {
+			if ( !py_need ( m, name, given, 2, 2 ) )
+				return false;
+
+			if ( given.items [ 1 ].type != kind::TEXT )
+				return vm_raise ( m, "TypeError", "attribute name must be string" );
+
+			int32_t at = first.type == kind::INSTANCE || first.type == kind::CLASS ? map_find ( *first.ref, given.items [ 1 ] ) : -1;
+
+			if ( at < 0 ) {
+				base::writer text;
+
+				text.add ( "'" ).add ( type_name_in ( first, style::PYTHON ) ).add ( "' object has no attribute '" ).add ( given.items [ 1 ].ref->text.get ( ) ? given.items [ 1 ].ref->text.get ( ) : "" ).add ( "'" );
+
+				return vm_raise ( m, "AttributeError", text.get ( ) );
+			}
+
+			first.ref->keys.remove_at ( at );
+			first.ref->items.remove_at ( at );
+			out = make_none ( );
+
+			return true;
+		}
+		case py::HASH: {
+			int64_t made = 0;
+
+			if ( !py_need ( m, name, given, 1, 1 ) || !py_hash_value ( m, first, made ) )
+				return false;
+
+			out = make_int ( made );
+
+			return true;
+		}
+		case py::ID:
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			if ( first.ref ) {
+				out = make_int ( static_cast < int64_t > ( reinterpret_cast < uint64_t > ( first.ref ) ) );
+			} else {
+				int64_t made = 0;
+
+				py_hash_value ( m, first, made );
+				out = make_int ( 140000000000000ll + ( made & 0xffffffffll ) * 32 );
+			}
+
+			return true;
+		case py::VARS: {
+			if ( !py_need ( m, name, given, 1, 1 ) )
+				return false;
+
+			if ( first.type != kind::INSTANCE && first.type != kind::CLASS )
+				return vm_raise ( m, "TypeError", "vars() argument must have __dict__ attribute" );
+
+			out = make_map ( *m.memory );
+			out.ref->keys = first.ref->keys;
+			out.ref->items = first.ref->items;
+
+			return true;
+		}
+		case py::DIR: {
+			const char* plain [ 27 ] = { "__class__", "__delattr__", "__dict__", "__dir__", "__doc__", "__eq__", "__format__", "__ge__", "__getattribute__", "__getstate__", "__gt__", "__hash__", "__init__", "__init_subclass__", "__le__", "__lt__", "__module__", "__ne__", "__new__", "__reduce__", "__reduce_ex__", "__repr__", "__setattr__", "__sizeof__", "__str__", "__subclasshook__", "__weakref__" };
+			base::list < value > names;
+
+			if ( !py_need ( m, name, given, 0, 1 ) )
+				return false;
+
+			if ( given.count == 0 ) {
+				for ( const value& key : m.globals->keys )
+					if ( key.type == kind::TEXT && !base::starts ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "", "__module_" ) && !base::starts ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "", "__load_" ) )
+						names.push ( key );
+			} else {
+				py_names_of ( first, names );
+
+				if ( first.type == kind::INSTANCE || ( first.type == kind::CLASS && first.ref->role != value_role_module ) )
+					for ( const char* each : plain )
+						names.push ( make_text ( *m.memory, each ) );
+			}
+
+			out = make_list ( *m.memory );
+
+			for ( const value& each : names ) {
+				bool seen = false;
+
+				for ( const value& kept : out.ref->items )
+					seen = seen || same ( kept, each );
+
+				if ( !seen && each.type == kind::TEXT )
+					out.ref->items.push ( each );
+			}
+
+			base::list < value > keys = out.ref->items;
+
+			return py_sort ( m, out.ref->items, keys, false );
+		}
+		case py::GLOBALS:
+			if ( !py_need ( m, name, given, 0, 0 ) )
+				return false;
+
+			out.type = kind::MAP;
+			out.ref = m.globals;
+
+			return true;
+		case py::INPUT: {
+			if ( !py_need ( m, name, given, 0, 1 ) )
+				return false;
+
+			if ( given.count == 1 && m.output ) {
+				base::writer shown;
+
+				if ( !py_show ( m, first, shown, false ) )
+					return false;
+
+				m.output->add ( shown.size ( ) ? shown.get ( ) : "" );
+			}
+
+			return vm_raise ( m, "EOFError", "EOF when reading a line" );
+		}
+		case py::FILE_READ:
+		case py::FILE_WRITE:
+		case py::FILE_EXISTS: {
+			if ( given.count < 1 || first.type != kind::TEXT )
+				return vm_raise ( m, "TypeError", "expected a file path" );
+
+			const char* path = first.ref->text.get ( ) ? first.ref->text.get ( ) : "";
+			base::list < uint8_t > bytes;
+
+			if ( which == py::FILE_EXISTS ) {
+				out = make_bool ( host::file_exists ( path ) );
+
+				return true;
+			}
+
+			bool append = which == py::FILE_WRITE && given.count > 2 && truthy ( given.items [ 2 ] );
+
+			if ( ( which == py::FILE_READ || append ) && !host::read_file ( path, bytes ) && ( which == py::FILE_READ || host::file_exists ( path ) ) ) {
+				base::writer text;
+
+				text.add ( "[Errno 2] No such file or directory: '" ).add ( path ).add ( "'" );
+
+				return vm_raise ( m, "FileNotFoundError", text.get ( ) );
+			}
+
+			if ( which == py::FILE_READ ) {
+				out = make_text ( *m.memory, reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
+
+				return true;
+			}
+
+			if ( given.count > 1 && given.items [ 1 ].type == kind::TEXT )
+				for ( int32_t i = 0; i < given.items [ 1 ].ref->text.size; i++ )
+					bytes.push ( static_cast < uint8_t > ( given.items [ 1 ].ref->text.chars [ i ] ) );
+
+			if ( !host::write_file ( path, bytes.data ( ), bytes.count ( ) ) ) {
+				base::writer text;
+
+				text.add ( "[Errno 2] No such file or directory: '" ).add ( path ).add ( "'" );
+
+				return vm_raise ( m, "FileNotFoundError", text.get ( ) );
+			}
+
+			out = make_none ( );
+
+			return true;
+		}
+		default:
+			return vm_raise ( m, "TypeError", "unknown builtin" );
+	}
+}

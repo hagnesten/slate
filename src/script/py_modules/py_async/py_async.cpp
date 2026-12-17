@@ -22,6 +22,19 @@ def __aiter_of__(thing):
         raise TypeError("'async for' requires an object with __aiter__ method, got " + type(thing).__name__)
     return method()
 
+__anext_missing = object()
+
+def aiter(thing):
+    return __aiter_of__(thing)
+
+async def anext(walker, default=__anext_missing):
+    if default is __anext_missing:
+        return await walker.__anext__()
+    try:
+        return await walker.__anext__()
+    except StopAsyncIteration:
+        return default
+
 async def __anext_step__(walker):
     try:
         return (True, await walker.__anext__())

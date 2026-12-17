@@ -102,6 +102,28 @@ bool proof::python_runs_classes ( ) {
 	return ok;
 }
 
+bool proof::python_runs_builtins ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer values;
+	base::writer files;
+
+	values.add ( "print(ascii('h\\u00e9llo \\U0001F600'), bin(10), hex(255), oct(8), bin(-5), hex(2**70), callable(len), callable(5), callable(lambda: 1))\n" );
+	values.add ( "class C:\n    def __init__(self):\n        self.a = 1\n        self.b = 2\n    def __call__(self, x):\n        return x * 3\nc = C()\nprint(c(4), callable(c), vars(c), sorted(vars(c)), hasattr(c, 'a'))\ndelattr(c, 'a')\n" );
+	values.add ( "print(hasattr(c, 'a'), [n for n in dir(c) if not n.startswith('__')], '__init__' in dir(c), '__class__' in dir(c))\n" );
+	values.add ( "print(hash(1), hash(-1), hash(2**61), hash(1.5), hash(0.5), hash(True), hash((1, 2)), hash(()), hash(1.0) == hash(1))\n" );
+	values.add ( "it = iter([1, 2, 3])\nprint(next(it), next(it), list(it), list(iter('ab')), list(iter(lambda: 1, 1)))\nsentinel = object()\nprint(sentinel is sentinel, isinstance(5, object), isinstance(c, object), type(sentinel).__name__)" );
+	ok = py_gives ( values.get ( ), "'h\\xe9llo \\U0001f600' 0b1010 0xff 0o10 -0b101 0x400000000000000000 True False True\n12 True {'a': 1, 'b': 2} ['a', 'b'] True\nFalse ['b'] True True\n1 -2 1 1152921504606846977 1152921504606846976 1 -3550055125485641917 5740354900026072187 True\n1 2 [3] ['a', 'b'] []\nTrue True True object\n" ) && ok;
+	files.add ( "path = 'build/py_open_proof.txt'\nwith open(path, 'w') as f:\n    f.write('line one\\nline two\\n')\nwith open(path) as f:\n    print(repr(f.read()))\nwith open(path) as f:\n    print(f.readlines())\nwith open(path, 'a') as f:\n    print(f.write('three'))\n" );
+	files.add ( "print(open(path).read().splitlines(), [line.strip() for line in open(path)])\ntry:\n    open('build/missing_proof_file.txt')\nexcept FileNotFoundError as e:\n    print(type(e).__name__, isinstance(e, OSError))\n" );
+	files.add ( "try:\n    input('ask: ')\nexcept EOFError as e:\n    print('eof', e)\ntry:\n    hash([])\nexcept TypeError as e:\n    print(e)" );
+	ok = py_gives ( files.get ( ), "'line one\\nline two\\n'\n['line one\\n', 'line two\\n']\n5\n['line one', 'line two', 'three'] ['line one', 'line two', 'three']\nFileNotFoundError True\nask: eof EOF when reading a line\nunhashable type: 'list'\n" ) && ok;
+	host::remove_file ( "build/py_open_proof.txt" );
+
+	return ok;
+}
+
 bool proof::python_handles_text ( ) {
 	comp::project_reset ( );
 

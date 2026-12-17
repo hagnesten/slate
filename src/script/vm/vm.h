@@ -49,7 +49,7 @@ namespace script {
 
 	constexpr int32_t stack_limit = 1000000;
 
-	constexpr int32_t error_type_count = 27;
+	constexpr int32_t error_type_count = 29;
 
 	extern const char* const error_types [ error_type_count ];
 

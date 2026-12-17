@@ -1570,6 +1570,12 @@
     <Filter Include="src\script\py_text">
       <UniqueIdentifier>{E4F17B39-8A2C-4D6E-9F15-6B3C0D8A2E71}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_extras">
+      <UniqueIdentifier>{1A6C3E95-7B2D-4F48-8C01-9E5D3B7A2F64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_base">
+      <UniqueIdentifier>{9D2B5F17-3E8A-4C69-A7D4-2F1E6B8C0A53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
     </Filter>
@@ -3221,6 +3227,12 @@
     </ClCompile>
     <ClCompile Include="src\script\py_text\py_text.cpp">
       <Filter>src\script\py_text</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_extras\py_extras.cpp">
+      <Filter>src\script\py_extras</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_base\py_base.cpp">
+      <Filter>src\script\py_modules\py_base</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -4979,6 +4991,12 @@
     </ClInclude>
     <ClInclude Include="src\script\py_text\py_text.h">
       <Filter>src\script\py_text</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_extras\py_extras.h">
+      <Filter>src\script\py_extras</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_base\py_base.h">
+      <Filter>src\script\py_modules\py_base</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

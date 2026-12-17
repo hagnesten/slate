@@ -13,9 +13,9 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError" };
+const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError", "EOFError", "FileExistsError" };
 
-const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24 };
+const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24, 1, 24 };
 
 bool script::error_matches ( const char* have, const char* wanted ) {
 	int32_t at = -1;
@@ -1201,6 +1201,17 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 
 	if ( callee.type == kind::CLASS && m.dialect == style::PYTHON )
 		return py_instantiate ( m, base, count, named );
+
+	if ( callee.type == kind::INSTANCE && m.dialect == style::PYTHON && callee.ref->role != py_role_super ) {
+		value method;
+
+		if ( py_class_find ( callee.ref->held, "__call__", method ) && method.type == kind::FUNCTION ) {
+			m.stack [ base - 1 ] = method;
+			m.stack.insert ( base, callee );
+
+			return vm_call ( m, count + 1, named );
+		}
+	}
 
 	if ( callee.type == kind::FUNCTION && callee.ref->bound ) {
 		if ( m.dialect == style::JAVASCRIPT && receiver ) {

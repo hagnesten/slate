@@ -1,6 +1,7 @@
 #include "script/py_library/py_library.h"
 #include "script/py_modules/py_async/py_async.h"
 #include "script/py_modules/py_asyncio/py_asyncio.h"
+#include "script/py_modules/py_base/py_base.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
@@ -53,9 +54,11 @@ void script::py_library_add ( const char* name, base::list < base::text >& done,
 }
 
 bool script::py_library_build ( const tree& parsed, base::writer& out ) {
-	const char* hints [ 6 ] = { "__awaitable__", "__asyncgen__", "__aiter_of__", "__async_collect__", "__anext_step__", "__async_yield__" };
+	const char* hints [ 8 ] = { "__awaitable__", "__asyncgen__", "__aiter_of__", "__async_collect__", "__anext_step__", "__async_yield__", "aiter", "anext" };
 	base::list < base::text > done;
 	bool waits = false;
+
+	out.add ( py_base_source );
 
 	for ( const node& each : parsed.nodes ) {
 		if ( each.kind == node_kind::NAME )

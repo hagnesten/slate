@@ -234,6 +234,7 @@ const proof::entry proof::entries [ ] = {
 	{ "python_runs_loop_else_and_unpacking", python_runs_loop_else_and_unpacking },
 	{ "python_runs_async", python_runs_async },
 	{ "python_handles_text", python_handles_text },
+	{ "python_runs_builtins", python_runs_builtins },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },

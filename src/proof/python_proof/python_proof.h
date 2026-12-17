@@ -17,6 +17,8 @@ namespace proof {
 
 	bool python_handles_text ( );
 
+	bool python_runs_builtins ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );
