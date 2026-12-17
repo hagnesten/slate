@@ -85,6 +85,8 @@ extern "C" {
 	__declspec ( dllimport ) int32_t HeapFree ( void* heap, uint32_t flags, void* block );
 	__declspec ( dllimport ) void* GetProcessHeap ( );
 	__declspec ( dllimport ) void* LoadLibraryW ( const wchar_t* name );
+	__declspec ( dllimport ) void* LoadLibraryExW ( const wchar_t* name, void* file, uint32_t flags );
+	__declspec ( dllimport ) void* AddDllDirectory ( const wchar_t* folder );
 	__declspec ( dllimport ) void* GetProcAddress ( void* module, const char* name );
 	__declspec ( dllimport ) int32_t FreeLibrary ( void* module );
 	__declspec ( dllimport ) void* CreateFileW ( const wchar_t* path, uint32_t access, uint32_t share, void* security, uint32_t creation, uint32_t flags, void* pattern );

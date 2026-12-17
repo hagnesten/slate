@@ -3,6 +3,9 @@
 #include "script/runner/runner.h"
 #include "script/jit/jit_run/jit_run.h"
 #include "plugins/plugin_host/plugin_host.h"
+#include "plugins/plugin_command/plugin_command.h"
+#include "plugins/plugin_library/plugin_library.h"
+#include "plugins/plugin_reload/plugin_reload.h"
 #include "studio/theme/theme.h"
 #include "studio/keymap/keymap.h"
 #include "studio/scale/scale.h"
@@ -54,7 +57,21 @@ double studio::argument_number ( const host::arguments& given, const char* name,
 	return value;
 }
 
+void studio::plugin_options_read ( const host::arguments& given ) {
+	for ( int32_t i = 1; i + 1 < given.count; i++ )
+		if ( base::equal ( given.items [ i ], "--plugin-option" ) )
+			plugins::option_parse ( given.items [ i + 1 ] );
+}
+
 int32_t studio::run ( const host::arguments& given ) {
+	int32_t code = run_main ( given );
+
+	plugins::reload_close_all ( );
+
+	return code;
+}
+
+int32_t studio::run_main ( const host::arguments& given ) {
 	session_now.launched = host::seconds_now ( );
 	actions::registry_more = view_actions_add;
 
@@ -69,8 +86,13 @@ int32_t studio::run ( const host::arguments& given ) {
 	if ( argument_after ( given, "--docs" ) )
 		return actions::api_docs_write ( argument_after ( given, "--docs" ) ) ? 0 : 1;
 
-	if ( argument_has ( given, "--self-test" ) )
+	if ( argument_has ( given, "--self-test" ) ) {
+		plugins::libraries_now.root = base::text ( "build/plugin_copies" );
+
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
+	}
+
+	plugin_options_read ( given );
 
 	bool showing = argument_after ( given, "--capture" ) || argument_after ( given, "--record" ) || argument_has ( given, "--audit" ) || argument_has ( given, "--smoke-window" ) || argument_has ( given, "--draw-time" );
 
@@ -84,6 +106,9 @@ int32_t studio::run ( const host::arguments& given ) {
 
 	if ( !argument_has ( given, "--no-plugins" ) )
 		plugins::plugin_scan_defaults ( );
+
+	if ( !argument_has ( given, "--no-plugins" ) && !showing )
+		plugins::plugin_scan_user ( keymap_now.folder.get ( ) );
 
 	if ( argument_has ( given, "--mcp" ) && !argument_has ( given, "--window" ) )
 		return mcp::server_run ( );

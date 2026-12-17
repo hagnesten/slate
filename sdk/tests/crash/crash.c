@@ -67,7 +67,18 @@ const slate_action crash_actions [ 1 ] = {
 	{ "test_crash_action", "Crash on purpose", "Crashes on purpose, to test that Slate catches crashing plugins.", 0, 0, 0, crash_run }
 };
 
-const slate_plugin crash_plugin = { SLATE_PLUGIN_VERSION, "Test Crash", "Crashes on purpose for Slate's tests.", crash_effects, 1, crash_actions, 1, 0, 0, crash_panels, 1, 0, 0, crash_tools, 1 };
+int crash_command ( const slate_host* host, const char* argument ) {
+	( void ) host;
+
+	if ( argument && argument [ 0 ] == 'n' )
+		*crash_nowhere = 5;
+
+	return 1;
+}
+
+const slate_descriptor crash_descriptor = { SLATE_PLUGIN_VERSION, SLATE_PLUGIN_HIDE, 0, crash_command, 0, "Crashes on purpose when run with the argument now.", 0, "Crash on run", 0 };
+
+const slate_plugin crash_plugin = { SLATE_PLUGIN_VERSION, "Test Crash", "Crashes on purpose for Slate's tests.", crash_effects, 1, crash_actions, 1, 0, 0, crash_panels, 1, 0, 0, crash_tools, 1, 0, 0, 0, 0, 0, 0, &crash_descriptor };
 
 SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host ) {
 	return host->version >= SLATE_PLUGIN_VERSION ? &crash_plugin : 0;

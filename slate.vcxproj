@@ -418,6 +418,10 @@
     <ClCompile Include="src\plugins\plugin_export\plugin_export.cpp" />
     <ClCompile Include="src\plugins\plugin_guard\plugin_guard.cpp" />
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp" />
+    <ClCompile Include="src\plugins\plugin_exports\plugin_exports.cpp" />
+    <ClCompile Include="src\plugins\plugin_library\plugin_library.cpp" />
+    <ClCompile Include="src\plugins\plugin_command\plugin_command.cpp" />
+    <ClCompile Include="src\plugins\plugin_reload\plugin_reload.cpp" />
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp" />
     <ClCompile Include="src\plugins\plugin_layers\plugin_layers.cpp" />
     <ClCompile Include="src\plugins\plugin_menus\plugin_menus.cpp" />
@@ -463,6 +467,7 @@
     <ClCompile Include="src\proof\panel_proof\panel_proof.cpp" />
     <ClCompile Include="src\proof\parity_proof\parity_proof.cpp" />
     <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp" />
+    <ClCompile Include="src\proof\command_proof\command_proof.cpp" />
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp" />
     <ClCompile Include="src\proof\psd_proof\psd_proof.cpp" />
     <ClCompile Include="src\proof\pulse_proof\pulse_proof.cpp" />
@@ -1066,6 +1071,10 @@
     <ClInclude Include="src\plugins\plugin_export\plugin_export.h" />
     <ClInclude Include="src\plugins\plugin_guard\plugin_guard.h" />
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h" />
+    <ClInclude Include="src\plugins\plugin_exports\plugin_exports.h" />
+    <ClInclude Include="src\plugins\plugin_library\plugin_library.h" />
+    <ClInclude Include="src\plugins\plugin_command\plugin_command.h" />
+    <ClInclude Include="src\plugins\plugin_reload\plugin_reload.h" />
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h" />
     <ClInclude Include="src\plugins\plugin_layers\plugin_layers.h" />
     <ClInclude Include="src\plugins\plugin_menus\plugin_menus.h" />
@@ -1119,6 +1128,7 @@
     <ClInclude Include="src\proof\panel_proof\panel_proof.h" />
     <ClInclude Include="src\proof\parity_proof\parity_proof.h" />
     <ClInclude Include="src\proof\plugin_proof\plugin_proof.h" />
+    <ClInclude Include="src\proof\command_proof\command_proof.h" />
     <ClInclude Include="src\proof\preview_proof\preview_proof.h" />
     <ClInclude Include="src\proof\psd_proof\psd_proof.h" />
     <ClInclude Include="src\proof\pulse_proof\pulse_proof.h" />

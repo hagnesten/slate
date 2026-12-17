@@ -145,9 +145,6 @@ void studio::keymap_file ( base::writer& out ) {
 
 void studio::keymap_open ( const char* folder ) {
 	base::writer where;
-	base::writer path;
-	base::list < uint8_t > file;
-	base::json whole;
 
 	keymap_capture_defaults ( );
 
@@ -169,6 +166,17 @@ void studio::keymap_open ( const char* folder ) {
 
 	keymap_now.folder = base::text ( where.get ( ) );
 	keymap_now.open = true;
+	keymap_apply ( nullptr );
+}
+
+void studio::keymap_apply ( const char* only ) {
+	base::writer path;
+	base::list < uint8_t > file;
+	base::json whole;
+
+	if ( !keymap_now.open )
+		return;
+
 	keymap_file ( path );
 
 	if ( !host::read_file ( path.get ( ), file ) || !base::json_parse ( reinterpret_cast < const char* > ( file.data ( ) ), file.count ( ), whole ) )
@@ -181,6 +189,9 @@ void studio::keymap_open ( const char* folder ) {
 		const base::json& value = list->items [ i ];
 		base::writer normal;
 
+		if ( only && !base::equal ( only, name ) )
+			continue;
+
 		for ( actions::action& one : actions::registry_now ) {
 			if ( !base::equal ( one.name, name ) || value.kind != base::json_kind::STRING )
 				continue;
@@ -191,6 +202,28 @@ void studio::keymap_open ( const char* folder ) {
 				one.keys = keymap_keep ( normal.get ( ) );
 		}
 	}
+}
+
+void studio::keymap_adopt ( actions::action& one ) {
+	bool known = false;
+
+	keymap_capture_defaults ( );
+
+	for ( keymap_entry& each : keymap_now.defaults ) {
+		if ( base::equal ( each.name, one.name ) ) {
+			each.keys = one.keys;
+			known = true;
+		}
+	}
+
+	if ( !known ) {
+		keymap_entry& made = keymap_now.defaults.emplace ( );
+
+		made.name = one.name;
+		made.keys = one.keys;
+	}
+
+	keymap_apply ( one.name );
 }
 
 bool studio::keymap_store ( ) {

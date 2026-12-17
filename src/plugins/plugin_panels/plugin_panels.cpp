@@ -161,13 +161,20 @@ void plugins::ui_columns ( slate_ui* ui, int count ) {
 
 void plugins::panel_add_native ( int32_t plugin, int32_t part ) {
 	const slate_panel& one = plugins_now.loaded [ plugin ].table->panels [ part ];
-	panel_entry& made = panels_now.entries.emplace ( );
+	panel_entry* found = nullptr;
+
+	for ( panel_entry& each : panels_now.entries )
+		if ( each.plugin == plugin && !each.script && base::equal ( each.name, one.name ) )
+			found = &each;
+
+	panel_entry& made = found ? *found : panels_now.entries.emplace ( );
 
 	made.plugin = plugin;
 	made.part = part;
-	made.name = one.name;
-	made.title = one.title ? one.title : one.name;
-	made.about = one.about ? one.about : "";
+	made.name = plugin_keep ( one.name );
+	made.title = plugin_keep ( one.title ? one.title : one.name );
+	made.about = plugin_keep ( one.about ? one.about : "" );
+	made.missing = false;
 }
 
 void plugins::panel_add_script ( int32_t plugin, const base::json& entry ) {

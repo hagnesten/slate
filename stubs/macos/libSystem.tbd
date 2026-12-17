@@ -10,7 +10,7 @@ exports:
                _openat, _poll, _pread, _pwrite, _read, _socket, _socketpair,
                _unlinkat, _write, ___chkstk_darwin, ___bzero, _bzero, dyld_stub_binder,
                _pthread_create, _sysctlbyname, _semaphore_create, _semaphore_signal,
-               _semaphore_wait, _sched_yield, _mach_task_self_, _dlopen, _dlsym,
+               _semaphore_wait, _sched_yield, _mach_task_self_, _dlopen, _dlsym, _dlclose,
                _sigaction, _sigsetjmp, _siglongjmp, _pthread_self ]
   - targets: [ x86_64-macos ]
     symbols: [ '_fstatat$INODE64' ]

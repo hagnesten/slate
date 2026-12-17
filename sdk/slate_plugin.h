@@ -1,7 +1,9 @@
 #ifndef SLATE_PLUGIN_H
 #define SLATE_PLUGIN_H
 
-#define SLATE_PLUGIN_VERSION 1
+#define SLATE_PLUGIN_VERSION 2
+
+#define SLATE_PLUGIN_OLDEST 1
 
 #if defined ( _WIN32 )
 #define SLATE_EXPORT __declspec ( dllexport )
@@ -64,7 +66,34 @@ typedef struct slate_host {
 	int ( *call ) ( const char* action, const char* arguments_json, char* result, int room );
 	void* ( *memory ) ( unsigned long long bytes );
 	void ( *release ) ( void* block );
+	const char* ( *option ) ( const char* name );
 } slate_host;
+
+enum slate_command_flag {
+	SLATE_PLUGIN_UNLOAD = 1,
+	SLATE_PLUGIN_HIDE = 2,
+	SLATE_PLUGIN_STARTUP = 4,
+	SLATE_PLUGIN_FIX = 8,
+	SLATE_PLUGIN_NEEDS_COMP = 16
+};
+
+enum slate_command_answer {
+	SLATE_PLUGIN_SKIP = 0,
+	SLATE_PLUGIN_OK = 1,
+	SLATE_PLUGIN_KEEP = 2
+};
+
+typedef struct slate_descriptor {
+	int version;
+	int flags;
+	int ( *init ) ( const slate_host* host );
+	int ( *run ) ( const slate_host* host, const char* argument );
+	void ( *term ) ( const slate_host* host );
+	const char* comment;
+	const char* help;
+	const char* name;
+	const char* hotkey;
+} slate_descriptor;
 
 typedef struct slate_effect {
 	const char* name;
@@ -212,11 +241,14 @@ typedef struct slate_plugin {
 	int exporter_count;
 	const slate_movie_importer* movie_importers;
 	int movie_importer_count;
+	const slate_descriptor* descriptor;
 } slate_plugin;
 
 typedef const slate_plugin* ( *slate_plugin_main_type ) ( const slate_host* host );
 
 SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host );
+
+SLATE_EXPORT extern const slate_descriptor slate_plugin_descriptor;
 
 #ifdef __cplusplus
 }

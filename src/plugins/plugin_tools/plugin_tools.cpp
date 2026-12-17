@@ -10,13 +10,20 @@ plugins::tool_state plugins::tools_now;
 
 void plugins::tool_add_native ( int32_t plugin, int32_t part ) {
 	const slate_tool& one = plugins_now.loaded [ plugin ].table->tools [ part ];
-	tool_entry& made = tools_now.entries.emplace ( );
+	tool_entry* found = nullptr;
+
+	for ( tool_entry& each : tools_now.entries )
+		if ( each.plugin == plugin && each.part >= 0 && base::equal ( each.name, one.name ) )
+			found = &each;
+
+	tool_entry& made = found ? *found : tools_now.entries.emplace ( );
 
 	made.plugin = plugin;
 	made.part = part;
-	made.name = one.name;
-	made.title = one.title && one.title [ 0 ] ? one.title : one.name;
-	made.about = one.about ? one.about : "";
+	made.name = plugin_keep ( one.name );
+	made.title = plugin_keep ( one.title && one.title [ 0 ] ? one.title : one.name );
+	made.about = plugin_keep ( one.about ? one.about : "" );
+	made.missing = false;
 }
 
 void plugins::tool_add_script ( int32_t plugin, const base::json& entry ) {

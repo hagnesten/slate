@@ -1,5 +1,6 @@
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "plugins/plugin_guard/plugin_guard.h"
+#include "plugins/plugin_menus/plugin_menus.h"
 #include "actions/registry/registry.h"
 #include "actions/effect_actions/effect_actions.h"
 #include "draw/shader_tree/shader_tree.h"
@@ -22,15 +23,32 @@ void plugins::plugin_render_call ( void* user ) {
 
 void plugins::plugin_effect_add ( int32_t plugin, int32_t part ) {
 	const slate_effect& one = plugins_now.loaded [ plugin ].table->effects [ part ];
-	fx::kind& made = fx::catalog_add ( one.name, one.title ? one.title : one.name, one.group && one.group [ 0 ] ? one.group : "Plugins", one.about ? one.about : "", plugin_effect_stub );
+	fx::kind* found = nullptr;
 
+	for ( fx::kind& each : fx::catalog_now )
+		if ( each.plugin == plugin && base::equal ( each.name, one.name ) )
+			found = &each;
+
+	if ( !found )
+		found = &fx::catalog_add ( plugin_keep ( one.name ), "", "", "", plugin_effect_stub );
+
+	fx::kind& made = *found;
+
+	made.title = plugin_keep ( one.title ? one.title : one.name );
+	made.group = plugin_keep ( one.group && one.group [ 0 ] ? one.group : "Plugins" );
+	made.about = plugin_keep ( one.about ? one.about : "" );
 	made.plugin = plugin;
 	made.plugin_part = part;
 	made.shade = one.shade && one.shade [ 0 ] ? plugin_keep ( one.shade ) : nullptr;
+	made.param_count = 0;
+
+	for ( fx::param& each : made.params )
+		each = fx::param { };
 
 	for ( int32_t i = 0; i < one.param_count; i++ ) {
 		const slate_param& setting = one.params [ i ];
-		const char* about = setting.about ? setting.about : "";
+		const char* about = plugin_keep ( setting.about ? setting.about : "" );
+		const char* name = plugin_keep ( setting.name ? setting.name : "" );
 
 		if ( setting.kind == SLATE_COLOR ) {
 			uint32_t rgb = 0;
@@ -38,16 +56,16 @@ void plugins::plugin_effect_add ( int32_t plugin, int32_t part ) {
 			for ( int32_t c = 0; c < 3; c++ )
 				rgb = ( rgb << 8 ) | static_cast < uint32_t > ( base::clamp ( setting.start [ c ], 0.0f, 1.0f ) * 255.0f + 0.5f );
 
-			fx::with_color ( made, setting.name, rgb, about );
+			fx::with_color ( made, name, rgb, about );
 		} else if ( setting.kind == SLATE_POINT ) {
-			fx::with_point ( made, setting.name, setting.start [ 0 ], setting.start [ 1 ], about );
+			fx::with_point ( made, name, setting.start [ 0 ], setting.start [ 1 ], about );
 		} else if ( setting.kind == SLATE_CHECKBOX ) {
-			fx::with_number ( made, setting.name, setting.start [ 0 ] != 0.0f ? 1.0f : 0.0f, 0.0f, 1.0f, about );
+			fx::with_number ( made, name, setting.start [ 0 ] != 0.0f ? 1.0f : 0.0f, 0.0f, 1.0f, about );
 		} else {
 			float least = setting.least < setting.most ? setting.least : -1.0e9f;
 			float most = setting.least < setting.most ? setting.most : 1.0e9f;
 
-			fx::with_number ( made, setting.name, setting.start [ 0 ], least, most, about );
+			fx::with_number ( made, name, setting.start [ 0 ], least, most, about );
 		}
 	}
 
@@ -55,23 +73,31 @@ void plugins::plugin_effect_add ( int32_t plugin, int32_t part ) {
 
 	action_name.add ( "fx_" ).add ( one.name );
 
-	actions::action& added = actions::registry_add ( plugin_keep ( action_name.get ( ) ), made.title, "Effect", made.about, actions::effect_add_named, true );
+	actions::action* added = menu_action ( action_name.get ( ) );
 
-	added.group = made.group;
-	added.from_plugin = true;
-	actions::with_text ( added, "comp", false, "Composition name; the open one when left out" );
-	actions::with_text ( added, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
+	if ( !added ) {
+		added = &actions::registry_add ( plugin_keep ( action_name.get ( ) ), made.title, "Effect", made.about, actions::effect_add_named, true );
+		added->from_plugin = true;
+	}
+
+	plugin_own ( plugin, added->name );
+	added->title = made.title;
+	added->about = made.about;
+	added->group = made.group;
+	added->arg_count = 0;
+	actions::with_text ( *added, "comp", false, "Composition name; the open one when left out" );
+	actions::with_text ( *added, "layer", false, "Layer name or its number from the top; the selected layer when left out" );
 
 	for ( int32_t i = 0; i < made.param_count; i++ ) {
 		if ( made.params [ i ].size == 1 )
-			actions::with_number ( added, made.params [ i ].name, false, made.params [ i ].about );
+			actions::with_number ( *added, made.params [ i ].name, false, made.params [ i ].about );
 		else
-			actions::with_text ( added, made.params [ i ].name, false, made.params [ i ].about );
+			actions::with_text ( *added, made.params [ i ].name, false, made.params [ i ].about );
 	}
 }
 
 bool plugins::plugin_shade_render ( const fx::kind& which, draw::canvas& picture, const float values [ fx::param_room ] [ 4 ], const fx::context& when ) {
-	if ( which.plugin < 0 || which.plugin >= plugins_now.loaded.count ( ) || !plugins_now.loaded [ which.plugin ].enabled )
+	if ( which.plugin < 0 || which.plugin >= plugins_now.loaded.count ( ) || which.plugin_part < 0 || !plugins_now.loaded [ which.plugin ].enabled )
 		return false;
 
 	if ( !fx::shade_apply ( which, picture, values, when ) )
@@ -123,7 +149,7 @@ bool plugins::plugin_effect_render ( const fx::kind& which, draw::canvas& pictur
 
 	plugin_record& record = plugins_now.loaded [ which.plugin ];
 
-	if ( !record.enabled || picture.width <= 0 || picture.height <= 0 )
+	if ( !record.enabled || !record.table || which.plugin_part < 0 || which.plugin_part >= record.effects || picture.width <= 0 || picture.height <= 0 )
 		return false;
 
 	const slate_effect& effect = record.table->effects [ which.plugin_part ];

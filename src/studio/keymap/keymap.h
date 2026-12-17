@@ -37,5 +37,9 @@ namespace studio {
 
 	void keymap_open ( const char* folder );
 
+	void keymap_apply ( const char* only );
+
+	void keymap_adopt ( actions::action& one );
+
 	bool keymap_store ( );
 }

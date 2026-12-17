@@ -44,6 +44,7 @@ It is written from scratch, with no C runtime and no third-party code. Codecs, c
 - 230 templates in ten groups, each with controls for its words and colors
 - 512 MCP tools, the same actions as the menus, the finder (Ctrl+F) and script commands
 - Watch mode, which shows an agent's work in the window as it happens
+- Native plugins as plain `.dll` or `.so` files with a C header and no runtime library: effects, importers, exporters, panels, tools and layer types, and IDA-style commands in Edit > Plugins with hotkeys, options, unloading and reloading after a rebuild; script plugins in Slate Script, Python or JavaScript ([docs/plugins](docs/plugins/README.md))
 
 ![Extruded text, shadows and depth of field](docs/media/scene_render.png)
 

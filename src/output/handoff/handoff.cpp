@@ -114,8 +114,11 @@ bool output::handoff_launch ( handoff_task& task ) {
 
 	script.add ( handoff_now.project.get ( ) ).add ( "." ).number ( number ).add ( ".txt" );
 
+	for ( const plugins::plugin_option& each : plugins::plugins_now.options )
+		command.add ( "plugin_option name=\"" ).add ( each.name.get ( ) ).add ( "\" value=\"" ).add ( each.value.get ( ) ).add ( "\"\n" );
+
 	for ( const plugins::plugin_record& each : plugins::plugins_now.loaded )
-		if ( each.enabled )
+		if ( each.enabled && !each.name.empty ( ) )
 			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
 
 	command.add ( "project_open path=\"" ).add ( handoff_now.project.get ( ) ).add ( "\"\n" );
@@ -427,8 +430,11 @@ bool output::handoff_detach ( base::writer& error ) {
 	project.add ( folder ).add ( "/slate_finish_" ).number ( static_cast < int64_t > ( host::seconds_now ( ) * 1000.0 ) ).add ( ".slate" );
 	script.add ( project.get ( ) ).add ( ".txt" );
 
+	for ( const plugins::plugin_option& each : plugins::plugins_now.options )
+		command.add ( "plugin_option name=\"" ).add ( each.name.get ( ) ).add ( "\" value=\"" ).add ( each.value.get ( ) ).add ( "\"\n" );
+
 	for ( const plugins::plugin_record& each : plugins::plugins_now.loaded )
-		if ( each.enabled )
+		if ( each.enabled && !each.name.empty ( ) )
 			command.add ( "plugin_load path=\"" ).add ( each.path.get ( ) ).add ( "\"\n" );
 
 	command.add ( "project_open path=\"" ).add ( project.get ( ) ).add ( "\"\n" );

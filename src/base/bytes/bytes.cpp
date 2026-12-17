@@ -23,3 +23,15 @@ bool base::bytes_get32 ( const list < uint8_t >& from, int32_t& at, uint32_t& va
 
 	return true;
 }
+
+uint16_t base::bytes_le16 ( const uint8_t* at ) {
+	return static_cast < uint16_t > ( at [ 0 ] | at [ 1 ] << 8 );
+}
+
+uint32_t base::bytes_le32 ( const uint8_t* at ) {
+	return static_cast < uint32_t > ( at [ 0 ] ) | static_cast < uint32_t > ( at [ 1 ] ) << 8 | static_cast < uint32_t > ( at [ 2 ] ) << 16 | static_cast < uint32_t > ( at [ 3 ] ) << 24;
+}
+
+uint64_t base::bytes_le64 ( const uint8_t* at ) {
+	return static_cast < uint64_t > ( bytes_le32 ( at ) ) | static_cast < uint64_t > ( bytes_le32 ( at + 4 ) ) << 32;
+}

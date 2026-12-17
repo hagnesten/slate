@@ -2,12 +2,12 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 697 actions.
+There are 699 actions.
 
 ## Contents
 
 - [File](#file) (30)
-- [Edit](#edit) (22)
+- [Edit](#edit) (24)
 - [Help](#help) (2)
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
@@ -613,6 +613,29 @@ Takes no arguments.
 | `comp` | text | no | Composition name; the open one when left out |
 | `layer` | text | no | Movie or audio layer; the selected layer when left out |
 | `seconds` | number | no | How much later the sound ends; 0.5 when left out |
+
+### `plugin_load`
+
+**Load plugin**. Loads a native plugin (a .slx file, or a plain .dll on Windows or .so on Linux that exports slate_plugin_main or slate_plugin_descriptor), or a script plugin folder with a plugin.json, and adds what it brings. A library that is not a Slate plugin is refused and listed as skipped. Plugins in the plugins folders next to Slate, in the user's Slate folder and next to a project load by themselves.
+
+- MCP tool: `slate_plugin_load`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `path` | text | yes | The .slx, .dll or .so file, or the script plugin's folder |
+
+### `plugin_reload`
+
+**Reload plugins**. Loads every native plugin whose file changed on disk again, calling term on the old build and init on the new one, and reads the plugin.json of every changed script plugin. On Windows Slate runs a copy of each plugin, so the original can be rebuilt while Slate runs. Plugins with SLATE_PLUGIN_FIX stay as they are.
+
+- MCP tool: `slate_plugin_reload`
+- Undo: not recorded
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `plugin` | text | no | Reload this plugin now, by its name or command, whether or not its file changed |
+| `all` | true or false | no | true reloads every native plugin, changed or not |
 
 ### `timeline_tool`
 
@@ -9238,32 +9261,36 @@ Takes no arguments.
 
 ### `plugin_list`
 
-**List plugins**. Lists the plugins Slate has loaded with what each adds, whether it is on, how often it ran and its last problem, and the plugin files that could not be loaded and why.
+**List plugins**. Lists the plugins Slate has loaded with what each adds, its command, hotkey and flags, whether it is on, loaded or asleep until its next run, how often it ran and its last problem; the plugin files that could not be loaded and why; the libraries skipped because they are not Slate plugins; and the plugin options.
 
 - MCP tool: `slate_plugin_list`
 - Undo: not recorded
 
 Takes no arguments.
 
-### `plugin_load`
+### `plugin_run`
 
-**Load a plugin**. Loads a .slx plugin file, or a script plugin folder with a plugin.json, and adds what it brings. Plugins in the plugins folder next to Slate load by themselves at start.
+**Run a plugin command**. Runs a plugin's command, the run function of its descriptor, with an argument, the same as choosing it in Edit > Plugins, pressing its hotkey or picking it in the finder. The run is one undo step. A plugin asleep since its last run is loaded first, and one marked SLATE_PLUGIN_UNLOAD is unloaded again afterwards. Returns what the plugin wrote to the log during the run.
 
-- MCP tool: `slate_plugin_load`
+- MCP tool: `slate_plugin_run`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | text | yes | The plugin's name or its command's name, as plugin_list reports it |
+| `arg` | text | no | Text handed to the plugin's run function; empty when left out |
+
+### `plugin_option`
+
+**Set a plugin option**. Sets an option plugins read with host->option, the same as starting Slate with --plugin-option name:value, or reads it back when value is left out.
+
+- MCP tool: `slate_plugin_option`
 - Undo: not recorded
 
 | Argument | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `path` | text | yes | The .slx file or the script plugin's folder |
-
-### `plugin_reload`
-
-**Reload script plugins**. Reads the plugin.json of every script plugin again when it changed, adding, updating or dropping its actions. Slate also does this by itself once a second while it runs; scripts themselves are read fresh on every run.
-
-- MCP tool: `slate_plugin_reload`
-- Undo: not recorded
-
-Takes no arguments.
+| `name` | text | yes | The option's name, usually the plugin's own |
+| `value` | text | no | The option's text; left out, the current value is returned |
 
 ### `plugin_enable`
 

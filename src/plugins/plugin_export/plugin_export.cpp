@@ -77,15 +77,16 @@ plugins::export_session* plugins::export_session_find ( uint64_t job ) {
 
 bool plugins::export_call ( export_session& session, int32_t step, const slate_image* picture, int32_t index, base::writer& note ) {
 	plugin_record& record = plugins_now.loaded [ session.plugin ];
-	const slate_exporter& exporter = record.table->exporters [ session.part ];
 	export_job job;
 	uint32_t signal = 0;
 
-	if ( !record.enabled ) {
-		note.add ( "The plugin " ).add ( record.name.get ( ) ).add ( " is turned off" );
+	if ( !record.enabled || !record.table || session.part < 0 || session.part >= record.exporters ) {
+		note.add ( "The plugin " ).add ( record.name.get ( ) ).add ( " is turned off or was unloaded" );
 
 		return false;
 	}
+
+	const slate_exporter& exporter = record.table->exporters [ session.part ];
 
 	job.exporter = &exporter;
 	job.out = &session.out;

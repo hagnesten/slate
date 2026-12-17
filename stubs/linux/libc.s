@@ -5,6 +5,9 @@ dlopen:
 	.globl dlsym
 	.type dlsym, %function
 dlsym:
+	.globl dlclose
+	.type dlclose, %function
+dlclose:
 	.globl dlerror
 	.type dlerror, %function
 dlerror:

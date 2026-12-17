@@ -13,8 +13,11 @@ The samples live in [sdk/samples](../../sdk/samples), one C file each, built wit
 | [sky_layer](../../sdk/samples/sky_layer/sky_layer.c) | Generator `fx_sample_sky` and layer types Sky and Night sky (`layer_add_sky`, `layer_add_night_sky`) | Layer types: one with the effect's defaults and one with its own settings, both under Layer > New plugin layer; the sky effect also has a GPU path in Slate's shading language |
 | [spot_tool](../../sdk/samples/spot_tool/spot_tool.c) | Viewer tool `sample_spot` (Spot) | A tool: drag out from a center to draw a round spot as wide as the drag, orange with Shift |
 | [quick_panel](../../sdk/samples/quick_panel/quick_panel.c) | Panel `quick_layers` | A panel: two buttons side by side that add a title or a box, a checkbox and a slider whose values the plugin keeps, and a line of text it updates |
+| [hello](../../sdk/samples/hello/hello.c) | Command Hello Slate (`plugin_run_hello_slate`) in Edit > Plugins with Ctrl+Shift+H | An IDA-style plugin: a plain `.dll` or `.so` with only a descriptor, which adds a text layer greeting its argument; it stays unloaded until its first run, needs an open composition and reads the `hello` option |
+| [decline](../../sdk/samples/decline/decline.c) | Command Sample Decline, only when asked for | An `init` that declines to load unless the `decline` option is `load` |
+| [run_once](../../sdk/samples/run_once/run_once.c) | Command Run Once | `SLATE_PLUGIN_UNLOAD`: unloaded after every run and loaded again for the next, so its run count starts over |
 
-The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which crashes on purpose in a worker thread, on the calling thread, in an action, in a panel and in a tool, to check that Slate catches each crash, turns the plugin off and keeps rendering.
+The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which crashes on purpose in a worker thread, on the calling thread, in an action, in a panel, in a tool and in its hidden command, to check that Slate catches each crash, turns the plugin off and keeps rendering. The command samples are built by `plugin_commands_run_unload_and_reload` as `.dll` or `.so` files, with [sdk/tests/plain](../../sdk/tests/plain/plain.c), a library that is not a plugin, and [sdk/tests/rebuild](../../sdk/tests/rebuild/rebuild.c), which the test builds twice; [Plugin commands](commands.md#samples) lists what it checks.
 
 ## What the test checks
 
@@ -29,4 +32,7 @@ The test also builds [sdk/tests/crash](../../sdk/tests/crash/crash.c), which cra
 | y4m | Five frames of a 320 by 180 composition at 10 fps make a file with the exact header and size, the white dot bright and the corner black in the first frame's luma, and a `.mov` path with `format=y4m` is refused; importing that file back gives footage of 320 by 180 at 10 fps and five frames whose pictures match the render |
 | sky_layer | Night sky adds one layer with the sky effect as one undo step, dark at the top and lighter toward the horizon; the GPU path matches the processor path within 0.003 on Direct3D's software device, and a shader with an unknown name is refused |
 | spot_tool | A drag from 100,50 adds Spot 1 centered there, and one undo removes it |
-| crash | Each of the five crashes (worker thread, calling thread, action, panel, tool) is caught, the plugin is off afterwards, and the glow on the same composition still renders |
+| crash | Each of the five crashes (worker thread, calling thread, action, panel, tool) is caught, the plugin is off afterwards, and the glow on the same composition still renders; the sixth, in its command, is checked by `plugin_commands_run_unload_and_reload` |
+| hello | Loaded from `hello.dll` or `hello.so` and asleep until run; Edit > Plugins > Hello Slate with Ctrl+Shift+H; refused without a composition; `plugin_run arg=world` adds Hello, world as one undo step; with the `hello` option set to Howdy it adds Howdy, again; pressing Ctrl+Shift+H in the window runs it |
+| decline | Skipped as declined at first; loads once the `decline` option is `load` |
+| run_once | Unloaded after a run with its `term` logged; the next run loads it again and counts run 1 again |

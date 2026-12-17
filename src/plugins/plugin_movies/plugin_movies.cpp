@@ -18,7 +18,7 @@ bool plugins::movie_call ( int32_t plugin, int32_t part, movie_reading& job ) {
 	plugin_record& record = plugins_now.loaded [ plugin ];
 	uint32_t signal = 0;
 
-	if ( !record.enabled )
+	if ( !record.enabled || !record.table || part < 0 || part >= record.movie_importers )
 		return false;
 
 	job.importer = &record.table->movie_importers [ part ];

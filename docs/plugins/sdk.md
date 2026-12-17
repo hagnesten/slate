@@ -1,20 +1,24 @@
 # SDK reference
 
-The whole interface is [sdk/slate_plugin.h](../../sdk/slate_plugin.h). It uses only C's built-in types and includes nothing, so a plugin needs no runtime library. `SLATE_PLUGIN_VERSION` is 1.
+The whole interface is [sdk/slate_plugin.h](../../sdk/slate_plugin.h). It uses only C's built-in types and includes nothing, so a plugin needs no runtime library. `SLATE_PLUGIN_VERSION` is 2, and Slate still loads plugins built against version 1 (`SLATE_PLUGIN_OLDEST`); a plugin built for version 2 needs a Slate that speaks version 2.
 
-## Entry point
+## Entry points
 
 ```c
 SLATE_EXPORT const slate_plugin* slate_plugin_main ( const slate_host* host );
+
+SLATE_EXPORT const slate_descriptor slate_plugin_descriptor = { ... };
 ```
 
-Slate calls it once, right after loading the file. Return a pointer to a `slate_plugin` that stays valid while Slate runs (a global is the usual choice), or 0 to refuse to load, for example when `host->version` is older than the plugin needs. Slate never unloads a plugin, so pointers into it stay good.
+A plugin exports either or both. Slate calls `slate_plugin_main` once, right after loading the file. Return a pointer to a `slate_plugin` that stays valid while the plugin is loaded (a global is the usual choice), or 0 to refuse to load, for example when `host->version` is older than the plugin needs. `slate_plugin_descriptor` is a global that describes one command in the style of an IDA plugin; see [Plugin commands](commands.md) and `slate_descriptor` below.
+
+Slate keeps a plugin that adds effects, actions or any other part loaded until Slate closes or `plugin_reload` loads a new build of it, so pointers into it stay good while it is loaded. A plugin that only adds a command may be unloaded between runs, as its descriptor asks. Before reloading or closing, Slate calls the descriptor's `term`.
 
 ## slate_plugin
 
 | Field | Meaning |
 | --- | --- |
-| `version` | `SLATE_PLUGIN_VERSION` at the time the plugin was built; Slate refuses other versions |
+| `version` | `SLATE_PLUGIN_VERSION` at the time the plugin was built; Slate refuses versions before 1 and after 2 |
 | `name` | Unique name shown in `plugin_list`; a second plugin with the same name is refused |
 | `about` | One sentence on what it does |
 | `effects`, `effect_count` | The effects it adds, at most 64 |
@@ -26,6 +30,22 @@ Slate calls it once, right after loading the file. Return a pointer to a `slate_
 | `layer_types`, `layer_type_count` | The layer types it adds, at most 16 |
 | `exporters`, `exporter_count` | The file formats it renders to, at most 16 |
 | `movie_importers`, `movie_importer_count` | The movie formats it reads, at most 16 |
+| `descriptor` | Version 2: the plugin's command, a `slate_descriptor`, or 0; read only when `version` is 2 |
+
+## slate_descriptor
+
+A command in Edit > Plugins with an optional hotkey, run with a text argument; the IDA-style part of the interface. [Plugin commands](commands.md) has the whole story: when Slate calls `init`, `run` and `term`, what `init` answers mean, the flags, options, unloading and reloading.
+
+| Field | Meaning |
+| --- | --- |
+| `version` | `SLATE_PLUGIN_VERSION`; descriptors start at 2 |
+| `flags` | `SLATE_PLUGIN_UNLOAD` (unload after each run), `SLATE_PLUGIN_HIDE` (not in the menu), `SLATE_PLUGIN_STARTUP` (load at startup and stay loaded), `SLATE_PLUGIN_FIX` (never unloaded while Slate runs), `SLATE_PLUGIN_NEEDS_COMP` (needs an open composition), or 0 |
+| `init ( host )` | Returns `SLATE_PLUGIN_SKIP` to decline loading, `SLATE_PLUGIN_OK` to be loaded only when run, or `SLATE_PLUGIN_KEEP` to stay loaded; 0 counts as keep |
+| `run ( host, argument )` | Does the command's work; returns 1, or 0 when it failed |
+| `term ( host )` | Called before the plugin is unloaded; may be 0 |
+| `comment`, `help` | One line, and longer help |
+| `name` | The command's name in the menu, the finder and `plugin_run` |
+| `hotkey` | Keys such as `Ctrl+Shift+H`, or 0 |
 
 ## slate_effect
 
@@ -95,6 +115,7 @@ Pictures (`slate_image`) are `width` by `height` pixels, four floats each (red, 
 | `loudness ( frame, from, to )` | How loud the composition's sound is between two times in seconds, as the root mean square of the samples (0 is silence, about 0.7 a full-scale sine) |
 | `call ( action, arguments, result, room )` | Runs any Slate action by name with JSON arguments, writes its JSON result (or the error) into `result`, and returns 1 on success |
 | `memory ( bytes )`, `release ( block )` | Memory from Slate's heap |
+| `option ( name )` | Version 2: the text of the plugin option `name`, given as `--plugin-option name:value` when Slate starts or set with `plugin_option`, or 0 when there is none |
 
 ## slate_action
 
@@ -268,12 +289,12 @@ Frames arrive as four floats per pixel from 0 to 1, red, green, blue and alpha, 
 
 ## Building
 
-Build a shared library that exports `slate_plugin_main`, give it the ending `.slx`, and leave out the runtime library:
+Build a shared library that exports `slate_plugin_main` or `slate_plugin_descriptor`, and leave out the runtime library. Name it with the system's own ending, `.dll` on Windows or `.so` on Linux, or with `.slx`:
 
 | System | Command |
 | --- | --- |
-| Windows | `clang --target=x86_64-pc-windows-msvc -O2 -shared -nostdlib -ffreestanding -fno-builtin -mno-stack-arg-probe -fvisibility=hidden -fuse-ld=lld -Wl,/NOENTRY -Wl,/NOIMPLIB -o glow.slx glow.c` |
-| Linux | `clang -O2 -shared -fPIC -nostdlib -ffreestanding -fno-builtin -fvisibility=hidden -fuse-ld=lld -Wl,-z,defs -o glow.slx glow.c` |
+| Windows | `clang --target=x86_64-pc-windows-msvc -O2 -shared -nostdlib -ffreestanding -fno-builtin -mno-stack-arg-probe -fvisibility=hidden -fuse-ld=lld -Wl,/NOENTRY -Wl,/NOIMPLIB -o glow.dll glow.c` |
+| Linux | `clang -O2 -shared -fPIC -nostdlib -ffreestanding -fno-builtin -fvisibility=hidden -fuse-ld=lld -Wl,-z,defs -o glow.so glow.c` |
 | macOS | `clang -O2 -dynamiclib -nostdlib -ffreestanding -fno-builtin -fvisibility=hidden -undefined dynamic_lookup -o glow.slx glow.c` |
 
-On Windows the header defines `_fltused` for plugins built without the runtime library. With a runtime library, the usual compiler settings work too, as long as the library ends in `.slx` and exports `slate_plugin_main`.
+On Windows the header defines `_fltused` for plugins built without the runtime library. With a runtime library, the usual compiler settings work too, Visual Studio's DLL projects included, as long as the library exports `slate_plugin_main` or `slate_plugin_descriptor`. Libraries a plugin needs can sit next to it in the plugins folder: Slate skips them because they export neither, and Windows finds them there when it loads the plugin.

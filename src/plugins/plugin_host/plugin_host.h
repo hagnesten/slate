@@ -28,11 +28,34 @@ namespace plugins {
 		int32_t exporters = 0;
 		int32_t movie_importers = 0;
 		int64_t calls = 0;
+		const slate_descriptor* descriptor = nullptr;
+		base::text shadow;
+		base::text command;
+		base::text comment;
+		base::text help;
+		base::text hotkey;
+		base::text action;
+		base::list < base::text > owned;
+		int32_t version = 0;
+		int32_t flags = 0;
+		int32_t answer = -1;
+		int64_t built = 0;
+		int64_t runs = 0;
+		int32_t reloads = 0;
+		bool has_command = false;
+		bool sleeping = false;
+	};
+
+	struct plugin_option {
+		base::text name;
+		base::text value;
 	};
 
 	struct plugin_state {
 		base::list < plugin_record > loaded;
 		base::list < plugin_record > failed;
+		base::list < plugin_record > skipped;
+		base::list < plugin_option > options;
 		base::writer log;
 		slate_host host;
 		bool host_ready = false;
@@ -44,6 +67,15 @@ namespace plugins {
 	struct plugin_start {
 		slate_plugin_main_type entry = nullptr;
 		const slate_plugin* table = nullptr;
+	};
+
+	struct plugin_opened {
+		void* library = nullptr;
+		const slate_plugin* table = nullptr;
+		const slate_descriptor* descriptor = nullptr;
+		base::text shadow;
+		int32_t version = 0;
+		bool foreign = false;
 	};
 
 	struct plugin_rows {
@@ -81,21 +113,39 @@ namespace plugins {
 
 	void plugin_host_fill ( );
 
-	void* plugin_library_open ( const char* path );
-
-	void* plugin_library_find ( void* library, const char* name );
-
 	bool plugin_ending ( const char* path );
 
 	int32_t plugin_find ( const char* name );
 
 	void plugin_start_call ( void* user );
 
+	bool plugin_open ( const char* path, plugin_opened& out, base::writer& problem );
+
+	void plugin_shut ( plugin_opened& opened );
+
+	bool plugin_owns ( int32_t self, const char* action );
+
+	bool plugin_check ( const plugin_opened& opened, int32_t self, base::writer& problem );
+
+	void plugin_adopt ( int32_t index, plugin_opened& opened );
+
+	void plugin_own ( int32_t index, const char* action );
+
+	void plugin_attach ( int32_t index );
+
+	void plugin_skip ( const char* path, const char* reason );
+
+	void plugin_unskip ( const char* path );
+
 	bool plugin_load ( const char* path, base::writer& problem );
+
+	bool plugin_known ( const char* path );
 
 	void plugin_scan ( const char* folder );
 
 	void plugin_scan_defaults ( );
+
+	void plugin_scan_user ( const char* folder );
 
 	void plugin_scan_beside ( const char* file );
 }

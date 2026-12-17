@@ -11,5 +11,9 @@ namespace studio {
 
 	double argument_number ( const host::arguments& given, const char* name, double otherwise );
 
+	void plugin_options_read ( const host::arguments& given );
+
 	int32_t run ( const host::arguments& given );
+
+	int32_t run_main ( const host::arguments& given );
 }

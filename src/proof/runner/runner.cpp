@@ -38,6 +38,7 @@
 #include "proof/scripts_proof/scripts_proof.h"
 #include "proof/jit_proof/jit_proof.h"
 #include "proof/plugin_proof/plugin_proof.h"
+#include "proof/command_proof/command_proof.h"
 #include "proof/mxf_proof/mxf_proof.h"
 #include "proof/scene_proof/scene_proof.h"
 #include "proof/svg_proof/svg_proof.h"
@@ -410,6 +411,7 @@ const proof::entry proof::entries [ ] = {
 	{ "beat_tools_cut_snap_and_keep", beat_tools_cut_snap_and_keep },
 	{ "plugins_build_load_and_render", plugins_build_load_and_render },
 	{ "script_plugins_run_and_reload", script_plugins_run_and_reload },
+	{ "plugin_commands_run_unload_and_reload", plugin_commands_run_unload_and_reload },
 	{ "info_panel_reads_the_picture", info_panel_reads_the_picture },
 	{ "text_handles_fit_the_words", text_handles_fit_the_words },
 	{ "align_uses_what_is_drawn", align_uses_what_is_drawn },

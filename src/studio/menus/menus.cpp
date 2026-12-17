@@ -130,7 +130,7 @@ void studio::menus_list ( draw::rect window, const char* name, float seen, bool 
 			continue;
 
 		if ( each.group && menus_now.group && base::equal ( each.group, menus_now.group ) ) {
-			side_wide = base::most ( side_wide, label_width ( each.title, draw::type_role::BODY ) + px ( 48.0f ) );
+			side_wide = base::most ( side_wide, label_width ( each.title, draw::type_role::BODY ) + label_width ( each.keys ? each.keys : "", draw::type_role::BODY ) + px ( 64.0f ) );
 			side_rows++;
 		}
 
@@ -212,10 +212,16 @@ void studio::menus_list ( draw::rect window, const char* name, float seen, bool 
 				continue;
 
 			draw::rect row = cut_top ( side_inner, tall );
+			draw::rect words { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h };
 			uint64_t row_id = stage_id ( side_index++, stage_id ( menus_now.group, id ) );
+			base::writer title;
 
+			title.add ( each.title ).add ( command_needs_input ( each ) ? "..." : "" );
 			draw::fill_round ( target, row, px ( radius_control ), ink ( tone::HOVER, stage_glow ( row_id, row ) ) );
-			label ( draw::rect { row.x + px ( 8.0f ), row.y, row.w - px ( 16.0f ), row.h }, each.title, draw::type_role::BODY, ink ( tone::INK ) );
+			label ( words, title.get ( ), draw::type_role::BODY, ink ( tone::INK ) );
+
+			if ( each.keys )
+				label ( words, each.keys, draw::type_role::BODY, ink ( tone::INK_FAINT ), align::RIGHT );
 
 			if ( stage_pressed ( row_id, row ) )
 				picked = &each;

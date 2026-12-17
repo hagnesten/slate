@@ -100,11 +100,11 @@ clang -O2 -shared -fPIC -nostdlib -ffreestanding -fno-builtin -fvisibility=hidde
 
 ## 7. Use it
 
-Put `tint.slx` in the `plugins` folder next to Slate and start Slate, or load it while Slate runs:
+The output can just as well be named `tint.dll` on Windows or `tint.so` on Linux; Slate loads either. Put the file in the `plugins` folder next to Slate and start Slate, or load it while Slate runs:
 
 ```
 plugin_load path=tint.slx
 fx_tint_toward layer=Background amount=60
 ```
 
-The effect is now in the Effects panel under Color, its settings are in the inspector with stopwatches for keyframes, and scripts can add it as `fx_tint_toward` in all three languages. `plugin_list` shows it loaded, and a crash inside it turns the plugin off instead of taking Slate down.
+The effect is now in the Effects panel under Color, its settings are in the inspector with stopwatches for keyframes, and scripts can add it as `fx_tint_toward` in all three languages. `plugin_list` shows it loaded, and a crash inside it turns the plugin off instead of taking Slate down. After changing `tint.c`, build it again over the same file while Slate runs and run `plugin_reload` (or press Reload in the Plugins panel); layers keep the effect and pick up the new build.

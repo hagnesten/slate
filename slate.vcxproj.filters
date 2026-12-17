@@ -1333,6 +1333,18 @@
     <Filter Include="src\plugins\plugin_host">
       <UniqueIdentifier>{260E73C2-8BCA-40E9-B3B3-06049263A37E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\plugins\plugin_exports">
+      <UniqueIdentifier>{69C7D7DC-B240-4C3F-BA6E-656A142F81B7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_library">
+      <UniqueIdentifier>{F2B62D83-1812-46BB-80C8-5C8C31529A3D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_command">
+      <UniqueIdentifier>{14C73EE6-1FF4-4D4D-BF88-451CBCB284DC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\plugins\plugin_reload">
+      <UniqueIdentifier>{C33DF886-0D94-43A8-B199-79E09DEEEFED}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\plugins\plugin_import">
       <UniqueIdentifier>{8E4D5120-389D-4A67-8795-B461F178D015}</UniqueIdentifier>
     </Filter>
@@ -1494,6 +1506,9 @@
     </Filter>
     <Filter Include="src\proof\plugin_proof">
       <UniqueIdentifier>{8282C98B-E9DF-4302-9A8D-2BDC5AA7CC35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\command_proof">
+      <UniqueIdentifier>{93EF1129-58D9-42C6-A7D6-770009F749E6}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\preview_proof">
       <UniqueIdentifier>{9ED7690B-4FC0-4DB0-8D05-C51BFD04213A}</UniqueIdentifier>
@@ -3267,6 +3282,18 @@
     <ClCompile Include="src\plugins\plugin_host\plugin_host.cpp">
       <Filter>src\plugins\plugin_host</Filter>
     </ClCompile>
+    <ClCompile Include="src\plugins\plugin_exports\plugin_exports.cpp">
+      <Filter>src\plugins\plugin_exports</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_library\plugin_library.cpp">
+      <Filter>src\plugins\plugin_library</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_command\plugin_command.cpp">
+      <Filter>src\plugins\plugin_command</Filter>
+    </ClCompile>
+    <ClCompile Include="src\plugins\plugin_reload\plugin_reload.cpp">
+      <Filter>src\plugins\plugin_reload</Filter>
+    </ClCompile>
     <ClCompile Include="src\plugins\plugin_import\plugin_import.cpp">
       <Filter>src\plugins\plugin_import</Filter>
     </ClCompile>
@@ -3401,6 +3428,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\plugin_proof\plugin_proof.cpp">
       <Filter>src\proof\plugin_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\command_proof\command_proof.cpp">
+      <Filter>src\proof\command_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\preview_proof\preview_proof.cpp">
       <Filter>src\proof\preview_proof</Filter>
@@ -5205,6 +5235,18 @@
     <ClInclude Include="src\plugins\plugin_host\plugin_host.h">
       <Filter>src\plugins\plugin_host</Filter>
     </ClInclude>
+    <ClInclude Include="src\plugins\plugin_exports\plugin_exports.h">
+      <Filter>src\plugins\plugin_exports</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_library\plugin_library.h">
+      <Filter>src\plugins\plugin_library</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_command\plugin_command.h">
+      <Filter>src\plugins\plugin_command</Filter>
+    </ClInclude>
+    <ClInclude Include="src\plugins\plugin_reload\plugin_reload.h">
+      <Filter>src\plugins\plugin_reload</Filter>
+    </ClInclude>
     <ClInclude Include="src\plugins\plugin_import\plugin_import.h">
       <Filter>src\plugins\plugin_import</Filter>
     </ClInclude>
@@ -5363,6 +5405,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\plugin_proof\plugin_proof.h">
       <Filter>src\proof\plugin_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\command_proof\command_proof.h">
+      <Filter>src\proof\command_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\preview_proof\preview_proof.h">
       <Filter>src\proof\preview_proof</Filter>

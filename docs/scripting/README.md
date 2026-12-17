@@ -74,6 +74,17 @@ Breakpoints can be added and taken away while the script is paused. The debugger
 
 Slate keeps a Scripts folder in its user folder (`%APPDATA%/Slate/Scripts` on Windows, `~/.config/slate/Scripts` on Linux). Every `.ssc`, `.py`, `.js` and `.jsx` file in it appears under File > Scripts and runs when picked; File > Scripts > Run script file runs any file from a dialog. Scripts in its `Startup` folder run in name order each time Slate opens its window, before the first frame, and their output shows in the Scripts panel. `Slate --scripts <folder>` uses another Scripts folder for one session. The actions are `scripts_folder`, `scripts_menu_run`, `scripts_run_file` and `scripts_startup`; the self-test `scripts_folders_run_at_startup` runs a JavaScript and a Python startup script, a menu script and a loose file.
 
+## Plugins from scripts
+
+Native plugin commands (see [Plugin commands](../plugins/commands.md)) run with `plugin_run`, or with the action each command adds, `plugin_run_` and its name; the run is one undo step and returns what the plugin logged as `output`. `plugin_option` sets an option the plugin reads with `host->option`, and `plugin_reload` loads again the plugins whose files changed.
+
+| Language | Setting an option, running Hello Slate and reloading rebuilt plugins |
+| --- | --- |
+| Commands | `plugin_option name=hello value=Howdy`, `plugin_run name="Hello Slate" arg=world` and `plugin_reload` |
+| Slate Script | `plugin_option(name: "hello", value: "Howdy")`, `plugin_run_hello_slate(arg: "world")` and `plugin_reload()` |
+| Python | `slate.plugin_option(name="hello", value="Howdy")`, `slate.plugin_run(name="Hello Slate", arg="world")` and `slate.plugin_reload()` |
+| JavaScript | `slate.plugin_option({ name: "hello", value: "Howdy" })`, `slate.plugin_run({ name: "Hello Slate", arg: "world" })` and `slate.plugin_reload()` |
+
 ## JIT and interpreter
 
 On x86-64 (Windows, Linux and Intel Macs) and on ARM64 Linux, scripts run through a JIT: the first time a function runs, Slate writes machine code for its hot instructions (reading and writing local variables, constants, whole-number adding, subtracting, multiplying and comparing, `if` and loop jumps, `and` and `or`; in JavaScript, adding and comparing) and hands every other instruction to the interpreter, one at a time, before going back into the machine code. The machine code checks the same things the interpreter does before each instruction: the step limit, and that the values are the kinds it handles. When anything is different, for example a number that overflows 64 bits or a JavaScript sum past 2^53, it stops and the interpreter does that instruction instead. So a script prints the same, stops on the same line with the same error and counts the same steps either way.
