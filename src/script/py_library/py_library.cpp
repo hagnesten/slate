@@ -8,10 +8,13 @@
 #include "script/py_modules/py_operator/py_operator.h"
 #include "script/py_modules/py_algorithms/py_algorithms.h"
 #include "script/py_modules/py_random/py_random.h"
+#include "script/py_modules/py_hashing/py_hashing.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 12 ] = {
+	const py_module_source known [ 14 ] = {
+		{ "hashlib", "", py_hashlib_source },
+		{ "hmac", "hashlib", py_hmac_source },
 		{ "random", "", py_random_source },
 		{ "asyncio", "", py_asyncio_source },
 		{ "itertools", "", py_itertools_source },

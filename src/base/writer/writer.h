@@ -5,6 +5,7 @@
 namespace base {
 	struct writer {
 		list < char > chars;
+		bool sealed = false;
 
 		writer& add ( const char* value );
 

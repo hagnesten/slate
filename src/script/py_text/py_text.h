@@ -25,6 +25,10 @@ namespace script {
 
 	bool py_space ( uint32_t code );
 
+	bool py_printable ( uint32_t code );
+
+	void py_text_repr ( const char* text, int32_t size, base::writer& out );
+
 	bool py_line_break ( uint32_t code );
 
 	bool py_category ( uint32_t code, const char* name );

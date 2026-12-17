@@ -208,6 +208,12 @@
     <Filter Include="src\base\sha">
       <UniqueIdentifier>{FEAB158A-2E15-4895-8F6E-84C2D2082C8F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\base\blake2">
+      <UniqueIdentifier>{0CDAFF80-6E48-4FDD-966D-605F4F6FCE00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\base\keccak">
+      <UniqueIdentifier>{BF127404-E6AC-482E-A4EE-408236259B36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\base\fourier">
       <UniqueIdentifier>{0B2DC387-B18E-4B81-9D32-F476FF2D753D}</UniqueIdentifier>
     </Filter>
@@ -1588,6 +1594,9 @@
     <Filter Include="src\script\py_bytes">
       <UniqueIdentifier>{8F1FF71D-73F8-4A3D-BDDD-B44D82C9E618}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_digest">
+      <UniqueIdentifier>{E0717665-B1C6-48B4-A498-DFEF6C786DDF}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_twister">
       <UniqueIdentifier>{8DD1072E-A6A5-4F42-AD35-58D8E4A7EBBA}</UniqueIdentifier>
     </Filter>
@@ -1614,6 +1623,9 @@
     </Filter>
     <Filter Include="src\script\py_modules\py_random">
       <UniqueIdentifier>{9A16EC7A-22B3-40AA-9EA2-FCAC610457CE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_hashing">
+      <UniqueIdentifier>{953CB28A-E687-4E46-9E76-4B7C1A28A65E}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
@@ -2102,6 +2114,12 @@
     </ClCompile>
     <ClCompile Include="src\base\sha\sha.cpp">
       <Filter>src\base\sha</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\blake2\blake2.cpp">
+      <Filter>src\base\blake2</Filter>
+    </ClCompile>
+    <ClCompile Include="src\base\keccak\keccak.cpp">
+      <Filter>src\base\keccak</Filter>
     </ClCompile>
     <ClCompile Include="src\base\fourier\fourier.cpp">
       <Filter>src\base\fourier</Filter>
@@ -3285,6 +3303,9 @@
     <ClCompile Include="src\script\py_bytes\py_bytes.cpp">
       <Filter>src\script\py_bytes</Filter>
     </ClCompile>
+    <ClCompile Include="src\script\py_digest\py_digest.cpp">
+      <Filter>src\script\py_digest</Filter>
+    </ClCompile>
     <ClCompile Include="src\script\py_twister\py_twister.cpp">
       <Filter>src\script\py_twister</Filter>
     </ClCompile>
@@ -3311,6 +3332,9 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_random\py_random.cpp">
       <Filter>src\script\py_modules\py_random</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_hashing\py_hashing.cpp">
+      <Filter>src\script\py_modules\py_hashing</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -3782,6 +3806,12 @@
     </ClInclude>
     <ClInclude Include="src\base\sha\sha.h">
       <Filter>src\base\sha</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\blake2\blake2.h">
+      <Filter>src\base\blake2</Filter>
+    </ClInclude>
+    <ClInclude Include="src\base\keccak\keccak.h">
+      <Filter>src\base\keccak</Filter>
     </ClInclude>
     <ClInclude Include="src\base\fourier\fourier.h">
       <Filter>src\base\fourier</Filter>
@@ -5088,6 +5118,9 @@
     <ClInclude Include="src\script\py_bytes\py_bytes.h">
       <Filter>src\script\py_bytes</Filter>
     </ClInclude>
+    <ClInclude Include="src\script\py_digest\py_digest.h">
+      <Filter>src\script\py_digest</Filter>
+    </ClInclude>
     <ClInclude Include="src\script\py_twister\py_twister.h">
       <Filter>src\script\py_twister</Filter>
     </ClInclude>
@@ -5114,6 +5147,9 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_random\py_random.h">
       <Filter>src\script\py_modules\py_random</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_hashing\py_hashing.h">
+      <Filter>src\script\py_modules\py_hashing</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

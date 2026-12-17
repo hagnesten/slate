@@ -1,4 +1,5 @@
 #include "script/value/value.h"
+#include "script/py_text/py_text.h"
 #include "base/memory/memory.h"
 #include "base/strings/strings.h"
 #include "base/math/math.h"
@@ -392,11 +393,11 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			break;
 		case kind::TEXT:
 			if ( quoted && how == style::PYTHON )
-				base::write_quoted_single ( out, one.ref->text.get ( ) );
+				py_text_repr ( one.ref->text.get ( ), one.ref->text.size, out );
 			else if ( quoted )
 				base::write_quoted ( out, one.ref->text.get ( ) );
 			else
-				out.add ( one.ref->text.get ( ) );
+				out.add ( one.ref->text.get ( ), one.ref->text.size );
 
 			break;
 		case kind::LIST:

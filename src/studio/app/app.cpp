@@ -99,7 +99,8 @@ int32_t studio::run ( const host::arguments& given ) {
 		script::run_report report;
 		bool ran = script::run_file ( script_file, static_cast < int64_t > ( argument_number ( given, "--steps", static_cast < double > ( script::default_steps ) ) ), report );
 
-		host::print ( report.output.size ( ) ? report.output.get ( ) : "" );
+		if ( report.output.size ( ) )
+			host::print_reply ( report.output.get ( ), report.output.size ( ) );
 
 		if ( !ran ) {
 			base::writer line;

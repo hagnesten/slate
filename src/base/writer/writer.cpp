@@ -8,8 +8,10 @@ base::writer& base::writer::add ( const char* value ) {
 }
 
 base::writer& base::writer::add ( const char* value, int32_t count ) {
-	if ( !chars.empty ( ) && chars.back ( ) == 0 )
+	if ( sealed ) {
 		chars.pop ( );
+		sealed = false;
+	}
 
 	for ( int32_t i = 0; value && i < count; i++ )
 		chars.push ( value [ i ] );
@@ -717,15 +719,18 @@ double base::round_decimal ( double value, int64_t places, bool even ) {
 
 void base::writer::clear ( ) {
 	chars.clear ( );
+	sealed = false;
 }
 
 int32_t base::writer::size ( ) const {
-	return chars.empty ( ) ? 0 : chars.used - ( chars.items [ chars.used - 1 ] == 0 ? 1 : 0 );
+	return chars.used - ( sealed ? 1 : 0 );
 }
 
 const char* base::writer::get ( ) {
-	if ( chars.empty ( ) || chars.back ( ) != 0 )
+	if ( !sealed ) {
 		chars.push ( 0 );
+		sealed = true;
+	}
 
 	return chars.data ( );
 }

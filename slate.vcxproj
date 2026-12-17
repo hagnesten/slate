@@ -90,6 +90,8 @@
     <ClCompile Include="src\base\bytes\bytes.cpp" />
     <ClCompile Include="src\base\digest\digest.cpp" />
     <ClCompile Include="src\base\sha\sha.cpp" />
+    <ClCompile Include="src\base\blake2\blake2.cpp" />
+    <ClCompile Include="src\base\keccak\keccak.cpp" />
     <ClCompile Include="src\base\fourier\fourier.cpp" />
     <ClCompile Include="src\base\json\json.cpp" />
     <ClCompile Include="src\base\math\math.cpp" />
@@ -484,6 +486,7 @@
     <ClCompile Include="src\script\py_numbers\py_numbers.cpp" />
     <ClCompile Include="src\script\py_codecs\py_codecs.cpp" />
     <ClCompile Include="src\script\py_bytes\py_bytes.cpp" />
+    <ClCompile Include="src\script\py_digest\py_digest.cpp" />
     <ClCompile Include="src\script\py_twister\py_twister.cpp" />
     <ClCompile Include="src\script\py_number_methods\py_number_methods.cpp" />
     <ClCompile Include="src\script\py_modules\py_base\py_base.cpp" />
@@ -493,6 +496,7 @@
     <ClCompile Include="src\script\py_modules\py_operator\py_operator.cpp" />
     <ClCompile Include="src\script\py_modules\py_algorithms\py_algorithms.cpp" />
     <ClCompile Include="src\script\py_modules\py_random\py_random.cpp" />
+    <ClCompile Include="src\script\py_modules\py_hashing\py_hashing.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -652,6 +656,8 @@
     <ClInclude Include="src\base\bytes\bytes.h" />
     <ClInclude Include="src\base\digest\digest.h" />
     <ClInclude Include="src\base\sha\sha.h" />
+    <ClInclude Include="src\base\blake2\blake2.h" />
+    <ClInclude Include="src\base\keccak\keccak.h" />
     <ClInclude Include="src\base\fourier\fourier.h" />
     <ClInclude Include="src\base\json\json.h" />
     <ClInclude Include="src\base\list\list.h" />
@@ -1087,6 +1093,7 @@
     <ClInclude Include="src\script\py_numbers\py_numbers.h" />
     <ClInclude Include="src\script\py_codecs\py_codecs.h" />
     <ClInclude Include="src\script\py_bytes\py_bytes.h" />
+    <ClInclude Include="src\script\py_digest\py_digest.h" />
     <ClInclude Include="src\script\py_twister\py_twister.h" />
     <ClInclude Include="src\script\py_number_methods\py_number_methods.h" />
     <ClInclude Include="src\script\py_modules\py_base\py_base.h" />
@@ -1096,6 +1103,7 @@
     <ClInclude Include="src\script\py_modules\py_operator\py_operator.h" />
     <ClInclude Include="src\script\py_modules\py_algorithms\py_algorithms.h" />
     <ClInclude Include="src\script\py_modules\py_random\py_random.h" />
+    <ClInclude Include="src\script\py_modules\py_hashing\py_hashing.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />
