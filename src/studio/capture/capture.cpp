@@ -3,6 +3,8 @@
 #include "studio/stage/stage.h"
 #include "media/images/png/png.h"
 #include "host/files/files.h"
+#include "base/strings/strings.h"
+#include "base/writer/writer.h"
 #include "base/math/math.h"
 
 bool studio::save_surface ( const draw::surface& from, const char* path ) {
@@ -34,12 +36,95 @@ void studio::capture_draw ( draw::surface& frame, int32_t width, int32_t height,
 	stage_end ( );
 }
 
+void studio::capture_point ( draw::surface& frame, const capture_plan& plan, bool down, bool pressed, bool released, double time ) {
+	pointer mouse;
+
+	mouse.inside = true;
+	mouse.x = plan.x;
+	mouse.y = plan.y;
+	mouse.down = down;
+	mouse.pressed = pressed;
+	mouse.released = released;
+	stage_begin ( frame, mouse, time );
+	frame_draw ( );
+	stage_end ( );
+}
+
+bool studio::capture_spot ( const char* text, float& x, float& y ) {
+	char left [ 32 ] = { };
+	char right [ 32 ] = { };
+	int32_t at = 0;
+	int32_t n = 0;
+	double first = 0.0;
+	double second = 0.0;
+
+	while ( text [ at ] && text [ at ] != ',' && n < 31 )
+		left [ n++ ] = text [ at++ ];
+
+	if ( text [ at ] != ',' )
+		return false;
+
+	at++;
+	n = 0;
+
+	while ( text [ at ] && n < 31 )
+		right [ n++ ] = text [ at++ ];
+
+	if ( !base::parse_number ( left, first ) || !base::parse_number ( right, second ) )
+		return false;
+
+	x = static_cast < float > ( first );
+	y = static_cast < float > ( second );
+
+	return true;
+}
+
 bool studio::capture_frame ( const char* path, int32_t width, int32_t height ) {
+	capture_plan plan;
+
+	plan.path = path;
+	plan.width = width;
+	plan.height = height;
+
+	return capture_run ( plan );
+}
+
+bool studio::capture_run ( const capture_plan& plan ) {
 	draw::surface frame;
+	double time = 2.0;
+	bool saved = true;
 
-	capture_draw ( frame, width, height, 0.0 );
-	capture_draw ( frame, width, height, 1.0 );
-	capture_draw ( frame, width, height, 2.0 );
+	capture_draw ( frame, plan.width, plan.height, 0.0 );
+	capture_draw ( frame, plan.width, plan.height, 1.0 );
+	capture_draw ( frame, plan.width, plan.height, 2.0 );
 
-	return save_surface ( frame, path );
+	if ( !plan.pointing )
+		return save_surface ( frame, plan.path );
+
+	if ( plan.click ) {
+		capture_point ( frame, plan, false, false, false, 3.0 );
+		capture_point ( frame, plan, false, false, false, 4.0 );
+		capture_point ( frame, plan, true, true, false, 5.0 );
+		capture_point ( frame, plan, false, false, true, 5.0 );
+		time = 5.0;
+	}
+
+	for ( int32_t i = 0; i < plan.frames && saved; i++ ) {
+		base::writer name;
+		int32_t dot = base::length ( plan.path );
+
+		while ( dot > 0 && plan.path [ dot ] != '.' )
+			dot--;
+
+		time += plan.step;
+		capture_point ( frame, plan, false, false, false, time );
+		name.add ( plan.path, dot > 0 ? dot : base::length ( plan.path ) ).add ( i < 10 ? "_0" : "_" ).number ( i ).add ( ".png" );
+		saved = save_surface ( frame, name.get ( ) );
+	}
+
+	capture_point ( frame, plan, false, false, false, time + 2.0 );
+	capture_point ( frame, plan, false, false, false, time + 3.0 );
+	capture_point ( frame, plan, false, false, false, time + 4.0 );
+
+	return saved && save_surface ( frame, plan.path );
 }
