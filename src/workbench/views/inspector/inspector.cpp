@@ -550,6 +550,13 @@ bool workbench::inspector_scene ( comp::composition& in, comp::layer& on, draw::
 int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall, const char* name, const char* value, const char* const* options, int32_t count, int32_t chosen ) {
 	draw::rect row = studio::cut_top ( column, tall );
 	draw::rect words { row.x + studio::px ( 40.0f ), row.y, row.w - studio::px ( 52.0f ), row.h };
+	base::writer face;
+
+	for ( int32_t c = 0; value [ c ]; c++ )
+		face.letter ( c == 0 ? base::upper ( value [ c ] ) : value [ c ] == '_' ? ' ' : value [ c ] );
+
+	value = face.get ( );
+
 	float wide = studio::label_width ( value, draw::type_role::BODY ) + studio::px ( 24.0f );
 	draw::rect box { words.x + words.w - wide, row.y + studio::px ( 2.0f ), wide, row.h - studio::px ( 4.0f ) };
 	int32_t picked = -1;
@@ -569,6 +576,14 @@ int32_t workbench::inspector_pick ( uint64_t id, draw::rect& column, float tall,
 
 	int32_t across = 3;
 	float gap = studio::px ( 4.0f );
+	float longest = 0.0f;
+
+	for ( int32_t i = 0; i < count; i++ )
+		longest = base::most ( longest, studio::label_width ( options [ i ], draw::type_role::BODY ) + studio::px ( 12.0f ) );
+
+	while ( across > 1 && longest > base::floor ( ( words.w - gap * static_cast < float > ( across - 1 ) ) / static_cast < float > ( across ) ) )
+		across--;
+
 	float cell_wide = base::floor ( ( words.w - gap * static_cast < float > ( across - 1 ) ) / static_cast < float > ( across ) );
 	float cell_tall = tall - studio::px ( 4.0f );
 	float whole = ( cell_tall + gap ) * static_cast < float > ( ( count + across - 1 ) / across ) + gap;
