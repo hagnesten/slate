@@ -17,9 +17,9 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError", "EOFError", "FileExistsError", "UnicodeError", "UnicodeEncodeError", "UnicodeDecodeError", "MemoryError", "PermissionError", "IsADirectoryError", "NotADirectoryError", "BufferError", "SystemExit", "KeyboardInterrupt", "Warning", "UserWarning", "DeprecationWarning", "RuntimeWarning", "SyntaxError", "IndentationError", "UnicodeTranslateError", "FloatingPointError", "ConnectionError" };
+const char* const script::error_types [ error_type_count ] = { "BaseException", "Exception", "Error", "ArithmeticError", "ZeroDivisionError", "OverflowError", "LookupError", "IndexError", "KeyError", "ValueError", "TypeError", "NameError", "UnboundLocalError", "AttributeError", "RuntimeError", "RecursionError", "NotImplementedError", "AssertionError", "StopIteration", "ImportError", "ModuleNotFoundError", "SlateError", "GeneratorExit", "StopAsyncIteration", "OSError", "TimeoutError", "FileNotFoundError", "EOFError", "FileExistsError", "UnicodeError", "UnicodeEncodeError", "UnicodeDecodeError", "MemoryError", "PermissionError", "IsADirectoryError", "NotADirectoryError", "BufferError", "SystemExit", "KeyboardInterrupt", "Warning", "UserWarning", "DeprecationWarning", "RuntimeWarning", "SyntaxError", "IndentationError", "UnicodeTranslateError", "FloatingPointError", "ConnectionError", "PendingDeprecationWarning", "SyntaxWarning", "FutureWarning", "ImportWarning", "UnicodeWarning", "BytesWarning", "ResourceWarning", "EncodingWarning", "TabError", "ChildProcessError", "BrokenPipeError", "ConnectionAbortedError", "ConnectionRefusedError", "ConnectionResetError", "InterruptedError", "ProcessLookupError", "BlockingIOError", "ReferenceError", "SystemError", "PythonFinalizationError" };
 
-const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24, 1, 24, 9, 29, 29, 1, 24, 24, 24, 1, 0, 0, 1, 39, 39, 39, 1, 43, 29, 3, 24 };
+const int32_t script::error_parents [ error_type_count ] = { -1, 0, 1, 1, 3, 3, 1, 6, 6, 1, 1, 1, 11, 1, 1, 14, 14, 1, 1, 1, 19, 1, 0, 1, 1, 24, 24, 1, 24, 9, 29, 29, 1, 24, 24, 24, 1, 0, 0, 1, 39, 39, 39, 1, 43, 29, 3, 24, 39, 39, 39, 39, 39, 39, 39, 39, 44, 24, 47, 47, 47, 47, 24, 24, 24, 1, 1, 14 };
 
 bool script::error_matches ( const char* have, const char* wanted ) {
 	int32_t at = -1;
@@ -89,9 +89,35 @@ bool script::vm_raise ( machine& m, const char* type, const char* message ) {
 	m.error.add ( head.get ( ) );
 	m.thrown = make_error ( *m.memory, type, message );
 	map_put ( *m.memory, *m.thrown.ref, "\x01#where", make_text ( *m.memory, where.size ( ) ? where.get ( ) : "", where.size ( ) ) );
+
+	if ( m.dialect == style::PYTHON && !base::equal ( type, "StopIteration" ) && !base::equal ( type, "StopAsyncIteration" ) && !base::equal ( type, "GeneratorExit" ) )
+		vm_keep_frames ( m, m.thrown );
+
 	m.failed = true;
 
 	return false;
+}
+
+void script::vm_keep_frames ( machine& m, const value& error ) {
+	value frames = make_list ( *m.memory );
+	int32_t first = m.frames.count ( ) > 100 ? m.frames.count ( ) - 100 : 0;
+
+	frames.ref->frozen = true;
+
+	for ( int32_t i = first; i < m.frames.count ( ); i++ ) {
+		const frame& now = m.frames [ i ];
+		const proto& code = m.code->protos [ now.proto ];
+		int32_t at = now.at < code.lines.count ( ) ? now.at : code.lines.count ( ) - 1;
+		value entry = make_list ( *m.memory );
+
+		entry.ref->frozen = true;
+		entry.ref->items.push ( make_text ( *m.memory, at >= 0 ? m.code->files [ code.file_marks [ at ] ].get ( ) : "" ) );
+		entry.ref->items.push ( make_int ( at >= 0 ? code.lines [ at ] : 0 ) );
+		entry.ref->items.push ( make_text ( *m.memory, code.name.get ( ) ? code.name.get ( ) : "" ) );
+		frames.ref->items.push ( entry );
+	}
+
+	map_put ( *m.memory, *error.ref, "\x01#frames", frames );
 }
 
 bool script::vm_fatal ( machine& m, const char* message ) {
@@ -133,6 +159,20 @@ bool script::vm_throw ( machine& m, const value& error ) {
 			map_put ( *m.memory, *error.ref, "\x01#where", map_get ( *m.thrown.ref, "\x01#where" ) );
 
 		m.thrown = error;
+
+		return false;
+	}
+
+	if ( error.type == kind::ERROR && m.dialect == style::PYTHON ) {
+		vm_raise ( m, error.ref->held.ref->text.get ( ), error.ref->text.get ( ) );
+
+		if ( m.thrown.type == kind::ERROR && m.thrown.ref != error.ref ) {
+			for ( int32_t i = 0; i < m.thrown.ref->keys.count ( ); i++ )
+				if ( m.thrown.ref->keys [ i ].type == kind::TEXT && map_find_text ( *error.ref, m.thrown.ref->keys [ i ].ref->text.get ( ) ? m.thrown.ref->keys [ i ].ref->text.get ( ) : "" ) < 0 )
+					map_put ( *error.ref, m.thrown.ref->keys [ i ], m.thrown.ref->items [ i ] );
+
+			m.thrown = error;
+		}
 
 		return false;
 	}
@@ -189,6 +229,21 @@ bool script::vm_recover ( machine& m ) {
 
 	m.stack.resize ( caught.stack );
 	m.stack.push ( m.thrown );
+
+	if ( m.dialect == style::PYTHON ) {
+		handled_entry entry;
+
+		entry.error = m.thrown;
+		entry.frames = m.frames.count ( );
+		entry.base = m.frames.back ( ).base;
+		entry.proto = m.frames.back ( ).proto;
+
+		if ( m.handled.count ( ) >= 64 )
+			m.handled.remove_at ( 0 );
+
+		m.handled.push ( entry );
+	}
+
 	m.frames.back ( ).pc = caught.target;
 	m.failed = false;
 	m.error.clear ( );
@@ -1178,6 +1233,17 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 		out = make_list ( *m.memory );
 		out.ref->frozen = true;
 		out.ref->items.push ( make_text ( *m.memory, owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" ) );
+
+		return true;
+	}
+
+	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "__class__" ) )
+		return py_call_value ( m, py_native ( *m.memory, py::TYPE, "type" ), &owner, 1, out );
+
+	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "__traceback__" ) ) {
+		int32_t at = map_find_text ( *owner.ref, "\x01#frames" );
+
+		out = at >= 0 ? owner.ref->items [ at ] : make_none ( );
 
 		return true;
 	}

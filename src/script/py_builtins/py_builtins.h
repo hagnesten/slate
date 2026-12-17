@@ -197,6 +197,8 @@ namespace script {
 		BLANK_INSTANCE,
 		FILE_READ,
 		FILE_WRITE,
+		FRAMES,
+		HANDLED,
 		FILE_EXISTS,
 		MT_SEED,
 		MT_BITS,

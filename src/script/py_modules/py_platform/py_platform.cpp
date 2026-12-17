@@ -199,27 +199,191 @@ def __load_ntpath():
         raise TypeError("expected str, bytes or os.PathLike object, not " + type(p).__name__)
     def normcase(s):
         return _text(s).replace("/", "\\").lower()
-    def splitdrive(p):
+    def splitroot(p):
         p = _text(p)
-        if len(p) >= 2:
-            normp = p.replace("/", "\\")
-            if normp[0:2] == "\\\\" and normp[2:3] != "\\":
-                index = normp.find("\\", 2)
+        normp = p.replace("/", "\\")
+        if normp[:1] == "\\":
+            if normp[1:2] == "\\":
+                start = 8 if normp[:8].upper() == "\\\\?\\UNC\\" else 2
+                index = normp.find("\\", start)
                 if index == -1:
-                    return p[:0], p
+                    return p, "", ""
                 index2 = normp.find("\\", index + 1)
-                if index2 == index + 1:
-                    return p[:0], p
                 if index2 == -1:
-                    index2 = len(p)
-                return p[:index2], p[index2:]
-            if normp[1:2] == ":":
-                return p[:2], p[2:]
-        return p[:0], p
+                    return p, "", ""
+                return p[:index2], p[index2:index2 + 1], p[index2 + 1:]
+            return "", p[:1], p[1:]
+        if normp[1:2] == ":":
+            if normp[2:3] == "\\":
+                return p[:2], p[2:3], p[3:]
+            return p[:2], "", p[2:]
+        return "", "", p
+    def splitdrive(p):
+        drive, root, tail = splitroot(p)
+        return drive, root + tail
     def isabs(s):
-        s = _text(s)
-        drive, rest = splitdrive(s)
-        return rest[:1] in ("\\", "/") and (bool(drive) or s[:2] not in ("\\\\", "//")) if not drive or ":" in drive else True
+        s = _text(s)[:3].replace("/", "\\")
+        return s.startswith("\\\\") or s.startswith(":\\", 1)
+    def relpath(path, start=None):
+        path = _text(path)
+        if not path:
+            raise ValueError("no path specified")
+        start = "." if start is None else _text(start)
+        start_drive, _, start_rest = splitroot(abspath(normpath(start)))
+        path_drive, _, path_rest = splitroot(abspath(normpath(path)))
+        if normcase(start_drive) != normcase(path_drive):
+            raise ValueError("path is on mount %r, start on mount %r" % (path_drive, start_drive))
+        start_list = start_rest.split("\\") if start_rest else []
+        path_list = path_rest.split("\\") if path_rest else []
+        same = 0
+        for first, second in zip(start_list, path_list):
+            if normcase(first) != normcase(second):
+                break
+            same += 1
+        made = [".."] * (len(start_list) - same) + path_list[same:]
+        return "\\".join(made) if made else "."
+    def commonpath(paths):
+        paths = [_text(each) for each in paths]
+        if not paths:
+            raise ValueError("commonpath() arg is an empty sequence")
+        split_paths = [splitroot(each.replace("/", "\\").lower()) for each in paths]
+        drive, root, tail = splitroot(paths[0].replace("/", "\\"))
+        if len(set(each[1] for each in split_paths)) != 1:
+            raise ValueError("Can't mix absolute and relative paths")
+        if len(set(each[0] for each in split_paths)) != 1:
+            raise ValueError("Paths don't have the same drive")
+        lists = [[part for part in each[2].split("\\") if part and part != "."] for each in split_paths]
+        common = [part for part in tail.split("\\") if part and part != "."]
+        low = min(lists)
+        high = max(lists)
+        for index, part in enumerate(low):
+            if part != high[index]:
+                common = common[:index]
+                break
+        else:
+            common = common[:len(low)]
+        return drive + root + "\\".join(common)
+    def ismount(path):
+        drive, root, rest = splitroot(abspath(_text(path)))
+        return bool(drive) and bool(root) and not rest
+    _reserved_chars = frozenset([chr(code) for code in range(32)] + ['"', "*", ":", "<", ">", "?", "|", "/", "\\"])
+    _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"] + [kind + digit for kind in ("COM", "LPT") for digit in "123456789" + chr(0xb9) + chr(0xb2) + chr(0xb3)])
+    def _isreservedname(name):
+        if name[-1:] in (".", " "):
+            return name not in (".", "..")
+        if _reserved_chars.intersection(name):
+            return True
+        return name.partition(".")[0].rstrip(" ").upper() in _reserved_names
+    def isreserved(path):
+        path = splitroot(_text(path))[2].replace("/", "\\")
+        return any(_isreservedname(name) for name in reversed(path.split("\\")))
+    def _variable(name):
+        found = __system__(9)
+        if name in found:
+            return found[name]
+        for key in found:
+            if key.upper() == name.upper():
+                return found[key]
+        raise KeyError(name)
+    def expanduser(path):
+        path = _text(path)
+        if not path.startswith("~"):
+            return path
+        index = 1
+        while index < len(path) and path[index] not in "\\/":
+            index += 1
+        try:
+            home = _variable("USERPROFILE")
+        except KeyError:
+            try:
+                home = join(_variable("HOMEDRIVE") if "HOMEDRIVE" in [key.upper() for key in __system__(9)] else "", _variable("HOMEPATH"))
+            except KeyError:
+                return path
+        if index != 1:
+            wanted = path[1:index]
+            try:
+                current = _variable("USERNAME")
+            except KeyError:
+                current = None
+            if wanted != current:
+                if current != basename(home):
+                    return path
+                home = join(dirname(home), wanted)
+        return home + path[index:]
+    def expandvars(path):
+        path = _text(path)
+        if "$" not in path and "%" not in path:
+            return path
+        varchars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-"
+        made = ""
+        index = 0
+        size = len(path)
+        while index < size:
+            letter = path[index:index + 1]
+            if letter == "'":
+                path = path[index + 1:]
+                size = len(path)
+                found = path.find(letter)
+                if found >= 0:
+                    index = found
+                    made += letter + path[:index + 1]
+                else:
+                    made += letter + path
+                    index = size - 1
+            elif letter == "%":
+                if path[index + 1:index + 2] == "%":
+                    made += letter
+                    index += 1
+                else:
+                    path = path[index + 1:]
+                    size = len(path)
+                    found = path.find("%")
+                    if found < 0:
+                        made += "%" + path
+                        index = size - 1
+                    else:
+                        index = found
+                        name = path[:index]
+                        try:
+                            made += _variable(name)
+                        except KeyError:
+                            made += "%" + name + "%"
+            elif letter == "$":
+                if path[index + 1:index + 2] == "$":
+                    made += letter
+                    index += 1
+                elif path[index + 1:index + 2] == "{":
+                    path = path[index + 2:]
+                    size = len(path)
+                    found = path.find("}")
+                    if found < 0:
+                        made += "${" + path
+                        index = size - 1
+                    else:
+                        index = found
+                        name = path[:index]
+                        try:
+                            made += _variable(name)
+                        except KeyError:
+                            made += "${" + name + "}"
+                else:
+                    name = ""
+                    index += 1
+                    letter = path[index:index + 1]
+                    while letter and letter in varchars:
+                        name += letter
+                        index += 1
+                        letter = path[index:index + 1]
+                    try:
+                        made += _variable(name)
+                    except KeyError:
+                        made += "$" + name
+                    if letter:
+                        index -= 1
+            else:
+                made += letter
+            index += 1
+        return made
     def join(path, *paths):
         path = _text(path)
         result_drive, result_path = splitdrive(path)
@@ -296,7 +460,7 @@ def __load_ntpath():
         if not isabs(path):
             path = join(__system__(0), path)
         return normpath(path)
-    return __pymodule__("ntpath", sep="\\", altsep="/", curdir=".", pardir="..", extsep=".", pathsep=";", defpath=".;C:\\bin", devnull="nul", normcase=normcase, splitdrive=splitdrive, isabs=isabs, join=join, split=split, splitext=splitext, basename=basename, dirname=dirname, normpath=normpath, abspath=abspath, realpath=abspath, relpath=_posix.relpath, commonprefix=_posix.commonprefix, expanduser=_posix.expanduser, expandvars=_posix.expandvars, exists=_posix.exists, lexists=_posix.lexists, isdir=_posix.isdir, isfile=_posix.isfile, islink=_posix.islink, getsize=_posix.getsize, getatime=_posix.getatime, getmtime=_posix.getmtime, getctime=_posix.getctime, samefile=_posix.samefile)
+    return __pymodule__("ntpath", sep="\\", altsep="/", curdir=".", pardir="..", extsep=".", pathsep=";", defpath=".;C:\\bin", devnull="nul", normcase=normcase, splitdrive=splitdrive, splitroot=splitroot, isabs=isabs, join=join, split=split, splitext=splitext, basename=basename, dirname=dirname, normpath=normpath, abspath=abspath, realpath=abspath, relpath=relpath, commonpath=commonpath, ismount=ismount, isreserved=isreserved, commonprefix=_posix.commonprefix, expanduser=expanduser, expandvars=expandvars, exists=_posix.exists, lexists=_posix.lexists, isdir=_posix.isdir, isfile=_posix.isfile, islink=_posix.islink, getsize=_posix.getsize, getatime=_posix.getatime, getmtime=_posix.getmtime, getctime=_posix.getctime, samefile=_posix.samefile)
 
 __module_ntpath = __load_ntpath()
 )py";
@@ -439,7 +603,69 @@ def __load_os():
         return name.decode("utf-8") if isinstance(name, bytes) else name
     def access(p, mode):
         return path.exists(p)
-    return __pymodule__("os", name="nt" if windows else "posix", path=path, sep=path.sep, altsep=path.altsep, curdir=".", pardir="..", extsep=".", pathsep=path.pathsep, linesep="\r\n" if windows else "\n", devnull=path.devnull, defpath=path.defpath, SEEK_SET=0, SEEK_CUR=1, SEEK_END=2, F_OK=0, R_OK=4, W_OK=2, X_OK=1, error=OSError, stat_result=stat_result, DirEntry=DirEntry, fspath=fspath, getcwd=getcwd, chdir=chdir, listdir=listdir, scandir=scandir, stat=stat, lstat=lstat, mkdir=mkdir, makedirs=makedirs, rmdir=rmdir, removedirs=removedirs, remove=remove, unlink=remove, rename=rename, replace=replace, walk=walk, environ=environ, getenv=getenv, putenv=putenv, unsetenv=unsetenv, getpid=getpid, urandom=urandom, cpu_count=cpu_count, fsencode=fsencode, fsdecode=fsdecode, access=access)
+    O_RDONLY = 0
+    O_WRONLY = 1
+    O_RDWR = 2
+    O_APPEND = 8 if windows else 1024
+    O_CREAT = 256 if windows else 64
+    O_EXCL = 1024 if windows else 128
+    O_TRUNC = 512
+    _fd_next = [3]
+    def _open_fd(file, flags, mode=0o777, *, dir_fd=None):
+        name = fspath(file)
+        exists = path.exists(name)
+        if flags & O_CREAT and flags & O_EXCL and exists:
+            raise FileExistsError(17, "File exists", name)
+        if not exists and not flags & O_CREAT:
+            raise FileNotFoundError(2, "No such file or directory", name)
+        if not exists or flags & O_TRUNC:
+            __file_write__(name, b"", False)
+        fd = _fd_next[0]
+        _fd_next[0] += 1
+        __fd_table[fd] = [name, 0, flags]
+        return fd
+    def _fd_entry(fd):
+        if fd not in __fd_table:
+            raise OSError(9, "Bad file descriptor")
+        return __fd_table[fd]
+    def close(fd):
+        _fd_entry(fd)
+        del __fd_table[fd]
+    def write(fd, data):
+        entry = _fd_entry(fd)
+        if entry[2] & 3 == O_RDONLY:
+            raise OSError(9, "Bad file descriptor")
+        data = bytes(data)
+        __file_write__(entry[0], data, True)
+        entry[1] += len(data)
+        return len(data)
+    def read(fd, n):
+        entry = _fd_entry(fd)
+        part = __file_read__(entry[0], True)[entry[1]:entry[1] + n]
+        entry[1] += len(part)
+        return part
+    def lseek(fd, position, how):
+        entry = _fd_entry(fd)
+        size = len(__file_read__(entry[0], True))
+        entry[1] = position if how == 0 else entry[1] + position if how == 1 else size + position
+        return entry[1]
+    def fdopen(fd, mode="r", *args, **kwargs):
+        _fd_entry(fd)
+        return open(fd, mode, *args, **kwargs)
+    class terminal_size(tuple):
+        def __new__(cls, sequence):
+            return tuple.__new__(cls, tuple(sequence))
+        @property
+        def columns(self):
+            return self[0]
+        @property
+        def lines(self):
+            return self[1]
+        def __repr__(self):
+            return "os.terminal_size(columns=%d, lines=%d)" % (self[0], self[1])
+    def get_terminal_size(fd=1):
+        raise OSError(25, "Inappropriate ioctl for device")
+    return __pymodule__("os", O_RDONLY=O_RDONLY, O_WRONLY=O_WRONLY, O_RDWR=O_RDWR, O_APPEND=O_APPEND, O_CREAT=O_CREAT, O_EXCL=O_EXCL, O_TRUNC=O_TRUNC, open=_open_fd, close=close, read=read, write=write, lseek=lseek, fdopen=fdopen, terminal_size=terminal_size, get_terminal_size=get_terminal_size, name="nt" if windows else "posix", path=path, sep=path.sep, altsep=path.altsep, curdir=".", pardir="..", extsep=".", pathsep=path.pathsep, linesep="\r\n" if windows else "\n", devnull=path.devnull, defpath=path.defpath, SEEK_SET=0, SEEK_CUR=1, SEEK_END=2, F_OK=0, R_OK=4, W_OK=2, X_OK=1, error=OSError, stat_result=stat_result, DirEntry=DirEntry, fspath=fspath, getcwd=getcwd, chdir=chdir, listdir=listdir, scandir=scandir, stat=stat, lstat=lstat, mkdir=mkdir, makedirs=makedirs, rmdir=rmdir, removedirs=removedirs, remove=remove, unlink=remove, rename=rename, replace=replace, walk=walk, environ=environ, getenv=getenv, putenv=putenv, unsetenv=unsetenv, getpid=getpid, urandom=urandom, cpu_count=cpu_count, fsencode=fsencode, fsdecode=fsdecode, access=access)
 
 __module_os = __load_os()
 __module_os_path = __module_os.path
@@ -502,8 +728,15 @@ def __load_sys():
         return "utf-8"
     def getfilesystemencoding():
         return "utf-8"
+    def exception():
+        return __handled__()
+    def exc_info():
+        error = __handled__()
+        if error is None:
+            return (None, None, None)
+        return (type(error), error, getattr(error, "__traceback__", None))
     platform = __system__(16)
-    return __pymodule__("sys", platform=platform, version="3.14.0 (Slate)", version_info=_version_info(), hexversion=0x030E00F0, implementation=__pymodule__("implementation", name="slate", cache_tag=None), argv=[""], path=[], modules={}, maxsize=9223372036854775807, maxunicode=1114111, byteorder="little", executable="", prefix="", float_info=_float_info(), stdout=_Stream("<stdout>"), stderr=_Stream("<stderr>"), exit=exit, getrecursionlimit=getrecursionlimit, setrecursionlimit=setrecursionlimit, intern=intern, getdefaultencoding=getdefaultencoding, getfilesystemencoding=getfilesystemencoding)
+    return __pymodule__("sys", exception=exception, exc_info=exc_info, platform=platform, version="3.14.0 (Slate)", version_info=_version_info(), hexversion=0x030E00F0, implementation=__pymodule__("implementation", name="slate", cache_tag=None), argv=[""], path=[], modules={}, maxsize=9223372036854775807, maxunicode=1114111, byteorder="little", executable="", prefix="", float_info=_float_info(), stdout=_Stream("<stdout>"), stderr=_Stream("<stderr>"), exit=exit, getrecursionlimit=getrecursionlimit, setrecursionlimit=setrecursionlimit, intern=intern, getdefaultencoding=getdefaultencoding, getfilesystemencoding=getfilesystemencoding)
 
 __module_sys = __load_sys()
 )py";

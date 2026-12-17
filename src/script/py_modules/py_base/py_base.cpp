@@ -51,6 +51,7 @@ def iter(thing, sentinel=__iter_missing):
 class __TextFile:
     def __init__(self, path, mode, binary=False, encoding=None, errors=None, newline=None):
         self.name = path
+        self._path = path
         self.mode = mode
         self.closed = False
         self._binary = binary
@@ -58,7 +59,11 @@ class __TextFile:
         self._errors = errors or "strict"
         self._text = b"" if binary else ""
         self._at = 0
-        if "r" in mode or "+" in mode:
+        if "x" in mode and __file_exists__(path):
+            raise FileExistsError("[Errno 17] File exists: '" + path + "'")
+        if "w" in mode or "x" in mode:
+            __file_write__(path, "", False)
+        elif "r" in mode or ("+" in mode and __file_exists__(path)):
             data = __file_read__(path, True)
             if binary:
                 self._text = data
@@ -67,10 +72,8 @@ class __TextFile:
                 if newline is None:
                     text = text.replace("\r\n", "\n").replace("\r", "\n")
                 self._text = text
-        if "x" in mode and __file_exists__(path):
-            raise FileExistsError("[Errno 17] File exists: '" + path + "'")
-        if "w" in mode or "x" in mode:
-            __file_write__(path, "", False)
+            if "a" in mode:
+                self._at = len(self._text)
     def _check(self):
         if self.closed:
             raise ValueError("I/O operation on closed file.")
@@ -107,7 +110,10 @@ class __TextFile:
             raise TypeError("write() argument must be str, not " + type(text).__name__)
         if "r" in self.mode and "+" not in self.mode:
             raise UnsupportedOperation("not writable")
-        __file_write__(self.name, bytes(text) if self._binary else text.encode(self._encoding, self._errors), True)
+        __file_write__(self._path, bytes(text) if self._binary else text.encode(self._encoding, self._errors), True)
+        if "+" in self.mode:
+            self._text = self._text + (bytes(text) if self._binary else text)
+            self._at = len(self._text)
         return len(text)
     def writelines(self, lines):
         for line in lines:
@@ -243,8 +249,16 @@ def __union__(left, right):
         return parts[0]
     return __UnionType(tuple(parts))
 
-def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None):
+__fd_table = {}
+
+def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None):
     if "b" in mode and encoding is not None:
         raise ValueError("binary mode doesn't take an encoding argument")
+    if isinstance(file, int) and not isinstance(file, bool):
+        if file not in __fd_table:
+            raise OSError("[Errno 9] Bad file descriptor")
+        made = __TextFile(__fd_table[file][0], mode.replace("w", "a").replace("x", "a"), "b" in mode, encoding, errors, newline)
+        made.name = file
+        return made
     return __TextFile(str(file), mode, "b" in mode, encoding, errors, newline)
 )py";

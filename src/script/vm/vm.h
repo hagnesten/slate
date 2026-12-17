@@ -30,6 +30,13 @@ namespace script {
 		int32_t target = 0;
 	};
 
+	struct handled_entry {
+		value error;
+		int32_t frames = 0;
+		int32_t base = 0;
+		int32_t proto = 0;
+	};
+
 	struct machine {
 		program* code = nullptr;
 		heap* memory = nullptr;
@@ -49,6 +56,7 @@ namespace script {
 		bool named_native = false;
 		uint64_t seed = 0x2545f4914f6cdd1dull;
 		value thrown;
+		base::list < handled_entry > handled;
 		value last;
 		bool jit = false;
 		bool skip_meta = false;
@@ -60,7 +68,7 @@ namespace script {
 
 	constexpr int32_t stack_limit = 1000000;
 
-	constexpr int32_t error_type_count = 48;
+	constexpr int32_t error_type_count = 68;
 
 	extern const char* const error_types [ error_type_count ];
 
@@ -71,6 +79,8 @@ namespace script {
 	void vm_locate ( machine& m, base::writer& out );
 
 	bool vm_raise ( machine& m, const char* type, const char* message );
+
+	void vm_keep_frames ( machine& m, const value& error );
 
 	bool vm_fatal ( machine& m, const char* message );
 

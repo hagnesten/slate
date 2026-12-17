@@ -705,6 +705,32 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 
 			return true;
 		}
+		case py::FRAMES: {
+			value holder;
+
+			holder.type = kind::ERROR;
+			holder.ref = heap_new ( *m.memory, kind::ERROR );
+			vm_keep_frames ( m, holder );
+			out = map_get ( *holder.ref, "\x01#frames" );
+
+			return true;
+		}
+		case py::HANDLED:
+			out = make_none ( );
+
+			while ( !m.handled.empty ( ) ) {
+				const handled_entry& entry = m.handled.back ( );
+
+				if ( entry.frames <= m.frames.count ( ) && m.frames [ entry.frames - 1 ].base == entry.base && m.frames [ entry.frames - 1 ].proto == entry.proto ) {
+					out = entry.error;
+
+					break;
+				}
+
+				m.handled.pop ( );
+			}
+
+			return true;
 		case py::BLANK_INSTANCE:
 			if ( given.count != 1 || first.type != kind::CLASS )
 				return vm_raise ( m, "TypeError", "a class is needed" );
