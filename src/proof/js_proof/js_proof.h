@@ -24,4 +24,6 @@ namespace proof {
 	bool javascript_runs_symbols_and_private_members ( );
 
 	bool javascript_runs_the_standard_library ( );
+
+	bool javascript_counts_utf16_units ( );
 }

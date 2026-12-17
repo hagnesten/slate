@@ -1552,6 +1552,9 @@
     <Filter Include="src\script\js_regex">
       <UniqueIdentifier>{431F2CBD-12FD-4048-BDFE-CEBB2798FD03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\js_units">
+      <UniqueIdentifier>{6A1D2E7B-3C4F-4B8A-9E21-5D7C0F3A8B14}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_bigint">
       <UniqueIdentifier>{38DE41D6-257B-4757-A6E2-6675B00D52EC}</UniqueIdentifier>
     </Filter>
@@ -3176,6 +3179,9 @@
     </ClCompile>
     <ClCompile Include="src\script\js_regex\js_regex.cpp">
       <Filter>src\script\js_regex</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\js_units\js_units.cpp">
+      <Filter>src\script\js_units</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_bigint\py_bigint.cpp">
       <Filter>src\script\py_bigint</Filter>
@@ -4907,6 +4913,9 @@
     </ClInclude>
     <ClInclude Include="src\script\js_regex\js_regex.h">
       <Filter>src\script\js_regex</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\js_units\js_units.h">
+      <Filter>src\script\js_units</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_bigint\py_bigint.h">
       <Filter>src\script\py_bigint</Filter>

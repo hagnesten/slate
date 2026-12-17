@@ -107,6 +107,28 @@ bool proof::javascript_runs_generators ( ) {
 	return ok;
 }
 
+bool proof::javascript_counts_utf16_units ( ) {
+	comp::project_reset ( );
+
+	bool ok = true;
+	base::writer source;
+	base::writer expected;
+
+	source.add ( "const smile = String.fromCodePoint(0x1F600);\nconst s = 'h\\xe9llo ' + smile + '!';\n" );
+	source.add ( "console.log(s.length, s[1], s.charCodeAt(1), s.charCodeAt(6), s.charCodeAt(7), s.codePointAt(6), s.codePointAt(7), s.slice(6), s.slice(1, 3), s.indexOf('o'), s.lastIndexOf('l'), s.at(-1));\n" );
+	source.add ( "console.log([...s].length, Array.from('a' + smile + 'b'), ('a' + smile + 'b').split(''), smile.length, '\\xdc'.toLowerCase(), 'stra\\xdfe'.toUpperCase(), '\\xc7A'.toLowerCase(), '\\xe9'.toUpperCase());\n" );
+	source.add ( "const space = String.fromCharCode(0x3000);\nconsole.log((' \\xa0x' + space + ' ').trim().length, 'abc'.padStart(6, '\\xe9'), '\\xe9'.padEnd(3, smile).length, 'h\\xe9llo'.substring(1, 3), 'h\\xe9llo'.includes('ll', 3), 'h\\xe9llo'.startsWith('ll', 2), 'h\\xe9llo'.endsWith('\\xe9', 2));\n" );
+	source.add ( "console.log('caf\\xe9 cr\\xe8me'.replace(/\\xe8/, 'e'), 'na\\xefve'.search(/v/), /\\xe9(.)/.exec('a\\xe9b').index, 'a\\xe9b\\xe9'.replace(/\\xe9/g, (m, at) => at), 'x \\xe9 y'.replace('\\xe9', '[$&]'), 'ab'.replace('b', '$$'));\n" );
+	source.add ( "const re = /\\xe9/g;\nre.exec('\\xe9\\xe9');\nconsole.log(re.lastIndex, [...'\\xe9x'.matchAll(/./g)].map((m) => m.index).join());\nfor (const c of 'a' + smile) console.log(c, c.length);" );
+	expected.add ( "9 \xc3\xa9 233 55357 56832 128512 56832 \xf0\x9f\x98\x80! \xc3\xa9l 4 3 !\n" );
+	expected.add ( "8 [ 'a', '\xf0\x9f\x98\x80', 'b' ] [ 'a', '\\" "ud83d', '\\" "ude00', 'b' ] 2 \xc3\xbc STRASSE \xc3\xa7" "a \xc3\x89\n" );
+	expected.add ( "1 \xc3\xa9\xc3\xa9\xc3\xa9" "abc 3 \xc3\xa9l false true true\n" );
+	expected.add ( "caf\xc3\xa9 creme 3 1 a1b3 x [\xc3\xa9] y a$\n1 0,1\na 1\n\xf0\x9f\x98\x80 2\n" );
+	ok = js_gives ( source.get ( ), expected.get ( ) ) && ok;
+
+	return ok;
+}
+
 bool proof::javascript_runs_the_standard_library ( ) {
 	comp::project_reset ( );
 

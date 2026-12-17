@@ -2,6 +2,7 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_builtins/js_builtins.h"
+#include "script/js_units/js_units.h"
 #include "script/py_class/py_class.h"
 #include "script/py_generator/py_generator.h"
 #include "script/py_set/py_set.h"
@@ -1752,15 +1753,16 @@ bool script::vm_step ( machine& m ) {
 			}
 
 			int32_t at = static_cast < int32_t > ( index.whole );
+			int32_t used = from.type == kind::TEXT && m.dialect != style::SSC ? js_code_size ( from.ref->text.get ( ), from.ref->text.size, at ) : 1;
 
-			index.whole++;
+			index.whole += used;
 
 			if ( from.type == kind::LIST )
 				m.stack.push ( from.ref->items [ at ] );
 			else if ( from.type == kind::MAP )
 				m.stack.push ( from.ref->keys [ at ] );
 			else if ( from.type == kind::TEXT )
-				m.stack.push ( make_text ( *m.memory, from.ref->text.get ( ) + at, 1 ) );
+				m.stack.push ( make_text ( *m.memory, from.ref->text.get ( ) + at, used ) );
 			else
 				m.stack.push ( make_int ( at ) );
 
@@ -1892,8 +1894,7 @@ bool script::vm_step ( machine& m ) {
 					for ( const value& key : from.ref->keys )
 						made.ref->items.push ( key );
 				} else {
-					for ( int32_t i = 0; i < from.ref->text.size; i++ )
-						made.ref->items.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
+					js_code_points ( *m.memory, from, made.ref->items );
 				}
 
 				vm_top ( m, 0 ) = made;
@@ -1962,8 +1963,7 @@ bool script::vm_step ( machine& m ) {
 				for ( const value& each : from.ref->items )
 					into.ref->items.push ( each );
 			} else if ( from.type == kind::TEXT ) {
-				for ( int32_t i = 0; i < from.ref->text.size; i++ )
-					into.ref->items.push ( make_text ( *m.memory, from.ref->text.get ( ) + i, 1 ) );
+				js_code_points ( *m.memory, from, into.ref->items );
 			} else {
 				base::writer text;
 

@@ -1,4 +1,5 @@
 #include "script/js_regex/js_regex.h"
+#include "script/js_units/js_units.h"
 #include "base/strings/strings.h"
 
 bool script::js_is_regexp ( const value& one ) {
@@ -109,19 +110,23 @@ bool script::js_regexp_property ( machine& m, const value& re, const char* name,
 	return false;
 }
 
-int64_t script::js_regexp_last ( machine& m, const value& re ) {
+int64_t script::js_regexp_last ( machine& m, const value& re, const char* text, int32_t size ) {
 	int32_t at = map_find_text ( *re.ref, "lastIndex" );
 
 	if ( at < 0 )
 		return 0;
 
 	double place = js_number ( re.ref->items [ at ] );
+	int64_t unit = place != place || place < 0.0 ? 0 : place > 2147483647.0 ? 2147483647 : static_cast < int64_t > ( place );
 
-	return place != place || place < 0.0 ? 0 : place > 2147483647.0 ? 2147483647 : static_cast < int64_t > ( place );
+	if ( unit > js_units_in ( text, size ) )
+		return static_cast < int64_t > ( size ) + 1;
+
+	return js_unit_byte ( text, size, unit );
 }
 
-void script::js_regexp_set_last ( machine& m, const value& re, int64_t place ) {
-	map_put ( *m.memory, *re.ref, "lastIndex", make_int ( place ) );
+void script::js_regexp_set_last ( machine& m, const value& re, int64_t place, const char* text, int32_t size ) {
+	map_put ( *m.memory, *re.ref, "lastIndex", make_int ( place <= 0 ? 0 : js_byte_unit ( text, size, static_cast < int32_t > ( place ) ) ) );
 }
 
 int32_t script::js_regexp_next ( const char* text, int32_t size, int32_t at ) {
@@ -158,7 +163,7 @@ script::value script::js_match_array ( machine& m, const base::regex& re, const 
 		named = named || ( i > 0 && !re.names [ i ].empty ( ) );
 	}
 
-	map_put ( *m.memory, *extra.ref, "index", make_int ( slots [ 0 ] ) );
+	map_put ( *m.memory, *extra.ref, "index", make_int ( js_byte_unit ( text, input.ref->text.size, slots [ 0 ] ) ) );
 	map_put ( *m.memory, *extra.ref, "input", input );
 
 	if ( named ) {
@@ -190,12 +195,12 @@ bool script::js_regexp_exec ( machine& m, const value& re, const value& subject,
 	const char* text = input.ref->text.get ( ) ? input.ref->text.get ( ) : "";
 	int32_t size = input.ref->text.size;
 	bool moving = compiled.global || compiled.sticky;
-	int64_t start = moving ? js_regexp_last ( m, re ) : 0;
+	int64_t start = moving ? js_regexp_last ( m, re, text, size ) : 0;
 
 	out = make_none ( );
 
 	if ( start > size ) {
-		js_regexp_set_last ( m, re, 0 );
+		js_regexp_set_last ( m, re, 0, text, size );
 
 		return true;
 	}
@@ -205,13 +210,13 @@ bool script::js_regexp_exec ( machine& m, const value& re, const value& subject,
 
 	if ( !found ) {
 		if ( moving )
-			js_regexp_set_last ( m, re, 0 );
+			js_regexp_set_last ( m, re, 0, text, size );
 
 		return true;
 	}
 
 	if ( moving )
-		js_regexp_set_last ( m, re, slots [ 1 ] );
+		js_regexp_set_last ( m, re, slots [ 1 ], text, size );
 
 	out = js_match_array ( m, compiled, input, slots );
 
@@ -298,7 +303,7 @@ bool script::js_replace_one ( machine& m, const base::regex& re, const value& su
 		for ( const value& each : matched.ref->items )
 			given.push ( each );
 
-		given.push ( make_int ( slots [ 0 ] ) );
+		given.push ( make_int ( js_byte_unit ( text, size, slots [ 0 ] ) ) );
 		given.push ( subject );
 
 		int32_t at = map_find_text ( *matched.ref->held.ref, "groups" );
@@ -337,7 +342,7 @@ bool script::js_regexp_replace ( machine& m, const value& re, const value& subje
 	value input = js_text ( m, subject );
 	const char* text = input.ref->text.get ( ) ? input.ref->text.get ( ) : "";
 	int32_t size = input.ref->text.size;
-	int32_t at = compiled.sticky && !compiled.global ? static_cast < int32_t > ( js_regexp_last ( m, re ) ) : 0;
+	int32_t at = compiled.sticky && !compiled.global ? static_cast < int32_t > ( js_regexp_last ( m, re, text, size ) ) : 0;
 	int32_t kept = 0;
 
 	while ( at <= size ) {
@@ -365,7 +370,7 @@ bool script::js_regexp_replace ( machine& m, const value& re, const value& subje
 	made.add ( text + kept, size - kept );
 
 	if ( compiled.global )
-		js_regexp_set_last ( m, re, 0 );
+		js_regexp_set_last ( m, re, 0, text, size );
 
 	out = make_text ( *m.memory, made.size ( ) ? made.get ( ) : "", made.size ( ) );
 
@@ -492,7 +497,7 @@ bool script::js_regexp_call ( machine& m, js which, value* args, int32_t count, 
 				if ( !js_regexp_search ( m, compiled, text, size, 0, slots, found ) )
 					return false;
 
-				out = make_int ( found ? slots [ 0 ] : -1 );
+				out = make_int ( found ? js_byte_unit ( text, size, slots [ 0 ] ) : -1 );
 
 				return true;
 			}
@@ -504,7 +509,7 @@ bool script::js_regexp_call ( machine& m, js which, value* args, int32_t count, 
 				return vm_raise ( m, "TypeError", "String.prototype.matchAll called with a non-global RegExp argument" );
 
 			value made = make_list ( *m.memory );
-			int32_t at = which == js::TEXT_MATCH_ALL ? static_cast < int32_t > ( js_regexp_last ( m, re ) ) : 0;
+			int32_t at = which == js::TEXT_MATCH_ALL ? static_cast < int32_t > ( js_regexp_last ( m, re, text, size ) ) : 0;
 
 			while ( at <= size ) {
 				bool found = false;
@@ -524,7 +529,7 @@ bool script::js_regexp_call ( machine& m, js which, value* args, int32_t count, 
 			}
 
 			if ( which == js::TEXT_MATCH )
-				js_regexp_set_last ( m, re, 0 );
+				js_regexp_set_last ( m, re, 0, text, size );
 
 			out = which == js::TEXT_MATCH && made.ref->items.empty ( ) ? make_none ( ) : made;
 

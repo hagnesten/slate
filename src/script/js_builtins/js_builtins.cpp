@@ -2,6 +2,7 @@
 #include "script/builtins/builtins.h"
 #include "script/py_builtins/py_builtins.h"
 #include "script/js_regex/js_regex.h"
+#include "script/js_units/js_units.h"
 #include "script/py_generator/py_generator.h"
 #include "host/clock/clock.h"
 #include "base/strings/strings.h"
@@ -539,13 +540,15 @@ bool script::js_object_call ( machine& m, js which, value* args, int32_t count, 
 		case js::CODE_POINT: {
 			int64_t place = static_cast < int64_t > ( js_number ( second ) );
 
-			if ( first.type != kind::TEXT || place < 0 || place >= first.ref->text.size )
+			if ( first.type != kind::TEXT || place < 0 || place >= js_unit_count ( first ) )
 				return true;
 
-			uint32_t code = 0;
+			const char* bytes = first.ref->text.get ( );
+			int32_t size = first.ref->text.size;
+			int64_t high = js_unit_value ( bytes, size, place );
+			int64_t low = high >= 0xd800 && high <= 0xdbff ? js_unit_value ( bytes, size, place + 1 ) : -1;
 
-			base::next_code ( first.ref->text.get ( ) + place, code );
-			out = make_int ( code );
+			out = make_int ( low >= 0xdc00 && low <= 0xdfff ? 0x10000 + ( ( high - 0xd800 ) << 10 ) + ( low - 0xdc00 ) : high );
 			return true;
 		}
 		default:
@@ -1022,15 +1025,39 @@ void script::js_inspect_at ( machine& m, const value& one, base::writer& out, in
 		case kind::GENERATOR:
 			out.add ( "Object [Generator] {}" );
 			break;
-		case kind::TEXT:
-			if ( js_symbol ( one ) )
+		case kind::TEXT: {
+			if ( js_symbol ( one ) ) {
 				js_symbol_write ( one, out );
-			else if ( level == 0 )
+				break;
+			}
+
+			if ( level == 0 ) {
 				out.add ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", one.ref->text.size );
-			else
-				js_quote ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", out );
+				break;
+			}
+
+			base::writer quoted;
+			const char* digits = "0123456789abcdef";
+
+			js_quote ( one.ref->text.get ( ) ? one.ref->text.get ( ) : "", quoted );
+
+			const char* shown = quoted.size ( ) ? quoted.get ( ) : "";
+
+			for ( int32_t i = 0; i < quoted.size ( ); i++ ) {
+				uint8_t lead = static_cast < uint8_t > ( shown [ i ] );
+
+				if ( lead == 0xed && i + 2 < quoted.size ( ) && static_cast < uint8_t > ( shown [ i + 1 ] ) >= 0xa0 ) {
+					uint32_t code = 0xd000u | ( ( static_cast < uint32_t > ( shown [ i + 1 ] ) & 0x3fu ) << 6 ) | ( static_cast < uint32_t > ( shown [ i + 2 ] ) & 0x3fu );
+
+					out.add ( "\\u" ).letter ( digits [ ( code >> 12 ) & 15 ] ).letter ( digits [ ( code >> 8 ) & 15 ] ).letter ( digits [ ( code >> 4 ) & 15 ] ).letter ( digits [ code & 15 ] );
+					i += 2;
+				} else {
+					out.letter ( shown [ i ] );
+				}
+			}
 
 			break;
+		}
 		case kind::LIST:
 		case kind::MAP: {
 			if ( js_is_regexp ( one ) ) {
@@ -1914,16 +1941,23 @@ bool script::js_get ( machine& m, const value& owner, const value& key, value& o
 
 	if ( owner.type == kind::TEXT ) {
 		int64_t place = -1;
+		bool wide = js_wide ( owner );
 
 		if ( key.type == kind::TEXT && key.ref->text.is ( "length" ) )
-			out = make_int ( owner.ref->text.size );
+			out = make_int ( js_unit_count ( owner ) );
 		else if ( key.type == kind::INT )
 			place = key.whole;
 		else if ( key.type == kind::TEXT && !base::parse_whole ( key.ref->text.get ( ) ? key.ref->text.get ( ) : "", place ) )
 			place = -1;
 
-		if ( place >= 0 && place < owner.ref->text.size )
+		if ( place >= 0 && !wide && place < owner.ref->text.size ) {
 			out = make_text ( *m.memory, owner.ref->text.get ( ) + place, 1 );
+		} else if ( place >= 0 && wide && place < js_unit_count ( owner ) ) {
+			base::writer piece;
+
+			js_unit_slice ( owner.ref->text.get ( ), owner.ref->text.size, place, place + 1, piece );
+			out = make_text ( *m.memory, piece.get ( ), piece.size ( ) );
+		}
 
 		if ( out.type == kind::UNDEFINED && key.type == kind::TEXT && place < 0 ) {
 			value shared = js_shared_prototype ( m, owner );
@@ -2852,26 +2886,44 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 	value second = count > 2 ? args [ 2 ] : make_undefined ( );
 	base::writer made;
 
+	int32_t units = js_unit_count ( self );
+
 	switch ( which ) {
 		case js::TEXT_UPPER:
 		case js::TEXT_LOWER:
-			for ( int32_t i = 0; i < size; i++ )
-				made.letter ( which == js::TEXT_UPPER ? base::upper ( text [ i ] ) : base::lower ( text [ i ] ) );
-
+			js_case_text ( text, size, which == js::TEXT_UPPER, made );
 			break;
 		case js::TEXT_TRIM:
 		case js::TEXT_TRIM_START:
 		case js::TEXT_TRIM_END: {
 			int32_t start = 0;
 			int32_t end = size;
+			uint32_t code = 0;
 
-			if ( which != js::TEXT_TRIM_END )
-				while ( start < end && ( text [ start ] == ' ' || text [ start ] == '\t' || text [ start ] == '\n' || text [ start ] == '\r' ) )
-					start++;
+			while ( which != js::TEXT_TRIM_END && start < end ) {
+				int32_t used = js_code_size ( text, size, start );
 
-			if ( which != js::TEXT_TRIM_START )
-				while ( end > start && ( text [ end - 1 ] == ' ' || text [ end - 1 ] == '\t' || text [ end - 1 ] == '\n' || text [ end - 1 ] == '\r' ) )
-					end--;
+				base::next_code ( text + start, code );
+
+				if ( !js_space_code ( code ) )
+					break;
+
+				start += used;
+			}
+
+			while ( which != js::TEXT_TRIM_START && end > start ) {
+				int32_t back = end - 1;
+
+				while ( back > start && ( static_cast < uint8_t > ( text [ back ] ) & 0xc0 ) == 0x80 )
+					back--;
+
+				base::next_code ( text + back, code );
+
+				if ( !js_space_code ( code ) )
+					break;
+
+				end = back;
+			}
 
 			made.add ( text + start, end - start );
 			break;
@@ -2889,8 +2941,12 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 			int64_t limit = second.type == kind::UNDEFINED ? 2147483647 : static_cast < int64_t > ( js_number ( second ) );
 
 			if ( gap.ref->text.size == 0 ) {
-				for ( int32_t i = 0; i < size && out.ref->items.count ( ) < limit; i++ )
-					out.ref->items.push ( make_text ( *m.memory, text + i, 1 ) );
+				for ( int32_t i = 0; i < units && out.ref->items.count ( ) < limit; i++ ) {
+					base::writer piece;
+
+					js_unit_slice ( text, size, i, i + 1, piece );
+					out.ref->items.push ( make_text ( *m.memory, piece.get ( ), piece.size ( ) ) );
+				}
 
 				return true;
 			}
@@ -2917,43 +2973,57 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 		case js::TEXT_ENDS_WITH: {
 			value part = js_text ( m, first );
 			const char* find = part.ref->text.get ( ) ? part.ref->text.get ( ) : "";
+			int32_t length = part.ref->text.size;
+			double given = second.type == kind::UNDEFINED ? ( which == js::TEXT_LAST_INDEX_OF || which == js::TEXT_ENDS_WITH ? 1.0e308 * 10.0 : 0.0 ) : js_number ( second );
+			int64_t place = given != given ? ( which == js::TEXT_LAST_INDEX_OF ? units : 0 ) : given < 0.0 ? 0 : given > units ? units : static_cast < int64_t > ( given );
+			int32_t at = js_unit_byte ( text, size, place );
 			int32_t found = -1;
 
-			for ( int32_t i = 0; i + part.ref->text.size <= size; i++ ) {
-				if ( base::starts ( text + i, find ) ) {
-					if ( found < 0 || which == js::TEXT_LAST_INDEX_OF )
-						found = i;
+			if ( which == js::TEXT_STARTS_WITH ) {
+				out = make_bool ( at + length <= size && base::starts ( text + at, find ) );
+
+				return true;
+			}
+
+			if ( which == js::TEXT_ENDS_WITH ) {
+				out = make_bool ( at >= length && base::starts ( text + at - length, find ) );
+
+				return true;
+			}
+
+			for ( int32_t i = which == js::TEXT_LAST_INDEX_OF ? 0 : at; i + length <= size; i++ ) {
+				if ( which == js::TEXT_LAST_INDEX_OF && i > at )
+					break;
+
+				if ( base::starts ( text + i, find ) || length == 0 ) {
+					found = i;
 
 					if ( which != js::TEXT_LAST_INDEX_OF )
 						break;
 				}
 			}
 
-			if ( which == js::TEXT_STARTS_WITH )
-				out = make_bool ( base::starts ( text, find ) );
-			else if ( which == js::TEXT_ENDS_WITH )
-				out = make_bool ( base::ends ( text, find ) );
-			else if ( which == js::TEXT_INCLUDES )
+			if ( which == js::TEXT_INCLUDES )
 				out = make_bool ( found >= 0 );
 			else
-				out = make_int ( found );
+				out = make_int ( found < 0 ? -1 : js_byte_unit ( text, size, found ) );
 
 			return true;
 		}
 		case js::TEXT_SLICE: {
-			int64_t start = js_place ( first, size, 0 );
-			int64_t end = js_place ( second, size, size );
+			int64_t start = js_place ( first, units, 0 );
+			int64_t end = js_place ( second, units, units );
 
 			if ( end > start )
-				made.add ( text + start, static_cast < int32_t > ( end - start ) );
+				js_unit_slice ( text, size, start, end, made );
 
 			break;
 		}
 		case js::TEXT_SUBSTRING: {
 			double a = first.type == kind::UNDEFINED ? 0.0 : js_number ( first );
-			double b = second.type == kind::UNDEFINED ? size : js_number ( second );
-			int64_t start = a != a || a < 0.0 ? 0 : a > size ? size : static_cast < int64_t > ( a );
-			int64_t end = b != b || b < 0.0 ? 0 : b > size ? size : static_cast < int64_t > ( b );
+			double b = second.type == kind::UNDEFINED ? units : js_number ( second );
+			int64_t start = a != a || a < 0.0 ? 0 : a > units ? units : static_cast < int64_t > ( a );
+			int64_t end = b != b || b < 0.0 ? 0 : b > units ? units : static_cast < int64_t > ( b );
 
 			if ( start > end ) {
 				int64_t held = start;
@@ -2962,22 +3032,25 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 				end = held;
 			}
 
-			made.add ( text + start, static_cast < int32_t > ( end - start ) );
+			js_unit_slice ( text, size, start, end, made );
 			break;
 		}
 		case js::TEXT_CHAR_AT:
 		case js::TEXT_CHAR_CODE_AT: {
-			int64_t place = first.type == kind::UNDEFINED ? 0 : static_cast < int64_t > ( js_number ( first ) );
+			double given = first.type == kind::UNDEFINED ? 0.0 : js_number ( first );
+			int64_t place = given != given ? 0 : static_cast < int64_t > ( given < 0.0 ? -1.0 : given );
 			double zero = 0.0;
 
 			if ( which == js::TEXT_CHAR_CODE_AT ) {
-				out = place >= 0 && place < size ? make_int ( static_cast < uint8_t > ( text [ place ] ) ) : make_real ( zero / zero );
+				int64_t unit = place >= 0 && place < units ? js_unit_value ( text, size, place ) : -1;
+
+				out = unit >= 0 ? make_int ( unit ) : make_real ( zero / zero );
 
 				return true;
 			}
 
-			if ( place >= 0 && place < size )
-				made.letter ( text [ place ] );
+			if ( place >= 0 && place < units )
+				js_unit_slice ( text, size, place, place + 1, made );
 
 			break;
 		}
@@ -2994,17 +3067,38 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 					value swap;
 
 					if ( second.type == kind::FUNCTION || second.type == kind::NATIVE ) {
-						value given [ 2 ] = { part, make_int ( i ) };
+						value given [ 3 ] = { part, make_int ( js_byte_unit ( text, size, i ) ), self };
 
-						if ( !js_callback ( m, second, given, 2, swap ) )
+						if ( !js_callback ( m, second, given, 3, swap ) )
 							return false;
 
 						swap = js_text ( m, swap );
+						made.add ( swap.ref->text.get ( ) ? swap.ref->text.get ( ) : "", swap.ref->text.size );
 					} else {
 						swap = js_text ( m, second );
-					}
 
-					made.add ( swap.ref->text.get ( ) ? swap.ref->text.get ( ) : "", swap.ref->text.size );
+						const char* pattern = swap.ref->text.get ( ) ? swap.ref->text.get ( ) : "";
+
+						for ( int32_t k = 0; k < swap.ref->text.size; k++ ) {
+							char next = k + 1 < swap.ref->text.size ? pattern [ k + 1 ] : 0;
+
+							if ( pattern [ k ] != '$' || ( next != '$' && next != '&' && next != '`' && next != '\'' ) ) {
+								made.letter ( pattern [ k ] );
+								continue;
+							}
+
+							if ( next == '$' )
+								made.letter ( '$' );
+							else if ( next == '&' )
+								made.add ( find, part.ref->text.size );
+							else if ( next == '`' )
+								made.add ( text, i );
+							else
+								made.add ( text + i + part.ref->text.size, size - i - part.ref->text.size );
+
+							k++;
+						}
+					}
 
 					if ( which == js::TEXT_REPLACE )
 						done = true;
@@ -3025,11 +3119,13 @@ bool script::js_text_method ( machine& m, js which, value* args, int32_t count, 
 		case js::TEXT_PAD_END: {
 			int64_t wanted = static_cast < int64_t > ( js_number ( first ) );
 			value fill = second.type == kind::UNDEFINED ? make_text ( *m.memory, " " ) : js_text ( m, second );
+			int32_t fill_units = js_unit_count ( fill );
 			base::writer pad;
 
-			for ( int64_t i = size; i < wanted && fill.ref->text.size > 0; ) {
-				for ( int32_t k = 0; k < fill.ref->text.size && i < wanted; k++, i++ )
-					pad.letter ( fill.ref->text.get ( ) [ k ] );
+			for ( int64_t i = units; i < wanted && fill_units > 0; i += fill_units ) {
+				int64_t take = wanted - i < fill_units ? wanted - i : fill_units;
+
+				js_unit_slice ( fill.ref->text.get ( ), fill.ref->text.size, 0, take, pad );
 			}
 
 			if ( which == js::TEXT_PAD_START )
@@ -3621,8 +3717,7 @@ bool script::js_call ( machine& m, int32_t code, const char* text, value* args, 
 			if ( first.type == kind::LIST ) {
 				out.ref->items = first.ref->items;
 			} else if ( first.type == kind::TEXT ) {
-				for ( int32_t i = 0; i < first.ref->text.size; i++ )
-					out.ref->items.push ( make_text ( *m.memory, first.ref->text.get ( ) + i, 1 ) );
+				js_code_points ( *m.memory, first, out.ref->items );
 			} else if ( first.type == kind::MAP ) {
 				value length;
 

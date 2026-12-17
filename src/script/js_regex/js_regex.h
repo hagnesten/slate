@@ -20,9 +20,9 @@ namespace script {
 
 	bool js_regexp_property ( machine& m, const value& re, const char* name, value& out );
 
-	int64_t js_regexp_last ( machine& m, const value& re );
+	int64_t js_regexp_last ( machine& m, const value& re, const char* text, int32_t size );
 
-	void js_regexp_set_last ( machine& m, const value& re, int64_t place );
+	void js_regexp_set_last ( machine& m, const value& re, int64_t place, const char* text, int32_t size );
 
 	int32_t js_regexp_next ( const char* text, int32_t size, int32_t at );
 

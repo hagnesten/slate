@@ -486,6 +486,7 @@ SOURCES = \
 	src/script/js_parser/js_parser.cpp \
 	src/script/js_prelude/js_prelude.cpp \
 	src/script/js_regex/js_regex.cpp \
+	src/script/js_units/js_units.cpp \
 	src/script/py_bigint/py_bigint.cpp \
 	src/script/py_builtins/py_builtins.cpp \
 	src/script/py_class/py_class.cpp \
@@ -1065,6 +1066,7 @@ HEADERS = \
 	src/script/js_parser/js_parser.h \
 	src/script/js_prelude/js_prelude.h \
 	src/script/js_regex/js_regex.h \
+	src/script/js_units/js_units.h \
 	src/script/py_bigint/py_bigint.h \
 	src/script/py_builtins/py_builtins.h \
 	src/script/py_class/py_class.h \
