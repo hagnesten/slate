@@ -201,6 +201,15 @@ bool script::vm_throw ( machine& m, const value& error ) {
 		return false;
 	}
 
+	if ( error.type == kind::NATIVE && error.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) && m.dialect == style::PYTHON ) {
+		value made;
+
+		if ( !py_call_value ( m, error, nullptr, 0, made ) )
+			return false;
+
+		return vm_throw ( m, made );
+	}
+
 	if ( error.type == kind::NATIVE && error.ref->native == py_base + static_cast < int32_t > ( py::EXCEPTION ) )
 		return vm_raise ( m, error.ref->text.get ( ), "" );
 
@@ -502,7 +511,7 @@ bool script::vm_int_math ( machine& m, op how, int64_t a, int64_t b, value& out 
 			break;
 		case op::FLOOR_DIVIDE:
 			if ( b == 0 )
-				return vm_raise ( m, "ZeroDivisionError", "integer division or modulo by zero" );
+				return vm_raise ( m, "ZeroDivisionError", "division by zero" );
 
 			if ( a == ( -9223372036854775807ll - 1 ) && b == -1 )
 				return vm_raise ( m, "OverflowError", "int too large for 64 bits" );
@@ -515,7 +524,7 @@ bool script::vm_int_math ( machine& m, op how, int64_t a, int64_t b, value& out 
 			break;
 		case op::REMAINDER:
 			if ( b == 0 )
-				return vm_raise ( m, "ZeroDivisionError", python ? "integer modulo by zero" : "remainder by zero" );
+				return vm_raise ( m, "ZeroDivisionError", python ? "division by zero" : "remainder by zero" );
 
 			made = b == -1 ? 0 : a % b;
 
@@ -897,6 +906,12 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 		int64_t left = a.type == kind::BOOL ? ( a.flag ? 1 : 0 ) : a.whole;
 		int64_t right = b.type == kind::BOOL ? ( b.flag ? 1 : 0 ) : b.whole;
 
+		if ( python && a.type == kind::BOOL && b.type == kind::BOOL && ( how == op::BIT_AND || how == op::BIT_OR || how == op::BIT_XOR ) ) {
+			out = make_bool ( how == op::BIT_AND ? ( left & right ) != 0 : how == op::BIT_OR ? ( left | right ) != 0 : ( left ^ right ) != 0 );
+
+			return true;
+		}
+
 		return vm_int_math ( m, how, left, right, out );
 	}
 
@@ -915,19 +930,19 @@ bool script::vm_binary ( machine& m, op how, const value& a, const value& b, val
 			break;
 		case op::DIVIDE:
 			if ( right == 0.0 )
-				return vm_raise ( m, "ZeroDivisionError", python ? "float division by zero" : "division by zero" );
+				return vm_raise ( m, "ZeroDivisionError", "division by zero" );
 
 			out = make_real ( left / right );
 			break;
 		case op::FLOOR_DIVIDE:
 			if ( right == 0.0 )
-				return vm_raise ( m, "ZeroDivisionError", "float floor division by zero" );
+				return vm_raise ( m, "ZeroDivisionError", "division by zero" );
 
 			out = make_real ( base::floor_wide ( left / right ) );
 			break;
 		case op::REMAINDER: {
 			if ( right == 0.0 )
-				return vm_raise ( m, "ZeroDivisionError", python ? "float modulo" : "remainder by zero" );
+				return vm_raise ( m, "ZeroDivisionError", python ? "division by zero" : "remainder by zero" );
 
 			double rest = real_mod ( left, right );
 
@@ -1230,6 +1245,14 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 	}
 
 	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "args" ) ) {
+		int32_t kept = map_find_text ( *owner.ref, "\x01#args" );
+
+		if ( kept >= 0 ) {
+			out = owner.ref->items [ kept ];
+
+			return true;
+		}
+
 		out = make_list ( *m.memory );
 		out.ref->frozen = true;
 		out.ref->items.push ( make_text ( *m.memory, owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "" ) );
@@ -1239,6 +1262,14 @@ bool script::vm_member ( machine& m, const value& owner, const value& name, valu
 
 	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "__class__" ) )
 		return py_call_value ( m, py_native ( *m.memory, py::TYPE, "type" ), &owner, 1, out );
+
+	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && ( base::equal ( member, "__cause__" ) || base::equal ( member, "__context__" ) || base::equal ( member, "__suppress_context__" ) ) ) {
+		int32_t at = map_find_text ( *owner.ref, member );
+
+		out = at >= 0 ? owner.ref->items [ at ] : base::equal ( member, "__suppress_context__" ) ? make_bool ( false ) : make_none ( );
+
+		return true;
+	}
 
 	if ( owner.type == kind::ERROR && m.dialect == style::PYTHON && base::equal ( member, "__traceback__" ) ) {
 		int32_t at = map_find_text ( *owner.ref, "\x01#frames" );
@@ -1539,7 +1570,7 @@ bool script::vm_call ( machine& m, int32_t count, bool named, bool receiver ) {
 		return vm_fatal ( m, "the script used too much stack" );
 
 	while ( m.stack.count ( ) < base + code.locals )
-		m.stack.push ( make_none ( ) );
+		m.stack.push ( m.dialect == style::PYTHON ? vm_missing ( ) : make_none ( ) );
 
 	if ( code.arguments_slot >= 0 )
 		m.stack [ base + code.arguments_slot ] = passed;
@@ -1666,7 +1697,27 @@ bool script::vm_step ( machine& m ) {
 			break;
 		}
 		case code_op::GET_LOCAL: {
-			value copy = m.stack [ now.base + stream [ now.pc++ ] ];
+			int32_t slot = stream [ now.pc++ ];
+			value copy = m.stack [ now.base + slot ];
+
+			if ( vm_is_missing ( copy ) && m.dialect == style::PYTHON && slot < code.local_names.count ( ) ) {
+				const char* label = code.local_names [ slot ].get ( ) ? code.local_names [ slot ].get ( ) : "";
+				bool named = ( label [ 0 ] >= 'a' && label [ 0 ] <= 'z' ) || ( label [ 0 ] >= 'A' && label [ 0 ] <= 'Z' ) || ( label [ 0 ] == '_' && label [ 1 ] != '_' ) || static_cast < uint8_t > ( label [ 0 ] ) >= 0x80;
+
+				if ( named ) {
+					base::writer text;
+
+					if ( code.name.is ( "(script)" ) ) {
+						text.add ( "name '" ).add ( label ).add ( "' is not defined" );
+
+						return vm_raise ( m, "NameError", text.get ( ) );
+					}
+
+					text.add ( "cannot access local variable '" ).add ( label ).add ( "' where it is not associated with a value" );
+
+					return vm_raise ( m, "UnboundLocalError", text.get ( ) );
+				}
+			}
 
 			if ( vm_is_missing ( copy ) )
 				copy = m.dialect == style::JAVASCRIPT ? make_undefined ( ) : make_none ( );
@@ -1701,11 +1752,19 @@ bool script::vm_step ( machine& m ) {
 			const value& name = code.constants [ stream [ now.pc++ ] ];
 			int32_t at = map_find ( *m.globals, name );
 
-			if ( at >= 0 ) {
+			if ( at >= 0 && !( m.dialect == style::PYTHON && vm_is_missing ( m.globals->items [ at ] ) ) ) {
 				value copy = m.globals->items [ at ];
 
 				m.stack.push ( copy );
 				break;
+			}
+
+			if ( at >= 0 ) {
+				base::writer text;
+
+				text.add ( "name '" ).add ( name.ref->text.get ( ) ).add ( "' is not defined" );
+
+				return vm_raise ( m, "NameError", text.get ( ) );
 			}
 
 			value found = vm_native ( m, name );
@@ -2023,6 +2082,12 @@ bool script::vm_step ( machine& m ) {
 				if ( !py_attribute_set ( m, into, name.ref->text.get ( ), item ) )
 					return false;
 
+				m.stack.push ( item );
+				break;
+			}
+
+			if ( m.dialect == style::PYTHON && into.type == kind::ERROR && name.ref->text.get ( ) && name.ref->text.get ( ) [ 0 ] != '\x01' ) {
+				map_put ( *into.ref, name, item );
 				m.stack.push ( item );
 				break;
 			}
@@ -2386,7 +2451,9 @@ bool script::vm_step ( machine& m ) {
 			if ( items.ref->items.count ( ) != wanted ) {
 				base::writer text;
 
-				if ( items.ref->items.count ( ) > wanted )
+				if ( items.ref->items.count ( ) > wanted && m.dialect == style::PYTHON )
+					text.add ( "too many values to unpack (expected " ).number ( wanted ).add ( ", got " ).number ( items.ref->items.count ( ) ).add ( ")" );
+				else if ( items.ref->items.count ( ) > wanted )
 					text.add ( "too many values to unpack (expected " ).number ( wanted ).add ( ")" );
 				else
 					text.add ( "not enough values to unpack (expected " ).number ( wanted ).add ( ", got " ).number ( items.ref->items.count ( ) ).add ( ")" );

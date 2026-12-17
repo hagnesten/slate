@@ -55,7 +55,7 @@ bool script::py_big_bits ( machine& m, op how, bool a_negative, const limbs& a, 
 
 bool script::py_big_divide ( machine& m, op how, bool a_negative, const limbs& a, bool b_negative, const limbs& b, value& out ) {
 	if ( b.empty ( ) )
-		return vm_raise ( m, "ZeroDivisionError", how == op::REMAINDER ? "integer modulo by zero" : "integer division or modulo by zero" );
+		return vm_raise ( m, "ZeroDivisionError", "division by zero" );
 
 	limbs quotient;
 	limbs remainder;

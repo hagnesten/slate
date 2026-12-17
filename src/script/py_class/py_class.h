@@ -27,6 +27,8 @@ namespace script {
 
 	bool py_iter_step ( machine& m, const value& iterator, value& item, bool& done );
 
+	void py_absorb ( machine& m, int32_t depth, int32_t height, int32_t guards );
+
 	bool py_is_exception ( const value& one );
 
 	bool py_exception_matches ( const value& error, const char* wanted );

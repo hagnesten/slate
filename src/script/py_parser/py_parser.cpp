@@ -132,8 +132,22 @@ int32_t script::py_format ( parser& from, const token& part ) {
 		int32_t stop = bang >= 0 ? bang : colon >= 0 ? colon : end;
 		base::writer source;
 		parser inner;
+		int32_t trim = stop;
 
-		source.add ( text + i + 1, stop - i - 1 );
+		while ( trim > i + 1 && ( text [ trim - 1 ] == ' ' || text [ trim - 1 ] == '\t' ) )
+			trim--;
+
+		bool debug = trim > i + 2 && text [ trim - 1 ] == '=' && text [ trim - 2 ] != '=' && text [ trim - 2 ] != '!' && text [ trim - 2 ] != '<' && text [ trim - 2 ] != '>';
+
+		if ( debug ) {
+			base::writer shown;
+
+			shown.add ( text + i + 1, stop - i - 1 );
+			pieces.push ( py_text ( from, node_kind::TEXT, shown.get ( ) ) );
+			source.add ( text + i + 1, trim - i - 2 );
+		} else {
+			source.add ( text + i + 1, stop - i - 1 );
+		}
 
 		if ( !py_tokens ( source.size ( ) ? source.get ( ) : "", inner.tokens, *from.error ) ) {
 			from.failed = true;
@@ -158,17 +172,39 @@ int32_t script::py_format ( parser& from, const token& part ) {
 		}
 
 		base::writer spec;
+		char conversion = bang >= 0 ? text [ bang + 1 ] : ( debug && colon < 0 ? 'r' : 0 );
 
 		if ( colon >= 0 )
 			spec.add ( text + colon + 1, end - colon - 1 );
 
-		if ( bang >= 0 && text [ bang + 1 ] == 'r' )
+		if ( conversion == 'r' )
 			value = py_call ( from, "repr", value, -1 );
-
-		if ( colon >= 0 )
-			value = py_call ( from, "format", value, py_text ( from, node_kind::TEXT, spec.size ( ) ? spec.get ( ) : "" ) );
-		else if ( !( bang >= 0 && text [ bang + 1 ] == 'r' ) )
+		else if ( conversion == 'a' )
+			value = py_call ( from, "ascii", value, -1 );
+		else if ( conversion == 's' )
 			value = py_call ( from, "str", value, -1 );
+		else if ( conversion != 0 )
+			return py_fail ( from, "f-string: invalid conversion character: expected 's', 'r', or 'a'" );
+
+		if ( colon >= 0 ) {
+			int32_t spec_node = -1;
+
+			if ( base::find ( spec.size ( ) ? spec.get ( ) : "", "{" ) >= 0 ) {
+				token nested = part;
+
+				nested.text = base::text ( spec.get ( ) );
+				spec_node = py_format ( from, nested );
+
+				if ( from.failed )
+					return -1;
+			} else {
+				spec_node = py_text ( from, node_kind::TEXT, spec.size ( ) ? spec.get ( ) : "" );
+			}
+
+			value = py_call ( from, "format", value, spec_node );
+		} else if ( conversion == 0 ) {
+			value = py_call ( from, "str", value, -1 );
+		}
 
 		pieces.push ( value );
 		i = end;
@@ -1176,7 +1212,40 @@ int32_t script::py_lambda ( parser& from ) {
 	from.at++;
 	from.out->nodes [ made ].text = base::text ( "<lambda>" );
 
+	bool keyword_only = false;
+	bool keywords_taken = false;
+
 	while ( !from.failed && !parser_is ( from, ":" ) ) {
+		if ( keywords_taken )
+			return py_fail ( from, "arguments cannot follow var-keyword argument" );
+
+		if ( parser_take ( from, "/" ) ) {
+			if ( !parser_take ( from, "," ) )
+				break;
+
+			continue;
+		}
+
+		if ( parser_is ( from, "*" ) && parser_peek ( from, 1 ).kind == token_kind::MARK && parser_peek ( from, 1 ).text.is ( "," ) ) {
+			if ( keyword_only )
+				return py_fail ( from, "* argument may appear only once" );
+
+			keyword_only = true;
+			from.at += 2;
+			continue;
+		}
+
+		int64_t star = 0;
+
+		if ( parser_is ( from, "*" ) || parser_is ( from, "**" ) ) {
+			star = parser_is ( from, "**" ) ? 2 : 1;
+
+			if ( star == 1 && keyword_only )
+				return py_fail ( from, "* argument may appear only once" );
+
+			from.at++;
+		}
+
 		const token& name = parser_peek ( from, 0 );
 
 		if ( name.kind != token_kind::NAME || py_keyword ( name.text.get ( ) ) )
@@ -1185,7 +1254,17 @@ int32_t script::py_lambda ( parser& from ) {
 		int32_t param = parser_node ( from, node_kind::NAME );
 
 		from.out->nodes [ param ].text = name.text;
+		from.out->nodes [ param ].whole = star != 0 ? star : keyword_only ? 3 : 0;
 		from.at++;
+
+		if ( star == 1 )
+			keyword_only = true;
+
+		if ( star == 2 )
+			keywords_taken = true;
+
+		if ( parser_is ( from, "=" ) && star != 0 )
+			return py_fail ( from, "var-positional and var-keyword arguments cannot have default values" );
 
 		if ( parser_take ( from, "=" ) )
 			tree_kid ( *from.out, param, py_test ( from ) );
@@ -1247,11 +1326,27 @@ int32_t script::py_test ( parser& from ) {
 	return made;
 }
 
-int32_t script::py_tests ( parser& from ) {
-	int32_t first = py_test ( from );
+int32_t script::py_star_item ( parser& from, bool target ) {
+	if ( !parser_is ( from, "*" ) )
+		return target ? py_binary ( from, 1 ) : py_test ( from );
 
-	if ( !parser_is ( from, "," ) )
+	int32_t spread = parser_node ( from, node_kind::SPREAD );
+
+	from.at++;
+	tree_kid ( *from.out, spread, target ? py_binary ( from, 1 ) : py_or ( from ) );
+
+	return spread;
+}
+
+int32_t script::py_tests ( parser& from ) {
+	int32_t first = py_star_item ( from, false );
+
+	if ( !parser_is ( from, "," ) ) {
+		if ( from.out->nodes [ first ].kind == node_kind::SPREAD && !from.failed && !parser_is ( from, "=" ) )
+			return py_fail ( from, "can't use starred expression here" );
+
 		return first;
+	}
 
 	int32_t made = parser_node ( from, node_kind::TUPLE );
 
@@ -1261,14 +1356,14 @@ int32_t script::py_tests ( parser& from ) {
 		if ( py_end_of_line ( from ) || parser_is ( from, "=" ) || parser_is ( from, ")" ) )
 			break;
 
-		tree_kid ( *from.out, made, py_test ( from ) );
+		tree_kid ( *from.out, made, py_star_item ( from, false ) );
 	}
 
 	return made;
 }
 
 int32_t script::py_target_list ( parser& from ) {
-	int32_t first = py_binary ( from, 1 );
+	int32_t first = py_star_item ( from, true );
 
 	if ( !parser_is ( from, "," ) )
 		return first;
@@ -1281,7 +1376,7 @@ int32_t script::py_target_list ( parser& from ) {
 		if ( py_is_word ( from, "in" ) )
 			break;
 
-		tree_kid ( *from.out, made, py_binary ( from, 1 ) );
+		tree_kid ( *from.out, made, py_star_item ( from, true ) );
 	}
 
 	return made;
@@ -2329,12 +2424,14 @@ int32_t script::py_simple ( parser& from ) {
 		from.at++;
 
 		if ( !py_end_of_line ( from ) ) {
-			tree_kid ( *from.out, made, py_test ( from ) );
+			int32_t error = py_test ( from );
 
 			if ( py_is_word ( from, "from" ) ) {
 				from.at++;
-				py_test ( from );
+				error = py_call ( from, "__raise_from__", error, py_test ( from ) );
 			}
+
+			tree_kid ( *from.out, made, error );
 		}
 
 		return made;
@@ -2393,7 +2490,7 @@ int32_t script::py_simple ( parser& from ) {
 				int32_t assign = parser_node ( from, node_kind::ASSIGN );
 
 				tree_kid ( *from.out, assign, target );
-				tree_kid ( *from.out, assign, parser_node ( from, node_kind::NONE_VALUE ) );
+				tree_kid ( *from.out, assign, py_call ( from, "__pyunbound__", -1, -1 ) );
 				tree_kid ( *from.out, statement, assign );
 			} else {
 				return py_fail ( from, "cannot delete this" );

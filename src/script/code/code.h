@@ -88,6 +88,7 @@ namespace script {
 		int32_t locals = 0;
 		int32_t file = 0;
 		base::list < base::text > param_names;
+		base::list < base::text > local_names;
 		base::list < int32_t > code;
 		base::list < int32_t > lines;
 		base::list < int32_t > columns;

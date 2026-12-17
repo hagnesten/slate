@@ -3,6 +3,7 @@
 #include "script/py_number_methods/py_number_methods.h"
 #include "script/py_builtin_base/py_builtin_base.h"
 #include "script/py_meta/py_meta.h"
+#include "script/py_extras/py_extras.h"
 #include "base/strings/strings.h"
 
 bool script::py_class_make ( machine& m, const value* args, int32_t count, value& out ) {
@@ -450,6 +451,13 @@ bool script::py_iter_step ( machine& m, const value& iterator, value& item, bool
 	if ( m.fatal || !py_stop_iteration ( m.thrown ) )
 		return false;
 
+	py_absorb ( m, depth, height, guards );
+	done = true;
+
+	return true;
+}
+
+void script::py_absorb ( machine& m, int32_t depth, int32_t height, int32_t guards ) {
 	while ( m.handlers.count ( ) > guards )
 		m.handlers.pop ( );
 
@@ -462,9 +470,6 @@ bool script::py_iter_step ( machine& m, const value& iterator, value& item, bool
 	m.failed = false;
 	m.error.clear ( );
 	m.thrown = make_none ( );
-	done = true;
-
-	return true;
 }
 
 script::value script::py_bind ( machine& m, const value& function, const value& self ) {
@@ -740,8 +745,29 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 		if ( !proxy && py_payload ( owner, payload ) )
 			return py_attribute ( m, payload, name, out, found );
 
-		if ( !proxy )
+		if ( !proxy ) {
+			value hook;
+
+			if ( py_is_exception ( owner ) && ( base::equal ( name, "__cause__" ) || base::equal ( name, "__context__" ) || base::equal ( name, "__traceback__" ) || base::equal ( name, "__suppress_context__" ) ) ) {
+				out = base::equal ( name, "__suppress_context__" ) ? make_bool ( false ) : make_none ( );
+				found = true;
+
+				return true;
+			}
+
+			int32_t length = base::length ( name );
+			bool dunder = length > 4 && name [ 0 ] == '_' && name [ 1 ] == '_' && name [ length - 1 ] == '_' && name [ length - 2 ] == '_';
+
+			if ( name [ 0 ] != '\x01' && !dunder && py_class_find ( owner.ref->held, "__getattr__", hook ) && hook.type == kind::FUNCTION ) {
+				value pair [ 2 ] = { owner, make_text ( *m.memory, name ) };
+
+				found = true;
+
+				return py_call_value ( m, hook, pair, 2, out );
+			}
+
 			return true;
+		}
 
 		bool has_payload = py_payload ( self, payload );
 		int32_t layout = self.type == kind::INSTANCE ? py_builtin_kind ( self.ref->held ) : -1;
@@ -1152,11 +1178,41 @@ bool script::py_binary_dunder ( machine& m, op how, const value& a, const value&
 			return false;
 
 		if ( !found ) {
-			base::writer text;
+			value method;
+			bool iterable = b.type == kind::INSTANCE && b.ref->role != py_role_super && ( py_class_find ( b.ref->held, "__iter__", method ) || py_class_find ( b.ref->held, "__getitem__", method ) );
 
-			text.add ( "argument of type '" ).add ( type_name_in ( b, style::PYTHON ) ).add ( "' is not iterable" );
+			if ( !iterable ) {
+				base::writer text;
 
-			return vm_raise ( m, "TypeError", text.get ( ) );
+				text.add ( "argument of type '" ).add ( type_name_in ( b, style::PYTHON ) ).add ( "' is not iterable" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			base::list < value > items;
+			bool present = false;
+
+			if ( !py_iterate ( m, b, items ) )
+				return false;
+
+			for ( int32_t i = 0; i < items.count ( ) && !present; i++ ) {
+				bool equal = false;
+
+				if ( items [ i ].type == a.type && items [ i ].ref == a.ref && a.ref ) {
+					present = true;
+					break;
+				}
+
+				if ( !py_key_equal ( m, items [ i ], a, equal ) )
+					return false;
+
+				present = equal;
+			}
+
+			handled = true;
+			out = make_bool ( present == ( how == op::IN ) );
+
+			return true;
 		}
 
 		handled = true;
@@ -1208,18 +1264,22 @@ bool script::py_has_objects ( const value& one, int32_t depth ) {
 	if ( one.type == kind::INSTANCE || one.type == kind::CLASS )
 		return true;
 
-	if ( depth > 50 || ( one.type != kind::LIST && one.type != kind::MAP ) )
+	if ( depth > 50 || ( one.type != kind::LIST && one.type != kind::MAP ) || one.ref->showing )
 		return false;
 
-	for ( const value& each : one.ref->items )
-		if ( py_has_objects ( each, depth + 1 ) )
-			return true;
+	bool found = false;
 
-	for ( const value& each : one.ref->keys )
-		if ( py_has_objects ( each, depth + 1 ) )
-			return true;
+	one.ref->showing = true;
 
-	return false;
+	for ( int32_t i = 0; i < one.ref->items.count ( ) && !found; i++ )
+		found = py_has_objects ( one.ref->items [ i ], depth + 1 );
+
+	for ( int32_t i = 0; i < one.ref->keys.count ( ) && !found; i++ )
+		found = py_has_objects ( one.ref->keys [ i ], depth + 1 );
+
+	one.ref->showing = false;
+
+	return found;
 }
 
 bool script::py_show ( machine& m, const value& one, base::writer& out, bool repr ) {
@@ -1267,17 +1327,28 @@ bool script::py_show ( machine& m, const value& one, base::writer& out, bool rep
 		return true;
 	}
 
+	if ( ( one.type == kind::LIST || one.type == kind::MAP ) && one.ref->showing ) {
+		out.add ( one.type == kind::LIST ? ( one.ref->frozen ? "(...)" : "[...]" ) : value_is_set ( one ) ? "set(...)" : "{...}" );
+
+		return true;
+	}
+
 	if ( one.type == kind::LIST ) {
 		out.add ( one.ref->frozen ? "(" : "[" );
+		one.ref->showing = true;
 
 		for ( int32_t i = 0; i < one.ref->items.count ( ); i++ ) {
 			if ( i > 0 )
 				out.add ( ", " );
 
-			if ( !py_show ( m, one.ref->items [ i ], out, true ) )
+			if ( !py_show ( m, one.ref->items [ i ], out, true ) ) {
+				one.ref->showing = false;
+
 				return false;
+			}
 		}
 
+		one.ref->showing = false;
 		out.add ( one.ref->frozen && one.ref->items.count ( ) == 1 ? ",)" : one.ref->frozen ? ")" : "]" );
 
 		return true;
@@ -1285,15 +1356,20 @@ bool script::py_show ( machine& m, const value& one, base::writer& out, bool rep
 
 	if ( value_is_set ( one ) ) {
 		write_set_open ( one, out );
+		one.ref->showing = true;
 
 		for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
 			if ( i > 0 )
 				out.add ( ", " );
 
-			if ( !py_show ( m, one.ref->keys [ i ], out, true ) )
+			if ( !py_show ( m, one.ref->keys [ i ], out, true ) ) {
+				one.ref->showing = false;
+
 				return false;
+			}
 		}
 
+		one.ref->showing = false;
 		write_set_close ( one, out );
 
 		return true;
@@ -1301,20 +1377,20 @@ bool script::py_show ( machine& m, const value& one, base::writer& out, bool rep
 
 	if ( one.type == kind::MAP ) {
 		out.add ( "{" );
+		one.ref->showing = true;
 
 		for ( int32_t i = 0; i < one.ref->keys.count ( ); i++ ) {
 			if ( i > 0 )
 				out.add ( ", " );
 
-			if ( !py_show ( m, one.ref->keys [ i ], out, true ) )
-				return false;
+			if ( !py_show ( m, one.ref->keys [ i ], out, true ) || ( out.add ( ": " ), false ) || !py_show ( m, one.ref->items [ i ], out, true ) ) {
+				one.ref->showing = false;
 
-			out.add ( ": " );
-
-			if ( !py_show ( m, one.ref->items [ i ], out, true ) )
 				return false;
+			}
 		}
 
+		one.ref->showing = false;
 		out.add ( "}" );
 
 		return true;

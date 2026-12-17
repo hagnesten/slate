@@ -715,6 +715,51 @@ bool script::py_extra_call ( machine& m, py which, py_args& given, value& out ) 
 
 			return true;
 		}
+		case py::UNPACK_STAR: {
+			if ( given.count != 3 || given.items [ 1 ].type != kind::INT || given.items [ 2 ].type != kind::INT )
+				return vm_raise ( m, "TypeError", "__unpack_star__ needs a value and two counts" );
+
+			base::list < value > items;
+
+			if ( first.type == kind::INT || first.type == kind::REAL || first.type == kind::NONE || first.type == kind::BOOL || first.type == kind::BIG ) {
+				base::writer text;
+
+				text.add ( "cannot unpack non-iterable " ).add ( type_name_in ( first, style::PYTHON ) ).add ( " object" );
+
+				return vm_raise ( m, "TypeError", text.get ( ) );
+			}
+
+			if ( !py_iterate ( m, first, items ) )
+				return false;
+
+			int32_t before = static_cast < int32_t > ( given.items [ 1 ].whole );
+			int32_t after = static_cast < int32_t > ( given.items [ 2 ].whole );
+
+			if ( items.count ( ) < before + after ) {
+				base::writer text;
+
+				text.add ( "not enough values to unpack (expected at least " ).number ( before + after ).add ( ", got " ).number ( items.count ( ) ).add ( ")" );
+
+				return vm_raise ( m, "ValueError", text.get ( ) );
+			}
+
+			value middle = make_list ( *m.memory );
+
+			out = make_list ( *m.memory );
+
+			for ( int32_t i = 0; i < before; i++ )
+				out.ref->items.push ( items [ i ] );
+
+			for ( int32_t i = before; i < items.count ( ) - after; i++ )
+				middle.ref->items.push ( items [ i ] );
+
+			out.ref->items.push ( middle );
+
+			for ( int32_t i = items.count ( ) - after; i < items.count ( ); i++ )
+				out.ref->items.push ( items [ i ] );
+
+			return true;
+		}
 		case py::HANDLED:
 			out = make_none ( );
 

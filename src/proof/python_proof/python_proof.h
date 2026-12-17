@@ -57,6 +57,8 @@ namespace proof {
 
 	bool python_runs_logging_and_diffs ( );
 
+	bool python_runs_core_fixes ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

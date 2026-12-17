@@ -25,7 +25,7 @@
 #include "base/strings/strings.h"
 #include "base/math/math.h"
 
-const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__frames__", "__handled__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "Ellipsis", "__pyannotate__", "__pyannotated__", "next", "__new__", "__dunder__", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
+const char* const script::py_names [ static_cast < int32_t > ( py::COUNT ) ] = { "print", "len", "range", "str", "int", "float", "bool", "list", "dict", "tuple", "abs", "min", "max", "sum", "sorted", "reversed", "enumerate", "zip", "any", "all", "round", "repr", "map", "filter", "chr", "ord", "isinstance", "pow", "divmod", "Exception", "append", "extend", "insert", "pop", "remove", "index", "count", "sort", "reverse", "clear", "copy", "upper", "lower", "strip", "lstrip", "rstrip", "split", "join", "replace", "startswith", "endswith", "find", "count", "format", "title", "capitalize", "isdigit", "isalpha", "zfill", "center", "ljust", "rjust", "partition", "rpartition", "splitlines", "rsplit", "rfind", "index", "rindex", "swapcase", "casefold", "expandtabs", "removeprefix", "removesuffix", "isupper", "islower", "isspace", "isalnum", "isnumeric", "isdecimal", "isidentifier", "isprintable", "istitle", "isascii", "format_map", "translate", "maketrans", "keys", "values", "items", "get", "update", "pop", "setdefault", "clear", "copy", "popitem", "fromkeys", "sqrt", "floor", "ceil", "sin", "cos", "tan", "atan2", "log", "exp", "pow", "fabs", "radians", "degrees", "hypot", "isclose", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "log2", "log10", "log1p", "expm1", "exp2", "cbrt", "trunc", "factorial", "gcd", "lcm", "comb", "perm", "prod", "isqrt", "copysign", "fmod", "modf", "frexp", "ldexp", "fsum", "isfinite", "isinf", "isnan", "dist", "erf", "erfc", "gamma", "lgamma", "remainder", "nextafter", "ulp", "sumprod", "fma", "dumps", "loads", "project", "format", "__slice__", "__delete__", "type", "hasattr", "getattr", "setattr", "staticmethod", "classmethod", "property", "__pyclass__", "__pysuper__", "__pyunbound__", "__pynamespace__", "issubclass", "__pymodule__", "ascii", "bin", "hex", "oct", "callable", "delattr", "hash", "id", "vars", "dir", "globals", "input", "__setslice__", "__delslice__", "__blank_instance__", "__file_read__", "__file_write__", "__frames__", "__handled__", "__unpack_star__", "__file_exists__", "__mt_seed__", "__mt_bits__", "__mt_random__", "__entropy_bits__", "bytes", "bytearray", "__digest__", "__pbkdf2__", "__struct__", "__binascii__", "__system__", "__regex__", "NotImplemented", "Ellipsis", "__pyannotate__", "__pyannotated__", "next", "__new__", "__dunder__", "set", "frozenset", "add", "remove", "discard", "pop", "clear", "copy", "update", "intersection_update", "difference_update", "symmetric_difference_update", "union", "intersection", "difference", "symmetric_difference", "issubset", "issuperset", "isdisjoint", "send", "throw", "close", "to_bytes", "from_bytes", "bit_length", "bit_count", "as_integer_ratio", "is_integer", "conjugate", "hex", "fromhex", "encode", "decode", "hex", "fromhex", "count", "find", "rfind", "index", "rindex", "startswith", "endswith", "replace", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "partition", "rpartition", "upper", "lower", "swapcase", "title", "capitalize", "center", "ljust", "rjust", "zfill", "expandtabs", "splitlines", "removeprefix", "removesuffix", "isalnum", "isalpha", "isascii", "isdigit", "islower", "isspace", "istitle", "isupper", "translate", "maketrans", "append", "extend", "insert", "pop", "remove", "reverse", "clear", "copy" };
 
 script::value script::py_native ( heap& memory, py which, const char* text ) {
 	value made;
@@ -703,8 +703,8 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 		double real = one.type == kind::BIG ? 0.0 : as_real ( one );
 		bool whole = one.type != kind::REAL;
 
-		if ( type == 0 )
-			type = whole ? 'd' : ( precision >= 0 ? 'g' : 0 );
+		if ( type == 0 && whole )
+			type = 'd';
 
 		if ( grouping && ( type == 'n' || ( separator == ',' && ( type == 'x' || type == 'X' || type == 'b' || type == 'o' ) ) ) ) {
 			base::writer text;
@@ -924,74 +924,254 @@ bool script::py_format_spec ( machine& m, const value& one, const char* spec, ba
 bool script::py_format_method ( machine& m, py_args& given, value& out ) {
 	const char* pattern = given.items [ 0 ].ref->text.get ( ) ? given.items [ 0 ].ref->text.get ( ) : "";
 	base::writer text;
-	int32_t next = 1;
+	py_format_state state;
 
-	for ( int32_t i = 0; pattern [ i ]; i++ ) {
-		if ( ( pattern [ i ] == '{' && pattern [ i + 1 ] == '{' ) || ( pattern [ i ] == '}' && pattern [ i + 1 ] == '}' ) ) {
-			text.letter ( pattern [ i ] );
+	if ( !py_format_render ( m, given, pattern, given.items [ 0 ].ref->text.size, state, 0, text ) )
+		return false;
+
+	out = py_new_text ( m, text );
+
+	return true;
+}
+
+bool script::py_format_field ( machine& m, py_args& given, const char* field, int32_t size, py_format_state& state, value& out ) {
+	int32_t cut = 0;
+
+	while ( cut < size && field [ cut ] != '.' && field [ cut ] != '[' )
+		cut++;
+
+	base::writer head;
+	int64_t index = 0;
+
+	head.add ( field, cut );
+
+	bool digits = cut > 0;
+
+	for ( int32_t i = 0; i < cut; i++ )
+		digits = digits && field [ i ] >= '0' && field [ i ] <= '9';
+
+	if ( cut == 0 ) {
+		if ( state.mode == 2 )
+			return vm_raise ( m, "ValueError", "cannot switch from manual field specification to automatic field numbering" );
+
+		state.mode = 1;
+
+		if ( state.next + 1 >= given.count ) {
+			base::writer message;
+
+			message.add ( "Replacement index " ).number ( state.next ).add ( " out of range for positional args tuple" );
+
+			return vm_raise ( m, "IndexError", message.get ( ) );
+		}
+
+		out = given.items [ ++state.next ];
+	} else if ( digits && base::parse_whole ( head.get ( ), index ) ) {
+		if ( state.mode == 1 )
+			return vm_raise ( m, "ValueError", "cannot switch from automatic field numbering to manual field specification" );
+
+		state.mode = 2;
+
+		if ( index + 1 >= given.count ) {
+			base::writer message;
+
+			message.add ( "Replacement index " ).number ( index ).add ( " out of range for positional args tuple" );
+
+			return vm_raise ( m, "IndexError", message.get ( ) );
+		}
+
+		out = given.items [ index + 1 ];
+	} else {
+		out = py_keyword ( given, head.get ( ) );
+
+		if ( vm_is_missing ( out ) ) {
+			base::writer message;
+
+			message.add ( "'" ).add ( head.get ( ) ).add ( "'" );
+
+			return vm_raise ( m, "KeyError", message.get ( ) );
+		}
+	}
+
+	int32_t at = cut;
+
+	while ( at < size ) {
+		if ( field [ at ] == '.' ) {
+			int32_t start = ++at;
+
+			while ( at < size && field [ at ] != '.' && field [ at ] != '[' )
+				at++;
+
+			if ( at == start )
+				return vm_raise ( m, "ValueError", "Empty attribute in format string" );
+
+			value name = make_text ( *m.memory, field + start, at - start );
+			value got;
+
+			if ( !vm_member ( m, out, name, got ) )
+				return false;
+
+			out = got;
+		} else if ( field [ at ] == '[' ) {
+			int32_t start = ++at;
+
+			while ( at < size && field [ at ] != ']' )
+				at++;
+
+			if ( at >= size )
+				return vm_raise ( m, "ValueError", "Missing ']' in format string" );
+
+			if ( at == start )
+				return vm_raise ( m, "ValueError", "Empty attribute in format string" );
+
+			bool number = true;
+			int64_t key_number = 0;
+
+			for ( int32_t i = start; i < at; i++ )
+				number = number && field [ i ] >= '0' && field [ i ] <= '9';
+
+			base::writer key_text;
+
+			key_text.add ( field + start, at - start );
+
+			value key = number && base::parse_whole ( key_text.get ( ), key_number ) ? make_int ( key_number ) : make_text ( *m.memory, field + start, at - start );
+			value got;
+
+			if ( !vm_index ( m, out, key, got ) )
+				return false;
+
+			out = got;
+			at++;
+
+			if ( at < size && field [ at ] != '.' && field [ at ] != '[' )
+				return vm_raise ( m, "ValueError", "Only '.' or '[' may follow ']' in format field specifier" );
+		} else {
+			return vm_raise ( m, "ValueError", "Only '.' or '[' may follow ']' in format field specifier" );
+		}
+	}
+
+	return true;
+}
+
+bool script::py_format_render ( machine& m, py_args& given, const char* pattern, int32_t size, py_format_state& state, int32_t depth, base::writer& text ) {
+	if ( depth > 1 )
+		return vm_raise ( m, "ValueError", "Max string recursion exceeded" );
+
+	for ( int32_t i = 0; i < size; i++ ) {
+		char letter = pattern [ i ];
+
+		if ( letter == '{' && i + 1 < size && pattern [ i + 1 ] == '{' ) {
+			text.letter ( '{' );
 			i++;
 			continue;
 		}
 
-		if ( pattern [ i ] != '{' ) {
-			text.letter ( pattern [ i ] );
+		if ( letter == '}' ) {
+			if ( i + 1 < size && pattern [ i + 1 ] == '}' ) {
+				text.letter ( '}' );
+				i++;
+				continue;
+			}
+
+			return vm_raise ( m, "ValueError", "Single '}' encountered in format string" );
+		}
+
+		if ( letter != '{' ) {
+			text.letter ( letter );
 			continue;
 		}
 
-		int32_t end = i + 1;
-
-		while ( pattern [ end ] && pattern [ end ] != '}' )
-			end++;
-
-		if ( !pattern [ end ] )
+		if ( i + 1 >= size )
 			return vm_raise ( m, "ValueError", "Single '{' encountered in format string" );
 
-		base::writer field;
-		base::writer spec;
-		bool in_spec = false;
-		bool repr = false;
+		int32_t end = i + 1;
+		int32_t level = 1;
+		bool bracket = false;
+		bool spec_started = false;
 
-		for ( int32_t k = i + 1; k < end; k++ ) {
-			if ( !in_spec && pattern [ k ] == ':' )
-				in_spec = true;
-			else if ( !in_spec && pattern [ k ] == '!' && pattern [ k + 1 ] == 'r' )
-				repr = true, k++;
-			else if ( in_spec )
-				spec.letter ( pattern [ k ] );
-			else
-				field.letter ( pattern [ k ] );
+		while ( end < size ) {
+			char each = pattern [ end ];
+
+			if ( !spec_started && each == '[' )
+				bracket = true;
+			else if ( !spec_started && each == ']' )
+				bracket = false;
+			else if ( !bracket && ( each == ':' || each == '!' ) )
+				spec_started = true;
+			else if ( !bracket && each == '{' )
+				level++;
+			else if ( !bracket && each == '}' && --level == 0 )
+				break;
+
+			end++;
+		}
+
+		if ( end >= size )
+			return vm_raise ( m, "ValueError", "expected '}' before end of string" );
+
+		int32_t field_end = i + 1;
+		bracket = false;
+
+		while ( field_end < end && ( bracket || ( pattern [ field_end ] != ':' && pattern [ field_end ] != '!' ) ) ) {
+			if ( pattern [ field_end ] == '[' )
+				bracket = true;
+			else if ( pattern [ field_end ] == ']' )
+				bracket = false;
+
+			field_end++;
+		}
+
+		char conversion = 0;
+		int32_t spec_start = field_end;
+
+		if ( field_end < end && pattern [ field_end ] == '!' ) {
+			if ( field_end + 1 >= end )
+				return vm_raise ( m, "ValueError", "end of string while looking for conversion specifier" );
+
+			conversion = pattern [ field_end + 1 ];
+			spec_start = field_end + 2;
+
+			if ( spec_start < end && pattern [ spec_start ] != ':' )
+				return vm_raise ( m, "ValueError", "expected ':' after conversion specifier" );
 		}
 
 		value item;
-		int64_t index = 0;
 
-		if ( !field.size ( ) ) {
-			if ( next >= given.count )
-				return vm_raise ( m, "IndexError", "Replacement index out of range for positional args tuple" );
+		if ( !py_format_field ( m, given, pattern + i + 1, field_end - i - 1, state, item ) )
+			return false;
 
-			item = given.items [ next++ ];
-		} else if ( base::parse_whole ( field.get ( ), index ) ) {
-			if ( index + 1 >= given.count )
-				return vm_raise ( m, "IndexError", "Replacement index out of range for positional args tuple" );
-
-			item = given.items [ index + 1 ];
-		} else {
-			item = py_keyword ( given, field.get ( ) );
-
-			if ( vm_is_missing ( item ) ) {
-				base::writer message;
-
-				message.add ( "'" ).add ( field.get ( ) ).add ( "'" );
-
-				return vm_raise ( m, "KeyError", message.get ( ) );
-			}
-		}
-
-		if ( repr ) {
+		if ( conversion != 0 ) {
 			base::writer shown;
 
-			py_repr ( item, shown );
+			if ( conversion == 'r' || conversion == 'a' ) {
+				if ( !py_show ( m, item, shown, true ) )
+					return false;
+
+				if ( conversion == 'a' ) {
+					base::writer escaped;
+
+					py_ascii_text ( shown.size ( ) ? shown.get ( ) : "", shown.size ( ), escaped );
+					shown.clear ( );
+					shown.add ( escaped.size ( ) ? escaped.get ( ) : "" );
+				}
+			} else if ( conversion == 's' ) {
+				if ( !py_show ( m, item, shown, false ) )
+					return false;
+			} else {
+				base::writer message;
+
+				message.add ( "Unknown conversion specifier " ).letter ( conversion );
+
+				return vm_raise ( m, "ValueError", message.get ( ) );
+			}
+
 			item = py_new_text ( m, shown );
+		}
+
+		base::writer spec;
+
+		if ( spec_start < end && pattern [ spec_start ] == ':' ) {
+			if ( !py_format_render ( m, given, pattern + spec_start + 1, end - spec_start - 1, state, depth + 1, spec ) )
+				return false;
 		}
 
 		if ( !py_format_spec ( m, item, spec.size ( ) ? spec.get ( ) : "", text ) )
@@ -999,8 +1179,6 @@ bool script::py_format_method ( machine& m, py_args& given, value& out ) {
 
 		i = end;
 	}
-
-	out = py_new_text ( m, text );
 
 	return true;
 }
@@ -2775,9 +2953,19 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 
 			bool found = false;
 			value got;
+			int32_t depth = m.frames.count ( );
+			int32_t height = m.stack.count ( );
+			int32_t guards = m.handlers.count ( );
 
-			if ( !py_attribute ( m, given.items [ 0 ], given.items [ 1 ].ref->text.get ( ), got, found ) )
-				return false;
+			if ( !py_attribute ( m, given.items [ 0 ], given.items [ 1 ].ref->text.get ( ), got, found ) ) {
+				bool missing = !m.fatal && ( ( m.thrown.type == kind::ERROR && error_matches ( m.thrown.ref->held.ref->text.get ( ), "AttributeError" ) ) || ( m.thrown.type == kind::INSTANCE && py_is_exception ( m.thrown ) && py_exception_matches ( m.thrown, "AttributeError" ) ) );
+
+				if ( !missing || ( which == py::GETATTR && given.count < 3 ) )
+					return false;
+
+				py_absorb ( m, depth, height, guards );
+				found = false;
+			}
 
 			if ( !found && given.items [ 0 ].type == kind::ERROR ) {
 				value tried;
@@ -2823,6 +3011,13 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 
 			if ( given.items [ 1 ].type != kind::TEXT )
 				return vm_raise ( m, "TypeError", "attribute name must be string" );
+
+			if ( given.items [ 0 ].type == kind::ERROR && given.items [ 1 ].ref->text.get ( ) && given.items [ 1 ].ref->text.get ( ) [ 0 ] != '\x01' ) {
+				map_put ( *given.items [ 0 ].ref, given.items [ 1 ], given.items [ 2 ] );
+				out = make_none ( );
+
+				return true;
+			}
 
 			if ( given.items [ 0 ].type != kind::INSTANCE && given.items [ 0 ].type != kind::CLASS ) {
 				base::writer text;
@@ -3693,6 +3888,43 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 		case py::FILTER: {
 			base::list < value > items;
 
+			if ( which == py::MAP && given.count > 2 ) {
+				base::list < base::list < value > > columns;
+				int32_t shortest = -1;
+
+				for ( int32_t i = 1; i < given.count; i++ ) {
+					base::list < value > column;
+
+					if ( !py_iterate ( m, given.items [ i ], column ) )
+						return false;
+
+					if ( shortest < 0 || column.count ( ) < shortest )
+						shortest = column.count ( );
+
+					columns.push ( column );
+				}
+
+				out = make_list ( *m.memory );
+
+				for ( int32_t row = 0; row < shortest; row++ ) {
+					base::list < value > args;
+					value made;
+
+					for ( const base::list < value >& column : columns )
+						args.push ( column [ row ] );
+
+					if ( !py_call_value ( m, given.items [ 0 ], args.data ( ), args.count ( ), made ) )
+						return false;
+
+					out.ref->items.push ( made );
+				}
+
+				return true;
+			}
+
+			if ( which == py::MAP && given.count < 2 )
+				return vm_raise ( m, "TypeError", "map() must have at least two arguments." );
+
 			if ( !py_need ( m, name, given, 2, 2 ) || !py_iterate ( m, given.items [ 1 ], items ) )
 				return false;
 
@@ -3926,6 +4158,13 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				}
 
 				out = make_error ( *m.memory, text, message.get ( ) );
+
+				value kept = make_list ( *m.memory );
+
+				kept.ref->frozen = true;
+				kept.ref->items.push ( given.items [ 0 ] );
+				kept.ref->items.push ( given.items [ 1 ] );
+				map_put ( *m.memory, *out.ref, "\x01#args", kept );
 				map_put ( *m.memory, *out.ref, "errno", given.items [ 0 ] );
 				map_put ( *m.memory, *out.ref, "strerror", given.items [ 1 ] );
 				map_put ( *m.memory, *out.ref, "filename", given.count >= 3 ? given.items [ 2 ] : make_none ( ) );
@@ -3950,6 +4189,18 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			}
 
 			out = make_error ( *m.memory, text, message.size ( ) ? message.get ( ) : "" );
+
+			if ( given.count == 0 )
+				map_put ( *m.memory, *out.ref, "\x01#bare", make_bool ( true ) );
+
+			value kept = make_list ( *m.memory );
+
+			kept.ref->frozen = true;
+
+			for ( int32_t i = 0; i < given.count; i++ )
+				kept.ref->items.push ( given.items [ i ] );
+
+			map_put ( *m.memory, *out.ref, "\x01#args", kept );
 
 			return true;
 		}

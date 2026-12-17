@@ -81,6 +81,13 @@ int32_t script::local_declare ( compiler& c, const char* name, int32_t at ) {
 	span.slot = state.locals.count ( ) - 1;
 	span.from = compiler_proto ( c ).code.count ( );
 
+	proto& owner = compiler_proto ( c );
+
+	while ( owner.local_names.count ( ) < state.locals.count ( ) )
+		owner.local_names.push ( base::text ( "" ) );
+
+	owner.local_names [ state.locals.count ( ) - 1 ] = base::text ( state.class_scope ? "" : name );
+
 	return state.locals.count ( ) - 1;
 }
 
@@ -1731,7 +1738,32 @@ void script::compile_store ( compiler& c, int32_t target ) {
 	}
 
 	if ( goal.kind == node_kind::LIST || goal.kind == node_kind::TUPLE ) {
-		if ( c.out->dialect != style::JAVASCRIPT ) {
+		int32_t starred = -1;
+
+		for ( int32_t i = 0; i < goal.kids.count ( ) && c.out->dialect == style::PYTHON; i++ ) {
+			if ( compiler_node ( c, goal.kids [ i ] ).kind != node_kind::SPREAD )
+				continue;
+
+			if ( starred >= 0 ) {
+				compiler_fail ( c, goal.kids [ i ], "SyntaxError: multiple starred expressions in assignment" );
+
+				return;
+			}
+
+			starred = i;
+		}
+
+		if ( starred >= 0 ) {
+			compile_name_get ( c, target, "__unpack_star__" );
+			compiler_emit ( c, code_op::SWAP, target );
+			compiler_emit ( c, code_op::CONSTANT, target );
+			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( starred ) ) );
+			compiler_emit ( c, code_op::CONSTANT, target );
+			code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), make_int ( goal.kids.count ( ) - starred - 1 ) ) );
+			compiler_emit ( c, code_op::CALL, target );
+			code_arg ( compiler_proto ( c ), 3 );
+			code_arg ( compiler_proto ( c ), 0 );
+		} else if ( c.out->dialect != style::JAVASCRIPT ) {
 			compiler_emit ( c, code_op::UNPACK, target );
 			code_arg ( compiler_proto ( c ), goal.kids.count ( ) );
 		} else {
@@ -1772,7 +1804,7 @@ void script::compile_store ( compiler& c, int32_t target ) {
 			}
 
 			compiler_emit ( c, code_op::INDEX, target );
-			compile_store ( c, goal.kids [ i ] );
+			compile_store ( c, one.kind == node_kind::SPREAD ? one.kids [ 0 ] : goal.kids [ i ] );
 		}
 
 		return;
@@ -2105,10 +2137,17 @@ void script::compile_statement ( compiler& c, int32_t at ) {
 			if ( hoisted && !global && made.kids.empty ( ) )
 				break;
 
-			if ( made.kids.count ( ) > 0 )
+			if ( made.kids.count ( ) > 0 ) {
 				compile_expression ( c, made.kids [ 0 ] );
-			else
+			} else if ( c.out->dialect == style::PYTHON && !global ) {
+				value unbound;
+
+				unbound.flag = true;
+				compiler_emit ( c, code_op::CONSTANT, at );
+				code_arg ( compiler_proto ( c ), code_constant ( compiler_proto ( c ), unbound ) );
+			} else {
 				compile_nothing ( c, at );
+			}
 
 			if ( global ) {
 				compiler_emit ( c, code_op::SET_GLOBAL, at );

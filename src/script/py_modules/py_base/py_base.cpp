@@ -17,6 +17,19 @@ def __iter_call(function, sentinel):
             return
         yield got
 
+def __raise_from__(error, cause):
+    if isinstance(error, type):
+        error = error()
+    if not isinstance(error, BaseException):
+        raise TypeError("exceptions must derive from BaseException")
+    if isinstance(cause, type):
+        cause = cause()
+    if cause is not None and not isinstance(cause, BaseException):
+        raise TypeError("exception causes must derive from BaseException")
+    error.__cause__ = cause
+    error.__suppress_context__ = True
+    return error
+
 def __iter_sequence(thing):
     at = 0
     while True:

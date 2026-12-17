@@ -404,6 +404,12 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 
 			break;
 		case kind::LIST:
+			if ( one.ref->showing ) {
+				out.add ( one.ref->frozen ? "(...)" : "[...]" );
+				break;
+			}
+
+			one.ref->showing = true;
 			out.add ( one.ref->frozen ? "(" : "[" );
 
 			for ( int32_t i = 0; i < one.ref->items.count ( ); i++ ) {
@@ -414,8 +420,16 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			}
 
 			out.add ( one.ref->frozen && one.ref->items.count ( ) == 1 ? ",)" : one.ref->frozen ? ")" : "]" );
+			one.ref->showing = false;
 			break;
 		case kind::MAP:
+			if ( one.ref->showing ) {
+				out.add ( value_is_set ( one ) ? "set(...)" : "{...}" );
+				break;
+			}
+
+			one.ref->showing = true;
+
 			if ( value_is_set ( one ) ) {
 				write_set_open ( one, out );
 
@@ -427,6 +441,7 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 				}
 
 				write_set_close ( one, out );
+				one.ref->showing = false;
 				break;
 			}
 
@@ -442,9 +457,24 @@ void script::write_value_in ( const value& one, base::writer& out, bool quoted, 
 			}
 
 			out.add ( "}" );
+			one.ref->showing = false;
 			break;
 		case kind::ERROR:
-			if ( quoted && one.ref->held.ref->text.is ( "KeyError" ) ) {
+			if ( quoted && how == style::PYTHON && map_find_text ( *one.ref, "\x01#bare" ) >= 0 ) {
+				out.add ( one.ref->held.ref->text.get ( ) ).add ( "()" );
+			} else if ( quoted && how == style::PYTHON && map_find_text ( *one.ref, "\x01#args" ) >= 0 && one.ref->items [ map_find_text ( *one.ref, "\x01#args" ) ].type == kind::LIST ) {
+				const value& kept = one.ref->items [ map_find_text ( *one.ref, "\x01#args" ) ];
+
+				out.add ( one.ref->held.ref->text.get ( ) );
+
+				if ( kept.ref->items.count ( ) == 1 ) {
+					out.letter ( '(' );
+					write_value_in ( kept.ref->items [ 0 ], out, true, how );
+					out.letter ( ')' );
+				} else {
+					write_value_in ( kept, out, true, how );
+				}
+			} else if ( quoted && one.ref->held.ref->text.is ( "KeyError" ) ) {
 				out.add ( "KeyError(" ).add ( one.ref->text.get ( ) ).add ( ")" );
 			} else if ( quoted ) {
 				out.add ( one.ref->held.ref->text.get ( ) ).add ( "(" );

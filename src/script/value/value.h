@@ -59,6 +59,7 @@ namespace script {
 		bool frozen = false;
 		bool bound = false;
 		bool keyed = false;
+		bool showing = false;
 		int32_t role = 0;
 		int32_t lock = 0;
 		limbs digits;

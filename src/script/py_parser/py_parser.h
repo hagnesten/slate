@@ -79,6 +79,8 @@ namespace script {
 
 	int32_t py_test ( parser& from );
 
+	int32_t py_star_item ( parser& from, bool target );
+
 	int32_t py_tests ( parser& from );
 
 	int32_t py_target_list ( parser& from );

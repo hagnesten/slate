@@ -199,6 +199,7 @@ namespace script {
 		FILE_WRITE,
 		FRAMES,
 		HANDLED,
+		UNPACK_STAR,
 		FILE_EXISTS,
 		MT_SEED,
 		MT_BITS,
@@ -314,6 +315,11 @@ namespace script {
 		const char* label = nullptr;
 	};
 
+	struct py_format_state {
+		int32_t next = 0;
+		int32_t mode = 0;
+	};
+
 	extern const char* const py_names [ static_cast < int32_t > ( py::COUNT ) ];
 
 	value py_native ( heap& memory, py which, const char* text );
@@ -371,6 +377,10 @@ namespace script {
 	bool py_dict_method ( machine& m, py which, py_args& given, value& out );
 
 	bool py_format_method ( machine& m, py_args& given, value& out );
+
+	bool py_format_field ( machine& m, py_args& given, const char* field, int32_t size, py_format_state& state, value& out );
+
+	bool py_format_render ( machine& m, py_args& given, const char* pattern, int32_t size, py_format_state& state, int32_t depth, base::writer& text );
 
 	bool py_slice_value ( machine& m, py_args& given, value& out );
 
