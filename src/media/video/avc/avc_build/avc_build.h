@@ -90,4 +90,6 @@ namespace media {
 	void avc_build_macroblock ( avc_decoder& decoder, int32_t address );
 
 	void avc_build_lane ( avc_decoder& decoder, int32_t address, const avc_lane& lane );
+
+	void avc_keep_motion ( avc_decoder& decoder, int32_t address );
 }

@@ -32,6 +32,14 @@ namespace media {
 		picture held;
 	};
 
+	struct avc_load_job {
+		avc_encoder* encoder = nullptr;
+		const picture* from = nullptr;
+		int32_t width = 0;
+		int32_t last_x = 0;
+		int32_t last_y = 0;
+	};
+
 	struct avc_source {
 		int32_t luma [ 256 ] = { };
 		int32_t chroma [ 2 ] [ 64 ] = { };
@@ -111,9 +119,15 @@ namespace media {
 
 	void avc_load ( avc_encoder& encoder, const picture& from );
 
+	void avc_load_rows ( void* context, int32_t first, int32_t last );
+
+	void avc_hold ( avc_encoder& encoder, const picture& from );
+
 	void avc_gather_source ( const avc_encoder& encoder, int32_t address, avc_source& source );
 
-	void avc_reset_block ( avc_decoder& decoder, int32_t address );
+	void avc_wipe ( avc_residual& work );
+
+	void avc_reset_block ( avc_decoder& decoder, int32_t address, avc_residual& work );
 
 	int32_t avc_intra16_cost ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t lambda, int32_t& mode );
 
@@ -125,31 +139,31 @@ namespace media {
 
 	void avc_luma_levels ( const int32_t* source, const int32_t* prediction, int32_t qp, bool intra, int32_t levels [ 16 ] [ 16 ] );
 
-	int32_t avc_chroma_levels ( avc_decoder& decoder, int32_t address, const avc_source& source, const int32_t prediction [ 2 ] [ 64 ], bool intra );
+	int32_t avc_chroma_levels ( avc_decoder& decoder, int32_t address, const avc_source& source, const int32_t prediction [ 2 ] [ 64 ], bool intra, avc_residual& work );
 
 	bool avc_inter_whole ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
 
 	void avc_inter_samples ( avc_decoder& decoder, int32_t address, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
 
-	bool avc_skip_fits ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp );
+	bool avc_skip_fits ( avc_decoder& decoder, int32_t address, const avc_source& source, int32_t qp, avc_residual& work, int32_t* luma, int32_t chroma [ 2 ] [ 64 ] );
 
 	bool avc_emit_levels ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t category, int32_t component, int32_t x, int32_t y, int32_t start, int32_t end, const int32_t* levels );
 
-	int32_t avc_try_shape ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t shape, avc_plan& plan );
+	int32_t avc_try_shape ( const avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t shape, avc_plan& plan, avc_residual& work );
 
-	int32_t avc_try_b_type ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t type, const avc_plan& searched, avc_plan& plan );
+	int32_t avc_try_b_type ( const avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t type, const avc_plan& searched, avc_plan& plan, avc_residual& work );
 
-	void avc_place_b_type ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
+	void avc_place_b_type ( avc_decoder& decoder, int32_t address, const avc_plan& plan, avc_residual& work );
 
-	int32_t avc_try_sub ( avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t part, int32_t sub, avc_plan& plan );
+	int32_t avc_try_sub ( const avc_encoder& encoder, avc_decoder& decoder, int32_t address, const avc_source& source, int32_t part, int32_t sub, avc_plan& plan );
 
 	void avc_store_sub ( avc_block& block, const avc_plan& plan, int32_t part );
 
 	void avc_place_shape ( avc_decoder& decoder, int32_t address, const avc_plan& plan );
 
-	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t itype, const avc_plan& plan );
+	void avc_emit_macroblock ( avc_arith& engine, avc_decoder& decoder, int32_t address, int32_t itype, const avc_plan& plan, const avc_residual& work );
 
-	void avc_code_macroblock ( avc_encoder& encoder, avc_arith& engine, avc_decoder& decoder, int32_t address );
+	int32_t avc_decide_macroblock ( const avc_encoder& encoder, avc_decoder& decoder, int32_t address, avc_residual& work, avc_plan& shaped );
 
 	void avc_encode_picture ( avc_encoder& encoder, const picture& from, int32_t kind, int32_t display, base::list < uint8_t >& out );
 

@@ -370,6 +370,7 @@ SOURCES = \
 	src/media/video/avc_encode/avc_encoder/avc_encoder.cpp \
 	src/media/video/avc_encode/avc_quant/avc_quant.cpp \
 	src/media/video/avc_encode/avc_search/avc_search.cpp \
+	src/media/video/avc_encode/avc_wave/avc_wave.cpp \
 	src/media/video/avi/avi.cpp \
 	src/media/video/dct/dct.cpp \
 	src/media/video/h264_tables/h264_tables.cpp \
@@ -989,6 +990,7 @@ HEADERS = \
 	src/media/video/avc_encode/avc_encoder/avc_encoder.h \
 	src/media/video/avc_encode/avc_quant/avc_quant.h \
 	src/media/video/avc_encode/avc_search/avc_search.h \
+	src/media/video/avc_encode/avc_wave/avc_wave.h \
 	src/media/video/avi/avi.h \
 	src/media/video/dct/dct.h \
 	src/media/video/h264_tables/h264_tables.h \

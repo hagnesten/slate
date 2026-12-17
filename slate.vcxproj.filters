@@ -1123,6 +1123,9 @@
     <Filter Include="src\media\video\avc_encode\avc_search">
       <UniqueIdentifier>{988DA6D5-E942-4612-8872-4AA34A0A15ED}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\media\video\avc_encode\avc_wave">
+      <UniqueIdentifier>{D40716C9-DE5D-4EBC-8963-C9C269B8DA9F}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\media\video\avi">
       <UniqueIdentifier>{D60A281D-C23F-4A85-B9AF-ED23A320A63B}</UniqueIdentifier>
     </Filter>
@@ -3015,6 +3018,9 @@
     <ClCompile Include="src\media\video\avc_encode\avc_search\avc_search.cpp">
       <Filter>src\media\video\avc_encode\avc_search</Filter>
     </ClCompile>
+    <ClCompile Include="src\media\video\avc_encode\avc_wave\avc_wave.cpp">
+      <Filter>src\media\video\avc_encode\avc_wave</Filter>
+    </ClCompile>
     <ClCompile Include="src\media\video\avi\avi.cpp">
       <Filter>src\media\video\avi</Filter>
     </ClCompile>
@@ -4865,6 +4871,9 @@
     </ClInclude>
     <ClInclude Include="src\media\video\avc_encode\avc_search\avc_search.h">
       <Filter>src\media\video\avc_encode\avc_search</Filter>
+    </ClInclude>
+    <ClInclude Include="src\media\video\avc_encode\avc_wave\avc_wave.h">
+      <Filter>src\media\video\avc_encode\avc_wave</Filter>
     </ClInclude>
     <ClInclude Include="src\media\video\avi\avi.h">
       <Filter>src\media\video\avi</Filter>

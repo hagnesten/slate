@@ -1236,7 +1236,6 @@ void media::avc_build_macroblock ( avc_decoder& decoder, int32_t address ) {
 void media::avc_build_lane ( avc_decoder& decoder, int32_t address, const avc_lane& lane ) {
 	avc_block& block = decoder.blocks [ address ];
 	const avc_sequence& sequence = *decoder.sequence;
-	avc_frame& frame = decoder.store [ decoder.current ];
 	int32_t format = sequence.separate ? 0 : sequence.chroma;
 	int32_t width = format == 0 ? 0 : avc_chroma_width ( decoder );
 	int32_t height = format == 0 ? 0 : avc_chroma_height ( decoder );
@@ -1331,6 +1330,12 @@ void media::avc_build_lane ( avc_decoder& decoder, int32_t address, const avc_la
 		}
 	}
 
+	avc_keep_motion ( decoder, address );
+}
+
+void media::avc_keep_motion ( avc_decoder& decoder, int32_t address ) {
+	const avc_block& block = decoder.blocks [ address ];
+	avc_frame& frame = decoder.store [ decoder.current ];
 	int32_t place = avc_motion_address ( decoder, address );
 	int64_t base = static_cast < int64_t > ( place ) * 16;
 
