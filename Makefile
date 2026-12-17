@@ -206,6 +206,7 @@ SOURCES = \
 	src/fx/depths/depths.cpp \
 	src/fx/flips/flips.cpp \
 	src/fx/keys/keys.cpp \
+	src/fx/lumetri/lumetri.cpp \
 	src/fx/sound_tools/sound_tools.cpp \
 	src/fx/sphere_looks/sphere_looks.cpp \
 	src/fx/spheres/spheres.cpp \
@@ -479,6 +480,7 @@ SOURCES = \
 	src/proof/generate_proof/generate_proof.cpp \
 	src/proof/depth_proof/depth_proof.cpp \
 	src/proof/key_proof/key_proof.cpp \
+	src/proof/lumetri_proof/lumetri_proof.cpp \
 	src/proof/sound_tool_proof/sound_tool_proof.cpp \
 	src/proof/sphere_proof/sphere_proof.cpp \
 	src/proof/style_proof/style_proof.cpp \
@@ -856,6 +858,7 @@ HEADERS = \
 	src/fx/depths/depths.h \
 	src/fx/flips/flips.h \
 	src/fx/keys/keys.h \
+	src/fx/lumetri/lumetri.h \
 	src/fx/sound_tools/sound_tools.h \
 	src/fx/sphere_looks/sphere_looks.h \
 	src/fx/spheres/spheres.h \
@@ -1158,6 +1161,7 @@ HEADERS = \
 	src/proof/generate_proof/generate_proof.h \
 	src/proof/depth_proof/depth_proof.h \
 	src/proof/key_proof/key_proof.h \
+	src/proof/lumetri_proof/lumetri_proof.h \
 	src/proof/sound_tool_proof/sound_tool_proof.h \
 	src/proof/sphere_proof/sphere_proof.h \
 	src/proof/style_proof/style_proof.h \

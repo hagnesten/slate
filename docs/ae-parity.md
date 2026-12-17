@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 266 | 1 | 1 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 267 | 0 | 1 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -329,7 +329,7 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 | Leave Color | `leave_color` | Done |
 | Levels | `levels` | Done |
 | Levels (Individual Controls) | `levels_channels` (Levels, individual controls): input black and white, gamma and output black and white for red, green, blue and alpha, then for all three colors | Done |
-| Lumetri Color (basic, creative, curves, hue vs, color wheels, vignette) | `basic_correction`, `curves`, `lift_gamma_gain`, `vignette` | Partial: not one combined effect, no hue-vs curves |
+| Lumetri Color (basic, creative, curves, hue vs, color wheels, vignette) | `lumetri_color` (Lumetri color): one grade in Lumetri's order with temperature, tint, exposure, contrast, highlights, shadows, whites and blacks, saturation, vibrance, faded film and sharpen, a hue band that shifts hue, saturation and lightness, shadow, midtone and highlight wheels and a vignette with amount, midpoint, roundness and feather; `point_curves` adds the free RGB curves [Picture](media/fx_lumetri_color.png), [light](media/fx_lumetri_color_light.png) | Done |
 | Photo Filter | `photo_filter` | Done |
 | PS Arbitrary Map | `arbitrary_map` | Done |
 | Selective Color | `selective_color` | Done |

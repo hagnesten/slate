@@ -86,6 +86,7 @@
 #include "fx/sound_tools/sound_tools.h"
 #include "fx/spheres/spheres.h"
 #include "fx/sphere_looks/sphere_looks.h"
+#include "fx/lumetri/lumetri.h"
 #include "base/strings/strings.h"
 
 base::list < fx::kind > fx::catalog_now;
@@ -279,6 +280,7 @@ void fx::catalog_fill ( ) {
 	sound_tools_add ( );
 	spheres_add ( );
 	sphere_looks_add ( );
+	lumetri_add ( );
 	color_shaders_add ( );
 	blur_shaders_add ( );
 	tone_shaders_add ( );

@@ -193,6 +193,7 @@
     <ClCompile Include="src\fx\depths\depths.cpp" />
     <ClCompile Include="src\fx\flips\flips.cpp" />
     <ClCompile Include="src\fx\keys\keys.cpp" />
+    <ClCompile Include="src\fx\lumetri\lumetri.cpp" />
     <ClCompile Include="src\fx\sound_tools\sound_tools.cpp" />
     <ClCompile Include="src\fx\sphere_looks\sphere_looks.cpp" />
     <ClCompile Include="src\fx\spheres\spheres.cpp" />
@@ -466,6 +467,7 @@
     <ClCompile Include="src\proof\generate_proof\generate_proof.cpp" />
     <ClCompile Include="src\proof\depth_proof\depth_proof.cpp" />
     <ClCompile Include="src\proof\key_proof\key_proof.cpp" />
+    <ClCompile Include="src\proof\lumetri_proof\lumetri_proof.cpp" />
     <ClCompile Include="src\proof\sound_tool_proof\sound_tool_proof.cpp" />
     <ClCompile Include="src\proof\sphere_proof\sphere_proof.cpp" />
     <ClCompile Include="src\proof\style_proof\style_proof.cpp" />
@@ -843,6 +845,7 @@
     <ClInclude Include="src\fx\depths\depths.h" />
     <ClInclude Include="src\fx\flips\flips.h" />
     <ClInclude Include="src\fx\keys\keys.h" />
+    <ClInclude Include="src\fx\lumetri\lumetri.h" />
     <ClInclude Include="src\fx\sound_tools\sound_tools.h" />
     <ClInclude Include="src\fx\sphere_looks\sphere_looks.h" />
     <ClInclude Include="src\fx\spheres\spheres.h" />
@@ -1145,6 +1148,7 @@
     <ClInclude Include="src\proof\generate_proof\generate_proof.h" />
     <ClInclude Include="src\proof\depth_proof\depth_proof.h" />
     <ClInclude Include="src\proof\key_proof\key_proof.h" />
+    <ClInclude Include="src\proof\lumetri_proof\lumetri_proof.h" />
     <ClInclude Include="src\proof\sound_tool_proof\sound_tool_proof.h" />
     <ClInclude Include="src\proof\sphere_proof\sphere_proof.h" />
     <ClInclude Include="src\proof\style_proof\style_proof.h" />

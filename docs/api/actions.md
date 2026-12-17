@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 756 actions.
+There are 757 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 756 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (435)
+- [Effect](#effect) (436)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -10029,6 +10029,26 @@ Takes no arguments.
 | `evolution` | number | no | Shape of the noise, in degrees; key it to make the noise change |
 | `offset` | text | no | Turns the noise around the sphere, in percent of width and height |
 | `invert` | number | no | 1 swaps light and dark |
+
+### `fx_lumetri_color`
+
+**Lumetri color**. One grade in Lumetri's order: white balance and tone, saturation, vibrance, faded film and sharpening, a hue band that shifts hue, saturation and lightness, shadow, midtone and highlight wheels, and a vignette.
+
+- MCP tool: `slate_fx_lumetri_color`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `basic` | text | no | Temperature, tint, exposure in stops and contrast |
+| `tone` | text | no | Highlights, shadows, whites and blacks |
+| `creative` | text | no | Saturation in percent, vibrance, faded film and sharpen |
+| `shadow_wheel` | text | no | Red, green and blue pushed into the shadows, then their lightness |
+| `midtone_wheel` | text | no | Red, green and blue pushed into the midtones, then their lightness |
+| `highlight_wheel` | text | no | Red, green and blue pushed into the highlights, then their lightness |
+| `hue_curves` | text | no | Center hue in degrees, then saturation, hue shift in degrees and lightness for the hues around it |
+| `vignette` | text | no | Amount, midpoint, roundness and feather |
 
 ### `preset_save`
 
