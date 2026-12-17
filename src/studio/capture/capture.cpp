@@ -3,6 +3,7 @@
 #include "studio/stage/stage.h"
 #include "media/images/png/png.h"
 #include "host/files/files.h"
+#include "host/clock/clock.h"
 #include "base/strings/strings.h"
 #include "base/writer/writer.h"
 #include "base/math/math.h"
@@ -77,6 +78,38 @@ bool studio::capture_spot ( const char* text, float& x, float& y ) {
 	y = static_cast < float > ( second );
 
 	return true;
+}
+
+void studio::capture_time ( int32_t width, int32_t height, base::writer& report ) {
+	draw::surface frame;
+	workspace kept = frame_now.active;
+
+	for ( int32_t space = 0; space < workspace_count; space++ ) {
+		double total = 0.0;
+		double worst = 0.0;
+
+		frame_now.active = static_cast < workspace > ( space );
+		stage_forget ( );
+
+		for ( int32_t i = 0; i < 3; i++ )
+			capture_draw ( frame, width, height, static_cast < double > ( i ) );
+
+		for ( int32_t i = 0; i < 100; i++ ) {
+			double began = host::seconds_now ( );
+
+			capture_draw ( frame, width, height, 3.0 + static_cast < double > ( i ) );
+
+			double took = host::seconds_now ( ) - began;
+
+			total += took;
+			worst = base::most ( worst, took );
+		}
+
+		report.add ( workspace_names [ space ] ).add ( ": " ).fixed ( total * 10.0, 2 ).add ( " ms average, " ).fixed ( worst * 1000.0, 2 ).add ( " ms worst, " ).number ( stage_now.slots.count ( ) ).add ( " motion slots\n" );
+	}
+
+	frame_now.active = kept;
+	stage_forget ( );
 }
 
 bool studio::capture_frame ( const char* path, int32_t width, int32_t height ) {

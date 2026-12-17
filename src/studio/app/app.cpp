@@ -71,7 +71,7 @@ int32_t studio::run ( const host::arguments& given ) {
 	if ( argument_has ( given, "--self-test" ) )
 		return proof::run_all ( argument_after ( given, "--only" ) ) == 0 ? 0 : 1;
 
-	bool showing = argument_after ( given, "--capture" ) || argument_after ( given, "--record" ) || argument_has ( given, "--audit" ) || argument_has ( given, "--smoke-window" );
+	bool showing = argument_after ( given, "--capture" ) || argument_after ( given, "--record" ) || argument_has ( given, "--audit" ) || argument_has ( given, "--smoke-window" ) || argument_has ( given, "--draw-time" );
 
 	if ( argument_after ( given, "--templates" ) )
 		templates::custom_open ( argument_after ( given, "--templates" ) );
@@ -110,7 +110,7 @@ int32_t studio::run ( const host::arguments& given ) {
 			return 1;
 		}
 
-		if ( !argument_after ( given, "--capture" ) && !argument_has ( given, "--pace" ) )
+		if ( !argument_after ( given, "--capture" ) && !argument_has ( given, "--pace" ) && !argument_has ( given, "--draw-time" ) )
 			return 0;
 
 		script_file = nullptr;
@@ -130,7 +130,7 @@ int32_t studio::run ( const host::arguments& given ) {
 
 		host::print ( out.get ( ) );
 
-		if ( failed != 0 || ( !argument_after ( given, "--capture" ) && !argument_has ( given, "--pace" ) ) )
+		if ( failed != 0 || ( !argument_after ( given, "--capture" ) && !argument_has ( given, "--pace" ) && !argument_has ( given, "--draw-time" ) ) )
 			return failed == 0 ? 0 : 1;
 	}
 
@@ -145,6 +145,16 @@ int32_t studio::run ( const host::arguments& given ) {
 		host::print ( report.get ( ) );
 
 		return found == 0 ? 0 : 1;
+	}
+
+	if ( argument_has ( given, "--draw-time" ) ) {
+		base::writer report;
+
+		scale_set ( static_cast < float > ( argument_number ( given, "--scale", 1.0 ) ) );
+		capture_time ( static_cast < int32_t > ( argument_number ( given, "--width", 1920.0 ) ), static_cast < int32_t > ( argument_number ( given, "--height", 1080.0 ) ), report );
+		host::print ( report.get ( ) );
+
+		return 0;
 	}
 
 	const char* capture = argument_after ( given, "--capture" );

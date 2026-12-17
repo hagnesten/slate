@@ -102,6 +102,7 @@ The program is written to `build/release/macos/slate`. It links only to libSyste
 | `slate --record <clip> --out <file.gif>` | Drives the interface with a scripted pointer and writes an animated GIF. |
 | `slate --templates <folder>` | Keeps your own templates in that folder instead of the settings folder. |
 | `slate --audit` | Lays out every workspace at three widths, three scales and both themes and reports clipped or off-grid text. |
+| `slate --draw-time` | Draws each workspace 100 times without a window and prints the average and worst time of a frame. Takes `--script`, `--width`, `--height` and `--scale`. |
 | `slate --smoke-window` | Opens the window, draws 30 frames and exits. |
 
 The self-tests, audit and captures never read or write user settings.

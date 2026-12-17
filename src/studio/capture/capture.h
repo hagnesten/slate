@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/surface/surface.h"
+#include "base/writer/writer.h"
 
 namespace studio {
 	struct capture_plan {
@@ -22,6 +23,8 @@ namespace studio {
 	void capture_point ( draw::surface& frame, const capture_plan& plan, bool down, bool pressed, bool released, double time );
 
 	bool capture_spot ( const char* text, float& x, float& y );
+
+	void capture_time ( int32_t width, int32_t height, base::writer& report );
 
 	bool capture_frame ( const char* path, int32_t width, int32_t height );
 
