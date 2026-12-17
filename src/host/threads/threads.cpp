@@ -7,19 +7,35 @@
 
 host::share_pool host::share_now;
 
-void host::share_take ( ) {
-	for ( ;; ) {
-		int32_t index = __atomic_fetch_add ( &share_now.next, 1, __ATOMIC_ACQ_REL );
+host::share_side_state host::share_side_now;
 
-		if ( index >= share_now.pieces )
-			return;
+bool host::share_take_one ( share_job& job ) {
+	if ( static_cast < int32_t > ( __atomic_load_n ( &job.next, __ATOMIC_ACQUIRE ) & 0x7FFFFFFF ) >= share_idle )
+		return false;
 
-		int32_t first = index * share_now.piece;
-		int32_t last = first + share_now.piece < share_now.total ? first + share_now.piece : share_now.total;
+	int64_t got = __atomic_fetch_add ( &job.next, 1, __ATOMIC_ACQ_REL );
+	int32_t index = static_cast < int32_t > ( got & 0x7FFFFFFF );
+	int32_t stamp = static_cast < int32_t > ( got >> 32 );
+	share_work work = job.work;
+	void* context = job.context;
+	int32_t total = job.total;
+	int32_t piece = job.piece;
+	int32_t pieces = job.pieces;
 
-		share_now.work ( share_now.context, first, last );
-		__atomic_sub_fetch ( &share_now.left, 1, __ATOMIC_ACQ_REL );
-	}
+	if ( __atomic_load_n ( &job.stamp, __ATOMIC_ACQUIRE ) != stamp || index >= pieces )
+		return false;
+
+	int32_t first = index * piece;
+	int32_t last = first + piece < total ? first + piece : total;
+
+	work ( context, first, last );
+	__atomic_sub_fetch ( &job.left, 1, __ATOMIC_ACQ_REL );
+
+	return true;
+}
+
+void host::share_take ( share_job& job ) {
+	while ( share_take_one ( job ) ) { }
 }
 
 void host::share_pause ( int32_t round ) {
@@ -41,10 +57,32 @@ void host::share_pause ( int32_t round ) {
 #endif
 }
 
+bool host::share_help ( ) {
+	for ( share_job& job : share_now.jobs )
+		if ( share_take_one ( job ) )
+			return true;
+
+	return false;
+}
+
 void host::share_loop ( ) {
 	for ( ;; ) {
 		share_wait ( );
-		share_take ( );
+
+		for ( share_job& each : share_now.jobs )
+			share_take ( each );
+	}
+}
+
+void host::share_side_loop ( ) {
+	volatile char mark = 0;
+
+	share_side_now.home = reinterpret_cast < uintptr_t > ( &mark );
+
+	for ( ;; ) {
+		share_side_sleep ( );
+		share_side_now.work ( share_side_now.context, 0, 1 );
+		__atomic_store_n ( &share_side_now.busy, 0, __ATOMIC_RELEASE );
 	}
 }
 
@@ -83,6 +121,36 @@ void host::share_wake ( int32_t count ) {
 
 void host::share_wait ( ) {
 	WaitForSingleObject ( share_now.signal, 0xFFFFFFFFu );
+}
+
+uint32_t host::share_side_main ( void* argument ) {
+	share_side_loop ( );
+
+	return 0;
+}
+
+bool host::share_side_spawn ( ) {
+	share_side_now.signal = CreateSemaphoreW ( nullptr, 0, 0x7FFFFFFF, nullptr );
+
+	if ( !share_side_now.signal )
+		return false;
+
+	void* made = CreateThread ( nullptr, 16 * 1024 * 1024, share_side_main, nullptr, 0x10000, nullptr );
+
+	if ( !made )
+		return false;
+
+	CloseHandle ( made );
+
+	return true;
+}
+
+void host::share_side_wake ( ) {
+	ReleaseSemaphore ( share_side_now.signal, 1, nullptr );
+}
+
+void host::share_side_sleep ( ) {
+	WaitForSingleObject ( share_side_now.signal, 0xFFFFFFFFu );
 }
 
 #elif defined ( __APPLE__ )
@@ -125,6 +193,32 @@ void host::share_wake ( int32_t count ) {
 
 void host::share_wait ( ) {
 	semaphore_wait ( static_cast < uint32_t > ( reinterpret_cast < uintptr_t > ( share_now.signal ) ) );
+}
+
+void* host::share_side_main ( void* argument ) {
+	share_side_loop ( );
+
+	return nullptr;
+}
+
+bool host::share_side_spawn ( ) {
+	uint32_t made = 0;
+	void* thread = nullptr;
+
+	if ( semaphore_create ( mach_task_self_, &made, 0, 0 ) != 0 )
+		return false;
+
+	share_side_now.signal = reinterpret_cast < void* > ( static_cast < uintptr_t > ( made ) );
+
+	return pthread_create ( &thread, nullptr, share_side_main, nullptr ) == 0;
+}
+
+void host::share_side_wake ( ) {
+	semaphore_signal ( static_cast < uint32_t > ( reinterpret_cast < uintptr_t > ( share_side_now.signal ) ) );
+}
+
+void host::share_side_sleep ( ) {
+	semaphore_wait ( static_cast < uint32_t > ( reinterpret_cast < uintptr_t > ( share_side_now.signal ) ) );
 }
 
 #else
@@ -201,14 +295,64 @@ void host::share_wait ( ) {
 	}
 }
 
+void host::share_side_main ( void* argument ) {
+	share_side_loop ( );
+}
+
+bool host::share_side_spawn ( ) {
+	long size = 16 * 1024 * 1024;
+	long stack = system_call ( call_map, 0, size, 3, 0x22 | 0x4000 | 0x20000, -1, 0 );
+
+	if ( stack < 0 && stack > -4096 )
+		return false;
+
+	uintptr_t* top = reinterpret_cast < uintptr_t* > ( stack + size );
+
+	top [ -2 ] = reinterpret_cast < uintptr_t > ( share_side_main );
+	top [ -1 ] = 0;
+
+	return share_clone ( 0x100 | 0x200 | 0x400 | 0x800 | 0x10000 | 0x40000, top - 2 ) > 0;
+}
+
+void host::share_side_wake ( ) {
+	__atomic_add_fetch ( &share_side_now.tokens, 1, __ATOMIC_ACQ_REL );
+	system_call ( call_futex, reinterpret_cast < long > ( &share_side_now.tokens ), 129, 1 );
+}
+
+void host::share_side_sleep ( ) {
+	for ( int32_t round = 0;; round++ ) {
+		int32_t seen = __atomic_load_n ( &share_side_now.tokens, __ATOMIC_ACQUIRE );
+
+		if ( seen > 0 ) {
+			if ( __atomic_compare_exchange_n ( &share_side_now.tokens, &seen, seen - 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
+				return;
+
+			continue;
+		}
+
+		if ( round < 4000 ) {
+#if defined ( __x86_64__ )
+			__asm__ volatile ( "pause" );
+#else
+			__asm__ volatile ( "yield" );
+#endif
+			continue;
+		}
+
+		system_call ( call_futex, reinterpret_cast < long > ( &share_side_now.tokens ), 128, 0, 0 );
+	}
+}
+
 #endif
 
 void host::share_start ( ) {
 	if ( share_now.started )
 		return;
 
+	volatile char mark = 0;
+
 	share_now.started = true;
-	share_now.next = 1 << 30;
+	share_now.home = reinterpret_cast < uintptr_t > ( &mark );
 
 	char given [ 16 ] = { };
 	int32_t wanted = share_cores ( ) - 1;
@@ -271,31 +415,65 @@ void host::share_each ( share_work work, void* context, int32_t total ) {
 	share_run ( work, context, total, 1 );
 }
 
-void host::share_run ( share_work work, void* context, int32_t total, int32_t piece ) {
-	int32_t idle = 0;
-	int32_t hands = share_hands ( );
+int32_t host::share_claim ( ) {
+	volatile char mark = 0;
+	uintptr_t here = reinterpret_cast < uintptr_t > ( &mark );
+	bool first = here + share_reach_down >= share_now.home && here <= share_now.home + share_reach_up;
+	bool second = share_side_now.home != 0 && here + share_reach_down >= share_side_now.home && here <= share_side_now.home + share_reach_up;
 
-	if ( !__atomic_compare_exchange_n ( &share_now.busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) ) {
+	if ( !first && !second )
+		return -1;
+
+	for ( int32_t i = 0; i < share_jobs; i++ ) {
+		int32_t idle = 0;
+
+		if ( __atomic_compare_exchange_n ( &share_now.jobs [ i ].busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
+			return i;
+	}
+
+	return -1;
+}
+
+void host::share_post ( share_job& job, share_work work, void* context, int32_t total, int32_t piece, int32_t wake ) {
+	int32_t stamp = ( __atomic_load_n ( &job.stamp, __ATOMIC_ACQUIRE ) + 1 ) & 0x3FFFFFFF;
+
+	__atomic_store_n ( &job.stamp, stamp, __ATOMIC_SEQ_CST );
+	job.work = work;
+	job.context = context;
+	job.total = total;
+	job.piece = piece;
+	job.pieces = ( total + piece - 1 ) / piece;
+	__atomic_store_n ( &job.left, job.pieces, __ATOMIC_RELEASE );
+	__atomic_store_n ( &job.next, static_cast < int64_t > ( stamp ) << 32, __ATOMIC_SEQ_CST );
+
+	if ( wake > 0 )
+		share_wake ( wake );
+}
+
+void host::share_finish ( share_job& job ) {
+	for ( int32_t round = 0; __atomic_load_n ( &job.left, __ATOMIC_ACQUIRE ) > 0; round++ )
+		share_pause ( round );
+
+	__atomic_store_n ( &job.next, ( static_cast < int64_t > ( __atomic_load_n ( &job.stamp, __ATOMIC_ACQUIRE ) ) << 32 ) | share_idle, __ATOMIC_SEQ_CST );
+	__atomic_store_n ( &job.busy, 0, __ATOMIC_RELEASE );
+}
+
+void host::share_run ( share_work work, void* context, int32_t total, int32_t piece ) {
+	int32_t hands = share_hands ( );
+	int32_t slot = share_claim ( );
+
+	if ( slot < 0 ) {
 		work ( context, 0, total );
 
 		return;
 	}
 
-	share_now.work = work;
-	share_now.context = context;
-	share_now.total = total;
-	share_now.piece = piece;
-	share_now.pieces = ( total + piece - 1 ) / piece;
-	__atomic_store_n ( &share_now.left, share_now.pieces, __ATOMIC_RELEASE );
-	__atomic_store_n ( &share_now.next, 0, __ATOMIC_RELEASE );
-	share_wake ( share_now.pieces - 1 < hands - 1 ? share_now.pieces - 1 : hands - 1 );
-	share_take ( );
+	share_job& job = share_now.jobs [ slot ];
+	int32_t pieces = ( total + piece - 1 ) / piece;
 
-	for ( int32_t round = 0; __atomic_load_n ( &share_now.left, __ATOMIC_ACQUIRE ) > 0; round++ )
-		share_pause ( round );
-
-	__atomic_store_n ( &share_now.next, 1 << 30, __ATOMIC_RELEASE );
-	__atomic_store_n ( &share_now.busy, 0, __ATOMIC_RELEASE );
+	share_post ( job, work, context, total, piece, pieces - 1 < hands - 1 ? pieces - 1 : hands - 1 );
+	share_take ( job );
+	share_finish ( job );
 }
 
 void host::share_copy ( void* to, const void* from, size_t bytes ) {
@@ -318,31 +496,54 @@ void host::share_copy_parts ( void* context, int32_t first, int32_t last ) {
 		base::copy ( job.to + start, job.from + start, end - start );
 }
 
-bool host::share_launch ( share_work work, void* context, int32_t total, int32_t piece ) {
-	int32_t idle = 0;
+int32_t host::share_launch ( share_work work, void* context, int32_t total, int32_t piece ) {
 	int32_t hands = share_hands ( );
 
-	if ( hands < 2 || total <= 0 || !__atomic_compare_exchange_n ( &share_now.busy, &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
+	if ( hands < 2 || total <= 0 )
+		return -1;
+
+	int32_t slot = share_claim ( );
+
+	if ( slot < 0 )
+		return -1;
+
+	int32_t pieces = ( total + piece - 1 ) / piece;
+
+	share_post ( share_now.jobs [ slot ], work, context, total, piece, pieces < hands - 1 ? pieces : hands - 1 );
+
+	return slot;
+}
+
+void host::share_join ( int32_t slot ) {
+	if ( slot < 0 || slot >= share_jobs )
+		return;
+
+	share_take ( share_now.jobs [ slot ] );
+	share_finish ( share_now.jobs [ slot ] );
+}
+
+bool host::share_side ( share_work work, void* context ) {
+	if ( share_hands ( ) < 2 )
 		return false;
 
-	share_now.work = work;
-	share_now.context = context;
-	share_now.total = total;
-	share_now.piece = piece;
-	share_now.pieces = ( total + piece - 1 ) / piece;
-	__atomic_store_n ( &share_now.left, share_now.pieces, __ATOMIC_RELEASE );
-	__atomic_store_n ( &share_now.next, 0, __ATOMIC_RELEASE );
-	share_wake ( share_now.pieces < hands - 1 ? share_now.pieces : hands - 1 );
+	if ( !share_side_now.tried ) {
+		share_side_now.tried = true;
+		share_side_now.ready = share_side_spawn ( );
+	}
+
+	if ( !share_side_now.ready )
+		return false;
+
+	share_side_wait ( );
+	share_side_now.work = work;
+	share_side_now.context = context;
+	__atomic_store_n ( &share_side_now.busy, 1, __ATOMIC_RELEASE );
+	share_side_wake ( );
 
 	return true;
 }
 
-void host::share_join ( ) {
-	share_take ( );
-
-	for ( int32_t round = 0; __atomic_load_n ( &share_now.left, __ATOMIC_ACQUIRE ) > 0; round++ )
+void host::share_side_wait ( ) {
+	for ( int32_t round = 0; __atomic_load_n ( &share_side_now.busy, __ATOMIC_ACQUIRE ) != 0; round++ )
 		share_pause ( round );
-
-	__atomic_store_n ( &share_now.next, 1 << 30, __ATOMIC_RELEASE );
-	__atomic_store_n ( &share_now.busy, 0, __ATOMIC_RELEASE );
 }

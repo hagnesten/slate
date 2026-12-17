@@ -73,7 +73,7 @@ void media::avc_batch_hand ( avc_decoder& decoder, bool wait ) {
 	avc_batch_page& page = batch.pages [ batch.filling ];
 
 	if ( batch.running ) {
-		host::share_join ( );
+		host::share_join ( batch.slot );
 		batch.running = false;
 	}
 
@@ -94,13 +94,16 @@ void media::avc_batch_hand ( avc_decoder& decoder, bool wait ) {
 		return;
 	}
 
-	if ( wait || !host::share_launch ( avc_batch_rows, &page, page.done.count ( ), 1 ) ) {
+	int32_t slot = wait ? -1 : host::share_launch ( avc_batch_rows, &page, page.done.count ( ), 1 );
+
+	if ( slot < 0 ) {
 		host::share_each ( avc_batch_rows, &page, page.done.count ( ) );
 		avc_batch_clear ( page );
 
 		return;
 	}
 
+	batch.slot = slot;
 	batch.running = true;
 	batch.filling ^= 1;
 }

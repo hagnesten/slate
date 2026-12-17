@@ -18,6 +18,7 @@ namespace media {
 	struct avc_batch {
 		bool on = false;
 		bool running = false;
+		int32_t slot = -1;
 		int32_t filling = 0;
 		avc_batch_page pages [ 2 ];
 		avc_residual zero;

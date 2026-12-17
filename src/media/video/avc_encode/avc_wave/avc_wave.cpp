@@ -75,21 +75,50 @@ void media::avc_wave_give ( const avc_block& block, const avc_kept& from, avc_re
 	itype = from.itype;
 }
 
-void media::avc_wave_rows ( void* context, int32_t first, int32_t last ) {
-	avc_wave& wave = *static_cast < avc_wave* > ( context );
-	avc_decoder& decoder = *wave.decoder;
-	int32_t columns = decoder.width_mbs;
-	avc_residual work;
+bool media::avc_wave_open ( const avc_wave& wave, int32_t row, int32_t x ) {
+	int32_t needed = x + 2 < wave.columns ? x + 2 : wave.columns;
 
-	for ( int32_t row = first; row < last; row++ ) {
-		for ( int32_t x = 0; x < columns; x++ ) {
+	return row == 0 || __atomic_load_n ( &wave.done [ ( row - 1 ) * avc_wave_gap ], __ATOMIC_ACQUIRE ) >= needed;
+}
+
+bool media::avc_wave_step ( avc_wave& wave, avc_residual& work, int32_t most ) {
+	avc_decoder& decoder = *wave.decoder;
+	int32_t columns = wave.columns;
+	int32_t rows = wave.rows;
+	int32_t low = __atomic_load_n ( &wave.low, __ATOMIC_ACQUIRE );
+
+	while ( low < rows && __atomic_load_n ( &wave.done [ low * avc_wave_gap ], __ATOMIC_ACQUIRE ) >= columns ) {
+		int32_t seen = low;
+
+		__atomic_compare_exchange_n ( &wave.low, &seen, low + 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE );
+		low = __atomic_load_n ( &wave.low, __ATOMIC_ACQUIRE );
+	}
+
+	for ( int32_t row = low; row < rows; row++ ) {
+		int32_t* state = &wave.done [ row * avc_wave_gap ];
+		int32_t x = __atomic_load_n ( &state [ 0 ], __ATOMIC_ACQUIRE );
+		int32_t idle = 0;
+		int32_t made = 0;
+
+		if ( x >= columns )
+			continue;
+
+		if ( !avc_wave_open ( wave, row, x ) ) {
+			if ( x == 0 )
+				return false;
+
+			continue;
+		}
+
+		if ( !__atomic_compare_exchange_n ( &state [ 1 ], &idle, 1, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE ) )
+			continue;
+
+		x = __atomic_load_n ( &state [ 0 ], __ATOMIC_ACQUIRE );
+
+		while ( x < columns && made < most && avc_wave_open ( wave, row, x ) ) {
 			int32_t address = row * columns + x;
-			int32_t needed = x + 2 < columns ? x + 2 : columns;
 			bool field_read = false;
 			avc_plan plan;
-
-			for ( int32_t round = 0; row > 0 && __atomic_load_n ( &wave.done [ ( row - 1 ) * avc_wave_gap ], __ATOMIC_ACQUIRE ) < needed; round++ )
-				host::share_pause ( round );
 
 			avc_enter_block ( decoder, address, field_read );
 
@@ -98,8 +127,33 @@ void media::avc_wave_rows ( void* context, int32_t first, int32_t last ) {
 			if ( !decoder.blocks [ address ].skip )
 				avc_wave_keep ( decoder.blocks [ address ], work, plan, itype, wave.kept [ address ] );
 
-			__atomic_store_n ( &wave.done [ row * avc_wave_gap ], x + 1, __ATOMIC_RELEASE );
+			x++;
+			made++;
+			__atomic_store_n ( &state [ 0 ], x, __ATOMIC_RELEASE );
 		}
+
+		__atomic_store_n ( &state [ 1 ], 0, __ATOMIC_RELEASE );
+
+		if ( made > 0 )
+			return true;
+	}
+
+	return false;
+}
+
+void media::avc_wave_rows ( void* context, int32_t first, int32_t last ) {
+	avc_wave& wave = *static_cast < avc_wave* > ( context );
+	avc_residual work;
+	int32_t idle = 0;
+
+	while ( __atomic_load_n ( &wave.low, __ATOMIC_ACQUIRE ) < wave.rows ) {
+		if ( avc_wave_step ( wave, work, wave.columns ) || host::share_help ( ) ) {
+			idle = 0;
+
+			continue;
+		}
+
+		host::share_pause ( idle++ );
 	}
 }
 
@@ -109,31 +163,40 @@ void media::avc_wave_run ( const avc_encoder& encoder, avc_decoder& decoder, avc
 	int32_t rows = decoder.height_mbs;
 	int32_t total = columns * rows;
 	avc_residual work;
+	avc_residual deciding;
 	avc_plan plan;
 
 	wave.encoder = &encoder;
 	wave.decoder = &decoder;
+	wave.columns = columns;
+	wave.rows = rows;
 
 	if ( wave.kept.count ( ) < total )
 		wave.kept.resize ( total );
 
 	wave.done.resize ( rows * avc_wave_gap );
 
-	for ( int32_t row = 0; row < rows; row++ )
+	for ( int32_t row = 0; row < rows; row++ ) {
 		wave.done [ row * avc_wave_gap ] = 0;
+		wave.done [ row * avc_wave_gap + 1 ] = 0;
+	}
 
-	bool shared = rows > 1 && host::share_launch ( avc_wave_rows, &wave, rows, 1 );
+	__atomic_store_n ( &wave.low, 0, __ATOMIC_RELEASE );
 
-	if ( !shared )
-		avc_wave_rows ( &wave, 0, rows );
+	int32_t slot = rows > 1 ? host::share_launch ( avc_wave_rows, &wave, host::share_hands ( ) - 1, 1 ) : -1;
+	bool shared = slot >= 0;
 
 	for ( int32_t address = 0; address < total; address++ ) {
 		int32_t row = address / columns;
 		int32_t x = address % columns;
 		int32_t itype = 0;
 
-		for ( int32_t round = 0; shared && __atomic_load_n ( &wave.done [ row * avc_wave_gap ], __ATOMIC_ACQUIRE ) <= x; round++ )
-			host::share_pause ( round );
+		for ( int32_t round = 0; __atomic_load_n ( &wave.done [ row * avc_wave_gap ], __ATOMIC_ACQUIRE ) <= x; ) {
+			if ( avc_wave_step ( wave, deciding, shared ? 2 : columns ) )
+				round = 0;
+			else
+				host::share_pause ( round++ );
+		}
 
 		if ( !decoder.blocks [ address ].skip )
 			avc_wave_give ( decoder.blocks [ address ], wave.kept [ address ], work, plan, itype );
@@ -143,6 +206,9 @@ void media::avc_wave_run ( const avc_encoder& encoder, avc_decoder& decoder, avc
 		avc_put_terminate ( engine, address + 1 == total ? 1 : 0 );
 	}
 
+	while ( __atomic_load_n ( &wave.low, __ATOMIC_ACQUIRE ) < rows )
+		avc_wave_step ( wave, deciding, columns );
+
 	if ( shared )
-		host::share_join ( );
+		host::share_join ( slot );
 }
