@@ -1,6 +1,7 @@
 #pragma once
 
 #include "draw/surface/surface.h"
+#include "draw/icons/icons.h"
 #include "comp/composition/composition.h"
 #include "base/json/json.h"
 
@@ -23,6 +24,7 @@ namespace workbench {
 		int32_t tool = 0;
 		int32_t paint = -1;
 		bool ellipse = false;
+		draw::icon mark = draw::icon::NONE;
 	};
 
 	constexpr int32_t viewer_tool_button_count = 13;
@@ -36,6 +38,8 @@ namespace workbench {
 	bool viewer_tool_choose ( const char* name );
 
 	constexpr float viewer_tools_height = 32.0f;
+
+	bool viewer_tools_named ( float width );
 
 	int32_t viewer_tools_rows ( float width );
 

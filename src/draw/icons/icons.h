@@ -54,6 +54,18 @@ namespace draw {
 		PRESERVE,
 		SCRIPT,
 		PLAY,
+		TOOL_SELECT,
+		TOOL_HAND,
+		TOOL_ZOOM,
+		TOOL_ROTATE,
+		TOOL_ANCHOR,
+		TOOL_RECTANGLE,
+		TOOL_ELLIPSE,
+		TOOL_PEN,
+		TOOL_BRUSH,
+		TOOL_CLONE,
+		TOOL_ERASER,
+		TOOL_PUPPET,
 		COUNT
 	};
 
@@ -79,6 +91,8 @@ namespace draw {
 	void icon_bar ( const icon_pen& pen, float x, float y, float w, float h );
 
 	void icon_diamond ( const icon_pen& pen, float x, float y, float radius );
+
+	void icon_tools ( const icon_pen& pen, icon which );
 
 	void icon_draw ( surface& target, icon which, float x, float y, float size, color tint );
 }

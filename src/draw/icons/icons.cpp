@@ -395,4 +395,97 @@ void draw::icon_draw ( surface& target, icon which, float x, float y, float size
 		icon_line ( pen, 8.0f, 3.0f, 8.0f, 13.0f );
 		icon_line ( pen, 3.0f, 8.0f, 13.0f, 8.0f );
 	}
+
+	icon_tools ( pen, which );
+}
+
+void draw::icon_tools ( const icon_pen& pen, icon which ) {
+	if ( which == icon::TOOL_SELECT ) {
+		icon_line ( pen, 4.5f, 2.5f, 4.5f, 12.5f );
+		icon_line ( pen, 4.5f, 2.5f, 11.5f, 9.5f );
+		icon_line ( pen, 4.5f, 12.5f, 7.0f, 9.5f );
+		icon_line ( pen, 7.0f, 9.5f, 11.5f, 9.5f );
+		icon_line ( pen, 7.5f, 10.0f, 9.5f, 14.0f );
+	}
+
+	if ( which == icon::TOOL_HAND ) {
+		icon_line ( pen, 8.0f, 2.0f, 8.0f, 14.0f );
+		icon_line ( pen, 2.0f, 8.0f, 14.0f, 8.0f );
+		icon_line ( pen, 6.0f, 4.0f, 8.0f, 2.0f );
+		icon_line ( pen, 10.0f, 4.0f, 8.0f, 2.0f );
+		icon_line ( pen, 6.0f, 12.0f, 8.0f, 14.0f );
+		icon_line ( pen, 10.0f, 12.0f, 8.0f, 14.0f );
+		icon_line ( pen, 4.0f, 6.0f, 2.0f, 8.0f );
+		icon_line ( pen, 4.0f, 10.0f, 2.0f, 8.0f );
+		icon_line ( pen, 12.0f, 6.0f, 14.0f, 8.0f );
+		icon_line ( pen, 12.0f, 10.0f, 14.0f, 8.0f );
+	}
+
+	if ( which == icon::TOOL_ZOOM ) {
+		icon_ring ( pen, 7.0f, 7.0f, 4.5f );
+		icon_line ( pen, 10.5f, 10.5f, 14.0f, 14.0f );
+		icon_line ( pen, 5.0f, 7.0f, 9.0f, 7.0f );
+		icon_line ( pen, 7.0f, 5.0f, 7.0f, 9.0f );
+	}
+
+	if ( which == icon::TOOL_ROTATE ) {
+		icon_curve ( pen, 13.0f, 8.0f, 13.0f, 3.0f, 8.0f, 3.0f );
+		icon_curve ( pen, 8.0f, 3.0f, 3.0f, 3.0f, 3.0f, 8.0f );
+		icon_curve ( pen, 3.0f, 8.0f, 3.0f, 13.0f, 8.0f, 13.0f );
+		icon_line ( pen, 9.0f, 13.0f, 6.5f, 10.5f );
+		icon_line ( pen, 9.0f, 13.0f, 6.5f, 15.0f );
+	}
+
+	if ( which == icon::TOOL_ANCHOR ) {
+		icon_ring ( pen, 8.0f, 8.0f, 3.5f );
+		icon_dot ( pen, 8.0f, 8.0f, 1.0f );
+		icon_line ( pen, 8.0f, 1.5f, 8.0f, 4.5f );
+		icon_line ( pen, 8.0f, 11.5f, 8.0f, 14.5f );
+		icon_line ( pen, 1.5f, 8.0f, 4.5f, 8.0f );
+		icon_line ( pen, 11.5f, 8.0f, 14.5f, 8.0f );
+	}
+
+	if ( which == icon::TOOL_RECTANGLE )
+		icon_box ( pen, 2.5f, 4.0f, 13.5f, 12.0f );
+
+	if ( which == icon::TOOL_ELLIPSE )
+		icon_ring ( pen, 8.0f, 8.0f, 5.5f );
+
+	if ( which == icon::TOOL_PEN ) {
+		icon_line ( pen, 8.0f, 2.0f, 4.5f, 9.0f );
+		icon_line ( pen, 8.0f, 2.0f, 11.5f, 9.0f );
+		icon_line ( pen, 4.5f, 9.0f, 8.0f, 14.0f );
+		icon_line ( pen, 11.5f, 9.0f, 8.0f, 14.0f );
+		icon_line ( pen, 8.0f, 14.0f, 8.0f, 9.5f );
+		icon_dot ( pen, 8.0f, 8.0f, 1.25f );
+	}
+
+	if ( which == icon::TOOL_BRUSH ) {
+		icon_line ( pen, 13.5f, 2.5f, 8.0f, 8.0f );
+		icon_line ( pen, 6.5f, 7.0f, 9.0f, 9.5f );
+		icon_curve ( pen, 6.5f, 7.0f, 3.0f, 8.0f, 2.5f, 13.5f );
+		icon_curve ( pen, 2.5f, 13.5f, 8.0f, 13.0f, 9.0f, 9.5f );
+	}
+
+	if ( which == icon::TOOL_CLONE ) {
+		icon_box ( pen, 6.0f, 2.5f, 10.0f, 6.5f );
+		icon_line ( pen, 8.0f, 6.5f, 8.0f, 9.0f );
+		icon_box ( pen, 3.0f, 9.0f, 13.0f, 11.5f );
+		icon_line ( pen, 3.0f, 14.0f, 13.0f, 14.0f );
+	}
+
+	if ( which == icon::TOOL_ERASER ) {
+		icon_line ( pen, 9.5f, 2.5f, 13.5f, 6.5f );
+		icon_line ( pen, 13.5f, 6.5f, 7.5f, 12.5f );
+		icon_line ( pen, 7.5f, 12.5f, 3.5f, 8.5f );
+		icon_line ( pen, 3.5f, 8.5f, 9.5f, 2.5f );
+		icon_line ( pen, 6.5f, 5.5f, 10.5f, 9.5f );
+		icon_line ( pen, 3.0f, 14.0f, 13.0f, 14.0f );
+	}
+
+	if ( which == icon::TOOL_PUPPET ) {
+		icon_ring ( pen, 8.0f, 5.5f, 3.0f );
+		icon_dot ( pen, 8.0f, 5.5f, 1.0f );
+		icon_line ( pen, 8.0f, 8.5f, 8.0f, 14.5f );
+	}
 }

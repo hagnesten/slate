@@ -10,6 +10,7 @@
 #include "studio/command/command.h"
 #include "studio/widgets/button/button.h"
 #include "studio/stage/stage.h"
+#include "studio/tips/tips.h"
 #include "studio/scale/scale.h"
 #include "studio/theme/theme.h"
 #include "draw/strokes/strokes.h"
@@ -20,19 +21,19 @@
 workbench::viewer_tools_state workbench::viewer_tools_now;
 
 const workbench::viewer_tool_button workbench::viewer_tool_buttons [ viewer_tool_button_count ] = {
-	{ "Select", "select", static_cast < int32_t > ( viewer_tool::SELECT ), -1, false },
-	{ "Hand", "hand", static_cast < int32_t > ( viewer_tool::HAND ), -1, false },
-	{ "Zoom", "zoom", static_cast < int32_t > ( viewer_tool::ZOOM ), -1, false },
-	{ "Rotate", "rotate", static_cast < int32_t > ( viewer_tool::ROTATE ), -1, false },
-	{ "Anchor", "anchor", static_cast < int32_t > ( viewer_tool::ANCHOR ), -1, false },
-	{ "Rectangle", "rectangle", static_cast < int32_t > ( viewer_tool::SHAPE ), -1, false },
-	{ "Ellipse", "ellipse", static_cast < int32_t > ( viewer_tool::SHAPE ), -1, true },
-	{ "Pen", "pen", static_cast < int32_t > ( viewer_tool::PEN ), -1, false },
-	{ "Type", "type", static_cast < int32_t > ( viewer_tool::TYPE ), -1, false },
-	{ "Brush", "brush", static_cast < int32_t > ( viewer_tool::PAINT ), 0, false },
-	{ "Clone", "clone", static_cast < int32_t > ( viewer_tool::PAINT ), 1, false },
-	{ "Eraser", "eraser", static_cast < int32_t > ( viewer_tool::PAINT ), 2, false },
-	{ "Puppet", "puppet", static_cast < int32_t > ( viewer_tool::PUPPET ), -1, false }
+	{ "Select", "select", static_cast < int32_t > ( viewer_tool::SELECT ), -1, false, draw::icon::TOOL_SELECT },
+	{ "Hand", "hand", static_cast < int32_t > ( viewer_tool::HAND ), -1, false, draw::icon::TOOL_HAND },
+	{ "Zoom", "zoom", static_cast < int32_t > ( viewer_tool::ZOOM ), -1, false, draw::icon::TOOL_ZOOM },
+	{ "Rotate", "rotate", static_cast < int32_t > ( viewer_tool::ROTATE ), -1, false, draw::icon::TOOL_ROTATE },
+	{ "Anchor", "anchor", static_cast < int32_t > ( viewer_tool::ANCHOR ), -1, false, draw::icon::TOOL_ANCHOR },
+	{ "Rectangle", "rectangle", static_cast < int32_t > ( viewer_tool::SHAPE ), -1, false, draw::icon::TOOL_RECTANGLE },
+	{ "Ellipse", "ellipse", static_cast < int32_t > ( viewer_tool::SHAPE ), -1, true, draw::icon::TOOL_ELLIPSE },
+	{ "Pen", "pen", static_cast < int32_t > ( viewer_tool::PEN ), -1, false, draw::icon::TOOL_PEN },
+	{ "Type", "type", static_cast < int32_t > ( viewer_tool::TYPE ), -1, false, draw::icon::TEXT },
+	{ "Brush", "brush", static_cast < int32_t > ( viewer_tool::PAINT ), 0, false, draw::icon::TOOL_BRUSH },
+	{ "Clone", "clone", static_cast < int32_t > ( viewer_tool::PAINT ), 1, false, draw::icon::TOOL_CLONE },
+	{ "Eraser", "eraser", static_cast < int32_t > ( viewer_tool::PAINT ), 2, false, draw::icon::TOOL_ERASER },
+	{ "Puppet", "puppet", static_cast < int32_t > ( viewer_tool::PUPPET ), -1, false, draw::icon::TOOL_PUPPET }
 };
 
 bool workbench::viewer_tool_lit ( const viewer_tool_button& which ) {
@@ -70,27 +71,40 @@ bool workbench::viewer_tool_choose ( const char* name ) {
 	return false;
 }
 
+bool workbench::viewer_tools_named ( float width ) {
+	float total = studio::px ( 16.0f ) - studio::px ( 4.0f );
+
+	for ( const viewer_tool_button& each : viewer_tool_buttons )
+		total += studio::button_width ( each.label, each.mark ) + studio::px ( 4.0f );
+
+	return total <= width;
+}
+
 int32_t workbench::viewer_tools_rows ( float width ) {
+	bool named = viewer_tools_named ( width );
 	float left = studio::px ( 8.0f );
+	float gap = studio::px ( named ? 4.0f : 2.0f );
 	float x = left;
 	int32_t rows = 1;
 
 	for ( const viewer_tool_button& each : viewer_tool_buttons ) {
-		float wide = studio::button_width ( each.label );
+		float wide = named ? studio::button_width ( each.label, each.mark ) : studio::px ( 28.0f );
 
 		if ( x + wide > width - studio::px ( 8.0f ) && x > left ) {
 			x = left;
 			rows++;
 		}
 
-		x += wide + studio::px ( 4.0f );
+		x += wide + gap;
 	}
 
 	return rows;
 }
 
 void workbench::viewer_tools_bar ( draw::rect area ) {
+	bool named = viewer_tools_named ( area.w );
 	float left = area.x + studio::px ( 8.0f );
+	float gap = studio::px ( named ? 4.0f : 2.0f );
 	float x = left;
 	float y = area.y;
 	float row = studio::px ( viewer_tools_height );
@@ -98,7 +112,7 @@ void workbench::viewer_tools_bar ( draw::rect area ) {
 	uint64_t id = studio::stage_id ( "viewer_tools" );
 
 	for ( const viewer_tool_button& each : viewer_tool_buttons ) {
-		float wide = studio::button_width ( each.label );
+		float wide = named ? studio::button_width ( each.label, each.mark ) : studio::px ( 28.0f );
 		uint64_t button_id = studio::stage_id ( each.name, id );
 		bool lit = viewer_tool_lit ( each );
 
@@ -111,10 +125,13 @@ void workbench::viewer_tools_bar ( draw::rect area ) {
 
 		studio::stage_mark ( button_id, box );
 
-		if ( studio::button ( button_id, box, each.label, lit ? studio::button_kind::PRIMARY : studio::button_kind::QUIET ) )
+		if ( !named )
+			studio::tip ( button_id, box, each.label );
+
+		if ( studio::button ( button_id, box, named ? each.label : "", lit ? studio::button_kind::CHOSEN : studio::button_kind::QUIET, each.mark ) )
 			viewer_tool_choose ( lit && each.tool != static_cast < int32_t > ( viewer_tool::SELECT ) ? "select" : each.name );
 
-		x += wide + studio::px ( 4.0f );
+		x += wide + gap;
 	}
 }
 
