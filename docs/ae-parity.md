@@ -8,7 +8,7 @@ When a row reaches Done it also has its `slate_` tool, a self-test, an entry in 
 
 | Area | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| Effects (rows by After Effects category; the VR row stands for 13 effects) | 229 | 14 | 25 |
+| Effects (rows by After Effects category; the VR row stands for 13 effects) | 236 | 10 | 22 |
 | Panels and interface | 14 | 8 | 3 |
 | Timeline | 18 | 6 | 1 |
 | Viewer | 13 | 6 | 1 |
@@ -428,16 +428,16 @@ Rows follow After Effects' Effects and Presets categories. The Slate column name
 
 | After Effects | Slate | State |
 | --- | --- | --- |
-| Advanced Spill Suppressor | `spill_suppress` | Partial: no advanced method |
-| CC Simple Wire Removal | none | Missing |
+| Advanced Spill Suppressor | `spill_suppressor` (Advanced spill suppressor): standard, or ultra that works only near the key hue, with tolerance, desaturation, spill range, spill color correction and luma correction [Picture](media/fx_spill_suppressor.png), [light](media/fx_spill_suppressor_light.png) | Done |
+| CC Simple Wire Removal | `wire_removal` (Simple wire removal): paints out a wire between two points by fading across it, filling from another frame or pushing the edges in, with thickness, slope and mirror blend [Picture](media/fx_wire_removal.png), [light](media/fx_wire_removal_light.png) | Done |
 | Color Difference Key | `difference_key` (Difference key): keys a green, blue or red screen by how far its channel stands above the others, with threshold and gain [Picture](media/fx_difference_key.png), [light](media/fx_difference_key_light.png) | Done |
 | Color Range | `color_range` (Color range): keys every color between two colors, with a soft edge [Picture](media/fx_color_range.png), [light](media/fx_color_range_light.png) | Done |
-| Difference Matte | none | Missing |
+| Difference Matte | `difference_matte` (Difference matte): keys out what matches a clean plate layer, with tolerance, softness, a blur before comparing and a matte view [Picture](media/fx_difference_matte.png), [light](media/fx_difference_matte_light.png) | Done |
 | Extract | `extract` | Done |
-| Inner/Outer Key | none | Missing |
-| Key Cleaner | `refine_matte` | Partial |
-| Keylight (screen matte, clip black/white, despill, screen gain/balance) | `screen_key` | Partial |
-| Linear Color Key | `color_key` | Partial |
+| Inner/Outer Key | `inner_outer_key` (Inner/outer key): pulls a soft edge between an inside and an outside mask, or across one mask's edge band, with edge thin, feather, threshold, invert and blend with the original [Picture](media/fx_inner_outer_key.png), [light](media/fx_inner_outer_key_light.png) | Done |
+| Key Cleaner | `key_cleaner` (Key cleaner): rebuilds a keyed edge by smoothing the matte between like colors, with edge radius, chatter reduction against the neighboring frames, alpha contrast and strength [Picture](media/fx_key_cleaner.png), [light](media/fx_key_cleaner_light.png) | Done |
+| Keylight (screen matte, clip black/white, despill, screen gain/balance) | `keylight` (Keylight): screen color, gain and balance, clip black and white, despot, shrink or grow, softness and despill, viewed as the result, the screen matte or its status [Picture](media/fx_keylight.png), [light](media/fx_keylight_light.png) | Done |
+| Linear Color Key | `linear_color_key` (Linear color key): keys or keeps a color by its distance in RGB, hue or chroma, with matching tolerance and softness [Picture](media/fx_linear_color_key.png), [light](media/fx_linear_color_key_light.png) | Done |
 | Luma Key | `luma_key` | Done |
 | Color Key | `color_key` | Done |
 | Hue key | `hue_key` | Done |

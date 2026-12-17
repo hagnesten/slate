@@ -523,6 +523,9 @@
     <Filter Include="src\fx\generators">
       <UniqueIdentifier>{7A3526B2-BEB0-4C7A-A770-29FC432BC136}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\fx\keys">
+      <UniqueIdentifier>{0C96347F-0D81-416C-BB40-752017E6DD70}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\fx\grade_shaders">
       <UniqueIdentifier>{96667F5C-F0A9-45C4-BDDB-F6D8B154029E}</UniqueIdentifier>
     </Filter>
@@ -1455,6 +1458,9 @@
     </Filter>
     <Filter Include="src\proof\generate_proof">
       <UniqueIdentifier>{E3259F28-AEFF-4A17-819F-61692914589C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\proof\key_proof">
+      <UniqueIdentifier>{AF02A129-2F75-4492-B831-EC5A9F584AE5}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\proof\grade_proof">
       <UniqueIdentifier>{436E153A-A6CD-474B-AF20-13B122B1DDD3}</UniqueIdentifier>
@@ -2607,6 +2613,9 @@
     <ClCompile Include="src\fx\generators\generators.cpp">
       <Filter>src\fx\generators</Filter>
     </ClCompile>
+    <ClCompile Include="src\fx\keys\keys.cpp">
+      <Filter>src\fx\keys</Filter>
+    </ClCompile>
     <ClCompile Include="src\fx\grade_shaders\grade_shaders.cpp">
       <Filter>src\fx\grade_shaders</Filter>
     </ClCompile>
@@ -3395,6 +3404,9 @@
     </ClCompile>
     <ClCompile Include="src\proof\generate_proof\generate_proof.cpp">
       <Filter>src\proof\generate_proof</Filter>
+    </ClCompile>
+    <ClCompile Include="src\proof\key_proof\key_proof.cpp">
+      <Filter>src\proof\key_proof</Filter>
     </ClCompile>
     <ClCompile Include="src\proof\grade_proof\grade_proof.cpp">
       <Filter>src\proof\grade_proof</Filter>
@@ -4497,6 +4509,9 @@
     <ClInclude Include="src\fx\generators\generators.h">
       <Filter>src\fx\generators</Filter>
     </ClInclude>
+    <ClInclude Include="src\fx\keys\keys.h">
+      <Filter>src\fx\keys</Filter>
+    </ClInclude>
     <ClInclude Include="src\fx\grade_shaders\grade_shaders.h">
       <Filter>src\fx\grade_shaders</Filter>
     </ClInclude>
@@ -5372,6 +5387,9 @@
     </ClInclude>
     <ClInclude Include="src\proof\generate_proof\generate_proof.h">
       <Filter>src\proof\generate_proof</Filter>
+    </ClInclude>
+    <ClInclude Include="src\proof\key_proof\key_proof.h">
+      <Filter>src\proof\key_proof</Filter>
     </ClInclude>
     <ClInclude Include="src\proof\grade_proof\grade_proof.h">
       <Filter>src\proof\grade_proof</Filter>

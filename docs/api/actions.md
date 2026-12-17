@@ -2,7 +2,7 @@
 
 Every operation in Slate is an action. The interface, Slate's command scripts, the MCP server and the scripting languages all call the same actions with the same arguments, so this list is the whole API. Generated from the program by `Slate --docs docs`; do not edit by hand.
 
-There are 707 actions.
+There are 714 actions.
 
 ## Contents
 
@@ -12,7 +12,7 @@ There are 707 actions.
 - [Composition](#composition) (59)
 - [Layer](#layer) (84)
 - [Animation](#animation) (50)
-- [Effect](#effect) (386)
+- [Effect](#effect) (393)
 - [Text](#text) (5)
 - [Plugin](#plugin) (7)
 - [View](#view) (49)
@@ -9172,6 +9172,134 @@ Takes no arguments.
 | `opacity` | number | no | Strength of the fill, in percent |
 | `feather` | number | no | Softness of the fill's edge, in pixels |
 | `blend` | number | no | 0 over the picture, 1 behind it, 2 the fill alone |
+
+### `fx_linear_color_key`
+
+**Linear color key**. Keys or keeps a color by how far each pixel is from it in RGB, in hue or in chroma, with a matching tolerance and softness.
+
+- MCP tool: `slate_fx_linear_color_key`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `key_color` | text | no | The color to match |
+| `match_colors` | number | no | 0 using RGB, 1 using hue, 2 using chroma |
+| `matching_tolerance` | number | no | How far from the color still counts as a full match, in percent |
+| `matching_softness` | number | no | Width of the soft edge past the tolerance, in percent |
+| `key_operation` | number | no | 0 makes the matching colors transparent, 1 keeps only them |
+
+### `fx_spill_suppressor`
+
+**Advanced spill suppressor**. Takes screen spill out of a keyed subject: standard limits the screen color, ultra works only near the key hue and can desaturate, correct the color and restore lost brightness.
+
+- MCP tool: `slate_fx_spill_suppressor`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `method` | number | no | 0 standard, 1 ultra |
+| `key_color` | text | no | The screen color whose spill is removed |
+| `tolerance` | number | no | How far from the key hue the ultra method still works, in percent |
+| `desaturate` | number | no | How much spilled areas lose their color, in percent |
+| `spill_range` | number | no | How hard the ultra method limits the screen color, in percent |
+| `spill_color_correction` | number | no | How much of the removed spill comes back as the opposite color, in percent |
+| `luma_correction` | number | no | How much of the lost brightness is restored, in percent |
+
+### `fx_wire_removal`
+
+**Simple wire removal**. Paints out a thin wire or rig between two points by filling it from either side, from another frame or by pushing the edges in, with a soft edge and mirror blending.
+
+- MCP tool: `slate_fx_wire_removal`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `point_a` | text | no | One end of the wire, in percent of width and height |
+| `point_b` | text | no | The other end, in percent of width and height |
+| `removal_style` | number | no | 0 fade across, 1 frame offset, 2 displace, 3 displace horizontally |
+| `thickness` | number | no | Width of the wire in pixels |
+| `slope` | number | no | Softness of the edge, in percent of the half width |
+| `mirror_blend` | number | no | Mixes in the picture mirrored across the wire, in percent |
+| `frame_offset` | number | no | Frames away from which the frame offset style takes its fill |
+
+### `fx_difference_matte`
+
+**Difference matte**. Makes transparent whatever matches a clean plate on another layer, with tolerance, softness and a blur before the comparison.
+
+- MCP tool: `slate_fx_difference_matte`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `difference_layer` | number | no | Id of the clean plate layer; 0 for none |
+| `view` | number | no | 0 the keyed result, 1 the matte alone |
+| `matching_tolerance` | number | no | How different a pixel must be to stay, in percent |
+| `matching_softness` | number | no | Width of the soft edge past the tolerance, in percent |
+| `blur_before_difference` | number | no | Blur on both layers before comparing, in pixels |
+
+### `fx_inner_outer_key`
+
+**Inner/outer key**. Pulls a soft-edged subject from between a mask around its inside and a mask around its outside, or across the edge of a single mask, by comparing each edge pixel with the colors on either side.
+
+- MCP tool: `slate_fx_inner_outer_key`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `foreground` | number | no | Mask inside the subject, counting from 1 |
+| `background` | number | no | Mask outside the subject; 0 uses the foreground mask alone |
+| `single_mask_highlight_radius` | number | no | Half the width of the edge band around a single mask, in pixels |
+| `edge_thin` | number | no | Pulls the edge in, in pixels |
+| `edge_feather` | number | no | Softens the edge, in pixels |
+| `edge_threshold` | number | no | Edge values below this become transparent, in percent |
+| `invert_extraction` | number | no | 1 keeps the outside instead |
+| `blend_with_original` | number | no | Mixes the result back with the untouched layer, in percent |
+
+### `fx_key_cleaner`
+
+**Key cleaner**. Rebuilds detail in a keyed edge by smoothing the matte only between pixels of like color, steadies it against the neighboring frames, and sets its contrast.
+
+- MCP tool: `slate_fx_key_cleaner`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `edge_radius` | number | no | How far the edge is rebuilt, in pixels |
+| `reduce_chatter` | number | no | 1 averages the edge with the frames before and after |
+| `alpha_contrast` | number | no | Contrast of the cleaned edge, in percent |
+| `strength` | number | no | How much of the cleaning is used, in percent |
+
+### `fx_keylight`
+
+**Keylight**. Screen keyer with screen gain and balance, clip black and white, despot, shrink or grow, softness and despill, viewed as the result, the screen matte or its status.
+
+- MCP tool: `slate_fx_keylight`
+- Undo: one step, named after the action
+
+| Argument | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `comp` | text | no | Composition name; the open one when left out |
+| `layer` | text | no | Layer name or its number from the top; the selected layer when left out |
+| `screen_color` | text | no | Color of the screen |
+| `screen_gain` | number | no | How strongly the screen color is taken out, in percent |
+| `screen_balance` | number | no | Which of the other two colors the screen is measured against, in percent |
+| `clip` | text | no | Clip black and clip white of the screen matte, in percent |
+| `shrink_grow` | number | no | Pulls the matte in or pushes it out, in pixels |
+| `softness` | number | no | Blurs the matte, in pixels |
+| `despot` | number | no | Removes specks and holes up to this size from the matte, in pixels |
+| `view` | number | no | 0 final result, 1 screen matte, 2 status: black, white and gray for partly keyed |
 
 ### `preset_save`
 

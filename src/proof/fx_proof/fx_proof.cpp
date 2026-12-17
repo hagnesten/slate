@@ -1747,7 +1747,7 @@ bool proof::effect_menu_adds_from_a_submenu ( ) {
 	studio::menus_now.open = -1;
 	studio::menus_now.group = nullptr;
 	studio::frame_now.active = studio::workspace::EDIT;
-	draw::surface_size ( page, 1440, 900 );
+	draw::surface_size ( page, 1440, 1400 );
 	actions::script_run ( "comp_create name=Menu\nlayer_add_solid name=Card", out );
 	studio::menus_gather ( );
 
@@ -1768,13 +1768,21 @@ bool proof::effect_menu_adds_from_a_submenu ( ) {
 
 	bool opened = studio::menus_now.open >= 0 && base::equal ( studio::menus_now.names [ studio::menus_now.open ], "Effect" );
 
-	pointer_frame ( page, x, 252.0f, false, false, false, 0.3 );
-	pointer_frame ( page, x, 252.0f, false, false, false, 0.5 );
+	float row_y = 48.0f;
+	double moment = 0.3;
+
+	for ( ; row_y < 880.0f; row_y += 6.0f, moment += 0.4 ) {
+		pointer_frame ( page, x, row_y, false, false, false, moment );
+		pointer_frame ( page, x, row_y, false, false, false, moment + 0.2 );
+
+		if ( studio::menus_now.group && base::equal ( studio::menus_now.group, "Blur" ) )
+			break;
+	}
 
 	bool branched = studio::menus_now.group && base::equal ( studio::menus_now.group, "Blur" );
 
-	pointer_frame ( page, x + 220.0f, 258.0f, false, false, false, 0.6 );
-	pointer_click ( page, x + 220.0f, 258.0f, 0.7 );
+	pointer_frame ( page, x + 220.0f, row_y + 6.0f, false, false, false, moment + 0.3 );
+	pointer_click ( page, x + 220.0f, row_y + 6.0f, moment + 0.4 );
 
 	comp::composition* menu = comp::project_find ( "Menu" );
 	bool added = menu && menu->layers [ 0 ].effects.count ( ) == 1 && menu->layers [ 0 ].effects [ 0 ].kind.is ( "gaussian_blur" ) && studio::menus_now.open < 0;

@@ -203,6 +203,7 @@ SOURCES = \
 	src/fx/finishes/finishes.cpp \
 	src/fx/generate/generate.cpp \
 	src/fx/generators/generators.cpp \
+	src/fx/keys/keys.cpp \
 	src/fx/grade_shaders/grade_shaders.cpp \
 	src/fx/grades/grades.cpp \
 	src/fx/grading/grading.cpp \
@@ -466,6 +467,7 @@ SOURCES = \
 	src/proof/font_proof/font_proof.cpp \
 	src/proof/fx_proof/fx_proof.cpp \
 	src/proof/generate_proof/generate_proof.cpp \
+	src/proof/key_proof/key_proof.cpp \
 	src/proof/grade_proof/grade_proof.cpp \
 	src/proof/hevc_proof/hevc_proof.cpp \
 	src/proof/jit_proof/jit_proof.cpp \
@@ -835,6 +837,7 @@ HEADERS = \
 	src/fx/finishes/finishes.h \
 	src/fx/generate/generate.h \
 	src/fx/generators/generators.h \
+	src/fx/keys/keys.h \
 	src/fx/grade_shaders/grade_shaders.h \
 	src/fx/grades/grades.h \
 	src/fx/grading/grading.h \
@@ -1127,6 +1130,7 @@ HEADERS = \
 	src/proof/font_proof/font_proof.h \
 	src/proof/fx_proof/fx_proof.h \
 	src/proof/generate_proof/generate_proof.h \
+	src/proof/key_proof/key_proof.h \
 	src/proof/grade_proof/grade_proof.h \
 	src/proof/hevc_proof/hevc_proof.h \
 	src/proof/hevc_samples/hevc_samples.h \
