@@ -1,4 +1,5 @@
 #include "anim/expressions/run/run.h"
+#include "anim/expressions/methods/methods.h"
 #include "comp/project/project.h"
 #include "comp/compose/compose.h"
 #include "base/strings/strings.h"
@@ -536,6 +537,9 @@ anim::value anim::run_member ( run_state& state, const value& object, const char
 	if ( object.kind == value_kind::STRING && base::equal ( name, "length" ) )
 		return value_number ( object.string.size );
 
+	if ( method_known ( object.kind, name ) )
+		return method_bind ( object, name );
+
 	return made;
 }
 
@@ -740,6 +744,9 @@ anim::value anim::run_call ( run_state& state, const value& callee, const base::
 
 		return made;
 	}
+
+	if ( callee.index == method_callable )
+		return method_call ( state, callee, args );
 
 	if ( count > 0 )
 		run_numbers ( state, args [ 0 ].kind == value_kind::STRING ? value_number ( 0.0 ) : args [ 0 ], a, size_a );

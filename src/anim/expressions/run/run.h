@@ -30,6 +30,8 @@ namespace anim {
 		const comp::layer* layer = nullptr;
 		const comp::property* prop = nullptr;
 		int32_t index = 0;
+		base::text held;
+		value_kind held_kind = value_kind::NOTHING;
 	};
 
 	struct run_object {

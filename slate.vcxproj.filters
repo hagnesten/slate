@@ -175,6 +175,9 @@
     <Filter Include="src\anim\expressions\lexer">
       <UniqueIdentifier>{C138F27C-73E0-49EF-A7DB-3C91C4F48690}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\anim\expressions\methods">
+      <UniqueIdentifier>{4C2A8E61-3B7D-4F05-9E1A-6D8B2C47F913}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\anim\expressions\parser">
       <UniqueIdentifier>{1F7249C7-CE0B-48C7-A56B-77624A43EA76}</UniqueIdentifier>
     </Filter>
@@ -1995,6 +1998,9 @@
     <ClCompile Include="src\anim\expressions\parser\parser.cpp">
       <Filter>src\anim\expressions\parser</Filter>
     </ClCompile>
+    <ClCompile Include="src\anim\expressions\methods\methods.cpp">
+      <Filter>src\anim\expressions\methods</Filter>
+    </ClCompile>
     <ClCompile Include="src\anim\expressions\run\run.cpp">
       <Filter>src\anim\expressions\run</Filter>
     </ClCompile>
@@ -3596,6 +3602,9 @@
     </ClInclude>
     <ClInclude Include="src\anim\expressions\parser\parser.h">
       <Filter>src\anim\expressions\parser</Filter>
+    </ClInclude>
+    <ClInclude Include="src\anim\expressions\methods\methods.h">
+      <Filter>src\anim\expressions\methods</Filter>
     </ClInclude>
     <ClInclude Include="src\anim\expressions\run\run.h">
       <Filter>src\anim\expressions\run</Filter>

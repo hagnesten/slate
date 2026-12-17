@@ -336,6 +336,7 @@ const proof::entry proof::entries [ ] = {
 	{ "expressions_parse_and_reject", expressions_parse_and_reject },
 	{ "expressions_do_arithmetic", expressions_do_arithmetic },
 	{ "expressions_know_the_vocabulary", expressions_know_the_vocabulary },
+	{ "expressions_format_text", expressions_format_text },
 	{ "expressions_link_layers", expressions_link_layers },
 	{ "expressions_loop_and_wiggle", expressions_loop_and_wiggle },
 	{ "expressions_drive_the_frame", expressions_drive_the_frame },

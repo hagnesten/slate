@@ -182,6 +182,34 @@ bool proof::expressions_know_the_vocabulary ( ) {
 	return timed && comped && layered && mathed && arc && mapped && eased && framed && noisy && steady && worded;
 }
 
+bool proof::expressions_format_text ( ) {
+	base::writer out;
+	base::text shown;
+	base::text error;
+	float v [ 4 ] = { };
+
+	comp::project_reset ( );
+	actions::script_run ( "comp_create name=T width=400 height=200 rate=20 duration=4\nlayer_add_text text=Words name=Label size=40", out );
+
+	comp::composition* t = comp::project_find ( "T" );
+	comp::layer* label = t ? comp::composition_find ( *t, "Label" ) : nullptr;
+
+	if ( !label )
+		return false;
+
+	bool fixed = anim::expression_text ( *t, *label, "time.toFixed(2) + ' s'", 1.5, shown, error ) && shown.is ( "1.50 s" );
+	bool precise = anim::expression_text ( *t, *label, "(2.345).toFixed(1) + '|' + (1234.5678).toPrecision(6) + '|' + (0.5).toFixed(0)", 0.0, shown, error ) && shown.is ( "2.3|1234.57|1" );
+	bool padded = anim::expression_text ( *t, *label, "('' + 7).padStart(3, '0') + ('ab').padEnd(4, '.') + ('x').repeat(3)", 0.0, shown, error ) && shown.is ( "007ab..xxx" );
+	bool cased = anim::expression_text ( *t, *label, "'Hello'.toUpperCase() + 'WORLD'.toLowerCase() + '  in  '.trim()", 0.0, shown, error ) && shown.is ( "HELLOworldin" );
+	bool cut = anim::expression_text ( *t, *label, "'a-b-c'.replace('-', '+') + 'abc'.slice(-2) + 'abcdef'.substring(4, 1) + 'xyz'.charAt(1) + 'hello'.substr(1, 3)", 0.0, shown, error ) && shown.is ( "a+b-cbcbcdyell" );
+	bool searched = expression_value ( "Label", "opacity", "'hello'.indexOf('l') * 10 + 'hello'.lastIndexOf('l') + ('hello'.includes('ell') ? 100 : 0) + ('hello'.startsWith('he') ? 1000 : 0)", 0.0, v ) && v [ 0 ] == 1123.0f;
+	bool refused = !anim::expression_text ( *t, *label, "(1).toFixed(200)", 0.0, shown, error ) && base::find ( error.get ( ), "toFixed()" ) >= 0;
+
+	comp::project_reset ( );
+
+	return fixed && precise && padded && cased && cut && searched && refused;
+}
+
 bool proof::expressions_link_layers ( ) {
 	base::writer out;
 	float v [ 4 ] = { };

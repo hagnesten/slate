@@ -17,6 +17,8 @@ namespace proof {
 
 	bool expressions_know_the_vocabulary ( );
 
+	bool expressions_format_text ( );
+
 	bool expressions_link_layers ( );
 
 	bool expressions_loop_and_wiggle ( );
