@@ -125,6 +125,41 @@ bool script::py_class_build ( machine& m, const value* args, int32_t count, valu
 	value meta = make_none ( );
 	value rest = make_map ( *m.memory );
 	const value& keywords = args [ 2 ];
+	value bases = args [ 1 ];
+	value given_args [ 4 ] = { args [ 0 ], args [ 1 ], args [ 2 ], args [ 3 ] };
+
+	if ( bases.type == kind::LIST ) {
+		value resolved = make_list ( *m.memory );
+		bool changed = false;
+
+		resolved.ref->frozen = true;
+
+		for ( const value& each : bases.ref->items ) {
+			value entries;
+			bool found = false;
+
+			if ( each.type == kind::INSTANCE && !py_dunder ( m, each, "__mro_entries__", &bases, 1, entries, found ) )
+				return false;
+
+			if ( !found ) {
+				resolved.ref->items.push ( each );
+				continue;
+			}
+
+			changed = true;
+
+			if ( entries.type == kind::LIST )
+				for ( const value& part : entries.ref->items )
+					resolved.ref->items.push ( part );
+		}
+
+		if ( changed ) {
+			map_put ( *m.memory, *args [ 3 ].ref, "__orig_bases__", bases );
+			given_args [ 1 ] = resolved;
+		}
+	}
+
+	args = given_args;
 
 	for ( int32_t i = 0; i < keywords.ref->keys.count ( ); i++ ) {
 		if ( keywords.ref->keys [ i ].type == kind::TEXT && keywords.ref->keys [ i ].ref->text.is ( "metaclass" ) )

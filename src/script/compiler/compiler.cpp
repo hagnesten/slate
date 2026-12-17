@@ -2031,9 +2031,16 @@ void script::compile_comprehension ( compiler& c, int32_t at ) {
 
 void script::compile_import ( compiler& c, int32_t at ) {
 	const node& made = compiler_node ( c, at );
+	const char* module = made.text.get ( ) ? made.text.get ( ) : "";
+	base::writer top;
+
+	for ( int32_t i = 0; module [ i ] && module [ i ] != '.'; i++ )
+		top.letter ( module [ i ] );
+
+	bool package = made.whole == 0 && made.real == 0.0 && c.out->dialect == style::PYTHON && top.size ( ) > 0 && module [ top.size ( ) ] == '.';
 
 	compiler_emit ( c, code_op::MODULE, at );
-	code_arg ( compiler_proto ( c ), compiler_text ( c, made.text.get ( ) ) );
+	code_arg ( compiler_proto ( c ), compiler_text ( c, package ? top.get ( ) : module ) );
 
 	if ( made.whole == 0 ) {
 		compile_name_set ( c, at, compiler_node ( c, made.kids [ 0 ] ).text.get ( ) );

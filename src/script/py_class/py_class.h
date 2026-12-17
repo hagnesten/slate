@@ -49,6 +49,8 @@ namespace script {
 
 	bool py_attribute_set ( machine& m, const value& owner, const char* name, const value& item );
 
+	bool py_attribute_store ( machine& m, const value& owner, const char* name, const value& item );
+
 	bool py_method ( machine& m, int32_t self, const char* name, int32_t count, bool named );
 
 	bool py_instantiate ( machine& m, int32_t base, int32_t count, bool named );

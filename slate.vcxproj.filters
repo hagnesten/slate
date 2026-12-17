@@ -1663,6 +1663,15 @@
     <Filter Include="src\script\py_modules\py_enum">
       <UniqueIdentifier>{AC351503-6AFA-41C3-9B75-7156A0E98FD7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\script\py_modules\py_abc">
+      <UniqueIdentifier>{5EFCE530-27BF-45F8-8DD4-CABA252CF413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_typing">
+      <UniqueIdentifier>{0254E58B-4434-4A6B-A466-62D71D5B00FD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\script\py_modules\py_dataclasses">
+      <UniqueIdentifier>{76492009-25C1-414E-8531-F218ECDB79D1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src\script\py_modules\py_async">
       <UniqueIdentifier>{5E9C1A73-2F8D-4B60-9C34-D17A6E2B8F05}</UniqueIdentifier>
     </Filter>
@@ -3413,6 +3422,15 @@
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_enum\py_enum.cpp">
       <Filter>src\script\py_modules\py_enum</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_abc\py_abc.cpp">
+      <Filter>src\script\py_modules\py_abc</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_typing\py_typing.cpp">
+      <Filter>src\script\py_modules\py_typing</Filter>
+    </ClCompile>
+    <ClCompile Include="src\script\py_modules\py_dataclasses\py_dataclasses.cpp">
+      <Filter>src\script\py_modules\py_dataclasses</Filter>
     </ClCompile>
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp">
       <Filter>src\script\py_modules\py_async</Filter>
@@ -5270,6 +5288,15 @@
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_enum\py_enum.h">
       <Filter>src\script\py_modules\py_enum</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_abc\py_abc.h">
+      <Filter>src\script\py_modules\py_abc</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_typing\py_typing.h">
+      <Filter>src\script\py_modules\py_typing</Filter>
+    </ClInclude>
+    <ClInclude Include="src\script\py_modules\py_dataclasses\py_dataclasses.h">
+      <Filter>src\script\py_modules\py_dataclasses</Filter>
     </ClInclude>
     <ClInclude Include="src\script\py_modules\py_async\py_async.h">
       <Filter>src\script\py_modules\py_async</Filter>

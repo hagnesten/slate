@@ -232,48 +232,49 @@ def __load_collections():
             field_names = field_names.replace(",", " ").split()
         fields = tuple(field_names)
         given_defaults = tuple(defaults) if defaults is not None else ()
-        class Record:
-            def __init__(self, *args, **kwargs):
-                values = list(args)
-                missing = fields[len(values):]
-                start = len(fields) - len(given_defaults)
-                for at, name in enumerate(fields):
-                    if at < len(args):
-                        continue
+        start = len(fields) - len(given_defaults)
+        def __new__(cls, *args, **kwargs):
+            values = list(args)
+            if len(values) > len(fields):
+                raise TypeError(typename + ".__new__() takes " + str(len(fields) + 1) + " positional arguments but " + str(len(values) + 1) + " were given")
+            for name in kwargs:
+                if name not in fields:
+                    raise TypeError(typename + ".__new__() got an unexpected keyword argument '" + name + "'")
+            missing = []
+            for at, name in enumerate(fields):
+                if at < len(args):
                     if name in kwargs:
-                        values.append(kwargs[name])
-                    elif at >= start:
-                        values.append(given_defaults[at - start])
-                    else:
-                        raise TypeError(typename + ".__new__() missing 1 required positional argument: '" + name + "'")
-                if len(values) > len(fields):
-                    raise TypeError(typename + ".__new__() takes " + str(len(fields) + 1) + " positional arguments but " + str(len(values) + 1) + " were given")
-                self._values = tuple(values)
-                for name, value in zip(fields, values):
-                    setattr(self, name, value)
-            def __getitem__(self, index):
-                return self._values[index]
-            def __iter__(self):
-                return iter(self._values)
-            def __len__(self):
-                return len(self._values)
-            def __eq__(self, other):
-                return tuple(self) == tuple(other)
-            def __hash__(self):
-                return hash(self._values)
-            def __repr__(self):
-                return typename + "(" + ", ".join(name + "=" + repr(value) for name, value in zip(fields, self._values)) + ")"
-            def _asdict(self):
-                return dict(zip(fields, self._values))
-            def _replace(self, **changes):
-                return Record(*[changes.get(name, value) for name, value in zip(fields, self._values)])
-        Record.__name__ = typename
-        Record._fields = fields
-        Record._field_defaults = dict(zip(fields[len(fields) - len(given_defaults):], given_defaults))
-        def make(items):
-            return Record(*items)
-        Record._make = make
-        return Record
+                        raise TypeError(typename + ".__new__() got multiple values for argument '" + name + "'")
+                    continue
+                if name in kwargs:
+                    values.append(kwargs[name])
+                elif at >= start:
+                    values.append(given_defaults[at - start])
+                else:
+                    missing.append(name)
+            if missing:
+                listed = " and ".join("'" + name + "'" for name in missing) if len(missing) <= 2 else ", ".join("'" + name + "'" for name in missing[:-1]) + ", and '" + missing[-1] + "'"
+                raise TypeError(typename + ".__new__() missing " + str(len(missing)) + " required positional argument" + ("s" if len(missing) > 1 else "") + ": " + listed)
+            return tuple.__new__(cls, values)
+        def __repr__(self):
+            return type(self).__name__ + "(" + ", ".join(name + "=" + repr(value) for name, value in zip(fields, self)) + ")"
+        def _asdict(self):
+            return dict(zip(fields, self))
+        def _replace(self, **changes):
+            for name in changes:
+                if name not in fields:
+                    raise TypeError("Got unexpected field names: " + repr(list(changes)))
+            return type(self)(*[changes.get(name, value) for name, value in zip(fields, self)])
+        def _make(cls, iterable):
+            return tuple.__new__(cls, tuple(iterable))
+        def __getnewargs__(self):
+            return tuple(self)
+        namespace = {"__new__": __new__, "__repr__": __repr__, "_asdict": _asdict, "_replace": _replace, "_make": classmethod(_make), "__getnewargs__": __getnewargs__, "_fields": fields, "_field_defaults": dict(zip(fields[start:], given_defaults)), "__slots__": (), "__match_args__": fields}
+        for index, name in enumerate(fields):
+            namespace[name] = property(lambda self, index=index: self[index])
+        made = type(typename, (tuple,), namespace)
+        made.__module__ = module if module is not None else "__main__"
+        return made
 
     class ChainMap:
         def __init__(self, *maps):
@@ -312,7 +313,7 @@ def __load_collections():
         def __repr__(self):
             return "ChainMap(" + ", ".join(repr(mapping) for mapping in self.maps) + ")"
 
-    return __pymodule__("collections", deque=deque, Counter=Counter, defaultdict=defaultdict, OrderedDict=OrderedDict, namedtuple=namedtuple, ChainMap=ChainMap)
+    return __pymodule__("collections", deque=deque, Counter=Counter, defaultdict=defaultdict, OrderedDict=OrderedDict, namedtuple=namedtuple, ChainMap=ChainMap, abc=__module_collections_abc)
 
 __module_collections = __load_collections()
 )py";

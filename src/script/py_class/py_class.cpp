@@ -96,10 +96,19 @@ bool script::py_class_make ( machine& m, const value* args, int32_t count, value
 	out.ref->native = root;
 
 	if ( builtin >= 0 )
-		map_put ( *m.memory, *out.ref, "\x01builtin", make_int ( builtin ) );
+		map_put ( *m.memory, *out.ref, "\x01" "builtin", make_int ( builtin ) );
 
 	if ( metaclass )
 		map_put ( *m.memory, *out.ref, "\x01metaclass", make_bool ( true ) );
+
+	value declared = make_list ( *m.memory );
+
+	declared.ref->frozen = true;
+	declared.ref->items = bases;
+	map_put ( *m.memory, *out.ref, "\x01" "bases", declared );
+
+	if ( map_find_text ( *out.ref, "__module__" ) < 0 )
+		map_put ( *m.memory, *out.ref, "__module__", make_text ( *m.memory, "__main__" ) );
 
 	return py_class_linearize ( m, out.ref, bases );
 }
@@ -541,6 +550,42 @@ bool script::py_attribute ( machine& m, const value& owner, const char* name, va
 			return py_own_annotations ( m, owner, out );
 		}
 
+		if ( ( base::equal ( name, "__mro__" ) || base::equal ( name, "__bases__" ) ) && owner.ref->role != value_role_module ) {
+			value root = map_get ( *m.globals, "object" );
+			value listed = map_get ( *owner.ref, "\x01" "bases" );
+			int32_t layout = py_builtin_kind ( owner );
+			bool has_root = false;
+
+			out = make_list ( *m.memory );
+			out.ref->frozen = true;
+			found = true;
+
+			if ( name [ 2 ] == 'm' ) {
+				for ( object* step : owner.ref->ups ) {
+					value each;
+
+					each.type = kind::CLASS;
+					each.ref = step;
+					out.ref->items.push ( each );
+					has_root = has_root || step == root.ref;
+				}
+
+				if ( owner.ref->ups.empty ( ) )
+					out.ref->items.push ( owner );
+
+				if ( layout >= 0 )
+					out.ref->items.push ( py_builtin_type ( m, layout ) );
+			} else if ( listed.type == kind::LIST ) {
+				out.ref->items = listed.ref->items;
+				has_root = !out.ref->items.empty ( );
+			}
+
+			if ( !has_root && root.type == kind::CLASS && owner.ref != root.ref )
+				out.ref->items.push ( root );
+
+			return true;
+		}
+
 		if ( base::equal ( name, "__name__" ) || base::equal ( name, "__qualname__" ) ) {
 			const char* full = owner.ref->text.get ( ) ? owner.ref->text.get ( ) : "";
 			int32_t dot = -1;
@@ -730,6 +775,19 @@ bool script::py_attribute_set ( machine& m, const value& owner, const char* name
 	if ( owner.ref->role == py_role_super )
 		return vm_raise ( m, "AttributeError", "'super' object has no attribute to set" );
 
+	value hook;
+
+	if ( owner.type == kind::INSTANCE && py_class_find ( owner.ref->held, "__setattr__", hook ) && hook.type == kind::FUNCTION ) {
+		value given [ 3 ] = { owner, make_text ( *m.memory, name ), item };
+		value ignored;
+
+		return py_call_value ( m, hook, given, 3, ignored );
+	}
+
+	return py_attribute_store ( m, owner, name, item );
+}
+
+bool script::py_attribute_store ( machine& m, const value& owner, const char* name, const value& item ) {
 	value existing;
 
 	if ( py_class_find ( owner.ref->held, name, existing ) && existing.type == kind::FUNCTION && existing.ref->role == py_role_property ) {

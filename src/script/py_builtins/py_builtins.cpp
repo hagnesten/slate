@@ -2471,7 +2471,7 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 			}
 
 			for ( const value& each : out.ref->items )
-				if ( each.type == kind::CLASS && each.ref->role != value_role_module && map_find_text ( *each.ref, "__module__" ) < 0 )
+				if ( each.type == kind::CLASS && each.ref->role != value_role_module && base::equal ( class_module ( each ), "__main__" ) )
 					map_put ( *m.memory, *each.ref, "__module__", make_text ( *m.memory, out.ref->text.get ( ) ) );
 
 			return true;
@@ -2492,6 +2492,19 @@ bool script::py_object_call ( machine& m, py which, py_args& given, value& out )
 				kinds.push ( given.items [ 1 ] );
 
 			for ( const value& each : kinds ) {
+				value hook;
+
+				if ( py_meta_ready ( each ) && py_class_find ( py_meta_of ( each ), "__subclasscheck__", hook ) && hook.type == kind::FUNCTION ) {
+					value pair [ 2 ] = { each, one };
+					value got;
+
+					if ( !py_call_value ( m, hook, pair, 2, got ) )
+						return false;
+
+					found = found || truthy ( got );
+					continue;
+				}
+
 				if ( each.type == kind::CLASS ) {
 					found = found || ( one.type == kind::CLASS && py_is_subclass ( one, each ) );
 					continue;
@@ -3631,7 +3644,7 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 				kinds.push ( given.items [ 1 ] );
 
 			for ( int32_t i = 0; i < kinds.count ( ); i++ ) {
-				value parts = kinds [ i ].type == kind::INSTANCE && kinds [ i ].ref->held.ref && kinds [ i ].ref->held.ref->text.is ( "UnionType" ) ? map_get ( *kinds [ i ].ref, "__args__" ) : make_none ( );
+				value parts = kinds [ i ].type == kind::INSTANCE && kinds [ i ].ref->held.ref && kinds [ i ].ref->held.ref->text.is ( "Union" ) ? map_get ( *kinds [ i ].ref, "__args__" ) : make_none ( );
 
 				if ( parts.type != kind::LIST )
 					continue;
@@ -3648,6 +3661,19 @@ bool script::py_call ( machine& m, int32_t code, const char* text, value* args, 
 			const value& one = given.items [ 0 ];
 
 			for ( const value& each : kinds ) {
+				value hook;
+
+				if ( py_meta_ready ( each ) && py_class_find ( py_meta_of ( each ), "__instancecheck__", hook ) && hook.type == kind::FUNCTION ) {
+					value pair [ 2 ] = { each, one };
+					value got;
+
+					if ( !py_call_value ( m, hook, pair, 2, got ) )
+						return false;
+
+					found = found || truthy ( got );
+					continue;
+				}
+
 				if ( each.type == kind::CLASS && each.ref->text.is ( "object" ) && each.ref->held.type != kind::CLASS && each.ref->ups.count ( ) <= 1 ) {
 					found = true;
 					continue;

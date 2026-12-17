@@ -2206,6 +2206,7 @@ int32_t script::py_import ( parser& from ) {
 
 			if ( py_is_word ( from, "as" ) ) {
 				from.at++;
+				from.out->nodes [ made ].real = 1.0;
 				tree_kid ( *from.out, made, py_text ( from, node_kind::TEXT, parser_peek ( from, 0 ).text.get ( ) ) );
 				from.at++;
 			} else {

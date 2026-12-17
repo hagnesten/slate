@@ -509,6 +509,9 @@
     <ClCompile Include="src\script\py_modules\py_dates\py_dates.cpp" />
     <ClCompile Include="src\script\py_modules\py_re\py_re.cpp" />
     <ClCompile Include="src\script\py_modules\py_enum\py_enum.cpp" />
+    <ClCompile Include="src\script\py_modules\py_abc\py_abc.cpp" />
+    <ClCompile Include="src\script\py_modules\py_typing\py_typing.cpp" />
+    <ClCompile Include="src\script\py_modules\py_dataclasses\py_dataclasses.cpp" />
     <ClCompile Include="src\script\py_modules\py_async\py_async.cpp" />
     <ClCompile Include="src\script\py_modules\py_asyncio\py_asyncio.cpp" />
     <ClCompile Include="src\script\js_typed\js_typed.cpp" />
@@ -1130,6 +1133,9 @@
     <ClInclude Include="src\script\py_modules\py_dates\py_dates.h" />
     <ClInclude Include="src\script\py_modules\py_re\py_re.h" />
     <ClInclude Include="src\script\py_modules\py_enum\py_enum.h" />
+    <ClInclude Include="src\script\py_modules\py_abc\py_abc.h" />
+    <ClInclude Include="src\script\py_modules\py_typing\py_typing.h" />
+    <ClInclude Include="src\script\py_modules\py_dataclasses\py_dataclasses.h" />
     <ClInclude Include="src\script\py_modules\py_async\py_async.h" />
     <ClInclude Include="src\script\py_modules\py_asyncio\py_asyncio.h" />
     <ClInclude Include="src\script\js_typed\js_typed.h" />

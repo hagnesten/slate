@@ -185,13 +185,13 @@ def __make_alias_types():
             return __union__(other, self)
         def __mro_entries__(self, bases):
             return (self.__origin__,)
-    class UnionType:
+    class Union:
         def __init__(self, args):
             self.__args__ = args
         def __repr__(self):
             return " | ".join(__type_repr(each) for each in self.__args__)
         def __eq__(self, other):
-            if not isinstance(other, UnionType):
+            if not isinstance(other, Union):
                 return NotImplemented
             return set(self.__args__) == set(other.__args__)
         def __hash__(self):
@@ -200,9 +200,19 @@ def __make_alias_types():
             return __union__(self, other)
         def __ror__(self, other):
             return __union__(other, self)
+        @classmethod
+        def __class_getitem__(cls, params):
+            if not isinstance(params, tuple):
+                params = (params,)
+            if not params:
+                raise TypeError("Cannot take a Union of no types.")
+            made = type(None) if params[0] is None else params[0]
+            for each in params[1:]:
+                made = __union__(made, each)
+            return made
     GenericAlias.__module__ = "types"
-    UnionType.__module__ = "types"
-    return GenericAlias, UnionType
+    Union.__module__ = "typing"
+    return GenericAlias, Union
 
 __GenericAlias, __UnionType = __make_alias_types()
 
@@ -217,6 +227,8 @@ def __union__(left, right):
             piece = type(None) if piece is None else piece
             if piece not in parts:
                 parts.append(piece)
+    if len(parts) == 1:
+        return parts[0]
     return __UnionType(tuple(parts))
 
 def open(file, mode="r", buffering=-1, encoding=None, errors=None, newline=None):

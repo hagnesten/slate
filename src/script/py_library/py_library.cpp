@@ -14,10 +14,13 @@
 #include "script/py_modules/py_dates/py_dates.h"
 #include "script/py_modules/py_re/py_re.h"
 #include "script/py_modules/py_enum/py_enum.h"
+#include "script/py_modules/py_abc/py_abc.h"
+#include "script/py_modules/py_typing/py_typing.h"
+#include "script/py_modules/py_dataclasses/py_dataclasses.h"
 #include "base/strings/strings.h"
 
 bool script::py_module_find ( const char* name, py_module_source& out ) {
-	const py_module_source known [ 26 ] = {
+	const py_module_source known [ 30 ] = {
 		{ "datetime", "time", py_datetime_source },
 		{ "posixpath", "", py_posixpath_source },
 		{ "ntpath", "posixpath", py_ntpath_source },
@@ -34,7 +37,11 @@ bool script::py_module_find ( const char* name, py_module_source& out ) {
 		{ "asyncio", "", py_asyncio_source },
 		{ "itertools", "", py_itertools_source },
 		{ "functools", "", py_functools_source },
-		{ "collections", "", py_collections_source },
+		{ "collections", "collections.abc", py_collections_source },
+		{ "abc", "", py_abc_source },
+		{ "collections.abc", "abc", py_collections_abc_source },
+		{ "typing", "collections,abc", py_typing_source },
+		{ "dataclasses", "copy,typing", py_dataclasses_source },
 		{ "operator", "", py_operator_source },
 		{ "string", "", py_string_source },
 		{ "bisect", "", py_bisect_source },
@@ -109,9 +116,21 @@ bool script::py_library_build ( const tree& parsed, base::writer& out ) {
 	if ( waits )
 		out.add ( py_async_source );
 
-	for ( const node& each : parsed.nodes )
-		if ( each.kind == node_kind::IMPORT && !each.text.empty ( ) )
-			py_library_add ( each.text.get ( ), done, out );
+	for ( const node& each : parsed.nodes ) {
+		if ( each.kind != node_kind::IMPORT || each.text.empty ( ) )
+			continue;
+
+		const char* module = each.text.get ( );
+		base::writer top;
+
+		for ( int32_t i = 0; module [ i ] && module [ i ] != '.'; i++ )
+			top.letter ( module [ i ] );
+
+		py_library_add ( module, done, out );
+
+		if ( top.size ( ) > 0 && module [ top.size ( ) ] == '.' )
+			py_library_add ( top.get ( ), done, out );
+	}
 
 	return out.size ( ) > 0;
 }

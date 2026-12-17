@@ -22,7 +22,7 @@ int32_t script::py_builtin_kind ( const value& cls ) {
 	if ( cls.type != kind::CLASS || !cls.ref )
 		return -1;
 
-	int32_t at = map_find_text ( *cls.ref, "\x01builtin" );
+	int32_t at = map_find_text ( *cls.ref, "\x01" "builtin" );
 
 	return at >= 0 && cls.ref->items [ at ].type == kind::INT ? static_cast < int32_t > ( cls.ref->items [ at ].whole ) : -1;
 }
@@ -240,7 +240,7 @@ bool script::py_object_dunder ( machine& m, const value& self, const char* name,
 			return vm_raise ( m, "TypeError", "attribute name must be string" );
 
 		if ( name [ 2 ] == 's' )
-			return count > 1 && py_attribute_set ( m, self, args [ 0 ].ref->text.get ( ), args [ 1 ] );
+			return count > 1 && py_attribute_store ( m, self, args [ 0 ].ref->text.get ( ), args [ 1 ] );
 
 		int32_t at = map_find_text ( *self.ref, args [ 0 ].ref->text.get ( ) );
 

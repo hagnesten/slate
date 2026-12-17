@@ -45,6 +45,8 @@ namespace proof {
 
 	bool python_runs_enum ( );
 
+	bool python_runs_typing_and_dataclasses ( );
+
 	bool python_reports_errors ( );
 
 	bool python_spreads_arguments ( );

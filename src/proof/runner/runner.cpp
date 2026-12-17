@@ -250,6 +250,7 @@ const proof::entry proof::entries [ ] = {
 	{ "python_subclasses_builtins", python_subclasses_builtins },
 	{ "python_runs_metaclasses", python_runs_metaclasses },
 	{ "python_runs_enum", python_runs_enum },
+	{ "python_runs_typing_and_dataclasses", python_runs_typing_and_dataclasses },
 	{ "python_reports_errors", python_reports_errors },
 	{ "python_spreads_arguments", python_spreads_arguments },
 	{ "python_runs_with_blocks", python_runs_with_blocks },
