@@ -986,17 +986,18 @@ bool proof::golden_frames_agree ( ) {
 		compared++;
 	}
 
-	const char* scenes [ 4 ] = {
+	const char* scenes [ 5 ] = {
 		"comp_create name=Masked width=200 height=150 duration=1\nlayer_add_solid name=Card color=#60c0a0 width=170 height=130\nproperty_set property=rotation value=17\nmask_add shape=ellipse width=150 height=96\nmask_add shape=rectangle x=110 y=70 width=40 height=50 mode=subtract roundness=8\nmask_add shape=path points=\"20,20 150,30 120,120 30,100\" mode=intersect\nmask_add shape=ellipse x=40 y=40 width=30 height=30 mode=difference inverted=true\nlayer_add_solid name=Back color=#202840 width=200 height=150\nlayer_move layer=Back to=2",
 		"comp_create name=Lit width=200 height=150 duration=1\nlayer_add_solid name=Wall color=#d08040 width=120 height=90\nlayer_3d\nproperty_set property=rotation_y value=35\nproperty_set property=rotation_x value=-20\nlayer_add_light ambient=15\nproperty_set property=position value=60,40,-260\nlayer_add_camera name=Lens\nproperty_set property=position value=130,70,-300\nproperty_set property=rotation_y value=6\nproperty_set property=rotation_x value=-4\nproperty_set property=rotation value=3",
 		"comp_create name=Inner width=60 height=40\nlayer_add_solid name=Dot color=#40a0ff width=30 height=20\ncomp_create name=Outer width=200 height=150\nlayer_add_comp source=Inner\nproperty_set property=rotation value=33\nproperty_set property=scale value=170,60\nlayer_add_comp source=Inner\nproperty_set property=scale value=35\nproperty_set property=position value=150,40\nlayer_set blend=screen",
-		"comp_create name=Mixed width=200 height=150 duration=1\nlayer_add_solid name=Back color=#405060 width=200 height=150\nlayer_add_solid name=One color=#e0a040 width=120 height=80\nproperty_set property=rotation value=20\nlayer_set blend=screen\nlayer_add_shape name=Two shape=ellipse width=110 color=#40a0e0\nproperty_set property=position value=120,90\nproperty_set property=opacity value=70\nlayer_set blend=multiply\nlayer_add_text text=Mix name=Three size=60 color=#ffffff\nlayer_set blend=overlay\nlayer_add_solid name=Four color=#ff4060 width=60 height=60\nproperty_set property=position value=50,110\nlayer_set blend=difference"
+		"comp_create name=Mixed width=200 height=150 duration=1\nlayer_add_solid name=Back color=#405060 width=200 height=150\nlayer_add_solid name=One color=#e0a040 width=120 height=80\nproperty_set property=rotation value=20\nlayer_set blend=screen\nlayer_add_shape name=Two shape=ellipse width=110 color=#40a0e0\nproperty_set property=position value=120,90\nproperty_set property=opacity value=70\nlayer_set blend=multiply\nlayer_add_text text=Mix name=Three size=60 color=#ffffff\nlayer_set blend=overlay\nlayer_add_solid name=Four color=#ff4060 width=60 height=60\nproperty_set property=position value=50,110\nlayer_set blend=difference",
+		"comp_create name=Glowing width=200 height=150 duration=1\nlayer_add_solid name=Back color=#203040 width=200 height=150\nlayer_add_solid name=Lamp color=#ffd080 width=60 height=60\nmask_add layer=Lamp shape=ellipse width=56 height=40\neffect_add layer=Lamp effect=glow threshold=40 radius=12 intensity=100\neffect_add layer=Lamp effect=drop_shadow opacity=90 distance=4 softness=6"
 	};
 
 	int32_t masked = draw::gpu_mask_now.applied;
 	int32_t blended = draw::gpu_mask_now.blended;
 
-	for ( int32_t i = 0; i < 4 && fine; i++ ) {
+	for ( int32_t i = 0; i < 5 && fine; i++ ) {
 		draw::canvas processor;
 		draw::canvas graphics;
 
@@ -1016,6 +1017,8 @@ bool proof::golden_frames_agree ( ) {
 
 		int32_t uploads = draw::gpu_hold_now.uploads;
 		int32_t fetches = draw::gpu_hold_now.fetches;
+		int32_t layer_uploads = draw::gpu_layer_now.uploads;
+		int32_t layer_fetches = draw::gpu_layer_now.fetches;
 
 		comp::compose_frame ( made, 0.0, graphics );
 		fx::shading_now.device = fx::render_device::PROCESSOR;
@@ -1026,8 +1029,11 @@ bool proof::golden_frames_agree ( ) {
 		if ( i == 2 )
 			fine = draw::gpu_hold_now.uploads - uploads == 0 && draw::gpu_hold_now.fetches - fetches == 1 && !draw::gpu_hold_now.owner;
 
+		if ( i == 4 )
+			fine = draw::gpu_layer_now.uploads - layer_uploads == 1 && draw::gpu_layer_now.fetches - layer_fetches == 0 && draw::gpu_hold_now.fetches - fetches == 1 && !draw::gpu_layer_now.owner;
+
 		if ( i == 3 )
-			fine = draw::gpu_mask_now.blended - blended == 4 && draw::gpu_hold_now.uploads - uploads == 0 && draw::gpu_hold_now.fetches - fetches == 1;
+			fine =draw::gpu_mask_now.blended - blended == 4 && draw::gpu_hold_now.uploads - uploads == 0 && draw::gpu_hold_now.fetches - fetches == 1;
 
 		for ( int32_t p = 0; fine && p < processor.rgba.count ( ); p++ )
 			fine = base::absolute ( processor.rgba [ p ] - graphics.rgba [ p ] ) < 0.004f;

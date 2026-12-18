@@ -84,6 +84,9 @@ bool fx::shade_apply ( const kind& of, draw::canvas& picture, const float values
 	params [ 56 ] = static_cast < float > ( when.time );
 	base::copy ( &params [ 57 ], &when.seed, 4 );
 
+	if ( of.rounds || of.prepare )
+		draw::gpu_settle ( picture );
+
 	if ( of.rounds ) {
 		draw::canvas start = picture;
 

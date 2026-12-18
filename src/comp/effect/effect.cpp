@@ -3,6 +3,7 @@
 #include "fx/tools/tools.h"
 #include "fx/looks/looks.h"
 #include "fx/shading/shading.h"
+#include "draw/gpu_compose/gpu_compose.h"
 #include "comp/project/project.h"
 #include "plugins/plugin_effect/plugin_effect.h"
 #include "base/strings/strings.h"
@@ -70,6 +71,8 @@ void comp::effect_run ( const effect& which, double time, uint32_t seed, draw::c
 	fx::tones_ready ( );
 
 	if ( known->plugin >= 0 ) {
+		draw::gpu_settle ( picture );
+
 		if ( fx::shading_now.device == fx::render_device::GPU && known->shade && plugins::plugin_shade_render ( *known, picture, values, when ) )
 			return;
 
@@ -81,6 +84,7 @@ void comp::effect_run ( const effect& which, double time, uint32_t seed, draw::c
 	if ( fx::shading_now.device == fx::render_device::GPU && known->shade && fx::shade_apply ( *known, picture, values, when ) )
 		return;
 
+	draw::gpu_settle ( picture );
 	known->apply ( picture, values, when );
 }
 

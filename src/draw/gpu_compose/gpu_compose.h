@@ -38,6 +38,18 @@ namespace draw {
 
 	extern gpu_hold_state gpu_hold_now;
 
+	extern gpu_hold_state gpu_layer_now;
+
+	gpu_hold_state* gpu_hold_of ( const canvas& picture );
+
+	void gpu_keep_layer ( const canvas& picture );
+
+	void gpu_drop ( const canvas& picture );
+
+	bool gpu_hold_ready ( gpu_hold_state& hold, canvas& target );
+
+	bool gpu_lend ( const canvas& from, host::gpu_buffer& out );
+
 	void gpu_keep ( const canvas& picture );
 
 	bool gpu_keep_blank ( const canvas& picture, const float* value );

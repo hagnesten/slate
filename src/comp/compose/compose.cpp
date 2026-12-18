@@ -659,6 +659,8 @@ void comp::layer_masks ( const layer& which, double time, const draw::affine& pl
 	if ( fx::shading_now.device == fx::render_device::GPU && layer_masks_gpu ( which, time, place, picture ) )
 		return;
 
+	draw::gpu_settle ( picture );
+
 	for ( const mask& each : which.masks ) {
 		draw::outline shape;
 		draw::outline edge;
@@ -1190,15 +1192,20 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 		inner = &baked;
 	}
 
+	if ( ink && slot >= 0 && fx::shading_now.device == fx::render_device::GPU && host::gpu_now.ready && ( !which.masks.empty ( ) || !which.effects.empty ( ) ) )
+		draw::gpu_keep_layer ( picture );
+
 	if ( !which.masks.empty ( ) )
 		layer_masks ( *inner, time, place, picture );
 
 	if ( !which.fills.empty ( ) ) {
+		draw::gpu_settle ( picture );
 		layer_fills ( in, which, time, place, picture, depth );
 		mark.whole = true;
 	}
 
 	if ( which.cutout.on ) {
+		draw::gpu_settle ( picture );
 		roto_apply ( which.cutout, time, in.rate, picture );
 		mark.whole = true;
 	}
@@ -1239,6 +1246,9 @@ void comp::layer_picture ( const composition& in, const layer& which, double tim
 
 	if ( !which.strokes.empty ( ) || !which.pins.empty ( ) || ( which.deep && !layer_flat_now ) )
 		mark.whole = true;
+
+	if ( !which.strokes.empty ( ) || !which.pins.empty ( ) || which.matte || ( which.deep && !layer_flat_now ) )
+		draw::gpu_settle ( picture );
 
 	if ( !which.strokes.empty ( ) ) {
 		draw::canvas painted;
@@ -1555,11 +1565,15 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 
 	if ( each.preserve ) {
 		draw::gpu_settle ( out );
+		draw::gpu_settle ( picture );
 		compose_preserving ( out, picture, opacity, mode, seed );
 	} else if ( fx::shading_now.device != fx::render_device::GPU || !draw::gpu_merge ( out, picture, opacity, mode, seed ) ) {
 		draw::gpu_settle ( out );
+		draw::gpu_settle ( picture );
 		draw::canvas_merge ( out, picture, opacity, mode, seed, &ink );
 	}
+
+	draw::gpu_drop ( picture );
 
 	return i;
 }

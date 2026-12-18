@@ -11,6 +11,8 @@ draw::gpu_kernels_state draw::gpu_kernels_now;
 
 draw::gpu_hold_state draw::gpu_hold_now;
 
+draw::gpu_hold_state draw::gpu_layer_now;
+
 void draw::gpu_keep ( const canvas& picture ) {
 	if ( gpu_hold_now.owner && gpu_hold_now.owner != &picture )
 		return;
@@ -67,69 +69,136 @@ bool draw::gpu_wash ( host::gpu_buffer& target, int32_t width, int32_t height, c
 	return fine;
 }
 
-void draw::gpu_settle ( canvas& picture ) {
-	if ( gpu_hold_now.owner != &picture )
+draw::gpu_hold_state* draw::gpu_hold_of ( const canvas& picture ) {
+	if ( gpu_hold_now.owner == &picture )
+		return &gpu_hold_now;
+
+	if ( gpu_layer_now.owner == &picture )
+		return &gpu_layer_now;
+
+	return nullptr;
+}
+
+void draw::gpu_keep_layer ( const canvas& picture ) {
+	if ( gpu_layer_now.owner || gpu_hold_now.owner == &picture )
 		return;
 
-	if ( gpu_hold_now.blank ) {
-		canvas_flood ( picture, gpu_hold_now.blank_value );
-		gpu_hold_now.blank = false;
+	gpu_layer_now.owner = &picture;
+	gpu_layer_now.on_card = false;
+	gpu_layer_now.card_newer = false;
+	gpu_layer_now.blank = false;
+}
+
+void draw::gpu_drop ( const canvas& picture ) {
+	if ( gpu_layer_now.owner != &picture )
+		return;
+
+	host::gpu_free ( gpu_layer_now.buffer );
+	gpu_layer_now.owner = nullptr;
+	gpu_layer_now.on_card = false;
+	gpu_layer_now.card_newer = false;
+}
+
+void draw::gpu_settle ( canvas& picture ) {
+	gpu_hold_state* hold = gpu_hold_of ( picture );
+
+	if ( !hold )
+		return;
+
+	if ( hold->blank ) {
+		canvas_flood ( picture, hold->blank_value );
+		hold->blank = false;
 	}
 
-	if ( gpu_hold_now.card_newer ) {
-		host::gpu_fetch ( gpu_hold_now.buffer, picture.rgba.data ( ), picture.width * picture.height * 16 );
-		gpu_hold_now.fetches++;
+	if ( hold->card_newer ) {
+		host::gpu_fetch ( hold->buffer, picture.rgba.data ( ), picture.width * picture.height * 16 );
+		hold->fetches++;
 	}
 
-	gpu_hold_now.on_card = false;
-	gpu_hold_now.card_newer = false;
+	hold->on_card = false;
+	hold->card_newer = false;
 }
 
 void draw::gpu_let_go ( canvas& picture ) {
-	if ( gpu_hold_now.owner != &picture )
+	gpu_hold_state* hold = gpu_hold_of ( picture );
+
+	if ( !hold )
 		return;
 
 	gpu_settle ( picture );
-	host::gpu_free ( gpu_hold_now.buffer );
-	gpu_hold_now.owner = nullptr;
+	host::gpu_free ( hold->buffer );
+	hold->owner = nullptr;
 }
 
-bool draw::gpu_target ( canvas& target, host::gpu_buffer& out, bool& held ) {
+bool draw::gpu_hold_ready ( gpu_hold_state& hold, canvas& target ) {
 	int32_t count = target.width * target.height;
 
-	held = gpu_hold_now.owner == &target;
+	if ( hold.blank ) {
+		host::gpu_free ( hold.buffer );
+		hold.blank = false;
 
-	if ( !held )
-		return host::gpu_make ( out, target.rgba.data ( ), count, 16, true );
-
-	if ( gpu_hold_now.blank ) {
-		host::gpu_free ( gpu_hold_now.buffer );
-		gpu_hold_now.blank = false;
-
-		if ( host::gpu_make ( gpu_hold_now.buffer, nullptr, count, 16, true ) && gpu_wash ( gpu_hold_now.buffer, target.width, target.height, gpu_hold_now.blank_value ) ) {
-			gpu_hold_now.on_card = true;
-			gpu_hold_now.card_newer = true;
-			out = gpu_hold_now.buffer;
+		if ( host::gpu_make ( hold.buffer, nullptr, count, 16, true ) && gpu_wash ( hold.buffer, target.width, target.height, hold.blank_value ) ) {
+			hold.on_card = true;
+			hold.card_newer = true;
 
 			return true;
 		}
 
-		canvas_flood ( target, gpu_hold_now.blank_value );
-		gpu_hold_now.on_card = false;
+		canvas_flood ( target, hold.blank_value );
+		hold.on_card = false;
 	}
 
-	if ( !gpu_hold_now.on_card || gpu_hold_now.buffer.bytes != count * 16 ) {
-		host::gpu_free ( gpu_hold_now.buffer );
+	if ( !hold.on_card || hold.buffer.bytes != count * 16 ) {
+		host::gpu_free ( hold.buffer );
+		hold.on_card = false;
+		hold.card_newer = false;
 
-		if ( !host::gpu_make ( gpu_hold_now.buffer, target.rgba.data ( ), count, 16, true ) )
+		if ( !host::gpu_make ( hold.buffer, target.rgba.data ( ), count, 16, true ) )
 			return false;
 
-		gpu_hold_now.on_card = true;
-		gpu_hold_now.card_newer = false;
-		gpu_hold_now.uploads++;
+		hold.on_card = true;
+		hold.uploads++;
 	}
 
-	out = gpu_hold_now.buffer;
+	return true;
+}
+
+bool draw::gpu_lend ( const canvas& from, host::gpu_buffer& out ) {
+	gpu_hold_state* hold = gpu_hold_of ( from );
+	int32_t count = from.width * from.height;
+
+	if ( !hold || hold->blank || count < 1 )
+		return false;
+
+	if ( !hold->on_card || hold->buffer.bytes != count * 16 ) {
+		host::gpu_free ( hold->buffer );
+		hold->on_card = false;
+		hold->card_newer = false;
+
+		if ( !host::gpu_make ( hold->buffer, from.rgba.data ( ), count, 16, true ) )
+			return false;
+
+		hold->on_card = true;
+		hold->uploads++;
+	}
+
+	out = hold->buffer;
+
+	return true;
+}
+
+bool draw::gpu_target ( canvas& target, host::gpu_buffer& out, bool& held ) {
+	gpu_hold_state* hold = gpu_hold_of ( target );
+
+	held = hold != nullptr;
+
+	if ( !held )
+		return host::gpu_make ( out, target.rgba.data ( ), target.width * target.height, 16, true );
+
+	if ( !gpu_hold_ready ( *hold, target ) )
+		return false;
+
+	out = hold->buffer;
 
 	return true;
 }
@@ -159,6 +228,8 @@ void draw::gpu_forget ( ) {
 	gpu_mask_forget ( );
 	host::gpu_free ( gpu_hold_now.buffer );
 	gpu_hold_now = gpu_hold_state { };
+	host::gpu_free ( gpu_layer_now.buffer );
+	gpu_layer_now = gpu_hold_state { };
 	host::gpu_release ( gpu_kernels_now.over );
 	host::gpu_release ( gpu_kernels_now.wash );
 	gpu_kernels_now = gpu_kernels_state { };
@@ -187,25 +258,31 @@ bool draw::gpu_shade ( void* kernel, canvas& target, const canvas* const* inputs
 		values.params [ i ] = params [ i ];
 
 	bool held = false;
+	bool lent [ 8 ] = { };
 
 	fine = gpu_target ( target, under, held ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
 
-	for ( int32_t i = 0; fine && i < input_count; i++ )
-		fine = host::gpu_make ( reads [ i ], inputs [ i ]->rgba.data ( ), inputs [ i ]->width * inputs [ i ]->height, 16, false );
+	for ( int32_t i = 0; fine && i < input_count; i++ ) {
+		lent [ i ] = gpu_lend ( *inputs [ i ], reads [ i ] );
+		fine = lent [ i ] || host::gpu_make ( reads [ i ], inputs [ i ]->rgba.data ( ), inputs [ i ]->width * inputs [ i ]->height, 16, false );
+	}
 
 	fine = fine && host::gpu_run ( kernel, settings, reads, input_count, under, ( count + kernel_group - 1 ) / kernel_group );
 
-	if ( held )
-		gpu_hold_now.card_newer = gpu_hold_now.card_newer || fine;
-	else {
+	if ( held ) {
+		gpu_hold_state* hold = gpu_hold_of ( target );
+
+		hold->card_newer = hold->card_newer || fine;
+	} else {
 		fine = fine && host::gpu_fetch ( under, target.rgba.data ( ), count * 16 );
 		host::gpu_free ( under );
 	}
 
 	host::gpu_free ( settings );
 
-	for ( host::gpu_buffer& each : reads )
-		host::gpu_free ( each );
+	for ( int32_t i = 0; i < 8; i++ )
+		if ( !lent [ i ] )
+			host::gpu_free ( reads [ i ] );
 
 	return fine;
 }
@@ -230,7 +307,17 @@ bool draw::gpu_passes ( void* const* kernels, int32_t count, canvas& picture, co
 	for ( int32_t i = 0; i < param_count; i++ )
 		values.params [ i ] = params [ i ];
 
-	fine = host::gpu_make ( front, picture.rgba.data ( ), pixels, 16, true ) && host::gpu_make ( back, nullptr, pixels, 16, true ) && host::gpu_make ( original, picture.rgba.data ( ), pixels, 16, false );
+	gpu_hold_state* hold = gpu_hold_of ( picture );
+	bool carded = hold && gpu_hold_ready ( *hold, picture );
+
+	if ( carded ) {
+		front = hold->buffer;
+		hold->buffer = host::gpu_buffer { };
+		fine = host::gpu_make ( back, nullptr, pixels, 16, true ) && host::gpu_make ( original, nullptr, pixels, 16, true ) && host::gpu_copy ( original, front );
+	} else {
+		fine = host::gpu_make ( front, picture.rgba.data ( ), pixels, 16, true ) && host::gpu_make ( back, nullptr, pixels, 16, true ) && host::gpu_make ( original, picture.rgba.data ( ), pixels, 16, false );
+	}
+
 	fine = fine && host::gpu_make ( extra, table.rgba.data ( ), table.width * table.height, 16, false ) && host::gpu_constants ( settings, &values, sizeof ( values ) );
 
 	for ( int32_t i = 0; fine && i < count; i++ ) {
@@ -244,8 +331,22 @@ bool draw::gpu_passes ( void* const* kernels, int32_t count, canvas& picture, co
 		back = swapped;
 	}
 
-	fine = fine && host::gpu_fetch ( front, picture.rgba.data ( ), pixels * 16 );
-	host::gpu_free ( front );
+	if ( carded && fine ) {
+		hold->buffer = front;
+		hold->on_card = true;
+		hold->card_newer = true;
+	} else if ( carded ) {
+		if ( hold->card_newer )
+			host::gpu_fetch ( original, picture.rgba.data ( ), pixels * 16 );
+
+		hold->on_card = false;
+		hold->card_newer = false;
+		host::gpu_free ( front );
+	} else {
+		fine = fine && host::gpu_fetch ( front, picture.rgba.data ( ), pixels * 16 );
+		host::gpu_free ( front );
+	}
+
 	host::gpu_free ( back );
 	host::gpu_free ( original );
 	host::gpu_free ( extra );
