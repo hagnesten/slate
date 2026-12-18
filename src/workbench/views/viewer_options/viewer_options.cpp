@@ -65,7 +65,7 @@ draw::rect workbench::viewer_option_cell ( viewer_strip& strip, float wide, floa
 }
 
 bool workbench::viewer_option_button ( viewer_strip& strip, uint64_t id, const char* text, bool lit ) {
-	draw::rect cell = viewer_option_cell ( strip, studio::button_width ( text, draw::icon::NONE ), studio::px ( 4.0f ) );
+	draw::rect cell = viewer_option_cell ( strip, studio::button_width ( text, draw::icon::NONE ) - studio::px ( strip.tight ? 12.0f : 0.0f ), studio::px ( strip.tight ? 0.0f : 4.0f ) );
 
 	if ( !strip.drawing )
 		return false;
@@ -94,6 +94,7 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 	left.y = area.y;
 	left.row = studio::px ( viewer_options_height );
 	left.drawing = drawing;
+	left.tight = area.w < studio::px ( 720.0f );
 	const char* resolutions [ studio::viewer_resolution_count ] = { "Auto", "Full", "Half", "Third", "Quarter" };
 	const char* channels [ static_cast < int32_t > ( viewer_channel::COUNT ) ] = { "RGB", "Red", "Green", "Blue", "Alpha", "Straight" };
 	base::writer zoom;
@@ -128,7 +129,7 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 
 	exposure.add ( "Exposure " ).add ( now.exposure >= 0.0f ? "+" : "" ).fixed ( now.exposure, 1 );
 
-	draw::rect cell = viewer_option_cell ( left, studio::button_width ( exposure.get ( ), draw::icon::NONE ), studio::px ( 8.0f ) );
+	draw::rect cell = viewer_option_cell ( left, studio::button_width ( exposure.get ( ), draw::icon::NONE ) - studio::px ( left.tight ? 12.0f : 0.0f ), studio::px ( left.tight ? 4.0f : 8.0f ) );
 
 	if ( drawing ) {
 		uint64_t scrub = studio::stage_id ( "exposure", id );
@@ -161,7 +162,6 @@ int32_t workbench::viewer_options_lay ( draw::rect area, bool drawing ) {
 	const char* layouts [ 3 ] = { "1 view", "2 views", "4 views" };
 	const double layout_counts [ 3 ] = { 1.0, 2.0, 4.0 };
 	int32_t layout = now.layout == 4 ? 2 : now.layout == 2 ? 1 : 0;
-
 
 	for ( int32_t i = 0; i < plugins::tools_now.entries.count ( ); i++ ) {
 		if ( !plugins::tool_usable ( i ) )

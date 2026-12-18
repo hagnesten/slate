@@ -16,6 +16,7 @@ namespace workbench {
 		float row = 0.0f;
 		int32_t rows = 1;
 		bool drawing = false;
+		bool tight = false;
 	};
 
 	void viewer_option_call ( const char* action, const char* key, const char* value );
