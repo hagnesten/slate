@@ -165,8 +165,10 @@ bool host::process_running ( child_process& from ) {
 }
 
 void host::process_stop ( child_process& from ) {
-	if ( from.running )
+	if ( from.running ) {
 		TerminateProcess ( reinterpret_cast < void* > ( from.process ), 1 );
+		WaitForSingleObject ( reinterpret_cast < void* > ( from.process ), 5000 );
+	}
 
 	if ( from.process )
 		CloseHandle ( reinterpret_cast < void* > ( from.process ) );
