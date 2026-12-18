@@ -460,6 +460,12 @@ void draw::canvas_show_rows ( void* context, int32_t first, int32_t last ) {
 		for ( int32_t x = job.x0; x < job.x1; x++, pixel += 4 ) {
 			float shown [ 3 ];
 
+			if ( x > job.x0 && pixel [ 0 ] == pixel [ -4 ] && pixel [ 1 ] == pixel [ -3 ] && pixel [ 2 ] == pixel [ -2 ] ) {
+				out [ x ] = out [ x - 1 ];
+
+				continue;
+			}
+
 			working_display ( pixel, shown );
 			out [ x ] = 0xFF000000u | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 0 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 16 ) | ( static_cast < uint32_t > ( tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 1 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ] ) << 8 ) | tone_shared.encode [ static_cast < int32_t > ( base::clamp ( shown [ 2 ], 0.0f, 1.0f ) * 4096.0f + 0.5f ) ];
 		}
@@ -568,9 +574,13 @@ void draw::canvas_pack_rows ( void* context, int32_t first, int32_t last ) {
 	const canvas& from = *job.from;
 
 	for ( int32_t y = first; y < last; y++ ) {
-		for ( int32_t x = 0; x < from.width; x++ ) {
-			uint32_t pixel = canvas_pixel ( from, x, y );
-			uint8_t* out = job.out + ( static_cast < int64_t > ( y ) * from.width + x ) * 4;
+		const float* source = from.rgba.data ( ) + static_cast < int64_t > ( y ) * from.width * 4;
+		uint8_t* out = job.out + static_cast < int64_t > ( y ) * from.width * 4;
+		uint32_t pixel = from.width > 0 ? canvas_pixel ( from, 0, y ) : 0;
+
+		for ( int32_t x = 0; x < from.width; x++, source += 4, out += 4 ) {
+			if ( x > 0 && ( source [ 0 ] != source [ -4 ] || source [ 1 ] != source [ -3 ] || source [ 2 ] != source [ -2 ] || source [ 3 ] != source [ -1 ] ) )
+				pixel = canvas_pixel ( from, x, y );
 
 			out [ 0 ] = static_cast < uint8_t > ( pixel >> 16 );
 			out [ 1 ] = static_cast < uint8_t > ( pixel >> 8 );
