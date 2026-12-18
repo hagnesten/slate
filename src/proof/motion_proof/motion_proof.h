@@ -30,6 +30,8 @@ namespace proof {
 
 	bool panels_fade_in_and_land ( );
 
+	bool chosen_buttons_fade_and_land ( );
+
 	bool inspector_pickers_reveal_and_land ( );
 
 	bool overlays_fade_and_land ( );

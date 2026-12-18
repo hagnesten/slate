@@ -10,6 +10,7 @@
 #include "workbench/views/timeline/timeline.h"
 #include "workbench/views/inspector/inspector.h"
 #include "workbench/views/graph/graph.h"
+#include "workbench/views/viewer_tools/viewer_tools.h"
 #include "comp/project/project.h"
 #include "actions/script/script.h"
 #include "base/writer/writer.h"
@@ -237,6 +238,36 @@ bool proof::panels_fade_in_and_land ( ) {
 	comp::project_reset ( );
 
 	return selected && graphed && switched;
+}
+
+bool proof::chosen_buttons_fade_and_land ( ) {
+	studio::frame_state kept = studio::frame_now;
+	studio::motion_state motion = studio::motion_shared;
+	motion_run run;
+	draw::surface shut;
+
+	workbench::viewer_tool_choose ( "select" );
+
+	if ( !motion_stage ( "comp_create name=Tools width=320 height=180 rate=30 duration=4\nlayer_add_solid name=Card", run, shut ) )
+		return false;
+
+	workbench::viewer_tool_choose ( "hand" );
+	motion_play ( run, 2.0, 40, 3 );
+	motion_rest ( run );
+
+	bool chosen = motion_landed ( run ) && !motion_same ( run.middle, shut );
+
+	workbench::viewer_tool_choose ( "select" );
+	motion_play ( run, 2.0, 40, 3 );
+
+	bool back = run.settled && motion_same ( run.page, shut ) && !motion_same ( run.middle, shut );
+
+	studio::stage_forget ( );
+	studio::motion_shared = motion;
+	studio::frame_now = kept;
+	comp::project_reset ( );
+
+	return chosen && back;
 }
 
 bool proof::inspector_pickers_reveal_and_land ( ) {

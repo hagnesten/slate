@@ -136,6 +136,7 @@ const proof::entry proof::entries [ ] = {
 	{ "lists_scroll_with_wheel_and_bar", lists_scroll_with_wheel_and_bar },
 	{ "state_changes_land_on_rest", state_changes_land_on_rest },
 	{ "overlays_fade_and_land", overlays_fade_and_land },
+	{ "chosen_buttons_fade_and_land", chosen_buttons_fade_and_land },
 	{ "timeline_rows_reflow_and_land", timeline_rows_reflow_and_land },
 	{ "inspector_pickers_reveal_and_land", inspector_pickers_reveal_and_land },
 	{ "tips_wait_then_fade", tips_wait_then_fade },
