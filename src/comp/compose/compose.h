@@ -118,6 +118,8 @@ namespace comp {
 
 	void layer_picture ( const composition& in, const layer& which, double time, draw::canvas& picture, int32_t depth, int32_t upto = -1, draw::box* ink = nullptr );
 
+	bool compose_footage_direct ( const composition& in, const layer& each, double time, draw::canvas& out, int32_t depth, float opacity, draw::blend_mode mode, uint32_t seed );
+
 	void compose_preserving ( draw::canvas& out, draw::canvas& picture, float opacity, draw::blend_mode mode, uint32_t seed );
 
 	int32_t compose_layer ( const composition& in, double time, draw::canvas& out, int32_t i, int32_t depth, draw::canvas& picture, draw::cover& covered );

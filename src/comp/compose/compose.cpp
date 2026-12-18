@@ -1557,6 +1557,9 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 		return i;
 	}
 
+	if ( compose_footage_direct ( in, each, time, out, depth, opacity, mode, seed ) )
+		return i;
+
 	draw::box ink;
 
 	draw::place_now.rough = each.draft;
@@ -1576,6 +1579,42 @@ int32_t comp::compose_layer ( const composition& in, double time, draw::canvas& 
 	draw::gpu_drop ( picture );
 
 	return i;
+}
+
+bool comp::compose_footage_direct ( const composition& in, const layer& each, double time, draw::canvas& out, int32_t depth, float opacity, draw::blend_mode mode, uint32_t seed ) {
+	if ( each.kind != layer_kind::FOOTAGE || fx::shading_now.device == fx::render_device::GPU || footage_proxies_now || compose_draft ( depth ) <= 0.5f )
+		return false;
+
+	if ( !each.effects.empty ( ) || !each.masks.empty ( ) || !each.fills.empty ( ) || !each.strokes.empty ( ) || !each.pins.empty ( ) || each.cutout.on || each.matte || each.deep || each.preserve || each.blended || each.flowed )
+		return false;
+
+	const footage* source = project_footage ( each.source );
+	draw::affine place = layer_place ( in, each, time );
+	draw::affine inverse;
+
+	if ( compose_draft ( depth ) != 1.0f )
+		place = draw::affine_join ( draw::affine_scale ( compose_draft ( depth ), compose_draft ( depth ) ), place );
+
+	if ( !source || source->missing || !draw::affine_invert ( place, inverse ) )
+		return false;
+
+	float near_x = base::round ( inverse.x );
+	float near_y = base::round ( inverse.y );
+	bool whole = base::absolute ( inverse.a - 1.0f ) < 0.00001f && base::absolute ( inverse.d - 1.0f ) < 0.00001f && base::absolute ( inverse.b ) < 0.00001f && base::absolute ( inverse.c ) < 0.00001f && base::absolute ( inverse.x - near_x ) < 0.001f && base::absolute ( inverse.y - near_y ) < 0.001f;
+
+	if ( !whole )
+		return false;
+
+	host::stage_begin ( host::stage::DRAW );
+
+	const draw::canvas& frame = footage_frame ( *source, layer_time ( in, each, time ) );
+
+	host::stage_end ( );
+
+	if ( frame.width > 0 && frame.height > 0 )
+		draw::canvas_merge_moved ( out, frame, static_cast < int32_t > ( near_x ), static_cast < int32_t > ( near_y ), opacity, mode, seed );
+
+	return true;
 }
 
 void comp::compose_preserving ( draw::canvas& out, draw::canvas& picture, float opacity, draw::blend_mode mode, uint32_t seed ) {

@@ -32,6 +32,8 @@ namespace draw {
 		int32_t x0 = 0;
 		int32_t x1 = 0;
 		int32_t y0 = 0;
+		int32_t shift_x = 0;
+		int32_t shift_y = 0;
 	};
 
 	struct cover_state {
@@ -96,6 +98,8 @@ namespace draw {
 	void cover_rows ( void* context, int32_t first, int32_t last );
 
 	void canvas_merge ( canvas& target, const canvas& from, float opacity, blend_mode mode, uint32_t seed, const box* ink = nullptr );
+
+	void canvas_merge_moved ( canvas& target, const canvas& from, int32_t shift_x, int32_t shift_y, float opacity, blend_mode mode, uint32_t seed );
 
 	void canvas_cover ( canvas& target, const cover& from, const float* encoded_rgba, float opacity, blend_mode mode, uint32_t seed );
 

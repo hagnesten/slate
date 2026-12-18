@@ -678,13 +678,40 @@ void draw::canvas_merge ( canvas& target, const canvas& from, float opacity, ble
 	host::share_rows ( merge_rows, &job, y1 - y0 );
 }
 
+void draw::canvas_merge_moved ( canvas& target, const canvas& from, int32_t shift_x, int32_t shift_y, float opacity, blend_mode mode, uint32_t seed ) {
+	int32_t y0 = base::most ( 0, -shift_y );
+	int32_t y1 = base::least ( target.height, from.height - shift_y );
+	int32_t x0 = base::most ( 0, -shift_x );
+	int32_t x1 = base::least ( target.width, from.width - shift_x );
+
+	region_rows ( target, y0, y1 );
+	region_columns ( target, x0, x1 );
+
+	if ( y1 <= y0 || x1 <= x0 )
+		return;
+
+	merge_job job;
+
+	job.target = &target;
+	job.from = &from;
+	job.alpha = opacity;
+	job.mode = mode;
+	job.seed = seed;
+	job.x0 = x0;
+	job.x1 = x1;
+	job.y0 = y0;
+	job.shift_x = shift_x;
+	job.shift_y = shift_y;
+	host::share_rows ( merge_rows, &job, y1 - y0 );
+}
+
 void draw::merge_rows ( void* context, int32_t first, int32_t last ) {
 	merge_job& job = *static_cast < merge_job* > ( context );
 	const canvas& from = *job.from;
 	canvas& target = *job.target;
 
 	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode == blend_mode::NORMAL; y++ ) {
-		const float* over = from.rgba.data ( ) + ( static_cast < int64_t > ( y ) * from.width + job.x0 ) * 4;
+		const float* over = from.rgba.data ( ) + ( static_cast < int64_t > ( y + job.shift_y ) * from.width + job.x0 + job.shift_x ) * 4;
 		float* pixel = target.rgba.data ( ) + ( static_cast < int64_t > ( y ) * target.width + job.x0 ) * 4;
 
 		for ( int32_t x = job.x0; x < job.x1; x++, over += 4, pixel += 4 ) {
@@ -708,7 +735,7 @@ void draw::merge_rows ( void* context, int32_t first, int32_t last ) {
 
 	for ( int32_t y = job.y0 + first; y < job.y0 + last && job.mode != blend_mode::NORMAL; y++ ) {
 		for ( int32_t x = job.x0; x < job.x1; x++ ) {
-			const float* over = from.rgba.data ( ) + ( y * from.width + x ) * 4;
+			const float* over = from.rgba.data ( ) + ( static_cast < int64_t > ( y + job.shift_y ) * from.width + x + job.shift_x ) * 4;
 
 			if ( over [ 3 ] <= 0.0f )
 				continue;
