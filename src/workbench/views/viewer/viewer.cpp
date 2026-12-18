@@ -66,10 +66,32 @@ void workbench::viewer_transport ( draw::rect bar ) {
 
 	timecode_write ( time, open ? static_cast < int64_t > ( open->time * open->rate + 0.5 ) : 0, rate );
 	studio::label ( words, time.get ( ), draw::type_role::NUMBERS, studio::ink ( studio::tone::INK ) );
-	studio::label ( words, "Fit   Full", draw::type_role::BODY, studio::ink ( studio::tone::INK_SOFT ), studio::align::RIGHT );
-
-	float right = words.x + words.w - studio::label_width ( "Fit   Full", draw::type_role::BODY ) - studio::px ( 12.0f );
+	float right = bar.x + bar.w - studio::px ( 8.0f );
 	float floor_x = keys.x + keys.w + studio::px ( 12.0f );
+	const char* const sizes [ 2 ] = { "Full", "Fit" };
+	bool sized [ 2 ] = { preview_now.resolution == 1, viewer_now.zoom <= 0.0f };
+	float needed = studio::button_width ( "Proxy", draw::icon::NONE ) + studio::button_width ( "Region", draw::icon::NONE ) + studio::button_width ( "Draft", draw::icon::NONE ) + studio::button_width ( "Full", draw::icon::NONE ) + studio::button_width ( "Fit", draw::icon::NONE ) + studio::px ( 24.0f );
+	bool roomy = right - floor_x >= needed;
+
+	for ( int32_t i = 0; i < 2 && open && roomy; i++ ) {
+		float wide = studio::button_width ( sizes [ i ], draw::icon::NONE );
+		draw::rect size { right - wide, bar.y + ( bar.h - cell ) * 0.5f, wide, cell };
+
+		if ( size.x < floor_x )
+			break;
+
+		right = size.x - studio::px ( 4.0f );
+
+		if ( !studio::button ( studio::stage_id ( sizes [ i ], id ), size, sizes [ i ], sized [ i ] ? studio::button_kind::CHOSEN : studio::button_kind::PLAIN ) )
+			continue;
+
+		if ( i == 0 )
+			viewer_option_call ( "viewer_set", "resolution", sized [ 0 ] ? "auto" : "full" );
+		else
+			viewer_option_call ( "viewer_set", "zoom", "fit" );
+	}
+
+	right -= roomy ? studio::px ( 8.0f ) : 0.0f;
 	const char* const names [ 4 ] = { "Proxy", "Region", "Draft", "Angles" };
 	const char* const actions_named [ 3 ] = { "preview_proxies", "viewer_region", "preview_drafts" };
 	bool lit [ 4 ] = { preview_now.proxies, preview_now.region, preview_now.drafts, viewer_now.angles };
