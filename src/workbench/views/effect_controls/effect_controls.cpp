@@ -104,7 +104,7 @@ bool workbench::effect_controls_header ( draw::rect row, comp::layer& on, int32_
 	studio::stage_mark ( id, twirl );
 	studio::stage_mark ( studio::stage_id ( "eye", id ), eye );
 
-	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, on.effects [ index ].on ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( on.effects [ index ].on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "eye", id ), eye, on.effects [ index ].on ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( on.effects [ index ].on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ), on.effects [ index ].on ? "Turn the effect off" : "Turn the effect on" ) ) {
 		effect_controls_run ( "effect_set", index, "on", on.effects [ index ].on ? 0.0 : 1.0 );
 
 		return true;

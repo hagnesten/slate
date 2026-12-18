@@ -394,7 +394,7 @@ void workbench::timeline_group_row ( comp::composition& in, const timeline_line&
 		draw::rect toggle = studio::cut_right ( cells, studio::px ( 24.0f ) );
 		comp::effect& which = on.effects [ line.item ];
 
-		if ( studio::tool ( studio::stage_id ( "effect_on", key ), toggle, draw::icon::FX, studio::ink ( which.on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+		if ( studio::tool ( studio::stage_id ( "effect_on", key ), toggle, draw::icon::FX, studio::ink ( which.on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ), which.on ? "Turn the effect off" : "Turn the effect on" ) ) {
 			base::json args;
 			base::json result;
 			base::writer error;

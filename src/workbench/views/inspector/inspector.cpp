@@ -402,7 +402,7 @@ void workbench::inspector_layer ( comp::composition& in, comp::layer& on, draw::
 		inspector_caption ( row, known ? known->title : on.effects [ i ].kind.get ( ) );
 		number.number ( i + 1 );
 
-		if ( studio::tool ( studio::stage_id ( i, studio::stage_id ( "fx_eye", id ) ), draw::rect { eye.x, eye.y, studio::px ( 28.0f ), eye.h }, on.effects [ i ].on ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( on.effects [ i ].on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+		if ( studio::tool ( studio::stage_id ( i, studio::stage_id ( "fx_eye", id ) ), draw::rect { eye.x, eye.y, studio::px ( 28.0f ), eye.h }, on.effects [ i ].on ? draw::icon::EYE : draw::icon::EYE_OFF, studio::ink ( on.effects [ i ].on ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ), on.effects [ i ].on ? "Turn the effect off" : "Turn the effect on" ) ) {
 			base::json_put ( args, "effect", number.get ( ) );
 			base::json_put ( args, "on", !on.effects [ i ].on );
 			studio::command_run ( "effect_set", args );

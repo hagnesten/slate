@@ -164,7 +164,7 @@ void workbench::mixer_buses ( comp::composition& open, draw::rect& body ) {
 
 	inspector_caption ( head, "Buses" );
 
-	if ( studio::tool ( studio::stage_id ( "mixer_bus_add" ), draw::rect { plus.x, plus.y + studio::px ( 2.0f ), plus.w - studio::px ( 8.0f ), plus.h - studio::px ( 4.0f ) }, draw::icon::PLUS, studio::ink ( studio::tone::INK_SOFT ) ) ) {
+	if ( studio::tool ( studio::stage_id ( "mixer_bus_add" ), draw::rect { plus.x, plus.y + studio::px ( 2.0f ), plus.w - studio::px ( 8.0f ), plus.h - studio::px ( 4.0f ) }, draw::icon::PLUS, studio::ink ( studio::tone::INK_SOFT ), "Add a bus" ) ) {
 		base::json args;
 		base::json result;
 		base::writer error;
@@ -186,7 +186,7 @@ void workbench::mixer_buses ( comp::composition& open, draw::rect& body ) {
 		eye.x += studio::px ( 4.0f );
 		eye.w -= studio::px ( 4.0f );
 
-		if ( studio::tool ( studio::stage_id ( "mute", id ), eye, each.muted ? draw::icon::EYE_OFF : draw::icon::AUDIO, studio::ink ( each.muted ? studio::tone::INK_FAINT : studio::tone::INK_SOFT ) ) ) {
+		if ( studio::tool ( studio::stage_id ( "mute", id ), eye, each.muted ? draw::icon::EYE_OFF : draw::icon::AUDIO, studio::ink ( each.muted ? studio::tone::INK_FAINT : studio::tone::INK_SOFT ), each.muted ? "Unmute" : "Mute" ) ) {
 			base::json args;
 			base::json result;
 			base::writer error;
@@ -254,7 +254,7 @@ void workbench::mixer_layers ( comp::composition& open, draw::rect& body ) {
 		eye.x += studio::px ( 4.0f );
 		eye.w -= studio::px ( 4.0f );
 
-		if ( studio::tool ( studio::stage_id ( "mute", id ), eye, each.shown ? draw::icon::AUDIO : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ) ) ) {
+		if ( studio::tool ( studio::stage_id ( "mute", id ), eye, each.shown ? draw::icon::AUDIO : draw::icon::EYE_OFF, studio::ink ( each.shown ? studio::tone::INK_SOFT : studio::tone::INK_FAINT ), each.shown ? "Mute" : "Unmute" ) ) {
 			base::json args;
 			base::json result;
 			base::writer error;
